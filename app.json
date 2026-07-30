@@ -37,6 +37,15 @@
           "backgroundColor": "#0f172a"
         }
       ],
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "안심 귀갓길 안내와 위치 공유를 위해 앱이 백그라운드에 있을 때도 위치를 사용합니다. 보호자에게 실시간 위치를 계속 전달합니다.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ],
       "react-native-google-mobile-ads",
       "expo-asset"
     ],
@@ -46,6 +55,8 @@
     },
     "extra": {
       "webAppUrl": "https://localhost:3619",
+      "apiBaseUrl": "https://localhost:3619",
+      "kakaoJsKey": "",
       "admobInterstitialId": "",
       "admobNativeId": ""
     }

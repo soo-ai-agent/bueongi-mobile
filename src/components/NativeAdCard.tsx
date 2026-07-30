@@ -8,6 +8,7 @@ import {
   NativeMediaView,
   TestIds,
 } from 'react-native-google-mobile-ads';
+import { recordAdImpression } from '../ads/impression';
 
 /**
  * 네이티브 고급형(native advanced) 광고 카드 — 홈 하단 인라인 노출용(진짜 AdMob 네이티브 광고).
@@ -21,7 +22,7 @@ import {
  * 광고 로드 실패/미준비면 아무것도 렌더하지 않아 레이아웃이 자연스럽게 접힌다(빈 카드 방지).
  */
 export function NativeAdCard({ admobNativeId }: { admobNativeId: string }) {
-  const adUnitId = admobNativeId && admobNativeId.length > 0 ? admobNativeId : TestIds.NATIVE;
+  const adUnitId: string = admobNativeId && admobNativeId.length > 0 ? admobNativeId : TestIds.NATIVE;
   const [nativeAd, setNativeAd] = useState<NativeAd | null>(null);
 
   useEffect(() => {
@@ -33,6 +34,8 @@ export function NativeAdCard({ admobNativeId }: { admobNativeId: string }) {
           return;
         }
         setNativeAd(ad);
+        // 광고가 로드돼 렌더되는 시점에 노출 1건 집계(전면광고와 동일 경로).
+        recordAdImpression('native');
       })
       .catch(() => {
         // 로드 실패(네트워크/미채움 등)면 광고 없이 진행한다.
