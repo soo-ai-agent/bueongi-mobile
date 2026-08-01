@@ -13,20 +13,35 @@
  * 타입은 `import type` 으로 가져오면 컴파일 시 지워져 런타임 require 가 생기지 않으므로,
  * 호출부에서 타입 안전성은 그대로 유지된다.
  */
+import Constants, { ExecutionEnvironment } from 'expo-constants';
+
 export type AdMobModule = typeof import('react-native-google-mobile-ads');
 
 /** undefined = 아직 시도 안 함, null = 미가용(Expo Go 등). */
 let cached: AdMobModule | null | undefined;
+
+/**
+ * Expo Go 로 실행 중인가. Expo Go 는 Expo 가 미리 빌드해 배포하는 클라이언트라
+ * 서드파티 네이티브 모듈이 들어 있지 않다 — require 를 시도할 필요조차 없다.
+ */
+function isExpoGo(): boolean {
+  return Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
+}
 
 /** AdMob 모듈을 반환한다. 네이티브 미가용이면 null(호출부는 광고를 건너뛴다). */
 export function getAdMob(): AdMobModule | null {
   if (cached !== undefined) {
     return cached;
   }
+  if (isExpoGo()) {
+    // 시도 자체를 하지 않는다 — require 가 곧 throw 이므로 첫 방어선은 '건드리지 않기'다.
+    cached = null;
+    return cached;
+  }
   try {
     cached = require('react-native-google-mobile-ads') as AdMobModule;
   } catch {
-    // 네이티브 모듈 미탑재 런타임(Expo Go 등) — 광고 없이 동작한다.
+    // dev build 인데도 네이티브가 빠진 경우 등 — 광고 없이 동작한다.
     cached = null;
   }
   return cached;
