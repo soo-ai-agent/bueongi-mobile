@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { KakaoMapView, type MapMarker } from '../components/KakaoMapView';
 import { colors, radius, spacing } from '../theme';
@@ -41,6 +41,8 @@ function poiToMapMarker(poi: RouteMapPoi): MapMarker | null {
 type Props = NativeStackScreenProps<RootStackParamList, 'RouteComparison'>;
 
 export function RouteComparisonScreen({ navigation, route }: Props) {
+  // 하단 인셋은 시트 '바깥' 패딩이 아니라 '안쪽' 여백으로 넣는다 — 배경이 화면 맨 아래까지 닿게.
+  const insets = useSafeAreaInsets();
   const [destination, setDestination] = useState<NativeDestination | null>(route.params?.destination ?? null);
   const [origin, setOrigin] = useState<LatLng | null>(route.params?.manualOrigin ?? null);
   const [originLoading, setOriginLoading] = useState(false);
@@ -218,8 +220,8 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
       </SafeAreaView>
 
       {/* 하단 시트(경로 목록) */}
-      <SafeAreaView pointerEvents="box-none" style={styles.sheetSafe} edges={['bottom']}>
-        <View style={styles.sheet}>
+      <View pointerEvents="box-none" style={styles.sheetSafe}>
+        <View style={[styles.sheet, { paddingBottom: spacing(4) + insets.bottom }]}>
           <View style={styles.handle} />
           <ScrollView contentContainerStyle={styles.sheetContent} showsVerticalScrollIndicator={false}>
             {!origin ? (
@@ -280,7 +282,7 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
             )}
           </ScrollView>
         </View>
-      </SafeAreaView>
+      </View>
     </View>
   );
 }

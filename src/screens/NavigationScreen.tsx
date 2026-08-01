@@ -10,7 +10,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Location from 'expo-location';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -71,6 +71,8 @@ function composeRunningLateMessage(destinationName: string, shareUrl: string | n
 type Props = NativeStackScreenProps<RootStackParamList, 'Navigation'>;
 
 export function NavigationScreen({ navigation, route }: Props) {
+  // 하단 인셋은 시트 '바깥' 패딩이 아니라 '안쪽' 여백으로 넣는다 — 배경이 화면 맨 아래까지 닿게.
+  const insets = useSafeAreaInsets();
   const { route: initialRoute, origin, destination } = route.params;
 
   // 재탐색으로 갱신되는 경로/출발지는 화면 로컬 상태(웹 activeTrip.apiRoute/routeOrigin 대응).
@@ -528,8 +530,8 @@ export function NavigationScreen({ navigation, route }: Props) {
       </SafeAreaView>
 
       {/* 하단 상태바 — 남은 시간·거리 + 공유 + 귀가 완료. */}
-      <SafeAreaView pointerEvents="box-none" style={styles.bottomSafe} edges={['bottom']}>
-        <View style={styles.bottomBar}>
+      <View pointerEvents="box-none" style={styles.bottomSafe}>
+        <View style={[styles.bottomBar, { paddingBottom: spacing(6) + insets.bottom }]}>
           <View style={styles.remainingRow}>
             {minutesLeft > 0 ? (
               <>
@@ -565,7 +567,7 @@ export function NavigationScreen({ navigation, route }: Props) {
             </Pressable>
           </View>
         </View>
-      </SafeAreaView>
+      </View>
     </View>
   );
 }
