@@ -1,13 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
-import {
-  NativeAd,
-  NativeAdView,
-  NativeAsset,
-  NativeAssetType,
-  NativeMediaView,
-  TestIds,
-} from 'react-native-google-mobile-ads';
+import type { NativeAd } from 'react-native-google-mobile-ads';
+import { getAdMob } from '../ads/admob';
 import { recordAdImpression } from '../ads/impression';
 
 /**
@@ -20,14 +14,19 @@ import { recordAdImpression } from '../ads/impression';
  * 실제 계정/수익화 없이도 광고가 뜬다. 실서비스는 app.json extra.admobNativeId 에 실 단위 ID를 넣는다.
  *
  * 광고 로드 실패/미준비면 아무것도 렌더하지 않아 레이아웃이 자연스럽게 접힌다(빈 카드 방지).
+ * AdMob 자체가 미가용인 런타임(Expo Go 등)에서도 동일하게 접힌다 — [getAdMob] 참고.
  */
 export function NativeAdCard({ admobNativeId }: { admobNativeId: string }) {
-  const adUnitId: string = admobNativeId && admobNativeId.length > 0 ? admobNativeId : TestIds.NATIVE;
+  const admob = getAdMob();
+  const adUnitId: string = admobNativeId && admobNativeId.length > 0 ? admobNativeId : (admob?.TestIds.NATIVE ?? '');
   const [nativeAd, setNativeAd] = useState<NativeAd | null>(null);
 
   useEffect(() => {
+    if (!admob || adUnitId.length === 0) {
+      return;
+    }
     let cancelled = false;
-    NativeAd.createForAdRequest(adUnitId, { requestNonPersonalizedAdsOnly: true })
+    admob.NativeAd.createForAdRequest(adUnitId, { requestNonPersonalizedAdsOnly: true })
       .then((ad) => {
         if (cancelled) {
           ad.destroy();
@@ -47,11 +46,13 @@ export function NativeAdCard({ admobNativeId }: { admobNativeId: string }) {
         return null;
       });
     };
-  }, [adUnitId]);
+  }, [admob, adUnitId]);
 
-  if (!nativeAd) {
+  if (!admob || !nativeAd) {
     return null;
   }
+
+  const { NativeAdView, NativeAsset, NativeAssetType, NativeMediaView } = admob;
 
   return (
     <NativeAdView nativeAd={nativeAd} style={styles.card}>
