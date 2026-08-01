@@ -60,7 +60,7 @@ function buildHtml(jsKey: string): string {
 </head>
 <body>
   <div id="map"></div>
-  <script src="//dapi.kakao.com/v2/maps/sdk.js?appkey=${jsKey}&autoload=false"></script>
+  <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=${jsKey}&autoload=false"></script>
   <script>
     var map = null;
     var overlays = [];
