@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets, type EdgeInsets } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { KakaoMapView, type MapMarker } from '../components/KakaoMapView';
-import { colors, radius, spacing } from '../theme';
-import { fetchSafeRoutes } from '../api/routes';
+import { colors, spacing } from '../theme';
 import { commitRecentDestination, loadSelectedDestination, setSelectedDestination } from '../appData';
 import { getCurrentOrigin, getOriginErrorMessage } from '../location';
 import type { LatLng, NativeDestination, RouteMapPoi, RouteOption, RouteType } from '../types';
 import type { RootStackParamList } from '../navigationTypes';
+import { useSafeRoutes } from './useSafeRoutes';
+import { styles } from './RouteComparisonScreen.styles';
 
 /**
  * 경로 비교(네이티브, 지도) — 웹 `src/pages/RouteComparison.tsx`의 RN 이식.
@@ -42,16 +43,15 @@ type Props = NativeStackScreenProps<RootStackParamList, 'RouteComparison'>;
 
 export function RouteComparisonScreen({ navigation, route }: Props) {
   // 하단 인셋은 시트 '바깥' 패딩이 아니라 '안쪽' 여백으로 넣는다 — 배경이 화면 맨 아래까지 닿게.
-  const insets = useSafeAreaInsets();
+  const insets: EdgeInsets = useSafeAreaInsets();
+  // null = 아직 목적지 미선택(직접 진입) → 아래에서 저장소 복원/검색 유도.
   const [destination, setDestination] = useState<NativeDestination | null>(route.params?.destination ?? null);
+  // null = 아직 출발지 미확인(현재 위치 또는 직접 선택 전).
   const [origin, setOrigin] = useState<LatLng | null>(route.params?.manualOrigin ?? null);
   const [originLoading, setOriginLoading] = useState(false);
+  // null = 위치 확인 에러 없음. 문자열 = 표시할 실패 사유.
   const [originError, setOriginError] = useState<string | null>(null);
-  const [routeOptions, setRouteOptions] = useState<RouteOption[]>([]);
-  const [routesLoading, setRoutesLoading] = useState(false);
-  const [routesError, setRoutesError] = useState<string | null>(null);
   const [previewType, setPreviewType] = useState<RouteType>('safe');
-  const [reloadNonce, setReloadNonce] = useState(0);
 
   const paramDestination: NativeDestination | null = route.params?.destination ?? null;
   const paramManualOrigin: LatLng | null = route.params?.manualOrigin ?? null;
@@ -82,50 +82,8 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
   }, [paramManualOrigin]);
 
   const canRequestRoute = destination !== null && hasValidCoordinates(destination);
-
-  useEffect(() => {
-    if (!origin || !destination || !canRequestRoute) {
-      setRouteOptions([]);
-      setRoutesLoading(false);
-      setRoutesError(null);
-      return;
-    }
-
-    const controller: AbortController = new AbortController();
-    let active = true;
-    setRouteOptions([]);
-    setRoutesLoading(true);
-    setRoutesError(null);
-
-    fetchSafeRoutes(origin, destination, { safetyPreference: 'safe', signal: controller.signal })
-      .then((routes) => {
-        if (!active) {
-          return;
-        }
-        setRouteOptions(routes);
-        if (routes.length === 0) {
-          setRoutesError('경로를 찾지 못했어요. 잠시 후 다시 시도해 주세요.');
-        }
-      })
-      .catch((error) => {
-        if (!active || controller.signal.aborted) {
-          return;
-        }
-        console.warn('[경로 비교 실패]', error);
-        setRouteOptions([]);
-        setRoutesError('경로를 불러올 수 없어요. 잠시 후 다시 시도해 주세요.');
-      })
-      .finally(() => {
-        if (active && !controller.signal.aborted) {
-          setRoutesLoading(false);
-        }
-      });
-
-    return () => {
-      active = false;
-      controller.abort();
-    };
-  }, [origin, destination, canRequestRoute, reloadNonce]);
+  // 경로 호출·취소·에러는 화면 전용 훅으로 내린다(UI는 목록/로딩/에러만 읽는다).
+  const { routeOptions, routesLoading, routesError, reload } = useSafeRoutes(origin, destination, canRequestRoute);
 
   const requestOrigin = async () => {
     setOriginLoading(true);
@@ -261,7 +219,7 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
                   <View style={styles.errorBox}>
                     <Text style={styles.errorBoxText}>{routesError ?? '경로를 불러올 수 없어요.'}</Text>
                     <Pressable
-                      onPress={() => setReloadNonce((n) => n + 1)}
+                      onPress={reload}
                       accessibilityRole="button"
                       style={({ pressed }) => [styles.retryButton, pressed && styles.pressed]}
                     >
@@ -364,116 +322,3 @@ function RouteOptionCard({
     </Pressable>
   );
 }
-
-const styles = StyleSheet.create({
-  root: { flex: 1, justifyContent: 'flex-end', backgroundColor: colors.panel },
-  map: { ...StyleSheet.absoluteFillObject },
-  headerSafe: { position: 'absolute', top: 0, left: 0, right: 0 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: spacing(2), paddingHorizontal: spacing(3), paddingTop: spacing(3) },
-  headerButton: {
-    width: 44,
-    height: 44,
-    borderRadius: radius.full,
-    backgroundColor: 'rgba(30,41,59,0.92)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerButtonText: { color: '#e2e8f0', fontSize: 28, lineHeight: 28, fontWeight: '600' },
-  endpointPill: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing(2),
-    paddingHorizontal: spacing(4),
-    paddingVertical: spacing(3),
-    backgroundColor: 'rgba(30,41,59,0.92)',
-    borderRadius: radius.full,
-    borderWidth: 1,
-    borderColor: colors.panelSoft,
-  },
-  endpointText: { flex: 1, color: colors.text, fontSize: 14, fontWeight: '700' },
-  endpointEdit: { color: colors.blue, fontSize: 13, fontWeight: '700' },
-  // 일반 흐름의 마지막 자식으로 두고 root 의 justifyContent:'flex-end' 로 바닥에 붙인다.
-  // (position:'absolute'+bottom:0 은 부모의 '측정된' 높이에 의존해, root 가 화면보다
-  //  짧게 잡히는 환경에서 그만큼 떠버렸다.)
-  sheetSafe: { width: '100%' },
-  sheet: {
-    maxHeight: '58%',
-    backgroundColor: colors.bgElevated,
-    borderTopLeftRadius: 32,
-    borderTopRightRadius: 32,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    paddingBottom: spacing(4),
-  },
-  handle: { alignSelf: 'center', width: 48, height: 6, backgroundColor: colors.panelSoft, borderRadius: radius.full, marginTop: spacing(3) },
-  sheetContent: { paddingHorizontal: spacing(4), paddingTop: spacing(3), gap: spacing(3) },
-  originCard: {
-    backgroundColor: colors.panel,
-    borderWidth: 1,
-    borderColor: colors.panelSoft,
-    borderRadius: radius.lg,
-    padding: spacing(5),
-    gap: spacing(2),
-  },
-  originTitle: { color: colors.text, fontSize: 17, fontWeight: '800' },
-  originDesc: { color: '#cbd5e1', fontSize: 14, lineHeight: 20 },
-  errorText: { color: colors.rose, fontSize: 14, lineHeight: 20, marginTop: spacing(1) },
-  loadingRow: { flexDirection: 'row', alignItems: 'center', gap: spacing(2), paddingVertical: spacing(2) },
-  loadingText: { color: colors.textDim, fontSize: 14 },
-  errorBox: {
-    backgroundColor: colors.panel,
-    borderWidth: 1,
-    borderColor: colors.panelSoft,
-    borderRadius: radius.lg,
-    padding: spacing(5),
-    alignItems: 'center',
-    gap: spacing(3),
-  },
-  errorBoxText: { color: colors.text, fontSize: 15, fontWeight: '600', textAlign: 'center' },
-  retryButton: { backgroundColor: colors.blue, borderRadius: radius.md, paddingHorizontal: spacing(5), paddingVertical: spacing(3) },
-  retryButtonText: { color: '#ffffff', fontSize: 14, fontWeight: '700' },
-  optionCard: {
-    backgroundColor: colors.panel,
-    borderWidth: 1,
-    borderColor: colors.panelSoft,
-    borderRadius: radius.lg,
-    padding: spacing(4),
-    gap: spacing(2),
-  },
-  optionCardActive: { borderColor: 'rgba(96,165,250,0.5)' },
-  optionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing(3) },
-  optionTitleWrap: { flex: 1, minWidth: 0 },
-  optionName: { color: colors.text, fontSize: 18, fontWeight: '700' },
-  optionNameActive: { color: colors.blue },
-  optionMeta: { color: colors.textDim, fontSize: 14, marginTop: 2 },
-  detailButton: { backgroundColor: colors.primary, borderRadius: radius.md, paddingHorizontal: spacing(4), paddingVertical: spacing(2) },
-  detailButtonText: { color: colors.primaryInk, fontSize: 14, fontWeight: '800' },
-  scoreLine: { marginTop: spacing(1) },
-  scoreLabel: { color: colors.textDim, fontSize: 14 },
-  scoreValue: { color: colors.primary, fontSize: 16, fontWeight: '800' },
-  tagRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing(2), marginTop: spacing(1) },
-  tag: { backgroundColor: colors.bgElevated, borderRadius: radius.sm, paddingHorizontal: spacing(2), paddingVertical: 4 },
-  tagText: { color: '#cbd5e1', fontSize: 12, fontWeight: '600' },
-  facilityRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing(2), marginTop: spacing(1) },
-  facilityChip: { backgroundColor: 'rgba(71,85,105,0.5)', borderRadius: radius.sm, paddingHorizontal: spacing(2), paddingVertical: 4 },
-  facilityChipText: { color: '#e2e8f0', fontSize: 11, fontWeight: '600' },
-  cta: {
-    width: '100%',
-    height: 52,
-    backgroundColor: colors.primary,
-    borderRadius: radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: spacing(2),
-  },
-  ctaDisabled: { opacity: 0.6 },
-  ctaText: { color: colors.primaryInk, fontSize: 16, fontWeight: '800' },
-  pressed: { opacity: 0.85 },
-  linkButton: { alignItems: 'center', paddingVertical: spacing(2) },
-  linkText: { color: colors.blue, fontSize: 14, fontWeight: '600', textDecorationLine: 'underline' },
-  missingRoot: { flex: 1, backgroundColor: colors.bgElevated, alignItems: 'center', justifyContent: 'center', padding: spacing(8), gap: spacing(3) },
-  missingEmoji: { fontSize: 48 },
-  missingTitle: { color: colors.text, fontSize: 20, fontWeight: '800' },
-  missingDesc: { color: colors.textDim, fontSize: 15, textAlign: 'center', marginBottom: spacing(4) },
-});

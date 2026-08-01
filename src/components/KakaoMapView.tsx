@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Constants from 'expo-constants';
 import { WebView } from 'react-native-webview';
 import { colors } from '../theme';
+import { styles } from './KakaoMapView.styles';
 
 /**
  * Kakao 지도(웹) 컴포넌트 — 화면은 네이티브, 지도만 작은 WebView로 Kakao 지도를 그대로 렌더한다.
@@ -154,17 +155,3 @@ export function KakaoMapView({ center, level = 4, markers, path, style }: KakaoM
     />
   );
 }
-
-const styles = StyleSheet.create({
-  web: { flex: 1, backgroundColor: colors.bg },
-  fallback: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    backgroundColor: colors.bgElevated,
-    padding: 16,
-  },
-  fallbackText: { color: colors.text, fontSize: 14, fontWeight: '600', textAlign: 'center' },
-  fallbackHint: { color: colors.textDim, fontSize: 12, textAlign: 'center' },
-});

@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { colors, radius, spacing } from '../theme';
+import { colors } from '../theme';
 import { validateContactInput } from '../contactValidation';
 import { addContact, loadContacts, MAX_CONTACTS, removeContact, type EmergencyContact } from '../storage';
 import type { RootStackParamList } from '../navigationTypes';
+import { styles } from './EmergencyContactScreen.styles';
 
 /**
  * 긴급 연락처 관리(네이티브) — 웹 `src/pages/EmergencyContact.tsx`의 RN 이식.
@@ -146,105 +147,3 @@ export function EmergencyContactScreen({ navigation }: Props) {
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bgElevated },
-  header: {
-    paddingHorizontal: spacing(4),
-    paddingVertical: spacing(4),
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  headerButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  headerButtonText: { color: '#cbd5e1', fontSize: 32, lineHeight: 32, fontWeight: '600' },
-  headerTitle: { color: colors.text, fontSize: 18, fontWeight: '700' },
-  scrollContent: { paddingHorizontal: spacing(6), paddingVertical: spacing(8), gap: spacing(4) },
-  notice: {
-    flexDirection: 'row',
-    gap: spacing(3),
-    backgroundColor: 'rgba(59,130,246,0.1)',
-    borderWidth: 1,
-    borderColor: 'rgba(59,130,246,0.2)',
-    padding: spacing(4),
-    borderRadius: radius.md,
-  },
-  noticeIcon: { color: colors.blue, fontSize: 16, marginTop: 1 },
-  noticeText: { flex: 1, color: '#cbd5e1', fontSize: 14, lineHeight: 21 },
-  emptyText: { textAlign: 'center', color: colors.textDim, fontSize: 14, paddingVertical: spacing(6) },
-  contactCard: {
-    backgroundColor: colors.panel,
-    borderWidth: 1,
-    borderColor: colors.panelSoft,
-    borderRadius: radius.lg,
-    padding: spacing(5),
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing(4),
-    overflow: 'hidden',
-  },
-  contactAccent: { position: 'absolute', top: 0, left: 0, bottom: 0, width: 4, backgroundColor: colors.rose },
-  avatar: {
-    width: 48,
-    height: 48,
-    backgroundColor: colors.bgElevated,
-    borderWidth: 1,
-    borderColor: colors.panelSoft,
-    borderRadius: radius.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarText: { fontSize: 22 },
-  contactBody: { flex: 1 },
-  contactName: { color: colors.text, fontWeight: '700', fontSize: 18 },
-  contactPhone: { color: colors.textDim, fontSize: 14, marginTop: 2, letterSpacing: 0.5 },
-  removeButton: { padding: spacing(2) },
-  removeButtonText: { color: colors.textDim, fontSize: 18 },
-  addForm: {
-    backgroundColor: colors.panel,
-    borderWidth: 1,
-    borderColor: colors.panelSoft,
-    borderRadius: radius.lg,
-    padding: spacing(5),
-    gap: spacing(3),
-  },
-  input: {
-    width: '100%',
-    backgroundColor: colors.bgElevated,
-    borderWidth: 1,
-    borderColor: colors.panelSoft,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing(4),
-    paddingVertical: spacing(3),
-    color: colors.text,
-    fontSize: 16,
-  },
-  formActions: { flexDirection: 'row', gap: spacing(2), paddingTop: spacing(1) },
-  formButton: { flex: 1, borderRadius: radius.md, paddingVertical: spacing(3), alignItems: 'center' },
-  formButtonSecondary: { backgroundColor: colors.panelSoft },
-  formButtonSecondaryText: { color: colors.text, fontWeight: '700', fontSize: 15 },
-  formButtonPrimary: { backgroundColor: colors.primary },
-  formButtonPrimaryText: { color: colors.primaryInk, fontWeight: '700', fontSize: 15 },
-  addButton: {
-    borderWidth: 1,
-    borderColor: colors.panelSoft,
-    borderStyle: 'dashed',
-    borderRadius: radius.lg,
-    padding: spacing(6),
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing(3),
-  },
-  addButtonIcon: {
-    width: 48,
-    height: 48,
-    backgroundColor: colors.bgElevated,
-    borderRadius: radius.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  addButtonPlus: { color: colors.blue, fontSize: 26, lineHeight: 28 },
-  addButtonLabel: { color: '#cbd5e1', fontWeight: '700', fontSize: 15 },
-});

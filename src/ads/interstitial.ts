@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
 import type { InterstitialAd } from 'react-native-google-mobile-ads';
-import { getAdMob } from './admob';
+import { getAdMob, type AdMobModule } from './admob';
 import { recordAdImpression } from './impression';
 
 /**
@@ -24,7 +24,7 @@ function ensureAd(): InterstitialAd | null {
   if (ad) {
     return ad;
   }
-  const admob = getAdMob();
+  const admob: AdMobModule | null = getAdMob();
   if (!admob) {
     return null;
   }

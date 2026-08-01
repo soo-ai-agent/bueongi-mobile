@@ -1,43 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Alert,
-  AppState,
-  type AppStateStatus,
-  type NativeEventSubscription,
-  Pressable,
-  Share,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Alert, Pressable, Share, Text, View } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets, type EdgeInsets } from 'react-native-safe-area-context';
 import * as Location from 'expo-location';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { KakaoMapView, type MapMarker } from '../components/KakaoMapView';
-import { colors, radius, spacing } from '../theme';
+import { spacing } from '../theme';
 import type { LatLng, RouteOption } from '../types';
 import type { RootStackParamList } from '../navigationTypes';
 import { haversineMeters, pathLengthMeters, remainingPath } from '../geo';
 import { formatDistanceKo, normalizeRouteType, parseEtaMinutes } from '../routeProgress';
 import { useOffRouteReroute } from '../useOffRouteReroute';
 import { preloadInterstitial } from '../ads/interstitial';
-import {
-  createShare,
-  endShare,
-  getShareWatching,
-  startShareLocationLoop,
-  SHARE_LOCATION_INTERVAL_MS,
-  type CreateShareResponse,
-  type ShareRemaining,
-} from '../api/share';
-import { loadActiveShare, saveActiveShare, clearActiveShare } from '../appData';
-import {
-  requestBackgroundShareLocationPermission,
-  startBackgroundShareLocation,
-  stopBackgroundShareLocation,
-} from '../api/backgroundShareLocation';
 import { expectedArrivalAt, msUntilCheckIn } from '../arrivalCheckIn';
+import { useShareSession } from './useShareSession';
+import { styles } from './NavigationScreen.styles';
 
 /**
  * 길안내(네이티브, 지도) — 웹 `src/pages/Navigation.tsx`의 RN 이식. 사용자 흐름의 마지막 WebView 화면을 대체한다.
@@ -72,19 +49,16 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Navigation'>;
 
 export function NavigationScreen({ navigation, route }: Props) {
   // 하단 인셋은 시트 '바깥' 패딩이 아니라 '안쪽' 여백으로 넣는다 — 배경이 화면 맨 아래까지 닿게.
-  const insets = useSafeAreaInsets();
+  const insets: EdgeInsets = useSafeAreaInsets();
   const { route: initialRoute, origin, destination } = route.params;
 
   // 재탐색으로 갱신되는 경로/출발지는 화면 로컬 상태(웹 activeTrip.apiRoute/routeOrigin 대응).
   const [routeOption, setRouteOption] = useState<RouteOption>(initialRoute);
   const [routeOrigin, setRouteOrigin] = useState<LatLng>(origin);
+  // null = 아직 GPS 위치를 못 받음(첫 fix 전) — 지도는 전체 경로를 그대로 보여준다.
   const [livePosition, setLivePosition] = useState<LatLng | null>(origin);
   const [currentStepIdx, setCurrentStepIdx] = useState(0);
   const [timeLeft, setTimeLeft] = useState(() => parseEtaMinutes(initialRoute.time, 24)); // 단계 없을 때 폴백 카운트다운(분)
-  const [activeShare, setActiveShare] = useState<CreateShareResponse | null>(null);
-  const [isGuardianWatching, setGuardianWatching] = useState(false);
-  // 위치 전송 상태 — 'delayed'(일시 실패, 회복되면 자동 해제) / 'expired'(서버 만료, 재시작 필요). 전송이 끊긴 걸 사용자에게 알린다.
-  const [shareStatus, setShareStatus] = useState<'ok' | 'delayed' | 'expired'>('ok');
   // 미도착 안전망: 예정 도착 시각이 지나도 미도착이면 보호자 알림 유도 카드를 띄운다.
   const [checkInOpen, setCheckInOpen] = useState(false);
   const navStartedAtRef = useRef(Date.now()); // 길안내 시작 시각(예정 도착 시각 기준). 네이티브는 trip 미영속이라 진입 시 캡처.
@@ -147,23 +121,19 @@ export function NavigationScreen({ navigation, route }: Props) {
   const distanceText: string = remainingDistanceM != null ? formatDistanceKo(remainingDistanceM) : routeOption.dist;
   const minutesLeft: number = remainingTimeS != null ? Math.max(1, Math.round(remainingTimeS / 60)) : timeLeft;
 
-  // ---- 최신값을 콜백/루프에서 재구독 없이 읽기 위한 ref들 ----
+  // 위치 공유 세션(생성·5초 전송·백그라운드·시청 확인·종료)은 화면 전용 훅으로 내렸다 — UI는 링크·상태만 읽는다.
+  const { shareUrl, shareStatus, isGuardianWatching, endShareSession } = useShareSession(
+    livePosition,
+    remainingDistanceM,
+    remainingTimeS,
+    initialEtaMin,
+  );
+
+  // 다음 단계 근접 판정에서 최신 steps를 재구독 없이 읽기 위한 ref.
   const stepsRef = useRef(steps);
   useEffect(() => {
     stepsRef.current = steps;
   }, [steps]);
-  const livePositionRef = useRef<LatLng | null>(livePosition);
-  useEffect(() => {
-    livePositionRef.current = livePosition;
-  }, [livePosition]);
-  const remainingRef = useRef<ShareRemaining>({ remainingM: remainingDistanceM, remainingS: remainingTimeS });
-  useEffect(() => {
-    remainingRef.current = { remainingM: remainingDistanceM, remainingS: remainingTimeS };
-  }, [remainingDistanceM, remainingTimeS]);
-  const activeShareRef = useRef<CreateShareResponse | null>(activeShare);
-  useEffect(() => {
-    activeShareRef.current = activeShare;
-  }, [activeShare]);
   // 도착 처리 1회 가드(자동 근접 + 수동 '귀가 완료' 중복 방지).
   const arrivedRef = useRef(false);
   // 도착 반경 안 연속 체류 틱 수(스트릭). 단발 GPS 튐으로 조기 도착 확정되지 않게 ARRIVAL_CONFIRM_SAMPLES 확인용.
@@ -193,12 +163,7 @@ export function NavigationScreen({ navigation, route }: Props) {
       return;
     }
     arrivedRef.current = true;
-    const share: CreateShareResponse | null = activeShareRef.current;
-    if (share) {
-      void endShare(share.token, share.ownerSecret).catch(() => {});
-    }
-    // 이 귀가는 끝났다 — 영속된 공유를 해제해 다음 귀가가 완료된 링크를 재사용하지 않게 한다.
-    void clearActiveShare();
+    endShareSession(); // 진행 중 공유 종료 + 영속 해제(멱등).
     setCheckInOpen(false); // 미도착 안전망 카드가 떠 있었다면 닫는다.
     navigation.replace('Arrived', { destinationName: destination.name });
   };
@@ -311,134 +276,9 @@ export function NavigationScreen({ navigation, route }: Props) {
     return () => clearInterval(timer);
   }, [steps.length]);
 
-  // 공유 세션(위치 추적 링크)을 진입 시 1회 확보한다 — 공유 버튼을 누르면 이 링크가 즉시 공유되고, 아래 루프가 위치를 전송한다.
-  // 진행 중(만료 전) 공유가 영속돼 있으면 같은 토큰으로 재개한다 — 앱이 회수/재시작돼도 보호자에게 보낸 링크가 죽지 않게(귀가 1회 = URL 1개).
-  useEffect(() => {
-    let cancelled = false;
-    const ensureShare = async () => {
-      const existing: CreateShareResponse | null = await loadActiveShare();
-      if (cancelled) {
-        return;
-      }
-      if (existing) {
-        setActiveShare(existing);
-        return;
-      }
-      try {
-        // ETA(분→초)를 함께 보내 서버 미도착 감시의 기준 시각을 잡게 한다(E 의 initialEtaMin 재사용).
-        const created: CreateShareResponse = await createShare(1, initialEtaMin * 60);
-        if (cancelled) {
-          return;
-        }
-        setActiveShare(created);
-        await saveActiveShare(created); // 재시작 후 재사용을 위해 영속.
-      } catch {
-        // 생성 실패 시 링크 없이 진행(공유 버튼은 '준비 중' 안내). 조용히 폴백한다.
-      }
-    };
-    void ensureShare();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  // 공유 중 현재 위치+잔여 거리/시간을 5초마다 전송한다(보호자 뷰어 실시간 갱신). 언마운트 시 중단.
-  useEffect(() => {
-    if (!activeShare) {
-      return;
-    }
-    setShareStatus('ok'); // 새 공유 세션마다 전송 상태를 초기화한다.
-    let clearDelayedTimer: ReturnType<typeof setTimeout> | null = null;
-    const cancelDelayedClear = () => {
-      if (clearDelayedTimer !== null) {
-        clearTimeout(clearDelayedTimer);
-        clearDelayedTimer = null;
-      }
-    };
-    const handle = startShareLocationLoop(activeShare.token, {
-      getLocation: () => livePositionRef.current,
-      getRemaining: () => remainingRef.current,
-      ownerSecret: activeShare.ownerSecret,
-      onExpired: () => {
-        // 서버가 공유를 만료시킴(TTL 초과 등) — 사용자는 계속 공유 중이라 착각하므로 명확히 알린다.
-        cancelDelayedClear();
-        setShareStatus('expired');
-      },
-      onError: () => {
-        // 일시 전송 실패 — '지연 중'만 표시하고, 전송이 회복되면(추가 오류 없이 2주기 경과) 자동으로 사라진다.
-        setShareStatus((prev) => (prev === 'expired' ? prev : 'delayed'));
-        cancelDelayedClear();
-        clearDelayedTimer = setTimeout(() => {
-          setShareStatus((prev) => (prev === 'delayed' ? 'ok' : prev));
-        }, SHARE_LOCATION_INTERVAL_MS * 2);
-      },
-    });
-    return () => {
-      cancelDelayedClear();
-      handle.stop();
-    };
-  }, [activeShare]);
-
-  // F1 백그라운드 위치 공유 — 권한 선요청: iOS는 '항상 허용'을 포그라운드에서만 물을 수 있으므로, 공유가 준비되면
-  // 미리 백그라운드 위치 권한을 요청해 둔다. 거부돼도 조용히 진행한다(포그라운드-only 로 degrade — 아래 게이트가 no-op).
-  useEffect(() => {
-    if (!activeShare) {
-      return;
-    }
-    void requestBackgroundShareLocationPermission();
-  }, [activeShare]);
-
-  // F1 백그라운드 위치 공유 — AppState 게이트: 앱이 백그라운드로 가면(포그라운드 전송 루프가 얼어붙는다) OS 백그라운드
-  // 위치 태스크로 전환해 보호자에게 위치가 계속 흐르게 하고, 포그라운드로 돌아오면 태스크를 멈춰 루프에 다시 맡긴다
-  // (두 경로 동시 전송 방지·배터리 절약). 공유 중일 때만 동작한다.
-  useEffect(() => {
-    if (!activeShare) {
-      return;
-    }
-    const syncBackgroundTracking = (state: AppStateStatus) => {
-      if (state === 'active') {
-        void stopBackgroundShareLocation();
-      } else {
-        void startBackgroundShareLocation();
-      }
-    };
-    const subscription: NativeEventSubscription = AppState.addEventListener('change', syncBackgroundTracking);
-    return () => {
-      subscription.remove();
-      void stopBackgroundShareLocation(); // 화면 이탈(도착·뒤로가기) 시 반드시 중단한다.
-    };
-  }, [activeShare]);
-
-  // 보호자가 실제로 공유 위치를 보고 있는지 5초마다 확인한다(공유 중일 때만). owner_secret 조회라 시청자로 집계되지 않는다.
-  useEffect(() => {
-    if (!activeShare) {
-      setGuardianWatching(false);
-      return;
-    }
-    let stopped = false;
-    const check = async () => {
-      try {
-        const watching = await getShareWatching(activeShare.token, activeShare.ownerSecret);
-        if (!stopped) {
-          setGuardianWatching(watching);
-        }
-      } catch {
-        if (!stopped) {
-          setGuardianWatching(false);
-        }
-      }
-    };
-    void check();
-    const timer: NodeJS.Timeout = setInterval(() => void check(), 5000);
-    return () => {
-      stopped = true;
-      clearInterval(timer);
-    };
-  }, [activeShare]);
-
   // 공유 버튼 — 위치 링크를 OS 공유 시트로 바로 공유한다(RN Share). 링크는 진입 시 미리 만들어 둔다.
   const handleShareLink = async () => {
-    const url: string | undefined = activeShare?.shareUrl;
+    const url: string | null = shareUrl;
     if (!url) {
       Alert.alert('공유 준비 중', '공유 링크를 준비하고 있어요. 잠시 후 다시 눌러 주세요.');
       return;
@@ -453,7 +293,7 @@ export function NavigationScreen({ navigation, route }: Props) {
   // 미도착 안전망 — 보호자에게 지연을 알린다(자동 전송 아님, 사용자 액션). 공유 중이면 실시간 위치 링크를 함께 보낸다.
   const handleCheckInNotify = async () => {
     try {
-      await Share.share({ message: composeRunningLateMessage(destination.name, activeShareRef.current?.shareUrl ?? null) });
+      await Share.share({ message: composeRunningLateMessage(destination.name, shareUrl) });
     } catch {
       Alert.alert('알림', '알림 전송에 실패했어요. 다시 시도해 주세요.');
     }
@@ -571,137 +411,3 @@ export function NavigationScreen({ navigation, route }: Props) {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  root: { flex: 1, justifyContent: 'flex-end', backgroundColor: colors.bgElevated },
-  map: { ...StyleSheet.absoluteFillObject },
-  topSafe: { position: 'absolute', top: 0, left: 0, right: 0 },
-  topRow: { paddingHorizontal: spacing(3), paddingTop: spacing(3) },
-  backButton: {
-    width: 44,
-    height: 44,
-    borderRadius: radius.full,
-    backgroundColor: 'rgba(30,41,59,0.9)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  backButtonText: { color: '#e2e8f0', fontSize: 30, lineHeight: 30, fontWeight: '600' },
-  watchingBanner: {
-    marginTop: spacing(3),
-    marginHorizontal: spacing(4),
-    backgroundColor: 'rgba(16,185,129,0.15)',
-    borderWidth: 1,
-    borderColor: 'rgba(16,185,129,0.4)',
-    borderRadius: radius.md,
-    paddingHorizontal: spacing(4),
-    paddingVertical: spacing(3),
-  },
-  watchingText: { color: colors.primary, fontSize: 14, fontWeight: '700', textAlign: 'center' },
-  shareExpiredBanner: {
-    marginTop: spacing(3),
-    marginHorizontal: spacing(4),
-    backgroundColor: 'rgba(239,68,68,0.15)',
-    borderWidth: 1,
-    borderColor: 'rgba(239,68,68,0.45)',
-    borderRadius: radius.md,
-    paddingHorizontal: spacing(4),
-    paddingVertical: spacing(3),
-  },
-  shareExpiredText: { color: '#fca5a5', fontSize: 14, fontWeight: '700', textAlign: 'center' },
-  shareDelayedBanner: {
-    marginTop: spacing(3),
-    marginHorizontal: spacing(4),
-    backgroundColor: 'rgba(245,158,11,0.15)',
-    borderWidth: 1,
-    borderColor: 'rgba(245,158,11,0.45)',
-    borderRadius: radius.md,
-    paddingHorizontal: spacing(4),
-    paddingVertical: spacing(3),
-  },
-  shareDelayedText: { color: colors.amber, fontSize: 14, fontWeight: '700', textAlign: 'center' },
-  checkInCard: {
-    marginTop: spacing(3),
-    marginHorizontal: spacing(4),
-    backgroundColor: 'rgba(30,41,59,0.96)',
-    borderWidth: 1,
-    borderColor: 'rgba(245,158,11,0.5)',
-    borderRadius: radius.lg,
-    paddingHorizontal: spacing(4),
-    paddingVertical: spacing(4),
-  },
-  checkInTitle: { color: colors.text, fontSize: 15, fontWeight: '800' },
-  checkInDesc: { color: '#cbd5e1', fontSize: 13, marginTop: spacing(1), lineHeight: 18 },
-  checkInActions: { flexDirection: 'row', gap: spacing(2), marginTop: spacing(3) },
-  checkInNotify: {
-    flex: 1,
-    height: 44,
-    borderRadius: radius.md,
-    backgroundColor: colors.amber,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  checkInNotifyText: { color: '#451a03', fontSize: 14, fontWeight: '800' },
-  checkInClose: {
-    height: 44,
-    paddingHorizontal: spacing(4),
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.panelSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  checkInCloseText: { color: colors.textMuted, fontSize: 14, fontWeight: '700' },
-  checkInPressed: { opacity: 0.85 },
-  turnBanner: {
-    marginTop: spacing(3),
-    marginHorizontal: spacing(4),
-    backgroundColor: 'rgba(30,41,59,0.94)',
-    borderWidth: 1,
-    borderColor: colors.panelSoft,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing(4),
-    paddingVertical: spacing(3),
-  },
-  turnText: { color: colors.text, fontSize: 16, fontWeight: '700' },
-  // 일반 흐름의 마지막 자식으로 두고 root 의 justifyContent:'flex-end' 로 바닥에 붙인다.
-  // (position:'absolute'+bottom:0 은 부모의 '측정된' 높이에 의존해, root 가 화면보다
-  //  짧게 잡히는 환경에서 그만큼 떠버렸다.)
-  bottomSafe: { width: '100%' },
-  bottomBar: {
-    backgroundColor: colors.panel,
-    borderTopLeftRadius: 32,
-    borderTopRightRadius: 32,
-    borderTopWidth: 1,
-    borderTopColor: colors.panelSoft,
-    paddingHorizontal: spacing(6),
-    paddingTop: spacing(5),
-    paddingBottom: spacing(6),
-  },
-  remainingRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing(2), marginBottom: spacing(4) },
-  minutes: { color: '#f8fafc', fontSize: 40, fontWeight: '800' },
-  minutesUnit: { color: colors.textDim, fontSize: 24, fontWeight: '800' },
-  almost: { color: '#f8fafc', fontSize: 28, fontWeight: '800' },
-  remainingMeta: { color: '#cbd5e1', fontSize: 17, fontWeight: '600' },
-  buttonRow: { flexDirection: 'row', gap: spacing(3) },
-  shareButton: {
-    height: 56,
-    paddingHorizontal: spacing(6),
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.panelSoft,
-    backgroundColor: 'rgba(15,23,42,0.5)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  shareButtonText: { color: colors.text, fontSize: 16, fontWeight: '700' },
-  arriveButton: {
-    flex: 1,
-    height: 56,
-    borderRadius: radius.lg,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  arriveButtonText: { color: colors.primaryInk, fontSize: 17, fontWeight: '800' },
-  pressed: { opacity: 0.85 },
-});

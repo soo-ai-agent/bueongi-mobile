@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { colors, radius, spacing } from '../theme';
-import { searchPlaces } from '../api/places';
+import { colors } from '../theme';
 import { loadRecentDestinations, setSavedPlace, setSelectedDestination } from '../appData';
 import type { NativeDestination, SavedPlaceKey } from '../types';
 import type { RootStackParamList } from '../navigationTypes';
+import { usePlaceSearch } from './usePlaceSearch';
+import { styles } from './PlaceSearchScreen.styles';
 
 /**
  * 장소검색(네이티브) — 웹 `src/pages/PlaceSearch.tsx`의 RN 이식.
@@ -21,25 +22,20 @@ import type { RootStackParamList } from '../navigationTypes';
 
 const SAVED_PLACE_LABELS: Record<SavedPlaceKey, string> = { home: '집', school: '학교', work: '회사' };
 
-const SEARCH_DEBOUNCE_MS: number = 300;
-
 type Props = NativeStackScreenProps<RootStackParamList, 'PlaceSearch'>;
 
 export function PlaceSearchScreen({ navigation, route }: Props) {
+  // null = 자주 가는 장소 저장 모드가 아님(일반 목적지 검색).
   const saveAs: SavedPlaceKey | null = route.params?.saveAs ?? null;
   const asOrigin = Boolean(route.params?.asOrigin);
   const saveLabel: string | null = saveAs ? SAVED_PLACE_LABELS[saveAs] : null;
 
   const [keyword, setKeyword] = useState('');
-  const [results, setResults] = useState<NativeDestination[]>([]);
   const [recents, setRecents] = useState<NativeDestination[]>([]);
-  const [searching, setSearching] = useState(false);
-  // 실검색이 막혔을 때의 사용자 안내(있으면 에러 상태 + 재시도). 단순 무결과는 problem=null.
-  const [problem, setProblem] = useState(false);
-  // 재시도 트리거 — 값이 바뀌면 검색 effect가 다시 실행된다.
-  const [retryNonce, setRetryNonce] = useState(0);
 
   const trimmed: string = keyword.trim();
+  // 검색 호출·디바운스·취소는 화면 전용 훅으로 내린다(UI는 결과/로딩/문제만 읽는다).
+  const { results, searching, problem, retry } = usePlaceSearch(keyword);
 
   useEffect(() => {
     let active = true;
@@ -52,51 +48,6 @@ export function PlaceSearchScreen({ navigation, route }: Props) {
       active = false;
     };
   }, []);
-
-  useEffect(() => {
-    if (!trimmed) {
-      setResults([]);
-      setProblem(false);
-      setSearching(false);
-      return;
-    }
-
-    const controller: AbortController = new AbortController();
-    let active = true;
-    setSearching(true);
-    setProblem(false);
-
-    // 모바일 타이핑마다 백엔드를 때리지 않도록 디바운스 + 이전 요청 취소.
-    const timer: NodeJS.Timeout = setTimeout(() => {
-      searchPlaces(keyword, controller.signal)
-        .then((found) => {
-          if (!active) {
-            return;
-          }
-          setResults(found);
-          setProblem(false);
-        })
-        .catch((error) => {
-          if (!active || controller.signal.aborted) {
-            return;
-          }
-          console.warn('[장소검색 실패]', error);
-          setResults([]);
-          setProblem(true);
-        })
-        .finally(() => {
-          if (active) {
-            setSearching(false);
-          }
-        });
-    }, SEARCH_DEBOUNCE_MS);
-
-    return () => {
-      active = false;
-      controller.abort();
-      clearTimeout(timer);
-    };
-  }, [keyword, trimmed, retryNonce]);
 
   const handleSelect = async (place: NativeDestination) => {
     if (asOrigin) {
@@ -186,7 +137,7 @@ export function PlaceSearchScreen({ navigation, route }: Props) {
             <Text style={styles.stateTitle}>검색 결과를 불러올 수 없어요</Text>
             <Text style={styles.stateDesc}>잠시 후 다시 시도하거나, 다른 검색어로 검색해 보세요.</Text>
             <Pressable
-              onPress={() => setRetryNonce((n) => n + 1)}
+              onPress={retry}
               accessibilityRole="button"
               style={({ pressed }) => [styles.retryButton, pressed && styles.pressed]}
             >
@@ -229,87 +180,3 @@ function ResultRow({ place, onPress }: { place: NativeDestination; onPress: () =
     </Pressable>
   );
 }
-
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bgElevated },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing(2),
-    paddingHorizontal: spacing(3),
-    paddingVertical: spacing(3),
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  backButton: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  backButtonText: { color: '#cbd5e1', fontSize: 32, lineHeight: 32, fontWeight: '600' },
-  searchBar: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing(2),
-    backgroundColor: colors.panel,
-    borderWidth: 1,
-    borderColor: colors.panelSoft,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing(3),
-    height: 46,
-  },
-  searchIcon: { fontSize: 16 },
-  searchInput: { flex: 1, color: colors.text, fontSize: 16, padding: 0 },
-  clearIcon: { color: colors.textDim, fontSize: 16, paddingHorizontal: 4 },
-  scrollContent: { paddingBottom: spacing(8) },
-  saveNotice: {
-    marginHorizontal: spacing(4),
-    marginTop: spacing(4),
-    backgroundColor: 'rgba(59,130,246,0.1)',
-    borderWidth: 1,
-    borderColor: 'rgba(59,130,246,0.2)',
-    paddingHorizontal: spacing(4),
-    paddingVertical: spacing(3),
-    borderRadius: radius.md,
-  },
-  saveNoticeText: { color: '#cbd5e1', fontSize: 14, lineHeight: 20 },
-  saveNoticeStrong: { color: colors.blue, fontWeight: '700' },
-  section: { padding: spacing(6), gap: spacing(2) },
-  sectionTitle: { color: colors.text, fontSize: 16, fontWeight: '700', marginBottom: spacing(2) },
-  emptyText: { color: colors.textDim, fontSize: 14, paddingVertical: spacing(4) },
-  resultList: { paddingTop: spacing(1) },
-  resultRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing(4),
-    paddingHorizontal: spacing(5),
-    paddingVertical: spacing(4),
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(51,65,85,0.5)',
-  },
-  resultRowPressed: { backgroundColor: colors.panel },
-  resultIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.full,
-    backgroundColor: colors.panel,
-    borderWidth: 1,
-    borderColor: colors.panelSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  resultIconText: { fontSize: 18 },
-  resultBody: { flex: 1 },
-  resultName: { color: colors.text, fontSize: 16, fontWeight: '700' },
-  resultAddress: { color: colors.textDim, fontSize: 13, marginTop: 2 },
-  stateBox: { alignItems: 'center', justifyContent: 'center', paddingTop: spacing(20), paddingHorizontal: spacing(8), gap: spacing(3) },
-  stateEmoji: { fontSize: 36 },
-  stateTitle: { color: colors.text, fontSize: 16, fontWeight: '700', textAlign: 'center' },
-  stateDesc: { color: colors.textDim, fontSize: 14, textAlign: 'center', lineHeight: 20 },
-  retryButton: {
-    marginTop: spacing(1),
-    backgroundColor: colors.blue,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing(5),
-    paddingVertical: spacing(3),
-  },
-  retryButtonText: { color: '#ffffff', fontSize: 14, fontWeight: '700' },
-  pressed: { opacity: 0.85 },
-});
