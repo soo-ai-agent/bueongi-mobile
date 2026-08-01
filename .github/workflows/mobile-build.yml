@@ -1,0 +1,47 @@
+name: Mobile — EAS Build (Expo)
+
+# 부엉이 Expo 앱(mobile/)을 EAS(Expo 클라우드)로 빌드한다. 수동 실행 전용.
+# 사전 준비(1회): (1) Expo 계정 생성, (2) `cd mobile && npx eas init` 로 프로젝트 연결
+#   (app.json 에 extra.eas.projectId 생성), (3) 저장소 Secrets 에 EXPO_TOKEN 추가(Expo access token).
+# 빌드는 Expo 클라우드에서 수행되며, 결과 아티팩트(APK/AAB/IPA)는 EAS 대시보드에서 받는다.
+
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: 'EAS 빌드 프로파일 (eas.json)'
+        type: choice
+        options: [development, preview, production]
+        default: preview
+      platform:
+        description: '플랫폼'
+        type: choice
+        options: [android, ios, all]
+        default: android
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Setup EAS CLI
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: EAS Build
+        run: eas build --non-interactive --profile ${{ inputs.profile }} --platform ${{ inputs.platform }}
