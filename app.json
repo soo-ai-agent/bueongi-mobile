@@ -1,0 +1,66 @@
+{
+  "expo": {
+    "name": "부엉이",
+    "slug": "bueongi",
+    "scheme": "bueongi",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0f172a",
+    "icon": "./assets/icon.png",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "ai.soo.bueongi",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "안심 귀갓길 안내와 위치 공유를 위해 현재 위치를 사용합니다.",
+        "NSUserTrackingUsageDescription": "맞춤형 광고 제공을 위해 사용됩니다."
+      }
+    },
+    "android": {
+      "package": "ai.soo.bueongi",
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "INTERNET"
+      ],
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0f172a"
+      }
+    },
+    "plugins": [
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 220,
+          "backgroundColor": "#0f172a"
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "안심 귀갓길 안내와 위치 공유를 위해 앱이 백그라운드에 있을 때도 위치를 사용합니다. 보호자에게 실시간 위치를 계속 전달합니다.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ],
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
+          "iosAppId": "ca-app-pub-3940256099942544~1458002511"
+        }
+      ],
+      "expo-asset"
+    ],
+    "extra": {
+      "webAppUrl": "https://localhost:3619",
+      "apiBaseUrl": "https://localhost:3619",
+      "kakaoJsKey": "",
+      "admobInterstitialId": "",
+      "admobNativeId": ""
+    }
+  }
+}
