@@ -21,7 +21,12 @@
       "permissions": [
         "ACCESS_FINE_LOCATION",
         "ACCESS_COARSE_LOCATION",
-        "INTERNET"
+        "INTERNET",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_BACKGROUND_LOCATION",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_LOCATION"
       ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
@@ -60,7 +65,11 @@
       "apiBaseUrl": "https://localhost:3619",
       "kakaoJsKey": "",
       "admobInterstitialId": "",
-      "admobNativeId": ""
-    }
+      "admobNativeId": "",
+      "eas": {
+        "projectId": "19a9c0ae-5c2a-442b-b775-42b899748dd9"
+      }
+    },
+    "owner": "soo-ai-agent"
   }
 }
