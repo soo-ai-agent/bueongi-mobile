@@ -93,7 +93,7 @@ export function ConfirmLocationScreen({ navigation, route }: Props) {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bgElevated },
+  root: { flex: 1, justifyContent: 'flex-end', backgroundColor: colors.bgElevated },
   map: { ...StyleSheet.absoluteFillObject },
   crosshairWrap: { ...StyleSheet.absoluteFillObject, alignItems: 'center', justifyContent: 'center' },
   crosshair: { fontSize: 32, color: colors.primary, opacity: 0.5, marginBottom: 48 },
@@ -118,7 +118,10 @@ const styles = StyleSheet.create({
     borderColor: colors.panelSoft,
   },
   headerPillText: { color: colors.text, fontWeight: '700', fontSize: 14 },
-  sheetSafe: { position: 'absolute', bottom: 0, left: 0, right: 0 },
+  // 일반 흐름의 마지막 자식으로 두고 root 의 justifyContent:'flex-end' 로 바닥에 붙인다.
+  // (position:'absolute'+bottom:0 은 부모의 '측정된' 높이에 의존해, root 가 화면보다
+  //  짧게 잡히는 환경에서 그만큼 떠버렸다.)
+  sheetSafe: { width: '100%' },
   sheet: {
     backgroundColor: colors.bgElevated,
     borderTopLeftRadius: 32,

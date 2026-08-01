@@ -145,7 +145,7 @@ export function RouteDetailScreen({ navigation, route }: Props) {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.panel },
+  root: { flex: 1, justifyContent: 'flex-end', backgroundColor: colors.panel },
   map: { ...StyleSheet.absoluteFillObject },
   headerSafe: { position: 'absolute', top: 0, left: 0, right: 0 },
   header: { paddingHorizontal: spacing(3), paddingTop: spacing(3) },
@@ -158,7 +158,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   headerButtonText: { color: '#e2e8f0', fontSize: 28, lineHeight: 28, fontWeight: '600' },
-  sheetSafe: { position: 'absolute', bottom: 0, left: 0, right: 0 },
+  // 일반 흐름의 마지막 자식으로 두고 root 의 justifyContent:'flex-end' 로 바닥에 붙인다.
+  // (position:'absolute'+bottom:0 은 부모의 '측정된' 높이에 의존해, root 가 화면보다
+  //  짧게 잡히는 환경에서 그만큼 떠버렸다.)
+  sheetSafe: { width: '100%' },
   sheet: {
     maxHeight: '62%',
     backgroundColor: colors.panel,

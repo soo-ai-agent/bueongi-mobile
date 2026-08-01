@@ -573,7 +573,7 @@ export function NavigationScreen({ navigation, route }: Props) {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bgElevated },
+  root: { flex: 1, justifyContent: 'flex-end', backgroundColor: colors.bgElevated },
   map: { ...StyleSheet.absoluteFillObject },
   topSafe: { position: 'absolute', top: 0, left: 0, right: 0 },
   topRow: { paddingHorizontal: spacing(3), paddingTop: spacing(3) },
@@ -663,7 +663,10 @@ const styles = StyleSheet.create({
     paddingVertical: spacing(3),
   },
   turnText: { color: colors.text, fontSize: 16, fontWeight: '700' },
-  bottomSafe: { position: 'absolute', bottom: 0, left: 0, right: 0 },
+  // 일반 흐름의 마지막 자식으로 두고 root 의 justifyContent:'flex-end' 로 바닥에 붙인다.
+  // (position:'absolute'+bottom:0 은 부모의 '측정된' 높이에 의존해, root 가 화면보다
+  //  짧게 잡히는 환경에서 그만큼 떠버렸다.)
+  bottomSafe: { width: '100%' },
   bottomBar: {
     backgroundColor: colors.panel,
     borderTopLeftRadius: 32,
