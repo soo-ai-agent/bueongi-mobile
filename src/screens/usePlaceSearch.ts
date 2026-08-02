@@ -36,7 +36,7 @@ export function usePlaceSearch(keyword: string): PlaceSearchState {
     }
 
     const controller: AbortController = new AbortController();
-    let active = true;
+    let active: boolean = true;
     setSearching(true);
     setProblem(false);
 

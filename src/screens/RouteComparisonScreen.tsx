@@ -62,7 +62,7 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
       setDestination(paramDestination);
       return;
     }
-    let active = true;
+    let active: boolean = true;
     loadSelectedDestination().then((loaded) => {
       if (active && loaded) {
         setDestination(loaded);

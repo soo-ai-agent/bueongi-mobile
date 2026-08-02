@@ -38,7 +38,7 @@ export default function App() {
   const [initialRoute, setInitialRoute] = useState<keyof RootStackParamList | null>(null);
 
   useEffect(() => {
-    let active = true;
+    let active: boolean = true;
     hasSeenOnboarding().then((seen) => {
       if (active) {
         setInitialRoute(seen ? 'Home' : 'Onboarding');

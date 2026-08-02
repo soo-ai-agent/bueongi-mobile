@@ -27,7 +27,7 @@ export function NativeAdCard({ admobNativeId }: { admobNativeId: string }) {
     if (!admob || adUnitId.length === 0) {
       return;
     }
-    let cancelled = false;
+    let cancelled: boolean = false;
     admob.NativeAd.createForAdRequest(adUnitId, { requestNonPersonalizedAdsOnly: true })
       .then((ad) => {
         if (cancelled) {

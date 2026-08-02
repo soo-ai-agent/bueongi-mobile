@@ -62,7 +62,7 @@ export function HomeScreen({ navigation }: Props) {
   // 화면 진입/복귀마다 공유 저장소를 재조회한다(경로선택으로 추가된 최근 목적지가 즉시 반영되게).
   useFocusEffect(
     useCallback(() => {
-      let active = true;
+      let active: boolean = true;
       void Promise.all([loadSavedPlaces(), loadRecentDestinations()]).then(([places, loadedRecents]) => {
         if (active) {
           setSavedPlaces(places);

@@ -36,7 +36,7 @@ export function useSafeRoutes(
     }
 
     const controller: AbortController = new AbortController();
-    let active = true;
+    let active: boolean = true;
     setRouteOptions([]);
     setRoutesLoading(true);
     setRoutesError(null);

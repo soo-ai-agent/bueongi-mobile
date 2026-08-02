@@ -184,7 +184,7 @@ export function NavigationScreen({ navigation, route }: Props) {
   // 실시간 GPS 추적: 현재 위치 갱신 + 다음 단계 근접 시 전진 + 경로 이탈 감지. 마운트 1회 구독, 언마운트 시 remove.
   useEffect(() => {
     let subscription: Location.LocationSubscription | null = null;
-    let cancelled = false;
+    let cancelled: boolean = false;
     const start = async () => {
       let permission: Location.LocationPermissionResponse;
       try {

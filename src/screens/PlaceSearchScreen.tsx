@@ -38,7 +38,7 @@ export function PlaceSearchScreen({ navigation, route }: Props) {
   const { results, searching, problem, retry } = usePlaceSearch(keyword);
 
   useEffect(() => {
-    let active = true;
+    let active: boolean = true;
     loadRecentDestinations().then((loaded) => {
       if (active) {
         setRecents(loaded);

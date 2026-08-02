@@ -39,8 +39,8 @@ export function haversineMeters(a: LatLng, b: LatLng): number {
 
 /** 경로(폴리라인) 전체 길이(m). 좌표가 2개 미만이면 0. */
 export function pathLengthMeters(path: LatLng[]): number {
-  let total = 0;
-  for (let i = 1; i < path.length; i += 1) {
+  let total: number = 0;
+  for (let i: number = 1; i < path.length; i += 1) {
     total += haversineMeters(path[i - 1], path[i]);
   }
   return total;
@@ -70,7 +70,7 @@ export function projectOntoPath(path: LatLng[], current: LatLng): PathProjection
   }
 
   let best: PathProjection = { segmentIndex: 0, point: first, distanceM: Infinity };
-  for (let i = 0; i < path.length - 1; i += 1) {
+  for (let i: number = 0; i < path.length - 1; i += 1) {
     const a = toXY(path[i]);
     const b = toXY(path[i + 1]);
     const abx: number = b.x - a.x;

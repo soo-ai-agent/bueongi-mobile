@@ -23,7 +23,7 @@ export function EmergencyContactScreen({ navigation }: Props) {
   const [phone, setPhone] = useState('');
 
   useEffect(() => {
-    let active = true;
+    let active: boolean = true;
     loadContacts().then((loaded) => {
       if (active) {
         setContacts(loaded);

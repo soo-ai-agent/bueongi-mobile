@@ -63,7 +63,7 @@ export function useShareSession(
   // 공유 세션(위치 추적 링크)을 진입 시 1회 확보한다 — 공유 버튼을 누르면 이 링크가 즉시 공유되고, 아래 루프가 위치를 전송한다.
   // 진행 중(만료 전) 공유가 영속돼 있으면 같은 토큰으로 재개한다 — 앱이 회수/재시작돼도 보호자에게 보낸 링크가 죽지 않게(귀가 1회 = URL 1개).
   useEffect(() => {
-    let cancelled = false;
+    let cancelled: boolean = false;
     const ensureShare = async () => {
       const existing: CreateShareResponse | null = await loadActiveShare();
       if (cancelled) {
@@ -164,7 +164,7 @@ export function useShareSession(
       setGuardianWatching(false);
       return;
     }
-    let stopped = false;
+    let stopped: boolean = false;
     const check = async () => {
       try {
         const watching = await getShareWatching(activeShare.token, activeShare.ownerSecret);

@@ -253,7 +253,7 @@ export interface ShareLocationLoopHandle {
  */
 export function startShareLocationLoop(token: string, options: ShareLocationLoopOptions): ShareLocationLoopHandle {
   const intervalMs: number = options.intervalMs ?? SHARE_LOCATION_INTERVAL_MS;
-  let stopped = false;
+  let stopped: boolean = false;
   let timer: ReturnType<typeof setInterval> | null = null;
 
   const stop = () => {

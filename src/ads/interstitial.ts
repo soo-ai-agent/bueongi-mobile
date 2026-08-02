@@ -16,8 +16,8 @@ import { recordAdImpression } from './impression';
 const extra = (Constants.expoConfig?.extra ?? {}) as { admobInterstitialId?: string };
 
 let ad: InterstitialAd | null = null;
-let loaded = false;
-let showing = false;
+let loaded: boolean = false;
+let showing: boolean = false;
 
 /** 광고 인스턴스를 만들어 둔다. AdMob 미가용이면 null(호출부가 건너뛴다). */
 function ensureAd(): InterstitialAd | null {

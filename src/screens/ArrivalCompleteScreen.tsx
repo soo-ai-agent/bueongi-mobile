@@ -27,7 +27,7 @@ export function ArrivalCompleteScreen({ navigation, route }: Props) {
   const [primaryContact, setPrimaryContact] = useState<EmergencyContact | null>(null);
 
   useEffect(() => {
-    let active = true;
+    let active: boolean = true;
     loadContacts().then((contacts) => {
       if (active) {
         setPrimaryContact(contacts[0] ?? null);
