@@ -1,26 +1,33 @@
-import { useEffect, useState } from 'react';
-import { Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { colors } from '../theme';
-import { validateContactInput } from '../contactValidation';
-import { addContact, loadContacts, MAX_CONTACTS, removeContact, type EmergencyContact } from '../storage';
-import type { RootStackParamList } from '../navigationTypes';
-import { styles } from './EmergencyContactScreen.styles';
+import { useEffect, useState } from "react";
+import { colors } from "../theme";
+import {
+  Alert,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { styles } from "./EmergencyContactScreen.styles";
 
-/**
- * 긴급 연락처 관리(네이티브) — 웹 `src/pages/EmergencyContact.tsx`의 RN 이식.
- * 보호자 목록 조회·추가·삭제. 저장 실패는 삼키지 않고 정직하게 안내한다(웹과 동일 계약).
- * 연락처는 async-storage에 보관한다(온보딩 등록분과 같은 저장소).
- */
-
-type Props = NativeStackScreenProps<RootStackParamList, 'EmergencyContacts'>;
+import { validateContactInput } from "../contactValidation";
+import {
+  addContact,
+  loadContacts,
+  MAX_CONTACTS,
+  removeContact,
+  type EmergencyContact,
+} from "../storage";
+import type { RootStackParamList } from "../navigationTypes";
+type Props = NativeStackScreenProps<RootStackParamList, "EmergencyContacts">;
 
 export function EmergencyContactScreen({ navigation }: Props) {
   const [contacts, setContacts] = useState<EmergencyContact[]>([]);
   const [isAddFormOpen, setAddFormOpen] = useState(false);
-  const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
 
   useEffect(() => {
     let active: boolean = true;
@@ -35,25 +42,31 @@ export function EmergencyContactScreen({ navigation }: Props) {
   }, []);
 
   const resetForm = () => {
-    setName('');
-    setPhone('');
+    setName("");
+    setPhone("");
     setAddFormOpen(false);
   };
 
   const handleAdd = async () => {
     const valid = validateContactInput(name, phone);
     if (!valid.ok) {
-      Alert.alert('알림', valid.error);
+      Alert.alert("알림", valid.error);
       return;
     }
     const result = await addContact(valid.name, valid.phone);
     if (!result.added) {
-      Alert.alert('알림', `긴급 연락처는 최대 ${MAX_CONTACTS}명까지 등록할 수 있어요.`);
+      Alert.alert(
+        "알림",
+        `긴급 연락처는 최대 ${MAX_CONTACTS}명까지 등록할 수 있어요.`,
+      );
       return;
     }
     setContacts(result.contacts);
     if (!result.persisted) {
-      Alert.alert('알림', '저장 공간이 부족해 연락처를 저장하지 못했어요. 앱을 다시 켜면 사라질 수 있어요.');
+      Alert.alert(
+        "알림",
+        "저장 공간이 부족해 연락처를 저장하지 못했어요. 앱을 다시 켜면 사라질 수 있어요.",
+      );
     }
     resetForm();
   };
@@ -62,26 +75,38 @@ export function EmergencyContactScreen({ navigation }: Props) {
     const result = await removeContact(contact.id);
     setContacts(result.contacts);
     if (!result.persisted) {
-      Alert.alert('알림', '저장 공간 문제로 삭제가 저장되지 않았어요. 앱을 다시 켜면 다시 보일 수 있어요.');
+      Alert.alert(
+        "알림",
+        "저장 공간 문제로 삭제가 저장되지 않았어요. 앱을 다시 켜면 다시 보일 수 있어요.",
+      );
     }
   };
 
   return (
-    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
       <View style={styles.header}>
-        <Pressable onPress={() => navigation.goBack()} accessibilityRole="button" accessibilityLabel="뒤로 가기" style={styles.headerButton}>
+        <Pressable
+          onPress={() => navigation.goBack()}
+          accessibilityRole="button"
+          accessibilityLabel="뒤로 가기"
+          style={styles.headerButton}
+        >
           <Text style={styles.headerButtonText}>‹</Text>
         </Pressable>
         <Text style={styles.headerTitle}>긴급 연락처 관리</Text>
         <View style={styles.headerButton} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.notice}>
           <Text style={styles.noticeIcon}>ⓘ</Text>
           <Text style={styles.noticeText}>
-            위급 상황에서 길안내 화면의 '긴급 도움'을 누르면 112 전화, 보호자에게 바로 전화, 위치 링크가 담긴 긴급
-            메시지 공유를 한 번에 할 수 있어요. 여기에 보호자를 등록해 두세요. (최대 {MAX_CONTACTS}명)
+            위급 상황에서 길안내 화면의 '긴급 도움'을 누르면 112 전화,
+            보호자에게 바로 전화, 위치 링크가 담긴 긴급 메시지 공유를 한 번에 할
+            수 있어요. 여기에 보호자를 등록해 두세요. (최대 {MAX_CONTACTS}명)
           </Text>
         </View>
 
@@ -99,7 +124,12 @@ export function EmergencyContactScreen({ navigation }: Props) {
               <Text style={styles.contactName}>{contact.name}</Text>
               <Text style={styles.contactPhone}>☎ {contact.phone}</Text>
             </View>
-            <Pressable onPress={() => handleRemove(contact)} accessibilityRole="button" accessibilityLabel={`${contact.name} 삭제`} style={styles.removeButton}>
+            <Pressable
+              onPress={() => handleRemove(contact)}
+              accessibilityRole="button"
+              accessibilityLabel={`${contact.name} 삭제`}
+              style={styles.removeButton}
+            >
               <Text style={styles.removeButtonText}>✕</Text>
             </Pressable>
           </View>
@@ -125,17 +155,29 @@ export function EmergencyContactScreen({ navigation }: Props) {
               style={styles.input}
             />
             <View style={styles.formActions}>
-              <Pressable onPress={resetForm} accessibilityRole="button" style={[styles.formButton, styles.formButtonSecondary]}>
+              <Pressable
+                onPress={resetForm}
+                accessibilityRole="button"
+                style={[styles.formButton, styles.formButtonSecondary]}
+              >
                 <Text style={styles.formButtonSecondaryText}>취소</Text>
               </Pressable>
-              <Pressable onPress={handleAdd} accessibilityRole="button" style={[styles.formButton, styles.formButtonPrimary]}>
+              <Pressable
+                onPress={handleAdd}
+                accessibilityRole="button"
+                style={[styles.formButton, styles.formButtonPrimary]}
+              >
                 <Text style={styles.formButtonPrimaryText}>등록</Text>
               </Pressable>
             </View>
           </View>
         ) : (
           contacts.length < MAX_CONTACTS && (
-            <Pressable onPress={() => setAddFormOpen(true)} accessibilityRole="button" style={styles.addButton}>
+            <Pressable
+              onPress={() => setAddFormOpen(true)}
+              accessibilityRole="button"
+              style={styles.addButton}
+            >
               <View style={styles.addButtonIcon}>
                 <Text style={styles.addButtonPlus}>＋</Text>
               </View>

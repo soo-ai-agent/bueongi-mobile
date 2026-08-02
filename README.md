@@ -1,21 +1,31 @@
-# 부엉이 모바일 (Expo 래퍼)
+# 부엉이 모바일
 
-기존 bueongi **웹앱을 React Native WebView로 감싼** Expo 앱이다. UI/화면은 웹앱(`../frontend-src/src`)을 그대로
-재사용하고, 웹에서 불가능한 것(**네이티브 AdMob 전면광고**)만 브리지로 잇는다.
+## 코드 스타일
 
-- 귀가 완료 → 웹이 `{ type: 'interstitial:show' }` 전송 → 네이티브가 실제 전면광고 노출 → 닫힘 시
-  `{ type: 'interstitial:dismissed' }` → 웹이 홈 이동을 잇는다.
-- 웹 측 배선: `../frontend-src/src/features/ads/nativeInterstitialBridge.ts` · `useInterstitialAd.ts`
-- 네이티브 측: `src/screens/WebAppScreen.tsx`(WebView + 메시지) · `src/useNativeInterstitial.ts`(AdMob)
+- React/TypeScript 코드는 간결하고 타입이 명확하게 읽히도록 작성한다.
+- 상태·종류·구분 코드처럼 허용 값이 정해진 집합은 문자열 리터럴 `type` 대신 enum으로 선언한다. enum 멤버는 `UPPER_SNAKE_CASE`로 작성하고 enum 멤버로 비교·할당한다.
+- 컴포넌트 스타일은 같은 폴더의 `컴포넌트명.styles.ts`에서 관리하고 `.tsx`에는 렌더링과 동작만 둔다.
+- 버튼·카드·빈 상태처럼 독립적인 UI는 컴포넌트로 분리하고 전용 스타일도 해당 컴포넌트와 함께 둔다. 의미 없는 단일 태그 분리는 피한다.
+- 스타일 이름이나 일부 값이 우연히 같아도 역할이 다르면 컴포넌트별로 유지한다. 의미와 전체 속성이 같고 함께 변경되는 값만 `theme.ts` 등으로 공유한다.
+- 초기값이나 함수 반환값으로 분명한 타입은 TypeScript 추론에 맡기고 중복 타입 표기를 피한다.
+- 백엔드 JSON 응답은 필드별 자료형이 선언된 DTO로 바로 받고 앱 모델로 변환한다. 백엔드가 보장하는 필드를 `typeof`로 중복 검사하지 않는다.
+- 선택 필드는 API 경계에서 빈 문자열·빈 배열·0으로 정규화한다. 내부에서 `null`과 `undefined`를 같은 의미로 섞어 쓰지 않는다.
+- 주석은 플랫폼 제약이나 비자명한 설계 이유에만 사용하고 코드·타입·함수명을 반복 설명하지 않는다.
+
+Expo와 React Native로 구현한 네이티브 앱이다. 사용자 화면은 React Native 컴포넌트로 렌더링하며,
+Kakao 지도만 `KakaoMapView` 내부의 제한된 WebView를 사용한다.
 
 ## 구조
-- `App.tsx` — 첫 화면은 **네이티브**(`HomeScreen`), '시작하기'로 웹앱(`WebAppScreen`) 진입. (네이티브 전환 시작점)
-- `src/screens/HomeScreen.tsx` — 진짜 RN 프리미티브로 만든 시작 화면. 하단에 네이티브 고급형 광고(`components/NativeAdCard.tsx`).
-- `src/screens/WebAppScreen.tsx` — 기존 웹앱 WebView + AdMob 전면광고 브리지.
-- 화면을 하나씩 네이티브로 옮기는 방법·순서: **`MIGRATION.md`**.
+
+- `App.tsx` — 온보딩 여부를 확인하고 네이티브 화면 스택을 구성한다.
+- `src/screens` — 홈, 장소 검색, 경로 비교·상세, 길안내, 도착 및 연락처 화면.
+- `src/components` — Kakao 지도와 네이티브 광고 등 재사용 컴포넌트.
+- `src/api` — 장소·경로·위치 공유 API와 백그라운드 위치 태스크.
+- `src/appData.ts`, `src/storage.ts` — AsyncStorage 기반 앱 상태 저장.
 - 아이콘/스플래시: `assets/`(부엉이 브랜드, `app.json`에 배선).
 
 ## EAS 빌드(클라우드)
+
 - CI: `../.github/workflows/mobile-build.yml`(수동 실행). 사전에 Expo 계정 + `npx eas init` + 저장소 Secret `EXPO_TOKEN` 필요.
 - 로컬: `npx eas build --profile preview --platform android`(APK). 프로파일은 `eas.json`.
 
@@ -26,32 +36,37 @@ cd mobile
 npm install
 ```
 
-### 1) Expo Go (빠른 확인 — WebView만, 광고 제외)
+### 1) Expo Go (빠른 확인 — 광고·백그라운드 위치 제외)
+
 ```bash
 npx expo start   # QR을 Expo Go 앱으로 스캔
 ```
-> `react-native-google-mobile-ads`는 네이티브 모듈이라 **Expo Go에선 광고가 뜨지 않는다**(WebView 화면만 확인).
+
+> `react-native-google-mobile-ads`와 백그라운드 위치는 Expo Go에서 동작하지 않는다.
 
 ### 2) Dev build (광고 포함 — 실제 동작)
+
 ```bash
 npx expo run:android   # 또는  npx expo run:ios   (Android Studio / Xcode 필요)
 # 또는 EAS dev client:  npx eas build --profile development --platform android
 ```
 
 ## 설정 (`app.json` → `expo.extra`)
-- `webAppUrl`: WebView가 로드할 bueongi 웹앱 URL. **기기에서 닿을 수 있어야 한다.**
-  - 운영: 배포된 https URL(유효 인증서).
-  - 로컬 dev: `https://<PC의 LAN IP>:3619`. 단, vite dev는 **자체서명 인증서**라 WebView가 거부한다 →
-    배포 URL이나 유효 인증서(사내 CA/터널)를 쓰는 걸 권장.
+
+- `apiBaseUrl`: 장소·경로·위치 공유 API 주소. 실기기에서는 개발 PC의 LAN 주소나 배포 주소를 사용한다.
+- `webAppUrl`: Kakao 지도 WebView의 base URL. Kakao 콘솔에 등록된 HTTPS origin을 사용한다.
+- `kakaoJsKey`: Kakao 지도 JavaScript 키.
 - `admobInterstitialId`: 전면광고 단위 ID. 비우면 Google **테스트 전면광고**(`TestIds.INTERSTITIAL`)가 뜬다(계정/수익화 불요).
 - `admobNativeId`: 네이티브 고급형 광고 단위 ID(홈 하단 `NativeAdCard`). 비우면 Google **테스트 네이티브 광고**(`TestIds.NATIVE`)가 뜬다.
 - `react-native-google-mobile-ads.android_app_id` / `ios_app_id`: 현재 **Google 테스트 App ID**. 실서비스는 콘솔 값으로 교체.
 
 > **광고 ID 두 종류**: "앱 ID"(`ca-app-pub-…~…`, 물결표)는 여기 `app.json`에, "광고 단위 ID"(`ca-app-pub-…/…`, 슬래시)는
-> 위 `extra`(네이티브) / 웹은 `.env`의 `VITE_ADMOB_*`에 넣는다. 웹은 AdMob SDK가 없어 **자리표시자**만, 실 광고는 이 네이티브 앱에서만 렌더된다.
+> 위 `extra`에 넣는다. 실 광고는 네이티브 앱에서만 렌더된다.
 
 ## 백그라운드 위치 공유 (F1)
+
 길안내 중 공유가 켜져 있으면, 앱이 백그라운드로 가거나 화면이 꺼져도 보호자에게 위치가 **계속** 전달된다.
+
 - **동작**: 포그라운드에선 `NavigationScreen`의 5초 전송 루프가(잔여 거리/시간 포함) 담당하고, 앱이 백그라운드로
   가면 `AppState` 게이트가 OS 백그라운드 위치 태스크(`src/api/backgroundShareLocation.ts`)로 전환해 좌표만 전송한다.
   포그라운드로 돌아오면 태스크를 멈춰 다시 루프에 맡긴다(이중 전송 방지). 헤드리스 태스크라 활성 공유는
@@ -63,8 +78,8 @@ npx expo run:android   # 또는  npx expo run:ios   (Android Studio / Xcode 필�
 - **권한 거부 시**: 조용히 포그라운드-only로 degrade한다(백그라운드 전환 시 전송이 멈추지만, 서버 워치독+보호자
   페이지가 '위치 멈춤/예정 초과'로 경고 — F2). **실기기 검증 필요**(이 환경은 tsc만 가능, 시뮬레이터·EAS 불가).
 
-## 알려진 제약 (정직)
-- **UI는 WebView 렌더**(진짜 네이티브 위젯 아님). 진짜 네이티브 UI가 필요하면 화면을 RN 프리미티브로 재작성해야 한다.
-- **Kakao 지도**: WebView가 로드하는 https 페이지에서 동작하며, Kakao 콘솔에 해당 도메인 등록이 필요할 수 있다.
-- **현재 위치**: iOS `NSLocationWhenInUseUsageDescription` / Android 위치 권한이 있어야 WebView geolocation이 동작한다(app.json에 선언됨).
-- **자체서명 인증서**: dev vite 서버(3619)는 자체서명이라 실기기 WebView에서 바로 안 열린다(위 webAppUrl 참고).
+## 알려진 제약
+
+- Kakao 지도는 컴포넌트 내부 WebView에서 동작하며 Kakao 콘솔 도메인 등록이 필요하다.
+- 위치 기능은 iOS와 Android의 위치 권한이 필요하다.
+- 광고와 백그라운드 위치는 Expo Go가 아닌 dev/EAS 빌드에서 검증해야 한다.

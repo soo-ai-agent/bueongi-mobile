@@ -1,54 +1,75 @@
-import { useEffect, useMemo, useRef } from 'react';
-import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import Constants from 'expo-constants';
-import { WebView } from 'react-native-webview';
-import { colors } from '../theme';
-import { styles } from './KakaoMapView.styles';
-
-/**
- * Kakao 지도(웹) 컴포넌트 — 화면은 네이티브, 지도만 작은 WebView로 Kakao 지도를 그대로 렌더한다.
- * (사용자가 고른 전환 방식: Kakao 데이터·룩 유지, 마커·경로선 재구현 불요.)
- *
- * center/markers/path props 가 바뀌면 reload 없이 injectJavaScript 로 지도만 갱신한다.
- * Kakao 도메인 심사를 통과하도록 [baseUrl] 을 콘솔에 등록된 origin(extra.webAppUrl)으로 준다.
- * kakaoJsKey 가 없으면 지도 대신 안내를 띄운다(깨진 지도 방지).
- */
-
+import { useEffect, useMemo, useRef } from "react";
+import { colors } from "../theme";
+import { Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { WebView } from "react-native-webview";
+import { KAKAO_JS_KEY, WEB_APP_URL } from "../config";
+import type { MapMarkerType } from "../types";
+import { styles } from "./KakaoMapView.styles";
 export interface LatLng {
   lat: number;
   lng: number;
 }
 
 export interface MapMarker extends LatLng {
-  /** 마커 종류 — 이모지로 표기. start/end 는 출발·도착. */
-  type?: 'cctv' | 'bell' | 'store' | 'police' | 'safehouse' | 'lamp' | 'start' | 'end' | 'me';
+  type?: MapMarkerType;
   label?: string;
+  name?: string;
+  purpose?: string;
+  cameraCount?: number;
+  address?: string;
+  phone?: string;
 }
 
 interface KakaoMapViewProps {
   center: LatLng;
-  /** 확대 수준(작을수록 확대). 기본 4. */
   level?: number;
   markers?: MapMarker[];
-  /** 경로 폴리라인 좌표열. */
   path?: LatLng[];
   style?: StyleProp<ViewStyle>;
 }
 
-const extra = (Constants.expoConfig?.extra ?? {}) as { kakaoJsKey?: string; webAppUrl?: string };
-const KAKAO_JS_KEY: string = extra.kakaoJsKey ?? '';
-const BASE_URL: string = extra.webAppUrl ?? 'https://localhost:3619';
+const BASE_URL = WEB_APP_URL;
 
-const MARKER_EMOJI: Record<NonNullable<MapMarker['type']>, string> = {
-  cctv: '📹',
-  bell: '🔔',
-  store: '🏪',
-  police: '🚓',
-  safehouse: '🏠',
-  lamp: '💡',
-  start: '📍',
-  end: '🏁',
-  me: '🦉',
+const MARKER_BORDER: Record<NonNullable<MapMarker["type"]>, string> = {
+  cctv: "#34d399",
+  bell: "#f87171",
+  store: "#60a5fa",
+  police: "#3b82f6",
+  safehouse: "#a78bfa",
+  lamp: "#fbbf24",
+  start: "#475569",
+  end: "#3b82f6",
+  me: "#34d399",
+};
+
+const MARKER_GLYPH: Partial<Record<NonNullable<MapMarker["type"]>, string>> = {
+  cctv: '<path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  safehouse:
+    '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+  store:
+    '<path d="m2 7 1.5-3h17L22 7"/><path d="M4 7v13a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V7"/><path d="M2 7h20"/>',
+  police:
+    '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+  lamp: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+};
+
+const MARKER_LABEL: Partial<Record<NonNullable<MapMarker["type"]>, string>> = {
+  cctv: "CCTV",
+  bell: "안전 비상벨",
+  store: "편의점",
+  police: "지구대·파출소",
+  safehouse: "여성안심지킴이집",
+  lamp: "가로등·조명",
+};
+
+const MARKER_HINT: Partial<Record<NonNullable<MapMarker["type"]>, string>> = {
+  cctv: "방범용 CCTV로 사각지대를 줄여 줘요.",
+  bell: "누르면 인근 관제센터·경찰로 바로 연결돼요.",
+  store: "야간에도 도움을 청할 수 있는 거점이에요.",
+  police: "긴급할 때 가장 가까운 도움처예요.",
+  safehouse: "지정된 거점이며 방문 전 운영 여부를 확인해 주세요.",
+  lamp: "어두운 길을 밝혀 줘 야간 시야를 넓혀 줘요.",
 };
 
 function buildHtml(jsKey: string): string {
@@ -57,16 +78,110 @@ function buildHtml(jsKey: string): string {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <style>html,body,#map{margin:0;padding:0;width:100%;height:100%;background:${colors.bg};}</style>
+  <style>
+    html,body,#map{margin:0;padding:0;width:100%;height:100%;background:${colors.bg};font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
+    #poi-card{display:none;position:absolute;z-index:100;top:12px;left:12px;right:12px;padding:14px 16px;background:rgba(30,41,59,.97);border:1px solid #475569;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.35);color:#f8fafc;}
+    #poi-card.visible{display:flex;gap:12px;align-items:flex-start;}
+    #poi-dot{width:12px;height:12px;border-radius:9999px;margin-top:5px;flex:none;}
+    #poi-content{min-width:0;flex:1;}
+    #poi-label{font-size:11px;font-weight:800;letter-spacing:.03em;}
+    #poi-name{font-size:15px;font-weight:800;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    #poi-address,#poi-hint{font-size:11px;line-height:1.45;color:#cbd5e1;margin-top:5px;}
+    #poi-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;}
+    .poi-chip{font-size:11px;font-weight:700;border-radius:6px;padding:3px 6px;background:rgba(71,85,105,.8);}
+    #poi-phone{display:none;width:max-content;margin-top:8px;padding:5px 9px;border-radius:8px;background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.35);color:#93c5fd;font-size:12px;font-weight:800;text-decoration:none;}
+    #poi-close{width:28px;height:28px;border:0;border-radius:9999px;background:transparent;color:#94a3b8;font-size:20px;line-height:24px;}
+    @keyframes marker-ping{75%,100%{transform:scale(1.8);opacity:0;}}
+  </style>
 </head>
 <body>
   <div id="map"></div>
+  <div id="poi-card">
+    <span id="poi-dot"></span>
+    <div id="poi-content">
+      <div id="poi-label"></div>
+      <div id="poi-name"></div>
+      <div id="poi-address"></div>
+      <div id="poi-meta"></div>
+      <div id="poi-hint"></div>
+      <a id="poi-phone"></a>
+    </div>
+    <button id="poi-close" type="button" aria-label="정보 닫기">×</button>
+  </div>
   <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=${jsKey}&autoload=false"></script>
   <script>
     var map = null;
     var overlays = [];
     var line = null;
-    var EMOJI = ${JSON.stringify(MARKER_EMOJI)};
+    var selectedMarkerKey = null;
+    var BORDER = ${JSON.stringify(MARKER_BORDER)};
+    var GLYPH = ${JSON.stringify(MARKER_GLYPH)};
+    var LABEL = ${JSON.stringify(MARKER_LABEL)};
+    var HINT = ${JSON.stringify(MARKER_HINT)};
+
+    function markerKey(marker) {
+      return [marker.type, marker.lat, marker.lng].join(':');
+    }
+
+    function isFacility(marker) {
+      return marker.type !== 'start' && marker.type !== 'end' && marker.type !== 'me';
+    }
+
+    function markerHtml(type) {
+      if (type === 'me') {
+        return '<div style="position:relative;width:44px;height:44px;transform:translate(-50%,-50%)"><div style="position:absolute;left:2px;top:2px;width:40px;height:40px;background:#34d399;border-radius:9999px;opacity:.25;animation:marker-ping 1.5s infinite"></div><div style="position:absolute;left:6px;top:6px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:#0f172a;border:2px solid #34d399;border-radius:9999px;box-shadow:0 2px 6px rgba(0,0,0,.5);font-size:18px">🦉</div></div>';
+      }
+      var color = BORDER[type] || '#475569';
+      var glyph = GLYPH[type];
+      if (!glyph) {
+        var fill = type === 'end' ? '#3b82f6' : '#e2e8f0';
+        return '<div style="width:18px;height:18px;border-radius:9999px;background:' + fill + ';border:3px solid ' + color + ';box-shadow:0 1px 4px rgba(0,0,0,.4);transform:translate(-50%,-50%)"></div>';
+      }
+      return '<div style="display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:9999px;background:#475569;border:2px solid ' + color + ';box-shadow:0 1px 4px rgba(0,0,0,.4);transform:translate(-50%,-50%)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="' + color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + glyph + '</svg></div>';
+    }
+
+    function hidePopup() {
+      selectedMarkerKey = null;
+      document.getElementById('poi-card').classList.remove('visible');
+    }
+
+    function showPopup(marker) {
+      selectedMarkerKey = markerKey(marker);
+      var color = BORDER[marker.type] || '#94a3b8';
+      document.getElementById('poi-dot').style.backgroundColor = color;
+      var label = document.getElementById('poi-label');
+      label.textContent = LABEL[marker.type] || marker.type;
+      label.style.color = color;
+      document.getElementById('poi-name').textContent = (marker.name || marker.label || '').trim() || '관리기관 정보 없음';
+      var address = document.getElementById('poi-address');
+      address.textContent = marker.address || '';
+      address.style.display = marker.address ? 'block' : 'none';
+      var meta = document.getElementById('poi-meta');
+      meta.replaceChildren();
+      if (marker.purpose) {
+        var purpose = document.createElement('span');
+        purpose.className = 'poi-chip';
+        purpose.textContent = '용도 · ' + marker.purpose;
+        meta.appendChild(purpose);
+      }
+      if (marker.cameraCount > 0) {
+        var count = document.createElement('span');
+        count.className = 'poi-chip';
+        count.textContent = '카메라 ' + marker.cameraCount + '대';
+        meta.appendChild(count);
+      }
+      meta.style.display = meta.childElementCount > 0 ? 'flex' : 'none';
+      var hint = document.getElementById('poi-hint');
+      hint.textContent = HINT[marker.type] || '';
+      hint.style.display = hint.textContent ? 'block' : 'none';
+      var phone = document.getElementById('poi-phone');
+      phone.textContent = marker.phone || '';
+      phone.href = marker.phone ? 'tel:' + marker.phone.replace(/[^0-9+]/g, '') : '';
+      phone.style.display = marker.phone ? 'block' : 'none';
+      document.getElementById('poi-card').classList.add('visible');
+    }
+
+    document.getElementById('poi-close').addEventListener('click', hidePopup);
 
     function clear() {
       overlays.forEach(function (o) { o.setMap(null); });
@@ -79,19 +194,34 @@ function buildHtml(jsKey: string): string {
       clear();
       var c = payload.center;
       map.setCenter(new kakao.maps.LatLng(c.lat, c.lng));
-      if (typeof payload.level === 'number') { map.setLevel(payload.level); }
+      map.setLevel(payload.level);
 
+      var selectedMarker = null;
       (payload.markers || []).forEach(function (m) {
-        var emoji = EMOJI[m.type] || '📍';
-        var el = '<div style="font-size:24px;line-height:1;">' + emoji + '</div>';
+        var el = document.createElement('div');
+        el.innerHTML = markerHtml(m.type);
+        if (isFacility(m)) {
+          el.style.cursor = 'pointer';
+          el.addEventListener('click', function () { showPopup(m); });
+        }
+        if (markerKey(m) === selectedMarkerKey) {
+          selectedMarker = m;
+        }
         var overlay = new kakao.maps.CustomOverlay({
           position: new kakao.maps.LatLng(m.lat, m.lng),
           content: el,
-          yAnchor: 1,
+          yAnchor: 0.5,
+          xAnchor: 0.5,
+          clickable: isFacility(m),
         });
         overlay.setMap(map);
         overlays.push(overlay);
       });
+      if (selectedMarker) {
+        showPopup(selectedMarker);
+      } else if (selectedMarkerKey) {
+        hidePopup();
+      }
 
       if (payload.path && payload.path.length > 1) {
         var pts = payload.path.map(function (p) { return new kakao.maps.LatLng(p.lat, p.lng); });
@@ -120,24 +250,41 @@ function buildHtml(jsKey: string): string {
 </html>`;
 }
 
-export function KakaoMapView({ center, level = 4, markers, path, style }: KakaoMapViewProps) {
+export function KakaoMapView({
+  center,
+  level = 4,
+  markers,
+  path,
+  style,
+}: KakaoMapViewProps) {
   const webViewRef = useRef<WebView>(null);
   const html: string = useMemo(() => buildHtml(KAKAO_JS_KEY), []);
   const payload: string = useMemo(
-    () => JSON.stringify({ center, level, markers: markers ?? [], path: path ?? [] }),
+    () =>
+      JSON.stringify({
+        center,
+        level,
+        markers: markers ?? [],
+        path: path ?? [],
+      }),
     [center, level, markers, path],
   );
 
   useEffect(() => {
-    // 초기 렌더 이후 props 변경분을 지도에만 주입(전체 reload 없이).
-    webViewRef.current?.injectJavaScript(`window.__update && window.__update(${payload}); true;`);
+    webViewRef.current?.injectJavaScript(
+      `window.__update && window.__update(${payload}); true;`,
+    );
   }, [payload]);
 
   if (!KAKAO_JS_KEY) {
     return (
       <View style={[styles.fallback, style]}>
-        <Text style={styles.fallbackText}>지도 키(kakaoJsKey)가 설정되지 않았습니다.</Text>
-        <Text style={styles.fallbackHint}>app.json extra.kakaoJsKey에 Kakao JS 키를 넣어주세요.</Text>
+        <Text style={styles.fallbackText}>
+          지도 키(kakaoJsKey)가 설정되지 않았습니다.
+        </Text>
+        <Text style={styles.fallbackHint}>
+          app.json extra.kakaoJsKey에 Kakao JS 키를 넣어주세요.
+        </Text>
       </View>
     );
   }
@@ -146,7 +293,7 @@ export function KakaoMapView({ center, level = 4, markers, path, style }: KakaoM
     <WebView
       ref={webViewRef}
       style={[styles.web, style]}
-      originWhitelist={['*']}
+      originWhitelist={["*"]}
       source={{ html, baseUrl: BASE_URL }}
       injectedJavaScriptBeforeContentLoaded={`window.__INITIAL__ = ${payload}; true;`}
       javaScriptEnabled

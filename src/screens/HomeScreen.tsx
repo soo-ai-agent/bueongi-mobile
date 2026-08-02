@@ -1,117 +1,130 @@
-import { useCallback, useState } from 'react';
-import { Alert, Modal, Pressable, ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect } from '@react-navigation/native';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import Constants from 'expo-constants';
-import { colors } from '../theme';
-import { NativeAdCard } from '../components/NativeAdCard';
-import { styles } from './HomeScreen.styles';
-import { loadRecentDestinations, loadSavedPlaces, setSavedPlace, setSelectedDestination, SAVED_PLACE_KEYS } from '../appData';
-import type { SavedPlaces } from '../appData';
-import type { NativeDestination, SavedPlace, SavedPlaceKey } from '../types';
-import type { RootStackParamList } from '../navigationTypes';
+import { useCallback, useState } from "react";
+import { colors } from "../theme";
+import { Alert, Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useFocusEffect } from "@react-navigation/native";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { styles } from "./HomeScreen.styles";
 
-/**
- * 앱 진입 화면(네이티브 Home) — 웹 `src/pages/Home.tsx`의 RN 이식.
- * 이전의 🦉 스플래시("안심 귀가 시작하기")를 대체하는 실 홈이다. 검색 트리거·자주 가는 장소(집/학교/회사)·
- * 최근 목적지·긴급 연락처 진입점을 제공한다. 데이터는 공유 저장소([appData])에서 읽고, 화면 포커스마다
- * 재조회해 경로선택으로 갱신된 최근 목적지가 즉시 반영되게 한다(useFocusEffect).
- *
- * 색·간격은 웹앱과 동일 토큰([theme])을 쓴다(root=slate-800, 카드=slate-700). 하단에는 웹 홈 자리표시자와
- * 짝이 되는 실제 네이티브 고급형 광고([NativeAdCard])를 배치한다(미로드 시 접힘).
- */
-
-const extra = (Constants.expoConfig?.extra ?? {}) as { admobNativeId?: string };
-const ADMOB_NATIVE_ID: string = extra.admobNativeId ?? '';
-
-/** 자주 가는 장소 슬롯의 표시 정보(웹 quickPlaces의 아이콘/라벨/색 대응). */
-const QUICK_PLACE_META: Record<SavedPlaceKey, { icon: string; label: string; color: string; bg: string }> = {
-  home: { icon: '🏠', label: '집', color: colors.blue, bg: 'rgba(96,165,250,0.12)' },
-  school: { icon: '🎓', label: '학교', color: colors.primary, bg: 'rgba(16,185,129,0.12)' },
-  work: { icon: '💼', label: '회사', color: colors.amber, bg: 'rgba(251,191,36,0.12)' },
+import { NativeAdCard } from "../components/NativeAdCard";
+import {
+  loadRecentDestinations,
+  loadSavedPlaces,
+  setSavedPlace,
+  setSelectedDestination,
+  SAVED_PLACE_KEYS,
+} from "../appData";
+import type { SavedPlaces } from "../appData";
+import {
+  SavedPlaceKey,
+  type NativeDestination,
+  type SavedPlace,
+} from "../types";
+import type { RootStackParamList } from "../navigationTypes";
+import { ADMOB_NATIVE_ID } from "../config";
+const QUICK_PLACE_META: Record<
+  SavedPlaceKey,
+  { icon: string; label: string; color: string; bg: string }
+> = {
+  [SavedPlaceKey.HOME]: {
+    icon: "🏠",
+    label: "집",
+    color: colors.blue,
+    bg: "rgba(96,165,250,0.12)",
+  },
+  [SavedPlaceKey.SCHOOL]: {
+    icon: "🎓",
+    label: "학교",
+    color: colors.primary,
+    bg: "rgba(16,185,129,0.12)",
+  },
+  [SavedPlaceKey.WORK]: {
+    icon: "💼",
+    label: "회사",
+    color: colors.amber,
+    bg: "rgba(251,191,36,0.12)",
+  },
 };
-
-/** 자주 가는 장소가 유효한 목적지(이름/주소/좌표 완비)면 NativeDestination으로 변환한다(아니면 null). */
-function savedPlaceToDestination(place: SavedPlace): NativeDestination | null {
-  if (
-    typeof place.name !== 'string' ||
-    typeof place.address !== 'string' ||
-    typeof place.lat !== 'number' ||
-    typeof place.lng !== 'number'
-  ) {
-    return null;
+function savedPlaceToDestination(
+  place: SavedPlace,
+): NativeDestination | undefined {
+  if (!place.name || !place.address) {
+    return undefined;
   }
-  return { name: place.name, address: place.address, lat: place.lat, lng: place.lng };
+  return {
+    name: place.name,
+    address: place.address,
+    lat: place.lat,
+    lng: place.lng,
+  };
 }
 
 const EMPTY_SAVED_PLACES: SavedPlaces = {
-  home: { name: null, address: null, lat: null, lng: null },
-  school: { name: null, address: null, lat: null, lng: null },
-  work: { name: null, address: null, lat: null, lng: null },
+  home: { name: "", address: "", lat: 0, lng: 0 },
+  school: { name: "", address: "", lat: 0, lng: 0 },
+  work: { name: "", address: "", lat: 0, lng: 0 },
 };
 
-type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
+type Props = NativeStackScreenProps<RootStackParamList, "Home">;
 
 export function HomeScreen({ navigation }: Props) {
-  const [savedPlaces, setSavedPlaces] = useState<SavedPlaces>(EMPTY_SAVED_PLACES);
+  const [savedPlaces, setSavedPlaces] =
+    useState<SavedPlaces>(EMPTY_SAVED_PLACES);
   const [recents, setRecents] = useState<NativeDestination[]>([]);
-  // 자주 가는 장소 관리 시트 대상(null=닫힘) — 잘못 등록해도 변경/해제할 수 있어야 한다.
-  const [editKey, setEditKey] = useState<SavedPlaceKey | null>(null);
-
-  // 화면 진입/복귀마다 공유 저장소를 재조회한다(경로선택으로 추가된 최근 목적지가 즉시 반영되게).
+  const [editKey, setEditKey] = useState<SavedPlaceKey>();
   useFocusEffect(
     useCallback(() => {
       let active: boolean = true;
-      void Promise.all([loadSavedPlaces(), loadRecentDestinations()]).then(([places, loadedRecents]) => {
-        if (active) {
-          setSavedPlaces(places);
-          setRecents(loadedRecents);
-        }
-      });
+      void Promise.all([loadSavedPlaces(), loadRecentDestinations()]).then(
+        ([places, loadedRecents]) => {
+          if (active) {
+            setSavedPlaces(places);
+            setRecents(loadedRecents);
+          }
+        },
+      );
       return () => {
         active = false;
       };
     }, []),
   );
-
-  // 자주 가는 장소 탭: 유효 목적지면 경로 비교로, 미설정이면 등록 모드로 장소 검색에 진입한다.
   const handleQuickPlace = async (key: SavedPlaceKey) => {
-    const destination: NativeDestination | null = savedPlaceToDestination(savedPlaces[key]);
+    const destination = savedPlaceToDestination(savedPlaces[key]);
     if (destination) {
       await setSelectedDestination(destination);
-      navigation.navigate('RouteComparison', { destination });
+      navigation.navigate("RouteComparison", { destination });
     } else {
-      navigation.navigate('PlaceSearch', { saveAs: key });
+      navigation.navigate("PlaceSearch", { saveAs: key });
     }
   };
-
-  // 최근 목적지 탭 → 공유 저장소에 반영하고 경로 비교로 이동(PlaceSearch 선택과 동일 흐름).
   const handleRecent = async (destination: NativeDestination) => {
     await setSelectedDestination(destination);
-    navigation.navigate('RouteComparison', { destination });
+    navigation.navigate("RouteComparison", { destination });
   };
-
-  // 등록 해제 — 저장 실패(용량 등) 시 거짓 "해제됨" 금지, 비영속 사실을 정직 고지(Alert).
   const handleClearPlace = async () => {
     if (!editKey) {
       return;
     }
-    const { persisted, savedPlaces: next } = await setSavedPlace(editKey, null);
+    const { persisted, savedPlaces: next } = await setSavedPlace(editKey);
     setSavedPlaces(next);
     if (!persisted) {
-      Alert.alert('알림', '해제했지만 저장 공간 문제로 저장되지 않았어요. 앱을 다시 켜면 되돌아올 수 있어요.');
+      Alert.alert(
+        "알림",
+        "해제했지만 저장 공간 문제로 저장되지 않았어요. 앱을 다시 켜면 되돌아올 수 있어요.",
+      );
     }
-    setEditKey(null);
+    setEditKey(undefined);
   };
 
-  const editingPlace: SavedPlace | null = editKey ? savedPlaces[editKey] : null;
-  const editingMeta = editKey ? QUICK_PLACE_META[editKey] : null;
+  const editingPlace = editKey ? savedPlaces[editKey] : undefined;
+  const editingMeta = editKey ? QUICK_PLACE_META[editKey] : undefined;
 
   return (
-    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* 헤더 — 브랜드(부엉이) + 긴급 연락처 */}
+    <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.header}>
           <View style={styles.brandRow}>
             <View style={styles.owlBox}>
@@ -119,55 +132,76 @@ export function HomeScreen({ navigation }: Props) {
             </View>
             <View style={styles.brandText}>
               <Text style={styles.brandLabel}>부엉이 안심귀가</Text>
-              <Text style={styles.brandTitle}>오늘도 안전하게{'\n'}모실게요.</Text>
+              <Text style={styles.brandTitle}>
+                오늘도 안전하게{"\n"}모실게요.
+              </Text>
             </View>
           </View>
           <Pressable
-            onPress={() => navigation.navigate('EmergencyContacts')}
+            onPress={() => navigation.navigate("EmergencyContacts")}
             accessibilityRole="button"
             accessibilityLabel="긴급 연락처 관리"
-            style={({ pressed }) => [styles.emergencyButton, pressed && styles.pressed]}
+            style={({ pressed }) => [
+              styles.emergencyButton,
+              pressed && styles.pressed,
+            ]}
           >
             <Text style={styles.emergencyIcon}>👥</Text>
           </Pressable>
         </View>
-
-        {/* 검색 트리거 */}
         <Pressable
-          onPress={() => navigation.navigate('PlaceSearch')}
+          onPress={() => navigation.navigate("PlaceSearch")}
           accessibilityRole="button"
           accessibilityLabel="장소 검색"
-          style={({ pressed }) => [styles.searchTrigger, pressed && styles.pressed]}
+          style={({ pressed }) => [
+            styles.searchTrigger,
+            pressed && styles.pressed,
+          ]}
         >
           <Text style={styles.searchIcon}>🔍</Text>
           <Text style={styles.searchPlaceholder}>어디로 가시나요?</Text>
         </Pressable>
-
-        {/* 자주 가는 장소(집/학교/회사) */}
         <View style={styles.quickRow}>
           {SAVED_PLACE_KEYS.map((key) => {
             const meta = QUICK_PLACE_META[key];
-            const isSet = savedPlaces[key].address != null;
+            const isSet = Boolean(savedPlaces[key].address);
             return (
               <View key={key} style={styles.quickCell}>
                 <Pressable
                   onPress={() => handleQuickPlace(key)}
                   accessibilityRole="button"
-                  accessibilityLabel={isSet ? `${meta.label}으로 안내` : `${meta.label} 등록하기`}
-                  style={({ pressed }) => [styles.quickCard, !isSet && styles.quickCardUnset, pressed && styles.pressed]}
+                  accessibilityLabel={
+                    isSet ? `${meta.label}으로 안내` : `${meta.label} 등록하기`
+                  }
+                  style={({ pressed }) => [
+                    styles.quickCard,
+                    !isSet && styles.quickCardUnset,
+                    pressed && styles.pressed,
+                  ]}
                 >
-                  <View style={[styles.quickIconWrap, isSet ? { backgroundColor: meta.bg } : styles.quickIconWrapUnset]}>
-                    <Text style={styles.quickIcon}>{isSet ? meta.icon : '＋'}</Text>
+                  <View
+                    style={[
+                      styles.quickIconWrap,
+                      isSet
+                        ? { backgroundColor: meta.bg }
+                        : styles.quickIconWrapUnset,
+                    ]}
+                  >
+                    <Text style={styles.quickIcon}>
+                      {isSet ? meta.icon : "＋"}
+                    </Text>
                   </View>
                   <Text style={styles.quickLabel}>{meta.label}</Text>
                 </Pressable>
-                {/* 등록된 장소만 우상단 수정 버튼 노출 — 잘못 등록해도 변경/해제 가능(관리 시트). */}
                 {isSet && (
                   <Pressable
                     onPress={() => setEditKey(key)}
                     accessibilityRole="button"
                     accessibilityLabel={`${meta.label} 수정`}
-                    style={({ pressed }) => [styles.editBadge, pressed && styles.pressed]}
+                    style={({ pressed }) => [
+                      styles.editBadge,
+                      pressed && styles.pressed,
+                    ]}
                   >
                     <Text style={styles.editBadgeIcon}>✎</Text>
                   </Pressable>
@@ -176,8 +210,6 @@ export function HomeScreen({ navigation }: Props) {
             );
           })}
         </View>
-
-        {/* 최근 목적지 — 3상태(비어 있으면 안내) */}
         <View style={styles.recentSection}>
           <Text style={styles.recentTitle}>🕘 최근 목적지</Text>
           <View style={styles.recentCard}>
@@ -189,7 +221,11 @@ export function HomeScreen({ navigation }: Props) {
                   key={`${place.name}|${place.lat},${place.lng}`}
                   onPress={() => handleRecent(place)}
                   accessibilityRole="button"
-                  style={({ pressed }) => [styles.recentRow, index > 0 && styles.recentRowDivider, pressed && styles.recentRowPressed]}
+                  style={({ pressed }) => [
+                    styles.recentRow,
+                    index > 0 && styles.recentRowDivider,
+                    pressed && styles.recentRowPressed,
+                  ]}
                 >
                   <View style={styles.recentIcon}>
                     <Text style={styles.recentIconText}>📍</Text>
@@ -210,35 +246,44 @@ export function HomeScreen({ navigation }: Props) {
             )}
           </View>
         </View>
-
-        {/* 홈 하단 광고 — 실 광고는 네이티브 앱에서만 렌더(미로드 시 접힘). */}
         <View style={styles.adSlot}>
           <NativeAdCard admobNativeId={ADMOB_NATIVE_ID} />
         </View>
       </ScrollView>
-
-      {/* 자주 가는 장소 관리 시트 — 현재 등록 정보 + 변경/해제 */}
       <Modal
-        visible={editKey != null}
+        visible={editKey !== undefined}
         transparent
         animationType="slide"
-        onRequestClose={() => setEditKey(null)}
+        onRequestClose={() => setEditKey(undefined)}
       >
-        <Pressable style={styles.sheetBackdrop} onPress={() => setEditKey(null)} accessibilityLabel="닫기">
+        <Pressable
+          style={styles.sheetBackdrop}
+          onPress={() => setEditKey(undefined)}
+          accessibilityLabel="닫기"
+        >
           <Pressable style={styles.sheetPanel} onPress={() => {}}>
             <View style={styles.sheetHandle} />
-            <Text style={styles.sheetTitle}>{editingMeta ? `${editingMeta.label} 관리` : '관리'}</Text>
+            <Text style={styles.sheetTitle}>
+              {editingMeta ? `${editingMeta.label} 관리` : "관리"}
+            </Text>
             {editingPlace && editingMeta && (
               <>
                 <View style={styles.sheetPlaceRow}>
-                  <View style={[styles.sheetPlaceIcon, { backgroundColor: editingMeta.bg }]}>
-                    <Text style={styles.sheetPlaceIconText}>{editingMeta.icon}</Text>
+                  <View
+                    style={[
+                      styles.sheetPlaceIcon,
+                      { backgroundColor: editingMeta.bg },
+                    ]}
+                  >
+                    <Text style={styles.sheetPlaceIconText}>
+                      {editingMeta.icon}
+                    </Text>
                   </View>
                   <View style={styles.sheetPlaceBody}>
                     <Text style={styles.sheetPlaceName} numberOfLines={1}>
                       {editingPlace.name ?? editingMeta.label}
                     </Text>
-                    {editingPlace.address != null && (
+                    {editingPlace.address && (
                       <Text style={styles.sheetPlaceAddress} numberOfLines={1}>
                         {editingPlace.address}
                       </Text>
@@ -247,21 +292,29 @@ export function HomeScreen({ navigation }: Props) {
                 </View>
                 <Pressable
                   onPress={() => {
-                    const key: SavedPlaceKey | null = editKey;
-                    setEditKey(null);
+                    const key = editKey;
+                    setEditKey(undefined);
                     if (key) {
-                      navigation.navigate('PlaceSearch', { saveAs: key });
+                      navigation.navigate("PlaceSearch", { saveAs: key });
                     }
                   }}
                   accessibilityRole="button"
-                  style={({ pressed }) => [styles.sheetPrimary, pressed && styles.pressed]}
+                  style={({ pressed }) => [
+                    styles.sheetPrimary,
+                    pressed && styles.pressed,
+                  ]}
                 >
-                  <Text style={styles.sheetPrimaryText}>✎ 다른 장소로 변경</Text>
+                  <Text style={styles.sheetPrimaryText}>
+                    ✎ 다른 장소로 변경
+                  </Text>
                 </Pressable>
                 <Pressable
                   onPress={handleClearPlace}
                   accessibilityRole="button"
-                  style={({ pressed }) => [styles.sheetSecondary, pressed && styles.pressed]}
+                  style={({ pressed }) => [
+                    styles.sheetSecondary,
+                    pressed && styles.pressed,
+                  ]}
                 >
                   <Text style={styles.sheetSecondaryText}>🗑 등록 해제</Text>
                 </Pressable>
