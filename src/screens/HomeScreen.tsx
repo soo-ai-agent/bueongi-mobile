@@ -16,6 +16,8 @@ import { styles } from "./HomeScreen.styles";
 import { usePlaceSearch } from "./usePlaceSearch";
 
 import { NativeAdCard } from "../components/NativeAdCard";
+import { KakaoMapView } from "../components/KakaoMapView";
+import { getCurrentOrigin } from "../location";
 import { PlaceResults } from "../components/PlaceResults";
 import {
   loadRecentDestinations,
@@ -31,6 +33,7 @@ import {
   type SavedPlace,
 } from "../types";
 import type { RootStackParamList } from "../navigationTypes";
+import type { LatLng } from "../types";
 import { ADMOB_NATIVE_ID } from "../config";
 const QUICK_PLACE_META: Record<
   SavedPlaceKey,
@@ -69,6 +72,9 @@ function savedPlaceToDestination(
   };
 }
 
+/** 현재 위치를 못 얻었을 때의 지도 중심 — 서울 도심(시청 인근). */
+const DEFAULT_MAP_CENTER: LatLng = { lat: 37.5665, lng: 126.978 };
+
 const EMPTY_SAVED_PLACES: SavedPlaces = {
   home: { name: "", address: "", lat: 0, lng: 0 },
   school: { name: "", address: "", lat: 0, lng: 0 },
@@ -85,6 +91,8 @@ export function HomeScreen({ navigation }: Props) {
   // 목적지 검색을 홈에서 바로 받는다 — 예전에는 검색창이 PlaceSearch 로 가는 버튼이라
   // 타이핑까지 한 단계가 더 걸렸다. 등록·출발지 지정 모드는 여전히 PlaceSearch 가 담당한다.
   const [keyword, setKeyword] = useState<string>("");
+  // 지도 중심으로 쓸 현재 위치. 실패해도 화면은 그대로 쓸 수 있어야 한다(안전 앱).
+  const [here, setHere] = useState<LatLng>(DEFAULT_MAP_CENTER);
   const trimmed: string = keyword.trim();
   const { results, searching, problem, retry } = usePlaceSearch(keyword);
   useFocusEffect(
@@ -103,6 +111,24 @@ export function HomeScreen({ navigation }: Props) {
       };
     }, []),
   );
+  useFocusEffect(
+    useCallback(() => {
+      let active: boolean = true;
+      void getCurrentOrigin()
+        .then((origin) => {
+          if (active) {
+            setHere(origin);
+          }
+        })
+        .catch(() => {
+          // 권한 거부·타임아웃 — 기본 중심(서울 도심)을 그대로 쓴다.
+        });
+      return () => {
+        active = false;
+      };
+    }, []),
+  );
+
   const handleQuickPlace = async (key: SavedPlaceKey) => {
     const destination = savedPlaceToDestination(savedPlaces[key]);
     if (destination) {
@@ -141,22 +167,40 @@ export function HomeScreen({ navigation }: Props) {
   const editingMeta = editKey ? QUICK_PLACE_META[editKey] : undefined;
 
   return (
-    <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
+    <View style={styles.root}>
+      {/* 지도 = 홈의 배경. 로드 실패여도 아래 오버레이는 그대로 동작한다(안전 앱). */}
+      <KakaoMapView center={here} style={styles.mapFill} />
+
+      {/* 상단 오버레이 — 검색(주행동) + 긴급 연락처 */}
+      <SafeAreaView
+        style={styles.topOverlay}
+        edges={["top"]}
+        pointerEvents="box-none"
       >
-        <View style={styles.header}>
-          <View style={styles.brandRow}>
-            <View style={styles.owlBox}>
-              <Text style={styles.owlEmoji}>🦉</Text>
+        <View style={styles.topRow}>
+          <View style={styles.searchTrigger}>
+            <View style={styles.searchIconWrap}>
+              <Text style={styles.searchIcon}>🔍</Text>
             </View>
-            <View style={styles.brandText}>
-              <Text style={styles.brandLabel}>부엉이 안심귀가</Text>
-              <Text style={styles.brandTitle}>
-                오늘도 안전하게{"\n"}모실게요.
-              </Text>
-            </View>
+            <TextInput
+              accessibilityLabel="장소 검색"
+              placeholder="어디로 가시나요?"
+              placeholderTextColor={colors.textDim}
+              value={keyword}
+              onChangeText={setKeyword}
+              style={styles.searchInput}
+              returnKeyType="search"
+            />
+            {trimmed.length > 0 && (
+              <Pressable
+                onPress={() => setKeyword("")}
+                accessibilityRole="button"
+                accessibilityLabel="검색어 지우기"
+                style={({ pressed }) => [pressed && styles.pressed]}
+              >
+                <Text style={styles.searchClear}>✕</Text>
+              </Pressable>
+            )}
           </View>
           <Pressable
             onPress={() => navigation.navigate("EmergencyContacts")}
@@ -170,45 +214,32 @@ export function HomeScreen({ navigation }: Props) {
             <Text style={styles.emergencyIcon}>👥</Text>
           </Pressable>
         </View>
-        <View style={styles.searchTrigger}>
-          <View style={styles.searchIconWrap}>
-            <Text style={styles.searchIcon}>🔍</Text>
-          </View>
-          <TextInput
-            accessibilityLabel="장소 검색"
-            placeholder="어디로 가시나요?"
-            placeholderTextColor={colors.textDim}
-            value={keyword}
-            onChangeText={setKeyword}
-            style={styles.searchInput}
-            returnKeyType="search"
-          />
-          {trimmed.length > 0 && (
-            <Pressable
-              onPress={() => setKeyword("")}
-              accessibilityRole="button"
-              accessibilityLabel="검색어 지우기"
-              style={({ pressed }) => [pressed && styles.pressed]}
-            >
-              <Text style={styles.searchClear}>✕</Text>
-            </Pressable>
-          )}
+      </SafeAreaView>
+
+      {/* 검색 중 — 결과가 지도를 덮는다(선택 즉시 다음 화면이라 지도를 볼 이유가 없다). */}
+      {trimmed.length > 0 && (
+        <View style={styles.searchOverlay}>
+          <ScrollView keyboardShouldPersistTaps="handled">
+            <PlaceResults
+              keyword={trimmed}
+              results={results}
+              searching={searching}
+              problem={problem}
+              onRetry={retry}
+              onSelect={handleSelectSearched}
+            />
+          </ScrollView>
         </View>
+      )}
 
-        {/* 검색 중에는 결과만 — 자주 가는 곳·최근·광고는 검색어가 비었을 때 보인다. */}
-        {trimmed.length > 0 && (
-          <PlaceResults
-            keyword={trimmed}
-            results={results}
-            searching={searching}
-            problem={problem}
-            onRetry={retry}
-            onSelect={handleSelectSearched}
-          />
-        )}
-
-        {trimmed.length === 0 && (
-          <>
+      {/* 하단 패널 — 자주 가는 곳·최근·광고. 검색 중에는 결과에 자리를 내준다. */}
+      {trimmed.length === 0 && (
+        <SafeAreaView style={styles.bottomPanel} edges={["bottom"]}>
+          <View style={styles.sheetGrip} />
+          <ScrollView
+            contentContainerStyle={styles.panelContent}
+            showsVerticalScrollIndicator={false}
+          >
             <View style={styles.quickRow}>
               {SAVED_PLACE_KEYS.map((key) => {
                 const meta = QUICK_PLACE_META[key];
@@ -300,9 +331,9 @@ export function HomeScreen({ navigation }: Props) {
             <View style={styles.adSlot}>
               <NativeAdCard admobNativeId={ADMOB_NATIVE_ID} />
             </View>
-          </>
-        )}
-      </ScrollView>
+          </ScrollView>
+        </SafeAreaView>
+      )}
       <Modal
         visible={editKey !== undefined}
         transparent
@@ -376,6 +407,6 @@ export function HomeScreen({ navigation }: Props) {
           </Pressable>
         </Pressable>
       </Modal>
-    </SafeAreaView>
+    </View>
   );
 }
