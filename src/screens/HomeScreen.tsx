@@ -158,7 +158,9 @@ export function HomeScreen({ navigation }: Props) {
             pressed && styles.pressed,
           ]}
         >
-          <Text style={styles.searchIcon}>🔍</Text>
+          <View style={styles.searchIconWrap}>
+            <Text style={styles.searchIcon}>🔍</Text>
+          </View>
           <Text style={styles.searchPlaceholder}>어디로 가시나요?</Text>
         </Pressable>
         <View style={styles.quickRow}>
@@ -212,11 +214,12 @@ export function HomeScreen({ navigation }: Props) {
         </View>
         <View style={styles.recentSection}>
           <Text style={styles.recentTitle}>🕘 최근 목적지</Text>
-          <View style={styles.recentCard}>
-            {recents.length === 0 ? (
-              <Text style={styles.recentEmpty}>최근 목적지가 없어요.</Text>
-            ) : (
-              recents.map((place, index) => (
+          {recents.length === 0 && (
+            <Text style={styles.recentEmpty}>최근 목적지가 없어요.</Text>
+          )}
+          {recents.length > 0 && (
+            <View style={styles.recentCard}>
+              {recents.map((place, index) => (
                 <Pressable
                   key={`${place.name}|${place.lat},${place.lng}`}
                   onPress={() => handleRecent(place)}
@@ -242,9 +245,9 @@ export function HomeScreen({ navigation }: Props) {
                   </View>
                   <Text style={styles.recentChevron}>›</Text>
                 </Pressable>
-              ))
-            )}
-          </View>
+              ))}
+            </View>
+          )}
         </View>
         <View style={styles.adSlot}>
           <NativeAdCard admobNativeId={ADMOB_NATIVE_ID} />

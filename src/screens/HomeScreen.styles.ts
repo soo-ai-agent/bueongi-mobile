@@ -60,19 +60,34 @@ export const styles = StyleSheet.create({
   },
   emergencyIcon: { fontSize: 20 },
 
+  // 홈의 유일한 주행동이라 아래 카드들(중립 panel 표면)과 같은 톤이면 묻힌다 —
+  // primary 테두리·아이콘 칩으로 한 단계 띄워 첫 시선이 여기 닿게 한다.
   searchTrigger: {
     flexDirection: "row",
     alignItems: "center",
     gap: spacing(3),
     backgroundColor: colors.panel,
     borderWidth: 1,
-    borderColor: colors.panelSoft,
+    borderColor: "rgba(16,185,129,0.4)",
     borderRadius: radius.lg,
-    paddingHorizontal: spacing(5),
-    paddingVertical: spacing(5),
+    paddingHorizontal: spacing(4),
+    paddingVertical: spacing(4),
+  },
+  searchIconWrap: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.full,
+    backgroundColor: "rgba(16,185,129,0.15)",
+    alignItems: "center",
+    justifyContent: "center",
   },
   searchIcon: { fontSize: 20 },
-  searchPlaceholder: { color: "#cbd5e1", fontSize: 18, flex: 1 },
+  searchPlaceholder: {
+    color: colors.text,
+    fontSize: 18,
+    fontWeight: "600",
+    flex: 1,
+  },
 
   quickRow: { flexDirection: "row", gap: spacing(4) },
   quickCell: { flex: 1, position: "relative" },
@@ -86,7 +101,9 @@ export const styles = StyleSheet.create({
     borderColor: colors.panelSoft,
     borderRadius: radius.lg,
   },
-  quickCardUnset: { borderStyle: "dashed", borderColor: colors.textMuted },
+  // 미설정 슬롯도 실선으로 둔다 — 점선 3개가 나란히 서면 '등록하세요'가 아니라
+  // '미완성 화면'으로 읽힌다. 미설정 구분은 '＋' 아이콘과 톤다운 배경이 맡는다.
+  quickCardUnset: { borderColor: colors.panelSoft },
   quickIconWrap: {
     width: 56,
     height: 56,
@@ -124,7 +141,12 @@ export const styles = StyleSheet.create({
     borderRadius: radius.lg,
     overflow: "hidden",
   },
-  recentEmpty: { color: colors.textDim, fontSize: 14, padding: spacing(5) },
+  // 빈 상태는 큰 빈 카드 대신 한 줄 안내로 둔다 — 첫 실행 홈이 빈 덩어리로 차지되지 않게.
+  recentEmpty: {
+    color: colors.textDim,
+    fontSize: 14,
+    paddingHorizontal: spacing(1),
+  },
   recentRow: {
     flexDirection: "row",
     alignItems: "center",
