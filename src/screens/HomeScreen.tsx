@@ -1,12 +1,22 @@
 import { useCallback, useState } from "react";
 import { colors } from "../theme";
-import { Alert, Modal, Pressable, ScrollView, Text, View } from "react-native";
+import {
+  Alert,
+  Modal,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useFocusEffect } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { styles } from "./HomeScreen.styles";
+import { usePlaceSearch } from "./usePlaceSearch";
 
 import { NativeAdCard } from "../components/NativeAdCard";
+import { PlaceResults } from "../components/PlaceResults";
 import {
   loadRecentDestinations,
   loadSavedPlaces,
@@ -72,6 +82,11 @@ export function HomeScreen({ navigation }: Props) {
     useState<SavedPlaces>(EMPTY_SAVED_PLACES);
   const [recents, setRecents] = useState<NativeDestination[]>([]);
   const [editKey, setEditKey] = useState<SavedPlaceKey>();
+  // 목적지 검색을 홈에서 바로 받는다 — 예전에는 검색창이 PlaceSearch 로 가는 버튼이라
+  // 타이핑까지 한 단계가 더 걸렸다. 등록·출발지 지정 모드는 여전히 PlaceSearch 가 담당한다.
+  const [keyword, setKeyword] = useState<string>("");
+  const trimmed: string = keyword.trim();
+  const { results, searching, problem, retry } = usePlaceSearch(keyword);
   useFocusEffect(
     useCallback(() => {
       let active: boolean = true;
@@ -97,6 +112,12 @@ export function HomeScreen({ navigation }: Props) {
       navigation.navigate("PlaceSearch", { saveAs: key });
     }
   };
+  // 검색 결과 선택 → 경로 비교로. 기존 PlaceSearch 의 일반 검색과 같은 흐름이다.
+  const handleSelectSearched = async (destination: NativeDestination) => {
+    await setSelectedDestination(destination);
+    navigation.navigate("RouteComparison", { destination });
+  };
+
   const handleRecent = async (destination: NativeDestination) => {
     await setSelectedDestination(destination);
     navigation.navigate("RouteComparison", { destination });
@@ -149,109 +170,138 @@ export function HomeScreen({ navigation }: Props) {
             <Text style={styles.emergencyIcon}>👥</Text>
           </Pressable>
         </View>
-        <Pressable
-          onPress={() => navigation.navigate("PlaceSearch")}
-          accessibilityRole="button"
-          accessibilityLabel="장소 검색"
-          style={({ pressed }) => [
-            styles.searchTrigger,
-            pressed && styles.pressed,
-          ]}
-        >
+        <View style={styles.searchTrigger}>
           <View style={styles.searchIconWrap}>
             <Text style={styles.searchIcon}>🔍</Text>
           </View>
-          <Text style={styles.searchPlaceholder}>어디로 가시나요?</Text>
-        </Pressable>
-        <View style={styles.quickRow}>
-          {SAVED_PLACE_KEYS.map((key) => {
-            const meta = QUICK_PLACE_META[key];
-            const isSet = Boolean(savedPlaces[key].address);
-            return (
-              <View key={key} style={styles.quickCell}>
-                <Pressable
-                  onPress={() => handleQuickPlace(key)}
-                  accessibilityRole="button"
-                  accessibilityLabel={
-                    isSet ? `${meta.label}으로 안내` : `${meta.label} 등록하기`
-                  }
-                  style={({ pressed }) => [
-                    styles.quickCard,
-                    !isSet && styles.quickCardUnset,
-                    pressed && styles.pressed,
-                  ]}
-                >
-                  <View
-                    style={[
-                      styles.quickIconWrap,
-                      isSet
-                        ? { backgroundColor: meta.bg }
-                        : styles.quickIconWrapUnset,
-                    ]}
-                  >
-                    <Text style={styles.quickIcon}>
-                      {isSet ? meta.icon : "＋"}
-                    </Text>
-                  </View>
-                  <Text style={styles.quickLabel}>{meta.label}</Text>
-                </Pressable>
-                {isSet && (
-                  <Pressable
-                    onPress={() => setEditKey(key)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${meta.label} 수정`}
-                    style={({ pressed }) => [
-                      styles.editBadge,
-                      pressed && styles.pressed,
-                    ]}
-                  >
-                    <Text style={styles.editBadgeIcon}>✎</Text>
-                  </Pressable>
-                )}
-              </View>
-            );
-          })}
-        </View>
-        <View style={styles.recentSection}>
-          <Text style={styles.recentTitle}>🕘 최근 목적지</Text>
-          {recents.length === 0 && (
-            <Text style={styles.recentEmpty}>최근 목적지가 없어요.</Text>
+          <TextInput
+            accessibilityLabel="장소 검색"
+            placeholder="어디로 가시나요?"
+            placeholderTextColor={colors.textDim}
+            value={keyword}
+            onChangeText={setKeyword}
+            style={styles.searchInput}
+            returnKeyType="search"
+          />
+          {trimmed.length > 0 && (
+            <Pressable
+              onPress={() => setKeyword("")}
+              accessibilityRole="button"
+              accessibilityLabel="검색어 지우기"
+              style={({ pressed }) => [pressed && styles.pressed]}
+            >
+              <Text style={styles.searchClear}>✕</Text>
+            </Pressable>
           )}
-          {recents.length > 0 && (
-            <View style={styles.recentCard}>
-              {recents.map((place, index) => (
-                <Pressable
-                  key={`${place.name}|${place.lat},${place.lng}`}
-                  onPress={() => handleRecent(place)}
-                  accessibilityRole="button"
-                  style={({ pressed }) => [
-                    styles.recentRow,
-                    index > 0 && styles.recentRowDivider,
-                    pressed && styles.recentRowPressed,
-                  ]}
-                >
-                  <View style={styles.recentIcon}>
-                    <Text style={styles.recentIconText}>📍</Text>
-                  </View>
-                  <View style={styles.recentBody}>
-                    <Text style={styles.recentName} numberOfLines={1}>
-                      {place.name}
-                    </Text>
-                    {place.address.length > 0 && (
-                      <Text style={styles.recentAddress} numberOfLines={1}>
-                        {place.address}
-                      </Text>
+        </View>
+
+        {/* 검색 중에는 결과만 — 자주 가는 곳·최근·광고는 검색어가 비었을 때 보인다. */}
+        {trimmed.length > 0 && (
+          <PlaceResults
+            keyword={trimmed}
+            results={results}
+            searching={searching}
+            problem={problem}
+            onRetry={retry}
+            onSelect={handleSelectSearched}
+          />
+        )}
+
+        {trimmed.length === 0 && (
+          <>
+            <View style={styles.quickRow}>
+              {SAVED_PLACE_KEYS.map((key) => {
+                const meta = QUICK_PLACE_META[key];
+                const isSet = Boolean(savedPlaces[key].address);
+                return (
+                  <View key={key} style={styles.quickCell}>
+                    <Pressable
+                      onPress={() => handleQuickPlace(key)}
+                      accessibilityRole="button"
+                      accessibilityLabel={
+                        isSet
+                          ? `${meta.label}으로 안내`
+                          : `${meta.label} 등록하기`
+                      }
+                      style={({ pressed }) => [
+                        styles.quickCard,
+                        !isSet && styles.quickCardUnset,
+                        pressed && styles.pressed,
+                      ]}
+                    >
+                      <View
+                        style={[
+                          styles.quickIconWrap,
+                          isSet
+                            ? { backgroundColor: meta.bg }
+                            : styles.quickIconWrapUnset,
+                        ]}
+                      >
+                        <Text style={styles.quickIcon}>
+                          {isSet ? meta.icon : "＋"}
+                        </Text>
+                      </View>
+                      <Text style={styles.quickLabel}>{meta.label}</Text>
+                    </Pressable>
+                    {isSet && (
+                      <Pressable
+                        onPress={() => setEditKey(key)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`${meta.label} 수정`}
+                        style={({ pressed }) => [
+                          styles.editBadge,
+                          pressed && styles.pressed,
+                        ]}
+                      >
+                        <Text style={styles.editBadgeIcon}>✎</Text>
+                      </Pressable>
                     )}
                   </View>
-                  <Text style={styles.recentChevron}>›</Text>
-                </Pressable>
-              ))}
+                );
+              })}
             </View>
-          )}
-        </View>
-        <View style={styles.adSlot}>
-          <NativeAdCard admobNativeId={ADMOB_NATIVE_ID} />
-        </View>
+            <View style={styles.recentSection}>
+              <Text style={styles.recentTitle}>🕘 최근 목적지</Text>
+              {recents.length === 0 && (
+                <Text style={styles.recentEmpty}>최근 목적지가 없어요.</Text>
+              )}
+              {recents.length > 0 && (
+                <View style={styles.recentCard}>
+                  {recents.map((place, index) => (
+                    <Pressable
+                      key={`${place.name}|${place.lat},${place.lng}`}
+                      onPress={() => handleRecent(place)}
+                      accessibilityRole="button"
+                      style={({ pressed }) => [
+                        styles.recentRow,
+                        index > 0 && styles.recentRowDivider,
+                        pressed && styles.recentRowPressed,
+                      ]}
+                    >
+                      <View style={styles.recentIcon}>
+                        <Text style={styles.recentIconText}>📍</Text>
+                      </View>
+                      <View style={styles.recentBody}>
+                        <Text style={styles.recentName} numberOfLines={1}>
+                          {place.name}
+                        </Text>
+                        {place.address.length > 0 && (
+                          <Text style={styles.recentAddress} numberOfLines={1}>
+                            {place.address}
+                          </Text>
+                        )}
+                      </View>
+                      <Text style={styles.recentChevron}>›</Text>
+                    </Pressable>
+                  ))}
+                </View>
+              )}
+            </View>
+            <View style={styles.adSlot}>
+              <NativeAdCard admobNativeId={ADMOB_NATIVE_ID} />
+            </View>
+          </>
+        )}
       </ScrollView>
       <Modal
         visible={editKey !== undefined}

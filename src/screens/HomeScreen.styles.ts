@@ -82,12 +82,14 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
   },
   searchIcon: { fontSize: 20 },
-  searchPlaceholder: {
+  searchInput: {
     color: colors.text,
     fontSize: 18,
     fontWeight: "600",
     flex: 1,
+    padding: 0,
   },
+  searchClear: { color: colors.textDim, fontSize: 18, paddingHorizontal: 4 },
 
   quickRow: { flexDirection: "row", gap: spacing(4) },
   quickCell: { flex: 1, position: "relative" },

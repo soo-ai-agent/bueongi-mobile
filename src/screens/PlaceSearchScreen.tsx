@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { colors } from "../theme";
 import {
-  ActivityIndicator,
   Alert,
   Pressable,
   ScrollView,
@@ -21,6 +20,7 @@ import {
 import { SavedPlaceKey, type NativeDestination } from "../types";
 import type { RootStackParamList } from "../navigationTypes";
 import { usePlaceSearch } from "./usePlaceSearch";
+import { PlaceResultRow, PlaceResults } from "../components/PlaceResults";
 const SAVED_PLACE_LABELS: Record<SavedPlaceKey, string> = {
   [SavedPlaceKey.HOME]: "집",
   [SavedPlaceKey.SCHOOL]: "학교",
@@ -139,7 +139,7 @@ export function PlaceSearchScreen({ navigation, route }: Props) {
               <Text style={styles.emptyText}>최근 검색한 목적지가 없어요.</Text>
             ) : (
               recents.map((place) => (
-                <ResultRow
+                <PlaceResultRow
                   key={`${place.name}|${place.lat},${place.lng}`}
                   place={place}
                   onPress={() => handleSelect(place)}
@@ -147,80 +147,17 @@ export function PlaceSearchScreen({ navigation, route }: Props) {
               ))
             )}
           </View>
-        ) : problem && results.length === 0 ? (
-          <View style={styles.stateBox}>
-            <Text style={styles.stateEmoji}>📍</Text>
-            <Text style={styles.stateTitle}>검색 결과를 불러올 수 없어요</Text>
-            <Text style={styles.stateDesc}>
-              잠시 후 다시 시도하거나, 다른 검색어로 검색해 보세요.
-            </Text>
-            <Pressable
-              onPress={retry}
-              accessibilityRole="button"
-              style={({ pressed }) => [
-                styles.retryButton,
-                pressed && styles.pressed,
-              ]}
-            >
-              <Text style={styles.retryButtonText}>↻ 다시 시도</Text>
-            </Pressable>
-          </View>
-        ) : searching && results.length === 0 ? (
-          <View style={styles.stateBox}>
-            <ActivityIndicator size="small" color={colors.blue} />
-            <Text style={styles.stateDesc}>장소를 검색하는 중이에요…</Text>
-          </View>
-        ) : results.length > 0 ? (
-          <View style={styles.resultList}>
-            {results.map((place) => (
-              <ResultRow
-                key={`${place.name}|${place.lat},${place.lng}`}
-                place={place}
-                onPress={() => handleSelect(place)}
-              />
-            ))}
-          </View>
         ) : (
-          <View style={styles.stateBox}>
-            <Text style={styles.stateEmoji}>📍</Text>
-            <Text style={styles.stateTitle}>
-              '{trimmed}' 검색 결과가 없어요
-            </Text>
-            <Text style={styles.stateDesc}>
-              다른 장소명이나 주소로 검색해 보세요.
-            </Text>
-          </View>
+          <PlaceResults
+            keyword={trimmed}
+            results={results}
+            searching={searching}
+            problem={problem}
+            onRetry={retry}
+            onSelect={handleSelect}
+          />
         )}
       </ScrollView>
     </SafeAreaView>
-  );
-}
-
-function ResultRow({
-  place,
-  onPress,
-}: {
-  place: NativeDestination;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      style={({ pressed }) => [
-        styles.resultRow,
-        pressed && styles.resultRowPressed,
-      ]}
-    >
-      <View style={styles.resultIcon}>
-        <Text style={styles.resultIconText}>📍</Text>
-      </View>
-      <View style={styles.resultBody}>
-        <Text style={styles.resultName}>{place.name}</Text>
-        {place.address.length > 0 && (
-          <Text style={styles.resultAddress}>{place.address}</Text>
-        )}
-      </View>
-    </Pressable>
   );
 }
