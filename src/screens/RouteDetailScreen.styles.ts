@@ -2,11 +2,14 @@ import { StyleSheet } from "react-native";
 import { colors, radius, spacing } from "../theme";
 
 export const styles = StyleSheet.create({
-  root: { flex: 1, justifyContent: "flex-end", backgroundColor: colors.panel },
+  root: { flex: 1, backgroundColor: colors.panel },
   map: { ...StyleSheet.absoluteFillObject },
   headerSafe: { position: "absolute", top: 0, left: 0, right: 0 },
   header: { paddingHorizontal: spacing(3), paddingTop: spacing(3) },
-  sheetSafe: { width: "100%" },
+  sheetSafe: {
+    ...StyleSheet.absoluteFillObject,
+    justifyContent: "flex-end",
+  },
   sheet: {
     maxHeight: "62%",
     backgroundColor: colors.panel,

@@ -4,7 +4,6 @@ import { colors, radius, spacing } from "../theme";
 export const styles = StyleSheet.create({
   root: {
     flex: 1,
-    justifyContent: "flex-end",
     backgroundColor: colors.bgElevated,
   },
   map: { ...StyleSheet.absoluteFillObject },
@@ -118,18 +117,10 @@ export const styles = StyleSheet.create({
     fontWeight: "700",
   },
   checkInPressed: { opacity: 0.85 },
-  turnBanner: {
-    marginTop: spacing(3),
-    marginHorizontal: spacing(4),
-    backgroundColor: "rgba(30,41,59,0.94)",
-    borderWidth: 1,
-    borderColor: colors.panelSoft,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing(4),
-    paddingVertical: spacing(3),
+  bottomSafe: {
+    ...StyleSheet.absoluteFillObject,
+    justifyContent: "flex-end",
   },
-  turnText: { color: colors.text, fontSize: 16, fontWeight: "700" },
-  bottomSafe: { width: "100%" },
   bottomBar: {
     backgroundColor: colors.panel,
     borderTopLeftRadius: 32,

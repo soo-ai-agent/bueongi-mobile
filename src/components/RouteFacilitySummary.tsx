@@ -7,6 +7,7 @@ const FACILITIES: { type: MapMarkerType; label: string }[] = [
   { type: MapMarkerType.BELL, label: "비상벨" },
   { type: MapMarkerType.SAFEHOUSE, label: "안심집" },
   { type: MapMarkerType.POLICE, label: "지구대" },
+  { type: MapMarkerType.LAMP, label: "가로등" },
 ];
 
 interface Props {

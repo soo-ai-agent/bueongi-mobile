@@ -4,7 +4,6 @@ import { colors, radius, spacing } from "../theme";
 export const styles = StyleSheet.create({
   root: {
     flex: 1,
-    justifyContent: "flex-end",
     backgroundColor: colors.bgElevated,
   },
   map: { ...StyleSheet.absoluteFillObject },
@@ -36,7 +35,10 @@ export const styles = StyleSheet.create({
     borderColor: colors.panelSoft,
   },
   headerPillText: { color: colors.text, fontWeight: "700", fontSize: 14 },
-  sheetSafe: { width: "100%" },
+  sheetSafe: {
+    ...StyleSheet.absoluteFillObject,
+    justifyContent: "flex-end",
+  },
   sheet: {
     backgroundColor: colors.bgElevated,
     borderTopLeftRadius: 32,

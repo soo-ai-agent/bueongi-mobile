@@ -2,7 +2,7 @@ import { StyleSheet } from "react-native";
 import { colors, radius, spacing } from "../theme";
 
 export const styles = StyleSheet.create({
-  root: { flex: 1, justifyContent: "flex-end", backgroundColor: colors.panel },
+  root: { flex: 1, backgroundColor: colors.panel },
   map: { ...StyleSheet.absoluteFillObject },
   headerSafe: { position: "absolute", top: 0, left: 0, right: 0 },
   header: {
@@ -31,7 +31,10 @@ export const styles = StyleSheet.create({
     fontWeight: "700",
   },
   endpointEdit: { color: colors.blue, fontSize: 13, fontWeight: "700" },
-  sheetSafe: { width: "100%" },
+  sheetSafe: {
+    ...StyleSheet.absoluteFillObject,
+    justifyContent: "flex-end",
+  },
   sheet: {
     maxHeight: "58%",
     backgroundColor: colors.bgElevated,

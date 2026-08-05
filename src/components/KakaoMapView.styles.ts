@@ -2,7 +2,8 @@ import { StyleSheet } from "react-native";
 import { colors } from "../theme";
 
 export const styles = StyleSheet.create({
-  web: { flex: 1, backgroundColor: colors.bg },
+  container: { overflow: "hidden", backgroundColor: colors.bg },
+  web: { ...StyleSheet.absoluteFillObject, backgroundColor: colors.bg },
   fallback: {
     flex: 1,
     alignItems: "center",
@@ -18,4 +19,29 @@ export const styles = StyleSheet.create({
     textAlign: "center",
   },
   fallbackHint: { color: colors.textDim, fontSize: 12, textAlign: "center" },
+  controls: {
+    position: "absolute",
+    right: 16,
+    top: "38%",
+    gap: 10,
+  },
+  controlButton: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(30,41,59,0.94)",
+    borderWidth: 1,
+    borderColor: colors.panelSoft,
+    shadowColor: "#000000",
+    shadowOpacity: 0.3,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 5,
+  },
+  controlButtonActive: { borderColor: colors.primary },
+  controlButtonPressed: { opacity: 0.8 },
+  locationIcon: { color: colors.text, fontSize: 28, lineHeight: 30 },
+  headingIcon: { color: colors.primary, fontSize: 22, lineHeight: 24 },
 });

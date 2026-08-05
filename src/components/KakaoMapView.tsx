@@ -1,6 +1,12 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { colors } from "../theme";
-import { Text, View, type StyleProp, type ViewStyle } from "react-native";
+import {
+  Pressable,
+  Text,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
 import { WebView } from "react-native-webview";
 import { KAKAO_JS_KEY, WEB_APP_URL } from "../config";
 import type { MapMarkerType } from "../types";
@@ -25,6 +31,9 @@ interface KakaoMapViewProps {
   level?: number;
   markers?: MapMarker[];
   path?: LatLng[];
+  currentLocation?: LatLng;
+  heading?: number;
+  showLocationControls?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -79,7 +88,8 @@ function buildHtml(jsKey: string): string {
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <style>
-    html,body,#map{margin:0;padding:0;width:100%;height:100%;background:${colors.bg};font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
+    html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:${colors.bg};font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
+    #map{position:absolute;inset:-20%;width:140%;height:140%;background:${colors.bg};transform-origin:center;}
     #poi-card{display:none;position:absolute;z-index:100;top:12px;left:12px;right:12px;padding:14px 16px;background:rgba(30,41,59,.97);border:1px solid #475569;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.35);color:#f8fafc;}
     #poi-card.visible{display:flex;gap:12px;align-items:flex-start;}
     #poi-dot{width:12px;height:12px;border-radius:9999px;margin-top:5px;flex:none;}
@@ -236,6 +246,13 @@ function buildHtml(jsKey: string): string {
     }
 
     window.__update = function (payload) { render(payload); };
+    window.__centerOn = function (point) {
+      if (map) { map.setCenter(new kakao.maps.LatLng(point.lat, point.lng)); }
+    };
+    window.__setHeading = function (heading) {
+      var normalized = Number.isFinite(heading) ? heading : 0;
+      document.getElementById('map').style.transform = 'rotate(' + (-normalized) + 'deg)';
+    };
 
     kakao.maps.load(function () {
       var start = window.__INITIAL__ || { center: { lat: 37.5665, lng: 126.978 }, level: 4 };
@@ -255,9 +272,13 @@ export function KakaoMapView({
   level = 4,
   markers,
   path,
+  currentLocation,
+  heading = 0,
+  showLocationControls = false,
   style,
 }: KakaoMapViewProps) {
   const webViewRef = useRef<WebView>(null);
+  const [headingEnabled, setHeadingEnabled] = useState(false);
   const html: string = useMemo(() => buildHtml(KAKAO_JS_KEY), []);
   const payload: string = useMemo(
     () =>
@@ -276,6 +297,22 @@ export function KakaoMapView({
     );
   }, [payload]);
 
+  useEffect(() => {
+    const mapHeading = headingEnabled ? heading : 0;
+    webViewRef.current?.injectJavaScript(
+      `window.__setHeading && window.__setHeading(${mapHeading}); true;`,
+    );
+  }, [heading, headingEnabled]);
+
+  const moveToCurrentLocation = () => {
+    if (!currentLocation) {
+      return;
+    }
+    webViewRef.current?.injectJavaScript(
+      `window.__centerOn && window.__centerOn(${JSON.stringify(currentLocation)}); true;`,
+    );
+  };
+
   if (!KAKAO_JS_KEY) {
     return (
       <View style={[styles.fallback, style]}>
@@ -290,15 +327,52 @@ export function KakaoMapView({
   }
 
   return (
-    <WebView
-      ref={webViewRef}
-      style={[styles.web, style]}
-      originWhitelist={["*"]}
-      source={{ html, baseUrl: BASE_URL }}
-      injectedJavaScriptBeforeContentLoaded={`window.__INITIAL__ = ${payload}; true;`}
-      javaScriptEnabled
-      scrollEnabled={false}
-      androidLayerType="hardware"
-    />
+    <View style={[styles.container, style]}>
+      <WebView
+        ref={webViewRef}
+        style={styles.web}
+        originWhitelist={["*"]}
+        source={{ html, baseUrl: BASE_URL }}
+        injectedJavaScriptBeforeContentLoaded={`window.__INITIAL__ = ${payload}; true;`}
+        javaScriptEnabled
+        scrollEnabled={false}
+        androidLayerType="hardware"
+      />
+      {showLocationControls && currentLocation && (
+        <View style={styles.controls}>
+          <Pressable
+            onPress={moveToCurrentLocation}
+            accessibilityRole="button"
+            accessibilityLabel="현재 위치로 이동"
+            style={({ pressed }) => [
+              styles.controlButton,
+              pressed && styles.controlButtonPressed,
+            ]}
+          >
+            <Text style={styles.locationIcon}>◎</Text>
+          </Pressable>
+          <Pressable
+            onPress={() => setHeadingEnabled((enabled) => !enabled)}
+            accessibilityRole="button"
+            accessibilityLabel="휴대폰 방향으로 지도 회전"
+            accessibilityState={{ selected: headingEnabled }}
+            style={({ pressed }) => [
+              styles.controlButton,
+              headingEnabled && styles.controlButtonActive,
+              pressed && styles.controlButtonPressed,
+            ]}
+          >
+            <Text
+              style={[
+                styles.headingIcon,
+                { transform: [{ rotate: `${heading}deg` }] },
+              ]}
+            >
+              ▲
+            </Text>
+          </Pressable>
+        </View>
+      )}
+    </View>
   );
 }

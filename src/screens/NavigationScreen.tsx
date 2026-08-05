@@ -45,6 +45,7 @@ export function NavigationScreen({ navigation, route }: Props) {
   const [routeOption, setRouteOption] = useState<RouteOption>(initialRoute);
   const [routeOrigin, setRouteOrigin] = useState<LatLng>(origin);
   const [livePosition, setLivePosition] = useState<LatLng>(origin);
+  const [heading, setHeading] = useState(0);
   const [currentStepIdx, setCurrentStepIdx] = useState(0);
   const [timeLeft, setTimeLeft] = useState(() =>
     parseEtaMinutes(initialRoute.time, 24),
@@ -134,8 +135,6 @@ export function NavigationScreen({ navigation, route }: Props) {
   }, [routeOrigin, destination, livePosition, facilityMarkers]);
 
   const mapCenter: LatLng = livePosition ?? routeOrigin ?? destinationPoint;
-  const currentStep = steps[currentStepIdx];
-
   const distanceText: string =
     remainingDistanceM > 0
       ? formatDistanceKo(remainingDistanceM)
@@ -192,6 +191,7 @@ export function NavigationScreen({ navigation, route }: Props) {
   }, []);
   useEffect(() => {
     let subscription: Location.LocationSubscription | undefined;
+    let headingSubscription: Location.LocationSubscription | undefined;
     let cancelled: boolean = false;
     const start = async () => {
       let permission: Location.LocationPermissionResponse;
@@ -212,39 +212,46 @@ export function NavigationScreen({ navigation, route }: Props) {
         return;
       }
       try {
-        subscription = await Location.watchPositionAsync(
-          {
-            accuracy: Location.Accuracy.Balanced,
-            timeInterval: 3000,
-            distanceInterval: 5,
-          },
-          (position) => {
-            const current = {
-              lat: position.coords.latitude,
-              lng: position.coords.longitude,
-            };
-            setLivePosition((prev) =>
-              prev && prev.lat === current.lat && prev.lng === current.lng
-                ? prev
-                : current,
-            );
-            onOffRouteGeoFix(current);
-            setCurrentStepIdx((prev) => {
-              const stepList = stepsRef.current;
-              if (stepList.length === 0 || prev >= stepList.length - 1) {
-                return prev;
-              }
-              const nextStep = stepList[prev + 1];
-              const distance: number = haversineMeters(current, {
-                lat: nextStep.lat,
-                lng: nextStep.lng,
+        [subscription, headingSubscription] = await Promise.all([
+          Location.watchPositionAsync(
+            {
+              accuracy: Location.Accuracy.Balanced,
+              timeInterval: 3000,
+              distanceInterval: 5,
+            },
+            (position) => {
+              const current = {
+                lat: position.coords.latitude,
+                lng: position.coords.longitude,
+              };
+              setLivePosition((prev) =>
+                prev && prev.lat === current.lat && prev.lng === current.lng
+                  ? prev
+                  : current,
+              );
+              onOffRouteGeoFix(current);
+              setCurrentStepIdx((prev) => {
+                const stepList = stepsRef.current;
+                if (stepList.length === 0 || prev >= stepList.length - 1) {
+                  return prev;
+                }
+                const nextStep = stepList[prev + 1];
+                const distance: number = haversineMeters(current, {
+                  lat: nextStep.lat,
+                  lng: nextStep.lng,
+                });
+                return distance < STEP_ADVANCE_METERS
+                  ? Math.min(prev + 1, stepList.length - 1)
+                  : prev;
               });
-              return distance < STEP_ADVANCE_METERS
-                ? Math.min(prev + 1, stepList.length - 1)
-                : prev;
-            });
-          },
-        );
+            },
+          ),
+          Location.watchHeadingAsync((result) => {
+            const nextHeading =
+              result.trueHeading >= 0 ? result.trueHeading : result.magHeading;
+            setHeading(nextHeading);
+          }),
+        ]);
       } catch {
         Alert.alert(
           "위치 오류",
@@ -254,13 +261,16 @@ export function NavigationScreen({ navigation, route }: Props) {
       }
       if (cancelled) {
         subscription.remove();
+        headingSubscription.remove();
         subscription = undefined;
+        headingSubscription = undefined;
       }
     };
     void start();
     return () => {
       cancelled = true;
       subscription?.remove();
+      headingSubscription?.remove();
     };
   }, [onOffRouteGeoFix]);
   useEffect(() => {
@@ -334,6 +344,9 @@ export function NavigationScreen({ navigation, route }: Props) {
         level={4}
         markers={mapMarkers}
         path={displayPath}
+        currentLocation={livePosition}
+        heading={heading}
+        showLocationControls
         style={styles.map}
       />
       <SafeAreaView
@@ -407,14 +420,6 @@ export function NavigationScreen({ navigation, route }: Props) {
                 <Text style={styles.checkInCloseText}>닫기</Text>
               </Pressable>
             </View>
-          </View>
-        )}
-
-        {currentStep && (
-          <View style={styles.turnBanner}>
-            <Text style={styles.turnText} numberOfLines={2}>
-              {currentStep.description}
-            </Text>
           </View>
         )}
       </SafeAreaView>
