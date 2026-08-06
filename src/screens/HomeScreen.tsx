@@ -12,6 +12,7 @@ import { spacing } from "../theme";
 import { styles } from "./HomeScreen.styles";
 
 import { KakaoMapView } from "../components/KakaoMapView";
+import { HomeContactPanel } from "../components/HomeContactPanel";
 import {
   loadSavedPlaces,
   SAVED_PLACE_KEYS,
@@ -30,6 +31,11 @@ import {
 const DEFAULT_MAP_CENTER: LatLng = { lat: 37.5665, lng: 126.978 };
 
 type Props = NativeStackScreenProps<RootStackParamList, "Home">;
+
+enum HomeTab {
+  MAP = "map",
+  CONTACTS = "contacts",
+}
 
 interface SavedPlaceShortcut {
   key: SavedPlaceKey;
@@ -59,6 +65,7 @@ export function HomeScreen({ navigation }: Props) {
   const [heading, setHeading] = useState(0);
   const [shortcuts, setShortcuts] = useState<SavedPlaceShortcut[]>([]);
   const [isPlaceMenuOpen, setPlaceMenuOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<HomeTab>(HomeTab.MAP);
   useFocusEffect(
     useCallback(() => {
       let active: boolean = true;
@@ -111,7 +118,7 @@ export function HomeScreen({ navigation }: Props) {
             ? [{ ...here, type: MapMarkerType.CURRENT_LOCATION }]
             : []
         }
-        {...(hasCurrentLocation
+        {...(hasCurrentLocation && activeTab === HomeTab.MAP
           ? {
               currentLocation: here,
               heading,
@@ -214,27 +221,70 @@ export function HomeScreen({ navigation }: Props) {
           </Text>
         </View>
       </SafeAreaView>
-      <SafeAreaView style={styles.bottomBar} edges={["bottom"]}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ selected: true }}
-          style={styles.bottomBarItem}
-        >
-          <Text style={styles.bottomBarIconActive}>⌂</Text>
-          <Text style={styles.bottomBarTextActive}>홈</Text>
-        </Pressable>
-        <Pressable
-          onPress={() => navigation.navigate("EmergencyContacts")}
-          accessibilityRole="button"
-          accessibilityLabel="긴급 연락처 관리"
-          style={({ pressed }) => [
-            styles.bottomBarItem,
-            pressed && styles.pressed,
-          ]}
-        >
-          <Text style={styles.bottomBarIcon}>👥</Text>
-          <Text style={styles.bottomBarText}>긴급 연락처</Text>
-        </Pressable>
+      {activeTab === HomeTab.CONTACTS && (
+        <HomeContactPanel bottomInset={insets.bottom} />
+      )}
+      <SafeAreaView style={styles.bottomBarSafe} edges={["bottom"]}>
+        <View style={styles.bottomBar}>
+          <Pressable
+            onPress={() => setActiveTab(HomeTab.MAP)}
+            accessibilityRole="button"
+            accessibilityState={{ selected: activeTab === HomeTab.MAP }}
+            style={[
+              styles.bottomBarItem,
+              activeTab === HomeTab.MAP && styles.bottomBarItemActive,
+            ]}
+          >
+            <Text
+              style={
+                activeTab === HomeTab.MAP
+                  ? styles.bottomBarIconActive
+                  : styles.bottomBarIcon
+              }
+            >
+              ⌂
+            </Text>
+            <Text
+              style={
+                activeTab === HomeTab.MAP
+                  ? styles.bottomBarTextActive
+                  : styles.bottomBarText
+              }
+            >
+              홈
+            </Text>
+          </Pressable>
+          <Pressable
+            onPress={() => setActiveTab(HomeTab.CONTACTS)}
+            accessibilityRole="button"
+            accessibilityLabel="긴급 연락처 관리"
+            accessibilityState={{ selected: activeTab === HomeTab.CONTACTS }}
+            style={({ pressed }) => [
+              styles.bottomBarItem,
+              activeTab === HomeTab.CONTACTS && styles.bottomBarItemActive,
+              pressed && styles.pressed,
+            ]}
+          >
+            <Text
+              style={
+                activeTab === HomeTab.CONTACTS
+                  ? styles.bottomBarIconActive
+                  : styles.bottomBarIcon
+              }
+            >
+              👥
+            </Text>
+            <Text
+              style={
+                activeTab === HomeTab.CONTACTS
+                  ? styles.bottomBarTextActive
+                  : styles.bottomBarText
+              }
+            >
+              긴급 연락처
+            </Text>
+          </Pressable>
+        </View>
       </SafeAreaView>
     </View>
   );
