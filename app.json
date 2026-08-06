@@ -62,7 +62,7 @@
     ],
     "extra": {
       "webAppUrl": "https://localhost:3619",
-      "apiBaseUrl": "http://192.168.35.133:8119",
+      "apiBaseUrl": "http://192.168.1.106:8080",
       "kakaoJsKey": "698bdcdc40d01c2bc06a7cac4bd43f14",
       "admobInterstitialId": "",
       "admobNativeId": "",
