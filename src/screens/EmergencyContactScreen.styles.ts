@@ -41,6 +41,13 @@ export const styles = StyleSheet.create({
   },
   noticeIcon: { color: colors.blue, fontSize: 16, marginTop: 1 },
   noticeText: { flex: 1, color: "#cbd5e1", fontSize: 14, lineHeight: 21 },
+  sectionTitle: { color: colors.text, fontSize: 16, fontWeight: "800" },
+  sectionDivider: {
+    height: 1,
+    backgroundColor: colors.panelSoft,
+    marginTop: spacing(2),
+    marginBottom: spacing(4),
+  },
   emptyText: {
     textAlign: "center",
     color: colors.textDim,

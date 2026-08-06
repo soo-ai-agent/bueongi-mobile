@@ -11,6 +11,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { styles } from "./EmergencyContactScreen.styles";
+import { SavedPlacesSection } from "../components/SavedPlacesSection";
 
 import { validateContactInput } from "../contactValidation";
 import {
@@ -93,7 +94,7 @@ export function EmergencyContactScreen({ navigation }: Props) {
         >
           <Text style={styles.headerButtonText}>‹</Text>
         </Pressable>
-        <Text style={styles.headerTitle}>긴급 연락처 관리</Text>
+        <Text style={styles.headerTitle}>내 정보</Text>
         <View style={styles.headerButton} />
       </View>
 
@@ -101,6 +102,7 @@ export function EmergencyContactScreen({ navigation }: Props) {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
+        <Text style={styles.sectionTitle}>긴급 연락처</Text>
         <View style={styles.notice}>
           <Text style={styles.noticeIcon}>ⓘ</Text>
           <Text style={styles.noticeText}>
@@ -185,6 +187,13 @@ export function EmergencyContactScreen({ navigation }: Props) {
             </Pressable>
           )
         )}
+
+        <View style={styles.sectionDivider} />
+        <SavedPlacesSection
+          onRegister={(key) =>
+            navigation.navigate("PlaceSearch", { saveAs: key })
+          }
+        />
       </ScrollView>
     </SafeAreaView>
   );
