@@ -8,7 +8,7 @@ import { styles } from "./HomeScreen.styles";
 import { KakaoMapView } from "../components/KakaoMapView";
 import { getCurrentOrigin } from "../location";
 import type { RootStackParamList } from "../navigationTypes";
-import type { LatLng } from "../types";
+import { MapMarkerType, type LatLng } from "../types";
 /** 현재 위치를 못 얻었을 때의 지도 중심 — 서울 도심(시청 인근). */
 const DEFAULT_MAP_CENTER: LatLng = { lat: 37.5665, lng: 126.978 };
 
@@ -17,6 +17,7 @@ type Props = NativeStackScreenProps<RootStackParamList, "Home">;
 export function HomeScreen({ navigation }: Props) {
   // 위치 획득이 실패해도 홈은 그대로 쓸 수 있어야 한다(안전 앱).
   const [here, setHere] = useState<LatLng>(DEFAULT_MAP_CENTER);
+  const [hasCurrentLocation, setHasCurrentLocation] = useState(false);
   useFocusEffect(
     useCallback(() => {
       let active: boolean = true;
@@ -24,6 +25,7 @@ export function HomeScreen({ navigation }: Props) {
         .then((origin) => {
           if (active) {
             setHere(origin);
+            setHasCurrentLocation(true);
           }
         })
         .catch(() => {
@@ -38,7 +40,15 @@ export function HomeScreen({ navigation }: Props) {
   return (
     <View style={styles.root}>
       {/* 지도 로드 실패여도 오버레이는 그대로 동작해야 한다(안전 앱). */}
-      <KakaoMapView center={here} style={styles.mapFill} />
+      <KakaoMapView
+        center={here}
+        markers={
+          hasCurrentLocation
+            ? [{ ...here, type: MapMarkerType.CURRENT_LOCATION }]
+            : []
+        }
+        style={styles.mapFill}
+      />
 
       <SafeAreaView
         style={styles.topOverlay}
