@@ -26,10 +26,13 @@ const styles = StyleSheet.create({
   title: {
     marginTop: 20,
     color: colors.text,
-    fontFamily: Platform.OS === "ios" ? "AppleMyungjo" : "serif",
+    fontFamily:
+      Platform.OS === "ios"
+        ? "Arial Rounded MT Bold"
+        : "sans-serif-condensed",
     fontSize: 32,
-    fontWeight: "700",
-    letterSpacing: 2,
+    fontWeight: "800",
+    letterSpacing: 1,
   },
   description: {
     marginTop: 14,
