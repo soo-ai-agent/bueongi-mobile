@@ -38,8 +38,12 @@ export function NativeAdCard({ admobNativeId }: { admobNativeId: string }) {
     };
   }, [admob, adUnitId]);
 
-  if (!admob || !nativeAd) {
+  // AdMob 모듈이 없는 빌드(Expo Go 등)에서는 광고가 들어올 일이 없으니 빈 지면도 잡지 않는다.
+  if (!admob) {
     return <></>;
+  }
+  if (!nativeAd) {
+    return <View style={styles.reserved} />;
   }
 
   const { NativeAdView, NativeAsset, NativeAssetType, NativeMediaView } = admob;

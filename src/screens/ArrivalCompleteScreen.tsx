@@ -75,25 +75,11 @@ export function ArrivalCompleteScreen({ navigation, route }: Props) {
             />
           )}
         </View>
-        <View style={styles.adSection}>
-          <View style={styles.adHeader}>
-            <Text style={styles.adBadge}>광고</Text>
-            <Text style={styles.adSponsored}>Sponsored</Text>
-          </View>
-          <View style={styles.adBody}>
-            <View style={styles.adIcon}>
-              <Text style={styles.adIconText}>📣</Text>
-            </View>
-            <Text style={styles.adTitle}>전면 광고 자리</Text>
-            <Text style={styles.adDesc}>
-              귀가 완료 후 전면광고가 표시될 자리입니다.{"\n"}아직 광고는
-              연결되지 않았어요(자리표시자).
-            </Text>
-          </View>
+        {/* 이 화면이 지면으로 잡는 AdMob 광고는 하나다(네이티브 고급형 1개).
+            전면광고는 홈 복귀 시 화면 위에 덮여 뜨는 오버레이라 지면을 차지하지 않는다. */}
+        <View style={styles.adSlot}>
+          <NativeAdCard admobNativeId={ADMOB_NATIVE_ID} />
         </View>
-
-        {/* 네이티브 고급형 광고 — 홈이 지도·검색 전용이 되며 이 화면으로 옮겨온 지면. */}
-        <NativeAdCard admobNativeId={ADMOB_NATIVE_ID} />
       </ScrollView>
 
       <View style={styles.footer}>
