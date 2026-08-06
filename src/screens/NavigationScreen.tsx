@@ -9,7 +9,11 @@ import {
 import * as Location from "expo-location";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { KakaoMapView, type MapMarker } from "../components/KakaoMapView";
+import {
+  KakaoMapView,
+  MAP_TOP_CONTROLS_HEIGHT,
+  type MapMarker,
+} from "../components/KakaoMapView";
 import { styles } from "./NavigationScreen.styles";
 
 import { MapMarkerType, type LatLng, type RouteOption } from "../types";
@@ -51,6 +55,8 @@ export function NavigationScreen({ navigation, route }: Props) {
     parseEtaMinutes(initialRoute.time, 24),
   );
   const [checkInOpen, setCheckInOpen] = useState(false);
+  // 시설 팝업(WebView)의 실측 높이 — 열려 있는 동안 상단 배너들을 그 아래로 밀어 겹침을 막는다.
+  const [poiCardHeight, setPoiCardHeight] = useState(0);
   const navStartedAtRef = useRef(Date.now());
   const [initialEtaMin] = useState(() =>
     parseEtaMinutes(initialRoute.time, 24),
@@ -347,6 +353,8 @@ export function NavigationScreen({ navigation, route }: Props) {
         currentLocation={livePosition}
         heading={heading}
         showLocationControls
+        poiCardTopInset={insets.top + MAP_TOP_CONTROLS_HEIGHT}
+        onPoiCardHeightChange={setPoiCardHeight}
         style={styles.map}
       />
       <SafeAreaView
@@ -365,6 +373,12 @@ export function NavigationScreen({ navigation, route }: Props) {
           </Pressable>
         </View>
 
+        {/* 시설 팝업(WebView 상단 카드)이 열려 있으면 그 높이 + 여백만큼 내려 배너가 팝업을 덮지 않게 한다.
+            팝업은 상단 컨트롤 아래(poiCardTopInset)에서 시작하므로, 여기 배너들만 밀면 겹침이 사라진다. */}
+        <View
+          pointerEvents="box-none"
+          style={poiCardHeight > 0 && { marginTop: poiCardHeight + spacing(2) }}
+        >
         {isGuardianWatching && (
           <View style={styles.watchingBanner}>
             <Text style={styles.watchingText}>
@@ -422,6 +436,7 @@ export function NavigationScreen({ navigation, route }: Props) {
             </View>
           </View>
         )}
+        </View>
       </SafeAreaView>
       <View pointerEvents="box-none" style={styles.bottomSafe}>
         <View

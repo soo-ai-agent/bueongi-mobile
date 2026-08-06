@@ -7,7 +7,11 @@ import {
   type EdgeInsets,
 } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { KakaoMapView, type MapMarker } from "../components/KakaoMapView";
+import {
+  KakaoMapView,
+  MAP_TOP_CONTROLS_HEIGHT,
+  type MapMarker,
+} from "../components/KakaoMapView";
 import { MapBackButton } from "../components/MapBackButton";
 import { RouteFacilitySummary } from "../components/RouteFacilitySummary";
 import { styles } from "./RouteDetailScreen.styles";
@@ -61,6 +65,7 @@ export function RouteDetailScreen({ navigation, route }: Props) {
         level={4}
         markers={mapMarkers}
         path={option.path}
+        poiCardTopInset={insets.top + MAP_TOP_CONTROLS_HEIGHT}
         style={styles.map}
       />
 

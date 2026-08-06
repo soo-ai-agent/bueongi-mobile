@@ -13,7 +13,11 @@ import {
   type EdgeInsets,
 } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { KakaoMapView, type MapMarker } from "../components/KakaoMapView";
+import {
+  KakaoMapView,
+  MAP_TOP_CONTROLS_HEIGHT,
+  type MapMarker,
+} from "../components/KakaoMapView";
 import { MapBackButton } from "../components/MapBackButton";
 import { MissingDestination } from "../components/MissingDestination";
 import { styles } from "./RouteComparisonScreen.styles";
@@ -184,6 +188,7 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
           level={5}
           markers={mapMarkers}
           path={previewRoute?.path}
+          poiCardTopInset={insets.top + MAP_TOP_CONTROLS_HEIGHT}
           style={styles.map}
         />
       )}

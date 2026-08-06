@@ -7,13 +7,31 @@ import {
   type StyleProp,
   type ViewStyle,
 } from "react-native";
-import { WebView } from "react-native-webview";
+import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import { KAKAO_JS_KEY, WEB_APP_URL } from "../config";
 import type { MapMarkerType } from "../types";
 import { styles } from "./KakaoMapView.styles";
 export interface LatLng {
   lat: number;
   lng: number;
+}
+
+/**
+ * 지도 위 상단 컨트롤(뒤로가기 등) 아래에서 시설 팝업이 시작하도록 하는 오프셋.
+ * 헤더 paddingTop 12 + 버튼 44 + 여백 8 — 팝업을 쓰는 화면(길안내·상세·비교)의 헤더 구성이 같아 공유한다.
+ * 사용처는 safe area 상단을 더해 `poiCardTopInset={insets.top + MAP_TOP_CONTROLS_HEIGHT}` 로 넘긴다.
+ */
+export const MAP_TOP_CONTROLS_HEIGHT: number = 64;
+
+/** WebView → RN 메시지 구분 코드. 생산(WebView HTML 템플릿 보간)과 소비(handleMessage) 양쪽이 이 멤버를 참조한다. */
+enum MapWebViewMessageType {
+  POI_CARD_HEIGHT = "poiCardHeight",
+}
+
+/** WebView → RN 통지 메시지. 시설 팝업이 열리고 닫힐 때 실측 높이를 알린다(닫힘 = 0). */
+interface MapWebViewMessage {
+  type: string;
+  height: number;
 }
 
 export interface MapMarker extends LatLng {
@@ -34,6 +52,13 @@ interface KakaoMapViewProps {
   currentLocation?: LatLng;
   heading?: number;
   showLocationControls?: boolean;
+  /**
+   * 시설 팝업 카드의 상단 시작 위치(px, WebView = 화면 최상단 기준).
+   * 지도 위에 RN 상단 컨트롤을 얹는 화면은 이 값을 컨트롤 아래로 넘겨야 팝업이 뚫고 겹치지 않는다.
+   */
+  poiCardTopInset?: number;
+  /** 시설 팝업이 열리고 닫힐 때 실측 높이를 받는다(닫힘 = 0) — 상단 배너를 팝업 아래로 밀 때 쓴다. */
+  onPoiCardHeightChange?: (height: number) => void;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -124,6 +149,8 @@ function buildHtml(jsKey: string): string {
     var overlays = [];
     var line = null;
     var selectedMarkerKey = null;
+    // 지도 준비 전에 도착한 최신 payload — SDK 로드보다 경로 응답이 빠른 레이스에서 갱신이 유실되지 않게 보관한다.
+    var pendingPayload = null;
     var BORDER = ${JSON.stringify(MARKER_BORDER)};
     var GLYPH = ${JSON.stringify(MARKER_GLYPH)};
     var LABEL = ${JSON.stringify(MARKER_LABEL)};
@@ -150,9 +177,18 @@ function buildHtml(jsKey: string): string {
       return '<div style="display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:9999px;background:#475569;border:2px solid ' + color + ';box-shadow:0 1px 4px rgba(0,0,0,.4);transform:translate(-50%,-50%)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="' + color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + glyph + '</svg></div>';
     }
 
+    // 팝업 개폐를 RN 에 실측 높이로 알린다(닫힘 = 0) — RN 상단 배너가 팝업 아래로 비켜난다.
+    function notifyPoiCardHeight() {
+      if (!window.ReactNativeWebView) { return; }
+      var card = document.getElementById('poi-card');
+      var height = card.classList.contains('visible') ? card.offsetHeight : 0;
+      window.ReactNativeWebView.postMessage(JSON.stringify({ type: '${MapWebViewMessageType.POI_CARD_HEIGHT}', height: height }));
+    }
+
     function hidePopup() {
       selectedMarkerKey = null;
       document.getElementById('poi-card').classList.remove('visible');
+      notifyPoiCardHeight();
     }
 
     function showPopup(marker) {
@@ -189,6 +225,7 @@ function buildHtml(jsKey: string): string {
       phone.href = marker.phone ? 'tel:' + marker.phone.replace(/[^0-9+]/g, '') : '';
       phone.style.display = marker.phone ? 'block' : 'none';
       document.getElementById('poi-card').classList.add('visible');
+      notifyPoiCardHeight();
     }
 
     document.getElementById('poi-close').addEventListener('click', hidePopup);
@@ -200,6 +237,11 @@ function buildHtml(jsKey: string): string {
     }
 
     function render(payload) {
+      pendingPayload = payload;
+      // 팝업 시작 위치는 지도 준비와 무관하게 즉시 반영한다(첫 payload 부터 상단 컨트롤과 안 겹치게).
+      if (payload.poiCardTop) {
+        document.getElementById('poi-card').style.top = payload.poiCardTop + 'px';
+      }
       if (!map) { return; }
       clear();
       var c = payload.center;
@@ -255,7 +297,8 @@ function buildHtml(jsKey: string): string {
     };
 
     kakao.maps.load(function () {
-      var start = window.__INITIAL__ || { center: { lat: 37.5665, lng: 126.978 }, level: 4 };
+      // 로드 중 __update 가 이미 왔다면 그 최신분을 그린다 — 마운트 시점 __INITIAL__ 로 되돌리지 않는다.
+      var start = pendingPayload || window.__INITIAL__ || { center: { lat: 37.5665, lng: 126.978 }, level: 4 };
       map = new kakao.maps.Map(document.getElementById('map'), {
         center: new kakao.maps.LatLng(start.center.lat, start.center.lng),
         level: start.level || 4,
@@ -275,6 +318,8 @@ export function KakaoMapView({
   currentLocation,
   heading = 0,
   showLocationControls = false,
+  poiCardTopInset,
+  onPoiCardHeightChange,
   style,
 }: KakaoMapViewProps) {
   const webViewRef = useRef<WebView>(null);
@@ -287,9 +332,31 @@ export function KakaoMapView({
         level,
         markers: markers ?? [],
         path: path ?? [],
+        // 미지정이면 WebView 기본(top 12) 유지 — 상단 컨트롤이 없는 화면(홈 등)용.
+        poiCardTop: poiCardTopInset ?? 0,
       }),
-    [center, level, markers, path],
+    [center, level, markers, path, poiCardTopInset],
   );
+
+  // WebView 시설 팝업의 개폐 통지 — 형태가 맞는 메시지만 통과시킨다(지도 외 메시지·파싱 실패 무시).
+  const handleMessage = (event: WebViewMessageEvent) => {
+    if (!onPoiCardHeightChange) {
+      return;
+    }
+    try {
+      const message: MapWebViewMessage = JSON.parse(
+        event.nativeEvent.data,
+      ) as MapWebViewMessage;
+      if (
+        message.type === MapWebViewMessageType.POI_CARD_HEIGHT &&
+        Number.isFinite(message.height)
+      ) {
+        onPoiCardHeightChange(Math.max(0, message.height));
+      }
+    } catch {
+      // 지도 외 출처의 postMessage — 무시.
+    }
+  };
 
   useEffect(() => {
     webViewRef.current?.injectJavaScript(
@@ -334,6 +401,7 @@ export function KakaoMapView({
         originWhitelist={["*"]}
         source={{ html, baseUrl: BASE_URL }}
         injectedJavaScriptBeforeContentLoaded={`window.__INITIAL__ = ${payload}; true;`}
+        onMessage={handleMessage}
         javaScriptEnabled
         scrollEnabled={false}
         androidLayerType="hardware"
