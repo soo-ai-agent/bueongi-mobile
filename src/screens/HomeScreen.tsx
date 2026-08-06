@@ -42,6 +42,7 @@ export function HomeScreen({ navigation }: Props) {
       {/* 지도 로드 실패여도 오버레이는 그대로 동작해야 한다(안전 앱). */}
       <KakaoMapView
         center={here}
+        level={3}
         markers={
           hasCurrentLocation
             ? [{ ...here, type: MapMarkerType.CURRENT_LOCATION }]
