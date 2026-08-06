@@ -15,7 +15,7 @@ const DEFAULT_MAP_CENTER: LatLng = { lat: 37.5665, lng: 126.978 };
 type Props = NativeStackScreenProps<RootStackParamList, "Home">;
 
 export function HomeScreen({ navigation }: Props) {
-  // 지도 중심으로 쓸 현재 위치. 실패해도 화면은 그대로 쓸 수 있어야 한다(안전 앱).
+  // 위치 획득이 실패해도 홈은 그대로 쓸 수 있어야 한다(안전 앱).
   const [here, setHere] = useState<LatLng>(DEFAULT_MAP_CENTER);
   useFocusEffect(
     useCallback(() => {
@@ -37,17 +37,15 @@ export function HomeScreen({ navigation }: Props) {
 
   return (
     <View style={styles.root}>
-      {/* 지도 = 홈의 배경. 로드 실패여도 아래 오버레이는 그대로 동작한다(안전 앱). */}
+      {/* 지도 로드 실패여도 오버레이는 그대로 동작해야 한다(안전 앱). */}
       <KakaoMapView center={here} style={styles.mapFill} />
 
-      {/* 상단 오버레이 — 검색(주행동) + 긴급 연락처 */}
       <SafeAreaView
         style={styles.topOverlay}
         edges={["top"]}
         pointerEvents="box-none"
       >
         <View style={styles.topRow}>
-          {/* 검색은 전용 화면(PlaceSearch)이 맡는다 — 홈에서 결과를 덮어 그리면 지도가 뒤로 비쳐 보였다. */}
           <Pressable
             onPress={() => navigation.navigate("PlaceSearch")}
             accessibilityRole="button"

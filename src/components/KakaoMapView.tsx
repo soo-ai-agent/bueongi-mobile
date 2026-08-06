@@ -177,7 +177,7 @@ function buildHtml(jsKey: string): string {
       return '<div style="display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:9999px;background:#475569;border:2px solid ' + color + ';box-shadow:0 1px 4px rgba(0,0,0,.4);transform:translate(-50%,-50%)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="' + color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + glyph + '</svg></div>';
     }
 
-    // 팝업 개폐를 RN 에 실측 높이로 알린다(닫힘 = 0) — RN 상단 배너가 팝업 아래로 비켜난다.
+    // 닫힘 = 0 — RN 은 이 값으로 상단 배너를 팝업 아래로 비켜 세운다(경계 계약).
     function notifyPoiCardHeight() {
       if (!window.ReactNativeWebView) { return; }
       var card = document.getElementById('poi-card');
@@ -338,7 +338,6 @@ export function KakaoMapView({
     [center, level, markers, path, poiCardTopInset],
   );
 
-  // WebView 시설 팝업의 개폐 통지 — 형태가 맞는 메시지만 통과시킨다(지도 외 메시지·파싱 실패 무시).
   const handleMessage = (event: WebViewMessageEvent) => {
     if (!onPoiCardHeightChange) {
       return;

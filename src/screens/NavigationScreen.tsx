@@ -369,8 +369,7 @@ export function NavigationScreen({ navigation, route }: Props) {
           </Pressable>
         </View>
 
-        {/* 시설 팝업(WebView 상단 카드)이 열려 있으면 그 높이 + 여백만큼 내려 배너가 팝업을 덮지 않게 한다.
-            팝업은 상단 컨트롤 아래(poiCardTopInset)에서 시작하므로, 여기 배너들만 밀면 겹침이 사라진다. */}
+        {/* 시설 팝업이 열려 있으면 그 높이만큼 내려 배너가 팝업을 덮지 않게 한다. */}
         <View
           pointerEvents="box-none"
           style={poiCardHeight > 0 && { marginTop: poiCardHeight + spacing(2) }}

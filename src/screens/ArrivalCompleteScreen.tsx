@@ -63,7 +63,6 @@ export function ArrivalCompleteScreen({ navigation, route }: Props) {
               : "귀가가 완료되었어요.\n오늘도 안전하게 도착했어요."}
           </Text>
 
-          {/* 보호자가 없으면 CTA 를 두지 않는다 — 도착 화면은 알림/홈복귀만 남긴다(등록은 '내 정보'에서). */}
           {primaryContact && (
             <PrimaryButton
               label="↗  보호자에게 귀가 알리기"
@@ -71,8 +70,7 @@ export function ArrivalCompleteScreen({ navigation, route }: Props) {
             />
           )}
         </View>
-        {/* 이 화면이 지면으로 잡는 AdMob 광고는 하나다(네이티브 고급형 1개).
-            전면광고는 홈 복귀 시 화면 위에 덮여 뜨는 오버레이라 지면을 차지하지 않는다. */}
+        {/* 제품 결정: AdMob 지면은 네이티브 고급형 1개 — 전면광고는 오버레이라 지면을 차지하지 않는다. */}
         <View style={styles.adSlot}>
           <NativeAdCard admobNativeId={ADMOB_NATIVE_ID} />
         </View>

@@ -18,10 +18,7 @@ const EMPTY_SAVED_PLACES: SavedPlaces = {
   work: { name: "", address: "", lat: 0, lng: 0 },
 };
 
-/**
- * 자주 가는 장소(집·학교·회사) 관리 — 홈이 지도·검색 전용이 되면서 이 화면이 등록 진입점을 맡는다.
- * 등록/변경은 장소검색의 saveAs 모드로 넘기고, 여기서는 현재 값 표시와 해제만 다룬다.
- */
+/** 자주 가는 장소(집·학교·회사) — 등록/변경은 장소검색 saveAs 모드에 넘기고, 여기서는 표시·해제만 다룬다. */
 export function SavedPlacesSection({
   onRegister,
 }: {
