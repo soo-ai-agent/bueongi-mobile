@@ -58,7 +58,12 @@ export function HomeScreen({ navigation }: Props) {
       >
         <View style={styles.topRow}>
           <Pressable
-            onPress={() => navigation.navigate("PlaceSearch")}
+            onPress={() =>
+              navigation.navigate(
+                "PlaceSearch",
+                hasCurrentLocation ? { currentOrigin: here } : {},
+              )
+            }
             accessibilityRole="button"
             accessibilityLabel="장소 검색"
             style={({ pressed }) => [

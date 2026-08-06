@@ -32,6 +32,7 @@ type Props = NativeStackScreenProps<RootStackParamList, "PlaceSearch">;
 export function PlaceSearchScreen({ navigation, route }: Props) {
   const saveAs = route.params?.saveAs;
   const asOrigin = Boolean(route.params?.asOrigin);
+  const currentOrigin = route.params?.currentOrigin;
   const saveLabel = saveAs ? SAVED_PLACE_LABELS[saveAs] : "";
 
   const [keyword, setKeyword] = useState("");
@@ -73,7 +74,10 @@ export function PlaceSearchScreen({ navigation, route }: Props) {
       return;
     }
     await setSelectedDestination(place);
-    navigation.navigate("RouteComparison", { destination: place });
+    navigation.navigate("RouteComparison", {
+      destination: place,
+      ...(currentOrigin ? { manualOrigin: currentOrigin } : {}),
+    });
   };
 
   let searchPlaceholder: string;
