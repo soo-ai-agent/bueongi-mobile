@@ -5,6 +5,8 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { loadContacts, type EmergencyContact } from "../storage";
 import type { RootStackParamList } from "../navigationTypes";
 import { showInterstitial } from "../ads/interstitial";
+import { NativeAdCard } from "../components/NativeAdCard";
+import { ADMOB_NATIVE_ID } from "../config";
 import { styles } from "./ArrivalCompleteScreen.styles";
 type Props = NativeStackScreenProps<RootStackParamList, "Arrived">;
 function composeArrivalMessage(destinationName: string): string {
@@ -89,6 +91,9 @@ export function ArrivalCompleteScreen({ navigation, route }: Props) {
             </Text>
           </View>
         </View>
+
+        {/* 네이티브 고급형 광고 — 홈이 지도·검색 전용이 되며 이 화면으로 옮겨온 지면. */}
+        <NativeAdCard admobNativeId={ADMOB_NATIVE_ID} />
       </ScrollView>
 
       <View style={styles.footer}>

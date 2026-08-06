@@ -14,16 +14,6 @@ export const styles = StyleSheet.create({
     paddingHorizontal: spacing(4),
     paddingTop: spacing(2),
   },
-  // 검색 결과는 지도를 덮는다 — 선택 즉시 다음 화면이라 지도를 볼 이유가 없다.
-  searchOverlay: {
-    position: "absolute",
-    top: 96,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: colors.bgElevated,
-  },
-
   emergencyButton: {
     width: 44,
     height: 44,
@@ -59,14 +49,12 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
   },
   searchIcon: { fontSize: 20 },
-  searchInput: {
-    color: colors.text,
+  searchTriggerText: {
+    color: colors.textDim,
     fontSize: 16,
     fontWeight: "600",
     flex: 1,
-    padding: 0,
   },
-  searchClear: { color: colors.textDim, fontSize: 18, paddingHorizontal: 4 },
 
   pressed: { opacity: 0.85 },
 });
