@@ -83,6 +83,12 @@ export function HomeScreen({ navigation }: Props) {
             <Text style={styles.emergencyIcon}>👥</Text>
           </Pressable>
         </View>
+        <View style={styles.introduction} pointerEvents="none">
+          <Text style={styles.introductionTitle}>안심 귀갓길 안내, 부엉이</Text>
+          <Text style={styles.introductionText}>
+            주변 안전시설을 살펴 더 밝고 안전한 길을 찾아드려요.
+          </Text>
+        </View>
       </SafeAreaView>
     </View>
   );

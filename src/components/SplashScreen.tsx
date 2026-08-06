@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Platform, StyleSheet, Text, View } from "react-native";
 import { colors } from "../theme";
 
 export function SplashScreen() {
@@ -26,8 +26,10 @@ const styles = StyleSheet.create({
   title: {
     marginTop: 20,
     color: colors.text,
+    fontFamily: Platform.OS === "ios" ? "AppleMyungjo" : "serif",
     fontSize: 32,
-    fontWeight: "800",
+    fontWeight: "700",
+    letterSpacing: 2,
   },
   description: {
     marginTop: 14,
