@@ -1,9 +1,14 @@
 import { useCallback, useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+  type EdgeInsets,
+} from "react-native-safe-area-context";
 import { useFocusEffect } from "@react-navigation/native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import * as Location from "expo-location";
+import { spacing } from "../theme";
 import { styles } from "./HomeScreen.styles";
 
 import { KakaoMapView } from "../components/KakaoMapView";
@@ -16,6 +21,7 @@ const DEFAULT_MAP_CENTER: LatLng = { lat: 37.5665, lng: 126.978 };
 type Props = NativeStackScreenProps<RootStackParamList, "Home">;
 
 export function HomeScreen({ navigation }: Props) {
+  const insets: EdgeInsets = useSafeAreaInsets();
   // 위치 획득이 실패해도 홈은 그대로 쓸 수 있어야 한다(안전 앱).
   const [here, setHere] = useState<LatLng>(DEFAULT_MAP_CENTER);
   const [hasCurrentLocation, setHasCurrentLocation] = useState(false);
@@ -68,7 +74,12 @@ export function HomeScreen({ navigation }: Props) {
             : []
         }
         {...(hasCurrentLocation
-          ? { currentLocation: here, heading, showLocationControls: true }
+          ? {
+              currentLocation: here,
+              heading,
+              showLocationControls: true,
+              locationControlsBottomInset: insets.bottom + spacing(6),
+            }
           : { showLocationControls: false })}
         style={styles.mapFill}
       />

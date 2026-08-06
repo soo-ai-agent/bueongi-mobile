@@ -22,8 +22,10 @@ export const styles = StyleSheet.create({
   controls: {
     position: "absolute",
     right: 16,
-    top: "38%",
     gap: 10,
+  },
+  controlsMiddle: {
+    top: "38%",
   },
   controlButton: {
     width: 46,

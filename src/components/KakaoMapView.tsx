@@ -52,6 +52,7 @@ interface KakaoMapViewProps {
   currentLocation?: LatLng;
   heading?: number;
   showLocationControls?: boolean;
+  locationControlsBottomInset?: number;
   /**
    * 시설 팝업 카드의 상단 시작 위치(px, WebView = 화면 최상단 기준).
    * 지도 위에 RN 상단 컨트롤을 얹는 화면은 이 값을 컨트롤 아래로 넘겨야 팝업이 뚫고 겹치지 않는다.
@@ -318,6 +319,7 @@ export function KakaoMapView({
   currentLocation,
   heading = 0,
   showLocationControls = false,
+  locationControlsBottomInset = 0,
   poiCardTopInset,
   onPoiCardHeightChange,
   style,
@@ -406,7 +408,14 @@ export function KakaoMapView({
         androidLayerType="hardware"
       />
       {showLocationControls && currentLocation && (
-        <View style={styles.controls}>
+        <View
+          style={[
+            styles.controls,
+            locationControlsBottomInset > 0
+              ? { bottom: locationControlsBottomInset }
+              : styles.controlsMiddle,
+          ]}
+        >
           <Pressable
             onPress={moveToCurrentLocation}
             accessibilityRole="button"
