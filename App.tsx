@@ -23,13 +23,19 @@ import "./src/api/backgroundShareLocation";
 export type { RootStackParamList } from "./src/navigationTypes";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
+const SPLASH_DURATION_MS = 3_000;
 
 export default function App() {
   const [initialRoute, setInitialRoute] = useState<keyof RootStackParamList | "">("");
 
   useEffect(() => {
     let active: boolean = true;
-    hasSeenOnboarding().then((seen) => {
+    Promise.all([
+      hasSeenOnboarding(),
+      new Promise<void>((resolve) => {
+        setTimeout(resolve, SPLASH_DURATION_MS);
+      }),
+    ]).then(([seen]) => {
       if (active) {
         setInitialRoute(seen ? "Home" : "Onboarding");
       }
