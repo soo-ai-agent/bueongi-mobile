@@ -203,9 +203,6 @@ export function HomeScreen({ navigation }: Props) {
                 ]}
               >
                 <Text style={styles.shortcutLabel}>{label}</Text>
-                <Text style={styles.shortcutAddress} numberOfLines={1}>
-                  {place.address || place.name}
-                </Text>
               </Pressable>
             ))}
           </View>

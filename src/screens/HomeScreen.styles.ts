@@ -87,15 +87,17 @@ export const styles = StyleSheet.create({
     fontWeight: "700",
   },
   shortcuts: {
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: spacing(2),
     marginTop: spacing(2),
     marginHorizontal: spacing(4),
   },
   shortcutButton: {
-    flexDirection: "row",
     alignItems: "center",
-    gap: spacing(3),
-    paddingHorizontal: spacing(3),
+    justifyContent: "center",
+    minWidth: 72,
+    paddingHorizontal: spacing(4),
     paddingVertical: spacing(2),
     backgroundColor: "rgba(30,41,59,0.94)",
     borderWidth: 1,
@@ -103,16 +105,9 @@ export const styles = StyleSheet.create({
     borderRadius: radius.md,
   },
   shortcutLabel: {
-    width: 36,
     color: colors.primary,
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: "800",
-  },
-  shortcutAddress: {
-    flex: 1,
-    color: colors.text,
-    fontSize: 13,
-    fontWeight: "600",
   },
   introduction: {
     marginTop: spacing(3),
