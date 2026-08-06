@@ -17,17 +17,18 @@ export interface RouteTagResponseDto {
   variant: RouteTagVariant;
 }
 
+/** 백엔드 FacilityPoi 직렬화 그대로 — 아래 정보 필드는 항상 오며 데이터 결측 시 null 이다. */
 export interface RouteMarkerResponseDto {
   type: MapMarkerType;
   x: number;
   y: number;
   lat: number;
   lng: number;
-  name?: string;
-  purpose?: string;
-  cameraCount?: number;
-  address?: string;
-  phone?: string;
+  name: string | null;
+  purpose: string | null;
+  cameraCount: number | null;
+  address: string | null;
+  phone: string | null;
 }
 
 export interface NavigationStepResponseDto {
@@ -53,7 +54,8 @@ export interface RouteScoreBreakdownResponseDto {
 
 export interface RouteProvenanceResponseDto {
   kind: string;
-  basedOn?: string;
+  /** 시설 데이터 기준일 "YYYY.MM". 백엔드 규격상 미상이면 null 로 직렬화된다. */
+  basedOn: string | null;
   origin: string;
 }
 

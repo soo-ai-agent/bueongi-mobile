@@ -43,6 +43,9 @@ function toRouteOption(dto: SafeRouteResponseDto): RouteOption {
     path: dto.path ?? [],
     steps: dto.steps ?? [],
     score: dto.score ?? 0,
+    provenance: dto.provenance
+      ? { ...dto.provenance, basedOn: dto.provenance.basedOn ?? "" }
+      : undefined,
     markers: (dto.markers ?? []).map((marker) => ({
       ...marker,
       name: marker.name ?? "",

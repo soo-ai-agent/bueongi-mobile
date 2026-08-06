@@ -19,11 +19,7 @@ import { styles } from "./NavigationScreen.styles";
 import { MapMarkerType, type LatLng, type RouteOption } from "../types";
 import type { RootStackParamList } from "../navigationTypes";
 import { haversineMeters, pathLengthMeters, remainingPath } from "../geo";
-import {
-  formatDistanceKo,
-  normalizeRouteType,
-  parseEtaMinutes,
-} from "../routeProgress";
+import { formatDistanceKo, parseEtaMinutes } from "../routeProgress";
 import { useOffRouteReroute } from "../useOffRouteReroute";
 import { preloadInterstitial } from "../ads/interstitial";
 import { expectedArrivalAt, msUntilCheckIn } from "../arrivalCheckIn";
@@ -166,7 +162,7 @@ export function NavigationScreen({ navigation, route }: Props) {
     isTripActive: true,
     destination,
     routePath,
-    currentType: normalizeRouteType(routeOption.type),
+    currentType: routeOption.type,
     onRerouted: (next, current) => {
       setRouteOption(next);
       setRouteOrigin(current);

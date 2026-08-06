@@ -80,7 +80,8 @@ export interface RouteScoreBreakdown {
 }
 export interface RouteProvenance {
   kind: string;
-  basedOn?: string;
+  /** 시설 데이터 기준일 "YYYY.MM". 미상은 빈 문자열(경계 정규화). */
+  basedOn: string;
   origin: string;
 }
 export interface RouteOption {

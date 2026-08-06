@@ -43,7 +43,7 @@ export async function loadSavedPlaces(): Promise<SavedPlaces> {
       return emptySavedPlaces();
     }
     const savedPlaces: SavedPlaces = JSON.parse(raw);
-    return { ...emptySavedPlaces(), ...savedPlaces };
+    return savedPlaces;
   } catch {
     return emptySavedPlaces();
   }

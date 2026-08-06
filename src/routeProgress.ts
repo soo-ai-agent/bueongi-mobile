@@ -9,15 +9,6 @@ export function parseEtaMinutes(time: string, fallback = 0): number {
   const matched = time.match(/\d+/);
   return matched ? parseInt(matched[0], 10) : fallback;
 }
-export function normalizeRouteType(
-  value: string,
-  fallback: RouteType = RouteType.SAFE,
-): RouteType {
-  if (value === RouteType.SAFE) return RouteType.SAFE;
-  if (value === RouteType.MAIN) return RouteType.MAIN;
-  if (value === RouteType.FAST) return RouteType.FAST;
-  return fallback;
-}
 export function pickRerouteRoute(
   routes: RouteOption[],
   currentType: RouteType,
