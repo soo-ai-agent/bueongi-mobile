@@ -63,15 +63,11 @@ export function ArrivalCompleteScreen({ navigation, route }: Props) {
               : "귀가가 완료되었어요.\n오늘도 안전하게 도착했어요."}
           </Text>
 
-          {primaryContact ? (
+          {/* 보호자가 없으면 CTA 를 두지 않는다 — 도착 화면은 알림/홈복귀만 남긴다(등록은 '내 정보'에서). */}
+          {primaryContact && (
             <PrimaryButton
               label="↗  보호자에게 귀가 알리기"
               onPress={handleNotifyArrival}
-            />
-          ) : (
-            <PrimaryButton
-              label="☎  보호자 등록하기"
-              onPress={() => navigation.navigate("EmergencyContacts")}
             />
           )}
         </View>
