@@ -12,13 +12,44 @@ import { spacing } from "../theme";
 import { styles } from "./HomeScreen.styles";
 
 import { KakaoMapView } from "../components/KakaoMapView";
+import {
+  loadSavedPlaces,
+  SAVED_PLACE_KEYS,
+  setSelectedDestination,
+  type SavedPlaces,
+} from "../appData";
 import { getCurrentOrigin } from "../location";
 import type { RootStackParamList } from "../navigationTypes";
-import { MapMarkerType, type LatLng } from "../types";
+import {
+  MapMarkerType,
+  SavedPlaceKey,
+  type LatLng,
+  type SavedPlace,
+} from "../types";
 /** 현재 위치를 못 얻었을 때의 지도 중심 — 서울 도심(시청 인근). */
 const DEFAULT_MAP_CENTER: LatLng = { lat: 37.5665, lng: 126.978 };
 
 type Props = NativeStackScreenProps<RootStackParamList, "Home">;
+
+interface SavedPlaceShortcut {
+  key: SavedPlaceKey;
+  label: string;
+  place: SavedPlace;
+}
+
+const SAVED_PLACE_LABELS: Record<SavedPlaceKey, string> = {
+  [SavedPlaceKey.HOME]: "집",
+  [SavedPlaceKey.SCHOOL]: "학교",
+  [SavedPlaceKey.WORK]: "회사",
+};
+
+function savedPlaceShortcuts(savedPlaces: SavedPlaces): SavedPlaceShortcut[] {
+  return SAVED_PLACE_KEYS.filter((key) => savedPlaces[key].name).map((key) => ({
+    key,
+    label: SAVED_PLACE_LABELS[key],
+    place: savedPlaces[key],
+  }));
+}
 
 export function HomeScreen({ navigation }: Props) {
   const insets: EdgeInsets = useSafeAreaInsets();
@@ -26,6 +57,8 @@ export function HomeScreen({ navigation }: Props) {
   const [here, setHere] = useState<LatLng>(DEFAULT_MAP_CENTER);
   const [hasCurrentLocation, setHasCurrentLocation] = useState(false);
   const [heading, setHeading] = useState(0);
+  const [shortcuts, setShortcuts] = useState<SavedPlaceShortcut[]>([]);
+  const [isPlaceMenuOpen, setPlaceMenuOpen] = useState(false);
   useFocusEffect(
     useCallback(() => {
       let active: boolean = true;
@@ -40,6 +73,11 @@ export function HomeScreen({ navigation }: Props) {
         .catch(() => {
           // 권한 거부·타임아웃 — 기본 중심(서울 도심)을 그대로 쓴다.
         });
+      void loadSavedPlaces().then((savedPlaces) => {
+        if (active) {
+          setShortcuts(savedPlaceShortcuts(savedPlaces));
+        }
+      });
       void Location.watchHeadingAsync((result) => {
         setHeading(
           result.trueHeading >= 0 ? result.trueHeading : result.magHeading,
@@ -78,7 +116,7 @@ export function HomeScreen({ navigation }: Props) {
               currentLocation: here,
               heading,
               showLocationControls: true,
-              locationControlsBottomInset: insets.bottom + spacing(6),
+              locationControlsBottomInset: insets.bottom + spacing(22),
             }
           : { showLocationControls: false })}
         style={styles.mapFill}
@@ -110,23 +148,96 @@ export function HomeScreen({ navigation }: Props) {
             <Text style={styles.searchTriggerText}>어디로 가시나요?</Text>
           </Pressable>
           <Pressable
-            onPress={() => navigation.navigate("EmergencyContacts")}
+            onPress={() => setPlaceMenuOpen((open) => !open)}
             accessibilityRole="button"
-            accessibilityLabel="내 정보(긴급 연락처·자주 가는 장소)"
+            accessibilityLabel="자주 가는 장소 추가"
             style={({ pressed }) => [
-              styles.emergencyButton,
+              styles.addPlaceButton,
               pressed && styles.pressed,
             ]}
           >
-            <Text style={styles.emergencyIcon}>👥</Text>
+            <Text style={styles.addPlaceIcon}>＋</Text>
           </Pressable>
         </View>
+        {isPlaceMenuOpen && (
+          <View style={styles.placeMenu}>
+            <Text style={styles.placeMenuTitle}>자주 가는 장소 추가</Text>
+            <View style={styles.placeMenuActions}>
+              {SAVED_PLACE_KEYS.map((key) => (
+                <Pressable
+                  key={key}
+                  onPress={() => {
+                    setPlaceMenuOpen(false);
+                    navigation.navigate("PlaceSearch", { saveAs: key });
+                  }}
+                  accessibilityRole="button"
+                  style={({ pressed }) => [
+                    styles.placeMenuButton,
+                    pressed && styles.pressed,
+                  ]}
+                >
+                  <Text style={styles.placeMenuButtonText}>
+                    {SAVED_PLACE_LABELS[key]}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        )}
+        {shortcuts.length > 0 && (
+          <View style={styles.shortcuts}>
+            {shortcuts.map(({ key, label, place }) => (
+              <Pressable
+                key={key}
+                onPress={async () => {
+                  await setSelectedDestination(place);
+                  navigation.navigate("RouteComparison", {
+                    destination: place,
+                    ...(hasCurrentLocation ? { manualOrigin: here } : {}),
+                  });
+                }}
+                accessibilityRole="button"
+                style={({ pressed }) => [
+                  styles.shortcutButton,
+                  pressed && styles.pressed,
+                ]}
+              >
+                <Text style={styles.shortcutLabel}>{label}</Text>
+                <Text style={styles.shortcutAddress} numberOfLines={1}>
+                  {place.address || place.name}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
         <View style={styles.introduction} pointerEvents="none">
           <Text style={styles.introductionTitle}>안심 귀갓길 안내, 부엉이</Text>
           <Text style={styles.introductionText}>
             주변 안전시설을 살펴 더 밝고 안전한 길을 찾아드려요.
           </Text>
         </View>
+      </SafeAreaView>
+      <SafeAreaView style={styles.bottomBar} edges={["bottom"]}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ selected: true }}
+          style={styles.bottomBarItem}
+        >
+          <Text style={styles.bottomBarIconActive}>⌂</Text>
+          <Text style={styles.bottomBarTextActive}>홈</Text>
+        </Pressable>
+        <Pressable
+          onPress={() => navigation.navigate("EmergencyContacts")}
+          accessibilityRole="button"
+          accessibilityLabel="긴급 연락처 관리"
+          style={({ pressed }) => [
+            styles.bottomBarItem,
+            pressed && styles.pressed,
+          ]}
+        >
+          <Text style={styles.bottomBarIcon}>👥</Text>
+          <Text style={styles.bottomBarText}>긴급 연락처</Text>
+        </Pressable>
       </SafeAreaView>
     </View>
   );

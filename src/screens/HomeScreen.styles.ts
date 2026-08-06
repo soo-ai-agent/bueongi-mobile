@@ -14,7 +14,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: spacing(4),
     paddingTop: spacing(2),
   },
-  emergencyButton: {
+  addPlaceButton: {
     width: 44,
     height: 44,
     borderRadius: radius.full,
@@ -24,7 +24,7 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  emergencyIcon: { fontSize: 20 },
+  addPlaceIcon: { color: colors.text, fontSize: 28, lineHeight: 30 },
 
   // 지도 위에서 눈에 띄어야 하는 주행동이라 primary 테두리·아이콘 칩으로 띄운다.
   searchTrigger: {
@@ -55,6 +55,65 @@ export const styles = StyleSheet.create({
     fontWeight: "600",
     flex: 1,
   },
+  placeMenu: {
+    marginTop: spacing(2),
+    marginHorizontal: spacing(4),
+    padding: spacing(3),
+    backgroundColor: "rgba(15,23,42,0.96)",
+    borderWidth: 1,
+    borderColor: colors.panelSoft,
+    borderRadius: radius.md,
+  },
+  placeMenuTitle: {
+    color: colors.text,
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  placeMenuActions: {
+    flexDirection: "row",
+    gap: spacing(2),
+    marginTop: spacing(2),
+  },
+  placeMenuButton: {
+    flex: 1,
+    alignItems: "center",
+    paddingVertical: spacing(2),
+    backgroundColor: colors.panel,
+    borderRadius: radius.sm,
+  },
+  placeMenuButtonText: {
+    color: colors.text,
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  shortcuts: {
+    gap: spacing(2),
+    marginTop: spacing(2),
+    marginHorizontal: spacing(4),
+  },
+  shortcutButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing(3),
+    paddingHorizontal: spacing(3),
+    paddingVertical: spacing(2),
+    backgroundColor: "rgba(30,41,59,0.94)",
+    borderWidth: 1,
+    borderColor: colors.panelSoft,
+    borderRadius: radius.md,
+  },
+  shortcutLabel: {
+    width: 36,
+    color: colors.primary,
+    fontSize: 13,
+    fontWeight: "800",
+  },
+  shortcutAddress: {
+    flex: 1,
+    color: colors.text,
+    fontSize: 13,
+    fontWeight: "600",
+  },
   introduction: {
     marginTop: spacing(3),
     marginHorizontal: spacing(4),
@@ -75,6 +134,31 @@ export const styles = StyleSheet.create({
     color: colors.textDim,
     fontSize: 13,
     lineHeight: 19,
+  },
+  bottomBar: {
+    position: "absolute",
+    right: 0,
+    bottom: 0,
+    left: 0,
+    flexDirection: "row",
+    backgroundColor: "rgba(15,23,42,0.98)",
+    borderTopWidth: 1,
+    borderTopColor: colors.panel,
+  },
+  bottomBarItem: {
+    flex: 1,
+    height: 64,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing(1),
+  },
+  bottomBarIcon: { fontSize: 20 },
+  bottomBarIconActive: { color: colors.primary, fontSize: 25, lineHeight: 24 },
+  bottomBarText: { color: colors.textDim, fontSize: 12, fontWeight: "600" },
+  bottomBarTextActive: {
+    color: colors.primary,
+    fontSize: 12,
+    fontWeight: "700",
   },
 
   pressed: { opacity: 0.85 },
