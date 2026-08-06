@@ -1,0 +1,40 @@
+import { StyleSheet, Text, View } from "react-native";
+import { colors } from "../theme";
+
+export function SplashScreen() {
+  return (
+    <View style={styles.container}>
+      <Text style={styles.emoji}>🦉</Text>
+      <Text style={styles.title}>부엉이</Text>
+      <Text style={styles.description}>
+        늦은 밤에도 안심할 수 있도록{"\n"}밝고 안전한 귀갓길을 안내해요
+      </Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.bg,
+  },
+  emoji: {
+    fontSize: 72,
+  },
+  title: {
+    marginTop: 20,
+    color: colors.text,
+    fontSize: 32,
+    fontWeight: "800",
+  },
+  description: {
+    marginTop: 14,
+    color: colors.textDim,
+    fontSize: 16,
+    fontWeight: "500",
+    lineHeight: 25,
+    textAlign: "center",
+  },
+});

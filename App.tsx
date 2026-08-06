@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import {
@@ -16,6 +15,7 @@ import { PlaceSearchScreen } from "./src/screens/PlaceSearchScreen";
 import { RouteComparisonScreen } from "./src/screens/RouteComparisonScreen";
 import { RouteDetailScreen } from "./src/screens/RouteDetailScreen";
 import { NavigationScreen } from "./src/screens/NavigationScreen";
+import { SplashScreen } from "./src/components/SplashScreen";
 import { colors } from "./src/theme";
 import { hasSeenOnboarding, markOnboardingSeen } from "./src/storage";
 import type { RootStackParamList } from "./src/navigationTypes";
@@ -49,9 +49,7 @@ export default function App() {
     return (
       <SafeAreaProvider initialMetrics={initialWindowMetrics}>
         <StatusBar style="light" />
-        <View style={styles.splash}>
-          <Text style={styles.splashOwl}>🦉</Text>
-        </View>
+        <SplashScreen />
       </SafeAreaProvider>
     );
   }
@@ -99,13 +97,3 @@ export default function App() {
     </SafeAreaProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  splash: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.bg,
-  },
-  splashOwl: { fontSize: 72 },
-});
