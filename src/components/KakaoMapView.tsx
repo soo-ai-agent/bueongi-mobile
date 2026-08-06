@@ -30,7 +30,7 @@ enum MapWebViewMessageType {
 
 /** WebView → RN 통지 메시지. 시설 팝업이 열리고 닫힐 때 실측 높이를 알린다(닫힘 = 0). */
 interface MapWebViewMessage {
-  type: string;
+  type: MapWebViewMessageType;
   height: number;
 }
 
