@@ -12,7 +12,10 @@ import { spacing } from "../theme";
 import { styles } from "./HomeScreen.styles";
 
 import { KakaoMapView } from "../components/KakaoMapView";
-import { HomeContactPanel } from "../components/HomeContactPanel";
+import {
+  CONTACTS_SHEET_COLLAPSED_HEIGHT,
+  HomeContactSheet,
+} from "../components/HomeContactSheet";
 import {
   loadSavedPlaces,
   SAVED_PLACE_KEYS,
@@ -31,11 +34,6 @@ import {
 const DEFAULT_MAP_CENTER: LatLng = { lat: 37.5665, lng: 126.978 };
 
 type Props = NativeStackScreenProps<RootStackParamList, "Home">;
-
-enum HomeTab {
-  MAP = "map",
-  CONTACTS = "contacts",
-}
 
 interface SavedPlaceShortcut {
   key: SavedPlaceKey;
@@ -64,8 +62,6 @@ export function HomeScreen({ navigation }: Props) {
   const [hasCurrentLocation, setHasCurrentLocation] = useState(false);
   const [heading, setHeading] = useState(0);
   const [shortcuts, setShortcuts] = useState<SavedPlaceShortcut[]>([]);
-  const [isPlaceMenuOpen, setPlaceMenuOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<HomeTab>(HomeTab.MAP);
   useFocusEffect(
     useCallback(() => {
       let active: boolean = true;
@@ -118,12 +114,13 @@ export function HomeScreen({ navigation }: Props) {
             ? [{ ...here, type: MapMarkerType.CURRENT_LOCATION }]
             : []
         }
-        {...(hasCurrentLocation && activeTab === HomeTab.MAP
+        {...(hasCurrentLocation
           ? {
               currentLocation: here,
               heading,
               showLocationControls: true,
-              locationControlsBottomInset: insets.bottom + spacing(22),
+              locationControlsBottomInset:
+                insets.bottom + CONTACTS_SHEET_COLLAPSED_HEIGHT + spacing(3),
             }
           : { showLocationControls: false })}
         style={styles.mapFill}
@@ -155,42 +152,17 @@ export function HomeScreen({ navigation }: Props) {
             <Text style={styles.searchTriggerText}>어디로 가시나요?</Text>
           </Pressable>
           <Pressable
-            onPress={() => setPlaceMenuOpen((open) => !open)}
+            onPress={() => navigation.navigate("SavedPlaces")}
             accessibilityRole="button"
-            accessibilityLabel="자주 가는 장소 추가"
+            accessibilityLabel="자주 가는 장소 등록"
             style={({ pressed }) => [
               styles.addPlaceButton,
               pressed && styles.pressed,
             ]}
           >
-            <Text style={styles.addPlaceIcon}>＋</Text>
+            <Text style={styles.addPlaceIcon}>⭐</Text>
           </Pressable>
         </View>
-        {isPlaceMenuOpen && (
-          <View style={styles.placeMenu}>
-            <Text style={styles.placeMenuTitle}>자주 가는 장소 추가</Text>
-            <View style={styles.placeMenuActions}>
-              {SAVED_PLACE_KEYS.map((key) => (
-                <Pressable
-                  key={key}
-                  onPress={() => {
-                    setPlaceMenuOpen(false);
-                    navigation.navigate("PlaceSearch", { saveAs: key });
-                  }}
-                  accessibilityRole="button"
-                  style={({ pressed }) => [
-                    styles.placeMenuButton,
-                    pressed && styles.pressed,
-                  ]}
-                >
-                  <Text style={styles.placeMenuButtonText}>
-                    {SAVED_PLACE_LABELS[key]}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-          </View>
-        )}
         {shortcuts.length > 0 && (
           <View style={styles.shortcuts}>
             {shortcuts.map(({ key, label, place }) => (
@@ -221,71 +193,11 @@ export function HomeScreen({ navigation }: Props) {
           </Text>
         </View>
       </SafeAreaView>
-      {activeTab === HomeTab.CONTACTS && (
-        <HomeContactPanel bottomInset={insets.bottom} />
-      )}
-      <SafeAreaView style={styles.bottomBarSafe} edges={["bottom"]}>
-        <View style={styles.bottomBar}>
-          <Pressable
-            onPress={() => setActiveTab(HomeTab.MAP)}
-            accessibilityRole="button"
-            accessibilityState={{ selected: activeTab === HomeTab.MAP }}
-            style={[
-              styles.bottomBarItem,
-              activeTab === HomeTab.MAP && styles.bottomBarItemActive,
-            ]}
-          >
-            <Text
-              style={
-                activeTab === HomeTab.MAP
-                  ? styles.bottomBarIconActive
-                  : styles.bottomBarIcon
-              }
-            >
-              ⌂
-            </Text>
-            <Text
-              style={
-                activeTab === HomeTab.MAP
-                  ? styles.bottomBarTextActive
-                  : styles.bottomBarText
-              }
-            >
-              홈
-            </Text>
-          </Pressable>
-          <Pressable
-            onPress={() => setActiveTab(HomeTab.CONTACTS)}
-            accessibilityRole="button"
-            accessibilityLabel="긴급 연락처 관리"
-            accessibilityState={{ selected: activeTab === HomeTab.CONTACTS }}
-            style={({ pressed }) => [
-              styles.bottomBarItem,
-              activeTab === HomeTab.CONTACTS && styles.bottomBarItemActive,
-              pressed && styles.pressed,
-            ]}
-          >
-            <Text
-              style={
-                activeTab === HomeTab.CONTACTS
-                  ? styles.bottomBarIconActive
-                  : styles.bottomBarIcon
-              }
-            >
-              👥
-            </Text>
-            <Text
-              style={
-                activeTab === HomeTab.CONTACTS
-                  ? styles.bottomBarTextActive
-                  : styles.bottomBarText
-              }
-            >
-              긴급 연락처
-            </Text>
-          </Pressable>
-        </View>
-      </SafeAreaView>
+
+      <HomeContactSheet
+        bottomInset={insets.bottom}
+        onManage={() => navigation.navigate("EmergencyContacts")}
+      />
     </View>
   );
 }

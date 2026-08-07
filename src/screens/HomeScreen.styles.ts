@@ -24,7 +24,7 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  addPlaceIcon: { color: colors.text, fontSize: 28, lineHeight: 30 },
+  addPlaceIcon: { fontSize: 20 },
 
   // 지도 위에서 눈에 띄어야 하는 주행동이라 primary 테두리·아이콘 칩으로 띄운다.
   searchTrigger: {
@@ -54,37 +54,6 @@ export const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "600",
     flex: 1,
-  },
-  placeMenu: {
-    marginTop: spacing(2),
-    marginHorizontal: spacing(4),
-    padding: spacing(3),
-    backgroundColor: "rgba(15,23,42,0.96)",
-    borderWidth: 1,
-    borderColor: colors.panelSoft,
-    borderRadius: radius.md,
-  },
-  placeMenuTitle: {
-    color: colors.text,
-    fontSize: 14,
-    fontWeight: "700",
-  },
-  placeMenuActions: {
-    flexDirection: "row",
-    gap: spacing(2),
-    marginTop: spacing(2),
-  },
-  placeMenuButton: {
-    flex: 1,
-    alignItems: "center",
-    paddingVertical: spacing(2),
-    backgroundColor: colors.panel,
-    borderRadius: radius.sm,
-  },
-  placeMenuButtonText: {
-    color: colors.text,
-    fontSize: 14,
-    fontWeight: "700",
   },
   shortcuts: {
     flexDirection: "row",
@@ -130,38 +99,5 @@ export const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 19,
   },
-  bottomBarSafe: {
-    position: "absolute",
-    right: spacing(4),
-    bottom: 0,
-    left: spacing(4),
-  },
-  bottomBar: {
-    flexDirection: "row",
-    marginBottom: spacing(2),
-    padding: spacing(1),
-    backgroundColor: "rgba(30,41,59,0.96)",
-    borderWidth: 1,
-    borderColor: colors.panelSoft,
-    borderRadius: radius.lg,
-  },
-  bottomBarItem: {
-    flex: 1,
-    height: 54,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: spacing(1),
-    borderRadius: radius.md,
-  },
-  bottomBarItemActive: { backgroundColor: "rgba(16,185,129,0.14)" },
-  bottomBarIcon: { fontSize: 20 },
-  bottomBarIconActive: { color: colors.primary, fontSize: 25, lineHeight: 24 },
-  bottomBarText: { color: colors.textDim, fontSize: 12, fontWeight: "600" },
-  bottomBarTextActive: {
-    color: colors.primary,
-    fontSize: 12,
-    fontWeight: "700",
-  },
-
   pressed: { opacity: 0.85 },
 });

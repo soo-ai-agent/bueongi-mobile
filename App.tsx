@@ -9,6 +9,7 @@ import { StatusBar } from "expo-status-bar";
 import { OnboardingScreen } from "./src/screens/OnboardingScreen";
 import { HomeScreen } from "./src/screens/HomeScreen";
 import { EmergencyContactScreen } from "./src/screens/EmergencyContactScreen";
+import { SavedPlacesScreen } from "./src/screens/SavedPlacesScreen";
 import { ArrivalCompleteScreen } from "./src/screens/ArrivalCompleteScreen";
 import { ConfirmLocationScreen } from "./src/screens/ConfirmLocationScreen";
 import { PlaceSearchScreen } from "./src/screens/PlaceSearchScreen";
@@ -81,6 +82,7 @@ export default function App() {
             name="EmergencyContacts"
             component={EmergencyContactScreen}
           />
+          <Stack.Screen name="SavedPlaces" component={SavedPlacesScreen} />
           <Stack.Screen name="Arrived" component={ArrivalCompleteScreen} />
           <Stack.Screen
             name="ConfirmLocation"
