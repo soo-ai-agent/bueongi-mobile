@@ -3,14 +3,9 @@ import { Alert, Pressable, Text, View } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { loadSavedPlaces, setSavedPlace, SAVED_PLACE_KEYS } from "../appData";
 import type { SavedPlaces } from "../appData";
+import { SAVED_PLACE_META } from "../savedPlaceMeta";
 import { SavedPlaceKey } from "../types";
 import { styles } from "./SavedPlacesSection.styles";
-
-const PLACE_META: Record<SavedPlaceKey, { icon: string; label: string }> = {
-  [SavedPlaceKey.HOME]: { icon: "🏠", label: "집" },
-  [SavedPlaceKey.SCHOOL]: { icon: "🎓", label: "학교" },
-  [SavedPlaceKey.WORK]: { icon: "💼", label: "회사" },
-};
 
 const EMPTY_SAVED_PLACES: SavedPlaces = {
   home: { name: "", address: "", lat: 0, lng: 0 },
@@ -65,7 +60,7 @@ export function SavedPlacesSection({
 
       <View style={styles.list}>
         {SAVED_PLACE_KEYS.map((key) => {
-          const meta = PLACE_META[key];
+          const meta = SAVED_PLACE_META[key];
           const isSet: boolean = Boolean(savedPlaces[key].address);
           return (
             <View key={key} style={styles.row}>

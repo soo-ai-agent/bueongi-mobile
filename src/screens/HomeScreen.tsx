@@ -23,6 +23,7 @@ import {
   type SavedPlaces,
 } from "../appData";
 import { getCurrentOrigin } from "../location";
+import { SAVED_PLACE_META } from "../savedPlaceMeta";
 import type { RootStackParamList } from "../navigationTypes";
 import {
   MapMarkerType,
@@ -37,20 +38,12 @@ type Props = NativeStackScreenProps<RootStackParamList, "Home">;
 
 interface SavedPlaceShortcut {
   key: SavedPlaceKey;
-  label: string;
   place: SavedPlace;
 }
-
-const SAVED_PLACE_LABELS: Record<SavedPlaceKey, string> = {
-  [SavedPlaceKey.HOME]: "집",
-  [SavedPlaceKey.SCHOOL]: "학교",
-  [SavedPlaceKey.WORK]: "회사",
-};
 
 function savedPlaceShortcuts(savedPlaces: SavedPlaces): SavedPlaceShortcut[] {
   return SAVED_PLACE_KEYS.filter((key) => savedPlaces[key].name).map((key) => ({
     key,
-    label: SAVED_PLACE_LABELS[key],
     place: savedPlaces[key],
   }));
 }
@@ -165,7 +158,7 @@ export function HomeScreen({ navigation }: Props) {
         </View>
         {shortcuts.length > 0 && (
           <View style={styles.shortcuts}>
-            {shortcuts.map(({ key, label, place }) => (
+            {shortcuts.map(({ key, place }) => (
               <Pressable
                 key={key}
                 onPress={async () => {
@@ -181,7 +174,12 @@ export function HomeScreen({ navigation }: Props) {
                   pressed && styles.pressed,
                 ]}
               >
-                <Text style={styles.shortcutLabel}>{label}</Text>
+                <Text style={styles.shortcutIcon}>
+                  {SAVED_PLACE_META[key].icon}
+                </Text>
+                <Text style={styles.shortcutLabel}>
+                  {SAVED_PLACE_META[key].label}
+                </Text>
               </Pressable>
             ))}
           </View>
