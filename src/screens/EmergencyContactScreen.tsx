@@ -11,7 +11,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { styles } from "./EmergencyContactScreen.styles";
-import { SavedPlacesSection } from "../components/SavedPlacesSection";
+import { AppTab, BottomTabBar } from "../components/BottomTabBar";
 
 import { validateContactInput } from "../contactValidation";
 import {
@@ -188,13 +188,9 @@ export function EmergencyContactScreen({ navigation }: Props) {
           )
         )}
 
-        <View style={styles.sectionDivider} />
-        <SavedPlacesSection
-          onRegister={(key) =>
-            navigation.navigate("PlaceSearch", { saveAs: key })
-          }
-        />
       </ScrollView>
+
+      <BottomTabBar active={AppTab.ME} />
     </SafeAreaView>
   );
 }

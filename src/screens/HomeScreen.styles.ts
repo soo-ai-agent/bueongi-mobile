@@ -14,17 +14,6 @@ export const styles = StyleSheet.create({
     paddingHorizontal: spacing(4),
     paddingTop: spacing(2),
   },
-  addPlaceButton: {
-    width: 44,
-    height: 44,
-    borderRadius: radius.full,
-    backgroundColor: colors.panel,
-    borderWidth: 1,
-    borderColor: colors.panelSoft,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  addPlaceIcon: { fontSize: 20 },
 
   // 지도 위에서 눈에 띄어야 하는 주행동이라 primary 테두리·아이콘 칩으로 띄운다.
   searchTrigger: {

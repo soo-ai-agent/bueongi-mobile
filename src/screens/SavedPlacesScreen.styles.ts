@@ -28,5 +28,6 @@ export const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: spacing(6),
     paddingVertical: spacing(8),
+    paddingBottom: spacing(24),
   },
 });

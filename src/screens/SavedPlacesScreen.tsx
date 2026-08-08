@@ -1,6 +1,7 @@
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { AppTab, BottomTabBar } from "../components/BottomTabBar";
 import { SavedPlacesSection } from "../components/SavedPlacesSection";
 import type { RootStackParamList } from "../navigationTypes";
 import { SavedPlaceKey } from "../types";
@@ -34,6 +35,8 @@ export function SavedPlacesScreen({ navigation }: Props) {
       >
         <SavedPlacesSection onRegister={registerPlace} />
       </ScrollView>
+
+      <BottomTabBar active={AppTab.PLACES} />
     </SafeAreaView>
   );
 }

@@ -12,10 +12,7 @@ import { spacing } from "../theme";
 import { styles } from "./HomeScreen.styles";
 
 import { KakaoMapView } from "../components/KakaoMapView";
-import {
-  CONTACTS_SHEET_COLLAPSED_HEIGHT,
-  HomeContactSheet,
-} from "../components/HomeContactSheet";
+import { AppTab, BottomTabBar } from "../components/BottomTabBar";
 import {
   HomeShortcuts,
   savedPlaceShortcuts,
@@ -94,8 +91,7 @@ export function HomeScreen({ navigation }: Props) {
               currentLocation: here,
               heading,
               showLocationControls: true,
-              locationControlsBottomInset:
-                insets.bottom + CONTACTS_SHEET_COLLAPSED_HEIGHT + spacing(3),
+              locationControlsBottomInset: insets.bottom + spacing(22),
             }
           : { showLocationControls: false })}
         style={styles.mapFill}
@@ -126,17 +122,6 @@ export function HomeScreen({ navigation }: Props) {
             </View>
             <Text style={styles.searchTriggerText}>어디로 가시나요?</Text>
           </Pressable>
-          <Pressable
-            onPress={() => navigation.navigate("SavedPlaces")}
-            accessibilityRole="button"
-            accessibilityLabel="자주 가는 장소 등록"
-            style={({ pressed }) => [
-              styles.addPlaceButton,
-              pressed && styles.pressed,
-            ]}
-          >
-            <Text style={styles.addPlaceIcon}>⭐</Text>
-          </Pressable>
         </View>
         <HomeShortcuts
           shortcuts={shortcuts}
@@ -156,10 +141,7 @@ export function HomeScreen({ navigation }: Props) {
         </View>
       </SafeAreaView>
 
-      <HomeContactSheet
-        bottomInset={insets.bottom}
-        onManage={() => navigation.navigate("EmergencyContacts")}
-      />
+      <BottomTabBar active={AppTab.HOME} />
     </View>
   );
 }
