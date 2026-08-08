@@ -17,36 +17,18 @@ import {
   HomeContactSheet,
 } from "../components/HomeContactSheet";
 import {
-  loadSavedPlaces,
-  SAVED_PLACE_KEYS,
-  setSelectedDestination,
-  type SavedPlaces,
-} from "../appData";
+  HomeShortcuts,
+  savedPlaceShortcuts,
+  type SavedPlaceShortcut,
+} from "../components/HomeShortcuts";
+import { loadSavedPlaces, setSelectedDestination } from "../appData";
 import { getCurrentOrigin } from "../location";
-import { SAVED_PLACE_META } from "../savedPlaceMeta";
 import type { RootStackParamList } from "../navigationTypes";
-import {
-  MapMarkerType,
-  SavedPlaceKey,
-  type LatLng,
-  type SavedPlace,
-} from "../types";
+import { MapMarkerType, type LatLng } from "../types";
 /** 현재 위치를 못 얻었을 때의 지도 중심 — 서울 도심(시청 인근). */
 const DEFAULT_MAP_CENTER: LatLng = { lat: 37.5665, lng: 126.978 };
 
 type Props = NativeStackScreenProps<RootStackParamList, "Home">;
-
-interface SavedPlaceShortcut {
-  key: SavedPlaceKey;
-  place: SavedPlace;
-}
-
-function savedPlaceShortcuts(savedPlaces: SavedPlaces): SavedPlaceShortcut[] {
-  return SAVED_PLACE_KEYS.filter((key) => savedPlaces[key].name).map((key) => ({
-    key,
-    place: savedPlaces[key],
-  }));
-}
 
 export function HomeScreen({ navigation }: Props) {
   const insets: EdgeInsets = useSafeAreaInsets();
@@ -156,34 +138,16 @@ export function HomeScreen({ navigation }: Props) {
             <Text style={styles.addPlaceIcon}>⭐</Text>
           </Pressable>
         </View>
-        {shortcuts.length > 0 && (
-          <View style={styles.shortcuts}>
-            {shortcuts.map(({ key, place }) => (
-              <Pressable
-                key={key}
-                onPress={async () => {
-                  await setSelectedDestination(place);
-                  navigation.navigate("RouteComparison", {
-                    destination: place,
-                    ...(hasCurrentLocation ? { manualOrigin: here } : {}),
-                  });
-                }}
-                accessibilityRole="button"
-                style={({ pressed }) => [
-                  styles.shortcutButton,
-                  pressed && styles.pressed,
-                ]}
-              >
-                <Text style={styles.shortcutIcon}>
-                  {SAVED_PLACE_META[key].icon}
-                </Text>
-                <Text style={styles.shortcutLabel}>
-                  {SAVED_PLACE_META[key].label}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-        )}
+        <HomeShortcuts
+          shortcuts={shortcuts}
+          onSelect={async (shortcut) => {
+            await setSelectedDestination(shortcut.place);
+            navigation.navigate("RouteComparison", {
+              destination: shortcut.place,
+              ...(hasCurrentLocation ? { manualOrigin: here } : {}),
+            });
+          }}
+        />
         <View style={styles.introduction} pointerEvents="none">
           <Text style={styles.introductionTitle}>🦉 안심 귀갓길 안내, 부엉이</Text>
           <Text style={styles.introductionText}>
