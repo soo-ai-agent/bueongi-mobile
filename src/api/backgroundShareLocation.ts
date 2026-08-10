@@ -10,6 +10,7 @@ import {
 export const BACKGROUND_SHARE_LOCATION_TASK: string = "bueongi-share-location";
 
 interface LocationTaskData {
+  /** expo-task-manager 위치 이벤트 규격 — 위치 배열이 없는 이벤트가 올 수 있다. */
   locations?: Location.LocationObject[];
 }
 TaskManager.defineTask<LocationTaskData>(
@@ -19,11 +20,10 @@ TaskManager.defineTask<LocationTaskData>(
       return;
     }
     const locations: Location.LocationObject[] = data?.locations ?? [];
-    const latest: Location.LocationObject | undefined =
-      locations[locations.length - 1];
-    if (!latest) {
+    if (locations.length === 0) {
       return;
     }
+    const latest: Location.LocationObject = locations[locations.length - 1];
     const share = await loadActiveShare();
     if (!share || isShareExpired(share)) {
       await stopBackgroundShareLocation();

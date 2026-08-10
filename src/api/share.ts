@@ -15,6 +15,7 @@ export class ShareExpiredError extends Error {
     this.name = "ShareExpiredError";
   }
 }
+// expiresAt 은 AsyncStorage 구버전 저장분에 없을 수 있다(하위호환) — 없으면 만료로 보지 않는다.
 export function isShareExpired(
   share: { expiresAt?: string },
   nowMs: number = Date.now(),
@@ -33,8 +34,8 @@ export interface CreateShareResponse {
   expiresAt: string;
 }
 export interface ShareRemaining {
-  remainingM?: number;
-  remainingS?: number;
+  remainingM: number;
+  remainingS: number;
 }
 function isOkStatus(status: number): boolean {
   return status >= 200 && status < 300;
@@ -50,7 +51,7 @@ function resolveToken(token: string): string {
 
 export async function createShare(
   expiresInHours: ShareExpiresHours,
-  etaSeconds?: number,
+  etaSeconds: number,
 ): Promise<CreateShareResponse> {
   if (expiresInHours !== 1 && expiresInHours !== 2 && expiresInHours !== 3) {
     throw new Error("공유 만료는 1, 2, 3시간만 허용됩니다");
@@ -79,6 +80,7 @@ export async function updateShareLocation(
   token: string,
   location: LatLng,
   ownerSecret: string,
+  // 백그라운드 위치 태스크는 잔여 거리·시간 없이 호출한다.
   remaining?: ShareRemaining,
 ): Promise<void> {
   const shareToken: string = resolveToken(token);
@@ -154,16 +156,18 @@ export async function getShareWatching(
   const dto: ShareWatchingResponseDto = await response.json();
   return dto.watching;
 }
+// 위치 미획득이면 undefined — 그 틱의 전송은 건너뛴다.
 export type LocationProvider = () =>
   Promise<LatLng | undefined> | LatLng | undefined;
 
 export interface ShareLocationLoopOptions {
   getLocation: LocationProvider;
   ownerSecret: string;
-  getRemaining?: () => ShareRemaining | undefined;
+  getRemaining: () => ShareRemaining;
+  /** 미지정이면 기본 전송 주기(SHARE_LOCATION_INTERVAL_MS). */
   intervalMs?: number;
-  onExpired?: () => void;
-  onError?: (error: Error) => void;
+  onExpired: () => void;
+  onError: (error: Error) => void;
 }
 
 export interface ShareLocationLoopHandle {
@@ -176,6 +180,7 @@ export function startShareLocationLoop(
 ): ShareLocationLoopHandle {
   const intervalMs: number = options.intervalMs ?? SHARE_LOCATION_INTERVAL_MS;
   let stopped: boolean = false;
+  // 기동 전·stop() 후에는 타이머가 없다.
   let timer: ReturnType<typeof setInterval> | undefined;
 
   const stop = () => {
@@ -193,6 +198,7 @@ export function startShareLocationLoop(
     if (stopped) {
       return;
     }
+    // 위치 미획득이면 이번 틱은 전송하지 않는다.
     let location: LatLng | undefined;
     try {
       location = await options.getLocation();
@@ -202,9 +208,10 @@ export function startShareLocationLoop(
     if (!location) {
       return;
     }
+    // getRemaining 이 던지면 잔여 정보 없이 전송한다.
     let remaining: ShareRemaining | undefined;
     try {
-      remaining = options.getRemaining?.();
+      remaining = options.getRemaining();
     } catch {
       remaining = undefined;
     }
@@ -220,11 +227,11 @@ export function startShareLocationLoop(
         return;
       }
       if (error instanceof ShareExpiredError) {
-        options.onExpired?.();
+        options.onExpired();
         stop();
         return;
       }
-      options.onError?.(
+      options.onError(
         error instanceof Error ? error : new Error("위치 공유에 실패했습니다"),
       );
     }

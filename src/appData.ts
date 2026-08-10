@@ -38,7 +38,7 @@ async function setItem(key: string, value: object): Promise<boolean> {
 
 export async function loadSavedPlaces(): Promise<SavedPlaces> {
   try {
-    const raw: string | null = await AsyncStorage.getItem(SAVED_PLACES_KEY);
+    const raw = await AsyncStorage.getItem(SAVED_PLACES_KEY);
     if (!raw) {
       return emptySavedPlaces();
     }
@@ -49,6 +49,7 @@ export async function loadSavedPlaces(): Promise<SavedPlaces> {
   }
 }
 
+// 장소 미지정(해제)이면 빈 장소로 초기화한다.
 function savedPlaceFromDestination(place?: NativeDestination): SavedPlace {
   if (!place) {
     return { ...EMPTY_SAVED_PLACE };
@@ -67,6 +68,7 @@ export interface SetSavedPlaceResult {
 }
 export async function setSavedPlace(
   key: SavedPlaceKey,
+  // 생략은 해당 슬롯 해제(빈 장소 저장) — 해제 호출부가 있다.
   place?: NativeDestination,
 ): Promise<SetSavedPlaceResult> {
   const current: SavedPlaces = await loadSavedPlaces();
@@ -80,7 +82,7 @@ export async function setSavedPlace(
 
 export async function loadRecentDestinations(): Promise<NativeDestination[]> {
   try {
-    const raw: string | null = await AsyncStorage.getItem(RECENTS_KEY);
+    const raw = await AsyncStorage.getItem(RECENTS_KEY);
     if (!raw) {
       return [];
     }
@@ -111,11 +113,12 @@ export async function commitRecentDestination(
   return { persisted, recents: next };
 }
 
+// 저장된 목적지가 없으면(미선택 상태) undefined.
 export async function loadSelectedDestination(): Promise<
   NativeDestination | undefined
 > {
   try {
-    const raw: string | null = await AsyncStorage.getItem(SELECTED_DEST_KEY);
+    const raw = await AsyncStorage.getItem(SELECTED_DEST_KEY);
     if (!raw) {
       return undefined;
     }
@@ -126,6 +129,7 @@ export async function loadSelectedDestination(): Promise<
   }
 }
 export async function setSelectedDestination(
+  // 생략은 선택 해제(저장 삭제) — 해제 호출부가 있다.
   dest?: NativeDestination,
 ): Promise<boolean> {
   if (!dest) {
@@ -140,11 +144,12 @@ export async function setSelectedDestination(
 }
 
 const ACTIVE_SHARE_KEY: string = "bueongi-active-share-v1";
+// 활성 공유가 없거나 만료됐으면 undefined.
 export async function loadActiveShare(): Promise<
   CreateShareResponse | undefined
 > {
   try {
-    const raw: string | null = await AsyncStorage.getItem(ACTIVE_SHARE_KEY);
+    const raw = await AsyncStorage.getItem(ACTIVE_SHARE_KEY);
     if (!raw) {
       return undefined;
     }

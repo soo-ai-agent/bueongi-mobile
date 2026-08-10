@@ -27,7 +27,7 @@ export async function markOnboardingSeen(): Promise<void> {
 
 export async function loadContacts(): Promise<EmergencyContact[]> {
   try {
-    const raw: string | null = await AsyncStorage.getItem(CONTACTS_KEY);
+    const raw = await AsyncStorage.getItem(CONTACTS_KEY);
     if (!raw) {
       return [];
     }

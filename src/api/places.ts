@@ -29,7 +29,7 @@ export function dedupeDestinations(
 
 export async function searchPlaces(
   keyword: string,
-  signal?: AbortSignal,
+  signal: AbortSignal,
 ): Promise<NativeDestination[]> {
   const trimmed = keyword.trim();
   if (!trimmed) {

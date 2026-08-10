@@ -67,6 +67,7 @@ export interface SafeRouteResponseDto {
   desc: string;
   tags: RouteTagResponseDto[];
   type: RouteType;
+  /** 아래 optional 필드는 백엔드 @JsonInclude(NON_NULL) — 폴백 경로 응답에선 키 자체가 생략된다. */
   path?: RoutePointResponseDto[];
   steps?: NavigationStepResponseDto[];
   score?: number;
@@ -82,6 +83,7 @@ export interface CreateShareResponseDto {
   expires_at: string;
 }
 
+/** 백엔드 공유 조회 직렬화 그대로 — 위치 미보고·잔여 미지정 값은 명시적 null 로 온다. */
 export interface ShareWatchingResponseDto {
   watching: boolean;
   lat: number | null;

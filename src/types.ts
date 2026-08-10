@@ -96,6 +96,7 @@ export interface RouteOption {
   steps: NavStep[];
   score: number;
   markers: RouteMapPoi[];
+  /** 점수 상세·데이터 출처는 폴백 경로엔 없다 — 유무로 화면 노출을 분기하므로 빈 값 대체 불가. */
   breakdown?: RouteScoreBreakdown;
   provenance?: RouteProvenance;
 }
