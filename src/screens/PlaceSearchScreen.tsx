@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { colors } from "../theme";
 import {
-  Alert,
   Pressable,
   ScrollView,
   Text,
@@ -21,6 +20,8 @@ import { SavedPlaceKey, type NativeDestination } from "../types";
 import type { RootStackParamList } from "../navigationTypes";
 import { usePlaceSearch } from "./usePlaceSearch";
 import { PlaceResultRow, PlaceResults } from "../components/PlaceResults";
+import { notify } from "../notify";
+import { PlaceResultMessages } from "../enums/messages";
 const SAVED_PLACE_LABELS: Record<SavedPlaceKey, string> = {
   [SavedPlaceKey.HOME]: "집",
   [SavedPlaceKey.SCHOOL]: "학교",
@@ -65,10 +66,7 @@ export function PlaceSearchScreen({ navigation, route }: Props) {
     if (saveAs) {
       const { persisted } = await setSavedPlace(saveAs, place);
       if (!persisted) {
-        Alert.alert(
-          "알림",
-          "저장 공간이 부족해 장소를 저장하지 못했어요. 앱을 다시 켜면 사라질 수 있어요.",
-        );
+        notify.info(PlaceResultMessages.SAVE_FAILED);
       }
       navigation.goBack();
       return;

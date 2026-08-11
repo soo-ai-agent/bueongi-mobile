@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { spacing } from "../theme";
-import { Alert, Pressable, Share, Text, View } from "react-native";
+import { Pressable, Share, Text, View } from "react-native";
 import {
   SafeAreaView,
   useSafeAreaInsets,
@@ -24,6 +24,8 @@ import { useOffRouteReroute } from "../useOffRouteReroute";
 import { preloadInterstitial } from "../ads/interstitial";
 import { expectedArrivalAt, msUntilCheckIn } from "../arrivalCheckIn";
 import { ShareStatus, useShareSession } from "./useShareSession";
+import { notify } from "../notify";
+import { LocationResultMessages, ShareResultMessages } from "../enums/messages";
 const STEP_ADVANCE_METERS: number = 15;
 const ARRIVAL_METERS: number = 30;
 const ARRIVAL_CONFIRM_SAMPLES: number = 2;
@@ -200,17 +202,11 @@ export function NavigationScreen({ navigation, route }: Props) {
       try {
         permission = await Location.requestForegroundPermissionsAsync();
       } catch {
-        Alert.alert(
-          "위치 오류",
-          "위치 권한을 확인하지 못했어요. 잠시 후 다시 시도해 주세요.",
-        );
+        notify.locationError(LocationResultMessages.PERMISSION_CHECK_FAILED);
         return;
       }
       if (permission.status !== Location.PermissionStatus.GRANTED) {
-        Alert.alert(
-          "위치 권한 필요",
-          "길안내 중 실시간 위치가 필요해요. 설정에서 위치 권한을 허용해 주세요.",
-        );
+        notify.locationPermission(LocationResultMessages.PERMISSION_REQUIRED);
         return;
       }
       try {
@@ -255,10 +251,7 @@ export function NavigationScreen({ navigation, route }: Props) {
           }),
         ]);
       } catch {
-        Alert.alert(
-          "위치 오류",
-          "현재 위치를 추적하지 못했어요. 실내·지하는 신호가 약할 수 있어요.",
-        );
+        notify.locationError(LocationResultMessages.TRACKING_FAILED);
         return;
       }
       if (cancelled) {
@@ -313,19 +306,13 @@ export function NavigationScreen({ navigation, route }: Props) {
   const handleShareLink = async () => {
     const url = shareUrl;
     if (!url) {
-      Alert.alert(
-        "공유 준비 중",
-        "공유 링크를 준비하고 있어요. 잠시 후 다시 눌러 주세요.",
-      );
+      notify.sharePreparing(ShareResultMessages.LINK_PREPARING);
       return;
     }
     try {
       await Share.share({ message: url });
     } catch {
-      Alert.alert(
-        "공유 실패",
-        "공유 화면을 열지 못했어요. 다시 시도해 주세요.",
-      );
+      notify.shareFailed(ShareResultMessages.SHEET_FAILED);
     }
   };
   const handleCheckInNotify = async () => {
@@ -334,7 +321,7 @@ export function NavigationScreen({ navigation, route }: Props) {
         message: composeRunningLateMessage(destination.name, shareUrl),
       });
     } catch {
-      Alert.alert("알림", "알림 전송에 실패했어요. 다시 시도해 주세요.");
+      notify.info(ShareResultMessages.NOTIFY_FAILED);
     }
     setCheckInOpen(false);
   };

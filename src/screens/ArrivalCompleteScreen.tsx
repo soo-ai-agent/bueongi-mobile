@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Alert, Pressable, ScrollView, Share, Text, View } from "react-native";
+import { Pressable, ScrollView, Share, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { loadContacts, type EmergencyContact } from "../storage";
@@ -8,6 +8,8 @@ import { showInterstitial } from "../ads/interstitial";
 import { NativeAdCard } from "../components/NativeAdCard";
 import { ADMOB_NATIVE_ID } from "../config";
 import { styles } from "./ArrivalCompleteScreen.styles";
+import { notify } from "../notify";
+import { ShareResultMessages } from "../enums/messages";
 type Props = NativeStackScreenProps<RootStackParamList, "Arrived">;
 function composeArrivalMessage(destinationName: string): string {
   const where: string = destinationName.trim() || "목적지";
@@ -39,7 +41,7 @@ export function ArrivalCompleteScreen({ navigation, route }: Props) {
     try {
       await Share.share({ message: composeArrivalMessage(destinationName) });
     } catch {
-      Alert.alert("알림", "알림 전송에 실패했어요. 다시 시도해 주세요.");
+      notify.info(ShareResultMessages.NOTIFY_FAILED);
     }
   };
 

@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { colors } from "../theme";
 import {
-  Alert,
   Pressable,
   ScrollView,
   Text,
@@ -22,6 +21,8 @@ import {
   type EmergencyContact,
 } from "../storage";
 import type { RootStackParamList } from "../navigationTypes";
+import { notify } from "../notify";
+import { ContactResultMessages, contactLimitMessage } from "../enums/messages";
 type Props = NativeStackScreenProps<RootStackParamList, "EmergencyContacts">;
 
 export function EmergencyContactScreen({ navigation }: Props) {
@@ -51,23 +52,17 @@ export function EmergencyContactScreen({ navigation }: Props) {
   const handleAdd = async () => {
     const valid = validateContactInput(name, phone);
     if (!valid.ok) {
-      Alert.alert("알림", valid.error);
+      notify.info(valid.error);
       return;
     }
     const result = await addContact(valid.name, valid.phone);
     if (!result.added) {
-      Alert.alert(
-        "알림",
-        `긴급 연락처는 최대 ${MAX_CONTACTS}명까지 등록할 수 있어요.`,
-      );
+      notify.info(contactLimitMessage(MAX_CONTACTS));
       return;
     }
     setContacts(result.contacts);
     if (!result.persisted) {
-      Alert.alert(
-        "알림",
-        "저장 공간이 부족해 연락처를 저장하지 못했어요. 앱을 다시 켜면 사라질 수 있어요.",
-      );
+      notify.info(ContactResultMessages.ADD_NOT_PERSISTED);
     }
     resetForm();
   };
@@ -76,10 +71,7 @@ export function EmergencyContactScreen({ navigation }: Props) {
     const result = await removeContact(contact.id);
     setContacts(result.contacts);
     if (!result.persisted) {
-      Alert.alert(
-        "알림",
-        "저장 공간 문제로 삭제가 저장되지 않았어요. 앱을 다시 켜면 다시 보일 수 있어요.",
-      );
+      notify.info(ContactResultMessages.REMOVE_NOT_PERSISTED);
     }
   };
 

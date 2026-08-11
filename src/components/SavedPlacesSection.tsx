@@ -1,11 +1,13 @@
 import { useCallback, useState } from "react";
-import { Alert, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { loadSavedPlaces, setSavedPlace, SAVED_PLACE_KEYS } from "../appData";
 import type { SavedPlaces } from "../appData";
 import { SAVED_PLACE_META } from "../savedPlaceMeta";
 import { SavedPlaceKey } from "../types";
 import { styles } from "./SavedPlacesSection.styles";
+import { notify } from "../notify";
+import { PlaceResultMessages } from "../enums/messages";
 
 const EMPTY_SAVED_PLACES: SavedPlaces = {
   home: { name: "", address: "", lat: 0, lng: 0 },
@@ -42,10 +44,7 @@ export function SavedPlacesSection({
     const { persisted, savedPlaces: next } = await setSavedPlace(key);
     setSavedPlaces(next);
     if (!persisted) {
-      Alert.alert(
-        "알림",
-        "해제했지만 저장 공간 문제로 저장되지 않았어요. 앱을 다시 켜면 되돌아올 수 있어요.",
-      );
+      notify.info(PlaceResultMessages.CLEAR_NOT_PERSISTED);
     }
   };
 

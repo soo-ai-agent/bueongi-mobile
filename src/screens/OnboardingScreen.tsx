@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { colors } from "../theme";
 import {
-  Alert,
   Pressable,
   ScrollView,
   Text,
@@ -14,6 +13,8 @@ import { styles } from "./OnboardingScreen.styles";
 
 import { validateContactInput } from "../contactValidation";
 import { addContact, MAX_CONTACTS } from "../storage";
+import { notify } from "../notify";
+import { ContactResultMessages, guardianLimitMessage } from "../enums/messages";
 interface InfoPoint {
   emoji: string;
   color: string;
@@ -152,22 +153,16 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
   const handleRegisterGuardian = async () => {
     const valid = validateContactInput(guardianName, guardianPhone);
     if (!valid.ok) {
-      Alert.alert("알림", valid.error);
+      notify.info(valid.error);
       return;
     }
     const result = await addContact(valid.name, valid.phone);
     if (!result.added) {
-      Alert.alert(
-        "알림",
-        `보호자는 최대 ${MAX_CONTACTS}명까지 등록할 수 있어요.`,
-      );
+      notify.info(guardianLimitMessage(MAX_CONTACTS));
       return;
     }
     if (!result.persisted) {
-      Alert.alert(
-        "알림",
-        "보호자를 등록했지만 저장 공간 문제로 저장되지 않았어요. 앱을 다시 켜면 사라질 수 있어요.",
-      );
+      notify.info(ContactResultMessages.GUARDIAN_ADD_NOT_PERSISTED);
     }
     onComplete();
   };
