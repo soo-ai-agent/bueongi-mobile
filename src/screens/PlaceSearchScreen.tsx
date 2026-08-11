@@ -1,91 +1,45 @@
-import { useEffect, useState } from "react";
 import { colors } from "../theme";
-import {
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { styles } from "./PlaceSearchScreen.styles";
-
-import {
-  loadRecentDestinations,
-  setSavedPlace,
-  setSelectedDestination,
-} from "../appData";
-import { SavedPlaceKey, type NativeDestination } from "../types";
 import type { RootStackParamList } from "../navigationTypes";
-import { usePlaceSearch } from "./usePlaceSearch";
+import { usePlaceSearchScreen } from "../hooks/usePlaceSearchScreen";
 import { PlaceResultRow, PlaceResults } from "../components/PlaceResults";
-import { notify } from "../notify";
-import { PlaceResultMessages } from "../enums/messages";
-const SAVED_PLACE_LABELS: Record<SavedPlaceKey, string> = {
-  [SavedPlaceKey.HOME]: "집",
-  [SavedPlaceKey.SCHOOL]: "학교",
-  [SavedPlaceKey.WORK]: "회사",
-};
 
 type Props = NativeStackScreenProps<RootStackParamList, "PlaceSearch">;
 
 export function PlaceSearchScreen({ navigation, route }: Props) {
-  const saveAs = route.params?.saveAs;
-  const asOrigin = Boolean(route.params?.asOrigin);
   const currentOrigin = route.params?.currentOrigin;
-  const saveLabel = saveAs ? SAVED_PLACE_LABELS[saveAs] : "";
-
-  const [keyword, setKeyword] = useState("");
-  const [recents, setRecents] = useState<NativeDestination[]>([]);
-
-  const trimmed: string = keyword.trim();
-  const { results, searching, problem, retry } = usePlaceSearch(keyword);
-
-  useEffect(() => {
-    let active: boolean = true;
-    loadRecentDestinations().then((loaded) => {
-      if (active) {
-        setRecents(loaded);
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const handleSelect = async (place: NativeDestination) => {
-    if (asOrigin) {
-      navigation.navigate({
-        name: "RouteComparison",
-        params: { manualOrigin: { lat: place.lat, lng: place.lng } },
-        merge: true,
-      });
-      return;
-    }
-    if (saveAs) {
-      const { persisted } = await setSavedPlace(saveAs, place);
-      if (!persisted) {
-        notify.info(PlaceResultMessages.SAVE_FAILED);
-      }
-      navigation.goBack();
-      return;
-    }
-    await setSelectedDestination(place);
-    navigation.navigate("RouteComparison", {
-      destination: place,
-      ...(currentOrigin ? { manualOrigin: currentOrigin } : {}),
-    });
-  };
-
-  let searchPlaceholder: string;
-  if (asOrigin) {
-    searchPlaceholder = "출발지로 지정할 장소 검색";
-  } else if (saveLabel) {
-    searchPlaceholder = `${saveLabel}(으)로 등록할 장소 검색`;
-  } else {
-    searchPlaceholder = "장소, 버스, 지하철역 검색";
-  }
+  const {
+    keyword,
+    trimmed,
+    setKeyword,
+    placeholder,
+    saveLabel,
+    results,
+    recents,
+    searching,
+    problem,
+    retry,
+    selectPlace,
+  } = usePlaceSearchScreen(
+    { saveAs: route.params?.saveAs, asOrigin: Boolean(route.params?.asOrigin) },
+    {
+      goToRouteComparisonWithOrigin: (origin) =>
+        navigation.navigate({
+          name: "RouteComparison",
+          params: { manualOrigin: origin },
+          merge: true,
+        }),
+      goToRouteComparison: (destination) =>
+        navigation.navigate("RouteComparison", {
+          destination,
+          ...(currentOrigin ? { manualOrigin: currentOrigin } : {}),
+        }),
+      goBack: () => navigation.goBack(),
+    },
+  );
 
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
@@ -102,7 +56,7 @@ export function PlaceSearchScreen({ navigation, route }: Props) {
           <Text style={styles.searchIcon}>🔍</Text>
           <TextInput
             autoFocus
-            placeholder={searchPlaceholder}
+            placeholder={placeholder}
             placeholderTextColor={colors.textDim}
             value={keyword}
             onChangeText={setKeyword}
@@ -144,7 +98,7 @@ export function PlaceSearchScreen({ navigation, route }: Props) {
                 <PlaceResultRow
                   key={`${place.name}|${place.lat},${place.lng}`}
                   place={place}
-                  onPress={() => handleSelect(place)}
+                  onPress={() => selectPlace(place)}
                 />
               ))
             )}
@@ -156,7 +110,7 @@ export function PlaceSearchScreen({ navigation, route }: Props) {
             searching={searching}
             problem={problem}
             onRetry={retry}
-            onSelect={handleSelect}
+            onSelect={selectPlace}
           />
         )}
       </ScrollView>

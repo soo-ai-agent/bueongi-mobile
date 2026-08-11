@@ -1,79 +1,28 @@
-import { useEffect, useState } from "react";
 import { colors } from "../theme";
-import {
-  Pressable,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { styles } from "./EmergencyContactScreen.styles";
 import { AppTab, BottomTabBar } from "../components/BottomTabBar";
-
-import { validateContactInput } from "../contactValidation";
-import {
-  addContact,
-  loadContacts,
-  MAX_CONTACTS,
-  removeContact,
-  type EmergencyContact,
-} from "../storage";
+import { MAX_CONTACTS } from "../storage";
 import type { RootStackParamList } from "../navigationTypes";
-import { notify } from "../notify";
-import { ContactResultMessages, contactLimitMessage } from "../enums/messages";
+import { useEmergencyContacts } from "../hooks/useEmergencyContacts";
+
 type Props = NativeStackScreenProps<RootStackParamList, "EmergencyContacts">;
 
 export function EmergencyContactScreen({ navigation }: Props) {
-  const [contacts, setContacts] = useState<EmergencyContact[]>([]);
-  const [isAddFormOpen, setAddFormOpen] = useState(false);
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-
-  useEffect(() => {
-    let active: boolean = true;
-    loadContacts().then((loaded) => {
-      if (active) {
-        setContacts(loaded);
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const resetForm = () => {
-    setName("");
-    setPhone("");
-    setAddFormOpen(false);
-  };
-
-  const handleAdd = async () => {
-    const valid = validateContactInput(name, phone);
-    if (!valid.ok) {
-      notify.info(valid.error);
-      return;
-    }
-    const result = await addContact(valid.name, valid.phone);
-    if (!result.added) {
-      notify.info(contactLimitMessage(MAX_CONTACTS));
-      return;
-    }
-    setContacts(result.contacts);
-    if (!result.persisted) {
-      notify.info(ContactResultMessages.ADD_NOT_PERSISTED);
-    }
-    resetForm();
-  };
-
-  const handleRemove = async (contact: EmergencyContact) => {
-    const result = await removeContact(contact.id);
-    setContacts(result.contacts);
-    if (!result.persisted) {
-      notify.info(ContactResultMessages.REMOVE_NOT_PERSISTED);
-    }
-  };
+  const {
+    contacts,
+    isAddFormOpen,
+    name,
+    phone,
+    setName,
+    setPhone,
+    openAddForm,
+    cancelAddForm,
+    submitContact,
+    removeContactById,
+  } = useEmergencyContacts();
 
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
@@ -119,7 +68,7 @@ export function EmergencyContactScreen({ navigation }: Props) {
               <Text style={styles.contactPhone}>☎ {contact.phone}</Text>
             </View>
             <Pressable
-              onPress={() => handleRemove(contact)}
+              onPress={() => removeContactById(contact)}
               accessibilityRole="button"
               accessibilityLabel={`${contact.name} 삭제`}
               style={styles.removeButton}
@@ -150,14 +99,14 @@ export function EmergencyContactScreen({ navigation }: Props) {
             />
             <View style={styles.formActions}>
               <Pressable
-                onPress={resetForm}
+                onPress={cancelAddForm}
                 accessibilityRole="button"
                 style={[styles.formButton, styles.formButtonSecondary]}
               >
                 <Text style={styles.formButtonSecondaryText}>취소</Text>
               </Pressable>
               <Pressable
-                onPress={handleAdd}
+                onPress={submitContact}
                 accessibilityRole="button"
                 style={[styles.formButton, styles.formButtonPrimary]}
               >
@@ -168,7 +117,7 @@ export function EmergencyContactScreen({ navigation }: Props) {
         ) : (
           contacts.length < MAX_CONTACTS && (
             <Pressable
-              onPress={() => setAddFormOpen(true)}
+              onPress={() => openAddForm()}
               accessibilityRole="button"
               style={styles.addButton}
             >

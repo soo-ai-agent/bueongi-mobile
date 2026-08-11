@@ -1,48 +1,22 @@
-import { useEffect, useState } from "react";
-import { Pressable, ScrollView, Share, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { loadContacts, type EmergencyContact } from "../storage";
 import type { RootStackParamList } from "../navigationTypes";
 import { showInterstitial } from "../ads/interstitial";
 import { NativeAdCard } from "../components/NativeAdCard";
 import { ADMOB_NATIVE_ID } from "../config";
+import { useArrivalComplete } from "../hooks/useArrivalComplete";
 import { styles } from "./ArrivalCompleteScreen.styles";
-import { notify } from "../notify";
-import { ShareResultMessages } from "../enums/messages";
+
 type Props = NativeStackScreenProps<RootStackParamList, "Arrived">;
-function composeArrivalMessage(destinationName: string): string {
-  const where: string = destinationName.trim() || "목적지";
-  return `[부엉이 안심귀가] ${where}에 안전하게 도착했습니다.`;
-}
 
 export function ArrivalCompleteScreen({ navigation, route }: Props) {
   const destinationName: string = route.params?.destinationName ?? "";
-  const [primaryContact, setPrimaryContact] = useState<EmergencyContact>();
-
-  useEffect(() => {
-    let active: boolean = true;
-    loadContacts().then((contacts) => {
-      if (active) {
-        setPrimaryContact(contacts[0]);
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
+  const { primaryContact, notifyArrival } = useArrivalComplete(destinationName);
 
   const goHome = () => {
     showInterstitial();
     navigation.reset({ index: 0, routes: [{ name: "Home" }] });
-  };
-
-  const handleNotifyArrival = async () => {
-    try {
-      await Share.share({ message: composeArrivalMessage(destinationName) });
-    } catch {
-      notify.info(ShareResultMessages.NOTIFY_FAILED);
-    }
   };
 
   return (
@@ -68,7 +42,7 @@ export function ArrivalCompleteScreen({ navigation, route }: Props) {
           {primaryContact && (
             <PrimaryButton
               label="↗  보호자에게 귀가 알리기"
-              onPress={handleNotifyArrival}
+              onPress={notifyArrival}
             />
           )}
         </View>
