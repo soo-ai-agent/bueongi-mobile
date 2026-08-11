@@ -5,7 +5,7 @@ import {
 } from "../appData";
 import type { MapMarker } from "../components/KakaoMapView";
 import { getCurrentOrigin, getOriginErrorMessage } from "../location";
-import { useSafeRoutes } from "../screens/useSafeRoutes";
+import { useSafeRoutes } from "./useSafeRoutes";
 import {
   MapMarkerType,
   RouteType,

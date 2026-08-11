@@ -6,7 +6,7 @@ import {
   setSelectedDestination,
 } from "../appData";
 import { notify } from "../notify";
-import { usePlaceSearch } from "../screens/usePlaceSearch";
+import { usePlaceSearch } from "./usePlaceSearch";
 import { SavedPlaceKey, type LatLng, type NativeDestination } from "../types";
 
 const SAVED_PLACE_LABELS: Record<SavedPlaceKey, string> = {

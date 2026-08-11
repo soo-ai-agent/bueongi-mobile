@@ -11,7 +11,7 @@ import { formatDistanceKo, parseEtaMinutes } from "../routeProgress";
 import { useOffRouteReroute } from "../useOffRouteReroute";
 import { preloadInterstitial } from "../ads/interstitial";
 import { expectedArrivalAt, msUntilCheckIn } from "../arrivalCheckIn";
-import { ShareStatus, useShareSession } from "../screens/useShareSession";
+import { ShareStatus, useShareSession } from "./useShareSession";
 
 const STEP_ADVANCE_METERS: number = 15;
 const ARRIVAL_METERS: number = 30;

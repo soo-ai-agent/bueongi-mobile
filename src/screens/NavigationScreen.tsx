@@ -9,7 +9,7 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { KakaoMapView, MAP_TOP_CONTROLS_HEIGHT } from "../components/KakaoMapView";
 import { styles } from "./NavigationScreen.styles";
 import { useNavigationScreen } from "../hooks/useNavigationScreen";
-import { ShareStatus } from "./useShareSession";
+import { ShareStatus } from "../hooks/useShareSession";
 import type { RootStackParamList } from "../navigationTypes";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Navigation">;
