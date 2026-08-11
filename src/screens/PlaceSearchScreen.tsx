@@ -32,8 +32,8 @@ export function PlaceSearchScreen({ navigation, route }: Props) {
           params: { manualOrigin: origin },
           merge: true,
         }),
-      goToRouteComparison: (destination) =>
-        navigation.navigate("RouteComparison", {
+      goToConfirmLocation: (destination) =>
+        navigation.navigate("ConfirmLocation", {
           destination,
           ...(currentOrigin ? { manualOrigin: currentOrigin } : {}),
         }),

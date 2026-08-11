@@ -11,6 +11,8 @@ export const colors = {
   blue: "#60a5fa",
   amber: "#fbbf24",
   rose: "#fb7185",
+  danger: "#ef4444",
+  dangerSoft: "#fee2e2",
   border: "#334155",
 };
 

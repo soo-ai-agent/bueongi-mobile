@@ -13,7 +13,8 @@ export type RootStackParamList = {
   EmergencyContacts: undefined;
   SavedPlaces: undefined;
   Arrived: { destinationName?: string } | undefined;
-  ConfirmLocation: { destination?: NativeDestination } | undefined;
+  ConfirmLocation:
+    { destination?: NativeDestination; manualOrigin?: LatLng } | undefined;
   PlaceSearch:
     { saveAs?: SavedPlaceKey; asOrigin?: boolean; currentOrigin?: LatLng }
     | undefined;

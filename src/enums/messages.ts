@@ -15,6 +15,10 @@ export enum ShareResultMessages {
   NOTIFY_FAILED = "알림 전송에 실패했어요. 다시 시도해 주세요.",
 }
 
+export enum EmergencyResultMessages {
+  CALL_FAILED = "전화 앱을 열지 못했어요. 직접 전화를 걸어 주세요.",
+}
+
 export enum LocationResultMessages {
   PERMISSION_CHECK_FAILED = "위치 권한을 확인하지 못했어요. 잠시 후 다시 시도해 주세요.",
   PERMISSION_REQUIRED = "길안내 중 실시간 위치가 필요해요. 설정에서 위치 권한을 허용해 주세요.",

@@ -1,10 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Share } from "react-native";
+import { Linking, Share } from "react-native";
 import * as Location from "expo-location";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import type { MapMarker } from "../components/KakaoMapView";
-import { LocationResultMessages, ShareResultMessages } from "../enums/messages";
+import {
+  EmergencyResultMessages,
+  LocationResultMessages,
+  ShareResultMessages,
+} from "../enums/messages";
 import { notify } from "../notify";
+import { sanitizePhone } from "../contactValidation";
+import { loadContacts, type EmergencyContact } from "../storage";
 import { type LatLng, type NativeDestination, type RouteOption } from "../types";
 import { haversineMeters, pathLengthMeters, remainingPath } from "../geo";
 import { formatDistanceKo, parseEtaMinutes } from "../routeProgress";
@@ -28,10 +34,18 @@ function composeRunningLateMessage(
   return url ? `${text}\n${url}` : text;
 }
 
+const EMERGENCY_NUMBER: string = "112";
+const NO_CONTACT: EmergencyContact = { id: 0, name: "", phone: "" };
+
 export interface NavigationScreenParams {
   route: RouteOption;
   origin: LatLng;
   destination: NativeDestination;
+}
+
+export interface NavigationScreenNavigation {
+  goToArrived: (destinationName: string) => void;
+  goToEmergencyContacts: () => void;
 }
 
 export interface NavigationScreenState {
@@ -49,14 +63,26 @@ export interface NavigationScreenState {
   setPoiCardHeight: (height: number) => void;
   isGuardianWatching: boolean;
   shareStatus: ShareStatus;
+  primaryContact: EmergencyContact;
+  /** 미등록이면 긴급 시트가 '보호자 등록하기'로 바뀐다. */
+  hasPrimaryContact: boolean;
+  emergencyOpen: boolean;
+  openEmergency: () => void;
+  closeEmergency: () => void;
+  is112ConfirmOpen: boolean;
+  open112Confirm: () => void;
+  close112Confirm: () => void;
   handleArrived: () => void;
+  handleCall112: () => Promise<void>;
+  handleCallGuardian: () => Promise<void>;
+  handleRegisterContact: () => void;
   handleShareLink: () => Promise<void>;
   handleCheckInNotify: () => Promise<void>;
 }
 
 export function useNavigationScreen(
   params: NavigationScreenParams,
-  onArrived: (destinationName: string) => void,
+  navigation: NavigationScreenNavigation,
 ): NavigationScreenState {
   const { route: initialRoute, origin, destination } = params;
   const [routeOption, setRouteOption] = useState<RouteOption>(initialRoute);
@@ -68,6 +94,10 @@ export function useNavigationScreen(
     parseEtaMinutes(initialRoute.time, 24),
   );
   const [checkInOpen, setCheckInOpen] = useState(false);
+  const [emergencyOpen, setEmergencyOpen] = useState(false);
+  const [is112ConfirmOpen, setIs112ConfirmOpen] = useState(false);
+  const [primaryContact, setPrimaryContact] =
+    useState<EmergencyContact>(NO_CONTACT);
   // 시설 팝업(WebView)의 실측 높이 — 열려 있는 동안 상단 배너들을 그 아래로 밀어 겹침을 막는다.
   const [poiCardHeight, setPoiCardHeight] = useState(0);
   const navStartedAtRef = useRef(Date.now());
@@ -197,8 +227,8 @@ export function useNavigationScreen(
     arrivedRef.current = true;
     endShareSession();
     setCheckInOpen(false);
-    onArrived(destination.name);
-  }, [destination.name, endShareSession, onArrived]);
+    navigation.goToArrived(destination.name);
+  }, [destination.name, endShareSession, navigation]);
   useEffect(() => {
     void activateKeepAwakeAsync();
     return () => {
@@ -207,6 +237,17 @@ export function useNavigationScreen(
   }, []);
   useEffect(() => {
     preloadInterstitial();
+  }, []);
+  useEffect(() => {
+    let active: boolean = true;
+    void loadContacts().then((contacts) => {
+      if (active && contacts.length > 0) {
+        setPrimaryContact(contacts[0]);
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, []);
   useEffect(() => {
     let subscription: Location.LocationSubscription | undefined;
@@ -330,6 +371,25 @@ export function useNavigationScreen(
       notify.shareFailed(ShareResultMessages.SHEET_FAILED);
     }
   };
+  const callPhone = async (phone: string): Promise<void> => {
+    try {
+      await Linking.openURL(`tel:${sanitizePhone(phone)}`);
+    } catch {
+      notify.callFailed(EmergencyResultMessages.CALL_FAILED);
+    }
+  };
+  // 발신 후에도 시트는 열어 둔다 — 통화 앱에서 돌아왔을 때 바로 다시 도움을 청할 수 있어야 한다.
+  const handleCall112 = async (): Promise<void> => {
+    setIs112ConfirmOpen(false);
+    await callPhone(EMERGENCY_NUMBER);
+  };
+  const handleCallGuardian = async (): Promise<void> => {
+    await callPhone(primaryContact.phone);
+  };
+  const handleRegisterContact = (): void => {
+    setEmergencyOpen(false);
+    navigation.goToEmergencyContacts();
+  };
   const handleCheckInNotify = async () => {
     try {
       await Share.share({
@@ -356,7 +416,24 @@ export function useNavigationScreen(
     setPoiCardHeight,
     isGuardianWatching,
     shareStatus,
+    primaryContact,
+    hasPrimaryContact: primaryContact.phone.length > 0,
+    emergencyOpen,
+    openEmergency: () => {
+      setIs112ConfirmOpen(false);
+      setEmergencyOpen(true);
+    },
+    closeEmergency: () => {
+      setEmergencyOpen(false);
+      setIs112ConfirmOpen(false);
+    },
+    is112ConfirmOpen,
+    open112Confirm: () => setIs112ConfirmOpen(true),
+    close112Confirm: () => setIs112ConfirmOpen(false),
     handleArrived,
+    handleCall112,
+    handleCallGuardian,
+    handleRegisterContact,
     handleShareLink,
     handleCheckInNotify,
   };

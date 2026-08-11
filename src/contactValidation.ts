@@ -5,6 +5,11 @@ export type ContactValidationResult =
 export const PHONE_MIN_DIGITS: number = 9;
 export const PHONE_MAX_DIGITS: number = 11;
 
+/** tel: 스킴은 숫자와 +만 허용한다 — 하이픈·공백이 섞이면 기기에 따라 발신이 실패한다. */
+export function sanitizePhone(phone: string): string {
+  return phone.replace(/[^0-9+]/g, "");
+}
+
 export function validateContactInput(
   nameRaw: string,
   phoneRaw: string,

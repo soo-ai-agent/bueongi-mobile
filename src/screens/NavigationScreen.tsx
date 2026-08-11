@@ -7,6 +7,8 @@ import {
 } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { KakaoMapView, MAP_TOP_CONTROLS_HEIGHT } from "../components/KakaoMapView";
+import { EmergencySheet } from "../components/EmergencySheet";
+import { Confirm112Modal } from "../components/Confirm112Modal";
 import { styles } from "./NavigationScreen.styles";
 import { useNavigationScreen } from "../hooks/useNavigationScreen";
 import { ShareStatus } from "../hooks/useShareSession";
@@ -30,12 +32,25 @@ export function NavigationScreen({ navigation, route }: Props) {
     setPoiCardHeight,
     isGuardianWatching,
     shareStatus,
+    primaryContact,
+    hasPrimaryContact,
+    emergencyOpen,
+    openEmergency,
+    closeEmergency,
+    is112ConfirmOpen,
+    open112Confirm,
+    close112Confirm,
     handleArrived,
+    handleCall112,
+    handleCallGuardian,
+    handleRegisterContact,
     handleShareLink,
     handleCheckInNotify,
-  } = useNavigationScreen(route.params, (destinationName) =>
-    navigation.replace("Arrived", { destinationName }),
-  );
+  } = useNavigationScreen(route.params, {
+    goToArrived: (destinationName) =>
+      navigation.replace("Arrived", { destinationName }),
+    goToEmergencyContacts: () => navigation.navigate("EmergencyContacts"),
+  });
 
   return (
     <View style={styles.root}>
@@ -132,6 +147,18 @@ export function NavigationScreen({ navigation, route }: Props) {
         </View>
       </SafeAreaView>
       <View pointerEvents="box-none" style={styles.bottomSafe}>
+        {/* 긴급 도움 — 하단 바 위에 띄워 겹치지 않게 한다(웹 플로팅 버튼과 같은 위치·역할). */}
+        <Pressable
+          onPress={openEmergency}
+          accessibilityRole="button"
+          accessibilityLabel="긴급 도움"
+          style={({ pressed }) => [
+            styles.emergencyButton,
+            pressed && styles.emergencyPressed,
+          ]}
+        >
+          <Text style={styles.emergencyButtonText}>!</Text>
+        </Pressable>
         <View
           style={[
             styles.bottomBar,
@@ -180,6 +207,21 @@ export function NavigationScreen({ navigation, route }: Props) {
           </View>
         </View>
       </View>
+
+      <EmergencySheet
+        open={emergencyOpen}
+        onClose={closeEmergency}
+        primaryContact={primaryContact}
+        hasPrimaryContact={hasPrimaryContact}
+        onCall112={open112Confirm}
+        onCallGuardian={handleCallGuardian}
+        onRegisterContact={handleRegisterContact}
+      />
+      <Confirm112Modal
+        open={is112ConfirmOpen}
+        onCancel={close112Confirm}
+        onCall={handleCall112}
+      />
     </View>
   );
 }

@@ -121,6 +121,26 @@ export const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
     justifyContent: "flex-end",
   },
+  emergencyButton: {
+    alignSelf: "flex-end",
+    width: 64,
+    height: 64,
+    borderRadius: radius.full,
+    backgroundColor: colors.danger,
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: spacing(5),
+    marginBottom: spacing(4),
+  },
+  emergencyButtonText: {
+    color: colors.text,
+    fontSize: 34,
+    fontWeight: "700",
+    lineHeight: 38,
+  },
+  emergencyPressed: {
+    opacity: 0.85,
+  },
   bottomBar: {
     backgroundColor: colors.panel,
     borderTopLeftRadius: 32,

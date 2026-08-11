@@ -23,4 +23,8 @@ export const notify = {
   shareFailed(message: string): void {
     Alert.alert(NotifyTitle.SHARE_FAILED, message);
   },
+
+  callFailed(message: string): void {
+    Alert.alert(NotifyTitle.CALL_FAILED, message);
+  },
 };

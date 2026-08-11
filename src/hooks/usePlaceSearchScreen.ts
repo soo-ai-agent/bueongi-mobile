@@ -19,7 +19,7 @@ const SAVED_PLACE_LABELS: Record<SavedPlaceKey, string> = {
 
 export interface PlaceSearchNavigation {
   goToRouteComparisonWithOrigin: (origin: LatLng) => void;
-  goToRouteComparison: (destination: NativeDestination) => void;
+  goToConfirmLocation: (destination: NativeDestination) => void;
   goBack: () => void;
 }
 
@@ -85,7 +85,7 @@ export function usePlaceSearchScreen(
       return;
     }
     await setSelectedDestination(place);
-    navigation.goToRouteComparison(place);
+    navigation.goToConfirmLocation(place);
   };
 
   return {

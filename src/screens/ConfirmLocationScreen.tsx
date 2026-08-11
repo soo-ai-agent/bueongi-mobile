@@ -19,6 +19,7 @@ type Props = NativeStackScreenProps<RootStackParamList, "ConfirmLocation">;
 export function ConfirmLocationScreen({ navigation, route }: Props) {
   const insets: EdgeInsets = useSafeAreaInsets();
   const destination = route.params?.destination;
+  const manualOrigin = route.params?.manualOrigin;
 
   if (!destination) {
     return (
@@ -87,7 +88,10 @@ export function ConfirmLocationScreen({ navigation, route }: Props) {
           </View>
           <Pressable
             onPress={() =>
-              navigation.navigate("RouteComparison", { destination })
+              navigation.navigate("RouteComparison", {
+                destination,
+                ...(manualOrigin ? { manualOrigin } : {}),
+              })
             }
             accessibilityRole="button"
             style={({ pressed }) => [styles.cta, pressed && styles.pressed]}
