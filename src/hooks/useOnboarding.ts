@@ -1,0 +1,111 @@
+import { useState } from "react";
+import * as Location from "expo-location";
+import { ContactResultMessages, guardianLimitMessage } from "../enums/messages";
+import { PermissionStatus } from "../enums/onboarding";
+import { validateContactInput } from "../contactValidation";
+import { notify } from "../notify";
+import {
+  GUARDIAN_STEP,
+  PERMISSION_STEP,
+  infoSlides,
+  headerFor,
+  type InfoSlide,
+} from "../screens/onboarding/onboardingSlides";
+import { addContact, MAX_CONTACTS } from "../storage";
+
+export interface OnboardingScreenState {
+  step: number;
+  header: InfoSlide;
+  isInfoStep: boolean;
+  permStatus: PermissionStatus;
+  guardianName: string;
+  guardianPhone: string;
+  setGuardianName: (value: string) => void;
+  setGuardianPhone: (value: string) => void;
+  goNextInfo: () => void;
+  goBack: () => void;
+  goToGuardianStep: () => void;
+  requestPermission: () => Promise<void>;
+  registerGuardian: () => Promise<void>;
+}
+
+export function useOnboarding(onComplete: () => void): OnboardingScreenState {
+  const [step, setStep] = useState(0);
+  const [permStatus, setPermStatus] = useState<PermissionStatus>(
+    PermissionStatus.IDLE,
+  );
+  const [guardianName, setGuardianName] = useState("");
+  const [guardianPhone, setGuardianPhone] = useState("");
+
+  const header: InfoSlide = headerFor(step);
+  const isInfoStep = step <= infoSlides.length - 1;
+  const handleInfoNext = () => {
+    if (step < infoSlides.length - 1) {
+      setStep(step + 1);
+      return;
+    }
+    setStep(PERMISSION_STEP);
+  };
+  const handleBack = () => {
+    if (step === 0) {
+      return;
+    }
+    if (step === GUARDIAN_STEP) {
+      setStep(PERMISSION_STEP);
+      return;
+    }
+    if (step === PERMISSION_STEP) {
+      setStep(infoSlides.length - 1);
+      return;
+    }
+    setStep(step - 1);
+  };
+  const requestPermission = async () => {
+    setPermStatus(PermissionStatus.REQUESTING);
+    try {
+      const result: Location.LocationPermissionResponse =
+        await Location.requestForegroundPermissionsAsync();
+      setPermStatus(
+        result.status === Location.PermissionStatus.GRANTED
+          ? PermissionStatus.GRANTED
+          : PermissionStatus.DENIED,
+      );
+    } catch {
+      setPermStatus(PermissionStatus.DENIED);
+    }
+  };
+
+  const handleRegisterGuardian = async () => {
+    const valid = validateContactInput(guardianName, guardianPhone);
+    if (!valid.ok) {
+      notify.info(valid.error);
+      return;
+    }
+    const result = await addContact(valid.name, valid.phone);
+    if (!result.added) {
+      notify.info(guardianLimitMessage(MAX_CONTACTS));
+      return;
+    }
+    if (!result.persisted) {
+      notify.info(ContactResultMessages.GUARDIAN_ADD_NOT_PERSISTED);
+    }
+    onComplete();
+  };
+
+
+  return {
+    step,
+    header,
+    isInfoStep,
+    permStatus,
+    guardianName,
+    guardianPhone,
+    setGuardianName,
+    setGuardianPhone,
+    goNextInfo: handleInfoNext,
+    goBack: handleBack,
+    goToGuardianStep: () => setStep(GUARDIAN_STEP),
+    requestPermission,
+    registerGuardian: handleRegisterGuardian,
+  };
+}

@@ -1,165 +1,49 @@
-import { useEffect, useMemo, useState } from "react";
 import { colors, spacing } from "../theme";
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import {
   SafeAreaView,
   useSafeAreaInsets,
   type EdgeInsets,
 } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import {
-  KakaoMapView,
-  MAP_TOP_CONTROLS_HEIGHT,
-  type MapMarker,
-} from "../components/KakaoMapView";
+import { KakaoMapView, MAP_TOP_CONTROLS_HEIGHT } from "../components/KakaoMapView";
 import { MapBackButton } from "../components/MapBackButton";
 import { MissingDestination } from "../components/MissingDestination";
 import { styles } from "./RouteComparisonScreen.styles";
-
-import {
-  commitRecentDestination,
-  loadSelectedDestination,
-  setSelectedDestination,
-} from "../appData";
-import { getCurrentOrigin, getOriginErrorMessage } from "../location";
-import {
-  MapMarkerType,
-  RouteType,
-  type LatLng,
-  type NativeDestination,
-  type RouteMapPoi,
-  type RouteOption,
-} from "../types";
+import { setSelectedDestination } from "../appData";
+import { useRouteComparison } from "../hooks/useRouteComparison";
+import { MapMarkerType, type RouteMapPoi, type RouteOption } from "../types";
 import type { RootStackParamList } from "../navigationTypes";
-import { useSafeRoutes } from "./useSafeRoutes";
-const MAX_MAP_COORDINATE: number = 180;
-
-function hasValidCoordinates(dest: NativeDestination): boolean {
-  return (
-    Number.isFinite(dest.lat) &&
-    Number.isFinite(dest.lng) &&
-    Math.abs(dest.lat) <= 90 &&
-    Math.abs(dest.lng) <= MAX_MAP_COORDINATE
-  );
-}
-function poiToMapMarker(poi: RouteMapPoi): MapMarker {
-  return {
-    lat: poi.lat,
-    lng: poi.lng,
-    type: poi.type,
-    name: poi.name,
-    purpose: poi.purpose,
-    cameraCount: poi.cameraCount,
-    address: poi.address,
-    phone: poi.phone,
-  };
-}
 
 type Props = NativeStackScreenProps<RootStackParamList, "RouteComparison">;
 
 export function RouteComparisonScreen({ navigation, route }: Props) {
   const insets: EdgeInsets = useSafeAreaInsets();
-  const [destination, setDestination] = useState<NativeDestination | undefined>(
-    route.params?.destination,
-  );
-  const [origin, setOrigin] = useState<LatLng | undefined>(
-    route.params?.manualOrigin,
-  );
-  const [originLoading, setOriginLoading] = useState(false);
-  const [originError, setOriginError] = useState("");
-  const [previewType, setPreviewType] = useState<RouteType>(RouteType.SAFE);
-
-  const paramDestination = route.params?.destination;
-  const paramManualOrigin = route.params?.manualOrigin;
-  useEffect(() => {
-    if (paramDestination) {
-      setDestination(paramDestination);
-      return;
-    }
-    let active: boolean = true;
-    loadSelectedDestination().then((loaded) => {
-      if (active && loaded) {
-        setDestination(loaded);
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, [paramDestination]);
-  useEffect(() => {
-    if (paramManualOrigin) {
-      setOrigin(paramManualOrigin);
-      setOriginError("");
-    }
-  }, [paramManualOrigin]);
-
-  const canRequestRoute =
-    destination !== undefined && hasValidCoordinates(destination);
-  const { routeOptions, routesLoading, routesError, reload } = useSafeRoutes(
-    origin,
+  const {
     destination,
-    canRequestRoute,
+    origin,
+    originLoading,
+    originError,
+    requestOrigin,
+    routeOptions,
+    routesLoading,
+    routesError,
+    reload,
+    previewType,
+    setPreviewType,
+    previewRoute,
+    mapCenter,
+    mapMarkers,
+    selectRoute,
+  } = useRouteComparison(
+    { destination: route.params?.destination, manualOrigin: route.params?.manualOrigin },
+    (option, selectedOrigin, selectedDestination) =>
+      navigation.navigate("RouteDetail", {
+        route: option,
+        origin: selectedOrigin,
+        destination: selectedDestination,
+      }),
   );
-
-  const requestOrigin = async () => {
-    setOriginLoading(true);
-    setOriginError("");
-    try {
-      setOrigin(await getCurrentOrigin());
-    } catch (error) {
-      setOriginError(
-        getOriginErrorMessage(
-          error instanceof Error ? error : new Error("현재 위치 확인 실패"),
-        ),
-      );
-    } finally {
-      setOriginLoading(false);
-    }
-  };
-
-  const handleSelectRoute = async (option: RouteOption) => {
-    if (!origin || !destination) {
-      return;
-    }
-    await commitRecentDestination(destination);
-    navigation.navigate("RouteDetail", { route: option, origin, destination });
-  };
-
-  const previewRoute: RouteOption | undefined = useMemo(() => {
-    if (routeOptions.length === 0) {
-      return undefined;
-    }
-    return routeOptions.find((r) => r.type === previewType) ?? routeOptions[0];
-  }, [routeOptions, previewType]);
-
-  const mapCenter = origin ?? destination;
-
-  const mapMarkers: MapMarker[] = useMemo<MapMarker[]>(() => {
-    if (!destination) {
-      return [];
-    }
-    const fromRoute = (previewRoute?.markers ?? []).map(poiToMapMarker);
-    if (fromRoute.length > 0) {
-      return fromRoute;
-    }
-    const fallback: MapMarker[] = [
-      { lat: destination.lat, lng: destination.lng, type: MapMarkerType.END },
-    ];
-    if (origin) {
-      fallback.unshift({
-        lat: origin.lat,
-        lng: origin.lng,
-        type: MapMarkerType.START,
-      });
-    }
-    return fallback;
-  }, [previewRoute, destination, origin]);
 
   if (!destination) {
     return (
@@ -298,7 +182,7 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
                     option={option}
                     active={option.type === previewType}
                     onPreview={() => setPreviewType(option.type)}
-                    onOpenDetail={() => handleSelectRoute(option)}
+                    onOpenDetail={() => selectRoute(option)}
                   />
                 ))}
               </>
