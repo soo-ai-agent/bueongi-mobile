@@ -69,6 +69,7 @@ const MARKER_BORDER: Record<NonNullable<MapMarker["type"]>, string> = {
   police: "#3b82f6",
   safehouse: "#a78bfa",
   lamp: "#fbbf24",
+  pedestrian_signal: "#22d3ee",
   start: "#475569",
   end: "#3b82f6",
   me: "#34d399",
@@ -84,6 +85,8 @@ const MARKER_GLYPH: Partial<Record<NonNullable<MapMarker["type"]>, string>> = {
   police:
     '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
   lamp: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
+  pedestrian_signal:
+    '<rect x="7" y="2" width="10" height="16" rx="3"/><circle cx="12" cy="7" r="1.6"/><circle cx="12" cy="13" r="1.6"/><path d="M10 22h4"/>',
 };
 
 const MARKER_LABEL: Partial<Record<NonNullable<MapMarker["type"]>, string>> = {
@@ -93,6 +96,7 @@ const MARKER_LABEL: Partial<Record<NonNullable<MapMarker["type"]>, string>> = {
   police: "지구대·파출소",
   safehouse: "여성안심지킴이집",
   lamp: "가로등·조명",
+  pedestrian_signal: "보행 신호등",
 };
 
 const MARKER_HINT: Partial<Record<NonNullable<MapMarker["type"]>, string>> = {
@@ -102,6 +106,7 @@ const MARKER_HINT: Partial<Record<NonNullable<MapMarker["type"]>, string>> = {
   police: "긴급할 때 가장 가까운 도움처예요.",
   safehouse: "지정된 거점이며 방문 전 운영 여부를 확인해 주세요.",
   lamp: "어두운 길을 밝혀 줘 야간 시야를 넓혀 줘요.",
+  pedestrian_signal: "신호가 있는 횡단보도예요. 무단횡단 없이 건널 수 있어요.",
 };
 
 function buildHtml(jsKey: string): string {
