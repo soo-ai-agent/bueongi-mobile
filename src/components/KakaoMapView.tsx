@@ -9,8 +9,9 @@ import {
 } from "react-native";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import { KAKAO_JS_KEY, WEB_APP_URL } from "../config";
-import type { MapMarkerType } from "../types";
 import { styles } from "./KakaoMapView.styles";
+import { MapMarkerType } from "../enums/map";
+import { MapWebViewMessageType } from "../enums/map";
 export interface LatLng {
   lat: number;
   lng: number;
@@ -23,10 +24,6 @@ export interface LatLng {
  */
 export const MAP_TOP_CONTROLS_HEIGHT: number = 64;
 
-/** WebView → RN 메시지 구분 코드. 생산(WebView HTML 템플릿 보간)과 소비(handleMessage) 양쪽이 이 멤버를 참조한다. */
-enum MapWebViewMessageType {
-  POI_CARD_HEIGHT = "poiCardHeight",
-}
 
 /** WebView → RN 통지 메시지. 시설 팝업이 열리고 닫힐 때 실측 높이를 알린다(닫힘 = 0). */
 interface MapWebViewMessage {

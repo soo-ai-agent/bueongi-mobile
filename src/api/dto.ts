@@ -1,4 +1,5 @@
-import type { MapMarkerType, RouteTagVariant, RouteType } from "../types";
+import { MapMarkerType } from "../enums/map";
+import { RouteTagVariant, RouteType } from "../enums/route";
 
 export interface PlaceResponseDto {
   name: string;

@@ -7,7 +7,8 @@ import {
 } from "../appData";
 import { notify } from "../notify";
 import { usePlaceSearch } from "./usePlaceSearch";
-import { SavedPlaceKey, type LatLng, type NativeDestination } from "../types";
+import { type LatLng, type NativeDestination } from "../types";
+import { SavedPlaceKey } from "../enums/place";
 
 const SAVED_PLACE_LABELS: Record<SavedPlaceKey, string> = {
   [SavedPlaceKey.HOME]: "집",

@@ -1,13 +1,9 @@
 import { useRef } from "react";
-import type {
-  LatLng,
-  NativeDestination,
-  RouteOption,
-  RouteType,
-} from "./types";
+import type { LatLng, NativeDestination, RouteOption } from "./types";
 import { projectOntoPath } from "./geo";
 import { pickRerouteRoute } from "./routeProgress";
 import { fetchSafeRoutes } from "./api/routes";
+import { RouteType } from "./enums/route";
 const OFF_ROUTE_METERS: number = 40;
 const OFF_ROUTE_CONSECUTIVE: number = 2;
 const REROUTE_COOLDOWN_MS: number = 20_000;

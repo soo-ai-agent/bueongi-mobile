@@ -4,12 +4,8 @@ import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigationTypes";
 import { styles } from "./BottomTabBar.styles";
+import { AppTab } from "../enums/navigation";
 
-export enum AppTab {
-  HOME = "home",
-  PLACES = "places",
-  ME = "me",
-}
 
 interface TabMeta {
   key: AppTab;

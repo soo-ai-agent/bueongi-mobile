@@ -4,10 +4,10 @@ import { useFocusEffect } from "@react-navigation/native";
 import { loadSavedPlaces, setSavedPlace, SAVED_PLACE_KEYS } from "../appData";
 import type { SavedPlaces } from "../appData";
 import { SAVED_PLACE_META } from "../savedPlaceMeta";
-import { SavedPlaceKey } from "../types";
 import { styles } from "./SavedPlacesSection.styles";
 import { notify } from "../notify";
 import { PlaceResultMessages } from "../enums/messages";
+import { SavedPlaceKey } from "../enums/place";
 
 const EMPTY_SAVED_PLACES: SavedPlaces = {
   home: { name: "", address: "", lat: 0, lng: 0 },

@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import { Image, Text, View } from "react-native";
 import type { NativeAd } from "react-native-google-mobile-ads";
 import { getAdMob } from "../ads/admob";
-import { AdPlacement, recordAdImpression } from "../ads/impression";
+import { recordAdImpression } from "../ads/impression";
 import { styles } from "./NativeAdCard.styles";
+import { AdPlacement } from "../enums/ads";
 export function NativeAdCard({ admobNativeId }: { admobNativeId: string }) {
   const admob = getAdMob();
   const adUnitId: string =

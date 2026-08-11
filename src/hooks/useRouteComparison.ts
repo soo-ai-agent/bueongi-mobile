@@ -6,14 +6,9 @@ import {
 import type { MapMarker } from "../components/KakaoMapView";
 import { getCurrentOrigin, getOriginErrorMessage } from "../location";
 import { useSafeRoutes } from "./useSafeRoutes";
-import {
-  MapMarkerType,
-  RouteType,
-  type LatLng,
-  type NativeDestination,
-  type RouteMapPoi,
-  type RouteOption,
-} from "../types";
+import { type LatLng, type NativeDestination, type RouteMapPoi, type RouteOption } from "../types";
+import { MapMarkerType } from "../enums/map";
+import { RouteType } from "../enums/route";
 
 const MAX_MAP_COORDINATE: number = 180;
 

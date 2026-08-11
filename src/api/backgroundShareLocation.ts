@@ -1,12 +1,7 @@
 import * as Location from "expo-location";
 import * as TaskManager from "expo-task-manager";
 import { loadActiveShare, clearActiveShare } from "../appData";
-import {
-  isShareExpired,
-  updateShareLocation,
-  ShareExpiredError,
-  SHARE_LOCATION_INTERVAL_MS,
-} from "./share";
+import { isShareExpired, updateShareLocation, ShareExpiredError, SHARE_LOCATION_INTERVAL_MS } from "./share";
 export const BACKGROUND_SHARE_LOCATION_TASK: string = "bueongi-share-location";
 
 interface LocationTaskData {

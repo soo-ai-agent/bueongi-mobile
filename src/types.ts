@@ -1,3 +1,5 @@
+import { MapMarkerType } from "./enums/map";
+import { RouteTagVariant, RouteType } from "./enums/route";
 export interface LatLng {
   lat: number;
   lng: number;
@@ -8,21 +10,11 @@ export interface NativeDestination {
   lat: number;
   lng: number;
 }
-export enum SavedPlaceKey {
-  HOME = "home",
-  SCHOOL = "school",
-  WORK = "work",
-}
 export interface SavedPlace {
   name: string;
   address: string;
   lat: number;
   lng: number;
-}
-export enum RouteType {
-  SAFE = "safe",
-  MAIN = "main",
-  FAST = "fast",
 }
 export interface NavStep {
   index: number;
@@ -34,28 +26,10 @@ export interface NavStep {
   timeS: number;
   pointType: string;
 }
-export enum RouteTagVariant {
-  DEFAULT = "default",
-  MINT = "mint",
-  BLUE = "blue",
-  YELLOW = "yellow",
-  OUTLINE = "outline",
-}
 
 export interface RouteOptionTag {
   text: string;
   variant: RouteTagVariant;
-}
-export enum MapMarkerType {
-  CCTV = "cctv",
-  BELL = "bell",
-  STORE = "store",
-  POLICE = "police",
-  SAFEHOUSE = "safehouse",
-  LAMP = "lamp",
-  START = "start",
-  END = "end",
-  CURRENT_LOCATION = "me",
 }
 export interface RouteMapPoi {
   type: MapMarkerType;

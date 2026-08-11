@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { fetchSafeRoutes, SafetyPreference } from "../api/routes";
+import { fetchSafeRoutes } from "../api/routes";
 import type { LatLng, NativeDestination, RouteOption } from "../types";
+import { SafetyPreference } from "../enums/route";
 
 export interface SafeRoutesState {
   routeOptions: RouteOption[];

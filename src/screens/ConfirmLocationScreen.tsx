@@ -9,11 +9,11 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { KakaoMapView } from "../components/KakaoMapView";
 import { MissingDestination } from "../components/MissingDestination";
 import { MapBackButton } from "../components/MapBackButton";
-import { MapBackButtonSize } from "../components/MapBackButton.types";
 import { styles } from "./ConfirmLocationScreen.styles";
-import { MapMarkerType } from "../types";
 
 import type { RootStackParamList } from "../navigationTypes";
+import { MapMarkerType } from "../enums/map";
+import { MapBackButtonSize } from "../enums/map";
 type Props = NativeStackScreenProps<RootStackParamList, "ConfirmLocation">;
 
 export function ConfirmLocationScreen({ navigation, route }: Props) {

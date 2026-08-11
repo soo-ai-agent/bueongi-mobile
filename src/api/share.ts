@@ -1,14 +1,10 @@
 import type { LatLng } from "../types";
 import { API_BASE_URL } from "../config";
 import type { CreateShareResponseDto, ShareWatchingResponseDto } from "./dto";
+import { ShareExpiresHours } from "../enums/share";
 const SHARE_API_BASE_URL = API_BASE_URL.replace(/\/+$/, "");
 export const SHARE_LOCATION_INTERVAL_MS: number = 5000;
 
-export enum ShareExpiresHours {
-  ONE = 1,
-  TWO = 2,
-  THREE = 3,
-}
 export class ShareExpiredError extends Error {
   constructor(message = "공유가 만료되었거나 토큰이 없습니다") {
     super(message);

@@ -1,13 +1,9 @@
 import { API_BASE_URL } from "../config";
 import type { LatLng, NativeDestination, RouteOption } from "../types";
 import type { SafeRouteResponseDto } from "./dto";
+import { SafetyPreference } from "../enums/route";
 
 export const SAFE_COMPARE_PATH = "/api/routes/safe-compare";
-export enum SafetyPreference {
-  BALANCED = "balanced",
-  SAFE = "safe",
-  SAFEST = "safest",
-}
 
 export interface FetchSafeRoutesOptions {
   /** 미지정이면 백엔드 기본 안전 성향 — 재탐색 호출부는 생략한다. */

@@ -1,4 +1,5 @@
-import { RouteType, type RouteOption } from "./types";
+import { type RouteOption } from "./types";
+import { RouteType } from "./enums/route";
 export function formatDistanceKo(distanceM: number): string {
   if (distanceM < 1000) {
     return `${Math.round(distanceM)}m`;

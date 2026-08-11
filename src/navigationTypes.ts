@@ -1,9 +1,5 @@
-import type {
-  LatLng,
-  NativeDestination,
-  RouteOption,
-  SavedPlaceKey,
-} from "./types";
+import type { LatLng, NativeDestination, RouteOption } from "./types";
+import { SavedPlaceKey } from "./enums/place";
 export type { NativeDestination } from "./types";
 
 export type RootStackParamList = {

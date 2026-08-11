@@ -16,8 +16,9 @@ import { MapBackButton } from "../components/MapBackButton";
 import { RouteFacilitySummary } from "../components/RouteFacilitySummary";
 import { styles } from "./RouteDetailScreen.styles";
 
-import { MapMarkerType, type RouteMapPoi } from "../types";
+import { type RouteMapPoi } from "../types";
 import type { RootStackParamList } from "../navigationTypes";
+import { MapMarkerType } from "../enums/map";
 function poiToMapMarker(poi: RouteMapPoi): MapMarker {
   return {
     lat: poi.lat,

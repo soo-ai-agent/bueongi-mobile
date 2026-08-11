@@ -1,9 +1,6 @@
 import { API_BASE_URL } from "../config";
+import { AdPlacement } from "../enums/ads";
 
-export enum AdPlacement {
-  INTERSTITIAL = "interstitial",
-  NATIVE = "native",
-}
 
 export function recordAdImpression(placement: AdPlacement): void {
   fetch(`${API_BASE_URL}/api/ads/impression`, {

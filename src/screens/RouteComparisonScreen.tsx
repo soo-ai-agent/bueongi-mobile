@@ -12,8 +12,9 @@ import { MissingDestination } from "../components/MissingDestination";
 import { styles } from "./RouteComparisonScreen.styles";
 import { setSelectedDestination } from "../appData";
 import { useRouteComparison } from "../hooks/useRouteComparison";
-import { MapMarkerType, type RouteMapPoi, type RouteOption } from "../types";
+import { type RouteMapPoi, type RouteOption } from "../types";
 import type { RootStackParamList } from "../navigationTypes";
+import { MapMarkerType } from "../enums/map";
 
 type Props = NativeStackScreenProps<RootStackParamList, "RouteComparison">;
 

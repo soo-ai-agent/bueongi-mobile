@@ -9,12 +9,13 @@ import { spacing } from "../theme";
 import { styles } from "./HomeScreen.styles";
 
 import { KakaoMapView } from "../components/KakaoMapView";
-import { AppTab, BottomTabBar } from "../components/BottomTabBar";
+import { BottomTabBar } from "../components/BottomTabBar";
+import { AppTab } from "../enums/navigation";
 import { HomeShortcuts } from "../components/HomeShortcuts";
 import { setSelectedDestination } from "../appData";
 import { useHomeScreen } from "../hooks/useHomeScreen";
 import type { RootStackParamList } from "../navigationTypes";
-import { MapMarkerType } from "../types";
+import { MapMarkerType } from "../enums/map";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Home">;
 

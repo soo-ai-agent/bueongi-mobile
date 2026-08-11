@@ -1,6 +1,7 @@
 import { Text, View } from "react-native";
-import { MapMarkerType, type RouteMapPoi } from "../types";
+import { type RouteMapPoi } from "../types";
 import { styles } from "./RouteFacilitySummary.styles";
+import { MapMarkerType } from "../enums/map";
 
 const FACILITIES: { type: MapMarkerType; label: string }[] = [
   { type: MapMarkerType.CCTV, label: "CCTV" },

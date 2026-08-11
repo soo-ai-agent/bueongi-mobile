@@ -1,8 +1,9 @@
 import { Pressable, Text, View } from "react-native";
 import { SAVED_PLACE_KEYS, type SavedPlaces } from "../appData";
 import { SAVED_PLACE_META } from "../savedPlaceMeta";
-import { SavedPlaceKey, type SavedPlace } from "../types";
+import { type SavedPlace } from "../types";
 import { styles } from "./HomeShortcuts.styles";
+import { SavedPlaceKey } from "../enums/place";
 
 export interface SavedPlaceShortcut {
   key: SavedPlaceKey;

@@ -5,27 +5,16 @@ import {
   type NativeEventSubscription,
 } from "react-native";
 import type { LatLng } from "../types";
-import {
-  createShare,
-  endShare,
-  getShareWatching,
-  startShareLocationLoop,
-  SHARE_LOCATION_INTERVAL_MS,
-  ShareExpiresHours,
-  type CreateShareResponse,
-  type ShareRemaining,
-} from "../api/share";
+import { createShare, endShare, getShareWatching, startShareLocationLoop, SHARE_LOCATION_INTERVAL_MS, type CreateShareResponse, type ShareRemaining } from "../api/share";
 import { loadActiveShare, saveActiveShare, clearActiveShare } from "../appData";
 import {
   requestBackgroundShareLocationPermission,
   startBackgroundShareLocation,
   stopBackgroundShareLocation,
 } from "../api/backgroundShareLocation";
-export enum ShareStatus {
-  OK = "ok",
-  DELAYED = "delayed",
-  EXPIRED = "expired",
-}
+import { ShareExpiresHours } from "../enums/share";
+import { ShareStatus } from "../enums/share";
+export { ShareStatus };
 
 export interface ShareSession {
   shareUrl: string;

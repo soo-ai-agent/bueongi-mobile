@@ -1,7 +1,8 @@
 import type { InterstitialAd } from "react-native-google-mobile-ads";
 import { getAdMob } from "./admob";
-import { AdPlacement, recordAdImpression } from "./impression";
+import { recordAdImpression } from "./impression";
 import { ADMOB_INTERSTITIAL_ID } from "../config";
+import { AdPlacement } from "../enums/ads";
 
 let ad: InterstitialAd | undefined;
 let loaded: boolean = false;

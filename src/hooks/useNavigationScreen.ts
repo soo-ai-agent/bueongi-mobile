@@ -5,13 +5,14 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import type { MapMarker } from "../components/KakaoMapView";
 import { LocationResultMessages, ShareResultMessages } from "../enums/messages";
 import { notify } from "../notify";
-import { MapMarkerType, type LatLng, type NativeDestination, type RouteOption } from "../types";
+import { type LatLng, type NativeDestination, type RouteOption } from "../types";
 import { haversineMeters, pathLengthMeters, remainingPath } from "../geo";
 import { formatDistanceKo, parseEtaMinutes } from "../routeProgress";
 import { useOffRouteReroute } from "../useOffRouteReroute";
 import { preloadInterstitial } from "../ads/interstitial";
 import { expectedArrivalAt, msUntilCheckIn } from "../arrivalCheckIn";
 import { ShareStatus, useShareSession } from "./useShareSession";
+import { MapMarkerType } from "../enums/map";
 
 const STEP_ADVANCE_METERS: number = 15;
 const ARRIVAL_METERS: number = 30;

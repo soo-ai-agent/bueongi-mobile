@@ -1,9 +1,6 @@
 import * as Location from "expo-location";
 import type { LatLng } from "./types";
-export enum OriginFailureCode {
-  PERMISSION_DENIED = "permission_denied",
-  UNAVAILABLE = "unavailable",
-}
+import { OriginFailureCode } from "./enums/location";
 
 export class CurrentOriginError extends Error {
   readonly code: OriginFailureCode;

@@ -1,10 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import {
-  SavedPlaceKey,
-  type NativeDestination,
-  type SavedPlace,
-} from "./types";
+import { type NativeDestination, type SavedPlace } from "./types";
 import { isShareExpired, type CreateShareResponse } from "./api/share";
+import { SavedPlaceKey } from "./enums/place";
 const SAVED_PLACES_KEY: string = "bueongi-saved-places-v1";
 const RECENTS_KEY: string = "bueongi-recent-destinations-v1";
 const SELECTED_DEST_KEY: string = "bueongi-selected-destination-v1";
