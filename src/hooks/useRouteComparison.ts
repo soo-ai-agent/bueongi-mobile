@@ -53,7 +53,7 @@ export interface RouteComparisonScreenState {
   routesError: string;
   reload: () => void;
   previewType: RouteType;
-  setPreviewType: (routeType: RouteType) => void;
+  selectPreviewType: (routeType: RouteType) => void;
   previewRoute: RouteOption | undefined;
   /** 목적지·출발지가 모두 없으면 지도 중심을 정할 수 없다 — 화면은 가드를 띄운다. */
   mapCenter: LatLng | undefined;
@@ -74,6 +74,10 @@ export function useRouteComparison(
   const [originLoading, setOriginLoading] = useState(false);
   const [originError, setOriginError] = useState("");
   const [previewType, setPreviewType] = useState<RouteType>(RouteType.SAFE);
+
+  const selectPreviewType = (routeType: RouteType): void => {
+    setPreviewType(routeType);
+  };
 
   const paramDestination = params.destination;
   const paramManualOrigin = params.manualOrigin;
@@ -172,7 +176,7 @@ export function useRouteComparison(
     routesError,
     reload,
     previewType,
-    setPreviewType,
+    selectPreviewType,
     previewRoute,
     mapCenter,
     mapMarkers,

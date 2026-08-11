@@ -27,9 +27,9 @@ export function NavigationScreen({ navigation, route }: Props) {
     minutesLeft,
     distanceText,
     checkInOpen,
-    setCheckInOpen,
+    closeCheckIn,
     poiCardHeight,
-    setPoiCardHeight,
+    changePoiCardHeight,
     isGuardianWatching,
     shareStatus,
     primaryContact,
@@ -63,7 +63,7 @@ export function NavigationScreen({ navigation, route }: Props) {
         heading={heading}
         showLocationControls
         poiCardTopInset={insets.top + MAP_TOP_CONTROLS_HEIGHT}
-        onPoiCardHeightChange={setPoiCardHeight}
+        onPoiCardHeightChange={changePoiCardHeight}
         style={styles.map}
       />
       <SafeAreaView
@@ -131,7 +131,7 @@ export function NavigationScreen({ navigation, route }: Props) {
                 </Text>
               </Pressable>
               <Pressable
-                onPress={() => setCheckInOpen(false)}
+                onPress={closeCheckIn}
                 accessibilityRole="button"
                 accessibilityLabel="알림 닫기"
                 style={({ pressed }) => [

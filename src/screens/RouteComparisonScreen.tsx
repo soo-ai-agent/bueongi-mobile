@@ -31,7 +31,7 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
     routesError,
     reload,
     previewType,
-    setPreviewType,
+    selectPreviewType,
     previewRoute,
     mapCenter,
     mapMarkers,
@@ -182,7 +182,7 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
                     key={option.id}
                     option={option}
                     active={option.type === previewType}
-                    onPreview={() => setPreviewType(option.type)}
+                    onPreview={() => selectPreviewType(option.type)}
                     onOpenDetail={() => selectRoute(option)}
                   />
                 ))}

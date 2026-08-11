@@ -18,8 +18,8 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
     permStatus,
     guardianName,
     guardianPhone,
-    setGuardianName,
-    setGuardianPhone,
+    changeGuardianName,
+    changeGuardianPhone,
     goNextInfo,
     goBack,
     goToGuardianStep,
@@ -98,7 +98,7 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
               placeholder="이름 (예: 엄마)"
               placeholderTextColor={colors.textMuted}
               value={guardianName}
-              onChangeText={setGuardianName}
+              onChangeText={changeGuardianName}
               maxLength={20}
               style={styles.input}
             />
@@ -106,7 +106,7 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
               placeholder="전화번호 (예: 010-1234-5678)"
               placeholderTextColor={colors.textMuted}
               value={guardianPhone}
-              onChangeText={setGuardianPhone}
+              onChangeText={changeGuardianPhone}
               keyboardType="phone-pad"
               style={styles.input}
             />

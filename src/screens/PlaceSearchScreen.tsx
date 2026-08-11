@@ -14,7 +14,7 @@ export function PlaceSearchScreen({ navigation, route }: Props) {
   const {
     keyword,
     trimmed,
-    setKeyword,
+    changeKeyword,
     placeholder,
     saveLabel,
     results,
@@ -59,13 +59,13 @@ export function PlaceSearchScreen({ navigation, route }: Props) {
             placeholder={placeholder}
             placeholderTextColor={colors.textDim}
             value={keyword}
-            onChangeText={setKeyword}
+            onChangeText={changeKeyword}
             returnKeyType="search"
             style={styles.searchInput}
           />
           {keyword.length > 0 && (
             <Pressable
-              onPress={() => setKeyword("")}
+              onPress={() => changeKeyword("")}
               accessibilityRole="button"
               accessibilityLabel="검색어 지우기"
             >

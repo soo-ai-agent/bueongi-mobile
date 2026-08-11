@@ -58,9 +58,9 @@ export interface NavigationScreenState {
   minutesLeft: number;
   distanceText: string;
   checkInOpen: boolean;
-  setCheckInOpen: (open: boolean) => void;
+  closeCheckIn: () => void;
   poiCardHeight: number;
-  setPoiCardHeight: (height: number) => void;
+  changePoiCardHeight: (height: number) => void;
   isGuardianWatching: boolean;
   shareStatus: ShareStatus;
   primaryContact: EmergencyContact;
@@ -100,6 +100,32 @@ export function useNavigationScreen(
     useState<EmergencyContact>(NO_CONTACT);
   // 시설 팝업(WebView)의 실측 높이 — 열려 있는 동안 상단 배너들을 그 아래로 밀어 겹침을 막는다.
   const [poiCardHeight, setPoiCardHeight] = useState(0);
+
+  const closeCheckIn = (): void => {
+    setCheckInOpen(false);
+  };
+
+  const changePoiCardHeight = (height: number): void => {
+    setPoiCardHeight(height);
+  };
+
+  const openEmergency = (): void => {
+    setIs112ConfirmOpen(false);
+    setEmergencyOpen(true);
+  };
+
+  const closeEmergency = (): void => {
+    setEmergencyOpen(false);
+    setIs112ConfirmOpen(false);
+  };
+
+  const open112Confirm = (): void => {
+    setIs112ConfirmOpen(true);
+  };
+
+  const close112Confirm = (): void => {
+    setIs112ConfirmOpen(false);
+  };
   const navStartedAtRef = useRef(Date.now());
   const [initialEtaMin] = useState(() =>
     parseEtaMinutes(initialRoute.time, 24),
@@ -411,25 +437,19 @@ export function useNavigationScreen(
     minutesLeft,
     distanceText,
     checkInOpen,
-    setCheckInOpen,
+    closeCheckIn,
     poiCardHeight,
-    setPoiCardHeight,
+    changePoiCardHeight,
     isGuardianWatching,
     shareStatus,
     primaryContact,
     hasPrimaryContact: primaryContact.phone.length > 0,
     emergencyOpen,
-    openEmergency: () => {
-      setIs112ConfirmOpen(false);
-      setEmergencyOpen(true);
-    },
-    closeEmergency: () => {
-      setEmergencyOpen(false);
-      setIs112ConfirmOpen(false);
-    },
+    openEmergency,
+    closeEmergency,
     is112ConfirmOpen,
-    open112Confirm: () => setIs112ConfirmOpen(true),
-    close112Confirm: () => setIs112ConfirmOpen(false),
+    open112Confirm,
+    close112Confirm,
     handleArrived,
     handleCall112,
     handleCallGuardian,

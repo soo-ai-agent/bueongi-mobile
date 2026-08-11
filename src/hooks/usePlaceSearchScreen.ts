@@ -26,7 +26,7 @@ export interface PlaceSearchNavigation {
 export interface PlaceSearchScreenState {
   keyword: string;
   trimmed: string;
-  setKeyword: (value: string) => void;
+  changeKeyword: (value: string) => void;
   placeholder: string;
   /** 자주 가는 장소 등록 모드에서만 채워진다 — 빈 문자열이면 일반 검색 모드. */
   saveLabel: string;
@@ -55,6 +55,10 @@ export function usePlaceSearchScreen(
   const { saveAs, asOrigin } = params;
   const saveLabel: string = saveAs ? SAVED_PLACE_LABELS[saveAs] : "";
   const [keyword, setKeyword] = useState("");
+
+  const changeKeyword = (value: string): void => {
+    setKeyword(value);
+  };
   const [recents, setRecents] = useState<NativeDestination[]>([]);
   const trimmed: string = keyword.trim();
   const { results, searching, problem, retry } = usePlaceSearch(keyword);
@@ -91,7 +95,7 @@ export function usePlaceSearchScreen(
   return {
     keyword,
     trimmed,
-    setKeyword,
+    changeKeyword,
     placeholder: buildPlaceholder(asOrigin, saveLabel),
     saveLabel,
     results,

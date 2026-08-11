@@ -16,8 +16,8 @@ export interface EmergencyContactsScreenState {
   isAddFormOpen: boolean;
   name: string;
   phone: string;
-  setName: (value: string) => void;
-  setPhone: (value: string) => void;
+  changeName: (value: string) => void;
+  changePhone: (value: string) => void;
   openAddForm: () => void;
   cancelAddForm: () => void;
   submitContact: () => Promise<void>;
@@ -41,6 +41,18 @@ export function useEmergencyContacts(): EmergencyContactsScreenState {
       active = false;
     };
   }, []);
+
+  const changeName = (value: string): void => {
+    setName(value);
+  };
+
+  const changePhone = (value: string): void => {
+    setPhone(value);
+  };
+
+  const openAddForm = (): void => {
+    setAddFormOpen(true);
+  };
 
   const resetForm = (): void => {
     setName("");
@@ -79,9 +91,9 @@ export function useEmergencyContacts(): EmergencyContactsScreenState {
     isAddFormOpen,
     name,
     phone,
-    setName,
-    setPhone,
-    openAddForm: () => setAddFormOpen(true),
+    changeName,
+    changePhone,
+    openAddForm,
     cancelAddForm: resetForm,
     submitContact,
     removeContactById,

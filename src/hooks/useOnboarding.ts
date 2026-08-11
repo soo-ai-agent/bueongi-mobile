@@ -21,8 +21,8 @@ export interface OnboardingScreenState {
   permStatus: PermissionStatus;
   guardianName: string;
   guardianPhone: string;
-  setGuardianName: (value: string) => void;
-  setGuardianPhone: (value: string) => void;
+  changeGuardianName: (value: string) => void;
+  changeGuardianPhone: (value: string) => void;
   goNextInfo: () => void;
   goBack: () => void;
   goToGuardianStep: () => void;
@@ -37,6 +37,18 @@ export function useOnboarding(onComplete: () => void): OnboardingScreenState {
   );
   const [guardianName, setGuardianName] = useState("");
   const [guardianPhone, setGuardianPhone] = useState("");
+
+  const changeGuardianName = (value: string): void => {
+    setGuardianName(value);
+  };
+
+  const changeGuardianPhone = (value: string): void => {
+    setGuardianPhone(value);
+  };
+
+  const goToGuardianStep = (): void => {
+    setStep(GUARDIAN_STEP);
+  };
 
   const header: InfoSlide = headerFor(step);
   const isInfoStep = step <= infoSlides.length - 1;
@@ -101,11 +113,11 @@ export function useOnboarding(onComplete: () => void): OnboardingScreenState {
     permStatus,
     guardianName,
     guardianPhone,
-    setGuardianName,
-    setGuardianPhone,
+    changeGuardianName,
+    changeGuardianPhone,
     goNextInfo: handleInfoNext,
     goBack: handleBack,
-    goToGuardianStep: () => setStep(GUARDIAN_STEP),
+    goToGuardianStep,
     requestPermission,
     registerGuardian: handleRegisterGuardian,
   };

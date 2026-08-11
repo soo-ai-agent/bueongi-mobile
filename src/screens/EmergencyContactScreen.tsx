@@ -17,8 +17,8 @@ export function EmergencyContactScreen({ navigation }: Props) {
     isAddFormOpen,
     name,
     phone,
-    setName,
-    setPhone,
+    changeName,
+    changePhone,
     openAddForm,
     cancelAddForm,
     submitContact,
@@ -86,7 +86,7 @@ export function EmergencyContactScreen({ navigation }: Props) {
               placeholder="이름 (예: 엄마)"
               placeholderTextColor={colors.textMuted}
               value={name}
-              onChangeText={setName}
+              onChangeText={changeName}
               maxLength={20}
               style={styles.input}
             />
@@ -94,7 +94,7 @@ export function EmergencyContactScreen({ navigation }: Props) {
               placeholder="전화번호 (예: 010-1234-5678)"
               placeholderTextColor={colors.textMuted}
               value={phone}
-              onChangeText={setPhone}
+              onChangeText={changePhone}
               keyboardType="phone-pad"
               style={styles.input}
             />
