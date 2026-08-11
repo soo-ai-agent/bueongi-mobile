@@ -12,6 +12,7 @@ import {
   type InfoSlide,
 } from "../screens/onboarding/onboardingSlides";
 import { addContact, MAX_CONTACTS } from "../storage";
+import { AddContactResult } from "../enums/store";
 
 export interface OnboardingScreenState {
   step: number;
@@ -82,11 +83,11 @@ export function useOnboarding(onComplete: () => void): OnboardingScreenState {
       return;
     }
     const result = await addContact(valid.name, valid.phone);
-    if (!result.added) {
+    if (result.result === AddContactResult.LIMIT_EXCEEDED) {
       notify.info(guardianLimitMessage(MAX_CONTACTS));
       return;
     }
-    if (!result.persisted) {
+    if (result.result === AddContactResult.ADDED_NOT_PERSISTED) {
       notify.info(ContactResultMessages.GUARDIAN_ADD_NOT_PERSISTED);
     }
     onComplete();

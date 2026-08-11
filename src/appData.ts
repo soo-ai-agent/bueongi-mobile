@@ -2,6 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { type NativeDestination, type SavedPlace } from "./types";
 import { isShareExpired, type CreateShareResponse } from "./api/share";
 import { SavedPlaceKey } from "./enums/place";
+import { PersistResult, SavePlaceResult } from "./enums/store";
 const SAVED_PLACES_KEY: string = "bueongi-saved-places-v1";
 const RECENTS_KEY: string = "bueongi-recent-destinations-v1";
 const SELECTED_DEST_KEY: string = "bueongi-selected-destination-v1";
@@ -59,22 +60,25 @@ function savedPlaceFromDestination(place?: NativeDestination): SavedPlace {
   };
 }
 
-export interface SetSavedPlaceResult {
-  persisted: boolean;
+export interface SetSavedPlaceOutcome {
+  result: SavePlaceResult;
   savedPlaces: SavedPlaces;
 }
 export async function setSavedPlace(
   key: SavedPlaceKey,
   // 생략은 해당 슬롯 해제(빈 장소 저장) — 해제 호출부가 있다.
   place?: NativeDestination,
-): Promise<SetSavedPlaceResult> {
+): Promise<SetSavedPlaceOutcome> {
   const current: SavedPlaces = await loadSavedPlaces();
   const next: SavedPlaces = {
     ...current,
     [key]: savedPlaceFromDestination(place),
   };
-  const persisted = await setItem(SAVED_PLACES_KEY, next);
-  return { persisted, savedPlaces: next };
+  const persisted: boolean = await setItem(SAVED_PLACES_KEY, next);
+  return {
+    result: persisted ? SavePlaceResult.SAVED : SavePlaceResult.SAVED_NOT_PERSISTED,
+    savedPlaces: next,
+  };
 }
 
 export async function loadRecentDestinations(): Promise<NativeDestination[]> {
@@ -97,17 +101,20 @@ export function addRecentDestination(
   return [dest, ...recents.filter((d) => d.name !== dest.name)].slice(0, max);
 }
 
-export interface CommitRecentResult {
-  persisted: boolean;
+export interface CommitRecentOutcome {
+  result: PersistResult;
   recents: NativeDestination[];
 }
 export async function commitRecentDestination(
   dest: NativeDestination,
-): Promise<CommitRecentResult> {
+): Promise<CommitRecentOutcome> {
   const current: NativeDestination[] = await loadRecentDestinations();
   const next: NativeDestination[] = addRecentDestination(current, dest);
-  const persisted = await setItem(RECENTS_KEY, next);
-  return { persisted, recents: next };
+  const persisted: boolean = await setItem(RECENTS_KEY, next);
+  return {
+    result: persisted ? PersistResult.PERSISTED : PersistResult.NOT_PERSISTED,
+    recents: next,
+  };
 }
 
 // 저장된 목적지가 없으면(미선택 상태) undefined.

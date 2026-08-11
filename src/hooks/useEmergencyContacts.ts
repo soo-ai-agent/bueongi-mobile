@@ -9,6 +9,7 @@ import {
   removeContact,
   type EmergencyContact,
 } from "../storage";
+import { AddContactResult, RemoveContactResult } from "../enums/store";
 
 export interface EmergencyContactsScreenState {
   contacts: EmergencyContact[];
@@ -54,12 +55,12 @@ export function useEmergencyContacts(): EmergencyContactsScreenState {
       return;
     }
     const result = await addContact(valid.name, valid.phone);
-    if (!result.added) {
+    if (result.result === AddContactResult.LIMIT_EXCEEDED) {
       notify.info(contactLimitMessage(MAX_CONTACTS));
       return;
     }
     setContacts(result.contacts);
-    if (!result.persisted) {
+    if (result.result === AddContactResult.ADDED_NOT_PERSISTED) {
       notify.info(ContactResultMessages.ADD_NOT_PERSISTED);
     }
     resetForm();
@@ -68,7 +69,7 @@ export function useEmergencyContacts(): EmergencyContactsScreenState {
   const removeContactById = async (contact: EmergencyContact): Promise<void> => {
     const result = await removeContact(contact.id);
     setContacts(result.contacts);
-    if (!result.persisted) {
+    if (result.result === RemoveContactResult.REMOVED_NOT_PERSISTED) {
       notify.info(ContactResultMessages.REMOVE_NOT_PERSISTED);
     }
   };

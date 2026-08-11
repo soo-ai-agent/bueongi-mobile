@@ -8,6 +8,7 @@ import { styles } from "./SavedPlacesSection.styles";
 import { notify } from "../notify";
 import { PlaceResultMessages } from "../enums/messages";
 import { SavedPlaceKey } from "../enums/place";
+import { SavePlaceResult } from "../enums/store";
 
 const EMPTY_SAVED_PLACES: SavedPlaces = {
   home: { name: "", address: "", lat: 0, lng: 0 },
@@ -41,9 +42,9 @@ export function SavedPlacesSection({
 
   // 해제 — 저장 실패 시 거짓 "해제됨" 금지, 비영속 사실을 정직 고지.
   const clearPlace = async (key: SavedPlaceKey): Promise<void> => {
-    const { persisted, savedPlaces: next } = await setSavedPlace(key);
+    const { result, savedPlaces: next } = await setSavedPlace(key);
     setSavedPlaces(next);
-    if (!persisted) {
+    if (result === SavePlaceResult.SAVED_NOT_PERSISTED) {
       notify.info(PlaceResultMessages.CLEAR_NOT_PERSISTED);
     }
   };

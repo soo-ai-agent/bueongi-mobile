@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { AddContactResult, RemoveContactResult } from "./enums/store";
 const ONBOARDED_KEY: string = "bueongi-onboarded-v1";
 const CONTACTS_KEY: string = "bueongi-contacts-v1";
 export const MAX_CONTACTS: number = 3;
@@ -46,38 +47,43 @@ async function persistContacts(contacts: EmergencyContact[]): Promise<boolean> {
     return false;
   }
 }
-export interface AddContactResult {
-  added: boolean;
-  persisted: boolean;
+export interface AddContactOutcome {
+  result: AddContactResult;
   contacts: EmergencyContact[];
 }
 
 export async function addContact(
   name: string,
   phone: string,
-): Promise<AddContactResult> {
+): Promise<AddContactOutcome> {
   const current: EmergencyContact[] = await loadContacts();
   if (current.length >= MAX_CONTACTS) {
-    return { added: false, persisted: true, contacts: current };
+    return { result: AddContactResult.LIMIT_EXCEEDED, contacts: current };
   }
   const next: EmergencyContact[] = [
     ...current,
     { id: Date.now(), name, phone },
   ];
-  const persisted = await persistContacts(next);
-  return { added: true, persisted, contacts: next };
+  const persisted: boolean = await persistContacts(next);
+  return {
+    result: persisted ? AddContactResult.ADDED : AddContactResult.ADDED_NOT_PERSISTED,
+    contacts: next,
+  };
 }
 
-export interface RemoveContactResult {
-  persisted: boolean;
+export interface RemoveContactOutcome {
+  result: RemoveContactResult;
   contacts: EmergencyContact[];
 }
 
-export async function removeContact(id: number): Promise<RemoveContactResult> {
+export async function removeContact(id: number): Promise<RemoveContactOutcome> {
   const current: EmergencyContact[] = await loadContacts();
   const next: EmergencyContact[] = current.filter(
     (contact) => contact.id !== id,
   );
-  const persisted = await persistContacts(next);
-  return { persisted, contacts: next };
+  const persisted: boolean = await persistContacts(next);
+  return {
+    result: persisted ? RemoveContactResult.REMOVED : RemoveContactResult.REMOVED_NOT_PERSISTED,
+    contacts: next,
+  };
 }

@@ -9,6 +9,7 @@ import { notify } from "../notify";
 import { usePlaceSearch } from "./usePlaceSearch";
 import { type LatLng, type NativeDestination } from "../types";
 import { SavedPlaceKey } from "../enums/place";
+import { SavePlaceResult } from "../enums/store";
 
 const SAVED_PLACE_LABELS: Record<SavedPlaceKey, string> = {
   [SavedPlaceKey.HOME]: "집",
@@ -76,8 +77,8 @@ export function usePlaceSearchScreen(
       return;
     }
     if (saveAs) {
-      const { persisted } = await setSavedPlace(saveAs, place);
-      if (!persisted) {
+      const { result } = await setSavedPlace(saveAs, place);
+      if (result === SavePlaceResult.SAVED_NOT_PERSISTED) {
         notify.info(PlaceResultMessages.SAVE_FAILED);
       }
       navigation.goBack();
