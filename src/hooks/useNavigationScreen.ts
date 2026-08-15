@@ -137,7 +137,7 @@ export function useNavigationScreen(
   );
   const steps = routeOption.steps;
   const routePath = routeOption.path;
-  const facilityMarkers = useMemo(
+  const safetySpotMarkers = useMemo(
     () =>
       routeOption.markers.filter(
         (marker) =>
@@ -194,20 +194,20 @@ export function useNavigationScreen(
         type: MapMarkerType.CURRENT_LOCATION,
       });
     }
-    for (const facility of facilityMarkers) {
+    for (const safetySpot of safetySpotMarkers) {
       markers.push({
-        lat: facility.lat,
-        lng: facility.lng,
-        type: facility.type,
-        name: facility.name,
-        purpose: facility.purpose,
-        cameraCount: facility.cameraCount,
-        address: facility.address,
-        phone: facility.phone,
+        lat: safetySpot.lat,
+        lng: safetySpot.lng,
+        type: safetySpot.type,
+        name: safetySpot.name,
+        purpose: safetySpot.purpose,
+        cameraCount: safetySpot.cameraCount,
+        address: safetySpot.address,
+        phone: safetySpot.phone,
       });
     }
     return markers;
-  }, [routeOrigin, destination, livePosition, facilityMarkers]);
+  }, [routeOrigin, destination, livePosition, safetySpotMarkers]);
 
   const mapCenter: LatLng = livePosition ?? routeOrigin ?? destinationPoint;
   const distanceText: string =

@@ -18,7 +18,7 @@ export interface RouteTagResponseDto {
   variant: RouteTagVariant;
 }
 
-/** 백엔드 FacilityPoi 직렬화 그대로 — 아래 정보 필드는 항상 오며 데이터 결측 시 null 이다. */
+/** 백엔드 SafetySpotPoi 직렬화 그대로 — 아래 정보 필드는 항상 오며 데이터 결측 시 null 이다. */
 export interface RouteMarkerResponseDto {
   type: MapMarkerType;
   x: number;

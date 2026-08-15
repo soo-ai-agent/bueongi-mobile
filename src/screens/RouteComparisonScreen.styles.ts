@@ -148,19 +148,19 @@ export const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   tagText: { color: "#cbd5e1", fontSize: 12, fontWeight: "600" },
-  facilityRow: {
+  safetySpotRow: {
     flexDirection: "row",
     flexWrap: "wrap",
     gap: spacing(2),
     marginTop: spacing(1),
   },
-  facilityChip: {
+  safetySpotChip: {
     backgroundColor: "rgba(71,85,105,0.5)",
     borderRadius: radius.sm,
     paddingHorizontal: spacing(2),
     paddingVertical: 4,
   },
-  facilityChipText: { color: "#e2e8f0", fontSize: 11, fontWeight: "600" },
+  safetySpotChipText: { color: "#e2e8f0", fontSize: 11, fontWeight: "600" },
   cta: {
     width: "100%",
     height: 52,

@@ -163,7 +163,7 @@ function buildHtml(jsKey: string): string {
       return [marker.type, marker.lat, marker.lng].join(':');
     }
 
-    function isFacility(marker) {
+    function isSafetySpot(marker) {
       return marker.type !== 'start' && marker.type !== 'end' && marker.type !== 'me';
     }
 
@@ -255,7 +255,7 @@ function buildHtml(jsKey: string): string {
       (payload.markers || []).forEach(function (m) {
         var el = document.createElement('div');
         el.innerHTML = markerHtml(m.type);
-        if (isFacility(m)) {
+        if (isSafetySpot(m)) {
           el.style.cursor = 'pointer';
           el.addEventListener('click', function () { showPopup(m); });
         }
@@ -267,7 +267,7 @@ function buildHtml(jsKey: string): string {
           content: el,
           yAnchor: 0.5,
           xAnchor: 0.5,
-          clickable: isFacility(m),
+          clickable: isSafetySpot(m),
         });
         overlay.setMap(map);
         overlays.push(overlay);

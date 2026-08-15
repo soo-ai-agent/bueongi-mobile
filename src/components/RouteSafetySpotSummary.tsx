@@ -1,6 +1,6 @@
 import { Text, View } from "react-native";
 import { type RouteMapPoi } from "../types";
-import { styles } from "./RouteFacilitySummary.styles";
+import { styles } from "./RouteSafetySpotSummary.styles";
 import { MapMarkerType } from "../enums/map";
 
 const FACILITIES: { type: MapMarkerType; label: string }[] = [
@@ -23,14 +23,14 @@ function countMarkers(markers: RouteMapPoi[], type: MapMarkerType): number {
   return markers.filter((marker) => marker.type === type).length;
 }
 
-export function RouteFacilitySummary({
+export function RouteSafetySpotSummary({
   markers,
   overlapPercent,
   provenanceOrigin,
   provenanceBasedOn,
 }: Props) {
   const total = FACILITIES.reduce(
-    (sum, facility) => sum + countMarkers(markers, facility.type),
+    (sum, safetySpot) => sum + countMarkers(markers, safetySpot.type),
     0,
   );
   const safehouseCount = countMarkers(markers, MapMarkerType.SAFEHOUSE);
@@ -42,12 +42,12 @@ export function RouteFacilitySummary({
         <Text style={styles.total}>총 {total}개</Text>
       </View>
       <View style={styles.grid}>
-        {FACILITIES.map((facility) => (
-          <View key={facility.type} style={styles.cell}>
+        {FACILITIES.map((safetySpot) => (
+          <View key={safetySpot.type} style={styles.cell}>
             <Text style={styles.count}>
-              {countMarkers(markers, facility.type)}
+              {countMarkers(markers, safetySpot.type)}
             </Text>
-            <Text style={styles.label}>{facility.label}</Text>
+            <Text style={styles.label}>{safetySpot.label}</Text>
           </View>
         ))}
       </View>

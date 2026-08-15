@@ -214,7 +214,7 @@ function RouteOptionCard({
   onPreview: () => void;
   onOpenDetail: () => void;
 }) {
-  const facilityCounts = FACILITY_LABELS.map((f) => ({
+  const safetySpotCounts = FACILITY_LABELS.map((f) => ({
     label: f.label,
     count: (option.markers ?? []).filter((m) => m.type === f.type).length,
   })).filter((f) => f.count > 0);
@@ -264,11 +264,11 @@ function RouteOptionCard({
         )
       )}
 
-      {facilityCounts.length > 0 && (
-        <View style={styles.facilityRow}>
-          {facilityCounts.map((f) => (
-            <View key={f.label} style={styles.facilityChip}>
-              <Text style={styles.facilityChipText}>
+      {safetySpotCounts.length > 0 && (
+        <View style={styles.safetySpotRow}>
+          {safetySpotCounts.map((f) => (
+            <View key={f.label} style={styles.safetySpotChip}>
+              <Text style={styles.safetySpotChipText}>
                 {f.label} {f.count}
               </Text>
             </View>

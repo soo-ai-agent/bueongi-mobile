@@ -13,7 +13,7 @@ import {
   type MapMarker,
 } from "../components/KakaoMapView";
 import { MapBackButton } from "../components/MapBackButton";
-import { RouteFacilitySummary } from "../components/RouteFacilitySummary";
+import { RouteSafetySpotSummary } from "../components/RouteSafetySpotSummary";
 import { styles } from "./RouteDetailScreen.styles";
 
 import { type RouteMapPoi } from "../types";
@@ -108,7 +108,7 @@ export function RouteDetailScreen({ navigation, route }: Props) {
               </View>
             )}
 
-            <RouteFacilitySummary
+            <RouteSafetySpotSummary
               markers={option.markers}
               overlapPercent={overlapPercent}
               provenanceOrigin={provenance?.origin ?? ""}
