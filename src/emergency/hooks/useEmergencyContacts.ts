@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
-import { ContactResultMessages, contactLimitMessage } from "../../enums/messages";
-import { validateContactInput } from "../../lib/contactValidation";
-import { notify } from "../../lib/notify";
+import { ContactResultMessages, contactLimitMessage } from "../../common/enums/messages";
+import { validateContactInput } from "../../common/lib/contactValidation";
+import { notify } from "../../common/lib/notify";
 import {
   addContact,
   loadContacts,
   MAX_CONTACTS,
   removeContact,
   type EmergencyContact,
-} from "../../lib/storage";
-import { AddContactResult, RemoveContactResult } from "../../enums/store";
+} from "../../common/lib/storage";
+import { AddContactResult, RemoveContactResult } from "../../common/enums/store";
 
 export interface EmergencyContactsScreenState {
   contacts: EmergencyContact[];

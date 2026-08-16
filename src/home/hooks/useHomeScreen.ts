@@ -1,13 +1,13 @@
 import { useCallback, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import * as Location from "expo-location";
-import { loadSavedPlaces } from "../../lib/appData";
+import { loadSavedPlaces } from "../../common/lib/appData";
 import {
   savedPlaceShortcuts,
   type SavedPlaceShortcut,
 } from "../components/HomeShortcuts";
-import { getCurrentOrigin } from "../../lib/location";
-import type { LatLng } from "../../types/types";
+import { getCurrentOrigin } from "../../common/lib/location";
+import type { LatLng } from "../../common/types/types";
 
 /** 현재 위치를 못 얻었을 때의 지도 중심 — 서울 도심(시청 인근). */
 const DEFAULT_MAP_CENTER: LatLng = { lat: 37.5665, lng: 126.978 };

@@ -2,23 +2,23 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Linking, Share } from "react-native";
 import * as Location from "expo-location";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
-import type { MapMarker } from "../../components/map/KakaoMapView";
+import type { MapMarker } from "../../common/components/map/KakaoMapView";
 import {
   EmergencyResultMessages,
   LocationResultMessages,
   ShareResultMessages,
-} from "../../enums/messages";
-import { notify } from "../../lib/notify";
-import { sanitizePhone } from "../../lib/contactValidation";
-import { loadContacts, type EmergencyContact } from "../../lib/storage";
-import { type LatLng, type NativeDestination, type RouteOption } from "../../types/types";
-import { haversineMeters, pathLengthMeters, remainingPath } from "../../lib/geo";
+} from "../../common/enums/messages";
+import { notify } from "../../common/lib/notify";
+import { sanitizePhone } from "../../common/lib/contactValidation";
+import { loadContacts, type EmergencyContact } from "../../common/lib/storage";
+import { type LatLng, type NativeDestination, type RouteOption } from "../../common/types/types";
+import { haversineMeters, pathLengthMeters, remainingPath } from "../../common/lib/geo";
 import { formatDistanceKo, parseEtaMinutes } from "../lib/routeProgress";
 import { useOffRouteReroute } from "./useOffRouteReroute";
 import { preloadInterstitial } from "../lib/interstitial";
 import { expectedArrivalAt, msUntilCheckIn } from "../lib/arrivalCheckIn";
 import { ShareStatus, useShareSession } from "../../share/hooks/useShareSession";
-import { MapMarkerType } from "../../enums/map";
+import { MapMarkerType } from "../../common/enums/map";
 
 const STEP_ADVANCE_METERS: number = 15;
 const ARRIVAL_METERS: number = 30;

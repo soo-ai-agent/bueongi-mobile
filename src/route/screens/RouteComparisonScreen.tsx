@@ -1,4 +1,4 @@
-import { colors, spacing } from "../../lib/theme";
+import { colors, spacing } from "../../common/lib/theme";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import {
   SafeAreaView,
@@ -6,15 +6,15 @@ import {
   type EdgeInsets,
 } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { KakaoMapView, MAP_TOP_CONTROLS_HEIGHT } from "../../components/map/KakaoMapView";
-import { MapBackButton } from "../../components/map/MapBackButton";
+import { KakaoMapView, MAP_TOP_CONTROLS_HEIGHT } from "../../common/components/map/KakaoMapView";
+import { MapBackButton } from "../../common/components/map/MapBackButton";
 import { MissingDestination } from "../components/MissingDestination";
 import { styles } from "./RouteComparisonScreen.styles";
-import { setSelectedDestination } from "../../lib/appData";
+import { setSelectedDestination } from "../../common/lib/appData";
 import { useRouteComparison } from "../hooks/useRouteComparison";
-import { type RouteMapPoi, type RouteOption } from "../../types/types";
-import type { RootStackParamList } from "../../types/navigationTypes";
-import { MapMarkerType } from "../../enums/map";
+import { type RouteMapPoi, type RouteOption } from "../../common/types/types";
+import type { RootStackParamList } from "../../common/types/navigationTypes";
+import { MapMarkerType } from "../../common/enums/map";
 
 type Props = NativeStackScreenProps<RootStackParamList, "RouteComparison">;
 

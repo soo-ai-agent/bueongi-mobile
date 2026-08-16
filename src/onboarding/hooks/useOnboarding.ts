@@ -1,18 +1,12 @@
 import { useState } from "react";
 import * as Location from "expo-location";
-import { ContactResultMessages, guardianLimitMessage } from "../../enums/messages";
+import { ContactResultMessages, guardianLimitMessage } from "../../common/enums/messages";
 import { PermissionStatus } from "../enums/onboarding";
-import { validateContactInput } from "../../lib/contactValidation";
-import { notify } from "../../lib/notify";
-import {
-  GUARDIAN_STEP,
-  PERMISSION_STEP,
-  infoSlides,
-  headerFor,
-  type InfoSlide,
-} from "../lib/onboardingSlides";
-import { addContact, MAX_CONTACTS } from "../../lib/storage";
-import { AddContactResult } from "../../enums/store";
+import { validateContactInput } from "../../common/lib/contactValidation";
+import { notify } from "../../common/lib/notify";
+import {GUARDIAN_STEP, PERMISSION_STEP, infoSlides, headerFor, type InfoSlide,} from "../lib/onboardingSlides";
+import { addContact, MAX_CONTACTS } from "../../common/lib/storage";
+import { AddContactResult } from "../../common/enums/store";
 
 export interface OnboardingScreenState {
   step: number;

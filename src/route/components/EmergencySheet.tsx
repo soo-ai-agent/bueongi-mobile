@@ -1,8 +1,8 @@
 import { Modal, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-context";
-import { spacing } from "../../lib/theme";
+import { spacing } from "../../common/lib/theme";
 import { styles } from "./EmergencySheet.styles";
-import type { EmergencyContact } from "../../lib/storage";
+import type { EmergencyContact } from "../../common/lib/storage";
 
 interface Props {
   open: boolean;

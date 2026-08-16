@@ -1,9 +1,9 @@
-import { colors } from "../../lib/theme";
+import { colors } from "../../common/lib/theme";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { styles } from "./PlaceSearchScreen.styles";
-import type { RootStackParamList } from "../../types/navigationTypes";
+import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { usePlaceSearchScreen } from "../hooks/usePlaceSearchScreen";
 import { PlaceResultRow, PlaceResults } from "../components/PlaceResults";
 

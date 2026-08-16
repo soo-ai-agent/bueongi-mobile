@@ -1,6 +1,6 @@
-import { API_BASE_URL } from "../../lib/config";
-import type { NativeDestination } from "../../types/types";
-import type { PlaceResponseDto } from "../../api/dto";
+import { API_BASE_URL } from "../../common/lib/config";
+import type { NativeDestination } from "../../common/types/types";
+import type { PlaceResponseDto } from "../types/dto";
 
 export const PLACE_SEARCH_PATH = "/api/places/search";
 

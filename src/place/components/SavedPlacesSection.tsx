@@ -1,14 +1,14 @@
 import { useCallback, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
-import { loadSavedPlaces, setSavedPlace, SAVED_PLACE_KEYS } from "../../lib/appData";
-import type { SavedPlaces } from "../../lib/appData";
-import { SAVED_PLACE_META } from "../../lib/savedPlaceMeta";
+import { loadSavedPlaces, setSavedPlace, SAVED_PLACE_KEYS } from "../../common/lib/appData";
+import type { SavedPlaces } from "../../common/lib/appData";
+import { SAVED_PLACE_META } from "../../common/lib/savedPlaceMeta";
 import { styles } from "./SavedPlacesSection.styles";
-import { notify } from "../../lib/notify";
-import { PlaceResultMessages } from "../../enums/messages";
-import { SavedPlaceKey } from "../../enums/place";
-import { SavePlaceResult } from "../../enums/store";
+import { notify } from "../../common/lib/notify";
+import { PlaceResultMessages } from "../../common/enums/messages";
+import { SavedPlaceKey } from "../../common/enums/place";
+import { SavePlaceResult } from "../../common/enums/store";
 
 const EMPTY_SAVED_PLACES: SavedPlaces = {
   home: { name: "", address: "", lat: 0, lng: 0 },

@@ -4,9 +4,9 @@ import {
   type AppStateStatus,
   type NativeEventSubscription,
 } from "react-native";
-import type { LatLng } from "../../types/types";
+import type { LatLng } from "../../common/types/types";
 import { createShare, endShare, getShareWatching, startShareLocationLoop, SHARE_LOCATION_INTERVAL_MS, type CreateShareResponse, type ShareRemaining } from "../api/share";
-import { loadActiveShare, saveActiveShare, clearActiveShare } from "../../lib/appData";
+import { loadActiveShare, saveActiveShare, clearActiveShare } from "../../common/lib/appData";
 import {
   requestBackgroundShareLocationPermission,
   startBackgroundShareLocation,

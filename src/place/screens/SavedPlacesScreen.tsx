@@ -1,12 +1,12 @@
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { BottomTabBar } from "../../components/layout/BottomTabBar";
-import { AppTab } from "../../enums/navigation";
+import { BottomTabBar } from "../../common/components/layout/BottomTabBar";
+import { AppTab } from "../../common/enums/navigation";
 import { SavedPlacesSection } from "../components/SavedPlacesSection";
-import type { RootStackParamList } from "../../types/navigationTypes";
+import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { styles } from "./SavedPlacesScreen.styles";
-import { SavedPlaceKey } from "../../enums/place";
+import { SavedPlaceKey } from "../../common/enums/place";
 
 type Props = NativeStackScreenProps<RootStackParamList, "SavedPlaces">;
 

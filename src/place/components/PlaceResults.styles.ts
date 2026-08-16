@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, radius, spacing } from "../../lib/theme";
+import { colors, radius, spacing } from "../../common/lib/theme";
 
 export const styles = StyleSheet.create({
   resultList: { paddingTop: spacing(1) },

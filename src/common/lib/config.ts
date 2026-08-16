@@ -1,4 +1,4 @@
-import appConfig from "../../app.json";
+import appConfig from "../../../app.json";
 
 const { extra } = appConfig.expo;
 

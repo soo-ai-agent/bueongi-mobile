@@ -2,13 +2,13 @@ import { useEffect, useMemo, useState } from "react";
 import {
   commitRecentDestination,
   loadSelectedDestination,
-} from "../../lib/appData";
-import type { MapMarker } from "../../components/map/KakaoMapView";
-import { getCurrentOrigin, getOriginErrorMessage } from "../../lib/location";
+} from "../../common/lib/appData";
+import type { MapMarker } from "../../common/components/map/KakaoMapView";
+import { getCurrentOrigin, getOriginErrorMessage } from "../../common/lib/location";
 import { useSafeRoutes } from "./useSafeRoutes";
-import { type LatLng, type NativeDestination, type RouteMapPoi, type RouteOption } from "../../types/types";
-import { MapMarkerType } from "../../enums/map";
-import { RouteType } from "../../enums/route";
+import { type LatLng, type NativeDestination, type RouteMapPoi, type RouteOption } from "../../common/types/types";
+import { MapMarkerType } from "../../common/enums/map";
+import { RouteType } from "../../common/enums/route";
 
 const MAX_MAP_COORDINATE: number = 180;
 

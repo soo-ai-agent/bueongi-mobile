@@ -1,4 +1,4 @@
-import { colors } from "../../lib/theme";
+import { colors } from "../../common/lib/theme";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { styles } from "./OnboardingScreen.styles";

@@ -1,28 +1,19 @@
-import { colors } from "../../lib/theme";
+import { colors } from "../../common/lib/theme";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { styles } from "./EmergencyContactScreen.styles";
-import { BottomTabBar } from "../../components/layout/BottomTabBar";
-import { AppTab } from "../../enums/navigation";
-import { MAX_CONTACTS } from "../../lib/storage";
-import type { RootStackParamList } from "../../types/navigationTypes";
+import { BottomTabBar } from "../../common/components/layout/BottomTabBar";
+import { AppTab } from "../../common/enums/navigation";
+import { MAX_CONTACTS } from "../../common/lib/storage";
+import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { useEmergencyContacts } from "../hooks/useEmergencyContacts";
 
 type Props = NativeStackScreenProps<RootStackParamList, "EmergencyContacts">;
 
 export function EmergencyContactScreen({ navigation }: Props) {
   const {
-    contacts,
-    isAddFormOpen,
-    name,
-    phone,
-    changeName,
-    changePhone,
-    openAddForm,
-    cancelAddForm,
-    submitContact,
-    removeContactById,
+    contacts, isAddFormOpen, name, phone, changeName, changePhone, openAddForm, cancelAddForm, submitContact, removeContactById
   } = useEmergencyContacts();
 
   return (

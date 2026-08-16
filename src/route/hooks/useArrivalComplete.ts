@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Share } from "react-native";
-import { ShareResultMessages } from "../../enums/messages";
-import { notify } from "../../lib/notify";
-import { loadContacts, type EmergencyContact } from "../../lib/storage";
+import { ShareResultMessages } from "../../common/enums/messages";
+import { notify } from "../../common/lib/notify";
+import { loadContacts, type EmergencyContact } from "../../common/lib/storage";
 
 export interface ArrivalCompleteScreenState {
   /** 보호자 미등록이 실제 상태 — 알림 버튼 노출이 갈린다. */

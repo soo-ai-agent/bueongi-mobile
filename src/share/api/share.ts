@@ -1,6 +1,6 @@
-import type { LatLng } from "../../types/types";
-import { API_BASE_URL } from "../../lib/config";
-import type { CreateShareResponseDto, ShareWatchingResponseDto } from "../../api/dto";
+import type { LatLng } from "../../common/types/types";
+import { API_BASE_URL } from "../../common/lib/config";
+import type { CreateShareResponseDto, ShareWatchingResponseDto } from "../types/dto";
 import { ShareExpiresHours } from "../enums/share";
 const SHARE_API_BASE_URL = API_BASE_URL.replace(/\/+$/, "");
 export const SHARE_LOCATION_INTERVAL_MS: number = 5000;

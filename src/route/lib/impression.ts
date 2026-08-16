@@ -1,4 +1,4 @@
-import { API_BASE_URL } from "../../lib/config";
+import { API_BASE_URL } from "../../common/lib/config";
 import { AdPlacement } from "../enums/ads";
 
 

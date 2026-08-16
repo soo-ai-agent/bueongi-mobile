@@ -1,7 +1,7 @@
-import { API_BASE_URL } from "../../lib/config";
-import type { LatLng, NativeDestination, RouteOption } from "../../types/types";
-import type { SafeRouteResponseDto } from "../../api/dto";
-import { SafetyPreference } from "../../enums/route";
+import { API_BASE_URL } from "../../common/lib/config";
+import type { LatLng, NativeDestination, RouteOption } from "../../common/types/types";
+import type { SafeRouteResponseDto } from "../types/dto";
+import { SafetyPreference } from "../../common/enums/route";
 
 export const SAFE_COMPARE_PATH = "/api/routes/safe-compare";
 

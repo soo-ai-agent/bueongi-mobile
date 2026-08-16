@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors } from "../../lib/theme";
+import { colors } from "../../common/lib/theme";
 
 export const styles = StyleSheet.create({
   // 광고를 불러오는 동안 잡아 두는 빈 지면 — 도착 시 레이아웃이 밀리지 않게 한다.

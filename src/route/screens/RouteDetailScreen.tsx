@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { spacing } from "../../lib/theme";
+import { spacing } from "../../common/lib/theme";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import {
   SafeAreaView,
@@ -11,14 +11,14 @@ import {
   KakaoMapView,
   MAP_TOP_CONTROLS_HEIGHT,
   type MapMarker,
-} from "../../components/map/KakaoMapView";
-import { MapBackButton } from "../../components/map/MapBackButton";
+} from "../../common/components/map/KakaoMapView";
+import { MapBackButton } from "../../common/components/map/MapBackButton";
 import { RouteSafetySpotSummary } from "../components/RouteSafetySpotSummary";
 import { styles } from "./RouteDetailScreen.styles";
 
-import { type RouteMapPoi } from "../../types/types";
-import type { RootStackParamList } from "../../types/navigationTypes";
-import { MapMarkerType } from "../../enums/map";
+import { type RouteMapPoi } from "../../common/types/types";
+import type { RootStackParamList } from "../../common/types/navigationTypes";
+import { MapMarkerType } from "../../common/enums/map";
 function poiToMapMarker(poi: RouteMapPoi): MapMarker {
   return {
     lat: poi.lat,

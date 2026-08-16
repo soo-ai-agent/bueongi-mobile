@@ -16,12 +16,12 @@ import { PlaceSearchScreen } from "./src/place/screens/PlaceSearchScreen";
 import { RouteComparisonScreen } from "./src/route/screens/RouteComparisonScreen";
 import { RouteDetailScreen } from "./src/route/screens/RouteDetailScreen";
 import { NavigationScreen } from "./src/route/screens/NavigationScreen";
-import { SplashScreen } from "./src/components/layout/SplashScreen";
-import { colors } from "./src/lib/theme";
-import { hasSeenOnboarding, markOnboardingSeen } from "./src/lib/storage";
-import type { RootStackParamList } from "./src/types/navigationTypes";
+import { SplashScreen } from "./src/common/components/layout/SplashScreen";
+import { colors } from "./src/common/lib/theme";
+import { hasSeenOnboarding, markOnboardingSeen } from "./src/common/lib/storage";
+import type { RootStackParamList } from "./src/common/types/navigationTypes";
 import "./src/share/api/backgroundShareLocation";
-export type { RootStackParamList } from "./src/types/navigationTypes";
+export type { RootStackParamList } from "./src/common/types/navigationTypes";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const SPLASH_DURATION_MS = 3_000;

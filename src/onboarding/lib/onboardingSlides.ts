@@ -1,4 +1,4 @@
-import { colors } from "../../lib/theme";
+import { colors } from "../../common/lib/theme";
 
 export interface InfoPoint {
   emoji: string;

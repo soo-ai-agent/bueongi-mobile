@@ -1,6 +1,6 @@
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
-import { colors } from "../../lib/theme";
-import type { NativeDestination } from "../../types/types";
+import { colors } from "../../common/lib/theme";
+import type { NativeDestination } from "../../common/types/types";
 import { styles } from "./PlaceResults.styles";
 
 /** 장소 1건 행 — 결과 목록과 최근 검색이 같은 모양을 쓴다. */

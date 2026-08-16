@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
-import { PlaceResultMessages } from "../../enums/messages";
+import { PlaceResultMessages } from "../../common/enums/messages";
 import {
   loadRecentDestinations,
   setSavedPlace,
   setSelectedDestination,
-} from "../../lib/appData";
-import { notify } from "../../lib/notify";
+} from "../../common/lib/appData";
+import { notify } from "../../common/lib/notify";
 import { usePlaceSearch } from "./usePlaceSearch";
-import { type LatLng, type NativeDestination } from "../../types/types";
-import { SavedPlaceKey } from "../../enums/place";
-import { SavePlaceResult } from "../../enums/store";
+import { type LatLng, type NativeDestination } from "../../common/types/types";
+import { SavedPlaceKey } from "../../common/enums/place";
+import { SavePlaceResult } from "../../common/enums/store";
 
 const SAVED_PLACE_LABELS: Record<SavedPlaceKey, string> = {
   [SavedPlaceKey.HOME]: "집",

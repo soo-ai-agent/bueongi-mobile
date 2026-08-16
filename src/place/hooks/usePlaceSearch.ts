@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { searchPlaces } from "../api/places";
-import type { NativeDestination } from "../../types/types";
+import type { NativeDestination } from "../../common/types/types";
 const SEARCH_DEBOUNCE_MS: number = 300;
 
 export interface PlaceSearchState {
