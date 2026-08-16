@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Linking, Share } from "react-native";
 import * as Location from "expo-location";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
-import type { MapMarker } from "../../common/components/map/KakaoMapView";
+import type { MapMarker } from "../../common/types/map";
 import {
   EmergencyResultMessages,
   LocationResultMessages,

@@ -3,7 +3,7 @@ import {
   commitRecentDestination,
   loadSelectedDestination,
 } from "../../common/lib/appData";
-import type { MapMarker } from "../../common/components/map/KakaoMapView";
+import type { MapMarker } from "../../common/types/map";
 import { getCurrentOrigin, getOriginErrorMessage } from "../../common/lib/location";
 import { useSafeRoutes } from "./useSafeRoutes";
 import { type LatLng, type NativeDestination, type RouteMapPoi, type RouteOption } from "../../common/types/types";
@@ -35,9 +35,8 @@ function poiToMapMarker(poi: RouteMapPoi): MapMarker {
 }
 
 export interface RouteComparisonParams {
-  // 목적지를 고르기 전, 위치 권한을 받기 전에도 화면은 열린다.
-  destination?: NativeDestination;
-  manualOrigin?: LatLng;
+  destination?: NativeDestination; // 목적지를 고르기 전에 화면이 열리면 없음
+  manualOrigin?: LatLng; // 출발지를 손으로 고르지 않았으면 없음
 }
 
 export interface RouteComparisonScreenState {

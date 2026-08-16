@@ -101,18 +101,9 @@ export function useOnboarding(onComplete: () => void): OnboardingScreenState {
 
 
   return {
-    step,
-    header,
-    isInfoStep,
-    permStatus,
-    guardianName,
-    guardianPhone,
-    changeGuardianName,
-    changeGuardianPhone,
-    goNextInfo: handleInfoNext,
-    goBack: handleBack,
-    goToGuardianStep,
-    requestPermission,
+    step, header, isInfoStep, permStatus, guardianName, guardianPhone,
+    changeGuardianName, changeGuardianPhone, goNextInfo: handleInfoNext,
+    goBack: handleBack, goToGuardianStep, requestPermission,
     registerGuardian: handleRegisterGuardian,
   };
 }

@@ -6,7 +6,8 @@ import {
   type EdgeInsets,
 } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { KakaoMapView, MAP_TOP_CONTROLS_HEIGHT } from "../../common/components/map/KakaoMapView";
+import { KakaoMapView } from "../../common/components/map/KakaoMapView";
+import { MAP_TOP_CONTROLS_HEIGHT } from "../../common/lib/theme";
 import { MapBackButton } from "../../common/components/map/MapBackButton";
 import { MissingDestination } from "../components/MissingDestination";
 import { styles } from "./RouteComparisonScreen.styles";

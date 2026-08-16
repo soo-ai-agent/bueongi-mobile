@@ -1,0 +1,219 @@
+import { MapWebViewMessageType } from "../enums/map";
+import { colors } from "./theme";
+import {
+  MARKER_BORDER,
+  MARKER_GLYPH,
+  MARKER_HINT,
+  MARKER_LABEL,
+} from "./kakaoMapMarkers";
+
+/**
+ * 카카오 지도를 띄우는 WebView 문서. RN 은 아래 세 창구로만 이 문서와 이야기한다(경계 계약).
+ *  - `window.__update(payload)`   : 중심·배율·마커·경로·팝업 시작 위치를 통째로 다시 그린다
+ *  - `window.__centerOn(point)`   : 지도 중심만 옮긴다
+ *  - `window.__setHeading(deg)`   : 지도를 휴대폰 방향으로 회전한다
+ *  - postMessage(MapWebViewMessage) : 팝업 높이를 RN 으로 올려보낸다(닫힘 = 0)
+ */
+export function buildKakaoMapHtml(jsKey: string): string {
+  return `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <style>
+    html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:${colors.bg};font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
+    #map{position:absolute;inset:-20%;width:140%;height:140%;background:${colors.bg};transform-origin:center;}
+    #poi-card{display:none;position:absolute;z-index:100;top:12px;left:12px;right:12px;padding:14px 16px;background:rgba(30,41,59,.97);border:1px solid #475569;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.35);color:#f8fafc;}
+    #poi-card.visible{display:flex;gap:12px;align-items:flex-start;}
+    #poi-dot{width:12px;height:12px;border-radius:9999px;margin-top:5px;flex:none;}
+    #poi-content{min-width:0;flex:1;}
+    #poi-label{font-size:11px;font-weight:800;letter-spacing:.03em;}
+    #poi-name{font-size:15px;font-weight:800;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    #poi-address,#poi-hint{font-size:11px;line-height:1.45;color:#cbd5e1;margin-top:5px;}
+    #poi-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;}
+    .poi-chip{font-size:11px;font-weight:700;border-radius:6px;padding:3px 6px;background:rgba(71,85,105,.8);}
+    #poi-phone{display:none;width:max-content;margin-top:8px;padding:5px 9px;border-radius:8px;background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.35);color:#93c5fd;font-size:12px;font-weight:800;text-decoration:none;}
+    #poi-close{width:28px;height:28px;border:0;border-radius:9999px;background:transparent;color:#94a3b8;font-size:20px;line-height:24px;}
+    @keyframes marker-ping{75%,100%{transform:scale(1.8);opacity:0;}}
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <div id="poi-card">
+    <span id="poi-dot"></span>
+    <div id="poi-content">
+      <div id="poi-label"></div>
+      <div id="poi-name"></div>
+      <div id="poi-address"></div>
+      <div id="poi-meta"></div>
+      <div id="poi-hint"></div>
+      <a id="poi-phone"></a>
+    </div>
+    <button id="poi-close" type="button" aria-label="정보 닫기">×</button>
+  </div>
+  <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=${jsKey}&autoload=false"></script>
+  <script>
+    var map = null;
+    var overlays = [];
+    var line = null;
+    var selectedMarkerKey = null;
+    // 지도 준비 전에 도착한 최신 payload — SDK 로드보다 경로 응답이 빠른 레이스에서 갱신이 유실되지 않게 보관한다.
+    var pendingPayload = null;
+    var BORDER = ${JSON.stringify(MARKER_BORDER)};
+    var GLYPH = ${JSON.stringify(MARKER_GLYPH)};
+    var LABEL = ${JSON.stringify(MARKER_LABEL)};
+    var HINT = ${JSON.stringify(MARKER_HINT)};
+
+    function markerKey(marker) {
+      return [marker.type, marker.lat, marker.lng].join(':');
+    }
+
+    function isSafetySpot(marker) {
+      return marker.type !== 'start' && marker.type !== 'end' && marker.type !== 'me';
+    }
+
+    function markerHtml(type) {
+      if (type === 'me') {
+        return '<div style="position:relative;width:44px;height:44px;transform:translate(-50%,-50%)"><div style="position:absolute;left:2px;top:2px;width:40px;height:40px;background:#34d399;border-radius:9999px;opacity:.25;animation:marker-ping 1.5s infinite"></div><div style="position:absolute;left:6px;top:6px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:#0f172a;border:2px solid #34d399;border-radius:9999px;box-shadow:0 2px 6px rgba(0,0,0,.5);font-size:18px">🦉</div></div>';
+      }
+      var color = BORDER[type] || '#475569';
+      var glyph = GLYPH[type];
+      if (!glyph) {
+        var fill = type === 'end' ? '#3b82f6' : '#e2e8f0';
+        return '<div style="width:18px;height:18px;border-radius:9999px;background:' + fill + ';border:3px solid ' + color + ';box-shadow:0 1px 4px rgba(0,0,0,.4);transform:translate(-50%,-50%)"></div>';
+      }
+      return '<div style="display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:9999px;background:#475569;border:2px solid ' + color + ';box-shadow:0 1px 4px rgba(0,0,0,.4);transform:translate(-50%,-50%)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="' + color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + glyph + '</svg></div>';
+    }
+
+    // 닫힘 = 0 — RN 은 이 값으로 상단 배너를 팝업 아래로 비켜 세운다(경계 계약).
+    function notifyPoiCardHeight() {
+      if (!window.ReactNativeWebView) { return; }
+      var card = document.getElementById('poi-card');
+      var height = card.classList.contains('visible') ? card.offsetHeight : 0;
+      window.ReactNativeWebView.postMessage(JSON.stringify({ type: '${MapWebViewMessageType.POI_CARD_HEIGHT}', height: height }));
+    }
+
+    function hidePopup() {
+      selectedMarkerKey = null;
+      document.getElementById('poi-card').classList.remove('visible');
+      notifyPoiCardHeight();
+    }
+
+    function showPopup(marker) {
+      selectedMarkerKey = markerKey(marker);
+      var color = BORDER[marker.type] || '#94a3b8';
+      document.getElementById('poi-dot').style.backgroundColor = color;
+      var label = document.getElementById('poi-label');
+      label.textContent = LABEL[marker.type] || marker.type;
+      label.style.color = color;
+      document.getElementById('poi-name').textContent = (marker.name || '').trim() || '관리기관 정보 없음';
+      var address = document.getElementById('poi-address');
+      address.textContent = marker.address || '';
+      address.style.display = marker.address ? 'block' : 'none';
+      var meta = document.getElementById('poi-meta');
+      meta.replaceChildren();
+      if (marker.purpose) {
+        var purpose = document.createElement('span');
+        purpose.className = 'poi-chip';
+        purpose.textContent = '용도 · ' + marker.purpose;
+        meta.appendChild(purpose);
+      }
+      if (marker.cameraCount > 0) {
+        var count = document.createElement('span');
+        count.className = 'poi-chip';
+        count.textContent = '카메라 ' + marker.cameraCount + '대';
+        meta.appendChild(count);
+      }
+      meta.style.display = meta.childElementCount > 0 ? 'flex' : 'none';
+      var hint = document.getElementById('poi-hint');
+      hint.textContent = HINT[marker.type] || '';
+      hint.style.display = hint.textContent ? 'block' : 'none';
+      var phone = document.getElementById('poi-phone');
+      phone.textContent = marker.phone || '';
+      phone.href = marker.phone ? 'tel:' + marker.phone.replace(/[^0-9+]/g, '') : '';
+      phone.style.display = marker.phone ? 'block' : 'none';
+      document.getElementById('poi-card').classList.add('visible');
+      notifyPoiCardHeight();
+    }
+
+    document.getElementById('poi-close').addEventListener('click', hidePopup);
+
+    function clear() {
+      overlays.forEach(function (o) { o.setMap(null); });
+      overlays = [];
+      if (line) { line.setMap(null); line = null; }
+    }
+
+    function render(payload) {
+      pendingPayload = payload;
+      // 팝업 시작 위치는 지도 준비와 무관하게 즉시 반영한다(첫 payload 부터 상단 컨트롤과 안 겹치게).
+      if (payload.poiCardTop) {
+        document.getElementById('poi-card').style.top = payload.poiCardTop + 'px';
+      }
+      if (!map) { return; }
+      clear();
+      var c = payload.center;
+      map.setCenter(new kakao.maps.LatLng(c.lat, c.lng));
+      map.setLevel(payload.level);
+
+      var selectedMarker = null;
+      (payload.markers || []).forEach(function (m) {
+        var el = document.createElement('div');
+        el.innerHTML = markerHtml(m.type);
+        if (isSafetySpot(m)) {
+          el.style.cursor = 'pointer';
+          el.addEventListener('click', function () { showPopup(m); });
+        }
+        if (markerKey(m) === selectedMarkerKey) {
+          selectedMarker = m;
+        }
+        var overlay = new kakao.maps.CustomOverlay({
+          position: new kakao.maps.LatLng(m.lat, m.lng),
+          content: el,
+          yAnchor: 0.5,
+          xAnchor: 0.5,
+          clickable: isSafetySpot(m),
+        });
+        overlay.setMap(map);
+        overlays.push(overlay);
+      });
+      if (selectedMarker) {
+        showPopup(selectedMarker);
+      } else if (selectedMarkerKey) {
+        hidePopup();
+      }
+
+      if (payload.path && payload.path.length > 1) {
+        var pts = payload.path.map(function (p) { return new kakao.maps.LatLng(p.lat, p.lng); });
+        line = new kakao.maps.Polyline({
+          path: pts,
+          strokeWeight: 6,
+          strokeColor: '${colors.primary}',
+          strokeOpacity: 0.9,
+        });
+        line.setMap(map);
+      }
+    }
+
+    window.__update = function (payload) { render(payload); };
+    window.__centerOn = function (point) {
+      if (map) { map.setCenter(new kakao.maps.LatLng(point.lat, point.lng)); }
+    };
+    window.__setHeading = function (heading) {
+      var normalized = Number.isFinite(heading) ? heading : 0;
+      document.getElementById('map').style.transform = 'rotate(' + (-normalized) + 'deg)';
+    };
+
+    kakao.maps.load(function () {
+      // 로드 중 __update 가 이미 왔다면 그 최신분을 그린다 — 마운트 시점 __INITIAL__ 로 되돌리지 않는다.
+      var start = pendingPayload || window.__INITIAL__ || { center: { lat: 37.5665, lng: 126.978 }, level: 4 };
+      map = new kakao.maps.Map(document.getElementById('map'), {
+        center: new kakao.maps.LatLng(start.center.lat, start.center.lng),
+        level: start.level || 4,
+      });
+      render(start);
+    });
+  </script>
+</body>
+</html>`;
+}
