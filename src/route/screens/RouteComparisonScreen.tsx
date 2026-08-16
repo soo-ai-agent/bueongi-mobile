@@ -256,8 +256,8 @@ function RouteOptionCard({
       ) : (
         option.tags.length > 0 && (
           <View style={styles.tagRow}>
-            {option.tags.map((tag, i) => (
-              <View key={i} style={styles.tag}>
+            {option.tags.map((tag) => (
+              <View key={tag.text} style={styles.tag}>
                 <Text style={styles.tagText}>{tag.text}</Text>
               </View>
             ))}
