@@ -31,6 +31,8 @@ interface MapWebViewMessage {
   height: number;
 }
 
+/** 부가 정보는 안심시설 종류마다 있고 없다 — 카메라 대수는 CCTV, 전화는 지구대에만.
+ * 출발·도착 마커는 이 정보가 전부 없다. */
 export interface MapMarker extends LatLng {
   type?: MapMarkerType;
   label?: string;

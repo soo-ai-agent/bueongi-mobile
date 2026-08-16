@@ -10,6 +10,7 @@ const REROUTE_COOLDOWN_MS: number = 20_000;
 
 export interface OffRouteRerouteParams {
   isTripActive: boolean;
+  // 경로가 잡히기 전에도 훅은 호출된다 — 그때는 이탈 판정을 하지 않는다.
   destination: NativeDestination | undefined;
   routePath: LatLng[] | undefined;
   currentType: RouteType;

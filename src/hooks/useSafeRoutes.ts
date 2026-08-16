@@ -10,6 +10,7 @@ export interface SafeRoutesState {
   reload: () => void;
 }
 export function useSafeRoutes(
+  // 위치·목적지가 정해지기 전에도 훅은 호출된다 — 그때는 요청하지 않는다.
   origin: LatLng | undefined,
   destination: NativeDestination | undefined,
   canRequestRoute: boolean,

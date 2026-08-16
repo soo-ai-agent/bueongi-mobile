@@ -35,6 +35,7 @@ function poiToMapMarker(poi: RouteMapPoi): MapMarker {
 }
 
 export interface RouteComparisonParams {
+  // 목적지를 고르기 전, 위치 권한을 받기 전에도 화면은 열린다.
   destination?: NativeDestination;
   manualOrigin?: LatLng;
 }
