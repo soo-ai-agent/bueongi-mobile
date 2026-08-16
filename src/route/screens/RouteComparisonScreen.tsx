@@ -217,7 +217,7 @@ function RouteOptionCard({
 }) {
   const safetySpotCounts = FACILITY_LABELS.map((f) => ({
     label: f.label,
-    count: (option.markers ?? []).filter((m) => m.type === f.type).length,
+    count: option.markers.filter((m) => m.type === f.type).length,
   })).filter((f) => f.count > 0);
 
   return (
