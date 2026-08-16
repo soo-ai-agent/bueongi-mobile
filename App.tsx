@@ -6,21 +6,21 @@ import {
   initialWindowMetrics,
 } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import { OnboardingScreen } from "./src/screens/onboarding/OnboardingScreen";
-import { HomeScreen } from "./src/screens/home/HomeScreen";
-import { EmergencyContactScreen } from "./src/screens/emergency/EmergencyContactScreen";
-import { SavedPlacesScreen } from "./src/screens/place/SavedPlacesScreen";
-import { ArrivalCompleteScreen } from "./src/screens/route/ArrivalCompleteScreen";
-import { ConfirmLocationScreen } from "./src/screens/route/ConfirmLocationScreen";
-import { PlaceSearchScreen } from "./src/screens/place/PlaceSearchScreen";
-import { RouteComparisonScreen } from "./src/screens/route/RouteComparisonScreen";
-import { RouteDetailScreen } from "./src/screens/route/RouteDetailScreen";
-import { NavigationScreen } from "./src/screens/route/NavigationScreen";
+import { OnboardingScreen } from "./src/onboarding/screens/OnboardingScreen";
+import { HomeScreen } from "./src/home/screens/HomeScreen";
+import { EmergencyContactScreen } from "./src/emergency/screens/EmergencyContactScreen";
+import { SavedPlacesScreen } from "./src/place/screens/SavedPlacesScreen";
+import { ArrivalCompleteScreen } from "./src/route/screens/ArrivalCompleteScreen";
+import { ConfirmLocationScreen } from "./src/route/screens/ConfirmLocationScreen";
+import { PlaceSearchScreen } from "./src/place/screens/PlaceSearchScreen";
+import { RouteComparisonScreen } from "./src/route/screens/RouteComparisonScreen";
+import { RouteDetailScreen } from "./src/route/screens/RouteDetailScreen";
+import { NavigationScreen } from "./src/route/screens/NavigationScreen";
 import { SplashScreen } from "./src/components/layout/SplashScreen";
 import { colors } from "./src/lib/theme";
 import { hasSeenOnboarding, markOnboardingSeen } from "./src/lib/storage";
 import type { RootStackParamList } from "./src/types/navigationTypes";
-import "./src/api/backgroundShareLocation";
+import "./src/share/api/backgroundShareLocation";
 export type { RootStackParamList } from "./src/types/navigationTypes";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();

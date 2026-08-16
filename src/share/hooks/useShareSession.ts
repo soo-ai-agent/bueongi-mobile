@@ -1,0 +1,183 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  AppState,
+  type AppStateStatus,
+  type NativeEventSubscription,
+} from "react-native";
+import type { LatLng } from "../../types/types";
+import { createShare, endShare, getShareWatching, startShareLocationLoop, SHARE_LOCATION_INTERVAL_MS, type CreateShareResponse, type ShareRemaining } from "../api/share";
+import { loadActiveShare, saveActiveShare, clearActiveShare } from "../../lib/appData";
+import {
+  requestBackgroundShareLocationPermission,
+  startBackgroundShareLocation,
+  stopBackgroundShareLocation,
+} from "../api/backgroundShareLocation";
+import { ShareExpiresHours } from "../enums/share";
+import { ShareStatus } from "../enums/share";
+export { ShareStatus };
+
+export interface ShareSession {
+  shareUrl: string;
+  shareStatus: ShareStatus;
+  isGuardianWatching: boolean;
+  endShareSession: () => void;
+}
+export function useShareSession(
+  livePosition: LatLng,
+  remainingM: number,
+  remainingS: number,
+  etaMinutes: number,
+): ShareSession {
+  const [activeShare, setActiveShare] = useState<CreateShareResponse>();
+  const [isGuardianWatching, setGuardianWatching] = useState(false);
+  const [shareStatus, setShareStatus] = useState<ShareStatus>(ShareStatus.OK);
+  const initialEtaMinutesRef = useRef(etaMinutes);
+  const livePositionRef = useRef(livePosition);
+  useEffect(() => {
+    livePositionRef.current = livePosition;
+  }, [livePosition]);
+  const remainingRef = useRef<ShareRemaining>({ remainingM, remainingS });
+  useEffect(() => {
+    remainingRef.current = { remainingM, remainingS };
+  }, [remainingM, remainingS]);
+  const activeShareRef = useRef<CreateShareResponse | undefined>(activeShare);
+  useEffect(() => {
+    activeShareRef.current = activeShare;
+  }, [activeShare]);
+  useEffect(() => {
+    let cancelled: boolean = false;
+    const ensureShare = async () => {
+      const existing = await loadActiveShare();
+      if (cancelled) {
+        return;
+      }
+      if (existing) {
+        setActiveShare(existing);
+        return;
+      }
+      try {
+        const created: CreateShareResponse = await createShare(
+          ShareExpiresHours.ONE,
+          initialEtaMinutesRef.current * 60,
+        );
+        if (cancelled) {
+          return;
+        }
+        setActiveShare(created);
+        await saveActiveShare(created);
+      } catch {
+        return;
+      }
+    };
+    void ensureShare();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  useEffect(() => {
+    if (!activeShare) {
+      return;
+    }
+    setShareStatus(ShareStatus.OK);
+    let clearDelayedTimer: ReturnType<typeof setTimeout> | undefined;
+    const cancelDelayedClear = () => {
+      if (clearDelayedTimer !== undefined) {
+        clearTimeout(clearDelayedTimer);
+        clearDelayedTimer = undefined;
+      }
+    };
+    const handle = startShareLocationLoop(activeShare.token, {
+      getLocation: () => livePositionRef.current,
+      getRemaining: () => remainingRef.current,
+      ownerSecret: activeShare.ownerSecret,
+      onExpired: () => {
+        cancelDelayedClear();
+        setShareStatus(ShareStatus.EXPIRED);
+      },
+      onError: () => {
+        setShareStatus((prev) =>
+          prev === ShareStatus.EXPIRED ? prev : ShareStatus.DELAYED,
+        );
+        cancelDelayedClear();
+        clearDelayedTimer = setTimeout(() => {
+          setShareStatus((prev) =>
+            prev === ShareStatus.DELAYED ? ShareStatus.OK : prev,
+          );
+        }, SHARE_LOCATION_INTERVAL_MS * 2);
+      },
+    });
+    return () => {
+      cancelDelayedClear();
+      handle.stop();
+    };
+  }, [activeShare]);
+  useEffect(() => {
+    if (!activeShare) {
+      return;
+    }
+    void requestBackgroundShareLocationPermission();
+  }, [activeShare]);
+  useEffect(() => {
+    if (!activeShare) {
+      return;
+    }
+    const syncBackgroundTracking = (state: AppStateStatus) => {
+      if (state === "active") {
+        void stopBackgroundShareLocation();
+      } else {
+        void startBackgroundShareLocation();
+      }
+    };
+    const subscription: NativeEventSubscription = AppState.addEventListener(
+      "change",
+      syncBackgroundTracking,
+    );
+    return () => {
+      subscription.remove();
+      void stopBackgroundShareLocation();
+    };
+  }, [activeShare]);
+  useEffect(() => {
+    if (!activeShare) {
+      setGuardianWatching(false);
+      return;
+    }
+    let stopped: boolean = false;
+    const check = async () => {
+      try {
+        const watching = await getShareWatching(
+          activeShare.token,
+          activeShare.ownerSecret,
+        );
+        if (!stopped) {
+          setGuardianWatching(watching);
+        }
+      } catch {
+        if (!stopped) {
+          setGuardianWatching(false);
+        }
+      }
+    };
+    void check();
+    const timer: NodeJS.Timeout = setInterval(() => void check(), 5000);
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+    };
+  }, [activeShare]);
+
+  const endShareSession = useCallback((): void => {
+    const share = activeShareRef.current;
+    if (share) {
+      void endShare(share.token, share.ownerSecret).catch(() => undefined);
+    }
+    void clearActiveShare();
+  }, []);
+
+  return {
+    shareUrl: activeShare?.shareUrl ?? "",
+    shareStatus,
+    isGuardianWatching,
+    endShareSession,
+  };
+}
