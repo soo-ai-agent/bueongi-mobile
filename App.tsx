@@ -6,22 +6,22 @@ import {
   initialWindowMetrics,
 } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import { OnboardingScreen } from "./src/features/onboarding/screens/OnboardingScreen";
-import { HomeScreen } from "./src/features/home/screens/HomeScreen";
-import { EmergencyContactScreen } from "./src/features/emergency/screens/EmergencyContactScreen";
-import { SavedPlacesScreen } from "./src/features/place/screens/SavedPlacesScreen";
-import { ArrivalCompleteScreen } from "./src/features/route/screens/ArrivalCompleteScreen";
-import { ConfirmLocationScreen } from "./src/features/route/screens/ConfirmLocationScreen";
-import { PlaceSearchScreen } from "./src/features/place/screens/PlaceSearchScreen";
-import { RouteComparisonScreen } from "./src/features/route/screens/RouteComparisonScreen";
-import { RouteDetailScreen } from "./src/features/route/screens/RouteDetailScreen";
-import { NavigationScreen } from "./src/features/route/screens/NavigationScreen";
-import { SplashScreen } from "./src/shared/components/SplashScreen";
-import { colors } from "./src/shared/lib/theme";
-import { hasSeenOnboarding, markOnboardingSeen } from "./src/shared/lib/storage";
-import type { RootStackParamList } from "./src/features/route/types/navigationTypes";
-import "./src/features/share/api/backgroundShareLocation";
-export type { RootStackParamList } from "./src/features/route/types/navigationTypes";
+import { OnboardingScreen } from "./src/screens/onboarding/OnboardingScreen";
+import { HomeScreen } from "./src/screens/home/HomeScreen";
+import { EmergencyContactScreen } from "./src/screens/emergency/EmergencyContactScreen";
+import { SavedPlacesScreen } from "./src/screens/place/SavedPlacesScreen";
+import { ArrivalCompleteScreen } from "./src/screens/route/ArrivalCompleteScreen";
+import { ConfirmLocationScreen } from "./src/screens/route/ConfirmLocationScreen";
+import { PlaceSearchScreen } from "./src/screens/place/PlaceSearchScreen";
+import { RouteComparisonScreen } from "./src/screens/route/RouteComparisonScreen";
+import { RouteDetailScreen } from "./src/screens/route/RouteDetailScreen";
+import { NavigationScreen } from "./src/screens/route/NavigationScreen";
+import { SplashScreen } from "./src/components/common/SplashScreen";
+import { colors } from "./src/lib/common/theme";
+import { hasSeenOnboarding, markOnboardingSeen } from "./src/lib/common/storage";
+import type { RootStackParamList } from "./src/types/route/navigationTypes";
+import "./src/api/share/backgroundShareLocation";
+export type { RootStackParamList } from "./src/types/route/navigationTypes";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const SPLASH_DURATION_MS = 3_000;
