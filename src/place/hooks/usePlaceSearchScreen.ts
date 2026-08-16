@@ -49,6 +49,7 @@ function buildPlaceholder(asOrigin: boolean, saveLabel: string): string {
 }
 
 export function usePlaceSearchScreen(
+  // 저장 자리를 고른 진입에만 실린다.
   params: { saveAs?: SavedPlaceKey; asOrigin: boolean },
   navigation: PlaceSearchNavigation,
 ): PlaceSearchScreenState {

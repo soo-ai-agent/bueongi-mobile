@@ -12,6 +12,7 @@ export type RootStackParamList = {
   };
   EmergencyContacts: undefined;
   SavedPlaces: undefined;
+  // 화면을 어디서 여느냐에 따라 넘기는 것이 달라, 파라미터 전체가 없을 수도 있다.
   Arrived: { destinationName?: string } | undefined;
   ConfirmLocation:
     { destination?: NativeDestination; manualOrigin?: LatLng } | undefined;

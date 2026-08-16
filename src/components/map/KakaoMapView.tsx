@@ -45,6 +45,7 @@ export interface MapMarker extends LatLng {
 
 interface KakaoMapViewProps {
   center: LatLng;
+  // 화면마다 쓰는 것이 달라 필요한 것만 넘긴다 — 생략하면 기본 배율에 마커·경로·현위치 없이 그린다.
   level?: number;
   markers?: MapMarker[];
   path?: LatLng[];

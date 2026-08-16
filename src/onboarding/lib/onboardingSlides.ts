@@ -11,6 +11,7 @@ export interface InfoSlide {
   emoji: string;
   title: string;
   desc: string;
+  // 설명만 있는 슬라이드에는 항목이 없다.
   points?: InfoPoint[];
 }
 
