@@ -1,19 +1,19 @@
 import { Pressable, Text, View } from "react-native";
-import { spacing } from "../../lib/common/theme";
+import { spacing } from "../../lib/theme";
 import {
   SafeAreaView,
   useSafeAreaInsets,
   type EdgeInsets,
 } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { KakaoMapView } from "../../components/common/KakaoMapView";
-import { MissingDestination } from "../../components/route/MissingDestination";
-import { MapBackButton } from "../../components/common/MapBackButton";
+import { KakaoMapView } from "../../components/map/KakaoMapView";
+import { MissingDestination } from "../../components/banner/MissingDestination";
+import { MapBackButton } from "../../components/map/MapBackButton";
 import { styles } from "./ConfirmLocationScreen.styles";
 
-import type { RootStackParamList } from "../../types/route/navigationTypes";
-import { MapMarkerType } from "../../enums/common/map";
-import { MapBackButtonSize } from "../../enums/common/map";
+import type { RootStackParamList } from "../../types/navigationTypes";
+import { MapMarkerType } from "../../enums/map";
+import { MapBackButtonSize } from "../../enums/map";
 type Props = NativeStackScreenProps<RootStackParamList, "ConfirmLocation">;
 
 export function ConfirmLocationScreen({ navigation, route }: Props) {

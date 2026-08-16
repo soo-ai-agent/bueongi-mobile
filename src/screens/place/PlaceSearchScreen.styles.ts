@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, radius, spacing } from "../../lib/common/theme";
+import { colors, radius, spacing } from "../../lib/theme";
 
 export const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bgElevated },

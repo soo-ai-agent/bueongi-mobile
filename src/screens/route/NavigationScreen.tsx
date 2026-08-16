@@ -1,4 +1,4 @@
-import { spacing } from "../../lib/common/theme";
+import { spacing } from "../../lib/theme";
 import { Pressable, Text, View } from "react-native";
 import {
   SafeAreaView,
@@ -6,13 +6,13 @@ import {
   type EdgeInsets,
 } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { KakaoMapView, MAP_TOP_CONTROLS_HEIGHT } from "../../components/common/KakaoMapView";
-import { EmergencySheet } from "../../components/route/EmergencySheet";
-import { Confirm112Modal } from "../../components/route/Confirm112Modal";
+import { KakaoMapView, MAP_TOP_CONTROLS_HEIGHT } from "../../components/map/KakaoMapView";
+import { EmergencySheet } from "../../components/modal/EmergencySheet";
+import { Confirm112Modal } from "../../components/modal/Confirm112Modal";
 import { styles } from "./NavigationScreen.styles";
-import { useNavigationScreen } from "../../hooks/route/useNavigationScreen";
-import { ShareStatus } from "../../hooks/share/useShareSession";
-import type { RootStackParamList } from "../../types/route/navigationTypes";
+import { useNavigationScreen } from "../../hooks/useNavigationScreen";
+import { ShareStatus } from "../../hooks/useShareSession";
+import type { RootStackParamList } from "../../types/navigationTypes";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Navigation">;
 

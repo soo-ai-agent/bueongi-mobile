@@ -1,11 +1,11 @@
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import type { RootStackParamList } from "../../types/route/navigationTypes";
-import { showInterstitial } from "../../lib/ads/ads/interstitial";
-import { NativeAdCard } from "../../components/ads/NativeAdCard";
-import { ADMOB_NATIVE_ID } from "../../lib/common/config";
-import { useArrivalComplete } from "../../hooks/route/useArrivalComplete";
+import type { RootStackParamList } from "../../types/navigationTypes";
+import { showInterstitial } from "../../lib/interstitial";
+import { NativeAdCard } from "../../components/banner/NativeAdCard";
+import { ADMOB_NATIVE_ID } from "../../lib/config";
+import { useArrivalComplete } from "../../hooks/useArrivalComplete";
 import { styles } from "./ArrivalCompleteScreen.styles";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Arrived">;

@@ -5,17 +5,17 @@ import {
   type EdgeInsets,
 } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { spacing } from "../../lib/common/theme";
+import { spacing } from "../../lib/theme";
 import { styles } from "./HomeScreen.styles";
 
-import { KakaoMapView } from "../../components/common/KakaoMapView";
-import { BottomTabBar } from "../../components/common/BottomTabBar";
-import { AppTab } from "../../enums/route/navigation";
-import { HomeShortcuts } from "../../components/home/HomeShortcuts";
-import { setSelectedDestination } from "../../lib/common/appData";
-import { useHomeScreen } from "../../hooks/home/useHomeScreen";
-import type { RootStackParamList } from "../../types/route/navigationTypes";
-import { MapMarkerType } from "../../enums/common/map";
+import { KakaoMapView } from "../../components/map/KakaoMapView";
+import { BottomTabBar } from "../../components/layout/BottomTabBar";
+import { AppTab } from "../../enums/navigation";
+import { HomeShortcuts } from "../../components/ui/HomeShortcuts";
+import { setSelectedDestination } from "../../lib/appData";
+import { useHomeScreen } from "../../hooks/useHomeScreen";
+import type { RootStackParamList } from "../../types/navigationTypes";
+import { MapMarkerType } from "../../enums/map";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Home">;
 

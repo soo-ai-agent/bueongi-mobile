@@ -1,13 +1,13 @@
-import { colors } from "../../lib/common/theme";
+import { colors } from "../../lib/theme";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { styles } from "./EmergencyContactScreen.styles";
-import { BottomTabBar } from "../../components/common/BottomTabBar";
-import { AppTab } from "../../enums/route/navigation";
-import { MAX_CONTACTS } from "../../lib/common/storage";
-import type { RootStackParamList } from "../../types/route/navigationTypes";
-import { useEmergencyContacts } from "../../hooks/emergency/useEmergencyContacts";
+import { BottomTabBar } from "../../components/layout/BottomTabBar";
+import { AppTab } from "../../enums/navigation";
+import { MAX_CONTACTS } from "../../lib/storage";
+import type { RootStackParamList } from "../../types/navigationTypes";
+import { useEmergencyContacts } from "../../hooks/useEmergencyContacts";
 
 type Props = NativeStackScreenProps<RootStackParamList, "EmergencyContacts">;
 

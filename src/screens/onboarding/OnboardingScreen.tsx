@@ -1,9 +1,9 @@
-import { colors } from "../../lib/common/theme";
+import { colors } from "../../lib/theme";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { styles } from "./OnboardingScreen.styles";
-import { PermissionStatus } from "../../enums/onboarding/onboarding";
-import { useOnboarding } from "../../hooks/onboarding/useOnboarding";
+import { PermissionStatus } from "../../enums/onboarding";
+import { useOnboarding } from "../../hooks/useOnboarding";
 import {
   TOTAL_STEPS,
   PERMISSION_STEP,
