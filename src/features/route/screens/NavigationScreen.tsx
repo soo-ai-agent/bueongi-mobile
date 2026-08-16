@@ -1,0 +1,227 @@
+import { spacing } from "../../../shared/lib/theme";
+import { Pressable, Text, View } from "react-native";
+import {
+  SafeAreaView,
+  useSafeAreaInsets,
+  type EdgeInsets,
+} from "react-native-safe-area-context";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { KakaoMapView, MAP_TOP_CONTROLS_HEIGHT } from "../../../shared/components/KakaoMapView";
+import { EmergencySheet } from "../components/EmergencySheet";
+import { Confirm112Modal } from "../components/Confirm112Modal";
+import { styles } from "./NavigationScreen.styles";
+import { useNavigationScreen } from "../hooks/useNavigationScreen";
+import { ShareStatus } from "../../share/hooks/useShareSession";
+import type { RootStackParamList } from "../types/navigationTypes";
+
+type Props = NativeStackScreenProps<RootStackParamList, "Navigation">;
+
+export function NavigationScreen({ navigation, route }: Props) {
+  const insets: EdgeInsets = useSafeAreaInsets();
+  const {
+    livePosition,
+    heading,
+    mapCenter,
+    mapMarkers,
+    displayPath,
+    minutesLeft,
+    distanceText,
+    checkInOpen,
+    closeCheckIn,
+    poiCardHeight,
+    changePoiCardHeight,
+    isGuardianWatching,
+    shareStatus,
+    primaryContact,
+    hasPrimaryContact,
+    emergencyOpen,
+    openEmergency,
+    closeEmergency,
+    is112ConfirmOpen,
+    open112Confirm,
+    close112Confirm,
+    handleArrived,
+    handleCall112,
+    handleCallGuardian,
+    handleRegisterContact,
+    handleShareLink,
+    handleCheckInNotify,
+  } = useNavigationScreen(route.params, {
+    goToArrived: (destinationName) =>
+      navigation.replace("Arrived", { destinationName }),
+    goToEmergencyContacts: () => navigation.navigate("EmergencyContacts"),
+  });
+
+  return (
+    <View style={styles.root}>
+      <KakaoMapView
+        center={mapCenter}
+        level={4}
+        markers={mapMarkers}
+        path={displayPath}
+        currentLocation={livePosition}
+        heading={heading}
+        showLocationControls
+        poiCardTopInset={insets.top + MAP_TOP_CONTROLS_HEIGHT}
+        onPoiCardHeightChange={changePoiCardHeight}
+        style={styles.map}
+      />
+      <SafeAreaView
+        pointerEvents="box-none"
+        style={styles.topSafe}
+        edges={["top"]}
+      >
+        <View pointerEvents="box-none" style={styles.topRow}>
+          <Pressable
+            onPress={() => navigation.goBack()}
+            accessibilityRole="button"
+            accessibilityLabel="뒤로 가기"
+            style={styles.backButton}
+          >
+            <Text style={styles.backButtonText}>‹</Text>
+          </Pressable>
+        </View>
+
+        {/* 시설 팝업이 열려 있으면 그 높이만큼 내려 배너가 팝업을 덮지 않게 한다. */}
+        <View
+          pointerEvents="box-none"
+          style={poiCardHeight > 0 && { marginTop: poiCardHeight + spacing(2) }}
+        >
+        {isGuardianWatching && (
+          <View style={styles.watchingBanner}>
+            <Text style={styles.watchingText}>
+              🦉 부엉이 동행 중 · 보호자가 위치를 보고 있어요
+            </Text>
+          </View>
+        )}
+
+        {shareStatus === ShareStatus.EXPIRED && (
+          <View style={styles.shareExpiredBanner}>
+            <Text style={styles.shareExpiredText}>
+              위치 공유가 만료됐어요 · 뒤로 가 경로를 다시 시작해 주세요
+            </Text>
+          </View>
+        )}
+
+        {shareStatus === ShareStatus.DELAYED && (
+          <View style={styles.shareDelayedBanner}>
+            <Text style={styles.shareDelayedText}>
+              위치 전송이 지연되고 있어요 · 재연결 중…
+            </Text>
+          </View>
+        )}
+
+        {checkInOpen && (
+          <View style={styles.checkInCard}>
+            <Text style={styles.checkInTitle}>도착 예정 시간이 지났어요</Text>
+            <Text style={styles.checkInDesc}>
+              아직 이동 중이라면 보호자에게 상황을 알려 주세요.
+            </Text>
+            <View style={styles.checkInActions}>
+              <Pressable
+                onPress={handleCheckInNotify}
+                accessibilityRole="button"
+                style={({ pressed }) => [
+                  styles.checkInNotify,
+                  pressed && styles.checkInPressed,
+                ]}
+              >
+                <Text style={styles.checkInNotifyText}>
+                  ↗ 보호자에게 알리기
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={closeCheckIn}
+                accessibilityRole="button"
+                accessibilityLabel="알림 닫기"
+                style={({ pressed }) => [
+                  styles.checkInClose,
+                  pressed && styles.checkInPressed,
+                ]}
+              >
+                <Text style={styles.checkInCloseText}>닫기</Text>
+              </Pressable>
+            </View>
+          </View>
+        )}
+        </View>
+      </SafeAreaView>
+      <View pointerEvents="box-none" style={styles.bottomSafe}>
+        {/* 긴급 도움 — 하단 바 위에 띄워 겹치지 않게 한다(웹 플로팅 버튼과 같은 위치·역할). */}
+        <Pressable
+          onPress={openEmergency}
+          accessibilityRole="button"
+          accessibilityLabel="긴급 도움"
+          style={({ pressed }) => [
+            styles.emergencyButton,
+            pressed && styles.emergencyPressed,
+          ]}
+        >
+          <Text style={styles.emergencyButtonText}>!</Text>
+        </Pressable>
+        <View
+          style={[
+            styles.bottomBar,
+            { paddingBottom: spacing(6) + insets.bottom },
+          ]}
+        >
+          <View style={styles.remainingRow}>
+            {minutesLeft > 0 ? (
+              <>
+                <Text style={styles.minutes}>
+                  {minutesLeft}
+                  <Text style={styles.minutesUnit}>분</Text>
+                </Text>
+                <Text style={styles.remainingMeta}>남음 ({distanceText})</Text>
+              </>
+            ) : (
+              <>
+                <Text style={styles.almost}>거의 다 왔어요</Text>
+                <Text style={styles.remainingMeta}>({distanceText})</Text>
+              </>
+            )}
+          </View>
+
+          <View style={styles.buttonRow}>
+            <Pressable
+              onPress={handleShareLink}
+              accessibilityRole="button"
+              accessibilityLabel="보호자에게 위치 링크 공유"
+              style={({ pressed }) => [
+                styles.shareButton,
+                pressed && styles.pressed,
+              ]}
+            >
+              <Text style={styles.shareButtonText}>↗ 공유</Text>
+            </Pressable>
+            <Pressable
+              onPress={handleArrived}
+              accessibilityRole="button"
+              style={({ pressed }) => [
+                styles.arriveButton,
+                pressed && styles.pressed,
+              ]}
+            >
+              <Text style={styles.arriveButtonText}>⌂ 귀가 완료</Text>
+            </Pressable>
+          </View>
+        </View>
+      </View>
+
+      <EmergencySheet
+        open={emergencyOpen}
+        onClose={closeEmergency}
+        primaryContact={primaryContact}
+        hasPrimaryContact={hasPrimaryContact}
+        onCall112={open112Confirm}
+        onCallGuardian={handleCallGuardian}
+        onRegisterContact={handleRegisterContact}
+      />
+      <Confirm112Modal
+        open={is112ConfirmOpen}
+        onCancel={close112Confirm}
+        onCall={handleCall112}
+      />
+    </View>
+  );
+}
