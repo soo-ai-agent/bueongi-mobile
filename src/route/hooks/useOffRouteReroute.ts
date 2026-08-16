@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import type { LatLng, NativeDestination, RouteOption } from "../../common/types/types";
-import { projectOntoPath } from "../../common/lib/geo";
+import { projectOntoPath } from "../../common/utils/geo";
 import { pickRerouteRoute } from "../lib/routeProgress";
 import { fetchSafeRoutes } from "../api/routes";
 import { RouteType } from "../../common/enums/route";

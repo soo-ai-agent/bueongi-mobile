@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ContactResultMessages, contactLimitMessage } from "../../common/enums/messages";
-import { validateContactInput } from "../../common/lib/contactValidation";
+import { validateContactInput } from "../../common/utils/contactValidation";
 import { notify } from "../../common/lib/notify";
 import {
   addContact,

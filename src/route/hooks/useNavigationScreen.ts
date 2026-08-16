@@ -9,10 +9,10 @@ import {
   ShareResultMessages,
 } from "../../common/enums/messages";
 import { notify } from "../../common/lib/notify";
-import { sanitizePhone } from "../../common/lib/contactValidation";
+import { sanitizePhone } from "../../common/utils/contactValidation";
 import { loadContacts, type EmergencyContact } from "../../common/lib/storage";
 import { type LatLng, type NativeDestination, type RouteOption } from "../../common/types/types";
-import { haversineMeters, pathLengthMeters, remainingPath } from "../../common/lib/geo";
+import { haversineMeters, pathLengthMeters, remainingPath } from "../../common/utils/geo";
 import { formatDistanceKo, parseEtaMinutes } from "../lib/routeProgress";
 import { useOffRouteReroute } from "./useOffRouteReroute";
 import { preloadInterstitial } from "../lib/interstitial";

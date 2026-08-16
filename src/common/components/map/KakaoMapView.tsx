@@ -15,8 +15,8 @@ import type { LatLng } from "../../types/types";
 
 interface Props {
   center: LatLng;
-  level?: number; // 배율을 안 고르는 화면이 있어, 그때는 기본 배율로 그림
-  markers?: MapMarker[]; // 지도만 보여 주는 화면(위치 확인 등)에는 찍을 마커가 없음
+  level: number;
+  markers: MapMarker[];
   path?: LatLng[]; // 경로가 없는 화면(홈)에는 그릴 선이 없음
   currentLocation?: LatLng; // 위치 권한이 없거나 첫 측위 전이면 없음
   heading?: number; // 방향 센서를 안 읽는 화면에서는 없음
@@ -30,19 +30,16 @@ interface Props {
   poiCardTopInset?: number;
   /** 시설 팝업이 열리고 닫힐 때 실측 높이를 받는다(닫힘 = 0) — 팝업에 맞춰 배너를 밀 화면만 넘기므로 없을 수 있음. */
   onPoiCardHeightChange?: (height: number) => void;
-  style?: StyleProp<ViewStyle>; // 화면마다 지도 크기·모서리가 달라, 안 넘기면 기본 배치로 그림
+  style: StyleProp<ViewStyle>;
 }
 
-const DEFAULT_LEVEL: number = 4;
-
 /** 안 넘긴 목록의 기본값은 모듈 상수로 둔다 — 렌더마다 새 배열을 만들면 WebView 갱신이 매 렌더 일어난다. */
-const NO_MARKERS: MapMarker[] = [];
 const NO_PATH: LatLng[] = [];
 
 export function KakaoMapView({
   center,
-  level = DEFAULT_LEVEL,
-  markers = NO_MARKERS,
+  level,
+  markers,
   path = NO_PATH,
   currentLocation,
   heading = 0,

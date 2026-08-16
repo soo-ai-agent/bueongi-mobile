@@ -2,7 +2,7 @@ import { useState } from "react";
 import * as Location from "expo-location";
 import { ContactResultMessages, guardianLimitMessage } from "../../common/enums/messages";
 import { PermissionStatus } from "../enums/onboarding";
-import { validateContactInput } from "../../common/lib/contactValidation";
+import { validateContactInput } from "../../common/utils/contactValidation";
 import { notify } from "../../common/lib/notify";
 import {GUARDIAN_STEP, PERMISSION_STEP, infoSlides, headerFor, type InfoSlide,} from "../lib/onboardingSlides";
 import { addContact, MAX_CONTACTS } from "../../common/lib/storage";
