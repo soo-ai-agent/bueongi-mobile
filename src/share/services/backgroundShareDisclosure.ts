@@ -1,7 +1,8 @@
 import * as Location from "expo-location";
 import { requestBackgroundShareLocationPermission } from "../api/backgroundShareLocation";
 import { showConfirm } from "../../common/lib/confirmDialog";
-import { ShareDisclosureMessages } from "../enums/share";
+import { notify } from "../../common/lib/notify";
+import { ShareDisclosureMessages, ShareDisclosureResultMessages } from "../enums/share";
 
 /**
  * Google Play 백그라운드 위치 정책(prominent disclosure): OS 권한 팝업 전에
@@ -15,6 +16,8 @@ export async function ensureBackgroundShareLocationPermission(): Promise<boolean
   }
   const consented: boolean = await confirmDisclosure();
   if (!consented) {
+    // 고른 결과가 무엇인지 곧바로 확인시킨다 — "허용 안 함"이 아무 일도 안 한 것처럼 보이지 않게.
+    notify.info(ShareDisclosureResultMessages.FOREGROUND_ONLY);
     return false;
   }
   return requestBackgroundShareLocationPermission();
