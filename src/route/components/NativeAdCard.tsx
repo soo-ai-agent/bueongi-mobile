@@ -2,13 +2,13 @@ import { useEffect, useState } from "react";
 import { Image, Text, View } from "react-native";
 import type { NativeAd } from "react-native-google-mobile-ads";
 import { getAdMob } from "../lib/admob";
+import { resolveAdUnitId } from "../lib/adUnit";
 import { recordAdImpression } from "../lib/impression";
 import { styles } from "./NativeAdCard.styles";
 import { AdPlacement } from "../enums/ads";
 export function NativeAdCard({ admobNativeId }: { admobNativeId: string }) {
   const admob = getAdMob();
-  const adUnitId: string =
-    admobNativeId && admobNativeId.length > 0 ? admobNativeId : (admob?.TestIds.NATIVE ?? "");
+  const adUnitId: string = admob ? resolveAdUnitId(admobNativeId, admob.TestIds.NATIVE) : "";
   const [nativeAd, setNativeAd] = useState<NativeAd>();
 
   useEffect(() => {
@@ -37,8 +37,8 @@ export function NativeAdCard({ admobNativeId }: { admobNativeId: string }) {
     };
   }, [admob, adUnitId]);
 
-  // AdMob 모듈이 없는 빌드(Expo Go 등)에서는 광고가 들어올 일이 없으니 빈 지면도 잡지 않는다.
-  if (!admob) {
+  // AdMob 모듈이 없는 빌드(Expo Go)나 광고 단위 미설정(배포)에서는 빈 지면도 잡지 않는다.
+  if (!admob || !adUnitId) {
     return <></>;
   }
   if (!nativeAd) {

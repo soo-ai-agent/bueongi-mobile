@@ -3,6 +3,7 @@ import { View } from "react-native";
 import { getAdMob } from "../../../route/lib/admob";
 import { recordAdImpression } from "../../../route/lib/impression";
 import { AdPlacement } from "../../../route/enums/ads";
+import { resolveAdUnitId } from "../../../route/lib/adUnit";
 import { ADMOB_BANNER_ID } from "../../lib/config";
 import { styles } from "./AdBanner.styles";
 
@@ -18,7 +19,10 @@ export function AdBanner() {
   if (!admob) {
     return null;
   }
-  const adUnitId: string = ADMOB_BANNER_ID || admob.TestIds.BANNER;
+  const adUnitId: string = resolveAdUnitId(ADMOB_BANNER_ID, admob.TestIds.BANNER);
+  if (!adUnitId) {
+    return null;
+  }
   const { BannerAd, BannerAdSize } = admob;
 
   return (

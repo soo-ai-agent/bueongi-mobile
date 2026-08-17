@@ -58,7 +58,7 @@
       [
         "react-native-google-mobile-ads",
         {
-          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
+          "androidAppId": "ca-app-pub-3637764302304393~9456682603",
           "iosAppId": "ca-app-pub-3940256099942544~1458002511"
         }
       ],
@@ -69,9 +69,9 @@
       "webAppUrl": "https://localhost:3619",
       "apiBaseUrl": "http://192.168.35.94:8119",
       "kakaoJsKey": "698bdcdc40d01c2bc06a7cac4bd43f14",
-      "admobInterstitialId": "",
+      "admobInterstitialId": "ca-app-pub-3637764302304393/3083001474",
       "admobNativeId": "",
-      "admobBannerId": "",
+      "admobBannerId": "ca-app-pub-3637764302304393/3950671065",
       "eas": {
         "projectId": "19a9c0ae-5c2a-442b-b775-42b899748dd9"
       }

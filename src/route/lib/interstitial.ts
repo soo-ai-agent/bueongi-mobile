@@ -1,5 +1,6 @@
 import type { InterstitialAd } from "react-native-google-mobile-ads";
 import { getAdMob } from "./admob";
+import { resolveAdUnitId } from "./adUnit";
 import { recordAdImpression } from "./impression";
 import { ADMOB_INTERSTITIAL_ID } from "../../common/lib/config";
 import { AdPlacement } from "../enums/ads";
@@ -15,7 +16,10 @@ function ensureAd(): InterstitialAd | undefined {
   if (!admob) {
     return undefined;
   }
-  const adUnitId = ADMOB_INTERSTITIAL_ID || admob.TestIds.INTERSTITIAL;
+  const adUnitId: string = resolveAdUnitId(ADMOB_INTERSTITIAL_ID, admob.TestIds.INTERSTITIAL);
+  if (!adUnitId) {
+    return undefined;
+  }
   const created: InterstitialAd = admob.InterstitialAd.createForAdRequest(adUnitId, {
     requestNonPersonalizedAdsOnly: true,
   });
