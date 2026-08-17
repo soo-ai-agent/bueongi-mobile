@@ -3,8 +3,10 @@ import { colors, radius, spacing } from "../../common/lib/theme";
 
 export const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bgElevated },
+  // 내용(부엉이·문구·광고)을 화면 세로 가운데에 둔다 — 내용이 넘치면 스크롤로 자연 전환.
   scrollContent: {
-    paddingHorizontal: spacing(6), paddingTop: spacing(14), paddingBottom: spacing(6)
+    flexGrow: 1, justifyContent: "center", paddingHorizontal: spacing(6),
+    paddingVertical: spacing(6)
   },
   hero: { alignItems: "center" },
   owlBadge: {
