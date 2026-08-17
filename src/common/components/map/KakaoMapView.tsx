@@ -76,6 +76,7 @@ export function KakaoMapView({
         source={{ html: map.html, baseUrl: WEB_APP_URL }}
         injectedJavaScriptBeforeContentLoaded={`window.__INITIAL__ = ${map.payload}; true;`}
         onMessage={map.handleWebViewMessage}
+        onLoadEnd={map.handleWebViewLoadEnd}
         javaScriptEnabled
         scrollEnabled={false}
         androidLayerType="hardware"

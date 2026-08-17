@@ -26,6 +26,8 @@ export interface KakaoMapViewParams {
 
 export interface KakaoMapViewState {
   webViewRef: RefObject<WebView | null>;
+  /** WebView 로드 완료 시 payload 재전송(콘텐츠 로드 전 주입이 보장되지 않는 Android 대비). */
+  handleWebViewLoadEnd: () => void;
   html: string;
   payload: string;
   headingEnabled: boolean;
@@ -58,11 +60,26 @@ export function useKakaoMapView(params: KakaoMapViewParams): KakaoMapViewState {
     [center, level, markers, path, poiCardTopInset, fitPathBottomInset, currentLocationMoving],
   );
 
-  useEffect(
-    function pushPayloadToWebView(): void {
+  const pushPayload = useCallback(
+    function sendPayloadToWebView(): void {
       runInWebView(webViewRef, `window.__update && window.__update(${payload});`);
     },
     [payload],
+  );
+
+  useEffect(pushPayload, [pushPayload]);
+
+  /**
+   * 문서 로드가 끝나면 payload 를 한 번 더 보낸다.
+   * 콘텐츠 로드 전 주입(`__INITIAL__`)은 Android 에서 보장되지 않아, 그것만 믿으면 지도가 기본 중심
+   * (서울)에 머문다. 위치가 계속 들어오는 화면은 다음 갱신이 덮어 주지만, 목적지 확인처럼 갱신이
+   * 없는 정적 화면은 영영 그 자리였다.
+   */
+  const handleWebViewLoadEnd = useCallback(
+    function resendPayloadOnLoad(): void {
+      pushPayload();
+    },
+    [pushPayload],
   );
 
   const { heading } = params;
@@ -115,7 +132,7 @@ export function useKakaoMapView(params: KakaoMapViewParams): KakaoMapViewState {
 
   return {
     webViewRef, html, payload, headingEnabled, toggleHeading, moveToCurrentLocation,
-    handleWebViewMessage
+    handleWebViewMessage, handleWebViewLoadEnd
   };
 }
 
