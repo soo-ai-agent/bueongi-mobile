@@ -38,6 +38,13 @@ export function HomeScreen({ navigation }: Props) {
       />
 
       <SafeAreaView style={styles.topOverlay} edges={["top"]} pointerEvents="box-none">
+        {/* 소개 카드는 검색창 위 — 하단에 두면 지도 버튼(현재 위치·나침반)을 가린다. */}
+        <View style={styles.introduction} pointerEvents="none">
+          <Text style={styles.introductionTitle}>🦉 안심 귀갓길 안내, 부엉이</Text>
+          <Text style={styles.introductionText}>
+            주변 안전시설을 살펴 더 밝고 안전한 길을 찾아드려요.
+          </Text>
+        </View>
         <View style={styles.topRow}>
           <Pressable
             onPress={() =>
@@ -63,16 +70,6 @@ export function HomeScreen({ navigation }: Props) {
             });
           }}
         />
-      </SafeAreaView>
-
-      {/* 소개 카드는 지도 중앙(현재 위치)을 가리지 않게 하단 탭 바로 위에 둔다. */}
-      <SafeAreaView style={styles.bottomOverlay} edges={["bottom"]} pointerEvents="none">
-        <View style={styles.introduction}>
-          <Text style={styles.introductionTitle}>🦉 안심 귀갓길 안내, 부엉이</Text>
-          <Text style={styles.introductionText}>
-            주변 안전시설을 살펴 더 밝고 안전한 길을 찾아드려요.
-          </Text>
-        </View>
       </SafeAreaView>
 
       <BottomTabBar active={AppTab.HOME} />
