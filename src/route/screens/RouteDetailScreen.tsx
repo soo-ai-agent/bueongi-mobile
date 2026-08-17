@@ -51,7 +51,7 @@ export function RouteDetailScreen({ navigation, route }: Props) {
     <View style={styles.root}>
       <KakaoMapView
         center={origin}
-        level={4}
+        level={3}
         markers={mapMarkers}
         path={option.path}
         poiCardTopInset={insets.top + MAP_TOP_CONTROLS_HEIGHT}

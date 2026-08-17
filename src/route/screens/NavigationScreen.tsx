@@ -56,7 +56,7 @@ export function NavigationScreen({ navigation, route }: Props) {
     <View style={styles.root}>
       <KakaoMapView
         center={mapCenter}
-        level={4}
+        level={3}
         markers={mapMarkers}
         path={displayPath}
         currentLocation={livePosition}
