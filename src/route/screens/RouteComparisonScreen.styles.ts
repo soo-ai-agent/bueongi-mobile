@@ -23,7 +23,7 @@ export const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject, justifyContent: "flex-end"
   },
   sheet: {
-    maxHeight: "58%", backgroundColor: colors.bgElevated, borderTopLeftRadius: 32,
+    maxHeight: "42%", backgroundColor: colors.bgElevated, borderTopLeftRadius: 32,
     borderTopRightRadius: 32, borderTopWidth: 1, borderTopColor: colors.border,
     paddingBottom: spacing(4)
   },

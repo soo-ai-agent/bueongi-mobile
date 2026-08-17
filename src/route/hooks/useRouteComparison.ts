@@ -52,6 +52,9 @@ export interface RouteComparisonScreenState {
   mapCenter: LatLng | undefined;
   /** 첫 측위 전이면 없다 — 지도에 현재 위치(부엉이)를 그릴 때 쓴다. */
   currentPosition: LatLng | undefined;
+  /** 하단 시트 실측 높이(px) — 경로 전체가 시트 위에 들어오게 지도를 맞추는 데 쓴다. */
+  sheetHeight: number;
+  changeSheetHeight: (height: number) => void;
   mapMarkers: MapMarker[];
   selectRoute: (option: RouteOption) => Promise<void>;
 }
@@ -65,6 +68,11 @@ export function useRouteComparison(
   const [originLoading, setOriginLoading] = useState(false);
   const [originError, setOriginError] = useState("");
   const [previewType, setPreviewType] = useState<RouteType>(RouteType.SAFE);
+  const [sheetHeight, setSheetHeight] = useState(0);
+
+  const changeSheetHeight = (height: number): void => {
+    setSheetHeight(Math.round(height));
+  };
 
   const selectPreviewType = (routeType: RouteType): void => {
     setPreviewType(routeType);
@@ -168,6 +176,6 @@ export function useRouteComparison(
   return {
     destination, origin, originLoading, originError, requestOrigin, routeOptions, routesLoading,
     routesError, reload, previewType, selectPreviewType, previewRoute, mapCenter, currentPosition,
-    mapMarkers, selectRoute
+    sheetHeight, changeSheetHeight, mapMarkers, selectRoute
   };
 }

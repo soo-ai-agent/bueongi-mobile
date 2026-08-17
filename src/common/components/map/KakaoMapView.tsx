@@ -22,6 +22,8 @@ interface Props {
    * 상단 컨트롤이 없는 화면(홈 등)은 안 넘겨 WebView 기본 위치를 쓴다.
    */
   poiCardTopInset?: number;
+  /** 경로 전체를 이 높이(하단 시트) 위에 맞춰 보여줄 화면만 넘긴다 — 안 넘기면 center/level 로 그린다. */
+  fitPathBottomInset?: number;
   /** 시설 팝업이 열리고 닫힐 때 실측 높이를 받는다(닫힘 = 0) — 팝업에 맞춰 배너를 밀 화면만 넘기므로 없을 수 있음. */
   onPoiCardHeightChange?: (height: number) => void;
   style: StyleProp<ViewStyle>;
@@ -40,11 +42,13 @@ export function KakaoMapView({
   showLocationControls = false,
   locationControlsBottomInset = 0,
   poiCardTopInset = 0,
+  fitPathBottomInset = 0,
   onPoiCardHeightChange,
   style,
 }: Props): ReactElement {
   const map: KakaoMapViewState = useKakaoMapView({
-    center, level, markers, path, currentLocation, heading, poiCardTopInset, onPoiCardHeightChange
+    center, level, markers, path, currentLocation, heading, poiCardTopInset, fitPathBottomInset,
+    onPoiCardHeightChange
   });
 
   if (!KAKAO_JS_KEY) {

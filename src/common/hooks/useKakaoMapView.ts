@@ -17,6 +17,8 @@ export interface KakaoMapViewParams {
   currentLocation: LatLng | undefined; // 위치 권한이 없거나 첫 측위 전이면 없음
   heading: number;
   poiCardTopInset: number;
+  /** 0 보다 크면 경로 전체가 이 높이(하단 시트) 위에 들어오게 지도를 맞춘다. 0 이면 center/level 을 쓴다. */
+  fitPathBottomInset: number;
   onPoiCardHeightChange: ((height: number) => void) | undefined; // 팝업에 맞춰 배너를 밀 화면만 넘기므로 없을 수 있음
 }
 
@@ -41,14 +43,15 @@ export function useKakaoMapView(params: KakaoMapViewParams): KakaoMapViewState {
     return buildKakaoMapHtml(KAKAO_JS_KEY);
   }, []);
 
-  const { center, level, markers, path, poiCardTopInset } = params;
+  const { center, level, markers, path, poiCardTopInset, fitPathBottomInset } = params;
   const payload: string = useMemo<string>(
     function buildRenderPayload(): string {
       return JSON.stringify({
-        center, level, markers, path, poiCardTop: poiCardTopInset
+        center, level, markers, path, poiCardTop: poiCardTopInset,
+        fitBottom: fitPathBottomInset, fitTop: poiCardTopInset
       });
     },
-    [center, level, markers, path, poiCardTopInset],
+    [center, level, markers, path, poiCardTopInset, fitPathBottomInset],
   );
 
   useEffect(

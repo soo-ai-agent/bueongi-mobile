@@ -20,7 +20,7 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
   const {
     destination, origin, originLoading, originError, requestOrigin, routeOptions, routesLoading,
     routesError, reload, previewType, selectPreviewType, previewRoute, mapCenter, currentPosition,
-    mapMarkers,
+    sheetHeight, changeSheetHeight, mapMarkers,
     selectRoute
   } = useRouteComparison(
     { destination: route.params?.destination, manualOrigin: route.params?.manualOrigin },
@@ -59,6 +59,7 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
           path={previewRoute?.path}
           {...(currentPosition ? { currentLocation: currentPosition } : {})}
           poiCardTopInset={insets.top + MAP_TOP_CONTROLS_HEIGHT}
+          fitPathBottomInset={sheetHeight}
           style={styles.map}
         />
       )}
@@ -80,7 +81,10 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
         </View>
       </SafeAreaView>
       <View pointerEvents="box-none" style={styles.sheetSafe}>
-        <View style={[styles.sheet, { paddingBottom: spacing(4) + insets.bottom }]}>
+        <View
+          style={[styles.sheet, { paddingBottom: spacing(4) + insets.bottom }]}
+          onLayout={(event) => changeSheetHeight(event.nativeEvent.layout.height)}
+        >
           <View style={styles.handle} />
           <ScrollView
             contentContainerStyle={styles.sheetContent}
