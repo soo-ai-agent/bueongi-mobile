@@ -23,6 +23,7 @@ import type { RootStackParamList } from "./src/common/types/navigationTypes";
 import "./src/share/api/backgroundShareLocation";
 import { AppLegalScreen } from "./src/legal/screens/AppLegalScreen";
 import { ConfirmDialogHost } from "./src/common/components/modal/ConfirmDialogHost";
+import { warmUpUserLocation } from "./src/common/lib/locationStore";
 export type { RootStackParamList } from "./src/common/types/navigationTypes";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -38,6 +39,8 @@ export default function App() {
   const [initialRoute, setInitialRoute] = useState<keyof RootStackParamList | "">("");
 
   useEffect(() => {
+    // 스플래시가 떠 있는 동안 위치를 미리 데운다 — 홈이 뜨는 순간 지도가 사용자 위치에 있게.
+    warmUpUserLocation();
     let active: boolean = true;
     Promise.all([
       hasSeenOnboarding(),

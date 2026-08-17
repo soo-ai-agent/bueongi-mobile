@@ -10,6 +10,8 @@ import { OriginFailureCode } from "../enums/location";
  */
 
 const FRESH_FIX_MAX_AGE_MS: number = 30_000;
+/** OS 가 이미 아는 마지막 위치를 즉시 쓰는 상한 — 지도 중심용이라 조금 낡아도 되고, 곧 새 fix 로 덮인다. */
+const LAST_KNOWN_MAX_AGE_MS: number = 600_000;
 
 export interface UserLocationListener {
   onFix: (fix: LatLng) => void;
@@ -23,6 +25,7 @@ const listeners = new Set<UserLocationListener>();
 // watch 미가동 상태가 기본이라 없음이 정상값이다.
 let watchSubscription: Location.LocationSubscription | undefined;
 let watchStarting: boolean = false;
+let seedStarted: boolean = false;
 
 export function getLastKnownUserLocation(): LatLng | undefined {
   return lastFix;
@@ -36,6 +39,17 @@ export async function getCurrentUserLocation(): Promise<LatLng> {
   const origin: LatLng = await getCurrentOrigin();
   publishFix(origin);
   return origin;
+}
+
+/**
+ * 앱 시작 직후 위치를 미리 데운다 — 스플래시가 떠 있는 동안 권한 확인과 첫 측위를 끝내 두면,
+ * 홈이 뜨는 순간 지도가 이미 사용자 위치에 있다(예전에는 홈이 뜬 뒤에야 측위를 시작했다).
+ * 실패는 여기서 삼킨다 — 화면이 구독할 때 다시 시도하고 그때 사용자에게 알린다.
+ */
+export function warmUpUserLocation(): void {
+  void requestPermission()
+    .then(seedFix)
+    .catch(() => {});
 }
 
 /** 위치 스트림 구독 — 캐시가 있으면 즉시 1회 전달한다. 반환 함수로 해지한다. */
@@ -59,34 +73,49 @@ function publishFix(fix: LatLng): void {
   }
 }
 
+async function requestPermission(): Promise<void> {
+  const permission: Location.LocationPermissionResponse =
+    await Location.requestForegroundPermissionsAsync();
+  if (permission.status !== Location.PermissionStatus.GRANTED) {
+    throw new CurrentOriginError(
+      OriginFailureCode.PERMISSION_DENIED,
+      "위치 권한이 거부되었어요. 설정에서 위치 권한을 허용하거나, 출발지를 직접 선택해 주세요.",
+    );
+  }
+}
+
+/**
+ * 첫 fix 를 앞당기는 2단 씨앗 — ① OS 가 이미 아는 마지막 위치(즉시) ② 저정밀 원샷(수 초 이내).
+ * 정밀한 값은 뒤이어 watch 가 덮는다. 앱 수명 동안 한 번만 돈다.
+ */
+function seedFix(): void {
+  if (seedStarted) {
+    return;
+  }
+  seedStarted = true;
+  void Location.getLastKnownPositionAsync({ maxAge: LAST_KNOWN_MAX_AGE_MS })
+    .then((position) => {
+      if (position && !lastFix) {
+        publishFix({ lat: position.coords.latitude, lng: position.coords.longitude });
+      }
+    })
+    .catch(() => {});
+  // 저정밀(Low)은 기지국·와이파이로 답해 GPS 조준보다 훨씬 빨리 온다 — 지도 중심에는 충분하다.
+  void Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low })
+    .then((position) => {
+      publishFix({ lat: position.coords.latitude, lng: position.coords.longitude });
+    })
+    .catch(() => {});
+}
+
 async function ensureWatch(): Promise<void> {
   if (watchSubscription || watchStarting) {
     return;
   }
   watchStarting = true;
   try {
-    const permission: Location.LocationPermissionResponse =
-      await Location.requestForegroundPermissionsAsync();
-    if (permission.status !== Location.PermissionStatus.GRANTED) {
-      throw new CurrentOriginError(
-        OriginFailureCode.PERMISSION_DENIED,
-        "위치 권한이 거부되었어요. 설정에서 위치 권한을 허용하거나, 출발지를 직접 선택해 주세요.",
-      );
-    }
-    // 첫 fix 지연의 3단 완화 — ① OS 가 이미 아는 마지막 위치(즉시, 2분 이내만) ② 원샷 측위
-    // ③ watch. 낡은 값은 새 fix 가 오는 즉시 덮인다. 실패는 무시(무응답은 화면 워치독이 알린다).
-    void Location.getLastKnownPositionAsync({ maxAge: 120_000 })
-      .then((position) => {
-        if (position && !lastFix) {
-          publishFix({ lat: position.coords.latitude, lng: position.coords.longitude });
-        }
-      })
-      .catch(() => {});
-    void Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced })
-      .then((position) => {
-        publishFix({ lat: position.coords.latitude, lng: position.coords.longitude });
-      })
-      .catch(() => {});
+    await requestPermission();
+    seedFix();
     const subscription: Location.LocationSubscription = await Location.watchPositionAsync(
       { accuracy: Location.Accuracy.Balanced, timeInterval: 3000, distanceInterval: 5 },
       (position) => publishFix({ lat: position.coords.latitude, lng: position.coords.longitude }),
