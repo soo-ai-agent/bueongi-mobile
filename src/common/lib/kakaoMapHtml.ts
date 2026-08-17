@@ -50,7 +50,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
     .owl-wing-r{right:-10px;border-radius:25% 90% 30% 80%/30% 85% 35% 75%;transform-origin:8% 62%;animation:owl-wing-r .32s ease-in-out infinite alternate;}
     /* 진행 방향 빔 — 부엉이 발밑에서 가는 쪽으로 퍼지는 부채꼴. 방향을 아는 동안만 그린다. */
     /* 방향 삼각형 — 부엉이 몸 중심(28,28)을 축으로 휴대폰이 향한 방위만큼 돌아, 부엉이 주위를 돈다.
-       걷는 중에만 그린다(멈춰 있을 때 도는 삼각형은 뜻이 없다). 흰 테두리로 밝은 지도에서도 읽히게. */
+       길안내처럼 방향을 봐야 하는 화면만 켠다(홈은 끈다). 흰 테두리로 밝은 지도에서도 읽히게. */
     .owl-dir{position:absolute;left:50%;top:28px;width:0;height:0;transform-origin:0 0;}
     .owl-dir-arrow{position:absolute;left:-8px;top:-42px;width:0;height:0;
       border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:13px solid #ffffff;
@@ -114,7 +114,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
       if (type === 'me') {
         var moving = payload.moving;
         // 방향은 진행 방위(course) 기준 — 지도가 회전해도 마커가 함께 돌아 화면 기준이 맞는다.
-        var direction = moving && typeof payload.deviceHeading === 'number'
+        var direction = payload.showHeading && typeof payload.deviceHeading === 'number'
           ? '<div class="owl-dir" style="transform:rotate(' + payload.deviceHeading + 'deg)"><div class="owl-dir-arrow"></div></div>'
           : '';
         var bubble = payload.bubbleTitle

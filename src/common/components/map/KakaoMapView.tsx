@@ -15,6 +15,8 @@ interface Props {
   currentLocation?: LatLng; // 위치 권한이 없거나 첫 측위 전이면 없음
   /** 이동 중이면 지도 부엉이가 날갯짓한다 — 멈춰 있을 때는 조용히 떠 있는다. */
   currentLocationMoving?: boolean;
+  /** 부엉이 주위에 휴대폰 방향 삼각형을 띄울지 — 길안내처럼 방향이 필요한 화면만 켠다. */
+  showHeadingIndicator?: boolean;
   /** 부엉이 머리 위 말풍선 — 화면이 안내 문구를 줄 때만 그린다. */
   currentLocationBubbleTitle?: string;
   currentLocationBubbleText?: string;
@@ -44,6 +46,7 @@ export function KakaoMapView({
   path = NO_PATH,
   currentLocation,
   currentLocationMoving = false,
+  showHeadingIndicator = false,
   currentLocationBubbleTitle = "",
   currentLocationBubbleText = "",
   heading = 0,
@@ -56,7 +59,8 @@ export function KakaoMapView({
 }: Props): ReactElement {
   const map: KakaoMapViewState = useKakaoMapView({
     center, level, markers, path, currentLocation, currentLocationMoving,
-    deviceHeadingDeg: heading, currentLocationBubbleTitle, currentLocationBubbleText, heading,
+    deviceHeadingDeg: heading, showHeadingIndicator, currentLocationBubbleTitle,
+    currentLocationBubbleText, heading,
     poiCardTopInset, fitPathBottomInset, onPoiCardHeightChange
   });
 

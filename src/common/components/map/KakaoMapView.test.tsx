@@ -23,7 +23,7 @@ jest.mock("react-native-webview", () => {
 
 const DESTINATION = { lat: 37.5045, lng: 127.049 };
 
-function renderMap(): ReactTestRenderer {
+function renderMap(extraProps: Record<string, unknown> = {}): ReactTestRenderer {
   let tree: ReactTestRenderer | undefined;
   act(() => {
     tree = create(
@@ -32,6 +32,7 @@ function renderMap(): ReactTestRenderer {
         level: 2,
         markers: [{ ...DESTINATION, type: MapMarkerType.END }],
         style: {},
+        ...extraProps,
       }),
     );
   });
@@ -64,6 +65,17 @@ describe("KakaoMapView (지도 payload 전달)", () => {
     // 이 재전송이 없으면 정적 화면(목적지 확인)의 지도가 기본 중심(서울)에 머문다.
     expect(after).toBe(before + 1);
     expect(injected[injected.length - 1]).toContain('"lat":37.5045');
+  });
+
+  it("방향 삼각형은 켠 화면(길안내)만 payload 에 담는다 — 홈에서는 뜨지 않는다", () => {
+    renderMap({ heading: 45 });
+    expect(injected.find((script) => script.includes("__update"))).toContain('"showHeading":false');
+
+    injected.length = 0;
+    renderMap({ heading: 45, showHeadingIndicator: true });
+    const update = injected.find((script) => script.includes("__update"));
+    expect(update).toContain('"showHeading":true');
+    expect(update).toContain('"deviceHeading":45');
   });
 
   it("콘텐츠 로드 전 주입에도 같은 payload 를 실어 빠른 경로를 유지한다", () => {

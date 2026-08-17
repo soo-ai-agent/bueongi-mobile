@@ -65,6 +65,7 @@ export function NavigationScreen({ navigation, route }: Props) {
         path={displayPath}
         currentLocation={livePosition}
         currentLocationMoving={isMoving}
+        showHeadingIndicator
         heading={heading}
         showLocationControls
         poiCardTopInset={insets.top + MAP_TOP_CONTROLS_HEIGHT}
