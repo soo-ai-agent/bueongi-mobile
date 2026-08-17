@@ -1,5 +1,6 @@
 import * as Location from "expo-location";
 import type { LatLng } from "../types/types";
+import { haversineMeters as metersBetween } from "../utils/geo";
 import { CurrentOriginError, getCurrentOrigin } from "./location";
 import { OriginFailureCode } from "../enums/location";
 
@@ -14,13 +15,15 @@ const FRESH_FIX_MAX_AGE_MS: number = 30_000;
 const LAST_KNOWN_MAX_AGE_MS: number = 600_000;
 
 export interface UserLocationListener {
-  onFix: (fix: LatLng) => void;
+  /** speedMps 는 이동 여부 판정용 — OS 가 속도를 안 주면 직전 fix 와의 거리·시간으로 계산한 값이 온다. */
+  onFix: (fix: LatLng, speedMps: number) => void;
   onError: (error: Error) => void;
 }
 
 // 앱 시작 후 첫 fix 전에는 캐시가 없다.
 let lastFix: LatLng | undefined;
 let lastFixAtMs: number = 0;
+let lastSpeedMps: number = 0;
 const listeners = new Set<UserLocationListener>();
 // watch 미가동 상태가 기본이라 없음이 정상값이다.
 let watchSubscription: Location.LocationSubscription | undefined;
@@ -73,7 +76,7 @@ export async function refreshUserLocation(): Promise<void> {
 export function subscribeUserLocation(listener: UserLocationListener): () => void {
   listeners.add(listener);
   if (lastFix) {
-    listener.onFix(lastFix);
+    listener.onFix(lastFix, lastSpeedMps);
   }
   void ensureWatch();
   return () => {
@@ -82,11 +85,25 @@ export function subscribeUserLocation(listener: UserLocationListener): () => voi
   };
 }
 
-function publishFix(fix: LatLng): void {
+/** OS 가 준 속도(m/s)를 쓰되, 안 주면(-1·없음) 직전 fix 와의 거리·시간으로 낸다. */
+function resolveSpeedMps(fix: LatLng, reported: number | undefined, nowMs: number): number {
+  if (reported !== undefined && reported >= 0) {
+    return reported;
+  }
+  const elapsedS: number = (nowMs - lastFixAtMs) / 1000;
+  if (!lastFix || elapsedS <= 0 || elapsedS > 30) {
+    return 0;
+  }
+  return metersBetween(lastFix, fix) / elapsedS;
+}
+
+function publishFix(fix: LatLng, reportedSpeedMps?: number): void {
+  const nowMs: number = Date.now();
+  lastSpeedMps = resolveSpeedMps(fix, reportedSpeedMps, nowMs);
   lastFix = fix;
-  lastFixAtMs = Date.now();
+  lastFixAtMs = nowMs;
   for (const listener of listeners) {
-    listener.onFix(fix);
+    listener.onFix(fix, lastSpeedMps);
   }
 }
 
@@ -135,7 +152,11 @@ async function ensureWatch(): Promise<void> {
     seedFix();
     const subscription: Location.LocationSubscription = await Location.watchPositionAsync(
       { accuracy: Location.Accuracy.Balanced, timeInterval: 3000, distanceInterval: 5 },
-      (position) => publishFix({ lat: position.coords.latitude, lng: position.coords.longitude }),
+      (position) =>
+        publishFix(
+          { lat: position.coords.latitude, lng: position.coords.longitude },
+          position.coords.speed ?? undefined,
+        ),
     );
     // 기동 대기 중 구독자가 전부 떠났으면 바로 끈다.
     if (listeners.size === 0) {

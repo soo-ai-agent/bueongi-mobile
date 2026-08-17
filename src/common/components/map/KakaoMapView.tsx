@@ -13,6 +13,8 @@ interface Props {
   markers: MapMarker[];
   path?: LatLng[]; // 경로가 없는 화면(홈)에는 그릴 선이 없음
   currentLocation?: LatLng; // 위치 권한이 없거나 첫 측위 전이면 없음
+  /** 이동 중이면 지도 부엉이가 날갯짓한다 — 멈춰 있을 때는 조용히 떠 있는다. */
+  currentLocationMoving?: boolean;
   heading?: number; // 방향 센서를 안 읽는 화면에서는 없음
   showLocationControls?: boolean; // 지도 컨트롤을 얹지 않는 화면이 있음
   locationControlsBottomInset?: number; // 아래에 시트가 없는 화면은 안 넘김
@@ -38,6 +40,7 @@ export function KakaoMapView({
   markers,
   path = NO_PATH,
   currentLocation,
+  currentLocationMoving = false,
   heading = 0,
   showLocationControls = false,
   locationControlsBottomInset = 0,
@@ -47,8 +50,8 @@ export function KakaoMapView({
   style,
 }: Props): ReactElement {
   const map: KakaoMapViewState = useKakaoMapView({
-    center, level, markers, path, currentLocation, heading, poiCardTopInset, fitPathBottomInset,
-    onPoiCardHeightChange
+    center, level, markers, path, currentLocation, currentLocationMoving, heading, poiCardTopInset,
+    fitPathBottomInset, onPoiCardHeightChange
   });
 
   if (!KAKAO_JS_KEY) {

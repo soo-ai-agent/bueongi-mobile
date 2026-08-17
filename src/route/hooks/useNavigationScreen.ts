@@ -11,7 +11,7 @@ import { sanitizePhone } from "../../common/utils/contactValidation";
 import { loadContacts, type EmergencyContact } from "../../common/lib/storage";
 import { type LatLng, type NativeDestination, type RouteOption } from "../../common/types/types";
 import { haversineMeters, pathLengthMeters, remainingPath } from "../../common/utils/geo";
-import { formatDistanceKo, parseEtaMinutes } from "../lib/routeProgress";
+import { computeRouteRemaining, formatDistanceKo, parseEtaMinutes } from "../lib/routeProgress";
 import { useOffRouteReroute } from "./useOffRouteReroute";
 import { preloadInterstitial } from "../lib/interstitial";
 import { expectedArrivalAt, msUntilCheckIn } from "../lib/arrivalCheckIn";
@@ -47,6 +47,8 @@ export interface NavigationScreenNavigation {
 export interface NavigationScreenState {
   livePosition: LatLng;
   heading: number;
+  /** 걷는 중인지 — 지도 부엉이가 이때만 날갯짓한다. */
+  isMoving: boolean;
   mapCenter: LatLng;
   mapMarkers: MapMarker[];
   /** 경로 상세 좌표열이 없으면 직선으로 그린다. */
@@ -180,7 +182,7 @@ export function useNavigationScreen(
     };
   }, []);
   // 실시간 GPS 추적(위치·방위·단계 전진·권한 알림)은 단일책임 훅이 소유한다.
-  const { livePosition, heading, currentStepIdx, resetStepIndex } = useNavigationGps({
+  const { livePosition, heading, isMoving, currentStepIdx, resetStepIndex } = useNavigationGps({
     initialPosition: origin, steps, onGeoFix: onOffRouteGeoFix
   });
   resetStepIndexRef.current = resetStepIndex;
@@ -210,8 +212,20 @@ export function useNavigationScreen(
         : 0,
     [routePath, livePosition],
   );
-  const remainingDistanceM = stepRemaining.dist > 0 ? stepRemaining.dist : pathRemainingM;
-  const remainingTimeS = stepRemaining.time;
+  // 경로 전체 합계 — 남은 거리를 시간으로 환산할 평균 보행 페이스의 근거.
+  const routeTotal = useMemo(
+    () =>
+      steps.reduce(
+        (acc, step) => ({ distanceM: acc.distanceM + step.distanceM, timeS: acc.timeS + step.timeS }),
+        { distanceM: 0, timeS: 0 },
+      ),
+    [steps],
+  );
+  const { distanceM: remainingDistanceM, timeS: remainingTimeS } = computeRouteRemaining(
+    pathRemainingM,
+    { distanceM: stepRemaining.dist, timeS: stepRemaining.time },
+    routeTotal,
+  );
   const displayPath = useMemo(
     () =>
       routePath && routePath.length >= 2 && livePosition
@@ -362,7 +376,7 @@ export function useNavigationScreen(
   };
 
   return {
-    livePosition, heading, mapCenter, mapMarkers, displayPath, minutesLeft, distanceText,
+    livePosition, heading, isMoving, mapCenter, mapMarkers, displayPath, minutesLeft, distanceText,
     guideText, guideDistanceText,
     checkInOpen, closeCheckIn, poiCardHeight, changePoiCardHeight, isGuardianWatching, shareStatus,
     primaryContact, hasPrimaryContact: primaryContact.phone.length > 0, emergencyOpen,

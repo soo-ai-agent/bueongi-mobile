@@ -31,12 +31,20 @@ export function buildKakaoMapHtml(jsKey: string): string {
     #poi-phone{display:none;width:max-content;margin-top:8px;padding:5px 9px;border-radius:8px;background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.35);color:#93c5fd;font-size:12px;font-weight:800;text-decoration:none;}
     #poi-close{width:28px;height:28px;border:0;border-radius:9999px;background:transparent;color:#94a3b8;font-size:20px;line-height:24px;}
     /* 부엉이 마커 — 눈 깜빡임·고갯짓은 이미지(Noto 애니메이션 이모지)가 하고, 여기서는 지도 위를
-       떠다니는 움직임(위아래 부유 + 좌우 갸웃)과 그 아래 그림자 호흡을 얹어 살아 있게 만든다. */
+       떠다니는 움직임과 그림자 호흡을 얹는다. 걷는 중(.moving)에는 날개를 펴고 저어 나는 모습이 된다. */
     @keyframes owl-float{0%,100%{transform:translateY(0) rotate(-3deg);}50%{transform:translateY(-6px) rotate(3deg);}}
+    @keyframes owl-fly{0%,100%{transform:translateY(0) rotate(-2deg);}50%{transform:translateY(-10px) rotate(2deg);}}
     @keyframes owl-shadow{0%,100%{transform:scaleX(1);opacity:.34;}50%{transform:scaleX(.72);opacity:.2;}}
+    @keyframes owl-wing-l{from{transform:rotate(14deg);}to{transform:rotate(-40deg);}}
+    @keyframes owl-wing-r{from{transform:rotate(-14deg);}to{transform:rotate(40deg);}}
     .owl-wrap{position:relative;width:56px;height:62px;}
     .owl-fly{position:absolute;top:0;left:0;width:56px;height:56px;animation:owl-float 2.2s ease-in-out infinite;}
+    .owl-wrap.moving .owl-fly{animation:owl-fly 1s ease-in-out infinite;}
     .owl-shadow{position:absolute;bottom:2px;left:14px;width:28px;height:6px;border-radius:9999px;background:#0b1220;filter:blur(2px);animation:owl-shadow 2.2s ease-in-out infinite;}
+    .owl-wing{display:none;position:absolute;top:20px;width:20px;height:13px;background:linear-gradient(115deg,#b5835a,#8d5b34);}
+    .owl-wrap.moving .owl-wing{display:block;}
+    .owl-wing-l{left:-9px;border-radius:90% 10% 100% 30%/80% 20% 100% 40%;transform-origin:100% 80%;animation:owl-wing-l .3s ease-in-out infinite alternate;}
+    .owl-wing-r{right:-9px;border-radius:10% 90% 30% 100%/20% 80% 40% 100%;transform-origin:0% 80%;animation:owl-wing-r .3s ease-in-out infinite alternate;}
   </style>
 </head>
 <body>
@@ -83,9 +91,11 @@ export function buildKakaoMapHtml(jsKey: string): string {
         + '</div>';
     }
 
-    function markerHtml(type) {
+    function markerHtml(type, moving) {
       if (type === 'me') {
-        return '<div class="owl-wrap" style="transform:translate(-50%,-72%)"><div class="owl-shadow"></div><img class="owl-fly" src="${OWL_MARKER_DATA_URI}" alt="현재 위치"/></div>';
+        return '<div class="owl-wrap' + (moving ? ' moving' : '') + '" style="transform:translate(-50%,-72%)">'
+          + '<div class="owl-shadow"></div><div class="owl-wing owl-wing-l"></div><div class="owl-wing owl-wing-r"></div>'
+          + '<img class="owl-fly" src="${OWL_MARKER_DATA_URI}" alt="현재 위치"/></div>';
       }
       if (type === 'start') {
         return labelPin('출발', '#10b981');
@@ -214,7 +224,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
       var selectedMarker = null;
       (payload.markers || []).forEach(function (m) {
         var el = document.createElement('div');
-        el.innerHTML = markerHtml(m.type);
+        el.innerHTML = markerHtml(m.type, payload.moving);
         if (isSafetySpot(m)) {
           el.style.cursor = 'pointer';
           el.addEventListener('click', function () { showPopup(m); });

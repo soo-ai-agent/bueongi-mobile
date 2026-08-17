@@ -12,6 +12,9 @@ import type { LatLng, NavStep } from "../../common/types/types";
 
 /** 다음 단계 지점 접근 판정 반경(m) — 이 안에 들어오면 단계를 전진한다. */
 const STEP_ADVANCE_METERS: number = 15;
+/** 이동 판정 속도(m/s). 켜지는 문턱과 꺼지는 문턱을 벌려 걷다 멈출 때 표시가 깜빡이지 않게 한다. */
+const MOVING_ON_MPS: number = 0.7;
+const MOVING_OFF_MPS: number = 0.3;
 
 export interface NavigationGpsParams {
   initialPosition: LatLng;
@@ -23,6 +26,8 @@ export interface NavigationGpsParams {
 export interface NavigationGpsState {
   livePosition: LatLng;
   heading: number;
+  /** 걷는 중인지 — 지도 부엉이가 이때만 날갯짓한다. */
+  isMoving: boolean;
   currentStepIdx: number;
   /** 재탐색으로 경로가 바뀌면 단계 인덱스를 처음으로 되돌린다. */
   resetStepIndex: () => void;
@@ -42,6 +47,7 @@ export function useNavigationGps({
   );
   const [heading, setHeading] = useState(0);
   const [currentStepIdx, setCurrentStepIdx] = useState(0);
+  const [isMoving, setMoving] = useState(false);
 
   const stepsRef = useRef(steps);
   useEffect(() => {
@@ -71,7 +77,8 @@ export function useNavigationGps({
     void refreshUserLocation();
 
     const unsubscribe = subscribeUserLocation({
-      onFix: (current) => {
+      onFix: (current, speedMps) => {
+        setMoving((prev) => (prev ? speedMps > MOVING_OFF_MPS : speedMps > MOVING_ON_MPS));
         setLivePosition((prev) =>
           prev && prev.lat === current.lat && prev.lng === current.lng ? prev : current,
         );
@@ -119,5 +126,5 @@ export function useNavigationGps({
     setCurrentStepIdx(0);
   };
 
-  return { livePosition, heading, currentStepIdx, resetStepIndex };
+  return { livePosition, heading, isMoving, currentStepIdx, resetStepIndex };
 }
