@@ -2,6 +2,7 @@ import { colors } from "../../common/lib/theme";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { styles } from "./OnboardingScreen.styles";
+import { PrimaryButton } from "../components/PrimaryButton";
 import { PermissionStatus } from "../enums/onboarding";
 import { useOnboarding } from "../hooks/useOnboarding";
 import { TOTAL_STEPS, PERMISSION_STEP, GUARDIAN_STEP } from "../lib/onboardingSlides";
@@ -138,31 +139,5 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
         )}
       </View>
     </SafeAreaView>
-  );
-}
-
-function PrimaryButton({
-  label,
-  onPress,
-  disabled,
-}: {
-  label: string;
-  onPress: () => void;
-  // 생략하면 눌리는 버튼이다.
-  disabled?: boolean;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      accessibilityRole="button"
-      style={({ pressed }) => [
-        styles.cta,
-        pressed && styles.ctaPressed,
-        disabled && styles.ctaDisabled,
-      ]}
-    >
-      <Text style={styles.ctaText}>{label}</Text>
-    </Pressable>
   );
 }

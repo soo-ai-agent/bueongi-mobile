@@ -79,13 +79,6 @@ export const styles = StyleSheet.create({
   },
   dotActive: { width: 24, backgroundColor: colors.blue },
   dotPast: { backgroundColor: "rgba(96,165,250,0.4)" },
-  cta: {
-    width: "100%", backgroundColor: colors.primary, borderRadius: radius.md, paddingVertical: 18,
-    alignItems: "center"
-  },
-  ctaPressed: { opacity: 0.85 },
-  ctaDisabled: { opacity: 0.6 },
-  ctaText: { color: colors.primaryInk, fontSize: 18, fontWeight: "800" },
   textLink: {
     color: colors.textDim, fontSize: 14, fontWeight: "500", paddingVertical: spacing(1)
   },
