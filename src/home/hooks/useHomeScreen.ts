@@ -7,11 +7,14 @@ import type { SavedPlaceSlot } from "../../common/types/types";
 import { useUserLocation } from "../../common/hooks/useUserLocation";
 import type { LatLng } from "../../common/types/types";
 import { notify } from "../../common/lib/notify";
+import { LocationResultMessages } from "../../common/enums/messages";
 import { getOriginErrorMessage } from "../../common/lib/location";
 import { useDoubleBackExit } from "../../common/hooks/useDoubleBackExit";
 
 /** 현재 위치를 못 얻었을 때의 지도 중심 — 서울 도심(시청 인근). */
 const DEFAULT_MAP_CENTER: LatLng = { lat: 37.5665, lng: 126.978 };
+/** 이 시간 안에 첫 위치가 안 오면 "못 잡았다"로 알린다(권한은 있는데 신호가 없는 조용한 실패 대비). */
+const NO_FIX_TIMEOUT_MS: number = 12_000;
 
 export interface HomeScreenState {
   here: LatLng;
@@ -39,6 +42,21 @@ export function useHomeScreen(): HomeScreenState {
       notify.locationError(getOriginErrorMessage(error));
     }
   }, [error]);
+
+  // 무응답 워치독 — 권한도 통과하고 에러도 없는데 첫 위치가 영영 안 오는 경우(실내·GPS 미지원 기기·
+  // 에뮬레이터)를 조용히 넘기지 않는다. 위치가 오면 타이머가 해제된다.
+  useEffect(() => {
+    if (position || homeLocationFailureNotified) {
+      return;
+    }
+    const watchdog = setTimeout(() => {
+      if (!homeLocationFailureNotified) {
+        homeLocationFailureNotified = true;
+        notify.locationError(LocationResultMessages.TRACKING_FAILED);
+      }
+    }, NO_FIX_TIMEOUT_MS);
+    return () => clearTimeout(watchdog);
+  }, [position]);
 
   useFocusEffect(
     useCallback(() => {
