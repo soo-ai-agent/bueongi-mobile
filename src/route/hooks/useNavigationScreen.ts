@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Linking, Share } from "react-native";
-import * as Location from "expo-location";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import type { MapMarker } from "../../common/types/map";
-import { EmergencyResultMessages, LocationResultMessages, ShareResultMessages } from "../../common/enums/messages";
+import { EmergencyResultMessages, ShareResultMessages } from "../../common/enums/messages";
 import { notify } from "../../common/lib/notify";
 import { sanitizePhone } from "../../common/utils/contactValidation";
 import { loadContacts, type EmergencyContact } from "../../common/lib/storage";
@@ -15,8 +14,8 @@ import { preloadInterstitial } from "../lib/interstitial";
 import { expectedArrivalAt, msUntilCheckIn } from "../lib/arrivalCheckIn";
 import { ShareStatus, useShareSession } from "../../share/hooks/useShareSession";
 import { MapMarkerType } from "../../common/enums/map";
+import { useNavigationGps } from "./useNavigationGps";
 
-const STEP_ADVANCE_METERS: number = 15;
 const ARRIVAL_METERS: number = 30;
 const ARRIVAL_CONFIRM_SAMPLES: number = 2;
 
@@ -80,9 +79,6 @@ export function useNavigationScreen(
   const { route: initialRoute, origin, destination } = params;
   const [routeOption, setRouteOption] = useState<RouteOption>(initialRoute);
   const [routeOrigin, setRouteOrigin] = useState<LatLng>(origin);
-  const [livePosition, setLivePosition] = useState<LatLng>(origin);
-  const [heading, setHeading] = useState(0);
-  const [currentStepIdx, setCurrentStepIdx] = useState(0);
   const [timeLeft, setTimeLeft] = useState(() => parseEtaMinutes(initialRoute.time, 24));
   const [checkInOpen, setCheckInOpen] = useState(false);
   const [emergencyOpen, setEmergencyOpen] = useState(false);
@@ -132,6 +128,51 @@ export function useNavigationScreen(
       ),
     [routeOption],
   );
+  const arrivedRef = useRef(false);
+  const arrivalStreakRef = useRef(0);
+  // 단계 리셋은 아래 GPS 훅이 소유한다 — 훅 생성 순서(이탈 훅 → GPS 훅) 때문에 ref 로 배선한다.
+  const resetStepIndexRef = useRef<() => void>(() => {});
+  const onOffRouteGeoFix = useOffRouteReroute({
+    isTripActive: true,
+    destination,
+    routePath,
+    currentType: routeOption.type,
+    onRerouted: (next, current) => {
+      setRouteOption(next);
+      setRouteOrigin(current);
+      resetStepIndexRef.current();
+      setTimeLeft((prev) => parseEtaMinutes(next.time, prev));
+    },
+    onRerouteFailed: () => {
+      console.warn("[길안내] 경로 재탐색 실패 — 기존 경로 유지");
+    },
+  });
+  useEffect(() => {
+    void activateKeepAwakeAsync();
+    return () => {
+      void deactivateKeepAwake();
+    };
+  }, []);
+  useEffect(() => {
+    preloadInterstitial();
+  }, []);
+  useEffect(() => {
+    let active: boolean = true;
+    void loadContacts().then((contacts) => {
+      if (active && contacts.length > 0) {
+        setPrimaryContact(contacts[0]);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+  // 실시간 GPS 추적(위치·방위·단계 전진·권한 알림)은 단일책임 훅이 소유한다.
+  const { livePosition, heading, currentStepIdx, resetStepIndex } = useNavigationGps({
+    initialPosition: origin, steps, onGeoFix: onOffRouteGeoFix
+  });
+  resetStepIndexRef.current = resetStepIndex;
+
   const stepRemaining = useMemo(
     () =>
       steps.slice(currentStepIdx).reduce(
@@ -184,6 +225,7 @@ export function useNavigationScreen(
   }, [routeOrigin, destination, livePosition, safetySpotMarkers]);
 
   const mapCenter: LatLng = livePosition ?? routeOrigin ?? destinationPoint;
+
   const distanceText: string =
     remainingDistanceM > 0 ? formatDistanceKo(remainingDistanceM) : routeOption.dist;
   const minutesLeft: number =
@@ -194,27 +236,7 @@ export function useNavigationScreen(
     remainingTimeS,
     initialEtaMin,
   );
-  const stepsRef = useRef(steps);
-  useEffect(() => {
-    stepsRef.current = steps;
-  }, [steps]);
-  const arrivedRef = useRef(false);
-  const arrivalStreakRef = useRef(0);
-  const onOffRouteGeoFix = useOffRouteReroute({
-    isTripActive: true,
-    destination,
-    routePath,
-    currentType: routeOption.type,
-    onRerouted: (next, current) => {
-      setRouteOption(next);
-      setRouteOrigin(current);
-      setCurrentStepIdx(0);
-      setTimeLeft((prev) => parseEtaMinutes(next.time, prev));
-    },
-    onRerouteFailed: () => {
-      console.warn("[길안내] 경로 재탐색 실패 — 기존 경로 유지");
-    },
-  });
+
   const handleArrived = useCallback(() => {
     if (arrivedRef.current) {
       return;
@@ -224,94 +246,6 @@ export function useNavigationScreen(
     setCheckInOpen(false);
     navigation.goToArrived(destination.name);
   }, [destination.name, endShareSession, navigation]);
-  useEffect(() => {
-    void activateKeepAwakeAsync();
-    return () => {
-      void deactivateKeepAwake();
-    };
-  }, []);
-  useEffect(() => {
-    preloadInterstitial();
-  }, []);
-  useEffect(() => {
-    let active: boolean = true;
-    void loadContacts().then((contacts) => {
-      if (active && contacts.length > 0) {
-        setPrimaryContact(contacts[0]);
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
-  useEffect(() => {
-    let subscription: Location.LocationSubscription | undefined;
-    let headingSubscription: Location.LocationSubscription | undefined;
-    let cancelled: boolean = false;
-    const start = async () => {
-      let permission: Location.LocationPermissionResponse;
-      try {
-        permission = await Location.requestForegroundPermissionsAsync();
-      } catch {
-        notify.locationError(LocationResultMessages.PERMISSION_CHECK_FAILED);
-        return;
-      }
-      if (permission.status !== Location.PermissionStatus.GRANTED) {
-        notify.locationPermission(LocationResultMessages.PERMISSION_REQUIRED);
-        return;
-      }
-      try {
-        [subscription, headingSubscription] = await Promise.all([
-          Location.watchPositionAsync(
-            {
-              accuracy: Location.Accuracy.Balanced, timeInterval: 3000, distanceInterval: 5
-            },
-            (position) => {
-              const current = {
-                lat: position.coords.latitude, lng: position.coords.longitude
-              };
-              setLivePosition((prev) =>
-                prev && prev.lat === current.lat && prev.lng === current.lng ? prev : current,
-              );
-              onOffRouteGeoFix(current);
-              setCurrentStepIdx((prev) => {
-                const stepList = stepsRef.current;
-                if (stepList.length === 0 || prev >= stepList.length - 1) {
-                  return prev;
-                }
-                const nextStep = stepList[prev + 1];
-                const distance: number = haversineMeters(current, {
-                  lat: nextStep.lat, lng: nextStep.lng
-                });
-                return distance < STEP_ADVANCE_METERS
-                  ? Math.min(prev + 1, stepList.length - 1)
-                  : prev;
-              });
-            },
-          ),
-          Location.watchHeadingAsync((result) => {
-            const nextHeading = result.trueHeading >= 0 ? result.trueHeading : result.magHeading;
-            setHeading(nextHeading);
-          }),
-        ]);
-      } catch {
-        notify.locationError(LocationResultMessages.TRACKING_FAILED);
-        return;
-      }
-      if (cancelled) {
-        subscription.remove();
-        headingSubscription.remove();
-        subscription = undefined;
-        headingSubscription = undefined;
-      }
-    };
-    void start();
-    return () => {
-      cancelled = true;
-      subscription?.remove();
-      headingSubscription?.remove();
-    };
-  }, [onOffRouteGeoFix]);
   useEffect(() => {
     if (!livePosition || arrivedRef.current) {
       return;
