@@ -41,21 +41,24 @@ export function buildKakaoMapHtml(jsKey: string): string {
     .owl-fly{position:absolute;top:0;left:0;width:56px;height:56px;animation:owl-float 2.2s ease-in-out infinite;}
     .owl-wrap.moving .owl-fly{animation:owl-fly 1s ease-in-out infinite;}
     .owl-shadow{position:absolute;bottom:2px;left:14px;width:28px;height:6px;border-radius:9999px;background:#0b1220;filter:blur(2px);animation:owl-shadow 2.2s ease-in-out infinite;}
-    .owl-wing{display:none;position:absolute;top:20px;width:20px;height:13px;background:linear-gradient(115deg,#b5835a,#8d5b34);}
+    /* 날개 — 부엉이 그림에서 뽑은 색(#d0a87f→#7a5a44)으로 짧고 통통하게. 어깨에서 아래로 젓고,
+       스트로크 끝에 살짝 눌리게(scaleY) 해 뻣뻣하지 않다. 걷는 중에만 편다. */
+    .owl-wing{display:none;position:absolute;top:20px;width:19px;height:15px;
+      background:linear-gradient(150deg,#d0a87f,#7a5a44);box-shadow:inset 0 -1px 2px rgba(0,0,0,.18);}
     .owl-wrap.moving .owl-wing{display:block;}
-    .owl-wing-l{left:-9px;border-radius:90% 10% 100% 30%/80% 20% 100% 40%;transform-origin:100% 80%;animation:owl-wing-l .3s ease-in-out infinite alternate;}
-    .owl-wing-r{right:-9px;border-radius:10% 90% 30% 100%/20% 80% 40% 100%;transform-origin:0% 80%;animation:owl-wing-r .3s ease-in-out infinite alternate;}
+    .owl-wing-l{left:-10px;border-radius:90% 25% 80% 30%/85% 30% 75% 35%;transform-origin:92% 62%;animation:owl-wing-l .32s ease-in-out infinite alternate;}
+    .owl-wing-r{right:-10px;border-radius:25% 90% 30% 80%/30% 85% 35% 75%;transform-origin:8% 62%;animation:owl-wing-r .32s ease-in-out infinite alternate;}
     /* 진행 방향 빔 — 부엉이 발밑에서 가는 쪽으로 퍼지는 부채꼴. 방향을 아는 동안만 그린다. */
-    /* 진행 방향 — 부엉이 몸 중심(28,28)을 축으로 방위만큼 돌려, 가는 쪽에 화살표를 세운다.
-       옅은 부채꼴은 밝은 지도에서 묻혀 읽히지 않아 쓰지 않는다. 흰 테두리를 둘러 어느 배경에서도 보이게 한다. */
+    /* 방향 삼각형 — 부엉이 몸 중심(28,28)을 축으로 휴대폰이 향한 방위만큼 돌아, 부엉이 주위를 돈다.
+       걷는 중에만 그린다(멈춰 있을 때 도는 삼각형은 뜻이 없다). 흰 테두리로 밝은 지도에서도 읽히게. */
     .owl-dir{position:absolute;left:50%;top:28px;width:0;height:0;transform-origin:0 0;}
-    .owl-dir-arrow{position:absolute;left:-13px;top:-52px;width:0;height:0;
-      border-left:13px solid transparent;border-right:13px solid transparent;border-bottom:21px solid #ffffff;
-      filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));}
-    .owl-dir-arrow:after{content:"";position:absolute;left:-9px;top:4px;width:0;height:0;
-      border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:15px solid #10b981;}
+    .owl-dir-arrow{position:absolute;left:-8px;top:-42px;width:0;height:0;
+      border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:13px solid #ffffff;
+      filter:drop-shadow(0 1px 2px rgba(0,0,0,.4));}
+    .owl-dir-arrow:after{content:"";position:absolute;left:-5.5px;top:3px;width:0;height:0;
+      border-left:5.5px solid transparent;border-right:5.5px solid transparent;border-bottom:9px solid #10b981;}
     /* 부엉이 말풍선 — 화면이 주는 한 줄 안내를 부엉이 머리 위에 붙인다. */
-    .owl-bubble{position:absolute;left:50%;bottom:calc(100% - 4px);transform:translateX(-50%);width:max-content;max-width:230px;
+    .owl-bubble{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);width:max-content;max-width:230px;
       padding:9px 12px;background:rgba(15,23,42,.95);border:1px solid rgba(16,185,129,.5);border-radius:14px;
       box-shadow:0 6px 16px rgba(0,0,0,.35);color:#f8fafc;font-size:12px;line-height:1.45;text-align:center;}
     .owl-bubble b{display:block;font-size:13px;font-weight:800;margin-bottom:2px;}
@@ -111,14 +114,14 @@ export function buildKakaoMapHtml(jsKey: string): string {
       if (type === 'me') {
         var moving = payload.moving;
         // 방향은 진행 방위(course) 기준 — 지도가 회전해도 마커가 함께 돌아 화면 기준이 맞는다.
-        var beam = typeof payload.course === 'number'
-          ? '<div class="owl-dir" style="transform:rotate(' + payload.course + 'deg)"><div class="owl-dir-arrow"></div></div>'
+        var direction = moving && typeof payload.deviceHeading === 'number'
+          ? '<div class="owl-dir" style="transform:rotate(' + payload.deviceHeading + 'deg)"><div class="owl-dir-arrow"></div></div>'
           : '';
         var bubble = payload.bubbleTitle
           ? '<div class="owl-bubble"><b>' + payload.bubbleTitle + '</b>' + (payload.bubbleText || '') + '</div>'
           : '';
         return '<div class="owl-wrap' + (moving ? ' moving' : '') + '" style="transform:translate(-50%,-72%)">'
-          + beam + bubble
+          + direction + bubble
           + '<div class="owl-shadow"></div><div class="owl-wing owl-wing-l"></div><div class="owl-wing owl-wing-r"></div>'
           + '<img class="owl-fly" src="${OWL_MARKER_DATA_URI}" alt="현재 위치"/></div>';
       }

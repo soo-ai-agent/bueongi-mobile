@@ -17,8 +17,8 @@ export interface KakaoMapViewParams {
   currentLocation: LatLng | undefined; // 위치 권한이 없거나 첫 측위 전이면 없음
   /** 이동 중이면 지도 부엉이가 날갯짓한다. */
   currentLocationMoving: boolean;
-  /** 진행 방위(도) — 모르면 없음(방향 빔을 그리지 않는다). */
-  currentLocationCourseDeg: number | undefined;
+  /** 휴대폰이 향한 방위(도) — 이동 중일 때 부엉이 주위 삼각형이 이 방향을 가리킨다. */
+  deviceHeadingDeg: number;
   /** 부엉이 말풍선 — 빈 문자열이면 그리지 않는다. */
   currentLocationBubbleTitle: string;
   currentLocationBubbleText: string;
@@ -54,20 +54,20 @@ export function useKakaoMapView(params: KakaoMapViewParams): KakaoMapViewState {
 
   const {
     center, level, markers, path, poiCardTopInset, fitPathBottomInset, currentLocationMoving,
-    currentLocationCourseDeg, currentLocationBubbleTitle, currentLocationBubbleText
+    deviceHeadingDeg, currentLocationBubbleTitle, currentLocationBubbleText
   } = params;
   const payload: string = useMemo<string>(
     function buildRenderPayload(): string {
       return JSON.stringify({
         center, level, markers, path, poiCardTop: poiCardTopInset,
         fitBottom: fitPathBottomInset, fitTop: poiCardTopInset, moving: currentLocationMoving,
-        course: currentLocationCourseDeg, bubbleTitle: currentLocationBubbleTitle,
+        deviceHeading: deviceHeadingDeg, bubbleTitle: currentLocationBubbleTitle,
         bubbleText: currentLocationBubbleText
       });
     },
     [
       center, level, markers, path, poiCardTopInset, fitPathBottomInset, currentLocationMoving,
-      currentLocationCourseDeg, currentLocationBubbleTitle, currentLocationBubbleText
+      deviceHeadingDeg, currentLocationBubbleTitle, currentLocationBubbleText
     ],
   );
 

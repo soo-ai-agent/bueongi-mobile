@@ -20,7 +20,6 @@ export function NavigationScreen({ navigation, route }: Props) {
     livePosition,
     heading,
     isMoving,
-    courseDeg,
     mapCenter,
     mapMarkers,
     displayPath,
@@ -66,7 +65,6 @@ export function NavigationScreen({ navigation, route }: Props) {
         path={displayPath}
         currentLocation={livePosition}
         currentLocationMoving={isMoving}
-        {...(courseDeg === undefined ? {} : { currentLocationCourseDeg: courseDeg })}
         heading={heading}
         showLocationControls
         poiCardTopInset={insets.top + MAP_TOP_CONTROLS_HEIGHT}

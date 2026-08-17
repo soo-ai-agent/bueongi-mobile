@@ -20,6 +20,8 @@ export interface HomeScreenState {
   here: LatLng;
   hasCurrentLocation: boolean;
   heading: number;
+  /** 걷는 중인지 — 지도 부엉이가 이때만 날갯짓하고 방향 삼각형을 띄운다. */
+  isMoving: boolean;
   shortcuts: SavedPlaceSlot[];
 }
 
@@ -31,7 +33,7 @@ export function useHomeScreen(): HomeScreenState {
   useDoubleBackExit();
   // 위치는 싱글톤 저장소 구독 — 캐시로 즉시 중심을 잡고 이어지는 fix 로 따라간다.
   // 위치 획득이 실패해도 홈은 그대로 쓸 수 있어야 한다(안전 앱).
-  const { position, error } = useUserLocation();
+  const { position, isMoving, error } = useUserLocation();
   const [heading, setHeading] = useState(0);
   const [shortcuts, setShortcuts] = useState<SavedPlaceSlot[]>([]);
 
@@ -89,6 +91,6 @@ export function useHomeScreen(): HomeScreenState {
 
   return {
     here: position ?? DEFAULT_MAP_CENTER, hasCurrentLocation: position !== undefined, heading,
-    shortcuts
+    isMoving, shortcuts
   };
 }
