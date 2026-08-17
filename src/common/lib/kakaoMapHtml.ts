@@ -200,6 +200,9 @@ export function buildKakaoMapHtml(jsKey: string): string {
 
     // 같은 경로를 다시 맞추지 않기 위한 표식 — 위치 갱신 때마다 화면이 튀면 사용자가 지도를 못 본다.
     var lastFitKey = '';
+    // 사용자가 지도를 끌면 자동 따라가기를 멈춘다 — 안 그러면 다음 위치 갱신이 지도를 도로 끌어당겨
+    // 주변을 볼 수 없다. '현재 위치로 이동'(__centerOn)을 누르면 다시 따라간다.
+    var followsUser = true;
 
     /**
      * 출발지·도착지·경로 전체가 시트 위 보이는 영역에 들어오게 맞춘다(fitBottom 을 준 화면만).
@@ -243,7 +246,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
       }
       if (!map) { return; }
       clear();
-      if (!fitToPath(payload)) {
+      if (!fitToPath(payload) && followsUser) {
         var c = payload.center;
         map.setCenter(new kakao.maps.LatLng(c.lat, c.lng));
         map.setLevel(payload.level);
@@ -284,6 +287,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
 
     window.__update = function (payload) { render(payload); };
     window.__centerOn = function (point) {
+      followsUser = true;
       if (map) { map.setCenter(new kakao.maps.LatLng(point.lat, point.lng)); }
     };
     window.__setHeading = function (heading) {
@@ -303,6 +307,9 @@ export function buildKakaoMapHtml(jsKey: string): string {
         map = new kakao.maps.Map(document.getElementById('map'), {
           center: new kakao.maps.LatLng(start.center.lat, start.center.lng), level: start.level || 4
         });
+        // 손으로 끌거나 확대/축소하면 그 화면을 유지한다(따라가기 해제).
+        kakao.maps.event.addListener(map, 'dragstart', function () { followsUser = false; });
+        kakao.maps.event.addListener(map, 'zoom_start', function () { followsUser = false; });
         render(start);
       });
     }
