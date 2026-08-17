@@ -100,6 +100,14 @@ export function NavigationScreen({ navigation, route }: Props) {
           </View>
         )}
 
+        {shareStatus === ShareStatus.FAILED && (
+          <View style={styles.shareExpiredBanner}>
+            <Text style={styles.shareExpiredText}>
+              공유 링크를 만들지 못했어요 · 보호자에게 위치가 공유되지 않아요
+            </Text>
+          </View>
+        )}
+
         {shareStatus === ShareStatus.DELAYED && (
           <View style={styles.shareDelayedBanner}>
             <Text style={styles.shareDelayedText}>

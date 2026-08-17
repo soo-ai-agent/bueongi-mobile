@@ -63,6 +63,10 @@ export function useShareSession(
         setActiveShare(created);
         await saveActiveShare(created);
       } catch {
+        if (!cancelled) {
+          // 링크가 없으면 보호자에게 아무것도 전달되지 않는다 — 조용히 넘기지 않고 배너로 알린다.
+          setShareStatus(ShareStatus.FAILED);
+        }
         return;
       }
     };

@@ -8,4 +8,5 @@ export enum ShareStatus {
   OK = "ok",
   DELAYED = "delayed",
   EXPIRED = "expired",
+  FAILED = "failed",
 }
