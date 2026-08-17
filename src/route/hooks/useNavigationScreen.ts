@@ -47,8 +47,6 @@ export interface NavigationScreenNavigation {
 export interface NavigationScreenState {
   livePosition: LatLng;
   heading: number;
-  /** 걷는 중인지 — 지도 부엉이가 이때만 날갯짓한다. */
-  isMoving: boolean;
   /** 진행 방위(도) — 지도 방향 빔. 멈춰 있거나 알 수 없으면 없음. */
   courseDeg: number | undefined;
   mapCenter: LatLng;
@@ -184,7 +182,7 @@ export function useNavigationScreen(
     };
   }, []);
   // 실시간 GPS 추적(위치·방위·단계 전진·권한 알림)은 단일책임 훅이 소유한다.
-  const { livePosition, heading, isMoving, courseDeg, currentStepIdx, resetStepIndex } = useNavigationGps({
+  const { livePosition, heading, courseDeg, currentStepIdx, resetStepIndex } = useNavigationGps({
     initialPosition: origin, steps, onGeoFix: onOffRouteGeoFix
   });
   resetStepIndexRef.current = resetStepIndex;
@@ -380,7 +378,7 @@ export function useNavigationScreen(
   };
 
   return {
-    livePosition, heading, isMoving, courseDeg, mapCenter, mapMarkers, displayPath, minutesLeft,
+    livePosition, heading, courseDeg, mapCenter, mapMarkers, displayPath, minutesLeft,
     distanceText,
     guideText, guideDistanceText,
     checkInOpen, closeCheckIn, poiCardHeight, changePoiCardHeight, isGuardianWatching, shareStatus,

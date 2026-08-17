@@ -2,6 +2,7 @@ import { MapWebViewMessageType } from "../enums/map";
 import { colors } from "./theme";
 import { MARKER_BORDER, MARKER_GLYPH, MARKER_HINT, MARKER_LABEL } from "./kakaoMapMarkers";
 import { OWL_MARKER_DATA_URI } from "./owlMarkerImage";
+import { OWL_STATIC_DATA_URI } from "./owlStaticImage";
 
 /**
  * 카카오 지도를 띄우는 WebView 문서. RN 은 아래 세 창구로만 이 문서와 이야기한다(경계 계약).
@@ -41,13 +42,17 @@ export function buildKakaoMapHtml(jsKey: string): string {
     .owl-fly{position:absolute;top:0;left:0;width:56px;height:56px;animation:owl-float 2.2s ease-in-out infinite;}
     .owl-wrap.moving .owl-fly{animation:owl-fly 1s ease-in-out infinite;}
     .owl-shadow{position:absolute;bottom:2px;left:14px;width:28px;height:6px;border-radius:9999px;background:#0b1220;filter:blur(2px);animation:owl-shadow 2.2s ease-in-out infinite;}
-    /* 날개 — 부엉이 그림에서 뽑은 색(#d0a87f→#7a5a44)으로 짧고 통통하게. 어깨에서 아래로 젓고,
-       스트로크 끝에 살짝 눌리게(scaleY) 해 뻣뻣하지 않다. 걷는 중에만 편다. */
-    .owl-wing{display:none;position:absolute;top:20px;width:19px;height:15px;
-      background:linear-gradient(150deg,#d0a87f,#7a5a44);box-shadow:inset 0 -1px 2px rgba(0,0,0,.18);}
+    /* 날개 — 부엉이 그림에서 뽑은 접힌 날개 색(#6e4f44)과 외곽선 톤(#5a3d34)을 그대로 쓴다.
+       몸통에 절반 넘게 겹쳐 어깨에서 나오게 두어야 한 마리로 읽힌다(따로 뜬 덩어리로 보이지 않게). */
+    .owl-wing{display:none;position:absolute;top:22px;width:24px;height:16px;box-sizing:border-box;
+      background:#6e4f44;border:2px solid #5a3d34;}
     .owl-wrap.moving .owl-wing{display:block;}
-    .owl-wing-l{left:-10px;border-radius:90% 25% 80% 30%/85% 30% 75% 35%;transform-origin:92% 62%;animation:owl-wing-l .32s ease-in-out infinite alternate;}
-    .owl-wing-r{right:-10px;border-radius:25% 90% 30% 80%/30% 85% 35% 75%;transform-origin:8% 62%;animation:owl-wing-r .32s ease-in-out infinite alternate;}
+    .owl-wing-l{left:-12px;border-radius:100% 30% 85% 25%/95% 35% 80% 30%;transform-origin:100% 50%;animation:owl-wing-l .32s ease-in-out infinite alternate;}
+    .owl-wing-r{right:-12px;border-radius:30% 100% 25% 85%/35% 95% 30% 80%;transform-origin:0% 50%;animation:owl-wing-r .32s ease-in-out infinite alternate;}
+    /* 날갯짓 중에는 몸을 정지 프레임으로 바꾼다 — 몸이 따로 움직이면 날개가 붙어 보이지 않는다. */
+    .owl-still{display:none;position:absolute;top:0;left:0;width:56px;height:56px;z-index:2;}
+    .owl-wrap.moving .owl-still{display:block;}
+    .owl-wrap.moving .owl-fly{display:none;}
     /* 진행 방향 빔 — 부엉이 발밑에서 가는 쪽으로 퍼지는 부채꼴. 방향을 아는 동안만 그린다. */
     /* 방향 삼각형 — 부엉이 몸 중심(28,28)을 축으로 휴대폰이 향한 방위만큼 돌아, 부엉이 주위를 돈다.
        길안내처럼 방향을 봐야 하는 화면만 켠다(홈은 끈다). 흰 테두리로 밝은 지도에서도 읽히게. */
@@ -123,7 +128,8 @@ export function buildKakaoMapHtml(jsKey: string): string {
         return '<div class="owl-wrap' + (moving ? ' moving' : '') + '" style="transform:translate(-50%,-72%)">'
           + direction + bubble
           + '<div class="owl-shadow"></div><div class="owl-wing owl-wing-l"></div><div class="owl-wing owl-wing-r"></div>'
-          + '<img class="owl-fly" src="${OWL_MARKER_DATA_URI}" alt="현재 위치"/></div>';
+          + '<img class="owl-fly" src="${OWL_MARKER_DATA_URI}" alt="현재 위치"/>'
+          + '<img class="owl-still" src="${OWL_STATIC_DATA_URI}" alt=""/></div>';
       }
       if (type === 'start') {
         return labelPin('출발', '#10b981');
