@@ -73,6 +73,15 @@ async function ensureWatch(): Promise<void> {
         "위치 권한이 거부되었어요. 설정에서 위치 권한을 허용하거나, 출발지를 직접 선택해 주세요.",
       );
     }
+    // watch 는 기기·에뮬레이터에 따라 첫 통지가 늦다 — 원샷으로 즉시 한 번 잡아 화면이 빨리 사용자
+    // 위치로 가게 한다. 원샷 실패는 무시(watch 가 계속 시도하고, 무응답은 화면 워치독이 알린다).
+    void Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced })
+      .then((position) => {
+        if (!lastFix) {
+          publishFix({ lat: position.coords.latitude, lng: position.coords.longitude });
+        }
+      })
+      .catch(() => {});
     const subscription: Location.LocationSubscription = await Location.watchPositionAsync(
       { accuracy: Location.Accuracy.Balanced, timeInterval: 3000, distanceInterval: 5 },
       (position) => publishFix({ lat: position.coords.latitude, lng: position.coords.longitude }),
