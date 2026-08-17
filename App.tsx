@@ -27,10 +27,10 @@ export type { RootStackParamList } from "./src/common/types/navigationTypes";
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 /**
- * 하단 탭 3화면(홈·자주 가는 곳·내 정보)은 형제 화면 전환이라 push 의 좌우 슬라이드가 어색하다 —
- * 탭바 전환·복귀가 전부 크로스페이드로 붙게 화면 단위로 지정한다(과업 흐름 화면은 슬라이드 유지).
+ * 하단 탭 3화면(홈·자주 가는 곳·내 정보)과 경로 선택은 push 의 좌우 슬라이드가 어색하다 —
+ * 전환·복귀가 전부 크로스페이드로 붙게 화면 단위로 지정한다(그 외 과업 흐름 화면은 슬라이드 유지).
  */
-const TAB_SCREEN_OPTIONS = { animation: "fade" } as const;
+const FADE_SCREEN_OPTIONS = { animation: "fade" } as const;
 const SPLASH_DURATION_MS = 3_000;
 
 export default function App() {
@@ -83,14 +83,14 @@ export default function App() {
               />
             )}
           </Stack.Screen>
-          <Stack.Screen name="Home" component={HomeScreen} options={TAB_SCREEN_OPTIONS} />
+          <Stack.Screen name="Home" component={HomeScreen} options={FADE_SCREEN_OPTIONS} />
           <Stack.Screen name="Navigation" component={NavigationScreen} />
           <Stack.Screen
             name="EmergencyContacts"
             component={EmergencyContactScreen}
-            options={TAB_SCREEN_OPTIONS}
+            options={FADE_SCREEN_OPTIONS}
           />
-          <Stack.Screen name="SavedPlaces" component={SavedPlacesScreen} options={TAB_SCREEN_OPTIONS} />
+          <Stack.Screen name="SavedPlaces" component={SavedPlacesScreen} options={FADE_SCREEN_OPTIONS} />
           <Stack.Screen name="AppLegal" component={AppLegalScreen} />
           <Stack.Screen name="Arrived" component={ArrivalCompleteScreen} />
           <Stack.Screen
@@ -101,6 +101,7 @@ export default function App() {
           <Stack.Screen
             name="RouteComparison"
             component={RouteComparisonScreen}
+            options={FADE_SCREEN_OPTIONS}
           />
           <Stack.Screen name="RouteDetail" component={RouteDetailScreen} />
         </Stack.Navigator>
