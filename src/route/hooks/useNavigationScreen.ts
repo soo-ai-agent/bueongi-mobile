@@ -13,7 +13,7 @@ import { type LatLng, type NativeDestination, type RouteOption } from "../../com
 import { haversineMeters, pathLengthMeters, remainingPath } from "../../common/utils/geo";
 import { computeRouteRemaining, formatDistanceKo, parseEtaMinutes } from "../lib/routeProgress";
 import { useOffRouteReroute } from "./useOffRouteReroute";
-import { preloadInterstitial, showInterstitial } from "../lib/interstitial";
+import { preloadInterstitial, showInterstitial } from "../../common/lib/ads/interstitial";
 import { expectedArrivalAt, msUntilCheckIn } from "../lib/arrivalCheckIn";
 import { ShareStatus, useShareSession } from "../../share/hooks/useShareSession";
 import { MapMarkerType } from "../../common/enums/map";

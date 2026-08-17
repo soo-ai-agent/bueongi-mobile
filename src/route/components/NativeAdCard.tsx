@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { Image, Text, View } from "react-native";
 import type { NativeAd } from "react-native-google-mobile-ads";
-import { getAdMob } from "../lib/admob";
-import { resolveAdUnitId } from "../lib/adUnit";
-import { recordAdImpression } from "../lib/impression";
+import { getAdMob } from "../../common/lib/ads/admob";
+import { resolveAdUnitId } from "../../common/lib/ads/adUnit";
+import { recordAdImpression } from "../../common/lib/ads/impression";
 import { styles } from "./NativeAdCard.styles";
-import { AdPlacement } from "../enums/ads";
+import { AdPlacement } from "../../common/enums/ads";
 export function NativeAdCard({ admobNativeId }: { admobNativeId: string }) {
   const admob = getAdMob();
   const adUnitId: string = admob ? resolveAdUnitId(admobNativeId, admob.TestIds.NATIVE) : "";

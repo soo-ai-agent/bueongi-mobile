@@ -24,6 +24,7 @@ import "./src/share/api/backgroundShareLocation";
 import { AppLegalScreen } from "./src/legal/screens/AppLegalScreen";
 import { ConfirmDialogHost } from "./src/common/components/modal/ConfirmDialogHost";
 import { warmUpUserLocation } from "./src/common/lib/locationStore";
+import { initializeAds } from "./src/common/lib/ads/admob";
 export type { RootStackParamList } from "./src/common/types/navigationTypes";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -41,6 +42,8 @@ export default function App() {
   useEffect(() => {
     // 스플래시가 떠 있는 동안 위치를 미리 데운다 — 홈이 뜨는 순간 지도가 사용자 위치에 있게.
     warmUpUserLocation();
+    // 광고 SDK 초기화 — 이걸 안 하면 배너·전면 광고가 요청조차 되지 않는다.
+    initializeAds();
     let active: boolean = true;
     Promise.all([
       hasSeenOnboarding(),

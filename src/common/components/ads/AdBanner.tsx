@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { getAdMob } from "../../../route/lib/admob";
-import { recordAdImpression } from "../../../route/lib/impression";
-import { AdPlacement } from "../../../route/enums/ads";
-import { resolveAdUnitId } from "../../../route/lib/adUnit";
+import { getAdMob } from "../../lib/ads/admob";
+import { recordAdImpression } from "../../lib/ads/impression";
+import { AdPlacement } from "../../enums/ads";
+import { resolveAdUnitId } from "../../lib/ads/adUnit";
 import { ADMOB_BANNER_ID } from "../../lib/config";
 import { styles } from "./AdBanner.styles";
 
@@ -35,7 +35,13 @@ export function AdBanner() {
           setLoaded(true);
           recordAdImpression(AdPlacement.BANNER);
         }}
-        onAdFailedToLoad={() => setLoaded(false)}
+        onAdFailedToLoad={(error: Error) => {
+          setLoaded(false);
+          if (__DEV__) {
+            // 광고는 조용히 실패해도 사용자 흐름에 지장이 없지만, 왜 안 나오는지는 개발 중에 보여야 한다.
+            console.warn("[배너 광고] 로드 실패", error);
+          }
+        }}
       />
     </View>
   );
