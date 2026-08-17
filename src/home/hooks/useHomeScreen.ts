@@ -1,11 +1,12 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import * as Location from "expo-location";
 import { loadSavedPlaces } from "../../common/lib/appData";
 import { savedPlaceShortcuts, type SavedPlaceShortcut } from "../components/HomeShortcuts";
-import { getCurrentOrigin } from "../../common/lib/location";
+import { useUserLocation } from "../../common/hooks/useUserLocation";
 import type { LatLng } from "../../common/types/types";
 import { notify } from "../../common/lib/notify";
+import { getOriginErrorMessage } from "../../common/lib/location";
 import { useDoubleBackExit } from "../../common/hooks/useDoubleBackExit";
 
 /** 현재 위치를 못 얻었을 때의 지도 중심 — 서울 도심(시청 인근). */
@@ -24,31 +25,24 @@ let homeLocationFailureNotified = false;
 export function useHomeScreen(): HomeScreenState {
   // 홈은 스택 뿌리 — 뒤로가기 첫 누름엔 종료 안내 토스트, 2초 안 재누름만 종료.
   useDoubleBackExit();
+  // 위치는 싱글톤 저장소 구독 — 캐시로 즉시 중심을 잡고 이어지는 fix 로 따라간다.
   // 위치 획득이 실패해도 홈은 그대로 쓸 수 있어야 한다(안전 앱).
-  const [here, setHere] = useState<LatLng>(DEFAULT_MAP_CENTER);
-  const [hasCurrentLocation, setHasCurrentLocation] = useState(false);
+  const { position, error } = useUserLocation();
   const [heading, setHeading] = useState(0);
   const [shortcuts, setShortcuts] = useState<SavedPlaceShortcut[]>([]);
+
+  useEffect(() => {
+    // 기본 중심(서울 도심)으로 폴백하되 실패를 숨기지 않는다 — 조용히 두면 엉뚱한 도시 지도를 정상으로 믿는다.
+    if (error && !homeLocationFailureNotified) {
+      homeLocationFailureNotified = true;
+      notify.locationError(getOriginErrorMessage(error));
+    }
+  }, [error]);
 
   useFocusEffect(
     useCallback(() => {
       let active: boolean = true;
       let headingSubscription: Location.LocationSubscription | false = false;
-      void getCurrentOrigin()
-        .then((origin) => {
-          if (active) {
-            setHere(origin);
-            setHasCurrentLocation(true);
-          }
-        })
-        .catch((error: Error) => {
-          // 기본 중심(서울 도심)으로 폴백하되 실패를 숨기지 않는다 — 조용히 두면 엉뚱한 도시 지도를 정상으로 믿는다.
-          // 홈은 포커스마다 재조회하므로 세션당 1회만 알린다.
-          if (!homeLocationFailureNotified) {
-            homeLocationFailureNotified = true;
-            notify.locationError(error.message);
-          }
-        });
       void loadSavedPlaces().then((savedPlaces) => {
         if (active) {
           setShortcuts(savedPlaceShortcuts(savedPlaces));
@@ -74,5 +68,8 @@ export function useHomeScreen(): HomeScreenState {
     }, []),
   );
 
-  return { here, hasCurrentLocation, heading, shortcuts };
+  return {
+    here: position ?? DEFAULT_MAP_CENTER, hasCurrentLocation: position !== undefined, heading,
+    shortcuts
+  };
 }

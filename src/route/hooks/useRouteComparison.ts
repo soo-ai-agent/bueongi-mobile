@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { commitRecentDestination, loadSelectedDestination } from "../../common/lib/appData";
 import type { MapMarker } from "../../common/types/map";
-import { getCurrentOrigin, getOriginErrorMessage } from "../../common/lib/location";
+import { getOriginErrorMessage } from "../../common/lib/location";
+import { getCurrentUserLocation } from "../../common/lib/locationStore";
 import { useSafeRoutes } from "./useSafeRoutes";
 import { type LatLng, type NativeDestination, type RouteMapPoi, type RouteOption } from "../../common/types/types";
 import { MapMarkerType } from "../../common/enums/map";
@@ -101,7 +102,7 @@ export function useRouteComparison(
     setOriginLoading(true);
     setOriginError("");
     try {
-      setOrigin(await getCurrentOrigin());
+      setOrigin(await getCurrentUserLocation());
     } catch (error) {
       setOriginError(
         getOriginErrorMessage(error instanceof Error ? error : new Error("현재 위치 확인 실패")),

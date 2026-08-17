@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import * as Location from "expo-location";
 import { notify } from "../../common/lib/notify";
 import { LocationResultMessages } from "../../common/enums/messages";
+import { OriginFailureCode } from "../../common/enums/location";
+import { CurrentOriginError, getOriginErrorMessage } from "../../common/lib/location";
+import { subscribeUserLocation } from "../../common/lib/locationStore";
 import { haversineMeters } from "../../common/utils/geo";
 import type { LatLng, NavStep } from "../../common/types/types";
 
@@ -24,8 +27,8 @@ export interface NavigationGpsState {
 }
 
 /**
- * 길안내 GPS 추적의 단일책임 훅 — 권한 확인·실시간 위치/방위 구독·다음 단계 전진을 소유한다.
- * 권한·추적 실패는 조용히 삼키지 않고 Alert 로 알린다.
+ * 길안내 GPS 추적의 단일책임 훅 — 위치는 싱글톤 저장소(locationStore) 구독으로 받고,
+ * 방위 구독과 다음 단계 전진을 소유한다. 권한·추적 실패는 조용히 삼키지 않고 Alert 로 알린다.
  * 구독은 마운트 시 1회 — 단계 전진은 함수형 업데이트(+stepsRef)로 최신 상태를 읽는다.
  */
 export function useNavigationGps({
@@ -41,73 +44,66 @@ export function useNavigationGps({
   }, [steps]);
   const onGeoFixRef = useRef(onGeoFix);
   onGeoFixRef.current = onGeoFix;
+  // 실패 알림 1회 제한 — 저장소가 재시도할 때마다 같은 Alert 가 반복되지 않게.
+  const gpsWarnedRef = useRef(false);
 
   useEffect(() => {
-    let subscription: Location.LocationSubscription | undefined;
-    let headingSubscription: Location.LocationSubscription | undefined;
-    let cancelled: boolean = false;
-    const start = async () => {
-      let permission: Location.LocationPermissionResponse;
-      try {
-        permission = await Location.requestForegroundPermissionsAsync();
-      } catch {
-        notify.locationError(LocationResultMessages.PERMISSION_CHECK_FAILED);
+    const notifyOnce = (error: Error): void => {
+      if (gpsWarnedRef.current) {
         return;
       }
-      if (permission.status !== Location.PermissionStatus.GRANTED) {
+      gpsWarnedRef.current = true;
+      const permissionDenied: boolean =
+        error instanceof CurrentOriginError && error.code === OriginFailureCode.PERMISSION_DENIED;
+      if (permissionDenied) {
         notify.locationPermission(LocationResultMessages.PERMISSION_REQUIRED);
         return;
       }
-      try {
-        [subscription, headingSubscription] = await Promise.all([
-          Location.watchPositionAsync(
-            {
-              accuracy: Location.Accuracy.Balanced, timeInterval: 3000, distanceInterval: 5
-            },
-            (position) => {
-              const current = {
-                lat: position.coords.latitude, lng: position.coords.longitude
-              };
-              setLivePosition((prev) =>
-                prev && prev.lat === current.lat && prev.lng === current.lng ? prev : current,
-              );
-              onGeoFixRef.current(current);
-              setCurrentStepIdx((prev) => {
-                const stepList = stepsRef.current;
-                if (stepList.length === 0 || prev >= stepList.length - 1) {
-                  return prev;
-                }
-                const nextStep = stepList[prev + 1];
-                const distance: number = haversineMeters(current, {
-                  lat: nextStep.lat, lng: nextStep.lng
-                });
-                return distance < STEP_ADVANCE_METERS
-                  ? Math.min(prev + 1, stepList.length - 1)
-                  : prev;
-              });
-            },
-          ),
-          Location.watchHeadingAsync((result) => {
-            const nextHeading = result.trueHeading >= 0 ? result.trueHeading : result.magHeading;
-            setHeading(nextHeading);
-          }),
-        ]);
-      } catch {
-        notify.locationError(LocationResultMessages.TRACKING_FAILED);
-        return;
-      }
-      if (cancelled) {
-        subscription.remove();
-        headingSubscription.remove();
-        subscription = undefined;
-        headingSubscription = undefined;
-      }
+      notify.locationError(getOriginErrorMessage(error));
     };
-    void start();
+
+    const unsubscribe = subscribeUserLocation({
+      onFix: (current) => {
+        setLivePosition((prev) =>
+          prev && prev.lat === current.lat && prev.lng === current.lng ? prev : current,
+        );
+        onGeoFixRef.current(current);
+        setCurrentStepIdx((prev) => {
+          const stepList = stepsRef.current;
+          if (stepList.length === 0 || prev >= stepList.length - 1) {
+            return prev;
+          }
+          const nextStep = stepList[prev + 1];
+          const distance: number = haversineMeters(current, {
+            lat: nextStep.lat, lng: nextStep.lng
+          });
+          return distance < STEP_ADVANCE_METERS ? Math.min(prev + 1, stepList.length - 1) : prev;
+        });
+      },
+      onError: notifyOnce,
+    });
+
+    // 방위(나침반)는 길안내 전용이라 저장소 밖에서 이 훅이 직접 구독한다.
+    let headingSubscription: Location.LocationSubscription | undefined;
+    let cancelled: boolean = false;
+    void Location.watchHeadingAsync((result) => {
+      const nextHeading = result.trueHeading >= 0 ? result.trueHeading : result.magHeading;
+      setHeading(nextHeading);
+    })
+      .then((subscription) => {
+        if (cancelled) {
+          subscription.remove();
+          return;
+        }
+        headingSubscription = subscription;
+      })
+      .catch(() => notifyOnce(new Error(LocationResultMessages.TRACKING_FAILED)));
     return () => {
       cancelled = true;
-      subscription?.remove();
-      headingSubscription?.remove();
+      unsubscribe();
+      if (headingSubscription) {
+        headingSubscription.remove();
+      }
     };
   }, []);
 
