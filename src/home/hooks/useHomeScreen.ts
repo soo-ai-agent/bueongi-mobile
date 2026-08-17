@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import * as Location from "expo-location";
-import { loadSavedPlaces } from "../../common/lib/appData";
-import { savedPlaceShortcuts, type SavedPlaceShortcut } from "../components/HomeShortcuts";
+import { loadSavedPlaceSlots } from "../../common/lib/appData";
+import { savedPlaceShortcuts } from "../components/HomeShortcuts";
+import type { SavedPlaceSlot } from "../../common/types/types";
 import { useUserLocation } from "../../common/hooks/useUserLocation";
 import type { LatLng } from "../../common/types/types";
 import { notify } from "../../common/lib/notify";
@@ -16,7 +17,7 @@ export interface HomeScreenState {
   here: LatLng;
   hasCurrentLocation: boolean;
   heading: number;
-  shortcuts: SavedPlaceShortcut[];
+  shortcuts: SavedPlaceSlot[];
 }
 
 // 포커스마다 같은 Alert 가 반복되지 않게 세션당 1회만 알린다.
@@ -29,7 +30,7 @@ export function useHomeScreen(): HomeScreenState {
   // 위치 획득이 실패해도 홈은 그대로 쓸 수 있어야 한다(안전 앱).
   const { position, error } = useUserLocation();
   const [heading, setHeading] = useState(0);
-  const [shortcuts, setShortcuts] = useState<SavedPlaceShortcut[]>([]);
+  const [shortcuts, setShortcuts] = useState<SavedPlaceSlot[]>([]);
 
   useEffect(() => {
     // 기본 중심(서울 도심)으로 폴백하되 실패를 숨기지 않는다 — 조용히 두면 엉뚱한 도시 지도를 정상으로 믿는다.
@@ -43,9 +44,9 @@ export function useHomeScreen(): HomeScreenState {
     useCallback(() => {
       let active: boolean = true;
       let headingSubscription: Location.LocationSubscription | false = false;
-      void loadSavedPlaces().then((savedPlaces) => {
+      void loadSavedPlaceSlots().then((slots) => {
         if (active) {
-          setShortcuts(savedPlaceShortcuts(savedPlaces));
+          setShortcuts(savedPlaceShortcuts(slots));
         }
       });
       void Location.watchHeadingAsync((result) => {

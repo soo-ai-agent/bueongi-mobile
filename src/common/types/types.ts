@@ -16,6 +16,13 @@ export interface SavedPlace {
   lat: number;
   lng: number;
 }
+/** 자주 가는 장소 한 칸 — 이름·이모지는 사용자가 자유롭게 정한다. 미등록이면 place 가 빈 장소. */
+export interface SavedPlaceSlot {
+  id: string;
+  icon: string;
+  label: string;
+  place: SavedPlace;
+}
 export interface NavStep {
   index: number;
   lat: number;

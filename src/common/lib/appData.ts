@@ -1,26 +1,22 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { type NativeDestination, type SavedPlace } from "../types/types";
+import { type NativeDestination, type SavedPlace, type SavedPlaceSlot } from "../types/types";
 import { isShareExpired, type CreateShareResponse } from "../../share/api/share";
-import { SavedPlaceKey } from "../enums/place";
 import { PersistResult, SavePlaceResult } from "../enums/store";
-const SAVED_PLACES_KEY: string = "bueongi-saved-places-v1";
+const SAVED_PLACES_V1_KEY: string = "bueongi-saved-places-v1";
+const SAVED_PLACE_SLOTS_KEY: string = "bueongi-saved-places-v2";
 const RECENTS_KEY: string = "bueongi-recent-destinations-v1";
 const SELECTED_DEST_KEY: string = "bueongi-selected-destination-v1";
 export const MAX_RECENTS: number = 10;
-export const SAVED_PLACE_KEYS: readonly SavedPlaceKey[] = [
-  SavedPlaceKey.HOME,
-  SavedPlaceKey.SCHOOL,
-  SavedPlaceKey.WORK,
-];
-
-export type SavedPlaces = Record<SavedPlaceKey, SavedPlace>;
+export const MAX_SAVED_PLACE_SLOTS: number = 6;
 
 const EMPTY_SAVED_PLACE: SavedPlace = { name: "", address: "", lat: 0, lng: 0 };
 
-function emptySavedPlaces(): SavedPlaces {
-  return {
-    home: { ...EMPTY_SAVED_PLACE }, school: { ...EMPTY_SAVED_PLACE }, work: { ...EMPTY_SAVED_PLACE }
-  };
+function defaultSlots(): SavedPlaceSlot[] {
+  return [
+    { id: "home", icon: "🏠", label: "집", place: { ...EMPTY_SAVED_PLACE } },
+    { id: "school", icon: "🎓", label: "학교", place: { ...EMPTY_SAVED_PLACE } },
+    { id: "work", icon: "💼", label: "회사", place: { ...EMPTY_SAVED_PLACE } },
+  ];
 }
 
 async function setItem(key: string, value: object): Promise<boolean> {
@@ -32,47 +28,95 @@ async function setItem(key: string, value: object): Promise<boolean> {
   }
 }
 
-export async function loadSavedPlaces(): Promise<SavedPlaces> {
+/** 커스텀 슬롯 도입(v2) 전의 고정 3칸(집·학교·회사) 저장분을 기본 슬롯에 옮겨 담는다. */
+async function migrateFromV1(): Promise<SavedPlaceSlot[]> {
+  const slots: SavedPlaceSlot[] = defaultSlots();
   try {
-    const raw = await AsyncStorage.getItem(SAVED_PLACES_KEY);
+    const raw = await AsyncStorage.getItem(SAVED_PLACES_V1_KEY);
     if (!raw) {
-      return emptySavedPlaces();
+      return slots;
     }
-    const savedPlaces: SavedPlaces = JSON.parse(raw);
-    return savedPlaces;
+    const v1: Record<string, SavedPlace> = JSON.parse(raw);
+    for (const slot of slots) {
+      const place = v1[slot.id];
+      if (place && place.address) {
+        slot.place = place;
+      }
+    }
+    await setItem(SAVED_PLACE_SLOTS_KEY, slots);
+    await AsyncStorage.removeItem(SAVED_PLACES_V1_KEY);
   } catch {
-    return emptySavedPlaces();
+    return slots;
+  }
+  return slots;
+}
+
+export async function loadSavedPlaceSlots(): Promise<SavedPlaceSlot[]> {
+  try {
+    const raw = await AsyncStorage.getItem(SAVED_PLACE_SLOTS_KEY);
+    if (!raw) {
+      return migrateFromV1();
+    }
+    const slots: SavedPlaceSlot[] = JSON.parse(raw);
+    return slots;
+  } catch {
+    return defaultSlots();
   }
 }
 
-// 장소 미지정(해제)이면 빈 장소로 초기화한다.
-function savedPlaceFromDestination(place?: NativeDestination): SavedPlace {
-  if (!place) {
-    return { ...EMPTY_SAVED_PLACE };
-  }
+export interface SavedPlaceSlotsOutcome {
+  result: SavePlaceResult;
+  slots: SavedPlaceSlot[];
+}
+
+async function persistSlots(slots: SavedPlaceSlot[]): Promise<SavedPlaceSlotsOutcome> {
+  const persisted: boolean = await setItem(SAVED_PLACE_SLOTS_KEY, slots);
   return {
-    name: place.name, address: place.address, lat: place.lat, lng: place.lng
+    result: persisted ? SavePlaceResult.SAVED : SavePlaceResult.SAVED_NOT_PERSISTED, slots
   };
 }
 
-export interface SetSavedPlaceOutcome {
-  result: SavePlaceResult;
-  savedPlaces: SavedPlaces;
-}
-export async function setSavedPlace(
-  key: SavedPlaceKey,
+export async function setSlotPlace(
+  slotId: string,
   // 생략은 해당 슬롯 해제(빈 장소 저장) — 해제 호출부가 있다.
   place?: NativeDestination,
-): Promise<SetSavedPlaceOutcome> {
-  const current: SavedPlaces = await loadSavedPlaces();
-  const next: SavedPlaces = {
-    ...current, [key]: savedPlaceFromDestination(place)
-  };
-  const persisted: boolean = await setItem(SAVED_PLACES_KEY, next);
-  return {
-    result: persisted ? SavePlaceResult.SAVED : SavePlaceResult.SAVED_NOT_PERSISTED,
-    savedPlaces: next
-  };
+): Promise<SavedPlaceSlotsOutcome> {
+  const current: SavedPlaceSlot[] = await loadSavedPlaceSlots();
+  const saved: SavedPlace = place
+    ? { name: place.name, address: place.address, lat: place.lat, lng: place.lng }
+    : { ...EMPTY_SAVED_PLACE };
+  const next: SavedPlaceSlot[] = [];
+  for (const slot of current) {
+    next.push(slot.id === slotId ? { ...slot, place: saved } : slot);
+  }
+  return persistSlots(next);
+}
+
+export async function addSavedPlaceSlot(icon: string, label: string): Promise<SavedPlaceSlotsOutcome> {
+  const current: SavedPlaceSlot[] = await loadSavedPlaceSlots();
+  const id: string = `slot-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6)}`;
+  const next: SavedPlaceSlot[] = [
+    ...current, { id, icon, label, place: { ...EMPTY_SAVED_PLACE } }
+  ];
+  return persistSlots(next);
+}
+
+export async function updateSavedPlaceSlotMeta(
+  slotId: string,
+  icon: string,
+  label: string,
+): Promise<SavedPlaceSlotsOutcome> {
+  const current: SavedPlaceSlot[] = await loadSavedPlaceSlots();
+  const next: SavedPlaceSlot[] = [];
+  for (const slot of current) {
+    next.push(slot.id === slotId ? { ...slot, icon, label } : slot);
+  }
+  return persistSlots(next);
+}
+
+export async function removeSavedPlaceSlot(slotId: string): Promise<SavedPlaceSlotsOutcome> {
+  const current: SavedPlaceSlot[] = await loadSavedPlaceSlots();
+  return persistSlots(current.filter((slot) => slot.id !== slotId));
 }
 
 export async function loadRecentDestinations(): Promise<NativeDestination[]> {

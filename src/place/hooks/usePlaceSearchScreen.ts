@@ -1,17 +1,10 @@
 import { useEffect, useState } from "react";
 import { PlaceResultMessages } from "../../common/enums/messages";
-import { loadRecentDestinations, setSavedPlace, setSelectedDestination } from "../../common/lib/appData";
+import { loadRecentDestinations, setSlotPlace, setSelectedDestination } from "../../common/lib/appData";
 import { notify } from "../../common/lib/notify";
 import { usePlaceSearch } from "./usePlaceSearch";
 import { type LatLng, type NativeDestination } from "../../common/types/types";
-import { SavedPlaceKey } from "../../common/enums/place";
 import { SavePlaceResult } from "../../common/enums/store";
-
-const SAVED_PLACE_LABELS: Record<SavedPlaceKey, string> = {
-  [SavedPlaceKey.HOME]: "집",
-  [SavedPlaceKey.SCHOOL]: "학교",
-  [SavedPlaceKey.WORK]: "회사",
-};
 
 export interface PlaceSearchNavigation {
   goToRouteComparisonWithOrigin: (origin: LatLng) => void;
@@ -46,11 +39,11 @@ function buildPlaceholder(asOrigin: boolean, saveLabel: string): string {
 
 export function usePlaceSearchScreen(
   // 저장 자리를 고른 진입에만 실린다.
-  params: { saveAs?: SavedPlaceKey; asOrigin: boolean },
+  params: { saveAs?: { slotId: string; label: string }; asOrigin: boolean },
   navigation: PlaceSearchNavigation,
 ): PlaceSearchScreenState {
   const { saveAs, asOrigin } = params;
-  const saveLabel: string = saveAs ? SAVED_PLACE_LABELS[saveAs] : "";
+  const saveLabel: string = saveAs ? saveAs.label : "";
   const [keyword, setKeyword] = useState("");
 
   const changeKeyword = (value: string): void => {
@@ -78,7 +71,7 @@ export function usePlaceSearchScreen(
       return;
     }
     if (saveAs) {
-      const { result } = await setSavedPlace(saveAs, place);
+      const { result } = await setSlotPlace(saveAs.slotId, place);
       if (result === SavePlaceResult.SAVED_NOT_PERSISTED) {
         notify.info(PlaceResultMessages.SAVE_FAILED);
       }

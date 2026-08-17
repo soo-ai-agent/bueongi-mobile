@@ -1,5 +1,4 @@
 import type { LatLng, NativeDestination, RouteOption } from "./types";
-import { SavedPlaceKey } from "../enums/place";
 export type { NativeDestination } from "./types";
 
 export type RootStackParamList = {
@@ -26,7 +25,7 @@ export type RootStackParamList = {
     | undefined;
   PlaceSearch:
     | {
-        saveAs?: SavedPlaceKey; // 자주 가는 장소 등록 모드로 들어올 때만 있음
+        saveAs?: { slotId: string; label: string }; // 자주 가는 장소 등록 모드로 들어올 때만 있음
         asOrigin?: boolean; // 출발지를 고르러 들어올 때만 있음
         currentOrigin?: LatLng; // 출발지를 이미 잡은 화면에서 들어올 때만 있음
       }
