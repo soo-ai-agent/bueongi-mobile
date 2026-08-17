@@ -53,6 +53,10 @@ export interface NavigationScreenState {
   displayPath: LatLng[] | undefined;
   minutesLeft: number;
   distanceText: string;
+  /** 다음 안내 문구 — 단계 정보가 없는 경로(폴백)면 빈 문자열이라 화면이 안내를 그리지 않는다. */
+  guideText: string;
+  /** 다음 안내 지점까지 남은 거리 표기. guideText 가 비면 함께 빈다. */
+  guideDistanceText: string;
   checkInOpen: boolean;
   closeCheckIn: () => void;
   poiCardHeight: number;
@@ -180,6 +184,13 @@ export function useNavigationScreen(
     initialPosition: origin, steps, onGeoFix: onOffRouteGeoFix
   });
   resetStepIndexRef.current = resetStepIndex;
+
+  // 다음 안내 지점 — 단계 전진 판정이 steps[currentStepIdx + 1] 도달로 이뤄지므로 그 지점이 다음 지시다.
+  const nextStep = steps[currentStepIdx + 1] ?? steps[currentStepIdx];
+  const guideText: string = nextStep ? nextStep.description.trim() : "";
+  const guideDistanceText: string = nextStep
+    ? formatDistanceKo(haversineMeters(livePosition, { lat: nextStep.lat, lng: nextStep.lng }))
+    : "";
 
   const stepRemaining = useMemo(
     () =>
@@ -352,6 +363,7 @@ export function useNavigationScreen(
 
   return {
     livePosition, heading, mapCenter, mapMarkers, displayPath, minutesLeft, distanceText,
+    guideText, guideDistanceText,
     checkInOpen, closeCheckIn, poiCardHeight, changePoiCardHeight, isGuardianWatching, shareStatus,
     primaryContact, hasPrimaryContact: primaryContact.phone.length > 0, emergencyOpen,
     openEmergency, closeEmergency, is112ConfirmOpen, open112Confirm, close112Confirm, handleArrived,

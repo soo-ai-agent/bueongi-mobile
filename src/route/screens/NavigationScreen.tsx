@@ -24,6 +24,8 @@ export function NavigationScreen({ navigation, route }: Props) {
     displayPath,
     minutesLeft,
     distanceText,
+    guideText,
+    guideDistanceText,
     checkInOpen,
     closeCheckIn,
     poiCardHeight,
@@ -151,6 +153,14 @@ export function NavigationScreen({ navigation, route }: Props) {
         >
           <Text style={styles.emergencyButtonText}>!</Text>
         </Pressable>
+        {guideText !== "" && (
+          <View style={styles.guideCard}>
+            <Text style={styles.guideDistance}>{guideDistanceText}</Text>
+            <Text style={styles.guideText} numberOfLines={2}>
+              {guideText}
+            </Text>
+          </View>
+        )}
         <View style={[styles.bottomBar, { paddingBottom: spacing(6) + insets.bottom }]}>
           <View style={styles.remainingRow}>
             {minutesLeft > 0 ? (
