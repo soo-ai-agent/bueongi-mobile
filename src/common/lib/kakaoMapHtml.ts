@@ -164,28 +164,35 @@ export function buildKakaoMapHtml(jsKey: string): string {
     var lastFitKey = '';
 
     /**
-     * 경로 전체가 시트 위 보이는 영역에 들어오게 맞춘다(fitBottom 을 준 화면만).
+     * 출발지·도착지·경로 전체가 시트 위 보이는 영역에 들어오게 맞춘다(fitBottom 을 준 화면만).
      * #map 은 회전 대비로 사방 20% 씩 넘쳐 있어, 그 넘침만큼을 여백에 더해야 실제 보이는 영역에 맞는다.
      */
     function fitToPath(payload) {
       var path = payload.path || [];
-      if (!payload.fitBottom || path.length < 2) { return false; }
-      var key = path.length + ':' + path[0].lat + ',' + path[0].lng
-        + ':' + path[path.length - 1].lat + ',' + path[path.length - 1].lng;
+      var ends = (payload.markers || []).filter(function (m) {
+        return m.type === 'start' || m.type === 'end' || m.type === 'me';
+      });
+      var points = path.concat(ends);
+      if (!payload.fitBottom || points.length < 2) { return false; }
+      // 시트 높이가 바뀌면 다시 맞춘다 — 같은 경로라도 가려지는 영역이 달라진다.
+      var key = points.length + ':' + points[0].lat + ',' + points[0].lng
+        + ':' + points[points.length - 1].lat + ',' + points[points.length - 1].lng
+        + ':' + payload.fitBottom;
       if (key === lastFitKey) { return true; }
       lastFitKey = key;
       var bounds = new kakao.maps.LatLngBounds();
-      for (var i = 0; i < path.length; i++) {
-        bounds.extend(new kakao.maps.LatLng(path[i].lat, path[i].lng));
+      for (var i = 0; i < points.length; i++) {
+        bounds.extend(new kakao.maps.LatLng(points[i].lat, points[i].lng));
       }
       var overflowY = window.innerHeight * 0.2;
       var overflowX = window.innerWidth * 0.2;
+      // 마커(출발·도착 말풍선)는 좌표보다 위로 솟아 있어 여백을 조금 더 준다.
       map.setBounds(
         bounds,
-        Math.round(overflowY + (payload.fitTop || 0)),
-        Math.round(overflowX + 24),
-        Math.round(overflowY + payload.fitBottom),
-        Math.round(overflowX + 24)
+        Math.round(overflowY + (payload.fitTop || 0) + 28),
+        Math.round(overflowX + 28),
+        Math.round(overflowY + payload.fitBottom + 16),
+        Math.round(overflowX + 28)
       );
       return true;
     }
