@@ -15,32 +15,33 @@ export const styles = StyleSheet.create({
   backButtonText: {
     color: "#e2e8f0", fontSize: 30, lineHeight: 30, fontWeight: "600"
   },
+  // 배너는 지도 위에 얹히므로 불투명 배경이어야 글자가 읽힌다(반투명은 지도와 섞여 흐려진다).
   watchingBanner: {
-    marginTop: spacing(3), marginHorizontal: spacing(4), backgroundColor: "rgba(16,185,129,0.15)",
-    borderWidth: 1, borderColor: "rgba(16,185,129,0.4)", borderRadius: radius.md,
+    marginTop: spacing(3), marginHorizontal: spacing(4), backgroundColor: "#064e3b",
+    borderWidth: 1, borderColor: colors.primary, borderRadius: radius.md,
     paddingHorizontal: spacing(4), paddingVertical: spacing(3)
   },
   watchingText: {
-    color: colors.primary, fontSize: 14, fontWeight: "700", textAlign: "center"
+    color: "#d1fae5", fontSize: 14, fontWeight: "700", textAlign: "center"
   },
   shareExpiredBanner: {
-    marginTop: spacing(3), marginHorizontal: spacing(4), backgroundColor: "rgba(239,68,68,0.15)",
-    borderWidth: 1, borderColor: "rgba(239,68,68,0.45)", borderRadius: radius.md,
+    marginTop: spacing(3), marginHorizontal: spacing(4), backgroundColor: "#7f1d1d",
+    borderWidth: 1, borderColor: "#fca5a5", borderRadius: radius.md,
     paddingHorizontal: spacing(4), paddingVertical: spacing(3)
   },
   shareExpiredText: {
-    color: "#fca5a5", fontSize: 14, fontWeight: "700", textAlign: "center"
+    color: "#fee2e2", fontSize: 14, fontWeight: "700", textAlign: "center"
   },
   shareDelayedBanner: {
-    marginTop: spacing(3), marginHorizontal: spacing(4), backgroundColor: "rgba(245,158,11,0.15)",
-    borderWidth: 1, borderColor: "rgba(245,158,11,0.45)", borderRadius: radius.md,
+    marginTop: spacing(3), marginHorizontal: spacing(4), backgroundColor: "#78350f",
+    borderWidth: 1, borderColor: colors.amber, borderRadius: radius.md,
     paddingHorizontal: spacing(4), paddingVertical: spacing(3)
   },
   shareDelayedText: {
-    color: colors.amber, fontSize: 14, fontWeight: "700", textAlign: "center"
+    color: "#fef3c7", fontSize: 14, fontWeight: "700", textAlign: "center"
   },
   checkInCard: {
-    marginTop: spacing(3), marginHorizontal: spacing(4), backgroundColor: "rgba(30,41,59,0.96)",
+    marginTop: spacing(3), marginHorizontal: spacing(4), backgroundColor: colors.bgElevated,
     borderWidth: 1, borderColor: "rgba(245,158,11,0.5)", borderRadius: radius.lg,
     paddingHorizontal: spacing(4), paddingVertical: spacing(4)
   },
@@ -77,6 +78,19 @@ export const styles = StyleSheet.create({
   },
   emergencyPressed: {
     opacity: 0.85,
+  },
+  // 다음 안내 — 하단 바 바로 위. 지도 위에 얹히므로 불투명 배경이어야 걸으면서도 읽힌다.
+  guideCard: {
+    marginHorizontal: spacing(4), marginBottom: spacing(3), backgroundColor: colors.bgElevated,
+    borderWidth: 1, borderColor: colors.panelSoft, borderRadius: radius.lg,
+    paddingHorizontal: spacing(4), paddingVertical: spacing(3), flexDirection: "row",
+    alignItems: "center", gap: spacing(3)
+  },
+  guideDistance: {
+    color: colors.primary, fontSize: 18, fontWeight: "800"
+  },
+  guideText: {
+    flex: 1, minWidth: 0, color: colors.text, fontSize: 16, fontWeight: "700", lineHeight: 22
   },
   bottomBar: {
     backgroundColor: colors.panel, borderTopLeftRadius: 32, borderTopRightRadius: 32,
