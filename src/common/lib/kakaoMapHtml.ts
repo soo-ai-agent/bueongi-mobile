@@ -1,11 +1,6 @@
 import { MapWebViewMessageType } from "../enums/map";
 import { colors } from "./theme";
-import {
-  MARKER_BORDER,
-  MARKER_GLYPH,
-  MARKER_HINT,
-  MARKER_LABEL,
-} from "./kakaoMapMarkers";
+import { MARKER_BORDER, MARKER_GLYPH, MARKER_HINT, MARKER_LABEL } from "./kakaoMapMarkers";
 
 /**
  * 카카오 지도를 띄우는 WebView 문서. RN 은 아래 세 창구로만 이 문서와 이야기한다(경계 계약).

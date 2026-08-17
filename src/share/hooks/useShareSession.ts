@@ -1,16 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  AppState,
-  type AppStateStatus,
-  type NativeEventSubscription,
-} from "react-native";
+import { AppState, type AppStateStatus, type NativeEventSubscription } from "react-native";
 import type { LatLng } from "../../common/types/types";
-import { createShare, endShare, getShareWatching, startShareLocationLoop, SHARE_LOCATION_INTERVAL_MS, type CreateShareResponse, type ShareRemaining } from "../api/share";
+import {
+  createShare, endShare, getShareWatching, startShareLocationLoop, SHARE_LOCATION_INTERVAL_MS, type CreateShareResponse, type ShareRemaining
+} from "../api/share";
 import { loadActiveShare, saveActiveShare, clearActiveShare } from "../../common/lib/appData";
 import {
-  requestBackgroundShareLocationPermission,
-  startBackgroundShareLocation,
-  stopBackgroundShareLocation,
+  requestBackgroundShareLocationPermission, startBackgroundShareLocation, stopBackgroundShareLocation
 } from "../api/backgroundShareLocation";
 import { ShareExpiresHours } from "../enums/share";
 import { ShareStatus } from "../enums/share";

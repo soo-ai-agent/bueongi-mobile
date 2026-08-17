@@ -4,11 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { styles } from "./OnboardingScreen.styles";
 import { PermissionStatus } from "../enums/onboarding";
 import { useOnboarding } from "../hooks/useOnboarding";
-import {
-  TOTAL_STEPS,
-  PERMISSION_STEP,
-  GUARDIAN_STEP,
-} from "../lib/onboardingSlides";
+import { TOTAL_STEPS, PERMISSION_STEP, GUARDIAN_STEP } from "../lib/onboardingSlides";
 
 export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
   const {

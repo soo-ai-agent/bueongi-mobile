@@ -1,8 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import {
-  commitRecentDestination,
-  loadSelectedDestination,
-} from "../../common/lib/appData";
+import { commitRecentDestination, loadSelectedDestination } from "../../common/lib/appData";
 import type { MapMarker } from "../../common/types/map";
 import { getCurrentOrigin, getOriginErrorMessage } from "../../common/lib/location";
 import { useSafeRoutes } from "./useSafeRoutes";

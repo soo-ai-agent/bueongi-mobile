@@ -1,11 +1,5 @@
 import type { ReactElement } from "react";
-import {
-  Pressable,
-  Text,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from "react-native";
+import { Pressable, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { WebView } from "react-native-webview";
 import { KAKAO_JS_KEY, WEB_APP_URL } from "../../lib/config";
 import { useKakaoMapView, type KakaoMapViewState } from "../../hooks/useKakaoMapView";

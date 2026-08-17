@@ -2,13 +2,7 @@ import { useEffect, useState } from "react";
 import { ContactResultMessages, contactLimitMessage } from "../../common/enums/messages";
 import { validateContactInput } from "../../common/utils/contactValidation";
 import { notify } from "../../common/lib/notify";
-import {
-  addContact,
-  loadContacts,
-  MAX_CONTACTS,
-  removeContact,
-  type EmergencyContact,
-} from "../../common/lib/storage";
+import { addContact, loadContacts, MAX_CONTACTS, removeContact, type EmergencyContact } from "../../common/lib/storage";
 import { AddContactResult, RemoveContactResult } from "../../common/enums/store";
 
 export interface EmergencyContactsScreenState {

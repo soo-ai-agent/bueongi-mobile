@@ -1,10 +1,6 @@
 import { useEffect, useState } from "react";
 import { PlaceResultMessages } from "../../common/enums/messages";
-import {
-  loadRecentDestinations,
-  setSavedPlace,
-  setSelectedDestination,
-} from "../../common/lib/appData";
+import { loadRecentDestinations, setSavedPlace, setSelectedDestination } from "../../common/lib/appData";
 import { notify } from "../../common/lib/notify";
 import { usePlaceSearch } from "./usePlaceSearch";
 import { type LatLng, type NativeDestination } from "../../common/types/types";

@@ -2,10 +2,7 @@ import { useCallback, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import * as Location from "expo-location";
 import { loadSavedPlaces } from "../../common/lib/appData";
-import {
-  savedPlaceShortcuts,
-  type SavedPlaceShortcut,
-} from "../components/HomeShortcuts";
+import { savedPlaceShortcuts, type SavedPlaceShortcut } from "../components/HomeShortcuts";
 import { getCurrentOrigin } from "../../common/lib/location";
 import type { LatLng } from "../../common/types/types";
 

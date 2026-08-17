@@ -3,11 +3,7 @@ import { Linking, Share } from "react-native";
 import * as Location from "expo-location";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import type { MapMarker } from "../../common/types/map";
-import {
-  EmergencyResultMessages,
-  LocationResultMessages,
-  ShareResultMessages,
-} from "../../common/enums/messages";
+import { EmergencyResultMessages, LocationResultMessages, ShareResultMessages } from "../../common/enums/messages";
 import { notify } from "../../common/lib/notify";
 import { sanitizePhone } from "../../common/utils/contactValidation";
 import { loadContacts, type EmergencyContact } from "../../common/lib/storage";

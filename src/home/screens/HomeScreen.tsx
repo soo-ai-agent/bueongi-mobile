@@ -1,9 +1,5 @@
 import { Pressable, Text, View } from "react-native";
-import {
-  SafeAreaView,
-  useSafeAreaInsets,
-  type EdgeInsets,
-} from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { spacing } from "../../common/lib/theme";
 import { styles } from "./HomeScreen.styles";

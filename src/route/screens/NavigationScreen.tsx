@@ -1,10 +1,6 @@
 import { spacing } from "../../common/lib/theme";
 import { Pressable, Text, View } from "react-native";
-import {
-  SafeAreaView,
-  useSafeAreaInsets,
-  type EdgeInsets,
-} from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { KakaoMapView } from "../../common/components/map/KakaoMapView";
 import { MAP_TOP_CONTROLS_HEIGHT } from "../../common/lib/theme";
