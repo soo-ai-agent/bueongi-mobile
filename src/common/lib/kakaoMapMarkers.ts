@@ -42,7 +42,7 @@ export const MARKER_LABEL: Partial<Record<MapMarkerType, string>> = {
   [MapMarkerType.POLICE]: "지구대·파출소",
   [MapMarkerType.SAFEHOUSE]: "여성안심지킴이집",
   [MapMarkerType.LAMP]: "가로등·조명",
-  [MapMarkerType.PEDESTRIAN_SIGNAL]: "보행 신호등",
+  [MapMarkerType.PEDESTRIAN_SIGNAL]: "보행신호등",
 };
 
 export const MARKER_HINT: Partial<Record<MapMarkerType, string>> = {
