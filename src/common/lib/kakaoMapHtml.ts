@@ -31,14 +31,14 @@ export function buildKakaoMapHtml(jsKey: string): string {
     #poi-phone{display:none;width:max-content;margin-top:8px;padding:5px 9px;border-radius:8px;background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.35);color:#93c5fd;font-size:12px;font-weight:800;text-decoration:none;}
     #poi-close{width:28px;height:28px;border:0;border-radius:9999px;background:transparent;color:#94a3b8;font-size:20px;line-height:24px;}
     /* 나는 부엉이 — 몸통은 아트워크, 날개는 CSS 가 그려 위아래로 젓는다. 활공(상하 부유)과 합쳐 비행처럼 보인다. */
-    /* 활공하는 부엉이 — 앞뒤 날개가 얕게 저으며(활공이라 폭이 작다) 몸 전체가 천천히 뜬다.
+    /* 나는 부엉이 — 몸통 뒤 좌우 날개가 어깨에서 위아래로 젓고(alternate), 몸 전체가 천천히 뜬다.
        transform-origin 은 뷰박스 좌표라 transform-box:view-box 가 필요하다. */
-    @keyframes owl-glide{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
-    @keyframes owl-wing{from{transform:rotate(9deg);}to{transform:rotate(-25deg);}}
-    @keyframes owl-wing-back{from{transform:rotate(-7deg);}to{transform:rotate(14deg);}}
-    .owl-fly{display:block;animation:owl-glide 1.6s ease-in-out infinite;}
-    .owl-wing{transform-box:view-box;transform-origin:64px 50px;animation:owl-wing .5s ease-in-out infinite alternate;}
-    .owl-wing-back{transform-box:view-box;transform-origin:68px 52px;animation:owl-wing-back .5s ease-in-out infinite alternate;}
+    @keyframes owl-glide{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+    @keyframes owl-wing-l{from{transform:rotate(12deg);}to{transform:rotate(-38deg);}}
+    @keyframes owl-wing-r{from{transform:rotate(-12deg);}to{transform:rotate(38deg);}}
+    .owl-fly{display:block;animation:owl-glide 1.5s ease-in-out infinite;}
+    .owl-wing-l{transform-box:view-box;transform-origin:12.5px 15px;animation:owl-wing-l .32s ease-in-out infinite alternate;}
+    .owl-wing-r{transform-box:view-box;transform-origin:23.5px 15px;animation:owl-wing-r .32s ease-in-out infinite alternate;}
   </style>
 </head>
 <body>
