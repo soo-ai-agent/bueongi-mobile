@@ -1,7 +1,7 @@
 import { MapWebViewMessageType } from "../enums/map";
 import { colors } from "./theme";
 import { MARKER_BORDER, MARKER_GLYPH, MARKER_HINT, MARKER_LABEL } from "./kakaoMapMarkers";
-import { OWL_MARKER_SVG } from "./owlMarkerSvg";
+import { OWL_MARKER_DATA_URI } from "./owlMarkerImage";
 
 /**
  * 카카오 지도를 띄우는 WebView 문서. RN 은 아래 세 창구로만 이 문서와 이야기한다(경계 계약).
@@ -30,15 +30,10 @@ export function buildKakaoMapHtml(jsKey: string): string {
     .poi-chip{font-size:11px;font-weight:700;border-radius:6px;padding:3px 6px;background:rgba(71,85,105,.8);}
     #poi-phone{display:none;width:max-content;margin-top:8px;padding:5px 9px;border-radius:8px;background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.35);color:#93c5fd;font-size:12px;font-weight:800;text-decoration:none;}
     #poi-close{width:28px;height:28px;border:0;border-radius:9999px;background:transparent;color:#94a3b8;font-size:20px;line-height:24px;}
-    /* 나는 부엉이 — 몸통은 아트워크, 날개는 CSS 가 그려 위아래로 젓는다. 활공(상하 부유)과 합쳐 비행처럼 보인다. */
-    /* 나는 부엉이 — 몸통 뒤 좌우 날개가 어깨에서 위아래로 젓고(alternate), 몸 전체가 천천히 뜬다.
-       transform-origin 은 뷰박스 좌표라 transform-box:view-box 가 필요하다. */
-    @keyframes owl-glide{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
-    @keyframes owl-wing-l{from{transform:rotate(12deg);}to{transform:rotate(-38deg);}}
-    @keyframes owl-wing-r{from{transform:rotate(-12deg);}to{transform:rotate(38deg);}}
-    .owl-fly{display:block;animation:owl-glide 1.5s ease-in-out infinite;}
-    .owl-wing-l{transform-box:view-box;transform-origin:12.5px 15px;animation:owl-wing-l .32s ease-in-out infinite alternate;}
-    .owl-wing-r{transform-box:view-box;transform-origin:23.5px 15px;animation:owl-wing-r .32s ease-in-out infinite alternate;}
+    /* 부엉이 마커 — 눈 깜빡임·고갯짓은 이미지(Noto 애니메이션 이모지)가 하고,
+       여기서는 지도 위에 떠 있는 느낌만 얹는다. */
+    @keyframes owl-float{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
+    .owl-fly{display:block;width:56px;height:56px;animation:owl-float 2.4s ease-in-out infinite;}
   </style>
 </head>
 <body>
@@ -87,7 +82,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
 
     function markerHtml(type) {
       if (type === 'me') {
-        return '<div style="transform:translate(-50%,-50%);filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))">${OWL_MARKER_SVG}</div>';
+        return '<div style="transform:translate(-50%,-50%);filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))"><img class="owl-fly" src="${OWL_MARKER_DATA_URI}" alt="현재 위치"/></div>';
       }
       if (type === 'start') {
         return labelPin('출발', '#10b981');
