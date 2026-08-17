@@ -48,7 +48,8 @@ export function NavigationScreen({ navigation, route }: Props) {
   } = useNavigationScreen(route.params, {
     goToArrived: (destinationName) => navigation.replace("Arrived", { destinationName }),
     goToEmergencyContacts: () => navigation.navigate("EmergencyContacts"),
-    leave: () => navigation.goBack(),
+    // 안내를 끝내면 홈으로 — 중간 화면(경로 상세)으로 되돌아가면 끝낸 안내가 다시 보인다.
+    leave: () => navigation.reset({ index: 0, routes: [{ name: "Home" }] }),
   });
   const { confirmExit } = useNavigationExit(handleExit);
 
@@ -56,7 +57,7 @@ export function NavigationScreen({ navigation, route }: Props) {
     <View style={styles.root}>
       <KakaoMapView
         center={mapCenter}
-        level={3}
+        level={2}
         markers={mapMarkers}
         path={displayPath}
         currentLocation={livePosition}
@@ -94,7 +95,7 @@ export function NavigationScreen({ navigation, route }: Props) {
           {shareStatus === ShareStatus.EXPIRED && (
             <View style={styles.shareExpiredBanner}>
               <Text style={styles.shareExpiredText}>
-                위치 공유가 만료됐어요 · 뒤로 가 경로를 다시 시작해 주세요
+                위치 공유가 만료됐어요 · 안내를 끝내고 다시 시작해 주세요
               </Text>
             </View>
           )}
