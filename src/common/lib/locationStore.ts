@@ -52,6 +52,23 @@ export function warmUpUserLocation(): void {
     .catch(() => {});
 }
 
+/**
+ * 지금 당장 정밀 위치를 한 번 잡아 구독자 모두에게 알린다 — 길안내 시작처럼 화면이 낡은 위치에서
+ * 출발하면 안 되는 순간에 쓴다(씨앗 fix 는 저정밀이라 수백 m 어긋날 수 있다).
+ * 실패는 삼킨다 — 구독 경로의 오류 알림과 화면 워치독이 이미 사용자에게 알린다.
+ */
+export async function refreshUserLocation(): Promise<void> {
+  try {
+    await requestPermission();
+    const position: Location.LocationObject = await Location.getCurrentPositionAsync({
+      accuracy: Location.Accuracy.High,
+    });
+    publishFix({ lat: position.coords.latitude, lng: position.coords.longitude });
+  } catch {
+    return;
+  }
+}
+
 /** 위치 스트림 구독 — 캐시가 있으면 즉시 1회 전달한다. 반환 함수로 해지한다. */
 export function subscribeUserLocation(listener: UserLocationListener): () => void {
   listeners.add(listener);

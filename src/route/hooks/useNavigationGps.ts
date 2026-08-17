@@ -4,7 +4,9 @@ import { notify } from "../../common/lib/notify";
 import { LocationResultMessages } from "../../common/enums/messages";
 import { OriginFailureCode } from "../../common/enums/location";
 import { CurrentOriginError, getOriginErrorMessage } from "../../common/lib/location";
-import { subscribeUserLocation } from "../../common/lib/locationStore";
+import {
+  getLastKnownUserLocation, refreshUserLocation, subscribeUserLocation
+} from "../../common/lib/locationStore";
 import { haversineMeters } from "../../common/utils/geo";
 import type { LatLng, NavStep } from "../../common/types/types";
 
@@ -34,7 +36,10 @@ export interface NavigationGpsState {
 export function useNavigationGps({
   initialPosition, steps, onGeoFix
 }: NavigationGpsParams): NavigationGpsState {
-  const [livePosition, setLivePosition] = useState<LatLng>(initialPosition);
+  // 첫 프레임부터 가장 최근에 아는 위치에서 시작한다 — 경로를 고를 때 잡은 출발지는 이미 낡았을 수 있다.
+  const [livePosition, setLivePosition] = useState<LatLng>(
+    () => getLastKnownUserLocation() ?? initialPosition,
+  );
   const [heading, setHeading] = useState(0);
   const [currentStepIdx, setCurrentStepIdx] = useState(0);
 
@@ -61,6 +66,9 @@ export function useNavigationGps({
       }
       notify.locationError(getOriginErrorMessage(error));
     };
+
+    // 길안내는 낡은 출발지에서 시작하면 안 된다 — 시작 즉시 정밀 위치를 한 번 잡아 지도를 당긴다.
+    void refreshUserLocation();
 
     const unsubscribe = subscribeUserLocation({
       onFix: (current) => {
