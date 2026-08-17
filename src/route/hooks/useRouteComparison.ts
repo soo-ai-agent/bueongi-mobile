@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { commitRecentDestination, loadSelectedDestination } from "../../common/lib/appData";
 import type { MapMarker } from "../../common/types/map";
 import { getOriginErrorMessage } from "../../common/lib/location";
 import { getCurrentUserLocation } from "../../common/lib/locationStore";
+import { useUserLocation } from "../../common/hooks/useUserLocation";
 import { useSafeRoutes } from "./useSafeRoutes";
 import { type LatLng, type NativeDestination, type RouteMapPoi, type RouteOption } from "../../common/types/types";
 import { MapMarkerType } from "../../common/enums/map";
@@ -49,6 +50,8 @@ export interface RouteComparisonScreenState {
   previewRoute: RouteOption | undefined;
   /** 목적지·출발지가 모두 없으면 지도 중심을 정할 수 없다 — 화면은 가드를 띄운다. */
   mapCenter: LatLng | undefined;
+  /** 첫 측위 전이면 없다 — 지도에 현재 위치(부엉이)를 그릴 때 쓴다. */
+  currentPosition: LatLng | undefined;
   mapMarkers: MapMarker[];
   selectRoute: (option: RouteOption) => Promise<void>;
 }
@@ -91,6 +94,20 @@ export function useRouteComparison(
     }
   }, [paramManualOrigin]);
 
+  // 싱글톤 위치 구독 — 지도에 현재 위치(부엉이)를 그리고, 출발지 자동 요청도 캐시로 빨라진다.
+  const { position: currentPosition } = useUserLocation();
+
+  // 출발지를 손으로 고르지 않고 들어왔으면(홈이 위치를 아직 못 잡은 채 진입 등) 스스로 요청한다 —
+  // 요청 없이는 경로도, 현재 위치 중심도 영영 안 나온다.
+  const originRequestedRef = useRef(false);
+  useEffect(() => {
+    if (origin || originRequestedRef.current) {
+      return;
+    }
+    originRequestedRef.current = true;
+    void requestOrigin();
+  }, [origin]);
+
   const canRequestRoute = destination !== undefined && hasValidCoordinates(destination);
   const { routeOptions, routesLoading, routesError, reload } = useSafeRoutes(
     origin,
@@ -127,30 +144,30 @@ export function useRouteComparison(
     return routeOptions.find((r) => r.type === previewType) ?? routeOptions[0];
   }, [routeOptions, previewType]);
 
-  const mapCenter = origin ?? destination;
+  const mapCenter = origin ?? currentPosition ?? destination;
 
   const mapMarkers: MapMarker[] = useMemo<MapMarker[]>(() => {
     if (!destination) {
       return [];
     }
     const fromRoute = (previewRoute?.markers ?? []).map(poiToMapMarker);
-    if (fromRoute.length > 0) {
-      return fromRoute;
+    const markers: MapMarker[] = fromRoute.length > 0
+      ? fromRoute
+      : [{ lat: destination.lat, lng: destination.lng, type: MapMarkerType.END }];
+    if (fromRoute.length === 0 && origin) {
+      markers.unshift({ lat: origin.lat, lng: origin.lng, type: MapMarkerType.START });
     }
-    const fallback: MapMarker[] = [
-      { lat: destination.lat, lng: destination.lng, type: MapMarkerType.END },
-    ];
-    if (origin) {
-      fallback.unshift({
-        lat: origin.lat, lng: origin.lng, type: MapMarkerType.START
+    if (currentPosition) {
+      markers.push({
+        lat: currentPosition.lat, lng: currentPosition.lng, type: MapMarkerType.CURRENT_LOCATION
       });
     }
-    return fallback;
-  }, [previewRoute, destination, origin]);
+    return markers;
+  }, [previewRoute, destination, origin, currentPosition]);
 
   return {
     destination, origin, originLoading, originError, requestOrigin, routeOptions, routesLoading,
-    routesError, reload, previewType, selectPreviewType, previewRoute, mapCenter, mapMarkers,
-    selectRoute
+    routesError, reload, previewType, selectPreviewType, previewRoute, mapCenter, currentPosition,
+    mapMarkers, selectRoute
   };
 }

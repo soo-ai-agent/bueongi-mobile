@@ -19,7 +19,8 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
   const insets: EdgeInsets = useSafeAreaInsets();
   const {
     destination, origin, originLoading, originError, requestOrigin, routeOptions, routesLoading,
-    routesError, reload, previewType, selectPreviewType, previewRoute, mapCenter, mapMarkers,
+    routesError, reload, previewType, selectPreviewType, previewRoute, mapCenter, currentPosition,
+    mapMarkers,
     selectRoute
   } = useRouteComparison(
     { destination: route.params?.destination, manualOrigin: route.params?.manualOrigin },
@@ -53,9 +54,10 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
       {mapCenter && (
         <KakaoMapView
           center={mapCenter}
-          level={5}
+          level={4}
           markers={mapMarkers}
           path={previewRoute?.path}
+          {...(currentPosition ? { currentLocation: currentPosition } : {})}
           poiCardTopInset={insets.top + MAP_TOP_CONTROLS_HEIGHT}
           style={styles.map}
         />
