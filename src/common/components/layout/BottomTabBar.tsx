@@ -32,8 +32,18 @@ export function BottomTabBar({ active }: { active: AppTab }) {
             <Pressable
               key={tab.key}
               onPress={() => {
-                if (!isActive) {
+                if (isActive) {
+                  return;
+                }
+                // 탭은 형제 화면이다 — push 로 쌓으면 뒤로가기가 방문한 탭을 전부 되밟는다.
+                // 홈은 항상 스택 뿌리: 홈 탭이면 뿌리까지 걷어내고, 홈 위에서는 한 장만 얹고,
+                // 탭끼리 오갈 때는 현재 장을 교체해 스택을 [홈, 현재 탭] 두 장으로 유지한다.
+                if (tab.screen === "Home") {
+                  navigation.popTo("Home");
+                } else if (active === AppTab.HOME) {
                   navigation.navigate(tab.screen);
+                } else {
+                  navigation.replace(tab.screen);
                 }
               }}
               accessibilityRole="button"

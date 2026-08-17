@@ -36,3 +36,7 @@ export function guardianLimitMessage(maxContacts: number): string {
 export enum MapResultMessages {
   LOAD_FAILED = "지도를 불러오지 못했어요. 네트워크 연결을 확인해 주세요. 안심 시설과 경로가 지도에 보이지 않을 수 있어요.",
 }
+
+export enum AppExitMessages {
+  BACK_AGAIN_TO_EXIT = "'뒤로' 버튼을 한 번 더 누르면 앱이 종료돼요.",
+}
