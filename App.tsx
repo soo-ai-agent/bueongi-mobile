@@ -22,6 +22,7 @@ import { hasSeenOnboarding, markOnboardingSeen } from "./src/common/lib/storage"
 import type { RootStackParamList } from "./src/common/types/navigationTypes";
 import "./src/share/api/backgroundShareLocation";
 import { AppLegalScreen } from "./src/legal/screens/AppLegalScreen";
+import { ConfirmDialogHost } from "./src/common/components/modal/ConfirmDialogHost";
 export type { RootStackParamList } from "./src/common/types/navigationTypes";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -106,6 +107,7 @@ export default function App() {
           <Stack.Screen name="RouteDetail" component={RouteDetailScreen} />
         </Stack.Navigator>
       </NavigationContainer>
+      <ConfirmDialogHost />
     </SafeAreaProvider>
   );
 }

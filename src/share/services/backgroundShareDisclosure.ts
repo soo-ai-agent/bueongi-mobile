@@ -1,6 +1,6 @@
-import { Alert } from "react-native";
 import * as Location from "expo-location";
 import { requestBackgroundShareLocationPermission } from "../api/backgroundShareLocation";
+import { showConfirm } from "../../common/lib/confirmDialog";
 import { ShareDisclosureMessages } from "../enums/share";
 
 /**
@@ -31,10 +31,12 @@ async function isBackgroundGranted(): Promise<boolean> {
 }
 
 function confirmDisclosure(): Promise<boolean> {
-  return new Promise((resolve) => {
-    Alert.alert(ShareDisclosureMessages.TITLE, ShareDisclosureMessages.BODY, [
-      { text: ShareDisclosureMessages.DECLINE, style: "cancel", onPress: () => resolve(false) },
-      { text: ShareDisclosureMessages.ACCEPT, onPress: () => resolve(true) },
-    ]);
+  return showConfirm({
+    icon: "📍",
+    title: ShareDisclosureMessages.TITLE,
+    body: ShareDisclosureMessages.BODY,
+    confirmText: ShareDisclosureMessages.ACCEPT,
+    cancelText: ShareDisclosureMessages.DECLINE,
+    destructive: false,
   });
 }
