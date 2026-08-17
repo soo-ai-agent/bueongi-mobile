@@ -21,7 +21,7 @@ export function HomeScreen({ navigation }: Props) {
 
   return (
     <View style={styles.root}>
-      {/* 지도 로드 실패여도 오버레이는 그대로 동작해야 한다(안전 앱). */}
+      {/* 지도 로드가 실패하면 KakaoMapView 가 사용자에게 알린다(조용한 실패 금지). 오버레이는 지도와 독립이라 긴급 기능은 계속 동작한다. */}
       <KakaoMapView
         center={here}
         level={3}

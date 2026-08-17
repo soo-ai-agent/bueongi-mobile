@@ -46,7 +46,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
     </div>
     <button id="poi-close" type="button" aria-label="정보 닫기">×</button>
   </div>
-  <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=${jsKey}&autoload=false"></script>
+  <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=${jsKey}&autoload=false" onerror="window.__sdkLoadFailed = true"></script>
   <script>
     var map = null;
     var overlays = [];
@@ -199,15 +199,22 @@ export function buildKakaoMapHtml(jsKey: string): string {
       document.getElementById('map').style.transform = 'rotate(' + (-normalized) + 'deg)';
     };
 
-    kakao.maps.load(function () {
-      // 로드 중 __update 가 이미 왔다면 그 최신분을 그린다 — 마운트 시점 __INITIAL__ 로 되돌리지 않는다.
-      var start = pendingPayload || window.__INITIAL__ || { center: { lat: 37.5665, lng: 126.978 }, level: 4 };
-      map = new kakao.maps.Map(document.getElementById('map'), {
-        center: new kakao.maps.LatLng(start.center.lat, start.center.lng),
-        level: start.level || 4,
+    if (window.__sdkLoadFailed || typeof kakao === 'undefined' || !kakao.maps) {
+      // SDK 를 못 받아오면 지도를 그릴 수 없다 — 조용히 빈 화면을 두지 않고 RN 에 올려 사용자에게 알린다.
+      if (window.ReactNativeWebView) {
+        window.ReactNativeWebView.postMessage(JSON.stringify({ type: '${MapWebViewMessageType.MAP_LOAD_FAILED}' }));
+      }
+    } else {
+      kakao.maps.load(function () {
+        // 로드 중 __update 가 이미 왔다면 그 최신분을 그린다 — 마운트 시점 __INITIAL__ 로 되돌리지 않는다.
+        var start = pendingPayload || window.__INITIAL__ || { center: { lat: 37.5665, lng: 126.978 }, level: 4 };
+        map = new kakao.maps.Map(document.getElementById('map'), {
+          center: new kakao.maps.LatLng(start.center.lat, start.center.lng),
+          level: start.level || 4,
+        });
+        render(start);
       });
-      render(start);
-    });
+    }
   </script>
 </body>
 </html>`;

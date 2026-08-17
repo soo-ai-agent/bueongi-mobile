@@ -20,4 +20,5 @@ export enum MapBackButtonSize {
 /** WebView → RN 메시지 구분 코드. 생산(WebView HTML 템플릿 보간)과 소비(handleMessage) 양쪽이 이 멤버를 참조한다. */
 export enum MapWebViewMessageType {
   POI_CARD_HEIGHT = "poiCardHeight",
+  MAP_LOAD_FAILED = "mapLoadFailed",
 }

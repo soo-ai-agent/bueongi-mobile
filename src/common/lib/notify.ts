@@ -27,4 +27,8 @@ export const notify = {
   callFailed(message: string): void {
     Alert.alert(NotifyTitle.CALL_FAILED, message);
   },
+
+  mapLoadFailed(message: string): void {
+    Alert.alert(NotifyTitle.MAP_LOAD_FAILED, message);
+  },
 };

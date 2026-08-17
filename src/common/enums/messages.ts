@@ -32,3 +32,7 @@ export function contactLimitMessage(maxContacts: number): string {
 export function guardianLimitMessage(maxContacts: number): string {
   return `보호자는 최대 ${maxContacts}명까지 등록할 수 있어요.`;
 }
+
+export enum MapResultMessages {
+  LOAD_FAILED = "지도를 불러오지 못했어요. 네트워크 연결을 확인해 주세요. 안심 시설과 경로가 지도에 보이지 않을 수 있어요.",
+}

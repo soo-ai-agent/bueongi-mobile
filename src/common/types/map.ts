@@ -10,8 +10,7 @@ export interface MapMarker extends LatLng {
   phone?: string; // 전화로 도움을 청할 수 있는 시설(지구대·파출소 등)이 아니면 없음
 }
 
-/** WebView → RN 통지. 시설 팝업이 열리고 닫힐 때 실측 높이를 알린다(닫힘 = 0). */
-export interface MapWebViewMessage {
-  type: MapWebViewMessageType;
-  height: number;
-}
+/** WebView → RN 통지 — 시설 팝업 높이(닫힘 = 0), 또는 지도 SDK 로드 실패. */
+export type MapWebViewMessage =
+  | { type: MapWebViewMessageType.POI_CARD_HEIGHT; height: number }
+  | { type: MapWebViewMessageType.MAP_LOAD_FAILED };

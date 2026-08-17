@@ -4,6 +4,8 @@ import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import { MapWebViewMessageType } from "../enums/map";
 import { KAKAO_JS_KEY } from "../lib/config";
 import { buildKakaoMapHtml } from "../lib/kakaoMapHtml";
+import { notify } from "../lib/notify";
+import { MapResultMessages } from "../enums/messages";
 import type { MapMarker, MapWebViewMessage } from "../types/map";
 import type { LatLng } from "../types/types";
 
@@ -27,6 +29,9 @@ export interface KakaoMapViewState {
   moveToCurrentLocation: () => void;
   handleWebViewMessage: (event: WebViewMessageEvent) => void;
 }
+
+// 화면을 오갈 때마다 같은 Alert 가 반복되지 않게 세션당 1회만 알린다 — 지도 없이도 긴급 기능은 계속 쓸 수 있다.
+let mapLoadFailureNotified = false;
 
 export function useKakaoMapView(params: KakaoMapViewParams): KakaoMapViewState {
   const webViewRef = useRef<WebView | null>(null);
@@ -94,17 +99,19 @@ export function useKakaoMapView(params: KakaoMapViewParams): KakaoMapViewState {
 
   const { onPoiCardHeightChange } = params;
   const handleWebViewMessage = useCallback(
-    function receivePoiCardHeight(event: WebViewMessageEvent): void {
-      if (!onPoiCardHeightChange) {
+    function receiveMapMessage(event: WebViewMessageEvent): void {
+      const message: MapWebViewMessage | null = parseMapMessage(event.nativeEvent.data);
+      if (!message) {
         return;
       }
-      const message: MapWebViewMessage | null = parseMapMessage(
-        event.nativeEvent.data,
-      );
-      if (!message || message.type !== MapWebViewMessageType.POI_CARD_HEIGHT) {
+      if (message.type === MapWebViewMessageType.MAP_LOAD_FAILED) {
+        if (!mapLoadFailureNotified) {
+          mapLoadFailureNotified = true;
+          notify.mapLoadFailed(MapResultMessages.LOAD_FAILED);
+        }
         return;
       }
-      onPoiCardHeightChange(Math.max(0, message.height));
+      onPoiCardHeightChange?.(Math.max(0, message.height));
     },
     [onPoiCardHeightChange],
   );
@@ -135,12 +142,16 @@ function parseMapMessage(raw: string): MapWebViewMessage | null {
   if (typeof parsed !== "object" || parsed === null) {
     return null;
   }
-  const candidate = parsed as Partial<MapWebViewMessage>;
-  if (typeof candidate.type !== "string") {
-    return null;
+  const candidate = parsed as { type?: unknown; height?: unknown };
+  if (candidate.type === MapWebViewMessageType.MAP_LOAD_FAILED) {
+    return { type: MapWebViewMessageType.MAP_LOAD_FAILED };
   }
-  if (typeof candidate.height !== "number" || !Number.isFinite(candidate.height)) {
-    return null;
+  if (
+    candidate.type === MapWebViewMessageType.POI_CARD_HEIGHT &&
+    typeof candidate.height === "number" &&
+    Number.isFinite(candidate.height)
+  ) {
+    return { type: MapWebViewMessageType.POI_CARD_HEIGHT, height: candidate.height };
   }
-  return { type: candidate.type as MapWebViewMessageType, height: candidate.height };
+  return null;
 }
