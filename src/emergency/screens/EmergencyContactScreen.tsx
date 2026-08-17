@@ -13,7 +13,8 @@ type Props = NativeStackScreenProps<RootStackParamList, "EmergencyContacts">;
 
 export function EmergencyContactScreen({ navigation }: Props) {
   const {
-    contacts, isAddFormOpen, name, phone, changeName, changePhone, openAddForm, cancelAddForm, submitContact, removeContactById
+    contacts, isAddFormOpen, name, phone, changeName, changePhone,
+    openAddForm, cancelAddForm, submitContact, removeContactById,
   } = useEmergencyContacts();
 
   return (

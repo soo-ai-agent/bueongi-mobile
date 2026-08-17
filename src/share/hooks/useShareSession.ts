@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, type AppStateStatus, type NativeEventSubscription } from "react-native";
 import type { LatLng } from "../../common/types/types";
 import {
-  createShare, endShare, getShareWatching, startShareLocationLoop, SHARE_LOCATION_INTERVAL_MS, type CreateShareResponse, type ShareRemaining
+  createShare, endShare, getShareWatching, startShareLocationLoop, SHARE_LOCATION_INTERVAL_MS,
+  type CreateShareResponse, type ShareRemaining,
 } from "../api/share";
 import { loadActiveShare, saveActiveShare, clearActiveShare } from "../../common/lib/appData";
 import {
