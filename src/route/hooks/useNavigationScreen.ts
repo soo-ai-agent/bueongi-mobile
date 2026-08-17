@@ -2,8 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Linking, Share } from "react-native";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import type { MapMarker } from "../../common/types/map";
-import { EmergencyResultMessages, ShareResultMessages } from "../../common/enums/messages";
+import {
+  ArrivalConfirmMessages, EmergencyResultMessages, ShareResultMessages
+} from "../../common/enums/messages";
 import { notify } from "../../common/lib/notify";
+import { showConfirm } from "../../common/lib/confirmDialog";
 import { sanitizePhone } from "../../common/utils/contactValidation";
 import { loadContacts, type EmergencyContact } from "../../common/lib/storage";
 import { type LatLng, type NativeDestination, type RouteOption } from "../../common/types/types";
@@ -68,6 +71,8 @@ export interface NavigationScreenState {
   handleArrived: () => void;
   /** 중도 종료(뒤로가기 확인 후) — 공유를 끝내고 화면을 나간다. */
   handleExit: () => void;
+  /** 귀가 완료 버튼 — 확인 팝업을 거쳐 handleArrived 로 이어진다. */
+  confirmArrived: () => void;
   handleCall112: () => Promise<void>;
   handleCallGuardian: () => Promise<void>;
   handleRegisterContact: () => void;
@@ -255,6 +260,22 @@ export function useNavigationScreen(
     endShareSession();
     navigation.leave();
   }, [endShareSession, navigation]);
+
+  // 귀가 완료 버튼 — 오터치로 안내·공유가 끝나지 않게 확인을 거친다(도착 자동 감지는 확인 없이 그대로).
+  const confirmArrived = useCallback(() => {
+    void showConfirm({
+      icon: "🏠",
+      title: ArrivalConfirmMessages.TITLE,
+      body: ArrivalConfirmMessages.BODY,
+      confirmText: ArrivalConfirmMessages.CONFIRM,
+      cancelText: ArrivalConfirmMessages.CANCEL,
+      destructive: false,
+    }).then((confirmed) => {
+      if (confirmed) {
+        handleArrived();
+      }
+    });
+  }, [handleArrived]);
   useEffect(() => {
     if (!livePosition || arrivedRef.current) {
       return;
@@ -334,7 +355,8 @@ export function useNavigationScreen(
     checkInOpen, closeCheckIn, poiCardHeight, changePoiCardHeight, isGuardianWatching, shareStatus,
     primaryContact, hasPrimaryContact: primaryContact.phone.length > 0, emergencyOpen,
     openEmergency, closeEmergency, is112ConfirmOpen, open112Confirm, close112Confirm, handleArrived,
-    handleExit, handleCall112, handleCallGuardian, handleRegisterContact, handleShareLink,
+    handleExit, confirmArrived, handleCall112, handleCallGuardian, handleRegisterContact,
+    handleShareLink,
     handleCheckInNotify
   };
 }

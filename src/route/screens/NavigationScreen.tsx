@@ -38,7 +38,7 @@ export function NavigationScreen({ navigation, route }: Props) {
     is112ConfirmOpen,
     open112Confirm,
     close112Confirm,
-    handleArrived,
+    confirmArrived,
     handleExit,
     handleCall112,
     handleCallGuardian,
@@ -178,7 +178,7 @@ export function NavigationScreen({ navigation, route }: Props) {
               <Text style={styles.shareButtonText}>↗ 공유</Text>
             </Pressable>
             <Pressable
-              onPress={handleArrived}
+              onPress={confirmArrived}
               accessibilityRole="button"
               style={({ pressed }) => [styles.arriveButton, pressed && styles.pressed]}
             >
