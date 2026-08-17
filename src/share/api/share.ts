@@ -12,10 +12,7 @@ export class ShareExpiredError extends Error {
   }
 }
 // expiresAt 은 AsyncStorage 구버전 저장분에 없을 수 있다(하위호환) — 없으면 만료로 보지 않는다.
-export function isShareExpired(
-  share: { expiresAt?: string },
-  nowMs: number = Date.now(),
-): boolean {
+export function isShareExpired(share: { expiresAt?: string }, nowMs: number = Date.now()): boolean {
   if (!share.expiresAt) {
     return false;
   }
@@ -109,10 +106,7 @@ export async function updateShareLocation(
     throw new Error(`위치 갱신 실패: ${response.status}`);
   }
 }
-export async function endShare(
-  token: string,
-  ownerSecret: string,
-): Promise<void> {
+export async function endShare(token: string, ownerSecret: string): Promise<void> {
   const shareToken: string = resolveToken(token);
   const response: Response = await fetch(
     `${SHARE_API_BASE_URL}/share/${encodeURIComponent(shareToken)}/end`,
@@ -130,10 +124,7 @@ export async function endShare(
   }
 }
 
-export async function getShareWatching(
-  token: string,
-  ownerSecret: string,
-): Promise<boolean> {
+export async function getShareWatching(token: string, ownerSecret: string): Promise<boolean> {
   const shareToken: string = resolveToken(token);
   const response: Response = await fetch(
     `${SHARE_API_BASE_URL}/share/${encodeURIComponent(shareToken)}/watching`,
@@ -153,8 +144,7 @@ export async function getShareWatching(
   return dto.watching;
 }
 // 위치 미획득이면 undefined — 그 틱의 전송은 건너뛴다.
-export type LocationProvider = () =>
-  Promise<LatLng | undefined> | LatLng | undefined;
+export type LocationProvider = () => Promise<LatLng | undefined> | LatLng | undefined;
 
 export interface ShareLocationLoopOptions {
   getLocation: LocationProvider;
@@ -212,12 +202,7 @@ export function startShareLocationLoop(
       remaining = undefined;
     }
     try {
-      await updateShareLocation(
-        token,
-        location,
-        options.ownerSecret,
-        remaining,
-      );
+      await updateShareLocation(token, location, options.ownerSecret, remaining);
     } catch (error) {
       if (stopped) {
         return;
@@ -227,9 +212,7 @@ export function startShareLocationLoop(
         stop();
         return;
       }
-      options.onError(
-        error instanceof Error ? error : new Error("위치 공유에 실패했습니다"),
-      );
+      options.onError(error instanceof Error ? error : new Error("위치 공유에 실패했습니다"));
     }
   };
 

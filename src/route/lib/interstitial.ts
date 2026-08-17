@@ -16,10 +16,9 @@ function ensureAd(): InterstitialAd | undefined {
     return undefined;
   }
   const adUnitId = ADMOB_INTERSTITIAL_ID || admob.TestIds.INTERSTITIAL;
-  const created: InterstitialAd = admob.InterstitialAd.createForAdRequest(
-    adUnitId,
-    { requestNonPersonalizedAdsOnly: true },
-  );
+  const created: InterstitialAd = admob.InterstitialAd.createForAdRequest(adUnitId, {
+    requestNonPersonalizedAdsOnly: true,
+  });
   created.addAdEventListener(admob.AdEventType.LOADED, () => {
     loaded = true;
   });

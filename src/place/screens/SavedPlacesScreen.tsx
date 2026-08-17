@@ -30,10 +30,7 @@ export function SavedPlacesScreen({ navigation }: Props) {
         <View style={styles.headerButton} />
       </View>
 
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <SavedPlacesSection onRegister={registerPlace} />
       </ScrollView>
 

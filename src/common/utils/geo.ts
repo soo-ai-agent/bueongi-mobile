@@ -11,8 +11,7 @@ export function haversineMeters(a: LatLng, b: LatLng): number {
   const lat1: number = toRad(a.lat);
   const lat2: number = toRad(b.lat);
   const h: number =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
+    Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
   return 2 * EARTH_RADIUS_M * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 export function pathLengthMeters(path: LatLng[]): number {
@@ -28,15 +27,11 @@ export interface PathProjection {
   point: LatLng;
   distanceM: number;
 }
-export function projectOntoPath(
-  path: LatLng[],
-  current: LatLng,
-): PathProjection | undefined {
+export function projectOntoPath(path: LatLng[], current: LatLng): PathProjection | undefined {
   if (path.length === 0) {
     return undefined;
   }
-  const mPerDegLng: number =
-    M_PER_DEG_LAT * Math.cos((current.lat * Math.PI) / 180);
+  const mPerDegLng: number = M_PER_DEG_LAT * Math.cos((current.lat * Math.PI) / 180);
   const toXY = (p: LatLng) => ({
     x: (p.lng - current.lng) * mPerDegLng,
     y: (p.lat - current.lat) * M_PER_DEG_LAT,
@@ -59,10 +54,7 @@ export function projectOntoPath(
     const abx: number = b.x - a.x;
     const aby: number = b.y - a.y;
     const lenSq: number = abx * abx + aby * aby;
-    const t: number =
-      lenSq > 0
-        ? Math.min(1, Math.max(0, -(a.x * abx + a.y * aby) / lenSq))
-        : 0;
+    const t: number = lenSq > 0 ? Math.min(1, Math.max(0, -(a.x * abx + a.y * aby) / lenSq)) : 0;
     const px: number = a.x + t * abx;
     const py: number = a.y + t * aby;
     const dist: number = Math.hypot(px, py);

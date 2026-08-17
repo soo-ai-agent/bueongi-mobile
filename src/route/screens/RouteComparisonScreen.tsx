@@ -74,19 +74,12 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
           style={styles.map}
         />
       )}
-      <SafeAreaView
-        pointerEvents="box-none"
-        style={styles.headerSafe}
-        edges={["top"]}
-      >
+      <SafeAreaView pointerEvents="box-none" style={styles.headerSafe} edges={["top"]}>
         <View style={styles.header}>
           <MapBackButton onPress={navigation.goBack} />
           <Pressable
             onPress={() =>
-              navigation.navigate(
-                "PlaceSearch",
-                origin ? { currentOrigin: origin } : {},
-              )
+              navigation.navigate("PlaceSearch", origin ? { currentOrigin: origin } : {})
             }
             accessibilityRole="button"
             style={styles.endpointPill}
@@ -99,9 +92,7 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
         </View>
       </SafeAreaView>
       <View pointerEvents="box-none" style={styles.sheetSafe}>
-        <View
-          style={[styles.sheet, { paddingBottom: spacing(4) + insets.bottom }]}
-        >
+        <View style={[styles.sheet, { paddingBottom: spacing(4) + insets.bottom }]}>
           <View style={styles.handle} />
           <ScrollView
             contentContainerStyle={styles.sheetContent}
@@ -109,16 +100,11 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
           >
             {!origin ? (
               <View style={styles.originCard}>
-                <Text style={styles.originTitle}>
-                  현재 위치 확인이 필요해요
-                </Text>
+                <Text style={styles.originTitle}>현재 위치 확인이 필요해요</Text>
                 <Text style={styles.originDesc}>
-                  위치를 허용하면 선택한 목적지까지의 안심 경로를 요청할 수
-                  있어요.
+                  위치를 허용하면 선택한 목적지까지의 안심 경로를 요청할 수 있어요.
                 </Text>
-                {originError && (
-                  <Text style={styles.errorText}>{originError}</Text>
-                )}
+                {originError && <Text style={styles.errorText}>{originError}</Text>}
                 <Pressable
                   onPress={requestOrigin}
                   disabled={originLoading}
@@ -136,15 +122,11 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
                   )}
                 </Pressable>
                 <Pressable
-                  onPress={() =>
-                    navigation.navigate("PlaceSearch", { asOrigin: true })
-                  }
+                  onPress={() => navigation.navigate("PlaceSearch", { asOrigin: true })}
                   accessibilityRole="button"
                   style={styles.linkButton}
                 >
-                  <Text style={styles.linkText}>
-                    위치가 안 잡히면, 출발지 직접 선택하기
-                  </Text>
+                  <Text style={styles.linkText}>위치가 안 잡히면, 출발지 직접 선택하기</Text>
                 </Pressable>
               </View>
             ) : (
@@ -152,9 +134,7 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
                 {routesLoading && (
                   <View style={styles.loadingRow}>
                     <ActivityIndicator size="small" color={colors.blue} />
-                    <Text style={styles.loadingText}>
-                      실시간 경로를 불러오는 중입니다.
-                    </Text>
+                    <Text style={styles.loadingText}>실시간 경로를 불러오는 중입니다.</Text>
                   </View>
                 )}
                 {!routesLoading && routeOptions.length === 0 && (
@@ -165,10 +145,7 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
                     <Pressable
                       onPress={reload}
                       accessibilityRole="button"
-                      style={({ pressed }) => [
-                        styles.retryButton,
-                        pressed && styles.pressed,
-                      ]}
+                      style={({ pressed }) => [styles.retryButton, pressed && styles.pressed]}
                     >
                       <Text style={styles.retryButtonText}>다시 시도</Text>
                     </Pressable>
@@ -224,9 +201,7 @@ function RouteOptionCard({
     >
       <View style={styles.optionHeader}>
         <View style={styles.optionTitleWrap}>
-          <Text style={[styles.optionName, active && styles.optionNameActive]}>
-            {option.name}
-          </Text>
+          <Text style={[styles.optionName, active && styles.optionNameActive]}>{option.name}</Text>
           <Text style={styles.optionMeta}>
             {option.time} · {option.dist}
           </Text>
@@ -235,10 +210,7 @@ function RouteOptionCard({
           onPress={onOpenDetail}
           accessibilityRole="button"
           accessibilityLabel={`${option.name} 경로 보기`}
-          style={({ pressed }) => [
-            styles.detailButton,
-            pressed && styles.pressed,
-          ]}
+          style={({ pressed }) => [styles.detailButton, pressed && styles.pressed]}
         >
           <Text style={styles.detailButtonText}>경로 보기</Text>
         </Pressable>

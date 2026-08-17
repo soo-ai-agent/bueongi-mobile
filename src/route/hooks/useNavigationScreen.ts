@@ -20,10 +20,7 @@ const STEP_ADVANCE_METERS: number = 15;
 const ARRIVAL_METERS: number = 30;
 const ARRIVAL_CONFIRM_SAMPLES: number = 2;
 
-function composeRunningLateMessage(
-  destinationName: string,
-  shareUrl: string,
-): string {
+function composeRunningLateMessage(destinationName: string, shareUrl: string): string {
   const where: string = destinationName.trim() || "목적지";
   const text: string = `[부엉이 안심귀가] ${where} 도착 예정 시간이 지났어요. 아직 이동 중이니 위치를 확인해 주세요.`;
   const url = shareUrl.trim();
@@ -86,14 +83,11 @@ export function useNavigationScreen(
   const [livePosition, setLivePosition] = useState<LatLng>(origin);
   const [heading, setHeading] = useState(0);
   const [currentStepIdx, setCurrentStepIdx] = useState(0);
-  const [timeLeft, setTimeLeft] = useState(() =>
-    parseEtaMinutes(initialRoute.time, 24),
-  );
+  const [timeLeft, setTimeLeft] = useState(() => parseEtaMinutes(initialRoute.time, 24));
   const [checkInOpen, setCheckInOpen] = useState(false);
   const [emergencyOpen, setEmergencyOpen] = useState(false);
   const [is112ConfirmOpen, setIs112ConfirmOpen] = useState(false);
-  const [primaryContact, setPrimaryContact] =
-    useState<EmergencyContact>(NO_CONTACT);
+  const [primaryContact, setPrimaryContact] = useState<EmergencyContact>(NO_CONTACT);
   // 시설 팝업(WebView)의 실측 높이 — 열려 있는 동안 상단 배너들을 그 아래로 밀어 겹침을 막는다.
   const [poiCardHeight, setPoiCardHeight] = useState(0);
 
@@ -123,9 +117,7 @@ export function useNavigationScreen(
     setIs112ConfirmOpen(false);
   };
   const navStartedAtRef = useRef(Date.now());
-  const [initialEtaMin] = useState(() =>
-    parseEtaMinutes(initialRoute.time, 24),
-  );
+  const [initialEtaMin] = useState(() => parseEtaMinutes(initialRoute.time, 24));
 
   const destinationPoint: LatLng = useMemo<LatLng>(
     () => ({ lat: destination.lat, lng: destination.lng }),
@@ -136,9 +128,7 @@ export function useNavigationScreen(
   const safetySpotMarkers = useMemo(
     () =>
       routeOption.markers.filter(
-        (marker) =>
-          marker.type !== MapMarkerType.START &&
-          marker.type !== MapMarkerType.END,
+        (marker) => marker.type !== MapMarkerType.START && marker.type !== MapMarkerType.END,
       ),
     [routeOption],
   );
@@ -160,8 +150,7 @@ export function useNavigationScreen(
         : 0,
     [routePath, livePosition],
   );
-  const remainingDistanceM =
-    stepRemaining.dist > 0 ? stepRemaining.dist : pathRemainingM;
+  const remainingDistanceM = stepRemaining.dist > 0 ? stepRemaining.dist : pathRemainingM;
   const remainingTimeS = stepRemaining.time;
   const displayPath = useMemo(
     () =>
@@ -207,20 +196,15 @@ export function useNavigationScreen(
 
   const mapCenter: LatLng = livePosition ?? routeOrigin ?? destinationPoint;
   const distanceText: string =
-    remainingDistanceM > 0
-      ? formatDistanceKo(remainingDistanceM)
-      : routeOption.dist;
+    remainingDistanceM > 0 ? formatDistanceKo(remainingDistanceM) : routeOption.dist;
   const minutesLeft: number =
-    remainingTimeS > 0
-      ? Math.max(1, Math.round(remainingTimeS / 60))
-      : timeLeft;
-  const { shareUrl, shareStatus, isGuardianWatching, endShareSession } =
-    useShareSession(
-      livePosition,
-      remainingDistanceM,
-      remainingTimeS,
-      initialEtaMin,
-    );
+    remainingTimeS > 0 ? Math.max(1, Math.round(remainingTimeS / 60)) : timeLeft;
+  const { shareUrl, shareStatus, isGuardianWatching, endShareSession } = useShareSession(
+    livePosition,
+    remainingDistanceM,
+    remainingTimeS,
+    initialEtaMin,
+  );
   const stepsRef = useRef(steps);
   useEffect(() => {
     stepsRef.current = steps;
@@ -301,9 +285,7 @@ export function useNavigationScreen(
                 lng: position.coords.longitude,
               };
               setLivePosition((prev) =>
-                prev && prev.lat === current.lat && prev.lng === current.lng
-                  ? prev
-                  : current,
+                prev && prev.lat === current.lat && prev.lng === current.lng ? prev : current,
               );
               onOffRouteGeoFix(current);
               setCurrentStepIdx((prev) => {
@@ -323,8 +305,7 @@ export function useNavigationScreen(
             },
           ),
           Location.watchHeadingAsync((result) => {
-            const nextHeading =
-              result.trueHeading >= 0 ? result.trueHeading : result.magHeading;
+            const nextHeading = result.trueHeading >= 0 ? result.trueHeading : result.magHeading;
             setHeading(nextHeading);
           }),
         ]);
@@ -360,10 +341,7 @@ export function useNavigationScreen(
     }
   }, [livePosition, destinationPoint, handleArrived]);
   useEffect(() => {
-    const target: number = expectedArrivalAt(
-      navStartedAtRef.current,
-      initialEtaMin,
-    );
+    const target: number = expectedArrivalAt(navStartedAtRef.current, initialEtaMin);
     const delay: number = Math.max(0, msUntilCheckIn(target, Date.now()));
     const timer: NodeJS.Timeout = setTimeout(() => {
       if (!arrivedRef.current) {
@@ -422,7 +400,6 @@ export function useNavigationScreen(
     }
     setCheckInOpen(false);
   };
-
 
   return {
     livePosition,

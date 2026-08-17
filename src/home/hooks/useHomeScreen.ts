@@ -52,9 +52,7 @@ export function useHomeScreen(): HomeScreenState {
         }
       });
       void Location.watchHeadingAsync((result) => {
-        setHeading(
-          result.trueHeading >= 0 ? result.trueHeading : result.magHeading,
-        );
+        setHeading(result.trueHeading >= 0 ? result.trueHeading : result.magHeading);
       })
         .then((subscription) => {
           if (active) {

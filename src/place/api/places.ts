@@ -13,9 +13,7 @@ function toDestination(dto: PlaceResponseDto): NativeDestination {
   };
 }
 
-export function dedupeDestinations(
-  places: NativeDestination[],
-): NativeDestination[] {
+export function dedupeDestinations(places: NativeDestination[]): NativeDestination[] {
   const seen = new Set<string>();
   return places.filter((place) => {
     const key = `${place.name}|${place.lat},${place.lng}`;

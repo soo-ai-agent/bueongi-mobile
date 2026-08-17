@@ -26,9 +26,7 @@ export interface OnboardingScreenState {
 
 export function useOnboarding(onComplete: () => void): OnboardingScreenState {
   const [step, setStep] = useState(0);
-  const [permStatus, setPermStatus] = useState<PermissionStatus>(
-    PermissionStatus.IDLE,
-  );
+  const [permStatus, setPermStatus] = useState<PermissionStatus>(PermissionStatus.IDLE);
   const [guardianName, setGuardianName] = useState("");
   const [guardianPhone, setGuardianPhone] = useState("");
 
@@ -99,11 +97,19 @@ export function useOnboarding(onComplete: () => void): OnboardingScreenState {
     onComplete();
   };
 
-
   return {
-    step, header, isInfoStep, permStatus, guardianName, guardianPhone,
-    changeGuardianName, changeGuardianPhone, goNextInfo: handleInfoNext,
-    goBack: handleBack, goToGuardianStep, requestPermission,
+    step,
+    header,
+    isInfoStep,
+    permStatus,
+    guardianName,
+    guardianPhone,
+    changeGuardianName,
+    changeGuardianPhone,
+    goNextInfo: handleInfoNext,
+    goBack: handleBack,
+    goToGuardianStep,
+    requestPermission,
     registerGuardian: handleRegisterGuardian,
   };
 }

@@ -10,10 +10,7 @@ export function sanitizePhone(phone: string): string {
   return phone.replace(/[^0-9+]/g, "");
 }
 
-export function validateContactInput(
-  nameRaw: string,
-  phoneRaw: string,
-): ContactValidationResult {
+export function validateContactInput(nameRaw: string, phoneRaw: string): ContactValidationResult {
   const name: string = nameRaw.trim();
   const phone: string = phoneRaw.trim();
   if (!name || !phone) {

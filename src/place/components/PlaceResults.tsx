@@ -15,19 +15,14 @@ export function PlaceResultRow({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      style={({ pressed }) => [
-        styles.resultRow,
-        pressed && styles.resultRowPressed,
-      ]}
+      style={({ pressed }) => [styles.resultRow, pressed && styles.resultRowPressed]}
     >
       <View style={styles.resultIcon}>
         <Text style={styles.resultIconText}>📍</Text>
       </View>
       <View style={styles.resultBody}>
         <Text style={styles.resultName}>{place.name}</Text>
-        {place.address.length > 0 && (
-          <Text style={styles.resultAddress}>{place.address}</Text>
-        )}
+        {place.address.length > 0 && <Text style={styles.resultAddress}>{place.address}</Text>}
       </View>
     </Pressable>
   );
@@ -57,16 +52,11 @@ export function PlaceResults({
       <View style={styles.stateBox}>
         <Text style={styles.stateEmoji}>📍</Text>
         <Text style={styles.stateTitle}>검색 결과를 불러올 수 없어요</Text>
-        <Text style={styles.stateDesc}>
-          잠시 후 다시 시도하거나, 다른 검색어로 검색해 보세요.
-        </Text>
+        <Text style={styles.stateDesc}>잠시 후 다시 시도하거나, 다른 검색어로 검색해 보세요.</Text>
         <Pressable
           onPress={onRetry}
           accessibilityRole="button"
-          style={({ pressed }) => [
-            styles.retryButton,
-            pressed && styles.pressed,
-          ]}
+          style={({ pressed }) => [styles.retryButton, pressed && styles.pressed]}
         >
           <Text style={styles.retryButtonText}>↻ 다시 시도</Text>
         </Pressable>
@@ -98,9 +88,7 @@ export function PlaceResults({
     <View style={styles.stateBox}>
       <Text style={styles.stateEmoji}>📍</Text>
       <Text style={styles.stateTitle}>'{keyword}' 검색 결과가 없어요</Text>
-      <Text style={styles.stateDesc}>
-        다른 장소명이나 주소로 검색해 보세요.
-      </Text>
+      <Text style={styles.stateDesc}>다른 장소명이나 주소로 검색해 보세요.</Text>
     </View>
   );
 }

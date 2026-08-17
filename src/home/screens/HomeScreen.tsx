@@ -25,11 +25,7 @@ export function HomeScreen({ navigation }: Props) {
       <KakaoMapView
         center={here}
         level={3}
-        markers={
-          hasCurrentLocation
-            ? [{ ...here, type: MapMarkerType.CURRENT_LOCATION }]
-            : []
-        }
+        markers={hasCurrentLocation ? [{ ...here, type: MapMarkerType.CURRENT_LOCATION }] : []}
         {...(hasCurrentLocation
           ? {
               currentLocation: here,
@@ -41,25 +37,15 @@ export function HomeScreen({ navigation }: Props) {
         style={styles.mapFill}
       />
 
-      <SafeAreaView
-        style={styles.topOverlay}
-        edges={["top"]}
-        pointerEvents="box-none"
-      >
+      <SafeAreaView style={styles.topOverlay} edges={["top"]} pointerEvents="box-none">
         <View style={styles.topRow}>
           <Pressable
             onPress={() =>
-              navigation.navigate(
-                "PlaceSearch",
-                hasCurrentLocation ? { currentOrigin: here } : {},
-              )
+              navigation.navigate("PlaceSearch", hasCurrentLocation ? { currentOrigin: here } : {})
             }
             accessibilityRole="button"
             accessibilityLabel="장소 검색"
-            style={({ pressed }) => [
-              styles.searchTrigger,
-              pressed && styles.pressed,
-            ]}
+            style={({ pressed }) => [styles.searchTrigger, pressed && styles.pressed]}
           >
             <View style={styles.searchIconWrap}>
               <Text style={styles.searchIcon}>🔍</Text>

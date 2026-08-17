@@ -26,10 +26,7 @@ const styles = StyleSheet.create({
   title: {
     marginTop: 20,
     color: colors.text,
-    fontFamily:
-      Platform.OS === "ios"
-        ? "Arial Rounded MT Bold"
-        : "sans-serif-condensed",
+    fontFamily: Platform.OS === "ios" ? "Arial Rounded MT Bold" : "sans-serif-condensed",
     fontSize: 32,
     fontWeight: "800",
     letterSpacing: 1,

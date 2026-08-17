@@ -8,9 +8,7 @@ import { AdPlacement } from "../enums/ads";
 export function NativeAdCard({ admobNativeId }: { admobNativeId: string }) {
   const admob = getAdMob();
   const adUnitId: string =
-    admobNativeId && admobNativeId.length > 0
-      ? admobNativeId
-      : (admob?.TestIds.NATIVE ?? "");
+    admobNativeId && admobNativeId.length > 0 ? admobNativeId : (admob?.TestIds.NATIVE ?? "");
   const [nativeAd, setNativeAd] = useState<NativeAd>();
 
   useEffect(() => {
@@ -53,9 +51,7 @@ export function NativeAdCard({ admobNativeId }: { admobNativeId: string }) {
     <NativeAdView nativeAd={nativeAd} style={styles.card}>
       <View style={styles.header}>
         <Text style={styles.badge}>광고</Text>
-        {nativeAd.advertiser && (
-          <Text style={styles.advertiser}>{nativeAd.advertiser}</Text>
-        )}
+        {nativeAd.advertiser && <Text style={styles.advertiser}>{nativeAd.advertiser}</Text>}
       </View>
 
       <View style={styles.row}>

@@ -37,12 +37,9 @@ export function useKakaoMapView(params: KakaoMapViewParams): KakaoMapViewState {
   const webViewRef = useRef<WebView | null>(null);
   const [headingEnabled, setHeadingEnabled] = useState<boolean>(false);
 
-  const html: string = useMemo<string>(
-    function buildHtmlOnce(): string {
-      return buildKakaoMapHtml(KAKAO_JS_KEY);
-    },
-    [],
-  );
+  const html: string = useMemo<string>(function buildHtmlOnce(): string {
+    return buildKakaoMapHtml(KAKAO_JS_KEY);
+  }, []);
 
   const { center, level, markers, path, poiCardTopInset } = params;
   const payload: string = useMemo<string>(
@@ -69,10 +66,7 @@ export function useKakaoMapView(params: KakaoMapViewParams): KakaoMapViewState {
   useEffect(
     function pushHeadingToWebView(): void {
       const mapHeading: number = headingEnabled ? heading : 0;
-      runInWebView(
-        webViewRef,
-        `window.__setHeading && window.__setHeading(${mapHeading});`,
-      );
+      runInWebView(webViewRef, `window.__setHeading && window.__setHeading(${mapHeading});`);
     },
     [heading, headingEnabled],
   );

@@ -14,8 +14,7 @@ export function pickRerouteRoute(
   routes: RouteOption[],
   currentType: RouteType,
 ): RouteOption | undefined {
-  const hasPath = (route: RouteOption) =>
-    Array.isArray(route.path) && route.path.length >= 2;
+  const hasPath = (route: RouteOption) => Array.isArray(route.path) && route.path.length >= 2;
   return (
     routes.find((route) => route.type === currentType && hasPath(route)) ??
     routes.find(hasPath) ??

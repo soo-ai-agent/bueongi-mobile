@@ -10,12 +10,7 @@ interface Props {
 /** 112 오터치 방지 확인 팝업 — '전화 걸기'를 눌러야 실제로 발신된다. */
 export function Confirm112Modal({ open, onCancel, onCall }: Props) {
   return (
-    <Modal
-      visible={open}
-      transparent
-      animationType="fade"
-      onRequestClose={onCancel}
-    >
+    <Modal visible={open} transparent animationType="fade" onRequestClose={onCancel}>
       <Pressable style={styles.backdrop} onPress={onCancel}>
         <Pressable
           style={styles.dialog}

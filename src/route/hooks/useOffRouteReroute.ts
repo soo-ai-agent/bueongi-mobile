@@ -18,28 +18,18 @@ export interface OffRouteRerouteParams {
   onRerouteFailed: () => void;
 }
 
-export function useOffRouteReroute(
-  params: OffRouteRerouteParams,
-): (current: LatLng) => void {
+export function useOffRouteReroute(params: OffRouteRerouteParams): (current: LatLng) => void {
   const paramsRef = useRef(params);
   paramsRef.current = params;
   const offRouteCountRef = useRef(0);
   const reroutingRef = useRef(false);
   const lastRerouteAtRef = useRef(0);
 
-  const onGeoFixRef = useRef<((current: LatLng) => void) | undefined>(
-    undefined,
-  );
+  const onGeoFixRef = useRef<((current: LatLng) => void) | undefined>(undefined);
   if (onGeoFixRef.current === undefined) {
     onGeoFixRef.current = (current: LatLng) => {
-      const {
-        isTripActive,
-        destination,
-        routePath,
-        currentType,
-        onRerouted,
-        onRerouteFailed,
-      } = paramsRef.current;
+      const { isTripActive, destination, routePath, currentType, onRerouted, onRerouteFailed } =
+        paramsRef.current;
       if (!isTripActive || !destination || !routePath || routePath.length < 2) {
         offRouteCountRef.current = 0;
         return;
@@ -56,20 +46,14 @@ export function useOffRouteReroute(
       if (offRouteCountRef.current < OFF_ROUTE_CONSECUTIVE) {
         return;
       }
-      if (
-        reroutingRef.current ||
-        Date.now() - lastRerouteAtRef.current < REROUTE_COOLDOWN_MS
-      ) {
+      if (reroutingRef.current || Date.now() - lastRerouteAtRef.current < REROUTE_COOLDOWN_MS) {
         return;
       }
 
       reroutingRef.current = true;
       void (async () => {
         try {
-          const routes: RouteOption[] = await fetchSafeRoutes(
-            current,
-            destination,
-          );
+          const routes: RouteOption[] = await fetchSafeRoutes(current, destination);
           const next = pickRerouteRoute(routes, currentType);
           if (next) {
             onRerouted(next, current);

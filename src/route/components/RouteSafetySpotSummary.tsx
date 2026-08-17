@@ -44,17 +44,15 @@ export function RouteSafetySpotSummary({
       <View style={styles.grid}>
         {FACILITIES.map((safetySpot) => (
           <View key={safetySpot.type} style={styles.cell}>
-            <Text style={styles.count}>
-              {countMarkers(markers, safetySpot.type)}
-            </Text>
+            <Text style={styles.count}>{countMarkers(markers, safetySpot.type)}</Text>
             <Text style={styles.label}>{safetySpot.label}</Text>
           </View>
         ))}
       </View>
       {safehouseCount > 0 && (
         <Text style={styles.note}>
-          ⓘ 여성안심지킴이집은 지정된 거점일 뿐 영업시간 정보가 없어요. 방문 전
-          운영 여부를 확인해 주세요.
+          ⓘ 여성안심지킴이집은 지정된 거점일 뿐 영업시간 정보가 없어요. 방문 전 운영 여부를 확인해
+          주세요.
         </Text>
       )}
       {overlapPercent > 0 && (

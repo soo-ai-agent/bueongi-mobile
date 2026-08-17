@@ -13,8 +13,16 @@ type Props = NativeStackScreenProps<RootStackParamList, "EmergencyContacts">;
 
 export function EmergencyContactScreen({ navigation }: Props) {
   const {
-    contacts, isAddFormOpen, name, phone, changeName, changePhone,
-    openAddForm, cancelAddForm, submitContact, removeContactById,
+    contacts,
+    isAddFormOpen,
+    name,
+    phone,
+    changeName,
+    changePhone,
+    openAddForm,
+    cancelAddForm,
+    submitContact,
+    removeContactById,
   } = useEmergencyContacts();
 
   return (
@@ -32,17 +40,14 @@ export function EmergencyContactScreen({ navigation }: Props) {
         <View style={styles.headerButton} />
       </View>
 
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <Text style={styles.sectionTitle}>긴급 연락처</Text>
         <View style={styles.notice}>
           <Text style={styles.noticeIcon}>ⓘ</Text>
           <Text style={styles.noticeText}>
-            위급 상황에서 길안내 화면의 '긴급 도움'을 누르면 112 전화,
-            보호자에게 바로 전화, 위치 링크가 담긴 긴급 메시지 공유를 한 번에 할
-            수 있어요. 여기에 보호자를 등록해 두세요. (최대 {MAX_CONTACTS}명)
+            위급 상황에서 길안내 화면의 '긴급 도움'을 누르면 112 전화, 보호자에게 바로 전화, 위치
+            링크가 담긴 긴급 메시지 공유를 한 번에 할 수 있어요. 여기에 보호자를 등록해 두세요.
+            (최대 {MAX_CONTACTS}명)
           </Text>
         </View>
 
@@ -121,7 +126,6 @@ export function EmergencyContactScreen({ navigation }: Props) {
             </Pressable>
           )
         )}
-
       </ScrollView>
 
       <BottomTabBar active={AppTab.ME} />

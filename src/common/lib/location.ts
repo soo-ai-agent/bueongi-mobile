@@ -28,10 +28,9 @@ export async function getCurrentOrigin(): Promise<LatLng> {
     );
   }
   try {
-    const position: Location.LocationObject =
-      await Location.getCurrentPositionAsync({
-        accuracy: Location.Accuracy.Balanced,
-      });
+    const position: Location.LocationObject = await Location.getCurrentPositionAsync({
+      accuracy: Location.Accuracy.Balanced,
+    });
     return { lat: position.coords.latitude, lng: position.coords.longitude };
   } catch {
     throw new CurrentOriginError(

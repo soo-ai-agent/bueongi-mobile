@@ -64,20 +64,14 @@ export function RouteDetailScreen({ navigation, route }: Props) {
         style={styles.map}
       />
 
-      <SafeAreaView
-        pointerEvents="box-none"
-        style={styles.headerSafe}
-        edges={["top"]}
-      >
+      <SafeAreaView pointerEvents="box-none" style={styles.headerSafe} edges={["top"]}>
         <View style={styles.header}>
           <MapBackButton onPress={navigation.goBack} />
         </View>
       </SafeAreaView>
 
       <View pointerEvents="box-none" style={styles.sheetSafe}>
-        <View
-          style={[styles.sheet, { paddingBottom: spacing(4) + insets.bottom }]}
-        >
+        <View style={[styles.sheet, { paddingBottom: spacing(4) + insets.bottom }]}>
           <View style={styles.handle} />
           <ScrollView
             contentContainerStyle={styles.sheetContent}
@@ -90,8 +84,7 @@ export function RouteDetailScreen({ navigation, route }: Props) {
             <View style={styles.titleRow}>
               <Text style={styles.routeName}>{option.name}</Text>
               <Text style={styles.routeMeta}>
-                <Text style={styles.routeTime}>{option.time}</Text> ·{" "}
-                {option.dist}
+                <Text style={styles.routeTime}>{option.time}</Text> · {option.dist}
               </Text>
             </View>
 
@@ -112,10 +105,7 @@ export function RouteDetailScreen({ navigation, route }: Props) {
             <Pressable
               onPress={startNavigation}
               accessibilityRole="button"
-              style={({ pressed }) => [
-                styles.startButton,
-                pressed && styles.pressed,
-              ]}
+              style={({ pressed }) => [styles.startButton, pressed && styles.pressed]}
             >
               <Text style={styles.startButtonText}>안심귀가 시작</Text>
             </Pressable>

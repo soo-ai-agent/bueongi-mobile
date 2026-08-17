@@ -96,14 +96,10 @@ export function useShareSession(
         setShareStatus(ShareStatus.EXPIRED);
       },
       onError: () => {
-        setShareStatus((prev) =>
-          prev === ShareStatus.EXPIRED ? prev : ShareStatus.DELAYED,
-        );
+        setShareStatus((prev) => (prev === ShareStatus.EXPIRED ? prev : ShareStatus.DELAYED));
         cancelDelayedClear();
         clearDelayedTimer = setTimeout(() => {
-          setShareStatus((prev) =>
-            prev === ShareStatus.DELAYED ? ShareStatus.OK : prev,
-          );
+          setShareStatus((prev) => (prev === ShareStatus.DELAYED ? ShareStatus.OK : prev));
         }, SHARE_LOCATION_INTERVAL_MS * 2);
       },
     });
@@ -146,10 +142,7 @@ export function useShareSession(
     let stopped: boolean = false;
     const check = async () => {
       try {
-        const watching = await getShareWatching(
-          activeShare.token,
-          activeShare.ownerSecret,
-        );
+        const watching = await getShareWatching(activeShare.token, activeShare.ownerSecret);
         if (!stopped) {
           setGuardianWatching(watching);
         }

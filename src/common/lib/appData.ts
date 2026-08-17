@@ -118,9 +118,7 @@ export async function commitRecentDestination(
 }
 
 // 저장된 목적지가 없으면(미선택 상태) undefined.
-export async function loadSelectedDestination(): Promise<
-  NativeDestination | undefined
-> {
+export async function loadSelectedDestination(): Promise<NativeDestination | undefined> {
   try {
     const raw = await AsyncStorage.getItem(SELECTED_DEST_KEY);
     if (!raw) {
@@ -149,9 +147,7 @@ export async function setSelectedDestination(
 
 const ACTIVE_SHARE_KEY: string = "bueongi-active-share-v1";
 // 활성 공유가 없거나 만료됐으면 undefined.
-export async function loadActiveShare(): Promise<
-  CreateShareResponse | undefined
-> {
+export async function loadActiveShare(): Promise<CreateShareResponse | undefined> {
   try {
     const raw = await AsyncStorage.getItem(ACTIVE_SHARE_KEY);
     if (!raw) {
@@ -166,9 +162,7 @@ export async function loadActiveShare(): Promise<
     return undefined;
   }
 }
-export async function saveActiveShare(
-  share: CreateShareResponse,
-): Promise<boolean> {
+export async function saveActiveShare(share: CreateShareResponse): Promise<boolean> {
   return setItem(ACTIVE_SHARE_KEY, share);
 }
 export async function clearActiveShare(): Promise<boolean> {

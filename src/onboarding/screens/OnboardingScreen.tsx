@@ -44,13 +44,8 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
         <Text style={styles.skipText}>건너뛰기</Text>
       </Pressable>
 
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        <View
-          style={[styles.heroCircle, header.points && styles.heroCircleCompact]}
-        >
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        <View style={[styles.heroCircle, header.points && styles.heroCircleCompact]}>
           <Text style={styles.heroEmoji}>{header.emoji}</Text>
         </View>
         <Text style={styles.title}>{header.title}</Text>
@@ -61,9 +56,7 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
             {header.points.map((point) => (
               <View key={point.title} style={styles.pointCard}>
                 <View style={styles.pointIconWrap}>
-                  <Text style={[styles.pointEmoji, { color: point.color }]}>
-                    {point.emoji}
-                  </Text>
+                  <Text style={[styles.pointEmoji, { color: point.color }]}>{point.emoji}</Text>
                 </View>
                 <View style={styles.pointTextWrap}>
                   <Text style={styles.pointTitle}>{point.title}</Text>
@@ -74,12 +67,11 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
           </View>
         )}
 
-        {step === PERMISSION_STEP &&
-          permStatus === PermissionStatus.GRANTED && (
-            <View style={styles.permGranted}>
-              <Text style={styles.permGrantedText}>✓ 위치 권한이 켜졌어요</Text>
-            </View>
-          )}
+        {step === PERMISSION_STEP && permStatus === PermissionStatus.GRANTED && (
+          <View style={styles.permGranted}>
+            <Text style={styles.permGrantedText}>✓ 위치 권한이 켜졌어요</Text>
+          </View>
+        )}
         {step === PERMISSION_STEP && permStatus === PermissionStatus.DENIED && (
           <View style={styles.permDenied}>
             <Text style={styles.permDeniedText}>
@@ -124,47 +116,32 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
           ))}
         </View>
 
-        {isInfoStep && (
-          <PrimaryButton label="다음  ›" onPress={goNextInfo} />
-        )}
+        {isInfoStep && <PrimaryButton label="다음  ›" onPress={goNextInfo} />}
 
         {step === PERMISSION_STEP && (
           <View style={styles.footerActions}>
-            {permStatus === PermissionStatus.GRANTED ||
-            permStatus === PermissionStatus.DENIED ? (
-              <PrimaryButton
-                label="다음  ›"
-                onPress={() => goToGuardianStep()}
-              />
+            {permStatus === PermissionStatus.GRANTED || permStatus === PermissionStatus.DENIED ? (
+              <PrimaryButton label="다음  ›" onPress={() => goToGuardianStep()} />
             ) : (
               <PrimaryButton
                 label={
-                  permStatus === PermissionStatus.REQUESTING
-                    ? "권한 확인 중…"
-                    : "위치 권한 허용"
+                  permStatus === PermissionStatus.REQUESTING ? "권한 확인 중…" : "위치 권한 허용"
                 }
                 onPress={requestPermission}
                 disabled={permStatus === PermissionStatus.REQUESTING}
               />
             )}
-            {permStatus !== PermissionStatus.GRANTED &&
-              permStatus !== PermissionStatus.DENIED && (
-                <Pressable
-                  onPress={() => goToGuardianStep()}
-                  accessibilityRole="button"
-                >
-                  <Text style={styles.textLink}>나중에 할게요</Text>
-                </Pressable>
-              )}
+            {permStatus !== PermissionStatus.GRANTED && permStatus !== PermissionStatus.DENIED && (
+              <Pressable onPress={() => goToGuardianStep()} accessibilityRole="button">
+                <Text style={styles.textLink}>나중에 할게요</Text>
+              </Pressable>
+            )}
           </View>
         )}
 
         {step === GUARDIAN_STEP && (
           <View style={styles.footerActions}>
-            <PrimaryButton
-              label="등록하고 시작하기"
-              onPress={registerGuardian}
-            />
+            <PrimaryButton label="등록하고 시작하기" onPress={registerGuardian} />
             <Pressable onPress={onComplete} accessibilityRole="button">
               <Text style={styles.textLink}>건너뛰고 시작하기</Text>
             </Pressable>

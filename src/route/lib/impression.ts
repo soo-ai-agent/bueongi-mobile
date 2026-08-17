@@ -1,7 +1,6 @@
 import { API_BASE_URL } from "../../common/lib/config";
 import { AdPlacement } from "../enums/ads";
 
-
 export function recordAdImpression(placement: AdPlacement): void {
   fetch(`${API_BASE_URL}/api/ads/impression`, {
     method: "POST",

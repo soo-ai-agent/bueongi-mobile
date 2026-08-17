@@ -52,25 +52,16 @@ export function ConfirmLocationScreen({ navigation, route }: Props) {
       <View pointerEvents="none" style={styles.crosshairWrap}>
         <Text style={styles.crosshair}>✛</Text>
       </View>
-      <SafeAreaView
-        pointerEvents="box-none"
-        style={styles.headerSafe}
-        edges={["top"]}
-      >
+      <SafeAreaView pointerEvents="box-none" style={styles.headerSafe} edges={["top"]}>
         <View pointerEvents="box-none" style={styles.header}>
-          <MapBackButton
-            onPress={navigation.goBack}
-            size={MapBackButtonSize.LARGE}
-          />
+          <MapBackButton onPress={navigation.goBack} size={MapBackButtonSize.LARGE} />
           <View style={styles.headerPill}>
             <Text style={styles.headerPillText}>목적지 확인</Text>
           </View>
         </View>
       </SafeAreaView>
       <View pointerEvents="box-none" style={styles.sheetSafe}>
-        <View
-          style={[styles.sheet, { paddingBottom: spacing(8) + insets.bottom }]}
-        >
+        <View style={[styles.sheet, { paddingBottom: spacing(8) + insets.bottom }]}>
           <View style={styles.handle} />
           <Text style={styles.sheetTitle}>이 목적지가 맞나요?</Text>
           <View style={styles.destCard}>

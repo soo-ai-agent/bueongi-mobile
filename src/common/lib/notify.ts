@@ -1,7 +1,6 @@
 import { Alert } from "react-native";
 import { NotifyTitle } from "../enums/notify";
 
-
 /** 알림 단일 창구 — 알림 UI(Alert/토스트)를 바꿀 때 이 파일만 고친다. */
 export const notify = {
   info(message: string): void {

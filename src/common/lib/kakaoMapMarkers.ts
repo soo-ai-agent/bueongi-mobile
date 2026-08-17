@@ -52,6 +52,5 @@ export const MARKER_HINT: Partial<Record<MapMarkerType, string>> = {
   [MapMarkerType.POLICE]: "긴급할 때 가장 가까운 도움처예요.",
   [MapMarkerType.SAFEHOUSE]: "지정된 거점이며 방문 전 운영 여부를 확인해 주세요.",
   [MapMarkerType.LAMP]: "어두운 길을 밝혀 줘 야간 시야를 넓혀 줘요.",
-  [MapMarkerType.PEDESTRIAN_SIGNAL]:
-    "신호가 있는 횡단보도예요. 무단횡단 없이 건널 수 있어요.",
+  [MapMarkerType.PEDESTRIAN_SIGNAL]: "신호가 있는 횡단보도예요. 무단횡단 없이 건널 수 있어요.",
 };

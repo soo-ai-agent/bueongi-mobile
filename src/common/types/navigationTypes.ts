@@ -12,22 +12,30 @@ export type RootStackParamList = {
   };
   EmergencyContacts: undefined;
   SavedPlaces: undefined;
-  Arrived: {
-    destinationName?: string; // 목적지 이름 없이 도착 화면만 여는 흐름이 있어 없음
-  } | undefined;
-  ConfirmLocation: {
-    destination?: NativeDestination; // 지도를 눌러 목적지를 고르러 들어오면 없음
-    manualOrigin?: LatLng; // 출발지를 손으로 고르지 않았으면 없음
-  } | undefined;
-  PlaceSearch: {
-    saveAs?: SavedPlaceKey; // 자주 가는 장소 등록 모드로 들어올 때만 있음
-    asOrigin?: boolean; // 출발지를 고르러 들어올 때만 있음
-    currentOrigin?: LatLng; // 출발지를 이미 잡은 화면에서 들어올 때만 있음
-  } | undefined;
-  RouteComparison: {
-    destination?: NativeDestination; // 목적지를 아직 안 고르고 들어오면 없음
-    manualOrigin?: LatLng; // 출발지를 손으로 고르지 않았으면 없음
-  } | undefined;
+  Arrived:
+    | {
+        destinationName?: string; // 목적지 이름 없이 도착 화면만 여는 흐름이 있어 없음
+      }
+    | undefined;
+  ConfirmLocation:
+    | {
+        destination?: NativeDestination; // 지도를 눌러 목적지를 고르러 들어오면 없음
+        manualOrigin?: LatLng; // 출발지를 손으로 고르지 않았으면 없음
+      }
+    | undefined;
+  PlaceSearch:
+    | {
+        saveAs?: SavedPlaceKey; // 자주 가는 장소 등록 모드로 들어올 때만 있음
+        asOrigin?: boolean; // 출발지를 고르러 들어올 때만 있음
+        currentOrigin?: LatLng; // 출발지를 이미 잡은 화면에서 들어올 때만 있음
+      }
+    | undefined;
+  RouteComparison:
+    | {
+        destination?: NativeDestination; // 목적지를 아직 안 고르고 들어오면 없음
+        manualOrigin?: LatLng; // 출발지를 손으로 고르지 않았으면 없음
+      }
+    | undefined;
   RouteDetail: {
     route: RouteOption;
     origin: LatLng;

@@ -52,18 +52,12 @@ export interface AddContactOutcome {
   contacts: EmergencyContact[];
 }
 
-export async function addContact(
-  name: string,
-  phone: string,
-): Promise<AddContactOutcome> {
+export async function addContact(name: string, phone: string): Promise<AddContactOutcome> {
   const current: EmergencyContact[] = await loadContacts();
   if (current.length >= MAX_CONTACTS) {
     return { result: AddContactResult.LIMIT_EXCEEDED, contacts: current };
   }
-  const next: EmergencyContact[] = [
-    ...current,
-    { id: Date.now(), name, phone },
-  ];
+  const next: EmergencyContact[] = [...current, { id: Date.now(), name, phone }];
   const persisted: boolean = await persistContacts(next);
   return {
     result: persisted ? AddContactResult.ADDED : AddContactResult.ADDED_NOT_PERSISTED,
@@ -78,9 +72,7 @@ export interface RemoveContactOutcome {
 
 export async function removeContact(id: number): Promise<RemoveContactOutcome> {
   const current: EmergencyContact[] = await loadContacts();
-  const next: EmergencyContact[] = current.filter(
-    (contact) => contact.id !== id,
-  );
+  const next: EmergencyContact[] = current.filter((contact) => contact.id !== id);
   const persisted: boolean = await persistContacts(next);
   return {
     result: persisted ? RemoveContactResult.REMOVED : RemoveContactResult.REMOVED_NOT_PERSISTED,

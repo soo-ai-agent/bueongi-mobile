@@ -57,9 +57,7 @@ export function KakaoMapView({
   if (!KAKAO_JS_KEY) {
     return (
       <View style={[styles.fallback, style]}>
-        <Text style={styles.fallbackText}>
-          지도 키(kakaoJsKey)가 설정되지 않았습니다.
-        </Text>
+        <Text style={styles.fallbackText}>지도 키(kakaoJsKey)가 설정되지 않았습니다.</Text>
         <Text style={styles.fallbackHint}>
           app.json extra.kakaoJsKey에 Kakao JS 키를 넣어주세요.
         </Text>
@@ -91,10 +89,7 @@ export function KakaoMapView({
               : styles.controlsMiddle,
           ]}
         >
-          <MapControlButton
-            label="현재 위치로 이동"
-            onPress={map.moveToCurrentLocation}
-          >
+          <MapControlButton label="현재 위치로 이동" onPress={map.moveToCurrentLocation}>
             <Text style={styles.locationIcon}>◎</Text>
           </MapControlButton>
           <MapControlButton
@@ -102,12 +97,7 @@ export function KakaoMapView({
             onPress={map.toggleHeading}
             active={map.headingEnabled}
           >
-            <Text
-              style={[
-                styles.headingIcon,
-                { transform: [{ rotate: `${heading}deg` }] },
-              ]}
-            >
+            <Text style={[styles.headingIcon, { transform: [{ rotate: `${heading}deg` }] }]}>
               ▲
             </Text>
           </MapControlButton>

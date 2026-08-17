@@ -26,12 +26,7 @@ export function EmergencySheet({
   const insets: EdgeInsets = useSafeAreaInsets();
 
   return (
-    <Modal
-      visible={open}
-      transparent
-      animationType="slide"
-      onRequestClose={onClose}
-    >
+    <Modal visible={open} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="긴급 도움 닫기">
         <Pressable
           style={[styles.sheet, { paddingBottom: spacing(6) + insets.bottom }]}

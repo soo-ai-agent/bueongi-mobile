@@ -62,12 +62,8 @@ export function useRouteComparison(
   params: RouteComparisonParams,
   onRouteSelected: (option: RouteOption, origin: LatLng, destination: NativeDestination) => void,
 ): RouteComparisonScreenState {
-  const [destination, setDestination] = useState<NativeDestination | undefined>(
-    params.destination,
-  );
-  const [origin, setOrigin] = useState<LatLng | undefined>(
-    params.manualOrigin,
-  );
+  const [destination, setDestination] = useState<NativeDestination | undefined>(params.destination);
+  const [origin, setOrigin] = useState<LatLng | undefined>(params.manualOrigin);
   const [originLoading, setOriginLoading] = useState(false);
   const [originError, setOriginError] = useState("");
   const [previewType, setPreviewType] = useState<RouteType>(RouteType.SAFE);
@@ -100,8 +96,7 @@ export function useRouteComparison(
     }
   }, [paramManualOrigin]);
 
-  const canRequestRoute =
-    destination !== undefined && hasValidCoordinates(destination);
+  const canRequestRoute = destination !== undefined && hasValidCoordinates(destination);
   const { routeOptions, routesLoading, routesError, reload } = useSafeRoutes(
     origin,
     destination,
@@ -115,9 +110,7 @@ export function useRouteComparison(
       setOrigin(await getCurrentOrigin());
     } catch (error) {
       setOriginError(
-        getOriginErrorMessage(
-          error instanceof Error ? error : new Error("현재 위치 확인 실패"),
-        ),
+        getOriginErrorMessage(error instanceof Error ? error : new Error("현재 위치 확인 실패")),
       );
     } finally {
       setOriginLoading(false);

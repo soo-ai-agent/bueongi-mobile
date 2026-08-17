@@ -6,7 +6,6 @@ import type { RootStackParamList } from "../../types/navigationTypes";
 import { styles } from "./BottomTabBar.styles";
 import { AppTab } from "../../enums/navigation";
 
-
 interface TabMeta {
   key: AppTab;
   screen: "Home" | "SavedPlaces" | "EmergencyContacts";
@@ -22,8 +21,7 @@ const TABS: TabMeta[] = [
 
 /** 최상위 3화면(홈·자주 가는 곳·내 정보) 공용 하단 탭 — 과업 흐름 화면(검색·경로·길안내)에는 두지 않는다. */
 export function BottomTabBar({ active }: { active: AppTab }) {
-  const navigation =
-    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   return (
     <SafeAreaView style={styles.safe} edges={["bottom"]} pointerEvents="box-none">
@@ -47,12 +45,8 @@ export function BottomTabBar({ active }: { active: AppTab }) {
                 pressed && styles.pressed,
               ]}
             >
-              <Text style={isActive ? styles.iconActive : styles.icon}>
-                {tab.icon}
-              </Text>
-              <Text style={isActive ? styles.labelActive : styles.label}>
-                {tab.label}
-              </Text>
+              <Text style={isActive ? styles.iconActive : styles.icon}>{tab.icon}</Text>
+              <Text style={isActive ? styles.labelActive : styles.label}>{tab.label}</Text>
             </Pressable>
           );
         })}

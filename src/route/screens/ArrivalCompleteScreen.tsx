@@ -21,10 +21,7 @@ export function ArrivalCompleteScreen({ navigation, route }: Props) {
 
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.hero}>
           <View style={styles.owlBadge}>
             <Text style={styles.owl}>🦉</Text>
@@ -40,10 +37,7 @@ export function ArrivalCompleteScreen({ navigation, route }: Props) {
           </Text>
 
           {primaryContact && (
-            <PrimaryButton
-              label="↗  보호자에게 귀가 알리기"
-              onPress={notifyArrival}
-            />
+            <PrimaryButton label="↗  보호자에게 귀가 알리기" onPress={notifyArrival} />
           )}
         </View>
         {/* 제품 결정: AdMob 지면은 네이티브 고급형 1개 — 전면광고는 오버레이라 지면을 차지하지 않는다. */}
@@ -56,10 +50,7 @@ export function ArrivalCompleteScreen({ navigation, route }: Props) {
         <Pressable
           onPress={goHome}
           accessibilityRole="button"
-          style={({ pressed }) => [
-            styles.homeButton,
-            pressed && styles.pressed,
-          ]}
+          style={({ pressed }) => [styles.homeButton, pressed && styles.pressed]}
         >
           <Text style={styles.homeButtonText}>⌂ 홈으로 돌아가기</Text>
         </Pressable>
@@ -68,13 +59,7 @@ export function ArrivalCompleteScreen({ navigation, route }: Props) {
   );
 }
 
-function PrimaryButton({
-  label,
-  onPress,
-}: {
-  label: string;
-  onPress: () => void;
-}) {
+function PrimaryButton({ label, onPress }: { label: string; onPress: () => void }) {
   return (
     <Pressable
       onPress={onPress}

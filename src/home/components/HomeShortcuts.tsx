@@ -35,17 +35,10 @@ export function HomeShortcuts({
           key={shortcut.key}
           onPress={() => onSelect(shortcut)}
           accessibilityRole="button"
-          style={({ pressed }) => [
-            styles.shortcutButton,
-            pressed && styles.pressed,
-          ]}
+          style={({ pressed }) => [styles.shortcutButton, pressed && styles.pressed]}
         >
-          <Text style={styles.shortcutIcon}>
-            {SAVED_PLACE_META[shortcut.key].icon}
-          </Text>
-          <Text style={styles.shortcutLabel}>
-            {SAVED_PLACE_META[shortcut.key].label}
-          </Text>
+          <Text style={styles.shortcutIcon}>{SAVED_PLACE_META[shortcut.key].icon}</Text>
+          <Text style={styles.shortcutLabel}>{SAVED_PLACE_META[shortcut.key].label}</Text>
         </Pressable>
       ))}
     </View>

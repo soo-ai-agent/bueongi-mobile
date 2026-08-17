@@ -57,15 +57,13 @@ export async function requestBackgroundShareLocationPermission(): Promise<boolea
 export async function startBackgroundShareLocation(): Promise<boolean> {
   try {
     const backgroundGranted: boolean =
-      (await Location.getBackgroundPermissionsAsync()).status ===
-      Location.PermissionStatus.GRANTED;
+      (await Location.getBackgroundPermissionsAsync()).status === Location.PermissionStatus.GRANTED;
     if (!backgroundGranted) {
       return false;
     }
-    const alreadyStarted: boolean =
-      await Location.hasStartedLocationUpdatesAsync(
-        BACKGROUND_SHARE_LOCATION_TASK,
-      );
+    const alreadyStarted: boolean = await Location.hasStartedLocationUpdatesAsync(
+      BACKGROUND_SHARE_LOCATION_TASK,
+    );
     if (alreadyStarted) {
       return true;
     }

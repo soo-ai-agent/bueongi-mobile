@@ -61,7 +61,6 @@ export const PERMISSION_STEP: number = infoSlides.length;
 export const GUARDIAN_STEP: number = infoSlides.length + 1;
 export const TOTAL_STEPS: number = infoSlides.length + 2;
 
-
 const permissionSlide: InfoSlide = {
   emoji: "🎯",
   title: "위치 권한을 켜 주세요",
@@ -83,4 +82,3 @@ export function headerFor(step: number): InfoSlide {
   }
   return guardianSlide;
 }
-
