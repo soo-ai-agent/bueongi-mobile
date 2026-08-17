@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View } from "react-native";
+import { Text, View } from "react-native";
 import { getAdMob } from "../../lib/ads/admob";
 import { recordAdImpression } from "../../lib/ads/impression";
 import { AdPlacement } from "../../enums/ads";
@@ -16,8 +16,17 @@ export function AdBanner() {
   const admob = getAdMob();
   const [loaded, setLoaded] = useState(false);
 
+  // Expo Go 에는 광고 네이티브 모듈이 없어 실제 광고가 뜰 수 없다. 개발 중에는 자리라도 보여
+  // 레이아웃을 확인할 수 있게 하고(실광고로 오해하지 않게 문구를 적는다), 배포 빌드에서는 아무것도 그리지 않는다.
   if (!admob) {
-    return null;
+    if (!__DEV__) {
+      return null;
+    }
+    return (
+      <View style={[styles.wrap, styles.placeholder]}>
+        <Text style={styles.placeholderText}>광고 자리 · 실제 광고는 개발 빌드에서 표시돼요</Text>
+      </View>
+    );
   }
   const adUnitId: string = resolveAdUnitId(ADMOB_BANNER_ID, admob.TestIds.BANNER);
   if (!adUnitId) {
