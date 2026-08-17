@@ -10,6 +10,7 @@ export interface OssLicense {
 }
 
 export const OSS_LICENSES: OssLicense[] = [
+  { name: "axios", version: "^1.19.0", license: "MIT" },
   { name: "@react-native-async-storage/async-storage", version: "2.2.0", license: "MIT" },
   { name: "@react-navigation/native", version: "^7.0.14", license: "MIT" },
   { name: "@react-navigation/native-stack", version: "^7.2.0", license: "MIT" },

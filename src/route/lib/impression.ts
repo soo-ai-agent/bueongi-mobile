@@ -1,10 +1,7 @@
-import { API_BASE_URL } from "../../common/lib/config";
+import { httpClient } from "../../common/api/httpClient";
 import { AdPlacement } from "../enums/ads";
 
 export function recordAdImpression(placement: AdPlacement): void {
-  fetch(`${API_BASE_URL}/api/ads/impression`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ placement }),
-  }).catch(() => {});
+  // 집계는 화면 흐름과 무관하다 — 실패해도 사용자에게 알리지 않는다.
+  void httpClient.post("/api/ads/impression", { placement }).catch(() => {});
 }

@@ -1,8 +1,8 @@
+import type { AxiosResponse } from "axios";
 import type { LatLng } from "../../common/types/types";
-import { API_BASE_URL } from "../../common/lib/config";
+import { httpClient } from "../../common/api/httpClient";
 import type { CreateShareResponseDto, ShareWatchingResponseDto } from "../types/dto";
 import { ShareExpiresHours } from "../enums/share";
-const SHARE_API_BASE_URL = API_BASE_URL.replace(/\/+$/, "");
 export const SHARE_LOCATION_INTERVAL_MS: number = 5000;
 
 export class ShareExpiredError extends Error {
@@ -34,6 +34,11 @@ function isOkStatus(status: number): boolean {
   return status >= 200 && status < 300;
 }
 
+/** 공유 API 는 404 를 "만료"라는 값으로 읽어야 해서, 비2xx 도 응답으로 받아 직접 분기한다. */
+function postShare(path: string, body: object): Promise<AxiosResponse<unknown>> {
+  return httpClient.post<unknown>(path, body, { validateStatus: () => true });
+}
+
 function resolveToken(token: string): string {
   const trimmed: string = token.trim();
   if (!trimmed) {
@@ -50,18 +55,14 @@ export async function createShare(
     throw new Error("공유 만료는 1, 2, 3시간만 허용됩니다");
   }
   const eta = etaSeconds && etaSeconds > 0 ? Math.round(etaSeconds) : 0;
-  const response: Response = await fetch(`${SHARE_API_BASE_URL}/share/create`, {
-    method: "POST",
-    headers: { Accept: "application/json", "Content-Type": "application/json" },
-    body: JSON.stringify({
-      expires_in_hours: expiresInHours,
-      ...(eta > 0 ? { eta_seconds: eta } : {}),
-    }),
+  const response = await postShare("/share/create", {
+    expires_in_hours: expiresInHours,
+    ...(eta > 0 ? { eta_seconds: eta } : {}),
   });
   if (!isOkStatus(response.status)) {
     throw new Error(`공유 생성 실패: ${response.status}`);
   }
-  const dto: CreateShareResponseDto = await response.json();
+  const dto = response.data as CreateShareResponseDto;
   return {
     token: dto.token, ownerSecret: dto.owner_secret, shareUrl: dto.share_url,
     expiresAt: dto.expires_at
@@ -80,22 +81,13 @@ export async function updateShareLocation(
   }
   const remainingM = remaining?.remainingM ?? 0;
   const remainingS = remaining?.remainingS ?? 0;
-  const response: Response = await fetch(
-    `${SHARE_API_BASE_URL}/share/${encodeURIComponent(shareToken)}/location`,
-    {
-      method: "POST",
-      headers: {
-        Accept: "application/json", "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        lat: location.lat,
-        lng: location.lng,
-        owner_secret: ownerSecret,
-        ...(remainingM > 0 ? { remaining_m: remainingM } : {}),
-        ...(remainingS > 0 ? { remaining_s: remainingS } : {}),
-      }),
-    },
-  );
+  const response = await postShare(`/share/${encodeURIComponent(shareToken)}/location`, {
+    lat: location.lat,
+    lng: location.lng,
+    owner_secret: ownerSecret,
+    ...(remainingM > 0 ? { remaining_m: remainingM } : {}),
+    ...(remainingS > 0 ? { remaining_s: remainingS } : {}),
+  });
   if (response.status === 404) {
     throw new ShareExpiredError();
   }
@@ -105,16 +97,9 @@ export async function updateShareLocation(
 }
 export async function endShare(token: string, ownerSecret: string): Promise<void> {
   const shareToken: string = resolveToken(token);
-  const response: Response = await fetch(
-    `${SHARE_API_BASE_URL}/share/${encodeURIComponent(shareToken)}/end`,
-    {
-      method: "POST",
-      headers: {
-        Accept: "application/json", "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ owner_secret: ownerSecret }),
-    },
-  );
+  const response = await postShare(`/share/${encodeURIComponent(shareToken)}/end`, {
+    owner_secret: ownerSecret,
+  });
   if (!isOkStatus(response.status) && response.status !== 404) {
     throw new Error(`공유 종료 실패: ${response.status}`);
   }
@@ -122,20 +107,13 @@ export async function endShare(token: string, ownerSecret: string): Promise<void
 
 export async function getShareWatching(token: string, ownerSecret: string): Promise<boolean> {
   const shareToken: string = resolveToken(token);
-  const response: Response = await fetch(
-    `${SHARE_API_BASE_URL}/share/${encodeURIComponent(shareToken)}/watching`,
-    {
-      method: "POST",
-      headers: {
-        Accept: "application/json", "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ owner_secret: ownerSecret }),
-    },
-  );
+  const response = await postShare(`/share/${encodeURIComponent(shareToken)}/watching`, {
+    owner_secret: ownerSecret,
+  });
   if (!isOkStatus(response.status)) {
     return false;
   }
-  const dto: ShareWatchingResponseDto = await response.json();
+  const dto = response.data as ShareWatchingResponseDto;
   return dto.watching;
 }
 // 위치 미획득이면 undefined — 그 틱의 전송은 건너뛴다.

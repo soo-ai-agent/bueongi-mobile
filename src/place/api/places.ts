@@ -1,4 +1,4 @@
-import { API_BASE_URL } from "../../common/lib/config";
+import { httpClient } from "../../common/api/httpClient";
 import type { NativeDestination } from "../../common/types/types";
 import type { PlaceResponseDto } from "../types/dto";
 
@@ -31,16 +31,8 @@ export async function searchPlaces(
     return [];
   }
 
-  const response = await fetch(
-    `${API_BASE_URL}${PLACE_SEARCH_PATH}?keyword=${encodeURIComponent(trimmed)}`,
-    {
-      method: "GET", headers: { Accept: "application/json" }, signal
-    },
-  );
-  if (!response.ok) {
-    throw new Error(`Place search failed (${response.status})`);
-  }
-
-  const places: PlaceResponseDto[] = await response.json();
-  return dedupeDestinations(places.map(toDestination));
+  const response = await httpClient.get<PlaceResponseDto[]>(PLACE_SEARCH_PATH, {
+    params: { keyword: trimmed }, signal
+  });
+  return dedupeDestinations(response.data.map(toDestination));
 }

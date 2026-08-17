@@ -1,4 +1,4 @@
-import { API_BASE_URL } from "../../common/lib/config";
+import { httpClient } from "../../common/api/httpClient";
 import type { LatLng, NativeDestination, RouteOption } from "../../common/types/types";
 import type { SafeRouteResponseDto } from "../types/dto";
 import { SafetyPreference } from "../../common/enums/route";
@@ -63,14 +63,10 @@ export async function fetchSafeRoutes(
   destination: NativeDestination,
   options: FetchSafeRoutesOptions = {},
 ): Promise<RouteOption[]> {
-  const response = await fetch(`${API_BASE_URL}${SAFE_COMPARE_PATH}`, {
-    method: "POST", headers: { Accept: "application/json", "Content-Type": "application/json" },
-    body: JSON.stringify(buildRequestBody(origin, destination, options)), signal: options.signal
-  });
-  if (!response.ok) {
-    throw new Error(`Safe route compare failed (${response.status})`);
-  }
-
-  const routes: SafeRouteResponseDto[] = await response.json();
-  return routes.map(toRouteOption);
+  const response = await httpClient.post<SafeRouteResponseDto[]>(
+    SAFE_COMPARE_PATH,
+    buildRequestBody(origin, destination, options),
+    { signal: options.signal },
+  );
+  return response.data.map(toRouteOption);
 }
