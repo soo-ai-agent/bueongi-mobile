@@ -9,6 +9,7 @@ import type { MapMarker } from "../../common/types/map";
 import { MapBackButton } from "../../common/components/map/MapBackButton";
 import { RouteSafetySpotSummary } from "../components/RouteSafetySpotSummary";
 import { styles } from "./RouteDetailScreen.styles";
+import { useSheetInset } from "../../common/hooks/useSheetInset";
 
 import { type RouteMapPoi } from "../../common/types/types";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
@@ -24,6 +25,7 @@ type Props = NativeStackScreenProps<RootStackParamList, "RouteDetail">;
 
 export function RouteDetailScreen({ navigation, route }: Props) {
   const insets: EdgeInsets = useSafeAreaInsets();
+  const { sheetHeight, measureSheet } = useSheetInset();
   const { route: option, origin, destination } = route.params;
 
   const mapMarkers: MapMarker[] = useMemo<MapMarker[]>(() => {
@@ -55,6 +57,7 @@ export function RouteDetailScreen({ navigation, route }: Props) {
         markers={mapMarkers}
         path={option.path}
         poiCardTopInset={insets.top + MAP_TOP_CONTROLS_HEIGHT}
+        fitPathBottomInset={sheetHeight}
         style={styles.map}
       />
 
@@ -65,7 +68,10 @@ export function RouteDetailScreen({ navigation, route }: Props) {
       </SafeAreaView>
 
       <View pointerEvents="box-none" style={styles.sheetSafe}>
-        <View style={[styles.sheet, { paddingBottom: spacing(4) + insets.bottom }]}>
+        <View
+          style={[styles.sheet, { paddingBottom: spacing(4) + insets.bottom }]}
+          onLayout={measureSheet}
+        >
           <View style={styles.handle} />
           <ScrollView
             contentContainerStyle={styles.sheetContent}

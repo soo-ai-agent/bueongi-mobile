@@ -20,7 +20,7 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
   const {
     destination, origin, originLoading, originError, requestOrigin, routeOptions, routesLoading,
     routesError, reload, previewType, selectPreviewType, previewRoute, mapCenter, currentPosition,
-    sheetHeight, changeSheetHeight, mapMarkers,
+    sheetHeight, measureSheet, mapMarkers,
     selectRoute
   } = useRouteComparison(
     { destination: route.params?.destination, manualOrigin: route.params?.manualOrigin },
@@ -83,7 +83,7 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
       <View pointerEvents="box-none" style={styles.sheetSafe}>
         <View
           style={[styles.sheet, { paddingBottom: spacing(4) + insets.bottom }]}
-          onLayout={(event) => changeSheetHeight(event.nativeEvent.layout.height)}
+          onLayout={measureSheet}
         >
           <View style={styles.handle} />
           <ScrollView
