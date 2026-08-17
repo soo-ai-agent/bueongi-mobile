@@ -91,7 +91,7 @@ export function KakaoMapView({
             active={map.headingEnabled}
           >
             <Text style={[styles.headingIcon, { transform: [{ rotate: `${heading}deg` }] }]}>
-              ▲
+              🧭
             </Text>
           </MapControlButton>
         </View>

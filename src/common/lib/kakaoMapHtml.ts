@@ -69,13 +69,16 @@ export function buildKakaoMapHtml(jsKey: string): string {
 
     function markerHtml(type) {
       if (type === 'me') {
-        return '<div style="position:relative;width:44px;height:44px;transform:translate(-50%,-50%)"><div style="position:absolute;left:2px;top:2px;width:40px;height:40px;background:#34d399;border-radius:9999px;opacity:.25;animation:marker-ping 1.5s infinite"></div><div style="position:absolute;left:6px;top:6px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:#0f172a;border:2px solid #34d399;border-radius:9999px;box-shadow:0 2px 6px rgba(0,0,0,.5);font-size:18px">🦉</div></div>';
+        return '<div style="transform:translate(-50%,-50%);font-size:28px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))">🦉</div>';
+      }
+      if (type === 'end') {
+        // 핀 끝이 좌표를 가리키도록 아래 꼭짓점 기준으로 앵커한다(-100%).
+        return '<div style="transform:translate(-50%,-100%);filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))"><svg width="34" height="34" viewBox="0 0 24 24" fill="#3b82f6" stroke="#f8fafc" stroke-width="1.5" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3" fill="#f8fafc" stroke="none"/></svg></div>';
       }
       var color = BORDER[type] || '#475569';
       var glyph = GLYPH[type];
       if (!glyph) {
-        var fill = type === 'end' ? '#3b82f6' : '#e2e8f0';
-        return '<div style="width:18px;height:18px;border-radius:9999px;background:' + fill + ';border:3px solid ' + color + ';box-shadow:0 1px 4px rgba(0,0,0,.4);transform:translate(-50%,-50%)"></div>';
+        return '<div style="width:18px;height:18px;border-radius:9999px;background:#e2e8f0;border:3px solid ' + color + ';box-shadow:0 1px 4px rgba(0,0,0,.4);transform:translate(-50%,-50%)"></div>';
       }
       return '<div style="display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:9999px;background:#475569;border:2px solid ' + color + ';box-shadow:0 1px 4px rgba(0,0,0,.4);transform:translate(-50%,-50%)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="' + color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + glyph + '</svg></div>';
     }
