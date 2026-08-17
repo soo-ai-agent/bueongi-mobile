@@ -1,7 +1,7 @@
 import { MapWebViewMessageType } from "../enums/map";
 import { colors } from "./theme";
 import { MARKER_BORDER, MARKER_GLYPH, MARKER_HINT, MARKER_LABEL } from "./kakaoMapMarkers";
-import { OWL_MARKER_DATA_URI } from "./owlMarkerImage";
+import { OWL_MARKER_SVG } from "./owlMarkerSvg";
 
 /**
  * 카카오 지도를 띄우는 WebView 문서. RN 은 아래 세 창구로만 이 문서와 이야기한다(경계 계약).
@@ -31,14 +31,14 @@ export function buildKakaoMapHtml(jsKey: string): string {
     #poi-phone{display:none;width:max-content;margin-top:8px;padding:5px 9px;border-radius:8px;background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.35);color:#93c5fd;font-size:12px;font-weight:800;text-decoration:none;}
     #poi-close{width:28px;height:28px;border:0;border-radius:9999px;background:transparent;color:#94a3b8;font-size:20px;line-height:24px;}
     /* 나는 부엉이 — 몸통은 아트워크, 날개는 CSS 가 그려 위아래로 젓는다. 활공(상하 부유)과 합쳐 비행처럼 보인다. */
-    @keyframes owl-glide{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
-    @keyframes owl-wing-l{from{transform:rotate(24deg);}to{transform:rotate(-72deg);}}
-    @keyframes owl-wing-r{from{transform:rotate(-24deg);}to{transform:rotate(72deg);}}
-    .owl-fly{position:relative;width:48px;height:48px;animation:owl-glide 1.4s ease-in-out infinite;}
-    .owl-body{width:48px;height:48px;position:relative;z-index:2;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5));}
-    .owl-wing{position:absolute;top:11px;width:19px;height:14px;z-index:1;background:linear-gradient(115deg,#96704f,#6d4a33);box-shadow:inset 0 -2px 3px rgba(0,0,0,.18);}
-    .owl-wing-l{left:-8px;border-radius:90% 10% 100% 30%/80% 20% 100% 40%;transform-origin:100% 85%;animation:owl-wing-l .28s ease-in-out infinite alternate;}
-    .owl-wing-r{right:-8px;border-radius:10% 90% 30% 100%/20% 80% 40% 100%;transform-origin:0% 85%;animation:owl-wing-r .28s ease-in-out infinite alternate;}
+    /* 나는 부엉이 — 몸통 뒤 날개 두 장이 위아래로 젓고(alternate), 몸 전체가 천천히 활공한다.
+       transform-origin 은 뷰박스 좌표라 transform-box:view-box 가 필요하다. */
+    @keyframes owl-glide{0%,100%{transform:translateY(0);}50%{transform:translateY(-7px);}}
+    @keyframes owl-wing-l{from{transform:rotate(14deg);}to{transform:rotate(-66deg);}}
+    @keyframes owl-wing-r{from{transform:rotate(-14deg);}to{transform:rotate(66deg);}}
+    .owl-fly{display:block;animation:owl-glide 1.4s ease-in-out infinite;}
+    .owl-wing-l{transform-box:view-box;transform-origin:44px 56px;animation:owl-wing-l .32s ease-in-out infinite alternate;}
+    .owl-wing-r{transform-box:view-box;transform-origin:76px 56px;animation:owl-wing-r .32s ease-in-out infinite alternate;}
   </style>
 </head>
 <body>
@@ -87,7 +87,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
 
     function markerHtml(type) {
       if (type === 'me') {
-        return '<div style="transform:translate(-50%,-50%)"><div class="owl-fly"><div class="owl-wing owl-wing-l"></div><div class="owl-wing owl-wing-r"></div><img class="owl-body" src="${OWL_MARKER_DATA_URI}" alt="현재 위치"/></div></div>';
+        return '<div style="transform:translate(-50%,-50%);filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))">${OWL_MARKER_SVG}</div>';
       }
       if (type === 'start') {
         return labelPin('출발', '#10b981');
@@ -162,6 +162,36 @@ export function buildKakaoMapHtml(jsKey: string): string {
       if (line) { line.setMap(null); line = null; }
     }
 
+    // 같은 경로를 다시 맞추지 않기 위한 표식 — 위치 갱신 때마다 화면이 튀면 사용자가 지도를 못 본다.
+    var lastFitKey = '';
+
+    /**
+     * 경로 전체가 시트 위 보이는 영역에 들어오게 맞춘다(fitBottom 을 준 화면만).
+     * #map 은 회전 대비로 사방 20% 씩 넘쳐 있어, 그 넘침만큼을 여백에 더해야 실제 보이는 영역에 맞는다.
+     */
+    function fitToPath(payload) {
+      var path = payload.path || [];
+      if (!payload.fitBottom || path.length < 2) { return false; }
+      var key = path.length + ':' + path[0].lat + ',' + path[0].lng
+        + ':' + path[path.length - 1].lat + ',' + path[path.length - 1].lng;
+      if (key === lastFitKey) { return true; }
+      lastFitKey = key;
+      var bounds = new kakao.maps.LatLngBounds();
+      for (var i = 0; i < path.length; i++) {
+        bounds.extend(new kakao.maps.LatLng(path[i].lat, path[i].lng));
+      }
+      var overflowY = window.innerHeight * 0.2;
+      var overflowX = window.innerWidth * 0.2;
+      map.setBounds(
+        bounds,
+        Math.round(overflowY + (payload.fitTop || 0)),
+        Math.round(overflowX + 24),
+        Math.round(overflowY + payload.fitBottom),
+        Math.round(overflowX + 24)
+      );
+      return true;
+    }
+
     function render(payload) {
       pendingPayload = payload;
       // 팝업 시작 위치는 지도 준비와 무관하게 즉시 반영한다(첫 payload 부터 상단 컨트롤과 안 겹치게).
@@ -170,9 +200,11 @@ export function buildKakaoMapHtml(jsKey: string): string {
       }
       if (!map) { return; }
       clear();
-      var c = payload.center;
-      map.setCenter(new kakao.maps.LatLng(c.lat, c.lng));
-      map.setLevel(payload.level);
+      if (!fitToPath(payload)) {
+        var c = payload.center;
+        map.setCenter(new kakao.maps.LatLng(c.lat, c.lng));
+        map.setLevel(payload.level);
+      }
 
       var selectedMarker = null;
       (payload.markers || []).forEach(function (m) {
