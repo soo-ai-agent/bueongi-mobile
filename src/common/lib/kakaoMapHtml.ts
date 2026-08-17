@@ -1,6 +1,7 @@
 import { MapWebViewMessageType } from "../enums/map";
 import { colors } from "./theme";
 import { MARKER_BORDER, MARKER_GLYPH, MARKER_HINT, MARKER_LABEL } from "./kakaoMapMarkers";
+import { OWL_MARKER_DATA_URI } from "./owlMarkerImage";
 
 /**
  * 카카오 지도를 띄우는 WebView 문서. RN 은 아래 세 창구로만 이 문서와 이야기한다(경계 계약).
@@ -69,7 +70,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
 
     function markerHtml(type) {
       if (type === 'me') {
-        return '<div style="transform:translate(-50%,-50%);font-size:28px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))">🦉</div>';
+        return '<img src="${OWL_MARKER_DATA_URI}" style="width:34px;height:34px;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))" alt="현재 위치"/>';
       }
       if (type === 'end') {
         // 핀 끝이 좌표를 가리키도록 아래 꼭짓점 기준으로 앵커한다(-100%).
