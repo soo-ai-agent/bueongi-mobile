@@ -6,6 +6,7 @@ import { styles } from "./HomeScreen.styles";
 
 import { KakaoMapView } from "../../common/components/map/KakaoMapView";
 import { BottomTabBar } from "../../common/components/layout/BottomTabBar";
+import { AdBanner } from "../../common/components/ads/AdBanner";
 import { AppTab } from "../../common/enums/navigation";
 import { HomeShortcuts } from "../components/HomeShortcuts";
 import { setSelectedDestination } from "../../common/lib/appData";
@@ -18,7 +19,7 @@ type Props = NativeStackScreenProps<RootStackParamList, "Home">;
 
 export function HomeScreen({ navigation }: Props) {
   const insets: EdgeInsets = useSafeAreaInsets();
-  const { here, hasCurrentLocation, heading, shortcuts } = useHomeScreen();
+  const { here, hasCurrentLocation, heading, isMoving, shortcuts } = useHomeScreen();
 
   return (
     <View style={styles.root}>
@@ -30,7 +31,7 @@ export function HomeScreen({ navigation }: Props) {
         {...(hasCurrentLocation
           ? {
               currentLocation: here,
-              currentLocationCourseDeg: heading,
+              currentLocationMoving: isMoving,
               currentLocationBubbleTitle: HomeIntro.TITLE,
               currentLocationBubbleText: HomeIntro.TEXT,
               heading,
@@ -68,6 +69,12 @@ export function HomeScreen({ navigation }: Props) {
           }}
         />
       </SafeAreaView>
+
+      {/* 광고는 하단 탭 바로 위 — 지도를 덮지 않는 좁은 띠 자리라 앵커 배너를 쓴다.
+          탭 바가 절대 배치라 그 높이(spacing(22))만큼 띄워 겹치지 않게 한다. */}
+      <View style={[styles.adSlot, { bottom: insets.bottom + spacing(22) }]}>
+        <AdBanner />
+      </View>
 
       <BottomTabBar active={AppTab.HOME} />
     </View>

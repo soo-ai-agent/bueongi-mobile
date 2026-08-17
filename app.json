@@ -71,6 +71,7 @@
       "kakaoJsKey": "698bdcdc40d01c2bc06a7cac4bd43f14",
       "admobInterstitialId": "",
       "admobNativeId": "",
+      "admobBannerId": "",
       "eas": {
         "projectId": "19a9c0ae-5c2a-442b-b775-42b899748dd9"
       }

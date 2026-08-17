@@ -13,7 +13,7 @@ import { type LatLng, type NativeDestination, type RouteOption } from "../../com
 import { haversineMeters, pathLengthMeters, remainingPath } from "../../common/utils/geo";
 import { computeRouteRemaining, formatDistanceKo, parseEtaMinutes } from "../lib/routeProgress";
 import { useOffRouteReroute } from "./useOffRouteReroute";
-import { preloadInterstitial } from "../lib/interstitial";
+import { preloadInterstitial, showInterstitial } from "../lib/interstitial";
 import { expectedArrivalAt, msUntilCheckIn } from "../lib/arrivalCheckIn";
 import { ShareStatus, useShareSession } from "../../share/hooks/useShareSession";
 import { MapMarkerType } from "../../common/enums/map";
@@ -283,8 +283,10 @@ export function useNavigationScreen(
   }, [destination.name, endShareSession, navigation]);
 
   // 사용자가 안내를 중도 종료하는 경로 — 공유도 함께 끝낸다(종료 확인 문구가 그렇게 약속한다).
+  // 안내가 끝나는 자연스러운 전환점이라 이때 전면 광고를 띄운다(안내 중에는 절대 띄우지 않는다).
   const handleExit = useCallback(() => {
     endShareSession();
+    showInterstitial();
     navigation.leave();
   }, [endShareSession, navigation]);
 

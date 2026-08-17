@@ -27,4 +27,8 @@ export const styles = StyleSheet.create({
     color: colors.textDim, fontSize: 16, fontWeight: "600", flex: 1
   },
   pressed: { opacity: 0.85 },
+  // 하단 광고 자리 — 탭 바 위. 광고가 없으면 AdBanner 가 아무 높이도 잡지 않는다.
+  adSlot: {
+    position: "absolute", left: 0, right: 0, alignItems: "center"
+  },
 });
