@@ -1,6 +1,7 @@
 import * as Location from "expo-location";
 import type { LatLng } from "../types/types";
 import { bearingDeg, haversineMeters as metersBetween } from "../utils/geo";
+import { resolveSpeedMps } from "./motion";
 import { CurrentOriginError, getCurrentOrigin } from "./location";
 import { OriginFailureCode } from "../enums/location";
 
@@ -100,18 +101,6 @@ export function subscribeUserLocation(listener: UserLocationListener): () => voi
   };
 }
 
-/** OS 가 준 속도(m/s)를 쓰되, 안 주면(-1·없음) 직전 fix 와의 거리·시간으로 낸다. */
-function resolveSpeedMps(fix: LatLng, reported: number | undefined, nowMs: number): number {
-  if (reported !== undefined && reported >= 0) {
-    return reported;
-  }
-  const elapsedS: number = (nowMs - lastFixAtMs) / 1000;
-  if (!lastFix || elapsedS <= 0 || elapsedS > 30) {
-    return 0;
-  }
-  return metersBetween(lastFix, fix) / elapsedS;
-}
-
 /** 방위는 OS 값(course over ground)을 쓰되, 없으면 직전 fix→현재 fix 의 진행 방향으로 낸다. */
 function resolveCourseDeg(fix: LatLng, reported: number | undefined): number | undefined {
   if (reported !== undefined && reported >= 0) {
@@ -125,7 +114,10 @@ function resolveCourseDeg(fix: LatLng, reported: number | undefined): number | u
 
 function publishFix(fix: LatLng, reported: ReportedFix = {}): void {
   const nowMs: number = Date.now();
-  lastSpeedMps = resolveSpeedMps(fix, reported.speedMps, nowMs);
+  lastSpeedMps = resolveSpeedMps({
+    reportedMps: reported.speedMps, previous: lastFix, current: fix,
+    elapsedS: (nowMs - lastFixAtMs) / 1000
+  });
   lastCourseDeg = resolveCourseDeg(fix, reported.headingDeg);
   lastFix = fix;
   lastFixAtMs = nowMs;
