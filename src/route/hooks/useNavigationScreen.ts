@@ -38,6 +38,7 @@ export interface NavigationScreenParams {
 export interface NavigationScreenNavigation {
   goToArrived: (destinationName: string) => void;
   goToEmergencyContacts: () => void;
+  leave: () => void;
 }
 
 export interface NavigationScreenState {
@@ -65,6 +66,8 @@ export interface NavigationScreenState {
   open112Confirm: () => void;
   close112Confirm: () => void;
   handleArrived: () => void;
+  /** 중도 종료(뒤로가기 확인 후) — 공유를 끝내고 화면을 나간다. */
+  handleExit: () => void;
   handleCall112: () => Promise<void>;
   handleCallGuardian: () => Promise<void>;
   handleRegisterContact: () => void;
@@ -246,6 +249,12 @@ export function useNavigationScreen(
     setCheckInOpen(false);
     navigation.goToArrived(destination.name);
   }, [destination.name, endShareSession, navigation]);
+
+  // 사용자가 안내를 중도 종료하는 경로 — 공유도 함께 끝낸다(종료 확인 문구가 그렇게 약속한다).
+  const handleExit = useCallback(() => {
+    endShareSession();
+    navigation.leave();
+  }, [endShareSession, navigation]);
   useEffect(() => {
     if (!livePosition || arrivedRef.current) {
       return;
@@ -325,6 +334,7 @@ export function useNavigationScreen(
     checkInOpen, closeCheckIn, poiCardHeight, changePoiCardHeight, isGuardianWatching, shareStatus,
     primaryContact, hasPrimaryContact: primaryContact.phone.length > 0, emergencyOpen,
     openEmergency, closeEmergency, is112ConfirmOpen, open112Confirm, close112Confirm, handleArrived,
-    handleCall112, handleCallGuardian, handleRegisterContact, handleShareLink, handleCheckInNotify
+    handleExit, handleCall112, handleCallGuardian, handleRegisterContact, handleShareLink,
+    handleCheckInNotify
   };
 }

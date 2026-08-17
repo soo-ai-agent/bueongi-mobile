@@ -8,6 +8,7 @@ import { EmergencySheet } from "../components/EmergencySheet";
 import { Confirm112Modal } from "../components/Confirm112Modal";
 import { styles } from "./NavigationScreen.styles";
 import { useNavigationScreen } from "../hooks/useNavigationScreen";
+import { useNavigationExit } from "../hooks/useNavigationExit";
 import { ShareStatus } from "../../share/hooks/useShareSession";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 
@@ -38,6 +39,7 @@ export function NavigationScreen({ navigation, route }: Props) {
     open112Confirm,
     close112Confirm,
     handleArrived,
+    handleExit,
     handleCall112,
     handleCallGuardian,
     handleRegisterContact,
@@ -45,8 +47,10 @@ export function NavigationScreen({ navigation, route }: Props) {
     handleCheckInNotify,
   } = useNavigationScreen(route.params, {
     goToArrived: (destinationName) => navigation.replace("Arrived", { destinationName }),
-    goToEmergencyContacts: () => navigation.navigate("EmergencyContacts")
+    goToEmergencyContacts: () => navigation.navigate("EmergencyContacts"),
+    leave: () => navigation.goBack(),
   });
+  const { confirmExit } = useNavigationExit(handleExit);
 
   return (
     <View style={styles.root}>
@@ -65,9 +69,9 @@ export function NavigationScreen({ navigation, route }: Props) {
       <SafeAreaView pointerEvents="box-none" style={styles.topSafe} edges={["top"]}>
         <View pointerEvents="box-none" style={styles.topRow}>
           <Pressable
-            onPress={() => navigation.goBack()}
+            onPress={confirmExit}
             accessibilityRole="button"
-            accessibilityLabel="뒤로 가기"
+            accessibilityLabel="길 안내 종료"
             style={styles.backButton}
           >
             <Text style={styles.backButtonText}>‹</Text>

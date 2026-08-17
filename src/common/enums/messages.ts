@@ -46,3 +46,10 @@ export enum MapResultMessages {
 export enum AppExitMessages {
   BACK_AGAIN_TO_EXIT = "'뒤로' 버튼을 한 번 더 누르면 앱이 종료돼요.",
 }
+
+export enum NavigationExitMessages {
+  TITLE = "길 안내를 종료할까요?",
+  BODY = "종료하면 안내와 위치 공유가 멈춰요.",
+  STAY = "계속 안내",
+  LEAVE = "종료",
+}
