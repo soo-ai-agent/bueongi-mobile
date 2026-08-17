@@ -30,7 +30,8 @@ export function buildKakaoMapHtml(jsKey: string): string {
     .poi-chip{font-size:11px;font-weight:700;border-radius:6px;padding:3px 6px;background:rgba(71,85,105,.8);}
     #poi-phone{display:none;width:max-content;margin-top:8px;padding:5px 9px;border-radius:8px;background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.35);color:#93c5fd;font-size:12px;font-weight:800;text-decoration:none;}
     #poi-close{width:28px;height:28px;border:0;border-radius:9999px;background:transparent;color:#94a3b8;font-size:20px;line-height:24px;}
-    @keyframes owl-fly{0%,100%{transform:translateY(0) rotate(-4deg);}50%{transform:translateY(-9px) rotate(4deg);}}
+    /* 날갯짓은 이미지 자체가 하고, 여기서는 떠 있는 활공만 얹는다(회전까지 겹치면 산만하다). */
+    @keyframes owl-fly{0%,100%{transform:translateY(0);}50%{transform:translateY(-7px);}}
   </style>
 </head>
 <body>
