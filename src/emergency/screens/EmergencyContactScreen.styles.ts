@@ -83,4 +83,8 @@ export const styles = StyleSheet.create({
   },
   addButtonPlus: { color: colors.blue, fontSize: 26, lineHeight: 28 },
   addButtonLabel: { color: "#cbd5e1", fontWeight: "700", fontSize: 15 },
+  legalLink: {
+    marginTop: spacing(6), paddingVertical: spacing(3), alignItems: "center"
+  },
+  legalLinkText: { color: colors.textMuted, fontSize: 13 },
 });

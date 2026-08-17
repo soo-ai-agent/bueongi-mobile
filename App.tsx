@@ -21,6 +21,7 @@ import { colors } from "./src/common/lib/theme";
 import { hasSeenOnboarding, markOnboardingSeen } from "./src/common/lib/storage";
 import type { RootStackParamList } from "./src/common/types/navigationTypes";
 import "./src/share/api/backgroundShareLocation";
+import { AppLegalScreen } from "./src/legal/screens/AppLegalScreen";
 export type { RootStackParamList } from "./src/common/types/navigationTypes";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -90,6 +91,7 @@ export default function App() {
             options={TAB_SCREEN_OPTIONS}
           />
           <Stack.Screen name="SavedPlaces" component={SavedPlacesScreen} options={TAB_SCREEN_OPTIONS} />
+          <Stack.Screen name="AppLegal" component={AppLegalScreen} />
           <Stack.Screen name="Arrived" component={ArrivalCompleteScreen} />
           <Stack.Screen
             name="ConfirmLocation"

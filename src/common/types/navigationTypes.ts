@@ -11,6 +11,7 @@ export type RootStackParamList = {
     destination: NativeDestination;
   };
   EmergencyContacts: undefined;
+  AppLegal: undefined;
   SavedPlaces: undefined;
   Arrived:
     | {

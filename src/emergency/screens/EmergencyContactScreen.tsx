@@ -118,6 +118,14 @@ export function EmergencyContactScreen({ navigation }: Props) {
             </Pressable>
           )
         )}
+
+        <Pressable
+          onPress={() => navigation.navigate("AppLegal")}
+          accessibilityRole="button"
+          style={styles.legalLink}
+        >
+          <Text style={styles.legalLinkText}>권한·오픈소스 라이선스 안내 ›</Text>
+        </Pressable>
       </ScrollView>
 
       <BottomTabBar active={AppTab.ME} />
