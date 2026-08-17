@@ -26,6 +26,32 @@ export const styles = StyleSheet.create({
   },
   controlButtonActive: { borderColor: colors.primary },
   controlButtonPressed: { opacity: 0.8 },
-  locationIcon: { color: colors.text, fontSize: 28, lineHeight: 30 },
-  headingIcon: { color: colors.primary, fontSize: 22, lineHeight: 24 },
+
+  // 현재 위치 버튼 — GPS 조준선(고리 + 중심점 + 상하좌우 눈금)을 View 로 그린다.
+  crosshairWrap: {
+    width: 46, height: 46, alignItems: "center", justifyContent: "center"
+  },
+  crosshairRing: {
+    width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.text,
+    alignItems: "center", justifyContent: "center"
+  },
+  crosshairDot: {
+    width: 6, height: 6, borderRadius: 3, backgroundColor: colors.primary
+  },
+  crosshairTick: { position: "absolute", backgroundColor: colors.text },
+  crosshairTickTop: { top: 6, left: 22, width: 2, height: 5 },
+  crosshairTickBottom: { bottom: 6, left: 22, width: 2, height: 5 },
+  crosshairTickLeft: { left: 6, top: 22, width: 5, height: 2 },
+  crosshairTickRight: { right: 6, top: 22, width: 5, height: 2 },
+
+  // 방위 버튼 — 나침반 바늘(북쪽 빨강·남쪽 회백) 두 삼각형을 border 로 그린다.
+  needleWrap: { alignItems: "center" },
+  needleNorth: {
+    width: 0, height: 0, borderLeftWidth: 6, borderRightWidth: 6, borderBottomWidth: 11,
+    borderLeftColor: "transparent", borderRightColor: "transparent", borderBottomColor: colors.rose
+  },
+  needleSouth: {
+    width: 0, height: 0, borderLeftWidth: 6, borderRightWidth: 6, borderTopWidth: 11,
+    borderLeftColor: "transparent", borderRightColor: "transparent", borderTopColor: colors.text
+  },
 });

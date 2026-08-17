@@ -30,7 +30,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
     .poi-chip{font-size:11px;font-weight:700;border-radius:6px;padding:3px 6px;background:rgba(71,85,105,.8);}
     #poi-phone{display:none;width:max-content;margin-top:8px;padding:5px 9px;border-radius:8px;background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.35);color:#93c5fd;font-size:12px;font-weight:800;text-decoration:none;}
     #poi-close{width:28px;height:28px;border:0;border-radius:9999px;background:transparent;color:#94a3b8;font-size:20px;line-height:24px;}
-    @keyframes marker-ping{75%,100%{transform:scale(1.8);opacity:0;}}
+    @keyframes owl-fly{0%,100%{transform:translateY(0) rotate(-4deg);}50%{transform:translateY(-9px) rotate(4deg);}}
   </style>
 </head>
 <body>
@@ -68,13 +68,24 @@ export function buildKakaoMapHtml(jsKey: string): string {
       return marker.type !== 'start' && marker.type !== 'end' && marker.type !== 'me';
     }
 
+    // 출발·도착은 라벨 말풍선 핀 — 글자 배지 + 꼬리선 + 지점 점. 점 중심이 좌표에 오게 앵커한다.
+    function labelPin(text, bg) {
+      return '<div style="transform:translate(-50%,calc(-100% + 6px));display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))">'
+        + '<div style="background:' + bg + ';color:#fff;font-size:12px;font-weight:800;letter-spacing:.04em;padding:4px 11px;border-radius:9999px;white-space:nowrap">' + text + '</div>'
+        + '<div style="width:2px;height:7px;background:' + bg + '"></div>'
+        + '<div style="width:8px;height:8px;border-radius:9999px;background:#fff;border:2.5px solid ' + bg + '"></div>'
+        + '</div>';
+    }
+
     function markerHtml(type) {
       if (type === 'me') {
-        return '<img src="${OWL_MARKER_DATA_URI}" style="width:34px;height:34px;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))" alt="현재 위치"/>';
+        return '<div style="transform:translate(-50%,-50%)"><img src="${OWL_MARKER_DATA_URI}" style="width:48px;height:48px;filter:drop-shadow(0 4px 5px rgba(0,0,0,.5));animation:owl-fly 2.2s ease-in-out infinite" alt="현재 위치"/></div>';
+      }
+      if (type === 'start') {
+        return labelPin('출발', '#10b981');
       }
       if (type === 'end') {
-        // 핀 끝이 좌표를 가리키도록 아래 꼭짓점 기준으로 앵커한다(-100%).
-        return '<div style="transform:translate(-50%,-100%);filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))"><svg width="34" height="34" viewBox="0 0 24 24" fill="#3b82f6" stroke="#f8fafc" stroke-width="1.5" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3" fill="#f8fafc" stroke="none"/></svg></div>';
+        return labelPin('도착', '#3b82f6');
       }
       var color = BORDER[type] || '#475569';
       var glyph = GLYPH[type];

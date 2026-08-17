@@ -83,16 +83,25 @@ export function KakaoMapView({
           ]}
         >
           <MapControlButton label="현재 위치로 이동" onPress={map.moveToCurrentLocation}>
-            <Text style={styles.locationIcon}>◎</Text>
+            <View style={styles.crosshairWrap}>
+              <View style={styles.crosshairRing}>
+                <View style={styles.crosshairDot} />
+              </View>
+              <View style={[styles.crosshairTick, styles.crosshairTickTop]} />
+              <View style={[styles.crosshairTick, styles.crosshairTickBottom]} />
+              <View style={[styles.crosshairTick, styles.crosshairTickLeft]} />
+              <View style={[styles.crosshairTick, styles.crosshairTickRight]} />
+            </View>
           </MapControlButton>
           <MapControlButton
             label="휴대폰 방향으로 지도 회전"
             onPress={map.toggleHeading}
             active={map.headingEnabled}
           >
-            <Text style={[styles.headingIcon, { transform: [{ rotate: `${heading}deg` }] }]}>
-              🧭
-            </Text>
+            <View style={[styles.needleWrap, { transform: [{ rotate: `${heading}deg` }] }]}>
+              <View style={styles.needleNorth} />
+              <View style={styles.needleSouth} />
+            </View>
           </MapControlButton>
         </View>
       )}
