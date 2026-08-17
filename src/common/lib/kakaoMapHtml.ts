@@ -30,10 +30,13 @@ export function buildKakaoMapHtml(jsKey: string): string {
     .poi-chip{font-size:11px;font-weight:700;border-radius:6px;padding:3px 6px;background:rgba(71,85,105,.8);}
     #poi-phone{display:none;width:max-content;margin-top:8px;padding:5px 9px;border-radius:8px;background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.35);color:#93c5fd;font-size:12px;font-weight:800;text-decoration:none;}
     #poi-close{width:28px;height:28px;border:0;border-radius:9999px;background:transparent;color:#94a3b8;font-size:20px;line-height:24px;}
-    /* 부엉이 마커 — 눈 깜빡임·고갯짓은 이미지(Noto 애니메이션 이모지)가 하고,
-       여기서는 지도 위에 떠 있는 느낌만 얹는다. */
-    @keyframes owl-float{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
-    .owl-fly{display:block;width:56px;height:56px;animation:owl-float 2.4s ease-in-out infinite;}
+    /* 부엉이 마커 — 눈 깜빡임·고갯짓은 이미지(Noto 애니메이션 이모지)가 하고, 여기서는 지도 위를
+       떠다니는 움직임(위아래 부유 + 좌우 갸웃)과 그 아래 그림자 호흡을 얹어 살아 있게 만든다. */
+    @keyframes owl-float{0%,100%{transform:translateY(0) rotate(-3deg);}50%{transform:translateY(-6px) rotate(3deg);}}
+    @keyframes owl-shadow{0%,100%{transform:scaleX(1);opacity:.34;}50%{transform:scaleX(.72);opacity:.2;}}
+    .owl-wrap{position:relative;width:56px;height:62px;}
+    .owl-fly{position:absolute;top:0;left:0;width:56px;height:56px;animation:owl-float 2.2s ease-in-out infinite;}
+    .owl-shadow{position:absolute;bottom:2px;left:14px;width:28px;height:6px;border-radius:9999px;background:#0b1220;filter:blur(2px);animation:owl-shadow 2.2s ease-in-out infinite;}
   </style>
 </head>
 <body>
@@ -82,7 +85,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
 
     function markerHtml(type) {
       if (type === 'me') {
-        return '<div style="transform:translate(-50%,-50%);filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))"><img class="owl-fly" src="${OWL_MARKER_DATA_URI}" alt="현재 위치"/></div>';
+        return '<div class="owl-wrap" style="transform:translate(-50%,-72%)"><div class="owl-shadow"></div><img class="owl-fly" src="${OWL_MARKER_DATA_URI}" alt="현재 위치"/></div>';
       }
       if (type === 'start') {
         return labelPin('출발', '#10b981');
