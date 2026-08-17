@@ -11,13 +11,15 @@ export const MAX_SAVED_PLACE_SLOTS: number = 6;
 
 const EMPTY_SAVED_PLACE: SavedPlace = { name: "", address: "", lat: 0, lng: 0 };
 
+// 기본 칸은 집 하나만 — 학교·회사는 기본 제공하지 않고, 필요한 사람이 직접 추가한다.
 function defaultSlots(): SavedPlaceSlot[] {
-  return [
-    { id: "home", icon: "🏠", label: "집", place: { ...EMPTY_SAVED_PLACE } },
-    { id: "school", icon: "🎓", label: "학교", place: { ...EMPTY_SAVED_PLACE } },
-    { id: "work", icon: "💼", label: "회사", place: { ...EMPTY_SAVED_PLACE } },
-  ];
+  return [{ id: "home", icon: "🏠", label: "집", place: { ...EMPTY_SAVED_PLACE } }];
 }
+
+const LEGACY_SLOT_META: Record<string, { icon: string; label: string }> = {
+  school: { icon: "🎓", label: "학교" },
+  work: { icon: "💼", label: "회사" },
+};
 
 async function setItem(key: string, value: object): Promise<boolean> {
   try {
@@ -28,7 +30,10 @@ async function setItem(key: string, value: object): Promise<boolean> {
   }
 }
 
-/** 커스텀 슬롯 도입(v2) 전의 고정 3칸(집·학교·회사) 저장분을 기본 슬롯에 옮겨 담는다. */
+/**
+ * 커스텀 슬롯 도입(v2) 전의 고정 3칸(집·학교·회사) 저장분을 옮겨 담는다.
+ * 학교·회사는 더 이상 기본 칸이 아니라, 실제로 장소가 등록돼 있던 것만 슬롯으로 살린다.
+ */
 async function migrateFromV1(): Promise<SavedPlaceSlot[]> {
   const slots: SavedPlaceSlot[] = defaultSlots();
   try {
@@ -37,10 +42,13 @@ async function migrateFromV1(): Promise<SavedPlaceSlot[]> {
       return slots;
     }
     const v1: Record<string, SavedPlace> = JSON.parse(raw);
-    for (const slot of slots) {
-      const place = v1[slot.id];
+    if (v1.home && v1.home.address) {
+      slots[0].place = v1.home;
+    }
+    for (const key of ["school", "work"]) {
+      const place = v1[key];
       if (place && place.address) {
-        slot.place = place;
+        slots.push({ id: key, ...LEGACY_SLOT_META[key], place });
       }
     }
     await setItem(SAVED_PLACE_SLOTS_KEY, slots);
@@ -51,6 +59,13 @@ async function migrateFromV1(): Promise<SavedPlaceSlot[]> {
   return slots;
 }
 
+/** 기본 3칸 시절의 v2 저장분 정리 — 장소가 비어 있는 학교·회사 기본 칸은 걷어낸다(직접 추가분은 slot-* id 라 안 걸린다). */
+function dropEmptyLegacyDefaults(slots: SavedPlaceSlot[]): SavedPlaceSlot[] {
+  return slots.filter(
+    (slot) => !((slot.id === "school" || slot.id === "work") && slot.place.address === ""),
+  );
+}
+
 export async function loadSavedPlaceSlots(): Promise<SavedPlaceSlot[]> {
   try {
     const raw = await AsyncStorage.getItem(SAVED_PLACE_SLOTS_KEY);
@@ -58,7 +73,7 @@ export async function loadSavedPlaceSlots(): Promise<SavedPlaceSlot[]> {
       return migrateFromV1();
     }
     const slots: SavedPlaceSlot[] = JSON.parse(raw);
-    return slots;
+    return dropEmptyLegacyDefaults(slots);
   } catch {
     return defaultSlots();
   }
