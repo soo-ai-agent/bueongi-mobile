@@ -35,8 +35,7 @@ export function useSafeRoutes(
     setRoutesError("");
 
     fetchSafeRoutes(origin, destination, {
-      safetyPreference: SafetyPreference.SAFE,
-      signal: controller.signal,
+      safetyPreference: SafetyPreference.SAFE, signal: controller.signal
     })
       .then((routes) => {
         if (!active) {

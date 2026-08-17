@@ -20,14 +20,8 @@ function hasValidCoordinates(dest: NativeDestination): boolean {
 
 function poiToMapMarker(poi: RouteMapPoi): MapMarker {
   return {
-    lat: poi.lat,
-    lng: poi.lng,
-    type: poi.type,
-    name: poi.name,
-    purpose: poi.purpose,
-    cameraCount: poi.cameraCount,
-    address: poi.address,
-    phone: poi.phone,
+    lat: poi.lat, lng: poi.lng, type: poi.type, name: poi.name, purpose: poi.purpose,
+    cameraCount: poi.cameraCount, address: poi.address, phone: poi.phone
   };
 }
 
@@ -147,29 +141,15 @@ export function useRouteComparison(
     ];
     if (origin) {
       fallback.unshift({
-        lat: origin.lat,
-        lng: origin.lng,
-        type: MapMarkerType.START,
+        lat: origin.lat, lng: origin.lng, type: MapMarkerType.START
       });
     }
     return fallback;
   }, [previewRoute, destination, origin]);
 
   return {
-    destination,
-    origin,
-    originLoading,
-    originError,
-    requestOrigin,
-    routeOptions,
-    routesLoading,
-    routesError,
-    reload,
-    previewType,
-    selectPreviewType,
-    previewRoute,
-    mapCenter,
-    mapMarkers,
-    selectRoute,
+    destination, origin, originLoading, originError, requestOrigin, routeOptions, routesLoading,
+    routesError, reload, previewType, selectPreviewType, previewRoute, mapCenter, mapMarkers,
+    selectRoute
   };
 }

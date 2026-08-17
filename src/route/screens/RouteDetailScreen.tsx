@@ -15,14 +15,8 @@ import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { MapMarkerType } from "../../common/enums/map";
 function poiToMapMarker(poi: RouteMapPoi): MapMarker {
   return {
-    lat: poi.lat,
-    lng: poi.lng,
-    type: poi.type,
-    name: poi.name,
-    purpose: poi.purpose,
-    cameraCount: poi.cameraCount,
-    address: poi.address,
-    phone: poi.phone,
+    lat: poi.lat, lng: poi.lng, type: poi.type, name: poi.name, purpose: poi.purpose,
+    cameraCount: poi.cameraCount, address: poi.address, phone: poi.phone
   };
 }
 

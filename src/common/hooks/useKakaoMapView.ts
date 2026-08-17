@@ -45,11 +45,7 @@ export function useKakaoMapView(params: KakaoMapViewParams): KakaoMapViewState {
   const payload: string = useMemo<string>(
     function buildRenderPayload(): string {
       return JSON.stringify({
-        center,
-        level,
-        markers,
-        path,
-        poiCardTop: poiCardTopInset,
+        center, level, markers, path, poiCardTop: poiCardTopInset
       });
     },
     [center, level, markers, path, poiCardTopInset],
@@ -111,13 +107,8 @@ export function useKakaoMapView(params: KakaoMapViewParams): KakaoMapViewState {
   );
 
   return {
-    webViewRef,
-    html,
-    payload,
-    headingEnabled,
-    toggleHeading,
-    moveToCurrentLocation,
-    handleWebViewMessage,
+    webViewRef, html, payload, headingEnabled, toggleHeading, moveToCurrentLocation,
+    handleWebViewMessage
   };
 }
 

@@ -162,33 +162,22 @@ export function useNavigationScreen(
   const mapMarkers: MapMarker[] = useMemo<MapMarker[]>(() => {
     const markers: MapMarker[] = [
       {
-        lat: routeOrigin.lat,
-        lng: routeOrigin.lng,
-        type: MapMarkerType.START,
+        lat: routeOrigin.lat, lng: routeOrigin.lng, type: MapMarkerType.START
       },
       {
-        lat: destination.lat,
-        lng: destination.lng,
-        type: MapMarkerType.END,
+        lat: destination.lat, lng: destination.lng, type: MapMarkerType.END
       },
     ];
     if (livePosition) {
       markers.push({
-        lat: livePosition.lat,
-        lng: livePosition.lng,
-        type: MapMarkerType.CURRENT_LOCATION,
+        lat: livePosition.lat, lng: livePosition.lng, type: MapMarkerType.CURRENT_LOCATION
       });
     }
     for (const safetySpot of safetySpotMarkers) {
       markers.push({
-        lat: safetySpot.lat,
-        lng: safetySpot.lng,
-        type: safetySpot.type,
-        name: safetySpot.name,
-        purpose: safetySpot.purpose,
-        cameraCount: safetySpot.cameraCount,
-        address: safetySpot.address,
-        phone: safetySpot.phone,
+        lat: safetySpot.lat, lng: safetySpot.lng, type: safetySpot.type, name: safetySpot.name,
+        purpose: safetySpot.purpose, cameraCount: safetySpot.cameraCount,
+        address: safetySpot.address, phone: safetySpot.phone
       });
     }
     return markers;
@@ -275,14 +264,11 @@ export function useNavigationScreen(
         [subscription, headingSubscription] = await Promise.all([
           Location.watchPositionAsync(
             {
-              accuracy: Location.Accuracy.Balanced,
-              timeInterval: 3000,
-              distanceInterval: 5,
+              accuracy: Location.Accuracy.Balanced, timeInterval: 3000, distanceInterval: 5
             },
             (position) => {
               const current = {
-                lat: position.coords.latitude,
-                lng: position.coords.longitude,
+                lat: position.coords.latitude, lng: position.coords.longitude
               };
               setLivePosition((prev) =>
                 prev && prev.lat === current.lat && prev.lng === current.lng ? prev : current,
@@ -295,8 +281,7 @@ export function useNavigationScreen(
                 }
                 const nextStep = stepList[prev + 1];
                 const distance: number = haversineMeters(current, {
-                  lat: nextStep.lat,
-                  lng: nextStep.lng,
+                  lat: nextStep.lat, lng: nextStep.lng
                 });
                 return distance < STEP_ADVANCE_METERS
                   ? Math.min(prev + 1, stepList.length - 1)
@@ -402,32 +387,10 @@ export function useNavigationScreen(
   };
 
   return {
-    livePosition,
-    heading,
-    mapCenter,
-    mapMarkers,
-    displayPath,
-    minutesLeft,
-    distanceText,
-    checkInOpen,
-    closeCheckIn,
-    poiCardHeight,
-    changePoiCardHeight,
-    isGuardianWatching,
-    shareStatus,
-    primaryContact,
-    hasPrimaryContact: primaryContact.phone.length > 0,
-    emergencyOpen,
-    openEmergency,
-    closeEmergency,
-    is112ConfirmOpen,
-    open112Confirm,
-    close112Confirm,
-    handleArrived,
-    handleCall112,
-    handleCallGuardian,
-    handleRegisterContact,
-    handleShareLink,
-    handleCheckInNotify,
+    livePosition, heading, mapCenter, mapMarkers, displayPath, minutesLeft, distanceText,
+    checkInOpen, closeCheckIn, poiCardHeight, changePoiCardHeight, isGuardianWatching, shareStatus,
+    primaryContact, hasPrimaryContact: primaryContact.phone.length > 0, emergencyOpen,
+    openEmergency, closeEmergency, is112ConfirmOpen, open112Confirm, close112Confirm, handleArrived,
+    handleCall112, handleCallGuardian, handleRegisterContact, handleShareLink, handleCheckInNotify
   };
 }

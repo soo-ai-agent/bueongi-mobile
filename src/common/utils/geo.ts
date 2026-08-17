@@ -44,9 +44,7 @@ export function projectOntoPath(path: LatLng[], current: LatLng): PathProjection
   }
 
   let best: PathProjection = {
-    segmentIndex: 0,
-    point: first,
-    distanceM: Infinity,
+    segmentIndex: 0, point: first, distanceM: Infinity
   };
   for (let i: number = 0; i < path.length - 1; i += 1) {
     const a = toXY(path[i]);
@@ -63,7 +61,7 @@ export function projectOntoPath(path: LatLng[], current: LatLng): PathProjection
         segmentIndex: i,
         point: {
           lat: path[i].lat + t * (path[i + 1].lat - path[i].lat),
-          lng: path[i].lng + t * (path[i + 1].lng - path[i].lng),
+          lng: path[i].lng + t * (path[i + 1].lng - path[i].lng)
         },
         distanceM: dist,
       };

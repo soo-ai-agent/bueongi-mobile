@@ -15,28 +15,18 @@ export function SplashScreen() {
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.bg,
+    flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.bg
   },
   emoji: {
     fontSize: 72,
   },
   title: {
-    marginTop: 20,
-    color: colors.text,
+    marginTop: 20, color: colors.text,
     fontFamily: Platform.OS === "ios" ? "Arial Rounded MT Bold" : "sans-serif-condensed",
-    fontSize: 32,
-    fontWeight: "800",
-    letterSpacing: 1,
+    fontSize: 32, fontWeight: "800", letterSpacing: 1
   },
   description: {
-    marginTop: 14,
-    color: colors.textDim,
-    fontSize: 16,
-    fontWeight: "500",
-    lineHeight: 25,
-    textAlign: "center",
+    marginTop: 14, color: colors.textDim, fontSize: 16, fontWeight: "500", lineHeight: 25,
+    textAlign: "center"
   },
 });

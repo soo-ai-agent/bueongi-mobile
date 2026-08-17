@@ -8,19 +8,8 @@ import { TOTAL_STEPS, PERMISSION_STEP, GUARDIAN_STEP } from "../lib/onboardingSl
 
 export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
   const {
-    step,
-    header,
-    isInfoStep,
-    permStatus,
-    guardianName,
-    guardianPhone,
-    changeGuardianName,
-    changeGuardianPhone,
-    goNextInfo,
-    goBack,
-    goToGuardianStep,
-    requestPermission,
-    registerGuardian,
+    step, header, isInfoStep, permStatus, guardianName, guardianPhone, changeGuardianName,
+    changeGuardianPhone, goNextInfo, goBack, goToGuardianStep, requestPermission, registerGuardian
   } = useOnboarding(onComplete);
 
   return (

@@ -45,7 +45,7 @@ export function NavigationScreen({ navigation, route }: Props) {
     handleCheckInNotify,
   } = useNavigationScreen(route.params, {
     goToArrived: (destinationName) => navigation.replace("Arrived", { destinationName }),
-    goToEmergencyContacts: () => navigation.navigate("EmergencyContacts"),
+    goToEmergencyContacts: () => navigation.navigate("EmergencyContacts")
   });
 
   return (

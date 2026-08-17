@@ -12,25 +12,14 @@ type Props = NativeStackScreenProps<RootStackParamList, "PlaceSearch">;
 export function PlaceSearchScreen({ navigation, route }: Props) {
   const currentOrigin = route.params?.currentOrigin;
   const {
-    keyword,
-    trimmed,
-    changeKeyword,
-    placeholder,
-    saveLabel,
-    results,
-    recents,
-    searching,
-    problem,
-    retry,
-    selectPlace,
+    keyword, trimmed, changeKeyword, placeholder, saveLabel, results, recents, searching, problem,
+    retry, selectPlace
   } = usePlaceSearchScreen(
     { saveAs: route.params?.saveAs, asOrigin: Boolean(route.params?.asOrigin) },
     {
       goToRouteComparisonWithOrigin: (origin) =>
         navigation.navigate({
-          name: "RouteComparison",
-          params: { manualOrigin: origin },
-          merge: true,
+          name: "RouteComparison", params: { manualOrigin: origin }, merge: true
         }),
       goToConfirmLocation: (destination) =>
         navigation.navigate("ConfirmLocation", {

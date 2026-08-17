@@ -19,9 +19,7 @@ const EMPTY_SAVED_PLACE: SavedPlace = { name: "", address: "", lat: 0, lng: 0 };
 
 function emptySavedPlaces(): SavedPlaces {
   return {
-    home: { ...EMPTY_SAVED_PLACE },
-    school: { ...EMPTY_SAVED_PLACE },
-    work: { ...EMPTY_SAVED_PLACE },
+    home: { ...EMPTY_SAVED_PLACE }, school: { ...EMPTY_SAVED_PLACE }, work: { ...EMPTY_SAVED_PLACE }
   };
 }
 
@@ -53,10 +51,7 @@ function savedPlaceFromDestination(place?: NativeDestination): SavedPlace {
     return { ...EMPTY_SAVED_PLACE };
   }
   return {
-    name: place.name,
-    address: place.address,
-    lat: place.lat,
-    lng: place.lng,
+    name: place.name, address: place.address, lat: place.lat, lng: place.lng
   };
 }
 
@@ -71,13 +66,12 @@ export async function setSavedPlace(
 ): Promise<SetSavedPlaceOutcome> {
   const current: SavedPlaces = await loadSavedPlaces();
   const next: SavedPlaces = {
-    ...current,
-    [key]: savedPlaceFromDestination(place),
+    ...current, [key]: savedPlaceFromDestination(place)
   };
   const persisted: boolean = await setItem(SAVED_PLACES_KEY, next);
   return {
     result: persisted ? SavePlaceResult.SAVED : SavePlaceResult.SAVED_NOT_PERSISTED,
-    savedPlaces: next,
+    savedPlaces: next
   };
 }
 
@@ -112,8 +106,7 @@ export async function commitRecentDestination(
   const next: NativeDestination[] = addRecentDestination(current, dest);
   const persisted: boolean = await setItem(RECENTS_KEY, next);
   return {
-    result: persisted ? PersistResult.PERSISTED : PersistResult.NOT_PERSISTED,
-    recents: next,
+    result: persisted ? PersistResult.PERSISTED : PersistResult.NOT_PERSISTED, recents: next
   };
 }
 

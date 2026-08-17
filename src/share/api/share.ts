@@ -63,10 +63,8 @@ export async function createShare(
   }
   const dto: CreateShareResponseDto = await response.json();
   return {
-    token: dto.token,
-    ownerSecret: dto.owner_secret,
-    shareUrl: dto.share_url,
-    expiresAt: dto.expires_at,
+    token: dto.token, ownerSecret: dto.owner_secret, shareUrl: dto.share_url,
+    expiresAt: dto.expires_at
   };
 }
 export async function updateShareLocation(
@@ -87,8 +85,7 @@ export async function updateShareLocation(
     {
       method: "POST",
       headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json",
+        Accept: "application/json", "Content-Type": "application/json"
       },
       body: JSON.stringify({
         lat: location.lat,
@@ -113,8 +110,7 @@ export async function endShare(token: string, ownerSecret: string): Promise<void
     {
       method: "POST",
       headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json",
+        Accept: "application/json", "Content-Type": "application/json"
       },
       body: JSON.stringify({ owner_secret: ownerSecret }),
     },
@@ -131,8 +127,7 @@ export async function getShareWatching(token: string, ownerSecret: string): Prom
     {
       method: "POST",
       headers: {
-        Accept: "application/json",
-        "Content-Type": "application/json",
+        Accept: "application/json", "Content-Type": "application/json"
       },
       body: JSON.stringify({ owner_secret: ownerSecret }),
     },

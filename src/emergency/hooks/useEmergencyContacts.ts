@@ -81,15 +81,7 @@ export function useEmergencyContacts(): EmergencyContactsScreenState {
   };
 
   return {
-    contacts,
-    isAddFormOpen,
-    name,
-    phone,
-    changeName,
-    changePhone,
-    openAddForm,
-    cancelAddForm: resetForm,
-    submitContact,
-    removeContactById,
+    contacts, isAddFormOpen, name, phone, changeName, changePhone, openAddForm,
+    cancelAddForm: resetForm, submitContact, removeContactById
   };
 }

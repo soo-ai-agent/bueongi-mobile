@@ -15,19 +15,13 @@ export function validateContactInput(nameRaw: string, phoneRaw: string): Contact
   const phone: string = phoneRaw.trim();
   if (!name || !phone) {
     return {
-      ok: false,
-      name,
-      phone,
-      error: "이름과 전화번호를 모두 입력해 주세요.",
+      ok: false, name, phone, error: "이름과 전화번호를 모두 입력해 주세요."
     };
   }
   const digits: string = phone.replace(/[^0-9]/g, "");
   if (digits.length < PHONE_MIN_DIGITS || digits.length > PHONE_MAX_DIGITS) {
     return {
-      ok: false,
-      name,
-      phone,
-      error: "올바른 전화번호를 입력해 주세요. (예: 010-1234-5678)",
+      ok: false, name, phone, error: "올바른 전화번호를 입력해 주세요. (예: 010-1234-5678)"
     };
   }
   return { ok: true, name, phone };

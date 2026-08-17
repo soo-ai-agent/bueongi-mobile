@@ -169,9 +169,6 @@ export function useShareSession(
   }, []);
 
   return {
-    shareUrl: activeShare?.shareUrl ?? "",
-    shareStatus,
-    isGuardianWatching,
-    endShareSession,
+    shareUrl: activeShare?.shareUrl ?? "", shareStatus, isGuardianWatching, endShareSession
   };
 }

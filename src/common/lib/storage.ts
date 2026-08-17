@@ -61,7 +61,7 @@ export async function addContact(name: string, phone: string): Promise<AddContac
   const persisted: boolean = await persistContacts(next);
   return {
     result: persisted ? AddContactResult.ADDED : AddContactResult.ADDED_NOT_PERSISTED,
-    contacts: next,
+    contacts: next
   };
 }
 
@@ -76,6 +76,6 @@ export async function removeContact(id: number): Promise<RemoveContactOutcome> {
   const persisted: boolean = await persistContacts(next);
   return {
     result: persisted ? RemoveContactResult.REMOVED : RemoveContactResult.REMOVED_NOT_PERSISTED,
-    contacts: next,
+    contacts: next
   };
 }

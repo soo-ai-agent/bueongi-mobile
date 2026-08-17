@@ -163,11 +163,8 @@ export function buildKakaoMapHtml(jsKey: string): string {
           selectedMarker = m;
         }
         var overlay = new kakao.maps.CustomOverlay({
-          position: new kakao.maps.LatLng(m.lat, m.lng),
-          content: el,
-          yAnchor: 0.5,
-          xAnchor: 0.5,
-          clickable: isSafetySpot(m),
+          position: new kakao.maps.LatLng(m.lat, m.lng), content: el, yAnchor: 0.5, xAnchor: 0.5,
+          clickable: isSafetySpot(m)
         });
         overlay.setMap(map);
         overlays.push(overlay);
@@ -181,10 +178,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
       if (payload.path && payload.path.length > 1) {
         var pts = payload.path.map(function (p) { return new kakao.maps.LatLng(p.lat, p.lng); });
         line = new kakao.maps.Polyline({
-          path: pts,
-          strokeWeight: 6,
-          strokeColor: '${colors.primary}',
-          strokeOpacity: 0.9,
+          path: pts, strokeWeight: 6, strokeColor: '${colors.primary}', strokeOpacity: 0.9
         });
         line.setMap(map);
       }
@@ -209,8 +203,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
         // 로드 중 __update 가 이미 왔다면 그 최신분을 그린다 — 마운트 시점 __INITIAL__ 로 되돌리지 않는다.
         var start = pendingPayload || window.__INITIAL__ || { center: { lat: 37.5665, lng: 126.978 }, level: 4 };
         map = new kakao.maps.Map(document.getElementById('map'), {
-          center: new kakao.maps.LatLng(start.center.lat, start.center.lng),
-          level: start.level || 4,
+          center: new kakao.maps.LatLng(start.center.lat, start.center.lng), level: start.level || 4
         });
         render(start);
       });

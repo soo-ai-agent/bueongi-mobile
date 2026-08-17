@@ -6,10 +6,7 @@ export const PLACE_SEARCH_PATH = "/api/places/search";
 
 function toDestination(dto: PlaceResponseDto): NativeDestination {
   return {
-    name: dto.name,
-    address: dto.address,
-    lat: dto.lat,
-    lng: dto.lng,
+    name: dto.name, address: dto.address, lat: dto.lat, lng: dto.lng
   };
 }
 
@@ -37,9 +34,7 @@ export async function searchPlaces(
   const response = await fetch(
     `${API_BASE_URL}${PLACE_SEARCH_PATH}?keyword=${encodeURIComponent(trimmed)}`,
     {
-      method: "GET",
-      headers: { Accept: "application/json" },
-      signal,
+      method: "GET", headers: { Accept: "application/json" }, signal
     },
   );
   if (!response.ok) {

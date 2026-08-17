@@ -42,9 +42,7 @@ export function ConfirmLocationScreen({ navigation, route }: Props) {
         level={3}
         markers={[
           {
-            lat: destination.lat,
-            lng: destination.lng,
-            type: MapMarkerType.END,
+            lat: destination.lat, lng: destination.lng, type: MapMarkerType.END
           },
         ]}
         style={styles.map}

@@ -90,16 +90,7 @@ export function usePlaceSearchScreen(
   };
 
   return {
-    keyword,
-    trimmed,
-    changeKeyword,
-    placeholder: buildPlaceholder(asOrigin, saveLabel),
-    saveLabel,
-    results,
-    recents,
-    searching,
-    problem,
-    retry,
-    selectPlace,
+    keyword, trimmed, changeKeyword, placeholder: buildPlaceholder(asOrigin, saveLabel), saveLabel,
+    results, recents, searching, problem, retry, selectPlace
   };
 }

@@ -64,10 +64,8 @@ export async function fetchSafeRoutes(
   options: FetchSafeRoutesOptions = {},
 ): Promise<RouteOption[]> {
   const response = await fetch(`${API_BASE_URL}${SAFE_COMPARE_PATH}`, {
-    method: "POST",
-    headers: { Accept: "application/json", "Content-Type": "application/json" },
-    body: JSON.stringify(buildRequestBody(origin, destination, options)),
-    signal: options.signal,
+    method: "POST", headers: { Accept: "application/json", "Content-Type": "application/json" },
+    body: JSON.stringify(buildRequestBody(origin, destination, options)), signal: options.signal
   });
   if (!response.ok) {
     throw new Error(`Safe route compare failed (${response.status})`);

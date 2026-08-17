@@ -44,14 +44,7 @@ export function KakaoMapView({
   style,
 }: Props): ReactElement {
   const map: KakaoMapViewState = useKakaoMapView({
-    center,
-    level,
-    markers,
-    path,
-    currentLocation,
-    heading,
-    poiCardTopInset,
-    onPoiCardHeightChange,
+    center, level, markers, path, currentLocation, heading, poiCardTopInset, onPoiCardHeightChange
   });
 
   if (!KAKAO_JS_KEY) {

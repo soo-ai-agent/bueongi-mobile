@@ -18,28 +18,14 @@ type Props = NativeStackScreenProps<RootStackParamList, "RouteComparison">;
 export function RouteComparisonScreen({ navigation, route }: Props) {
   const insets: EdgeInsets = useSafeAreaInsets();
   const {
-    destination,
-    origin,
-    originLoading,
-    originError,
-    requestOrigin,
-    routeOptions,
-    routesLoading,
-    routesError,
-    reload,
-    previewType,
-    selectPreviewType,
-    previewRoute,
-    mapCenter,
-    mapMarkers,
-    selectRoute,
+    destination, origin, originLoading, originError, requestOrigin, routeOptions, routesLoading,
+    routesError, reload, previewType, selectPreviewType, previewRoute, mapCenter, mapMarkers,
+    selectRoute
   } = useRouteComparison(
     { destination: route.params?.destination, manualOrigin: route.params?.manualOrigin },
     (option, selectedOrigin, selectedDestination) =>
       navigation.navigate("RouteDetail", {
-        route: option,
-        origin: selectedOrigin,
-        destination: selectedDestination,
+        route: option, origin: selectedOrigin, destination: selectedDestination
       }),
   );
 

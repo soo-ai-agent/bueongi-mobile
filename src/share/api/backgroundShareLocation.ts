@@ -74,9 +74,8 @@ export async function startBackgroundShareLocation(): Promise<boolean> {
       pausesUpdatesAutomatically: false,
       showsBackgroundLocationIndicator: true,
       foregroundService: {
-        notificationTitle: "부엉이 안심귀가",
-        notificationBody: "보호자에게 실시간 위치를 공유하고 있어요.",
-        notificationColor: "#0f172a",
+        notificationTitle: "부엉이 안심귀가", notificationBody: "보호자에게 실시간 위치를 공유하고 있어요.",
+        notificationColor: "#0f172a"
       },
     });
     return true;

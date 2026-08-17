@@ -3,27 +3,16 @@ import { colors, radius, spacing } from "../../lib/theme";
 
 export const styles = StyleSheet.create({
   safe: {
-    position: "absolute",
-    right: spacing(4),
-    bottom: 0,
-    left: spacing(4),
+    position: "absolute", right: spacing(4), bottom: 0, left: spacing(4)
   },
   bar: {
-    flexDirection: "row",
-    marginBottom: spacing(2),
-    padding: spacing(1),
-    backgroundColor: "rgba(30,41,59,0.96)",
-    borderWidth: 1,
-    borderColor: colors.panelSoft,
-    borderRadius: radius.lg,
+    flexDirection: "row", marginBottom: spacing(2), padding: spacing(1),
+    backgroundColor: "rgba(30,41,59,0.96)", borderWidth: 1, borderColor: colors.panelSoft,
+    borderRadius: radius.lg
   },
   item: {
-    flex: 1,
-    height: 54,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: spacing(1),
-    borderRadius: radius.md,
+    flex: 1, height: 54, alignItems: "center", justifyContent: "center", gap: spacing(1),
+    borderRadius: radius.md
   },
   itemActive: { backgroundColor: "rgba(16,185,129,0.14)" },
   icon: { fontSize: 20 },

@@ -9,8 +9,7 @@ import { SavePlaceResult } from "../../common/enums/store";
 
 const EMPTY_SAVED_PLACES: SavedPlaces = {
   home: { name: "", address: "", lat: 0, lng: 0 },
-  school: { name: "", address: "", lat: 0, lng: 0 },
-  work: { name: "", address: "", lat: 0, lng: 0 },
+  school: { name: "", address: "", lat: 0, lng: 0 }, work: { name: "", address: "", lat: 0, lng: 0 }
 };
 
 export interface SavedPlacesSectionState {
