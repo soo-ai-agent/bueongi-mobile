@@ -8,8 +8,9 @@ import {
 import { startShareLocationLoop } from "../services/shareLocationLoop";
 import { loadActiveShare, saveActiveShare, clearActiveShare } from "../../common/lib/appData";
 import {
-  requestBackgroundShareLocationPermission, startBackgroundShareLocation, stopBackgroundShareLocation
+  startBackgroundShareLocation, stopBackgroundShareLocation
 } from "../api/backgroundShareLocation";
+import { ensureBackgroundShareLocationPermission } from "../services/backgroundShareDisclosure";
 import { ShareExpiresHours } from "../enums/share";
 import { ShareStatus } from "../enums/share";
 export { ShareStatus };
@@ -113,7 +114,8 @@ export function useShareSession(
     if (!activeShare) {
       return;
     }
-    void requestBackgroundShareLocationPermission();
+    // Play 정책: OS 권한 팝업 전에 앱이 직접 용도를 고지하고 동의받아야 한다(사전 고지 서비스 경유).
+    void ensureBackgroundShareLocationPermission();
   }, [activeShare]);
   useEffect(() => {
     if (!activeShare) {
