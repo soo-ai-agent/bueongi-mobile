@@ -26,16 +26,5 @@ export const styles = StyleSheet.create({
   searchTriggerText: {
     color: colors.textDim, fontSize: 16, fontWeight: "600", flex: 1
   },
-  introduction: {
-    marginTop: spacing(2), marginHorizontal: spacing(4), paddingHorizontal: spacing(4),
-    paddingVertical: spacing(3), backgroundColor: "rgba(15,23,42,0.9)", borderWidth: 1,
-    borderColor: "rgba(16,185,129,0.35)", borderRadius: radius.md
-  },
-  introductionTitle: {
-    color: colors.text, fontSize: 15, fontWeight: "700"
-  },
-  introductionText: {
-    marginTop: spacing(1), color: colors.textDim, fontSize: 13, lineHeight: 19
-  },
   pressed: { opacity: 0.85 },
 });
