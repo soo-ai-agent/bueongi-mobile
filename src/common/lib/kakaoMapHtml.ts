@@ -34,9 +34,9 @@ export function buildKakaoMapHtml(jsKey: string): string {
     /* 나는 부엉이(옆모습) — 어깨에 붙은 날개 한 장이 젓고(alternate), 몸 전체가 천천히 활공한다.
        transform-origin 은 뷰박스 좌표라 transform-box:view-box 가 필요하다. */
     @keyframes owl-glide{0%,100%{transform:translateY(0);}50%{transform:translateY(-7px);}}
-    @keyframes owl-wing{from{transform:rotate(16deg);}to{transform:rotate(-46deg);}}
+    @keyframes owl-wing{from{transform:rotate(10deg);}to{transform:rotate(-40deg);}}
     .owl-fly{display:block;animation:owl-glide 1.4s ease-in-out infinite;}
-    .owl-wing{transform-box:view-box;transform-origin:62px 52px;animation:owl-wing .32s ease-in-out infinite alternate;}
+    .owl-wing{transform-box:view-box;transform-origin:60px 48px;animation:owl-wing .32s ease-in-out infinite alternate;}
   </style>
 </head>
 <body>
