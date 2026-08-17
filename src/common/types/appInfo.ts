@@ -1,0 +1,9 @@
+/** GET /api/app-info 응답 — 백엔드 AppInfoResponse 와 동형(전 필드 non-null String, 미상은 ""). */
+export interface AppInfo {
+  serverVersion: string; // 빌드 정보 없는 실행(IDE 클래스 빌드)이면 ""
+  serverBuiltAt: string; // 위와 같음 — 빌드 정보 없으면 ""
+  serverStatus: string;
+  frontendVersion: string; // 웹 SPA 배포 버전 — 모바일 표시에는 쓰지 않는다
+  placeSource: string;
+  locationStore: string;
+}
