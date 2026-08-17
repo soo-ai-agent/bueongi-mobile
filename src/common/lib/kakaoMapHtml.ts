@@ -30,8 +30,15 @@ export function buildKakaoMapHtml(jsKey: string): string {
     .poi-chip{font-size:11px;font-weight:700;border-radius:6px;padding:3px 6px;background:rgba(71,85,105,.8);}
     #poi-phone{display:none;width:max-content;margin-top:8px;padding:5px 9px;border-radius:8px;background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.35);color:#93c5fd;font-size:12px;font-weight:800;text-decoration:none;}
     #poi-close{width:28px;height:28px;border:0;border-radius:9999px;background:transparent;color:#94a3b8;font-size:20px;line-height:24px;}
-    /* 날갯짓은 이미지 자체가 하고, 여기서는 떠 있는 활공만 얹는다(회전까지 겹치면 산만하다). */
-    @keyframes owl-fly{0%,100%{transform:translateY(0);}50%{transform:translateY(-7px);}}
+    /* 나는 부엉이 — 몸통은 아트워크, 날개는 CSS 가 그려 위아래로 젓는다. 활공(상하 부유)과 합쳐 비행처럼 보인다. */
+    @keyframes owl-glide{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+    @keyframes owl-wing-l{from{transform:rotate(24deg);}to{transform:rotate(-72deg);}}
+    @keyframes owl-wing-r{from{transform:rotate(-24deg);}to{transform:rotate(72deg);}}
+    .owl-fly{position:relative;width:48px;height:48px;animation:owl-glide 1.4s ease-in-out infinite;}
+    .owl-body{width:48px;height:48px;position:relative;z-index:2;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5));}
+    .owl-wing{position:absolute;top:11px;width:19px;height:14px;z-index:1;background:linear-gradient(115deg,#96704f,#6d4a33);box-shadow:inset 0 -2px 3px rgba(0,0,0,.18);}
+    .owl-wing-l{left:-8px;border-radius:90% 10% 100% 30%/80% 20% 100% 40%;transform-origin:100% 85%;animation:owl-wing-l .28s ease-in-out infinite alternate;}
+    .owl-wing-r{right:-8px;border-radius:10% 90% 30% 100%/20% 80% 40% 100%;transform-origin:0% 85%;animation:owl-wing-r .28s ease-in-out infinite alternate;}
   </style>
 </head>
 <body>
@@ -80,7 +87,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
 
     function markerHtml(type) {
       if (type === 'me') {
-        return '<div style="transform:translate(-50%,-50%)"><img src="${OWL_MARKER_DATA_URI}" style="width:48px;height:48px;filter:drop-shadow(0 4px 5px rgba(0,0,0,.5));animation:owl-fly 2.2s ease-in-out infinite" alt="현재 위치"/></div>';
+        return '<div style="transform:translate(-50%,-50%)"><div class="owl-fly"><div class="owl-wing owl-wing-l"></div><div class="owl-wing owl-wing-r"></div><img class="owl-body" src="${OWL_MARKER_DATA_URI}" alt="현재 위치"/></div></div>';
       }
       if (type === 'start') {
         return labelPin('출발', '#10b981');
