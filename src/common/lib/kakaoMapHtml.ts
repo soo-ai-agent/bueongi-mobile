@@ -45,6 +45,22 @@ export function buildKakaoMapHtml(jsKey: string): string {
     .owl-wrap.moving .owl-wing{display:block;}
     .owl-wing-l{left:-9px;border-radius:90% 10% 100% 30%/80% 20% 100% 40%;transform-origin:100% 80%;animation:owl-wing-l .3s ease-in-out infinite alternate;}
     .owl-wing-r{right:-9px;border-radius:10% 90% 30% 100%/20% 80% 40% 100%;transform-origin:0% 80%;animation:owl-wing-r .3s ease-in-out infinite alternate;}
+    /* 진행 방향 빔 — 부엉이 발밑에서 가는 쪽으로 퍼지는 부채꼴. 방향을 아는 동안만 그린다. */
+    /* 진행 방향 — 부엉이 몸 중심(28,28)을 축으로 방위만큼 돌려, 가는 쪽에 화살표를 세운다.
+       옅은 부채꼴은 밝은 지도에서 묻혀 읽히지 않아 쓰지 않는다. 흰 테두리를 둘러 어느 배경에서도 보이게 한다. */
+    .owl-dir{position:absolute;left:50%;top:28px;width:0;height:0;transform-origin:0 0;}
+    .owl-dir-arrow{position:absolute;left:-13px;top:-52px;width:0;height:0;
+      border-left:13px solid transparent;border-right:13px solid transparent;border-bottom:21px solid #ffffff;
+      filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));}
+    .owl-dir-arrow:after{content:"";position:absolute;left:-9px;top:4px;width:0;height:0;
+      border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:15px solid #10b981;}
+    /* 부엉이 말풍선 — 화면이 주는 한 줄 안내를 부엉이 머리 위에 붙인다. */
+    .owl-bubble{position:absolute;left:50%;bottom:calc(100% - 4px);transform:translateX(-50%);width:max-content;max-width:230px;
+      padding:9px 12px;background:rgba(15,23,42,.95);border:1px solid rgba(16,185,129,.5);border-radius:14px;
+      box-shadow:0 6px 16px rgba(0,0,0,.35);color:#f8fafc;font-size:12px;line-height:1.45;text-align:center;}
+    .owl-bubble b{display:block;font-size:13px;font-weight:800;margin-bottom:2px;}
+    .owl-bubble:after{content:"";position:absolute;left:50%;top:100%;width:0;height:0;margin-left:-6px;
+      border-left:6px solid transparent;border-right:6px solid transparent;border-top:7px solid rgba(16,185,129,.5);}
   </style>
 </head>
 <body>
@@ -91,9 +107,18 @@ export function buildKakaoMapHtml(jsKey: string): string {
         + '</div>';
     }
 
-    function markerHtml(type, moving) {
+    function markerHtml(type, payload) {
       if (type === 'me') {
+        var moving = payload.moving;
+        // 방향은 진행 방위(course) 기준 — 지도가 회전해도 마커가 함께 돌아 화면 기준이 맞는다.
+        var beam = typeof payload.course === 'number'
+          ? '<div class="owl-dir" style="transform:rotate(' + payload.course + 'deg)"><div class="owl-dir-arrow"></div></div>'
+          : '';
+        var bubble = payload.bubbleTitle
+          ? '<div class="owl-bubble"><b>' + payload.bubbleTitle + '</b>' + (payload.bubbleText || '') + '</div>'
+          : '';
         return '<div class="owl-wrap' + (moving ? ' moving' : '') + '" style="transform:translate(-50%,-72%)">'
+          + beam + bubble
           + '<div class="owl-shadow"></div><div class="owl-wing owl-wing-l"></div><div class="owl-wing owl-wing-r"></div>'
           + '<img class="owl-fly" src="${OWL_MARKER_DATA_URI}" alt="현재 위치"/></div>';
       }
@@ -224,7 +249,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
       var selectedMarker = null;
       (payload.markers || []).forEach(function (m) {
         var el = document.createElement('div');
-        el.innerHTML = markerHtml(m.type, payload.moving);
+        el.innerHTML = markerHtml(m.type, payload);
         if (isSafetySpot(m)) {
           el.style.cursor = 'pointer';
           el.addEventListener('click', function () { showPopup(m); });

@@ -83,3 +83,16 @@ export function remainingPath(path: LatLng[], current: LatLng): LatLng[] {
   }
   return [proj.point, ...rest];
 }
+
+/** 두 지점의 진행 방위(도, 북=0·시계 방향). 지도 마커의 방향 표시에 쓴다. */
+export function bearingDeg(from: LatLng, to: LatLng): number {
+  const toRad = (deg: number): number => (deg * Math.PI) / 180;
+  const fromLat: number = toRad(from.lat);
+  const toLat: number = toRad(to.lat);
+  const deltaLng: number = toRad(to.lng - from.lng);
+  const y: number = Math.sin(deltaLng) * Math.cos(toLat);
+  const x: number =
+    Math.cos(fromLat) * Math.sin(toLat) - Math.sin(fromLat) * Math.cos(toLat) * Math.cos(deltaLng);
+  const deg: number = (Math.atan2(y, x) * 180) / Math.PI;
+  return (deg + 360) % 360;
+}

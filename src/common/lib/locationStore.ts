@@ -1,6 +1,6 @@
 import * as Location from "expo-location";
 import type { LatLng } from "../types/types";
-import { haversineMeters as metersBetween } from "../utils/geo";
+import { bearingDeg, haversineMeters as metersBetween } from "../utils/geo";
 import { CurrentOriginError, getCurrentOrigin } from "./location";
 import { OriginFailureCode } from "../enums/location";
 
@@ -13,10 +13,23 @@ import { OriginFailureCode } from "../enums/location";
 const FRESH_FIX_MAX_AGE_MS: number = 30_000;
 /** OS 가 이미 아는 마지막 위치를 즉시 쓰는 상한 — 지도 중심용이라 조금 낡아도 되고, 곧 새 fix 로 덮인다. */
 const LAST_KNOWN_MAX_AGE_MS: number = 600_000;
+/** 이만큼은 움직여야 두 지점으로 방향을 낼 수 있다 — GPS 흔들림으로 방향이 빙빙 돌지 않게. */
+const MIN_COURSE_MOVE_M: number = 4;
+
+interface ReportedFix {
+  speedMps?: number;
+  headingDeg?: number;
+}
+
+export interface UserLocationFix {
+  /** OS 가 속도를 안 주면 직전 fix 와의 거리·시간으로 계산한 값. */
+  speedMps: number;
+  /** 진행 방위(도, 북=0). 멈춰 있거나 알 수 없으면 없음 — 화면은 방향 표시를 생략한다. */
+  courseDeg: number | undefined;
+}
 
 export interface UserLocationListener {
-  /** speedMps 는 이동 여부 판정용 — OS 가 속도를 안 주면 직전 fix 와의 거리·시간으로 계산한 값이 온다. */
-  onFix: (fix: LatLng, speedMps: number) => void;
+  onFix: (fix: LatLng, meta: UserLocationFix) => void;
   onError: (error: Error) => void;
 }
 
@@ -24,6 +37,8 @@ export interface UserLocationListener {
 let lastFix: LatLng | undefined;
 let lastFixAtMs: number = 0;
 let lastSpeedMps: number = 0;
+// 멈춰 있으면 방향을 모르는 게 정상이다.
+let lastCourseDeg: number | undefined;
 const listeners = new Set<UserLocationListener>();
 // watch 미가동 상태가 기본이라 없음이 정상값이다.
 let watchSubscription: Location.LocationSubscription | undefined;
@@ -76,7 +91,7 @@ export async function refreshUserLocation(): Promise<void> {
 export function subscribeUserLocation(listener: UserLocationListener): () => void {
   listeners.add(listener);
   if (lastFix) {
-    listener.onFix(lastFix, lastSpeedMps);
+    listener.onFix(lastFix, { speedMps: lastSpeedMps, courseDeg: lastCourseDeg });
   }
   void ensureWatch();
   return () => {
@@ -97,13 +112,26 @@ function resolveSpeedMps(fix: LatLng, reported: number | undefined, nowMs: numbe
   return metersBetween(lastFix, fix) / elapsedS;
 }
 
-function publishFix(fix: LatLng, reportedSpeedMps?: number): void {
+/** 방위는 OS 값(course over ground)을 쓰되, 없으면 직전 fix→현재 fix 의 진행 방향으로 낸다. */
+function resolveCourseDeg(fix: LatLng, reported: number | undefined): number | undefined {
+  if (reported !== undefined && reported >= 0) {
+    return reported;
+  }
+  if (!lastFix || metersBetween(lastFix, fix) < MIN_COURSE_MOVE_M) {
+    return lastCourseDeg;
+  }
+  return bearingDeg(lastFix, fix);
+}
+
+function publishFix(fix: LatLng, reported: ReportedFix = {}): void {
   const nowMs: number = Date.now();
-  lastSpeedMps = resolveSpeedMps(fix, reportedSpeedMps, nowMs);
+  lastSpeedMps = resolveSpeedMps(fix, reported.speedMps, nowMs);
+  lastCourseDeg = resolveCourseDeg(fix, reported.headingDeg);
   lastFix = fix;
   lastFixAtMs = nowMs;
+  const meta: UserLocationFix = { speedMps: lastSpeedMps, courseDeg: lastCourseDeg };
   for (const listener of listeners) {
-    listener.onFix(fix, lastSpeedMps);
+    listener.onFix(fix, meta);
   }
 }
 
@@ -155,7 +183,7 @@ async function ensureWatch(): Promise<void> {
       (position) =>
         publishFix(
           { lat: position.coords.latitude, lng: position.coords.longitude },
-          position.coords.speed ?? undefined,
+          { speedMps: position.coords.speed ?? undefined, headingDeg: position.coords.heading ?? undefined },
         ),
     );
     // 기동 대기 중 구독자가 전부 떠났으면 바로 끈다.

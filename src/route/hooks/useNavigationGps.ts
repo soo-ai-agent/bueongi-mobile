@@ -28,6 +28,8 @@ export interface NavigationGpsState {
   heading: number;
   /** 걷는 중인지 — 지도 부엉이가 이때만 날갯짓한다. */
   isMoving: boolean;
+  /** 진행 방위(도) — 멈춰 있거나 알 수 없으면 없음. 지도 방향 빔에 쓴다. */
+  courseDeg: number | undefined;
   currentStepIdx: number;
   /** 재탐색으로 경로가 바뀌면 단계 인덱스를 처음으로 되돌린다. */
   resetStepIndex: () => void;
@@ -48,6 +50,7 @@ export function useNavigationGps({
   const [heading, setHeading] = useState(0);
   const [currentStepIdx, setCurrentStepIdx] = useState(0);
   const [isMoving, setMoving] = useState(false);
+  const [courseDeg, setCourseDeg] = useState<number | undefined>(undefined);
 
   const stepsRef = useRef(steps);
   useEffect(() => {
@@ -77,8 +80,9 @@ export function useNavigationGps({
     void refreshUserLocation();
 
     const unsubscribe = subscribeUserLocation({
-      onFix: (current, speedMps) => {
-        setMoving((prev) => (prev ? speedMps > MOVING_OFF_MPS : speedMps > MOVING_ON_MPS));
+      onFix: (current, meta) => {
+        setMoving((prev) => (prev ? meta.speedMps > MOVING_OFF_MPS : meta.speedMps > MOVING_ON_MPS));
+        setCourseDeg(meta.courseDeg);
         setLivePosition((prev) =>
           prev && prev.lat === current.lat && prev.lng === current.lng ? prev : current,
         );
@@ -126,5 +130,5 @@ export function useNavigationGps({
     setCurrentStepIdx(0);
   };
 
-  return { livePosition, heading, isMoving, currentStepIdx, resetStepIndex };
+  return { livePosition, heading, isMoving, courseDeg, currentStepIdx, resetStepIndex };
 }

@@ -17,6 +17,11 @@ export interface KakaoMapViewParams {
   currentLocation: LatLng | undefined; // 위치 권한이 없거나 첫 측위 전이면 없음
   /** 이동 중이면 지도 부엉이가 날갯짓한다. */
   currentLocationMoving: boolean;
+  /** 진행 방위(도) — 모르면 없음(방향 빔을 그리지 않는다). */
+  currentLocationCourseDeg: number | undefined;
+  /** 부엉이 말풍선 — 빈 문자열이면 그리지 않는다. */
+  currentLocationBubbleTitle: string;
+  currentLocationBubbleText: string;
   heading: number;
   poiCardTopInset: number;
   /** 0 보다 크면 경로 전체가 이 높이(하단 시트) 위에 들어오게 지도를 맞춘다. 0 이면 center/level 을 쓴다. */
@@ -48,16 +53,22 @@ export function useKakaoMapView(params: KakaoMapViewParams): KakaoMapViewState {
   }, []);
 
   const {
-    center, level, markers, path, poiCardTopInset, fitPathBottomInset, currentLocationMoving
+    center, level, markers, path, poiCardTopInset, fitPathBottomInset, currentLocationMoving,
+    currentLocationCourseDeg, currentLocationBubbleTitle, currentLocationBubbleText
   } = params;
   const payload: string = useMemo<string>(
     function buildRenderPayload(): string {
       return JSON.stringify({
         center, level, markers, path, poiCardTop: poiCardTopInset,
-        fitBottom: fitPathBottomInset, fitTop: poiCardTopInset, moving: currentLocationMoving
+        fitBottom: fitPathBottomInset, fitTop: poiCardTopInset, moving: currentLocationMoving,
+        course: currentLocationCourseDeg, bubbleTitle: currentLocationBubbleTitle,
+        bubbleText: currentLocationBubbleText
       });
     },
-    [center, level, markers, path, poiCardTopInset, fitPathBottomInset, currentLocationMoving],
+    [
+      center, level, markers, path, poiCardTopInset, fitPathBottomInset, currentLocationMoving,
+      currentLocationCourseDeg, currentLocationBubbleTitle, currentLocationBubbleText
+    ],
   );
 
   const pushPayload = useCallback(
