@@ -28,7 +28,8 @@ export const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.85 },
   // 하단 광고 자리 — 탭 바 위. 광고가 없으면 AdBanner 가 아무 높이도 잡지 않는다.
+  // 광고 독은 화면 바닥에 붙고, 배경이 탭 바 뒤까지 이어진다(광고가 없으면 아무 높이도 잡지 않는다).
   adSlot: {
-    position: "absolute", left: 0, right: 0, alignItems: "center"
+    position: "absolute", left: 0, right: 0, bottom: 0
   },
 });

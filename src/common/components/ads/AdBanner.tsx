@@ -12,7 +12,8 @@ import { styles } from "./AdBanner.styles";
  * 지면이 좁고 지도를 가리면 안 되는 자리라 네이티브 고급형 대신 배너를 쓴다(고급형은 도착 화면처럼
  * 세로로 여유 있는 카드 자리에 둔다). 광고가 들어오기 전·AdMob 모듈이 없는 빌드에서는 자리를 잡지 않는다.
  */
-export function AdBanner() {
+/** bottomInset: 하단 탭 바가 차지하는 높이 — 독 배경을 그 뒤까지 이어 한 덩어리로 보이게 한다. */
+export function AdBanner({ bottomInset = 0 }: { bottomInset?: number }) {
   const admob = getAdMob();
   const [loaded, setLoaded] = useState(false);
 
@@ -23,8 +24,10 @@ export function AdBanner() {
       return null;
     }
     return (
-      <View style={[styles.wrap, styles.placeholder]}>
-        <Text style={styles.placeholderText}>광고 자리 · 실제 광고는 개발 빌드에서 표시돼요</Text>
+      <View style={styles.dock}>
+        <View style={styles.placeholder}>
+          <Text style={styles.placeholderText}>광고 자리 · 실제 광고는 개발 빌드에서 표시돼요</Text>
+        </View>
       </View>
     );
   }
@@ -35,23 +38,30 @@ export function AdBanner() {
   const { BannerAd, BannerAdSize } = admob;
 
   return (
-    <View style={loaded ? styles.wrap : undefined}>
-      <BannerAd
-        unitId={adUnitId}
-        size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER}
-        requestOptions={{ requestNonPersonalizedAdsOnly: true }}
-        onAdLoaded={() => {
-          setLoaded(true);
-          recordAdImpression(AdPlacement.BANNER);
-        }}
-        onAdFailedToLoad={(error: Error) => {
-          setLoaded(false);
-          if (__DEV__) {
-            // 광고는 조용히 실패해도 사용자 흐름에 지장이 없지만, 왜 안 나오는지는 개발 중에 보여야 한다.
-            console.warn("[배너 광고] 로드 실패", error);
-          }
-        }}
-      />
+    <View style={loaded ? [styles.dock, { paddingBottom: bottomInset }] : undefined}>
+      {loaded && (
+        <View style={styles.labelRow}>
+          <Text style={styles.label}>광고</Text>
+        </View>
+      )}
+      <View style={loaded ? styles.frame : undefined}>
+        <BannerAd
+          unitId={adUnitId}
+          size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER}
+          requestOptions={{ requestNonPersonalizedAdsOnly: true }}
+          onAdLoaded={() => {
+            setLoaded(true);
+            recordAdImpression(AdPlacement.BANNER);
+          }}
+          onAdFailedToLoad={(error: Error) => {
+            setLoaded(false);
+            if (__DEV__) {
+              // 광고는 조용히 실패해도 사용자 흐름에 지장이 없지만, 왜 안 나오는지는 개발 중에 보여야 한다.
+              console.warn("[배너 광고] 로드 실패", error);
+            }
+          }}
+        />
+      </View>
     </View>
   );
 }

@@ -39,7 +39,7 @@ export function HomeScreen({ navigation }: Props) {
               currentLocationBubbleText: HomeIntro.TEXT,
               heading,
               showLocationControls: true,
-              locationControlsBottomInset: insets.bottom + spacing(22) + adHeight,
+              locationControlsBottomInset: adHeight > 0 ? adHeight : insets.bottom + spacing(22),
             }
           : { showLocationControls: false })}
         style={styles.mapFill}
@@ -75,8 +75,8 @@ export function HomeScreen({ navigation }: Props) {
 
       {/* 광고는 하단 탭 바로 위 — 지도를 덮지 않는 좁은 띠 자리라 앵커 배너를 쓴다.
           탭 바가 절대 배치라 그 높이(spacing(22))만큼 띄워 겹치지 않게 한다. */}
-      <View style={[styles.adSlot, { bottom: insets.bottom + spacing(22) }]} onLayout={measureAd}>
-        <AdBanner />
+      <View style={styles.adSlot} onLayout={measureAd}>
+        <AdBanner bottomInset={insets.bottom + spacing(22)} />
       </View>
 
       <BottomTabBar active={AppTab.HOME} />
