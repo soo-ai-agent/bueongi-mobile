@@ -12,8 +12,7 @@ import { styles } from "./AdBanner.styles";
  * 지면이 좁고 지도를 가리면 안 되는 자리라 네이티브 고급형 대신 배너를 쓴다(고급형은 도착 화면처럼
  * 세로로 여유 있는 카드 자리에 둔다). 광고가 들어오기 전·AdMob 모듈이 없는 빌드에서는 자리를 잡지 않는다.
  */
-/** bottomInset: 하단 탭 바가 차지하는 높이 — 독 배경을 그 뒤까지 이어 한 덩어리로 보이게 한다. */
-export function AdBanner({ bottomInset = 0 }: { bottomInset?: number }) {
+export function AdBanner() {
   const admob = getAdMob();
   const [loaded, setLoaded] = useState(false);
 
@@ -24,7 +23,7 @@ export function AdBanner({ bottomInset = 0 }: { bottomInset?: number }) {
       return null;
     }
     return (
-      <View style={styles.dock}>
+      <View style={styles.band}>
         <View style={styles.placeholder}>
           <Text style={styles.placeholderText}>광고 자리 · 실제 광고는 개발 빌드에서 표시돼요</Text>
         </View>
@@ -38,7 +37,7 @@ export function AdBanner({ bottomInset = 0 }: { bottomInset?: number }) {
   const { BannerAd, BannerAdSize } = admob;
 
   return (
-    <View style={loaded ? [styles.dock, { paddingBottom: bottomInset }] : undefined}>
+    <View style={loaded ? styles.band : undefined}>
       {loaded && (
         <View style={styles.labelRow}>
           <Text style={styles.label}>광고</Text>
