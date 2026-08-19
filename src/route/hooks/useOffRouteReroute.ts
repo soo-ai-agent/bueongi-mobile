@@ -19,10 +19,7 @@ export interface OffRouteRerouteParams {
   onRerouteFailed: () => void;
 }
 
-/**
- * 이탈로 볼 거리 — 고정 40m 로만 재면 도심에서 오차가 그만큼 낀 fix 가 이탈로 읽혀
- * 실제로는 경로 위에 있는데 경로가 통째로 갈아끼워진다. 그래서 오차 반경만큼 기준을 넓힌다.
- */
+/** 오차가 큰 fix 가 이탈로 읽혀 경로가 통째로 갈아끼워지지 않게 오차 반경만큼 넓힌다. */
 function offRouteThresholdM(accuracyM: number | undefined): number {
   if (accuracyM === undefined) {
     return OFF_ROUTE_METERS;

@@ -41,7 +41,6 @@ export interface UserLocationListener {
 let lastFix: LatLng | undefined;
 let lastFixAtMs: number = 0;
 let lastSpeedMps: number = 0;
-// OS 가 오차를 안 주는 fix 가 있어 없음이 정상값이다.
 let lastAccuracyM: number | undefined;
 // 멈춰 있으면 방향을 모르는 게 정상이다.
 let lastCourseDeg: number | undefined;

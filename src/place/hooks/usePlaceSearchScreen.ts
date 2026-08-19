@@ -48,11 +48,7 @@ export function usePlaceSearchScreen(
   const saveLabel: string = saveAs ? saveAs.label : "";
   const [keyword, setKeyword] = useState(initialKeyword);
 
-  /**
-   * 고치러 들어오는 흐름에서는 검색 화면이 스택에 살아 있어 위 초기값이 다시 쓰이지 않는다
-   * (경로 화면의 '변경'은 새로 여는 게 아니라 살아 있는 화면으로 되돌아간다).
-   * 넘어온 검색어가 바뀌는 그 순간에만 맞춰 준다 — 화면이 완전히 닫히면 상태째 사라진다.
-   */
+  // 경로 화면의 '변경'은 살아 있는 화면으로 되돌아가 초기값이 다시 쓰이지 않는다.
   useEffect(() => {
     setKeyword(initialKeyword);
   }, [initialKeyword]);

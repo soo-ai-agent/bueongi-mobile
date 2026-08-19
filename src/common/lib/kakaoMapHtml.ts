@@ -29,12 +29,10 @@ export function buildKakaoMapHtml(jsKey: string): string {
     #poi-content{min-width:0;flex:1;}
     #poi-label{font-size:11px;font-weight:800;letter-spacing:.03em;}
     #poi-name{font-size:15px;font-weight:800;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-    /* 용도는 이름 바로 아래 부제로 붙인다 — 무엇을 하는 곳인지가 이름 다음으로 먼저 읽혀야 한다. */
     #poi-purpose{display:none;font-size:12px;font-weight:700;color:#e2e8f0;margin-top:3px;}
     #poi-address,#poi-hint{font-size:11px;line-height:1.45;color:#cbd5e1;margin-top:5px;}
     #poi-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;}
     .poi-chip{font-size:11px;font-weight:700;border-radius:6px;padding:3px 6px;background:rgba(71,85,105,.8);}
-    /* 전화·지도 보기는 둘 다 '누르면 밖으로 나가는' 행동이라 카드 맨 아래 한 줄에 모은다. */
     #poi-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
     .poi-action{display:none;align-items:center;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:800;}
     #poi-phone{background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.35);color:#93c5fd;}
@@ -104,11 +102,9 @@ export function buildKakaoMapHtml(jsKey: string): string {
     var overlays = [];
     var line = null;
     var selectedMarkerKey = null;
-    // 부엉이 마커는 다시 만들지 않고 재사용한다(날갯짓이 끊기지 않게) — 첫 위치가 오기 전에는 없다.
+    // 첫 위치가 오기 전에는 없다.
     var meOverlay = null;
     var meEl = null;
-    // 휴대폰 방향은 초당 여러 번 바뀐다 — payload 에 실어 보내면 그때마다 지도 전체를 다시 그린다.
-    // 그래서 방향은 __setOwlDirection 으로 따로 받아 삼각형 각도만 바꾼다.
     var directionDeg = 0;
     var showsDirection = false;
     // 지도 준비 전에 도착한 최신 payload — SDK 로드보다 경로 응답이 빠른 레이스에서 갱신이 유실되지 않게 보관한다.
@@ -138,8 +134,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
 
     function markerHtml(type, payload) {
       if (type === 'me') {
-        // 방향·말풍선·날갯짓은 요소를 만들어 두고 updateMeMarker 가 켜고 끈다 — 여기서 상태별로
-        // 다른 HTML 을 만들면 갱신 때마다 요소가 새로 태어나 날갯짓 애니메이션이 처음부터 다시 시작한다.
+        // 상태별로 다른 HTML 을 만들지 않는다 — 켜고 끄는 것은 updateMeMarker 가 한다(아래 참조).
         return '<div class="owl-wrap" style="transform:translate(-50%,-72%)">'
           + '<div class="owl-dir"><div class="owl-dir-arrow"></div></div>'
           + '<div class="owl-bubble"></div>'
@@ -162,9 +157,8 @@ export function buildKakaoMapHtml(jsKey: string): string {
     }
 
     /**
-     * 부엉이 마커는 지도가 사는 동안 한 번만 만들고, 이후에는 위치와 상태만 갈아 끼운다.
-     * 매 갱신마다 다시 만들면(위치 fix·휴대폰 방향 회전은 초당 여러 번 온다) 날개 CSS 애니메이션이
-     * 매번 0 프레임부터 다시 시작해 날갯짓이 끊긴 것처럼 보인다.
+     * 부엉이 마커는 한 번만 만들고 이후에는 위치·상태만 갈아 끼운다 — 다시 만들면 날개 CSS
+     * 애니메이션이 0 프레임부터 다시 시작해, 갱신이 잦은 화면에서 날갯짓이 끊겨 보인다.
      */
     function syncMeMarker(marker, payload) {
       if (!meEl) {
@@ -214,7 +208,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
       window.ReactNativeWebView.postMessage(JSON.stringify({ type: '${MapWebViewMessageType.OPEN_LINK}', url: url }));
     }
 
-    /** 지도 앱에서 찾을 검색어 — 이름만으로는 동명 점포가 섞여 지역(주소 앞 두 마디)을 앞에 붙인다. */
+    /** 이름만으로는 동명 점포가 섞여 지역(주소 앞 두 마디)을 앞에 붙인다. */
     function placeQuery(marker) {
       if (SEARCHABLE.indexOf(marker.type) < 0) { return ''; }
       var name = (marker.name || '').trim();

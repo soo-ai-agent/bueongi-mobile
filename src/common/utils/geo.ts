@@ -27,16 +27,10 @@ export interface PathProjection {
   point: LatLng;
   distanceM: number;
 }
-/**
- * 진행 방향으로만 훑는 창(m). GPS 한 번이 튀어도 경로를 이만큼 넘겨 건너뛰지 않는다 —
- * 창이 없으면 경로가 자기 자신과 가까운 곳(왕복 구간·교차로 회전)에서 먼 구간에 붙어 선이 껑충 뛴다.
- */
+/** 튄 fix 하나가 먼 구간(왕복 구간·교차로 회전)에 붙어 선이 껑충 뛰지 않게 훑는 범위(m). */
 const FORWARD_WINDOW_M: number = 200;
 
-/**
- * `fromIndex` 를 주면 그 구간부터 앞쪽만 훑는다 — 길안내처럼 이미 지나온 곳으로 되돌아가면
- * 안 되는 호출자가 쓴다. 기본값 0 은 경로 전체 탐색(경로 이탈 판정 등).
- */
+/** `fromIndex` 를 주면 그 구간부터 앞쪽만 훑는다 — 되돌아가면 안 되는 호출자(길안내)가 쓴다. */
 export function projectOntoPath(
   path: LatLng[], current: LatLng, fromIndex: number = 0,
 ): PathProjection | undefined {
@@ -88,7 +82,6 @@ export function projectOntoPath(
   return best;
 }
 export interface RemainingPath {
-  /** 현재 위치를 경로에 내린 지점부터 도착지까지. */
   points: LatLng[];
   /** 투영이 걸린 구간 번호 — 다음 호출에 fromIndex 로 되먹여 선이 뒤로 되돌아가지 않게 한다. */
   segmentIndex: number;

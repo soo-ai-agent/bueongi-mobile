@@ -59,8 +59,7 @@ export function useKakaoMapView(params: KakaoMapViewParams): KakaoMapViewState {
     center, level, markers, path, poiCardTopInset, fitPathBottomInset, currentLocationMoving,
     deviceHeadingDeg, showHeadingIndicator, currentLocationBubbleTitle, currentLocationBubbleText
   } = params;
-  // 휴대폰 방향(deviceHeadingDeg)은 일부러 빼 둔다 — 초당 여러 번 바뀌는 값이라 여기 실으면
-  // 그때마다 지도 전체를 다시 그린다. 방향은 아래 __setOwlDirection 으로 따로 보낸다.
+  // 휴대폰 방향은 일부러 뺐다 — 초당 여러 번 바뀌어 매번 지도를 다시 그리게 된다(__setOwlDirection).
   const payload: string = useMemo<string>(
     function buildRenderPayload(): string {
       return JSON.stringify({

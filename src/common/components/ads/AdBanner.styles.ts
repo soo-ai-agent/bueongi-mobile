@@ -2,13 +2,7 @@ import { StyleSheet } from "react-native";
 import { colors, radius, spacing } from "../../lib/theme";
 
 export const styles = StyleSheet.create({
-  /**
-   * 광고 띠 — 하단 탭 바와 같은 전면폭 패널이다(둘이 이어져 하나의 하단 영역으로 읽힌다).
-   *
-   * 좌우 여백을 준 카드에 넣으면 적응형 배너가 카드보다 넓어 잘린다(광고를 자르는 것은 AdMob 정책
-   * 위반). 그래서 폭은 화면 전체를 쓰고, 위쪽 모서리만 살짝 둥글려 지도와의 경계를 만든다.
-   * 테두리는 실선 1px 대신 hairline 으로 얇게 — 굵은 테두리가 지도 위에서 눈에 띄어 겉돌았다.
-   */
+  // 좌우 여백을 주면 적응형 배너가 잘린다 — 광고를 자르는 것은 AdMob 정책 위반이라 전면폭을 쓴다.
   band: {
     backgroundColor: colors.bgElevated, borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.panelSoft, borderTopLeftRadius: radius.md,
