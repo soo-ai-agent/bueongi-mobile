@@ -20,9 +20,12 @@ const MIN_COURSE_MOVE_M: number = 4;
 interface ReportedFix {
   speedMps?: number;
   headingDeg?: number;
+  accuracyM?: number;
 }
 
 export interface UserLocationFix {
+  /** OS 가 보고한 수평 오차 반경(m). 안 주는 기기·씨앗 fix 가 있어 없을 수 있다. */
+  accuracyM: number | undefined;
   /** OS 가 속도를 안 주면 직전 fix 와의 거리·시간으로 계산한 값. */
   speedMps: number;
   /** 진행 방위(도, 북=0). 멈춰 있거나 알 수 없으면 없음 — 화면은 방향 표시를 생략한다. */
@@ -38,6 +41,8 @@ export interface UserLocationListener {
 let lastFix: LatLng | undefined;
 let lastFixAtMs: number = 0;
 let lastSpeedMps: number = 0;
+// OS 가 오차를 안 주는 fix 가 있어 없음이 정상값이다.
+let lastAccuracyM: number | undefined;
 // 멈춰 있으면 방향을 모르는 게 정상이다.
 let lastCourseDeg: number | undefined;
 const listeners = new Set<UserLocationListener>();
@@ -92,7 +97,9 @@ export async function refreshUserLocation(): Promise<void> {
 export function subscribeUserLocation(listener: UserLocationListener): () => void {
   listeners.add(listener);
   if (lastFix) {
-    listener.onFix(lastFix, { speedMps: lastSpeedMps, courseDeg: lastCourseDeg });
+    listener.onFix(lastFix, {
+      speedMps: lastSpeedMps, courseDeg: lastCourseDeg, accuracyM: lastAccuracyM
+    });
   }
   void ensureWatch();
   return () => {
@@ -119,9 +126,12 @@ function publishFix(fix: LatLng, reported: ReportedFix = {}): void {
     elapsedS: (nowMs - lastFixAtMs) / 1000
   });
   lastCourseDeg = resolveCourseDeg(fix, reported.headingDeg);
+  lastAccuracyM = reported.accuracyM;
   lastFix = fix;
   lastFixAtMs = nowMs;
-  const meta: UserLocationFix = { speedMps: lastSpeedMps, courseDeg: lastCourseDeg };
+  const meta: UserLocationFix = {
+    speedMps: lastSpeedMps, courseDeg: lastCourseDeg, accuracyM: lastAccuracyM
+  };
   for (const listener of listeners) {
     listener.onFix(fix, meta);
   }
@@ -175,7 +185,11 @@ async function ensureWatch(): Promise<void> {
       (position) =>
         publishFix(
           { lat: position.coords.latitude, lng: position.coords.longitude },
-          { speedMps: position.coords.speed ?? undefined, headingDeg: position.coords.heading ?? undefined },
+          {
+            speedMps: position.coords.speed ?? undefined,
+            headingDeg: position.coords.heading ?? undefined,
+            accuracyM: position.coords.accuracy ?? undefined
+          },
         ),
     );
     // 기동 대기 중 구독자가 전부 떠났으면 바로 끈다.

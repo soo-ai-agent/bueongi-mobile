@@ -144,6 +144,8 @@ export function useNavigationScreen(
   );
   const arrivedRef = useRef(false);
   const arrivalStreakRef = useRef(0);
+  // 선을 어디까지 지웠는지 — 아래 남은 경로 계산이 앞으로만 나아가게 되먹인다.
+  const progressIndexRef = useRef(0);
   // 단계 리셋은 아래 GPS 훅이 소유한다 — 훅 생성 순서(이탈 훅 → GPS 훅) 때문에 ref 로 배선한다.
   const resetStepIndexRef = useRef<() => void>(() => {});
   const onOffRouteGeoFix = useOffRouteReroute({
@@ -154,6 +156,7 @@ export function useNavigationScreen(
     onRerouted: (next, current) => {
       setRouteOption(next);
       setRouteOrigin(current);
+      progressIndexRef.current = 0;
       resetStepIndexRef.current();
       setTimeLeft((prev) => parseEtaMinutes(next.time, prev));
     },
@@ -205,13 +208,17 @@ export function useNavigationScreen(
       ),
     [steps, currentStepIdx],
   );
-  const pathRemainingM = useMemo(
-    () =>
-      routePath && routePath.length >= 2 && livePosition
-        ? pathLengthMeters(remainingPath(routePath, livePosition))
-        : 0,
-    [routePath, livePosition],
-  );
+  // 지나온 만큼 선을 지우되 투영은 앞쪽으로만 훑는다 — 뒤로 되돌리면 GPS 가 흔들릴 때마다
+  // 선의 머리가 앞뒤로 미끄러지고, 경로가 자기 자신과 가까운 곳에서는 한 구간을 통째로 건너뛴다.
+  const remainingPoints = useMemo<LatLng[] | undefined>(() => {
+    if (!routePath || routePath.length < 2) {
+      return undefined;
+    }
+    const remaining = remainingPath(routePath, livePosition, progressIndexRef.current);
+    progressIndexRef.current = remaining.segmentIndex;
+    return remaining.points;
+  }, [routePath, livePosition]);
+  const pathRemainingM: number = remainingPoints ? pathLengthMeters(remainingPoints) : 0;
   // 경로 전체 합계 — 남은 거리를 시간으로 환산할 평균 보행 페이스의 근거.
   const routeTotal = useMemo(
     () =>
@@ -226,13 +233,7 @@ export function useNavigationScreen(
     { distanceM: stepRemaining.dist, timeS: stepRemaining.time },
     routeTotal,
   );
-  const displayPath = useMemo(
-    () =>
-      routePath && routePath.length >= 2 && livePosition
-        ? remainingPath(routePath, livePosition)
-        : routePath,
-    [routePath, livePosition],
-  );
+  const displayPath: LatLng[] | undefined = remainingPoints ?? routePath;
   const mapMarkers: MapMarker[] = useMemo<MapMarker[]>(() => {
     const markers: MapMarker[] = [
       {

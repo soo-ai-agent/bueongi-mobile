@@ -5,7 +5,7 @@ import { LocationResultMessages } from "../../common/enums/messages";
 import { OriginFailureCode } from "../../common/enums/location";
 import { CurrentOriginError, getOriginErrorMessage } from "../../common/lib/location";
 import {
-  getLastKnownUserLocation, refreshUserLocation, subscribeUserLocation
+  getLastKnownUserLocation, refreshUserLocation, subscribeUserLocation, type UserLocationFix
 } from "../../common/lib/locationStore";
 import { haversineMeters } from "../../common/utils/geo";
 import type { LatLng, NavStep } from "../../common/types/types";
@@ -20,7 +20,7 @@ export interface NavigationGpsParams {
   initialPosition: LatLng;
   steps: NavStep[];
   /** GPS fix 마다 호출 — 경로 이탈 판정(useOffRouteReroute) 배선용. 최신 함수를 ref 로 읽는다. */
-  onGeoFix: (current: LatLng) => void;
+  onGeoFix: (current: LatLng, meta: UserLocationFix) => void;
 }
 
 export interface NavigationGpsState {
@@ -86,7 +86,7 @@ export function useNavigationGps({
         setLivePosition((prev) =>
           prev && prev.lat === current.lat && prev.lng === current.lng ? prev : current,
         );
-        onGeoFixRef.current(current);
+        onGeoFixRef.current(current, meta);
         setCurrentStepIdx((prev) => {
           const stepList = stepsRef.current;
           if (stepList.length === 0 || prev >= stepList.length - 1) {

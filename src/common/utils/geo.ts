@@ -27,7 +27,19 @@ export interface PathProjection {
   point: LatLng;
   distanceM: number;
 }
-export function projectOntoPath(path: LatLng[], current: LatLng): PathProjection | undefined {
+/**
+ * 진행 방향으로만 훑는 창(m). GPS 한 번이 튀어도 경로를 이만큼 넘겨 건너뛰지 않는다 —
+ * 창이 없으면 경로가 자기 자신과 가까운 곳(왕복 구간·교차로 회전)에서 먼 구간에 붙어 선이 껑충 뛴다.
+ */
+const FORWARD_WINDOW_M: number = 200;
+
+/**
+ * `fromIndex` 를 주면 그 구간부터 앞쪽만 훑는다 — 길안내처럼 이미 지나온 곳으로 되돌아가면
+ * 안 되는 호출자가 쓴다. 기본값 0 은 경로 전체 탐색(경로 이탈 판정 등).
+ */
+export function projectOntoPath(
+  path: LatLng[], current: LatLng, fromIndex: number = 0,
+): PathProjection | undefined {
   if (path.length === 0) {
     return undefined;
   }
@@ -43,10 +55,12 @@ export function projectOntoPath(path: LatLng[], current: LatLng): PathProjection
     return { segmentIndex: 0, point: first, distanceM: Math.hypot(a.x, a.y) };
   }
 
+  const start: number = Math.min(Math.max(0, fromIndex), path.length - 2);
   let best: PathProjection = {
-    segmentIndex: 0, point: first, distanceM: Infinity
+    segmentIndex: start, point: path[start], distanceM: Infinity
   };
-  for (let i: number = 0; i < path.length - 1; i += 1) {
+  let scannedM: number = 0;
+  for (let i: number = start; i < path.length - 1; i += 1) {
     const a = toXY(path[i]);
     const b = toXY(path[i + 1]);
     const abx: number = b.x - a.x;
@@ -66,22 +80,34 @@ export function projectOntoPath(path: LatLng[], current: LatLng): PathProjection
         distanceM: dist,
       };
     }
+    scannedM += haversineMeters(path[i], path[i + 1]);
+    if (scannedM > FORWARD_WINDOW_M) {
+      break;
+    }
   }
   return best;
 }
-export function remainingPath(path: LatLng[], current: LatLng): LatLng[] {
+export interface RemainingPath {
+  /** 현재 위치를 경로에 내린 지점부터 도착지까지. */
+  points: LatLng[];
+  /** 투영이 걸린 구간 번호 — 다음 호출에 fromIndex 로 되먹여 선이 뒤로 되돌아가지 않게 한다. */
+  segmentIndex: number;
+}
+
+export function remainingPath(
+  path: LatLng[], current: LatLng, fromIndex: number = 0,
+): RemainingPath {
   if (path.length < 2) {
-    return path;
+    return { points: path, segmentIndex: 0 };
   }
-  const proj = projectOntoPath(path, current);
+  const proj = projectOntoPath(path, current, fromIndex);
   if (!proj) {
-    return path;
+    return { points: path, segmentIndex: fromIndex };
   }
   const rest: LatLng[] = path.slice(proj.segmentIndex + 1);
-  if (rest.length === 0) {
-    return [proj.point, path[path.length - 1]];
-  }
-  return [proj.point, ...rest];
+  const points: LatLng[] =
+    rest.length === 0 ? [proj.point, path[path.length - 1]] : [proj.point, ...rest];
+  return { points, segmentIndex: proj.segmentIndex };
 }
 
 /** 두 지점의 진행 방위(도, 북=0·시계 방향). 지도 마커의 방향 표시에 쓴다. */
