@@ -3,7 +3,6 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-nati
 import { SafeAreaView, useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { KakaoMapView } from "../../common/components/map/KakaoMapView";
-import { MAP_TOP_CONTROLS_HEIGHT } from "../../common/lib/theme";
 import { MapBackButton } from "../../common/components/map/MapBackButton";
 import { MissingDestination } from "../components/MissingDestination";
 import { styles } from "./RouteComparisonScreen.styles";
@@ -12,11 +11,13 @@ import { useRouteComparison } from "../hooks/useRouteComparison";
 import { type RouteMapPoi, type RouteOption } from "../../common/types/types";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { MapMarkerType } from "../../common/enums/map";
+import { useMapPoiCard, type MapPoiCard } from "../../common/hooks/useMapPoiCard";
 
 type Props = NativeStackScreenProps<RootStackParamList, "RouteComparison">;
 
 export function RouteComparisonScreen({ navigation, route }: Props) {
   const insets: EdgeInsets = useSafeAreaInsets();
+  const poiCard: MapPoiCard = useMapPoiCard();
   const {
     destination, origin, originLoading, originError, requestOrigin, routeOptions, routesLoading,
     routesError, reload, previewType, selectPreviewType, previewRoute, mapCenter, currentPosition,
@@ -58,30 +59,33 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
           markers={mapMarkers}
           path={previewRoute?.path}
           {...(currentPosition ? { currentLocation: currentPosition } : {})}
-          poiCardTopInset={insets.top + MAP_TOP_CONTROLS_HEIGHT}
+          poiCardTopInset={insets.top + spacing(3)}
+          onPoiCardHeightChange={poiCard.changeHeight}
           fitPathBottomInset={sheetHeight}
           style={styles.map}
         />
       )}
       <SafeAreaView pointerEvents="box-none" style={styles.headerSafe} edges={["top"]}>
-        <View style={styles.header}>
-          <MapBackButton onPress={navigation.goBack} />
-          <Pressable
-            onPress={() =>
-              navigation.navigate("PlaceSearch", {
-                keyword: destination.name,
-                ...(origin ? { currentOrigin: origin } : {}),
-              })
-            }
-            accessibilityRole="button"
-            style={styles.endpointPill}
-          >
-            <Text style={styles.endpointText} numberOfLines={1}>
-              {origin ? "현재 위치" : "출발지 미확인"} → {destination.name}
-            </Text>
-            <Text style={styles.endpointEdit}>변경</Text>
-          </Pressable>
-        </View>
+        {!poiCard.open && (
+          <View style={styles.header}>
+            <MapBackButton onPress={navigation.goBack} />
+            <Pressable
+              onPress={() =>
+                navigation.navigate("PlaceSearch", {
+                  keyword: destination.name,
+                  ...(origin ? { currentOrigin: origin } : {}),
+                })
+              }
+              accessibilityRole="button"
+              style={styles.endpointPill}
+            >
+              <Text style={styles.endpointText} numberOfLines={1}>
+                {origin ? "현재 위치" : "출발지 미확인"} → {destination.name}
+              </Text>
+              <Text style={styles.endpointEdit}>변경</Text>
+            </Pressable>
+          </View>
+        )}
       </SafeAreaView>
       <View pointerEvents="box-none" style={styles.sheetSafe}>
         <View

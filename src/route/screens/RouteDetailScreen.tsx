@@ -4,12 +4,12 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { KakaoMapView } from "../../common/components/map/KakaoMapView";
-import { MAP_TOP_CONTROLS_HEIGHT } from "../../common/lib/theme";
 import type { MapMarker } from "../../common/types/map";
 import { MapBackButton } from "../../common/components/map/MapBackButton";
 import { RouteSafetySpotSummary } from "../components/RouteSafetySpotSummary";
 import { styles } from "./RouteDetailScreen.styles";
 import { useSheetInset } from "../../common/hooks/useSheetInset";
+import { useMapPoiCard, type MapPoiCard } from "../../common/hooks/useMapPoiCard";
 
 import { type RouteMapPoi } from "../../common/types/types";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
@@ -26,6 +26,7 @@ type Props = NativeStackScreenProps<RootStackParamList, "RouteDetail">;
 export function RouteDetailScreen({ navigation, route }: Props) {
   const insets: EdgeInsets = useSafeAreaInsets();
   const { sheetHeight, measureSheet } = useSheetInset();
+  const poiCard: MapPoiCard = useMapPoiCard();
   const { route: option, origin, destination } = route.params;
 
   const mapMarkers: MapMarker[] = useMemo<MapMarker[]>(() => {
@@ -56,15 +57,18 @@ export function RouteDetailScreen({ navigation, route }: Props) {
         level={3}
         markers={mapMarkers}
         path={option.path}
-        poiCardTopInset={insets.top + MAP_TOP_CONTROLS_HEIGHT}
+        poiCardTopInset={insets.top + spacing(3)}
+        onPoiCardHeightChange={poiCard.changeHeight}
         fitPathBottomInset={sheetHeight}
         style={styles.map}
       />
 
       <SafeAreaView pointerEvents="box-none" style={styles.headerSafe} edges={["top"]}>
-        <View style={styles.header}>
-          <MapBackButton onPress={navigation.goBack} />
-        </View>
+        {!poiCard.open && (
+          <View style={styles.header}>
+            <MapBackButton onPress={navigation.goBack} />
+          </View>
+        )}
       </SafeAreaView>
 
       <View pointerEvents="box-none" style={styles.sheetSafe}>

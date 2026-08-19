@@ -3,7 +3,6 @@ import { Pressable, Text, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { KakaoMapView } from "../../common/components/map/KakaoMapView";
-import { MAP_TOP_CONTROLS_HEIGHT } from "../../common/lib/theme";
 import { EmergencySheet } from "../components/EmergencySheet";
 import { Confirm112Modal } from "../components/Confirm112Modal";
 import { styles } from "./NavigationScreen.styles";
@@ -68,26 +67,28 @@ export function NavigationScreen({ navigation, route }: Props) {
         showHeadingIndicator
         heading={heading}
         showLocationControls
-        poiCardTopInset={insets.top + MAP_TOP_CONTROLS_HEIGHT}
+        poiCardTopInset={insets.top + spacing(3)}
         onPoiCardHeightChange={changePoiCardHeight}
         style={styles.map}
       />
       <SafeAreaView pointerEvents="box-none" style={styles.topSafe} edges={["top"]}>
-        <View pointerEvents="box-none" style={styles.topRow}>
-          <Pressable
-            onPress={confirmExit}
-            accessibilityRole="button"
-            accessibilityLabel="길 안내 종료"
-            style={styles.backButton}
-          >
-            <Text style={styles.backButtonText}>‹</Text>
-          </Pressable>
-        </View>
+        {poiCardHeight === 0 && (
+          <View pointerEvents="box-none" style={styles.topRow}>
+            <Pressable
+              onPress={confirmExit}
+              accessibilityRole="button"
+              accessibilityLabel="길 안내 종료"
+              style={styles.backButton}
+            >
+              <Text style={styles.backButtonText}>‹</Text>
+            </Pressable>
+          </View>
+        )}
 
         {/* 시설 팝업이 열려 있으면 그 높이만큼 내려 배너가 팝업을 덮지 않게 한다. */}
         <View
           pointerEvents="box-none"
-          style={poiCardHeight > 0 && { marginTop: poiCardHeight + spacing(2) }}
+          style={poiCardHeight > 0 && { marginTop: poiCardHeight + spacing(5) }}
         >
           {isGuardianWatching && (
             <View style={styles.watchingBanner}>
