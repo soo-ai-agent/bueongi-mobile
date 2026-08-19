@@ -3,6 +3,20 @@
  */
 import { buildKakaoMapHtml } from "./kakaoMapHtml";
 import { MapMarkerType, MapWebViewMessageType } from "../enums/map";
+import type { MapRenderPayload } from "../types/map";
+
+interface MapDocumentWindow {
+  /** SDK 대역이라 실제 카카오 타입을 흉내 내지 않는다 — 문서가 쓰는 것만 채운다. */
+  kakao: unknown;
+  ReactNativeWebView: { postMessage: (message: string) => void };
+  __update: (payload: MapRenderPayload) => void;
+  __setOwlDirection: (deg: number) => void;
+}
+
+/** 문서가 실행되며 심는 값이라 jsdom 의 Window 타입에는 없다. */
+function mapWindow(): MapDocumentWindow {
+  return window as unknown as MapDocumentWindow;
+}
 
 interface FakeOverlay {
   content: HTMLElement;
@@ -24,9 +38,10 @@ function installFakeKakao(): void {
   function FakeMap() {
     return { setCenter: () => {}, setLevel: () => {}, setBounds: () => {} };
   }
-  function CustomOverlay(this: FakeOverlay, options: { position: FakeOverlay; content: HTMLElement }) {
+  function CustomOverlay(options: { position: FakeOverlay; content: HTMLElement }) {
     const overlay: FakeOverlay = {
-      content: options.content, lat: options.position.lat, lng: options.position.lng, attached: false
+      content: options.content, lat: options.position.lat, lng: options.position.lng,
+      attached: false
     };
     overlays.push(overlay);
     return {
@@ -47,7 +62,7 @@ function installFakeKakao(): void {
   function Polyline() {
     return { setMap: () => {} };
   }
-  (window as unknown as Record<string, unknown>).kakao = {
+  mapWindow().kakao = {
     maps: {
       LatLng, Map: FakeMap, CustomOverlay, Polyline,
       LatLngBounds: function () {
@@ -67,26 +82,18 @@ function runMapDocument(): void {
   document.body.innerHTML = body;
   installFakeKakao();
   posted.length = 0;
-  (window as unknown as Record<string, unknown>).ReactNativeWebView = {
+  mapWindow().ReactNativeWebView = {
     postMessage: (message: string) => posted.push(message),
   };
   new Function(source)();
 }
 
-interface MapWindow {
-  __update: (payload: unknown) => void;
-  __setOwlDirection: (deg: number) => void;
-}
-
-function mapWindow(): MapWindow {
-  return window as unknown as MapWindow;
-}
-
 const HERE = { lat: 37.4981, lng: 127.0276 };
 
-function payloadWithMe(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+function payloadWithMe(overrides: Partial<MapRenderPayload> = {}): MapRenderPayload {
   return {
-    center: HERE, level: 3, moving: true, showHeading: true,
+    center: HERE, level: 3, moving: true, showHeading: true, path: [], poiCardTop: 0,
+    fitBottom: 0, fitTop: 0, bubbleTitle: "", bubbleText: "",
     markers: [{ type: MapMarkerType.CURRENT_LOCATION, ...HERE }],
     ...overrides,
   };

@@ -10,6 +10,21 @@ export interface MapMarker extends LatLng {
   phone?: string; // 전화로 도움을 청할 수 있는 시설(지구대·파출소 등)이 아니면 없음
 }
 
+/** RN → 지도 문서 갱신 payload(경계 계약) — 문서의 `__update` 가 이 모양을 읽는다. */
+export interface MapRenderPayload {
+  center: LatLng;
+  level: number;
+  markers: MapMarker[];
+  path: LatLng[];
+  poiCardTop: number;
+  fitBottom: number;
+  fitTop: number;
+  moving: boolean;
+  showHeading: boolean;
+  bubbleTitle: string;
+  bubbleText: string;
+}
+
 /** WebView → RN 통지 — 시설 팝업 높이(닫힘 = 0), 지도 SDK 로드 실패, 팝업 링크 열기. */
 export type MapWebViewMessage =
   | { type: MapWebViewMessageType.POI_CARD_HEIGHT; height: number }

@@ -1,6 +1,7 @@
 import { httpClient } from "../../common/api/httpClient";
-import type { LatLng, NativeDestination, RouteMapPoi } from "../../common/types/types";
-import type { RouteOption } from "../../common/types/types";
+import type {
+  LatLng, NativeDestination, RouteMapPoi, RouteOption
+} from "../../common/types/types";
 import type { RouteMarkerResponseDto, SafeRouteResponseDto } from "../types/dto";
 import { SafetyPreference } from "../../common/enums/route";
 import { MapMarkerType } from "../../common/enums/map";

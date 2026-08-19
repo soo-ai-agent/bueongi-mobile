@@ -28,7 +28,9 @@ const THERE = { lat: 37.51, lng: 127.04, name: "목적지", address: "서울시 
 
 describe("경로 마커 좁히기", () => {
   it("앱이 그리는 종류만 남긴다 — 보행신호등은 앱에서 뺐다", async () => {
-    stubRoutes([{ id: "safe", type: "safe", markers: [markerDto("cctv"), markerDto("pedestrian_signal")] }]);
+    stubRoutes([
+      { id: "safe", type: "safe", markers: [markerDto("cctv"), markerDto("pedestrian_signal")] }
+    ]);
 
     const routes = await fetchSafeRoutes(HERE, THERE);
 

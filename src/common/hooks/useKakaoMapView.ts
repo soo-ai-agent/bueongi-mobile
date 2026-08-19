@@ -7,7 +7,7 @@ import { KAKAO_JS_KEY } from "../lib/config";
 import { buildKakaoMapHtml } from "../lib/kakaoMapHtml";
 import { notify } from "../lib/notify";
 import { MapResultMessages } from "../enums/messages";
-import type { MapMarker, MapWebViewMessage } from "../types/map";
+import type { MapMarker, MapRenderPayload, MapWebViewMessage } from "../types/map";
 import type { LatLng } from "../types/types";
 
 export interface KakaoMapViewParams {
@@ -62,13 +62,13 @@ export function useKakaoMapView(params: KakaoMapViewParams): KakaoMapViewState {
   // 휴대폰 방향은 일부러 뺐다 — 초당 여러 번 바뀌어 매번 지도를 다시 그리게 된다(__setOwlDirection).
   const payload: string = useMemo<string>(
     function buildRenderPayload(): string {
-      return JSON.stringify({
+      const renderPayload: MapRenderPayload = {
         center, level, markers, path, poiCardTop: poiCardTopInset,
         fitBottom: fitPathBottomInset, fitTop: poiCardTopInset, moving: currentLocationMoving,
-        showHeading: showHeadingIndicator,
-        bubbleTitle: currentLocationBubbleTitle,
+        showHeading: showHeadingIndicator, bubbleTitle: currentLocationBubbleTitle,
         bubbleText: currentLocationBubbleText
-      });
+      };
+      return JSON.stringify(renderPayload);
     },
     [
       center, level, markers, path, poiCardTopInset, fitPathBottomInset, currentLocationMoving,
