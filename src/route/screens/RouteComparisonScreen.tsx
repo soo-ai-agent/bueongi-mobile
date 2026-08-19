@@ -68,7 +68,10 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
           <MapBackButton onPress={navigation.goBack} />
           <Pressable
             onPress={() =>
-              navigation.navigate("PlaceSearch", origin ? { currentOrigin: origin } : {})
+              navigation.navigate("PlaceSearch", {
+                keyword: destination.name,
+                ...(origin ? { currentOrigin: origin } : {}),
+              })
             }
             accessibilityRole="button"
             style={styles.endpointPill}

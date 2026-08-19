@@ -15,7 +15,10 @@ export function PlaceSearchScreen({ navigation, route }: Props) {
     keyword, trimmed, changeKeyword, placeholder, saveLabel, results, recents, searching, problem,
     retry, selectPlace
   } = usePlaceSearchScreen(
-    { saveAs: route.params?.saveAs, asOrigin: Boolean(route.params?.asOrigin) },
+    {
+      saveAs: route.params?.saveAs, asOrigin: Boolean(route.params?.asOrigin),
+      initialKeyword: route.params?.keyword ?? ""
+    },
     {
       goToRouteComparisonWithOrigin: (origin) =>
         navigation.navigate({

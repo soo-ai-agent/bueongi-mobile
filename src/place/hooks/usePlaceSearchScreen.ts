@@ -38,13 +38,24 @@ function buildPlaceholder(asOrigin: boolean, saveLabel: string): string {
 }
 
 export function usePlaceSearchScreen(
-  // 저장 자리를 고른 진입에만 실린다.
-  params: { saveAs?: { slotId: string; label: string }; asOrigin: boolean },
+  // 저장 자리를 고른 진입에만 실린다. initialKeyword 는 이미 고른 곳을 고치러 들어올 때만 채워진다.
+  params: {
+    saveAs?: { slotId: string; label: string }; asOrigin: boolean; initialKeyword: string
+  },
   navigation: PlaceSearchNavigation,
 ): PlaceSearchScreenState {
-  const { saveAs, asOrigin } = params;
+  const { saveAs, asOrigin, initialKeyword } = params;
   const saveLabel: string = saveAs ? saveAs.label : "";
-  const [keyword, setKeyword] = useState("");
+  const [keyword, setKeyword] = useState(initialKeyword);
+
+  /**
+   * 고치러 들어오는 흐름에서는 검색 화면이 스택에 살아 있어 위 초기값이 다시 쓰이지 않는다
+   * (경로 화면의 '변경'은 새로 여는 게 아니라 살아 있는 화면으로 되돌아간다).
+   * 넘어온 검색어가 바뀌는 그 순간에만 맞춰 준다 — 화면이 완전히 닫히면 상태째 사라진다.
+   */
+  useEffect(() => {
+    setKeyword(initialKeyword);
+  }, [initialKeyword]);
 
   const changeKeyword = (value: string): void => {
     setKeyword(value);

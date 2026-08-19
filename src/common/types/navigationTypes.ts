@@ -28,6 +28,8 @@ export type RootStackParamList = {
         saveAs?: { slotId: string; label: string }; // 자주 가는 장소 등록 모드로 들어올 때만 있음
         asOrigin?: boolean; // 출발지를 고르러 들어올 때만 있음
         currentOrigin?: LatLng; // 출발지를 이미 잡은 화면에서 들어올 때만 있음
+        // 이미 고른 곳을 고치러 들어올 때만 있음 — 검색바를 그 이름으로 채워 다시 치지 않게 한다.
+        keyword?: string;
       }
     | undefined;
   RouteComparison:
