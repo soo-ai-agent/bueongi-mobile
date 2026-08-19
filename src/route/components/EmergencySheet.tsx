@@ -1,7 +1,8 @@
-import { Modal, Pressable, Text, View } from "react-native";
+import { Animated, Modal, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-context";
 import { spacing } from "../../common/lib/theme";
 import { styles } from "./EmergencySheet.styles";
+import { useDraggableSheet, type DraggableSheet } from "../../common/hooks/useDraggableSheet";
 import type { EmergencyContact } from "../../common/lib/storage";
 
 interface Props {
@@ -24,13 +25,28 @@ export function EmergencySheet({
   onRegisterContact,
 }: Props) {
   const insets: EdgeInsets = useSafeAreaInsets();
+  const sheet: DraggableSheet = useDraggableSheet(onClose);
 
   return (
-    <Modal visible={open} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="긴급 도움 닫기">
-        <Pressable
-          style={[styles.sheet, { paddingBottom: spacing(6) + insets.bottom }]}
-          onPress={() => {}}
+    <Modal
+      visible={open}
+      transparent
+      animationType="slide"
+      onRequestClose={sheet.closeWithAnimation}
+    >
+      <Pressable
+        style={styles.backdrop}
+        onPress={sheet.closeWithAnimation}
+        accessibilityLabel="긴급 도움 닫기"
+      >
+        <Animated.View
+          style={[
+            styles.sheet,
+            { paddingBottom: spacing(6) + insets.bottom },
+            { transform: [{ translateY: sheet.translateY }] },
+          ]}
+          onLayout={sheet.measureSheet}
+          {...sheet.panHandlers}
         >
           <View style={styles.handle} />
           <Text style={styles.title}>긴급 도움</Text>
@@ -84,7 +100,7 @@ export function EmergencySheet({
               </View>
             </Pressable>
           )}
-        </Pressable>
+        </Animated.View>
       </Pressable>
     </Modal>
   );
