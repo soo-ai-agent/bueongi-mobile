@@ -8,8 +8,6 @@ export enum MapMarkerType {
   LAMP = "lamp",
   /** 보안등 — 골목·이면도로 방범 조명. 밝기 점수는 가로등과 합산하되 마커는 따로 찍는다. */
   SECURITY_LAMP = "security_lamp",
-  /** 보행신호등(법정 명칭) — 조명이 아니라 교통시설이라 LAMP 와 분리한다. */
-  PEDESTRIAN_SIGNAL = "pedestrian_signal",
   START = "start",
   END = "end",
   CURRENT_LOCATION = "me",

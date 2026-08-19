@@ -10,7 +10,6 @@ const FACILITIES: { type: MapMarkerType; label: string }[] = [
   { type: MapMarkerType.POLICE, label: "지구대" },
   { type: MapMarkerType.LAMP, label: "가로등" },
   { type: MapMarkerType.SECURITY_LAMP, label: "보안등" },
-  { type: MapMarkerType.PEDESTRIAN_SIGNAL, label: "보행신호등" },
 ];
 
 interface Props {

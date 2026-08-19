@@ -9,7 +9,6 @@ export const MARKER_BORDER: Record<MapMarkerType, string> = {
   [MapMarkerType.SAFEHOUSE]: "#a78bfa",
   [MapMarkerType.LAMP]: "#fbbf24",
   [MapMarkerType.SECURITY_LAMP]: "#f59e0b",
-  [MapMarkerType.PEDESTRIAN_SIGNAL]: "#22d3ee",
   [MapMarkerType.START]: "#475569",
   [MapMarkerType.END]: "#3b82f6",
   [MapMarkerType.CURRENT_LOCATION]: "#34d399",
@@ -34,8 +33,6 @@ export const MARKER_GLYPH: Partial<Record<MapMarkerType, string>> = {
     '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
   [MapMarkerType.SECURITY_LAMP]:
     '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
-  [MapMarkerType.PEDESTRIAN_SIGNAL]:
-    '<rect x="7" y="2" width="10" height="16" rx="3"/><circle cx="12" cy="7" r="1.6"/><circle cx="12" cy="13" r="1.6"/><path d="M10 22h4"/>',
 };
 
 export const MARKER_LABEL: Partial<Record<MapMarkerType, string>> = {
@@ -46,7 +43,6 @@ export const MARKER_LABEL: Partial<Record<MapMarkerType, string>> = {
   [MapMarkerType.SAFEHOUSE]: "여성안심지킴이집",
   [MapMarkerType.LAMP]: "가로등",
   [MapMarkerType.SECURITY_LAMP]: "보안등",
-  [MapMarkerType.PEDESTRIAN_SIGNAL]: "보행신호등",
 };
 
 export const MARKER_HINT: Partial<Record<MapMarkerType, string>> = {
@@ -57,14 +53,9 @@ export const MARKER_HINT: Partial<Record<MapMarkerType, string>> = {
   [MapMarkerType.SAFEHOUSE]: "지정된 거점이며 방문 전 운영 여부를 확인해 주세요.",
   [MapMarkerType.LAMP]: "어두운 길을 밝혀 줘 야간 시야를 넓혀 줘요.",
   [MapMarkerType.SECURITY_LAMP]: "골목·이면도로를 비추는 방범 조명이에요.",
-  [MapMarkerType.PEDESTRIAN_SIGNAL]: "신호가 있는 횡단보도예요. 무단횡단 없이 건널 수 있어요.",
 };
 
-/**
- * 지도 앱에서 찾아볼 수 있는 시설 종류 — 팝업이 카카오맵 검색 링크를 준다.
- * 찾아갈 수 있는 가게·기관만 넣는다(운영 여부·영업시간을 확인하러 가는 링크라,
- * CCTV·가로등처럼 방문 대상이 아닌 설비에는 의미가 없다).
- */
+/** 팝업이 카카오맵 검색 링크를 주는 종류 — 운영 여부를 확인하러 갈 수 있는 가게·기관만. */
 export const MARKER_SEARCHABLE: MapMarkerType[] = [
   MapMarkerType.SAFEHOUSE,
   MapMarkerType.STORE,

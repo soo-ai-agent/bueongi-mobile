@@ -1,7 +1,41 @@
 import { httpClient } from "../../common/api/httpClient";
-import type { LatLng, NativeDestination, RouteOption } from "../../common/types/types";
-import type { SafeRouteResponseDto } from "../types/dto";
+import type { LatLng, NativeDestination, RouteMapPoi } from "../../common/types/types";
+import type { RouteOption } from "../../common/types/types";
+import type { RouteMarkerResponseDto, SafeRouteResponseDto } from "../types/dto";
 import { SafetyPreference } from "../../common/enums/route";
+import { MapMarkerType } from "../../common/enums/map";
+
+const DRAWN_MARKER_TYPES: MapMarkerType[] = Object.values(MapMarkerType);
+
+/** 앱이 그리지 않는 종류는 걷어낸다 — 그대로 두면 이름도 설명도 없는 회색 점이 지도에 찍힌다. */
+function toDrawnMarkerType(wireType: string): MapMarkerType | undefined {
+  for (const type of DRAWN_MARKER_TYPES) {
+    if (type === wireType) {
+      return type;
+    }
+  }
+  return undefined;
+}
+
+function toRouteMapPois(markers: RouteMarkerResponseDto[]): RouteMapPoi[] {
+  const pois: RouteMapPoi[] = [];
+  for (const marker of markers) {
+    const type: MapMarkerType | undefined = toDrawnMarkerType(marker.type);
+    if (!type) {
+      continue;
+    }
+    pois.push({
+      ...marker,
+      type,
+      name: marker.name ?? "",
+      purpose: marker.purpose ?? "",
+      cameraCount: marker.cameraCount ?? 0,
+      address: marker.address ?? "",
+      phone: marker.phone ?? ""
+    });
+  }
+  return pois;
+}
 
 export const SAFE_COMPARE_PATH = "/api/routes/safe-compare";
 
@@ -47,14 +81,7 @@ function toRouteOption(dto: SafeRouteResponseDto): RouteOption {
     provenance: dto.provenance
       ? { ...dto.provenance, basedOn: dto.provenance.basedOn ?? "" }
       : undefined,
-    markers: (dto.markers ?? []).map((marker) => ({
-      ...marker,
-      name: marker.name ?? "",
-      purpose: marker.purpose ?? "",
-      cameraCount: marker.cameraCount ?? 0,
-      address: marker.address ?? "",
-      phone: marker.phone ?? "",
-    })),
+    markers: toRouteMapPois(dto.markers ?? []),
   };
 }
 
