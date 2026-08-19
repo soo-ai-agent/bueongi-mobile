@@ -1,0 +1,188 @@
+/**
+ * @jest-environment jsdom
+ */
+import { buildKakaoMapHtml } from "./kakaoMapHtml";
+import { MapMarkerType, MapWebViewMessageType } from "../enums/map";
+
+interface FakeOverlay {
+  content: HTMLElement;
+  lat: number;
+  lng: number;
+  attached: boolean;
+}
+
+const overlays: FakeOverlay[] = [];
+const posted: string[] = [];
+
+/** 카카오 SDK 대역 — 문서가 쓰는 것만 흉내 낸다(오버레이는 실제 DOM 에 붙여야 클릭을 볼 수 있다). */
+function installFakeKakao(): void {
+  overlays.length = 0;
+  function LatLng(this: Record<string, number>, lat: number, lng: number) {
+    this.lat = lat;
+    this.lng = lng;
+  }
+  function FakeMap() {
+    return { setCenter: () => {}, setLevel: () => {}, setBounds: () => {} };
+  }
+  function CustomOverlay(this: FakeOverlay, options: { position: FakeOverlay; content: HTMLElement }) {
+    const overlay: FakeOverlay = {
+      content: options.content, lat: options.position.lat, lng: options.position.lng, attached: false
+    };
+    overlays.push(overlay);
+    return {
+      setMap: (map: unknown) => {
+        overlay.attached = map !== null;
+        if (overlay.attached) {
+          document.body.appendChild(overlay.content);
+          return;
+        }
+        overlay.content.remove();
+      },
+      setPosition: (position: FakeOverlay) => {
+        overlay.lat = position.lat;
+        overlay.lng = position.lng;
+      },
+    };
+  }
+  function Polyline() {
+    return { setMap: () => {} };
+  }
+  (window as unknown as Record<string, unknown>).kakao = {
+    maps: {
+      LatLng, Map: FakeMap, CustomOverlay, Polyline,
+      LatLngBounds: function () {
+        return { extend: () => {} };
+      },
+      event: { addListener: () => {} },
+      load: (ready: () => void) => ready(),
+    },
+  };
+}
+
+function runMapDocument(): void {
+  const html: string = buildKakaoMapHtml("test-key");
+  const body: string = html.slice(html.indexOf("<body>") + 6, html.indexOf("<script src="));
+  const scriptStart: number = html.lastIndexOf("<script>") + "<script>".length;
+  const source: string = html.slice(scriptStart, html.lastIndexOf("</script>"));
+  document.body.innerHTML = body;
+  installFakeKakao();
+  posted.length = 0;
+  (window as unknown as Record<string, unknown>).ReactNativeWebView = {
+    postMessage: (message: string) => posted.push(message),
+  };
+  new Function(source)();
+}
+
+interface MapWindow {
+  __update: (payload: unknown) => void;
+  __setOwlDirection: (deg: number) => void;
+}
+
+function mapWindow(): MapWindow {
+  return window as unknown as MapWindow;
+}
+
+const HERE = { lat: 37.4981, lng: 127.0276 };
+
+function payloadWithMe(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    center: HERE, level: 3, moving: true, showHeading: true,
+    markers: [{ type: MapMarkerType.CURRENT_LOCATION, ...HERE }],
+    ...overrides,
+  };
+}
+
+beforeEach(runMapDocument);
+
+describe("부엉이 마커", () => {
+  it("갱신을 되풀이해도 같은 요소를 쓴다 — 다시 만들면 날갯짓이 0 프레임부터 다시 시작한다", () => {
+    mapWindow().__update(payloadWithMe());
+    const first = document.querySelector(".owl-wrap");
+
+    mapWindow().__update(payloadWithMe({ center: { lat: 37.4982, lng: 127.0277 } }));
+
+    expect(document.querySelectorAll(".owl-wrap")).toHaveLength(1);
+    expect(document.querySelector(".owl-wrap")).toBe(first);
+  });
+
+  it("방향 삼각형은 요소를 다시 만들지 않고 각도만 돌린다", () => {
+    mapWindow().__update(payloadWithMe());
+    const wrap = document.querySelector(".owl-wrap");
+
+    mapWindow().__setOwlDirection(90);
+
+    expect(document.querySelector(".owl-wrap")).toBe(wrap);
+    expect(document.querySelector<HTMLElement>(".owl-dir")?.style.transform).toBe("rotate(90deg)");
+  });
+
+  it("이동 중일 때만 날개를 편다", () => {
+    mapWindow().__update(payloadWithMe({ moving: false }));
+    expect(document.querySelector(".owl-wrap")?.className).not.toContain("moving");
+
+    mapWindow().__update(payloadWithMe({ moving: true }));
+    expect(document.querySelector(".owl-wrap")?.className).toContain("moving");
+  });
+});
+
+describe("안심시설 팝업", () => {
+  const SAFEHOUSE = {
+    type: MapMarkerType.SAFEHOUSE, lat: 37.4982, lng: 127.0277, name: "GS25 강남점",
+    address: "서울특별시 강남구 테헤란로 1", phone: "02-123-4567",
+  };
+
+  function openSafehousePopup(): void {
+    mapWindow().__update(payloadWithMe({ markers: [SAFEHOUSE] }));
+    const marker = overlays[overlays.length - 1].content;
+    marker.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  }
+
+  it("용도는 이름 바로 아래 부제로, 전화·지도 보기는 맨 아래 한 줄에 모은다", () => {
+    mapWindow().__update(payloadWithMe({ markers: [{ ...SAFEHOUSE, purpose: "편의점" }] }));
+    overlays[overlays.length - 1].content.dispatchEvent(
+      new window.MouseEvent("click", { bubbles: true }),
+    );
+
+    const purpose = document.querySelector<HTMLElement>("#poi-purpose");
+    expect(purpose?.textContent).toBe("편의점");
+    expect(purpose?.style.display).toBe("block");
+    expect(document.querySelector<HTMLElement>("#poi-phone")?.textContent).toBe("전화 02-123-4567");
+    expect(document.querySelector<HTMLElement>("#poi-map-link")?.style.display).toBe("inline-flex");
+  });
+
+  it("지도 링크는 지역과 이름으로 카카오맵을 열도록 RN 에 올려보낸다", () => {
+    openSafehousePopup();
+    posted.length = 0;
+
+    document.querySelector<HTMLElement>("#poi-map-link")?.click();
+
+    const message = JSON.parse(posted[posted.length - 1]);
+    expect(message.type).toBe(MapWebViewMessageType.OPEN_LINK);
+    expect(decodeURIComponent(message.url)).toBe(
+      "https://map.kakao.com/?q=서울특별시 강남구 GS25 강남점",
+    );
+  });
+
+  it("전화도 같은 창구로 넘긴다 — WebView 안에서 tel: 을 열면 지도 문서가 대체된다", () => {
+    openSafehousePopup();
+    posted.length = 0;
+
+    document.querySelector<HTMLElement>("#poi-phone")?.click();
+
+    const message = JSON.parse(posted[posted.length - 1]);
+    expect(message.type).toBe(MapWebViewMessageType.OPEN_LINK);
+    expect(message.url).toBe("tel:021234567");
+  });
+
+  it("찾아갈 곳이 아닌 시설(CCTV)에는 지도 링크를 주지 않는다", () => {
+    mapWindow().__update(
+      payloadWithMe({
+        markers: [{ type: MapMarkerType.CCTV, lat: 37.4982, lng: 127.0277, name: "강남구청" }],
+      }),
+    );
+    overlays[overlays.length - 1].content.dispatchEvent(
+      new window.MouseEvent("click", { bubbles: true }),
+    );
+
+    expect(document.querySelector<HTMLElement>("#poi-map-link")?.style.display).toBe("none");
+  });
+});

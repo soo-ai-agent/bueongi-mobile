@@ -10,7 +10,8 @@ export interface MapMarker extends LatLng {
   phone?: string; // 전화로 도움을 청할 수 있는 시설(지구대·파출소 등)이 아니면 없음
 }
 
-/** WebView → RN 통지 — 시설 팝업 높이(닫힘 = 0), 또는 지도 SDK 로드 실패. */
+/** WebView → RN 통지 — 시설 팝업 높이(닫힘 = 0), 지도 SDK 로드 실패, 팝업 링크 열기. */
 export type MapWebViewMessage =
   | { type: MapWebViewMessageType.POI_CARD_HEIGHT; height: number }
-  | { type: MapWebViewMessageType.MAP_LOAD_FAILED };
+  | { type: MapWebViewMessageType.MAP_LOAD_FAILED }
+  | { type: MapWebViewMessageType.OPEN_LINK; url: string };

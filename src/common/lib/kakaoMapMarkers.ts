@@ -59,3 +59,14 @@ export const MARKER_HINT: Partial<Record<MapMarkerType, string>> = {
   [MapMarkerType.SECURITY_LAMP]: "골목·이면도로를 비추는 방범 조명이에요.",
   [MapMarkerType.PEDESTRIAN_SIGNAL]: "신호가 있는 횡단보도예요. 무단횡단 없이 건널 수 있어요.",
 };
+
+/**
+ * 지도 앱에서 찾아볼 수 있는 시설 종류 — 팝업이 카카오맵 검색 링크를 준다.
+ * 찾아갈 수 있는 가게·기관만 넣는다(운영 여부·영업시간을 확인하러 가는 링크라,
+ * CCTV·가로등처럼 방문 대상이 아닌 설비에는 의미가 없다).
+ */
+export const MARKER_SEARCHABLE: MapMarkerType[] = [
+  MapMarkerType.SAFEHOUSE,
+  MapMarkerType.STORE,
+  MapMarkerType.POLICE,
+];

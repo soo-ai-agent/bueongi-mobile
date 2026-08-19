@@ -24,4 +24,6 @@ export enum MapBackButtonSize {
 export enum MapWebViewMessageType {
   POI_CARD_HEIGHT = "poiCardHeight",
   MAP_LOAD_FAILED = "mapLoadFailed",
+  /** 팝업의 전화·지도 링크 — WebView 안에서 열면 지도 문서가 통째로 대체되므로 RN 이 밖으로 연다. */
+  OPEN_LINK = "openLink",
 }

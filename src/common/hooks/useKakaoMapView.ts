@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { RefObject } from "react";
+import { Linking } from "react-native";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import { MapWebViewMessageType } from "../enums/map";
 import { KAKAO_JS_KEY } from "../lib/config";
@@ -58,19 +59,21 @@ export function useKakaoMapView(params: KakaoMapViewParams): KakaoMapViewState {
     center, level, markers, path, poiCardTopInset, fitPathBottomInset, currentLocationMoving,
     deviceHeadingDeg, showHeadingIndicator, currentLocationBubbleTitle, currentLocationBubbleText
   } = params;
+  // 휴대폰 방향(deviceHeadingDeg)은 일부러 빼 둔다 — 초당 여러 번 바뀌는 값이라 여기 실으면
+  // 그때마다 지도 전체를 다시 그린다. 방향은 아래 __setOwlDirection 으로 따로 보낸다.
   const payload: string = useMemo<string>(
     function buildRenderPayload(): string {
       return JSON.stringify({
         center, level, markers, path, poiCardTop: poiCardTopInset,
         fitBottom: fitPathBottomInset, fitTop: poiCardTopInset, moving: currentLocationMoving,
-        deviceHeading: deviceHeadingDeg, showHeading: showHeadingIndicator,
+        showHeading: showHeadingIndicator,
         bubbleTitle: currentLocationBubbleTitle,
         bubbleText: currentLocationBubbleText
       });
     },
     [
       center, level, markers, path, poiCardTopInset, fitPathBottomInset, currentLocationMoving,
-      deviceHeadingDeg, showHeadingIndicator, currentLocationBubbleTitle, currentLocationBubbleText
+      showHeadingIndicator, currentLocationBubbleTitle, currentLocationBubbleText
     ],
   );
 
@@ -94,6 +97,16 @@ export function useKakaoMapView(params: KakaoMapViewParams): KakaoMapViewState {
       pushPayload();
     },
     [pushPayload],
+  );
+
+  useEffect(
+    function pushOwlDirectionToWebView(): void {
+      runInWebView(
+        webViewRef,
+        `window.__setOwlDirection && window.__setOwlDirection(${deviceHeadingDeg});`,
+      );
+    },
+    [deviceHeadingDeg],
   );
 
   const { heading } = params;
@@ -139,6 +152,12 @@ export function useKakaoMapView(params: KakaoMapViewParams): KakaoMapViewState {
         }
         return;
       }
+      if (message.type === MapWebViewMessageType.OPEN_LINK) {
+        void Linking.openURL(message.url).catch(function notifyOpenFailure(): void {
+          notify.info(MapResultMessages.LINK_FAILED);
+        });
+        return;
+      }
       onPoiCardHeightChange?.(Math.max(0, message.height));
     },
     [onPoiCardHeightChange],
@@ -165,9 +184,12 @@ function parseMapMessage(raw: string): MapWebViewMessage | null {
   if (typeof parsed !== "object" || parsed === null) {
     return null;
   }
-  const candidate = parsed as { type?: unknown; height?: unknown };
+  const candidate = parsed as { type?: unknown; height?: unknown; url?: unknown };
   if (candidate.type === MapWebViewMessageType.MAP_LOAD_FAILED) {
     return { type: MapWebViewMessageType.MAP_LOAD_FAILED };
+  }
+  if (candidate.type === MapWebViewMessageType.OPEN_LINK && typeof candidate.url === "string") {
+    return { type: MapWebViewMessageType.OPEN_LINK, url: candidate.url };
   }
   if (
     candidate.type === MapWebViewMessageType.POI_CARD_HEIGHT &&

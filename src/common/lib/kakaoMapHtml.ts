@@ -1,6 +1,8 @@
 import { MapWebViewMessageType } from "../enums/map";
 import { colors } from "./theme";
-import { MARKER_BORDER, MARKER_GLYPH, MARKER_HINT, MARKER_LABEL } from "./kakaoMapMarkers";
+import {
+  MARKER_BORDER, MARKER_GLYPH, MARKER_HINT, MARKER_LABEL, MARKER_SEARCHABLE
+} from "./kakaoMapMarkers";
 import { OWL_MARKER_DATA_URI } from "./owlMarkerImage";
 import { OWL_STATIC_DATA_URI } from "./owlStaticImage";
 
@@ -9,7 +11,8 @@ import { OWL_STATIC_DATA_URI } from "./owlStaticImage";
  *  - `window.__update(payload)`   : 중심·배율·마커·경로·팝업 시작 위치를 통째로 다시 그린다
  *  - `window.__centerOn(point)`   : 지도 중심만 옮긴다
  *  - `window.__setHeading(deg)`   : 지도를 휴대폰 방향으로 회전한다
- *  - postMessage(MapWebViewMessage) : 팝업 높이를 RN 으로 올려보낸다(닫힘 = 0)
+ *  - `window.__setOwlDirection(deg)` : 부엉이 옆 방향 삼각형만 돌린다(지도는 그대로)
+ *  - postMessage(MapWebViewMessage) : 팝업 높이(닫힘 = 0)·SDK 실패·링크 열기를 RN 으로 올려보낸다
  */
 export function buildKakaoMapHtml(jsKey: string): string {
   return `<!DOCTYPE html>
@@ -26,10 +29,16 @@ export function buildKakaoMapHtml(jsKey: string): string {
     #poi-content{min-width:0;flex:1;}
     #poi-label{font-size:11px;font-weight:800;letter-spacing:.03em;}
     #poi-name{font-size:15px;font-weight:800;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    /* 용도는 이름 바로 아래 부제로 붙인다 — 무엇을 하는 곳인지가 이름 다음으로 먼저 읽혀야 한다. */
+    #poi-purpose{display:none;font-size:12px;font-weight:700;color:#e2e8f0;margin-top:3px;}
     #poi-address,#poi-hint{font-size:11px;line-height:1.45;color:#cbd5e1;margin-top:5px;}
     #poi-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;}
     .poi-chip{font-size:11px;font-weight:700;border-radius:6px;padding:3px 6px;background:rgba(71,85,105,.8);}
-    #poi-phone{display:none;width:max-content;margin-top:8px;padding:5px 9px;border-radius:8px;background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.35);color:#93c5fd;font-size:12px;font-weight:800;text-decoration:none;}
+    /* 전화·지도 보기는 둘 다 '누르면 밖으로 나가는' 행동이라 카드 맨 아래 한 줄에 모은다. */
+    #poi-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+    .poi-action{display:none;align-items:center;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:800;}
+    #poi-phone{background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.35);color:#93c5fd;}
+    #poi-map-link{background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.4);color:#6ee7b7;}
     #poi-close{width:28px;height:28px;border:0;border-radius:9999px;background:transparent;color:#94a3b8;font-size:20px;line-height:24px;}
     /* 부엉이 마커 — 눈 깜빡임·고갯짓은 이미지(Noto 애니메이션 이모지)가 하고, 여기서는 지도 위를
        떠다니는 움직임과 그림자 호흡을 얹는다. 걷는 중(.moving)에는 날개를 펴고 저어 나는 모습이 된다. */
@@ -78,10 +87,14 @@ export function buildKakaoMapHtml(jsKey: string): string {
     <div id="poi-content">
       <div id="poi-label"></div>
       <div id="poi-name"></div>
+      <div id="poi-purpose"></div>
       <div id="poi-address"></div>
       <div id="poi-meta"></div>
       <div id="poi-hint"></div>
-      <a id="poi-phone"></a>
+      <div id="poi-actions">
+        <button id="poi-phone" class="poi-action" type="button"></button>
+        <button id="poi-map-link" class="poi-action" type="button">카카오맵에서 보기</button>
+      </div>
     </div>
     <button id="poi-close" type="button" aria-label="정보 닫기">×</button>
   </div>
@@ -91,12 +104,20 @@ export function buildKakaoMapHtml(jsKey: string): string {
     var overlays = [];
     var line = null;
     var selectedMarkerKey = null;
+    // 부엉이 마커는 다시 만들지 않고 재사용한다(날갯짓이 끊기지 않게) — 첫 위치가 오기 전에는 없다.
+    var meOverlay = null;
+    var meEl = null;
+    // 휴대폰 방향은 초당 여러 번 바뀐다 — payload 에 실어 보내면 그때마다 지도 전체를 다시 그린다.
+    // 그래서 방향은 __setOwlDirection 으로 따로 받아 삼각형 각도만 바꾼다.
+    var directionDeg = 0;
+    var showsDirection = false;
     // 지도 준비 전에 도착한 최신 payload — SDK 로드보다 경로 응답이 빠른 레이스에서 갱신이 유실되지 않게 보관한다.
     var pendingPayload = null;
     var BORDER = ${JSON.stringify(MARKER_BORDER)};
     var GLYPH = ${JSON.stringify(MARKER_GLYPH)};
     var LABEL = ${JSON.stringify(MARKER_LABEL)};
     var HINT = ${JSON.stringify(MARKER_HINT)};
+    var SEARCHABLE = ${JSON.stringify(MARKER_SEARCHABLE)};
 
     function markerKey(marker) {
       return [marker.type, marker.lat, marker.lng].join(':');
@@ -117,16 +138,11 @@ export function buildKakaoMapHtml(jsKey: string): string {
 
     function markerHtml(type, payload) {
       if (type === 'me') {
-        var moving = payload.moving;
-        // 방향은 진행 방위(course) 기준 — 지도가 회전해도 마커가 함께 돌아 화면 기준이 맞는다.
-        var direction = payload.showHeading && typeof payload.deviceHeading === 'number'
-          ? '<div class="owl-dir" style="transform:rotate(' + payload.deviceHeading + 'deg)"><div class="owl-dir-arrow"></div></div>'
-          : '';
-        var bubble = payload.bubbleTitle
-          ? '<div class="owl-bubble"><b>' + payload.bubbleTitle + '</b>' + (payload.bubbleText || '') + '</div>'
-          : '';
-        return '<div class="owl-wrap' + (moving ? ' moving' : '') + '" style="transform:translate(-50%,-72%)">'
-          + direction + bubble
+        // 방향·말풍선·날갯짓은 요소를 만들어 두고 updateMeMarker 가 켜고 끈다 — 여기서 상태별로
+        // 다른 HTML 을 만들면 갱신 때마다 요소가 새로 태어나 날갯짓 애니메이션이 처음부터 다시 시작한다.
+        return '<div class="owl-wrap" style="transform:translate(-50%,-72%)">'
+          + '<div class="owl-dir"><div class="owl-dir-arrow"></div></div>'
+          + '<div class="owl-bubble"></div>'
           + '<div class="owl-shadow"></div><div class="owl-wing owl-wing-l"></div><div class="owl-wing owl-wing-r"></div>'
           + '<img class="owl-fly" src="${OWL_MARKER_DATA_URI}" alt="현재 위치"/>'
           + '<img class="owl-still" src="${OWL_STATIC_DATA_URI}" alt=""/></div>';
@@ -143,6 +159,69 @@ export function buildKakaoMapHtml(jsKey: string): string {
         return '<div style="width:18px;height:18px;border-radius:9999px;background:#e2e8f0;border:3px solid ' + color + ';box-shadow:0 1px 4px rgba(0,0,0,.4);transform:translate(-50%,-50%)"></div>';
       }
       return '<div style="display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:9999px;background:#475569;border:2px solid ' + color + ';box-shadow:0 1px 4px rgba(0,0,0,.4);transform:translate(-50%,-50%)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="' + color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + glyph + '</svg></div>';
+    }
+
+    /**
+     * 부엉이 마커는 지도가 사는 동안 한 번만 만들고, 이후에는 위치와 상태만 갈아 끼운다.
+     * 매 갱신마다 다시 만들면(위치 fix·휴대폰 방향 회전은 초당 여러 번 온다) 날개 CSS 애니메이션이
+     * 매번 0 프레임부터 다시 시작해 날갯짓이 끊긴 것처럼 보인다.
+     */
+    function syncMeMarker(marker, payload) {
+      if (!meEl) {
+        meEl = document.createElement('div');
+        meEl.innerHTML = markerHtml('me', payload);
+        meOverlay = new kakao.maps.CustomOverlay({
+          position: new kakao.maps.LatLng(marker.lat, marker.lng), content: meEl,
+          yAnchor: 0.5, xAnchor: 0.5, clickable: false
+        });
+      } else {
+        meOverlay.setPosition(new kakao.maps.LatLng(marker.lat, marker.lng));
+      }
+      meOverlay.setMap(map);
+      updateMeMarker(payload);
+    }
+
+    function updateMeMarker(payload) {
+      var wrap = meEl.querySelector('.owl-wrap');
+      if (payload.moving) {
+        wrap.classList.add('moving');
+      } else {
+        wrap.classList.remove('moving');
+      }
+      showsDirection = !!payload.showHeading;
+      applyOwlDirection();
+      var bubble = wrap.querySelector('.owl-bubble');
+      bubble.style.display = payload.bubbleTitle ? 'block' : 'none';
+      if (payload.bubbleTitle) {
+        var title = document.createElement('b');
+        title.textContent = payload.bubbleTitle;
+        bubble.replaceChildren(title, document.createTextNode(payload.bubbleText || ''));
+      }
+    }
+
+    function applyOwlDirection() {
+      if (!meEl) { return; }
+      var direction = meEl.querySelector('.owl-dir');
+      direction.style.display = showsDirection ? 'block' : 'none';
+      if (showsDirection) {
+        direction.style.transform = 'rotate(' + directionDeg + 'deg)';
+      }
+    }
+
+    /** 팝업의 전화·지도 링크 — WebView 안에서 열면 지도 문서가 대체되므로 RN 에 넘겨 밖에서 연다. */
+    function openLink(url) {
+      if (!window.ReactNativeWebView) { return; }
+      window.ReactNativeWebView.postMessage(JSON.stringify({ type: '${MapWebViewMessageType.OPEN_LINK}', url: url }));
+    }
+
+    /** 지도 앱에서 찾을 검색어 — 이름만으로는 동명 점포가 섞여 지역(주소 앞 두 마디)을 앞에 붙인다. */
+    function placeQuery(marker) {
+      if (SEARCHABLE.indexOf(marker.type) < 0) { return ''; }
+      var name = (marker.name || '').trim();
+      if (!name) { return ''; }
+      var address = (marker.address || '').trim();
+      var region = address ? address.split(' ').slice(0, 2).join(' ') : '';
+      return region ? region + ' ' + name : name;
     }
 
     // 닫힘 = 0 — RN 은 이 값으로 상단 배너를 팝업 아래로 비켜 세운다(경계 계약).
@@ -170,14 +249,11 @@ export function buildKakaoMapHtml(jsKey: string): string {
       var address = document.getElementById('poi-address');
       address.textContent = marker.address || '';
       address.style.display = marker.address ? 'block' : 'none';
+      var purpose = document.getElementById('poi-purpose');
+      purpose.textContent = marker.purpose || '';
+      purpose.style.display = marker.purpose ? 'block' : 'none';
       var meta = document.getElementById('poi-meta');
       meta.replaceChildren();
-      if (marker.purpose) {
-        var purpose = document.createElement('span');
-        purpose.className = 'poi-chip';
-        purpose.textContent = '용도 · ' + marker.purpose;
-        meta.appendChild(purpose);
-      }
       if (marker.cameraCount > 0) {
         var count = document.createElement('span');
         count.className = 'poi-chip';
@@ -188,10 +264,15 @@ export function buildKakaoMapHtml(jsKey: string): string {
       var hint = document.getElementById('poi-hint');
       hint.textContent = HINT[marker.type] || '';
       hint.style.display = hint.textContent ? 'block' : 'none';
+      var phoneNumber = (marker.phone || '').trim();
       var phone = document.getElementById('poi-phone');
-      phone.textContent = marker.phone || '';
-      phone.href = marker.phone ? 'tel:' + marker.phone.replace(/[^0-9+]/g, '') : '';
-      phone.style.display = marker.phone ? 'block' : 'none';
+      phone.textContent = phoneNumber ? '전화 ' + phoneNumber : '';
+      phone.style.display = phoneNumber ? 'inline-flex' : 'none';
+      phone.onclick = function () { openLink('tel:' + phoneNumber.replace(/[^0-9+]/g, '')); };
+      var query = placeQuery(marker);
+      var mapLink = document.getElementById('poi-map-link');
+      mapLink.style.display = query ? 'inline-flex' : 'none';
+      mapLink.onclick = function () { openLink('https://map.kakao.com/?q=' + encodeURIComponent(query)); };
       document.getElementById('poi-card').classList.add('visible');
       notifyPoiCardHeight();
     }
@@ -259,7 +340,13 @@ export function buildKakaoMapHtml(jsKey: string): string {
       }
 
       var selectedMarker = null;
+      var hasMe = false;
       (payload.markers || []).forEach(function (m) {
+        if (m.type === 'me') {
+          hasMe = true;
+          syncMeMarker(m, payload);
+          return;
+        }
         var el = document.createElement('div');
         el.innerHTML = markerHtml(m.type, payload);
         if (isSafetySpot(m)) {
@@ -276,6 +363,9 @@ export function buildKakaoMapHtml(jsKey: string): string {
         overlay.setMap(map);
         overlays.push(overlay);
       });
+      if (!hasMe && meOverlay) {
+        meOverlay.setMap(null);
+      }
       if (selectedMarker) {
         showPopup(selectedMarker);
       } else if (selectedMarkerKey) {
@@ -295,6 +385,10 @@ export function buildKakaoMapHtml(jsKey: string): string {
     window.__centerOn = function (point) {
       followsUser = true;
       if (map) { map.setCenter(new kakao.maps.LatLng(point.lat, point.lng)); }
+    };
+    window.__setOwlDirection = function (deg) {
+      directionDeg = Number.isFinite(deg) ? deg : 0;
+      applyOwlDirection();
     };
     window.__setHeading = function (heading) {
       var normalized = Number.isFinite(heading) ? heading : 0;
