@@ -37,6 +37,7 @@ export function AppLegalScreen({ navigation }: Props) {
             • 보행 경로 탐색: Tmap (SK open API){"\n"}
             • 안심 시설 데이터: 공공데이터포털·서울 열린데이터광장·경찰청 생활안전지도
             (공공누리 출처표시){"\n"}
+            • 아동안전지킴이집: 안전Dream 안전지도 [자료 출처: 경찰청]{"\n"}
             • 광고: Google AdMob — 광고 식별자가 광고 제공에 사용될 수 있어요.{"\n"}
             • 지도의 부엉이 애니메이션: Google Noto Animated Emoji (CC BY 4.0){"\n"}
             • 위치 공유 시 현재 위치가 부엉이 서버로 전송되며, 공유 만료 후 조회할 수 없어요.
