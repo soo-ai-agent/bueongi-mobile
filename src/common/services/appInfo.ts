@@ -1,7 +1,7 @@
 import Constants from "expo-constants";
 import { requestAppInfo } from "../api/appInfo";
-import { AppInfoLabel } from "../enums/appInfo";
-import type { AppInfo } from "../types/appInfo";
+import { AppInfoLabel, AppInfoOutcome } from "../enums/appInfo";
+import type { AppInfo, AppInfoResult } from "../types/appInfo";
 
 // 앱 버전 — 빌드에 박힌 값(app.json)이라 네트워크 없이 항상 표시할 수 있다.
 // expoConfig 는 임베드 설정이 없는 실행 형태에서 null 이 가능해 빈 문자열로 수렴한다.
@@ -12,24 +12,28 @@ function str(value: unknown): string {
 }
 
 /**
- * 스플래시용 서버 정보 1회 조회. 스플래시는 관문이 아니다 — 어떤 실패(네트워크·비2xx·형태 이상)든
- * 진입을 막지 않도록 null 로 수렴하고, 호출부는 null 이면 서버 조각 표시만 생략한다.
+ * 스플래시용 서버 정보 1회 조회. 스플래시가 관문이라 어떤 실패(네트워크·비2xx·형태 이상)든
+ * 못 닿음으로 수렴하고, 그때 앱은 안내를 띄운 채 들어가지 않는다.
  */
-export async function loadAppInfo(signal: AbortSignal): Promise<AppInfo | null> {
+export async function loadAppInfo(signal: AbortSignal): Promise<AppInfoResult> {
+  // 응답 모양을 서버가 보장하지 않는 경계라 unknown 으로 받아 아래에서 좁힌다.
   let payload: unknown;
   try {
     payload = await requestAppInfo(signal);
   } catch {
-    return null;
+    return { outcome: AppInfoOutcome.UNREACHABLE };
   }
   if (!payload || typeof payload !== "object") {
-    return null;
+    return { outcome: AppInfoOutcome.UNREACHABLE };
   }
   const r = payload as Record<string, unknown>;
   return {
-    serverVersion: str(r.serverVersion), serverBuiltAt: str(r.serverBuiltAt),
-    serverStatus: str(r.serverStatus), frontendVersion: str(r.frontendVersion),
-    placeSource: str(r.placeSource), locationStore: str(r.locationStore)
+    outcome: AppInfoOutcome.LOADED,
+    info: {
+      serverVersion: str(r.serverVersion), serverBuiltAt: str(r.serverBuiltAt),
+      serverStatus: str(r.serverStatus), frontendVersion: str(r.frontendVersion),
+      placeSource: str(r.placeSource), locationStore: str(r.locationStore)
+    }
   };
 }
 

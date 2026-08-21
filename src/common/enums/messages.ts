@@ -44,6 +44,12 @@ export enum MapResultMessages {
   LINK_FAILED = "연결할 앱을 찾지 못했어요.",
 }
 
+export enum StartupMessages {
+  SERVER_UNREACHABLE_TITLE = "서버에 연결할 수 없어요",
+  SERVER_UNREACHABLE_BODY = "네트워크 상태를 확인한 뒤 다시 시도해 주세요.",
+  RETRY = "다시 시도",
+}
+
 export enum AppExitMessages {
   BACK_AGAIN_TO_EXIT = "'뒤로' 버튼을 한 번 더 누르면 앱이 종료돼요.",
 }
