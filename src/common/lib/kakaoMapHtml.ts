@@ -22,9 +22,10 @@ export function buildKakaoMapHtml(jsKey: string): string {
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <style>
     html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:${colors.bg};font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
-    /* 회전해도 화면을 덮으려면 한 변이 화면 대각선 이상이어야 한다 — 크기는 sizeMapLayer 가 잡는다. */
-    #map{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
-      background:${colors.bg};transform-origin:center center;}
+    /* 회전해도 화면을 덮으려면 한 변이 화면 대각선 이상이어야 한다. 150vmax 는 어떤 화면비에서도
+       대각선보다 크다 — sizeMapLayer 가 실제 대각선으로 줄여 준다(줄이기 전에도 검지 않게). */
+    #map{position:absolute;top:50%;left:50%;width:150vmax;height:150vmax;
+      transform:translate(-50%,-50%);background:${colors.bg};transform-origin:center center;}
     #poi-card{display:none;position:absolute;z-index:100;top:12px;left:12px;right:12px;padding:14px 16px;background:rgba(30,41,59,.97);border:1px solid #475569;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.35);color:#f8fafc;}
     #poi-card.visible{display:flex;gap:12px;align-items:flex-start;}
     #poi-dot{width:12px;height:12px;border-radius:9999px;margin-top:5px;flex:none;}
@@ -118,16 +119,21 @@ export function buildKakaoMapHtml(jsKey: string): string {
     var SEARCHABLE = ${JSON.stringify(MARKER_SEARCHABLE)};
 
     /**
-      * 지도 레이어를 화면 대각선 크기의 정사각형으로 만든다. 화면 크기만 하면 휴대폰 방향으로
-      * 돌릴 때 모서리가 비어 배경이 드러난다(어느 각도로 돌려도 덮으려면 대각선이 필요하다).
+      * 지도 레이어를 화면 대각선 크기의 정사각형으로 줄인다(CSS 기본값 150vmax 보다 작다).
+      * 화면 크기를 아직 모르는 시점(레이아웃 전)에는 손대지 않는다 — 0 을 넣으면 지도가 사라진다.
       */
     function sizeMapLayer() {
       var side = Math.ceil(Math.hypot(window.innerWidth, window.innerHeight));
+      if (side <= 0) { return; }
       var el = document.getElementById('map');
+      if (el.offsetWidth === side) { return; }
       el.style.width = side + 'px';
       el.style.height = side + 'px';
+      if (map) { map.relayout(); }
     }
     sizeMapLayer();
+    // 처음엔 화면 크기를 모를 수 있다 — 알게 되는 순간(첫 레이아웃·화면 회전) 다시 잰다.
+    window.addEventListener('resize', sizeMapLayer);
 
     function mapOverflow() {
       var el = document.getElementById('map');
@@ -420,6 +426,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
       }
     } else {
       kakao.maps.load(function () {
+        sizeMapLayer();
         // 로드 중 __update 가 이미 왔다면 그 최신분을 그린다 — 마운트 시점 __INITIAL__ 로 되돌리지 않는다.
         var start = pendingPayload || window.__INITIAL__ || { center: { lat: 37.5665, lng: 126.978 }, level: 4 };
         map = new kakao.maps.Map(document.getElementById('map'), {

@@ -100,7 +100,16 @@ function payloadWithMe(overrides: Partial<MapRenderPayload> = {}): MapRenderPayl
   };
 }
 
-beforeEach(runMapDocument);
+/** jsdom 은 레이아웃을 하지 않아 화면 크기를 직접 정해 준다(0 = 레이아웃 전 상황). */
+function setViewport(width: number, height: number): void {
+  Object.defineProperty(window, "innerWidth", { value: width, configurable: true });
+  Object.defineProperty(window, "innerHeight", { value: height, configurable: true });
+}
+
+beforeEach(() => {
+  setViewport(1024, 768);
+  runMapDocument();
+});
 
 describe("부엉이 마커", () => {
   it("갱신을 되풀이해도 같은 요소를 쓴다 — 다시 만들면 날갯짓이 0 프레임부터 다시 시작한다", () => {
@@ -146,6 +155,21 @@ describe("휴대폰 방향으로 지도 돌리기", () => {
 
     expect(side).toBeGreaterThanOrEqual(Math.hypot(window.innerWidth, window.innerHeight));
     expect(mapLayer().style.height).toBe(mapLayer().style.width);
+  });
+
+  it("화면 크기를 아직 모를 때는 크기를 건드리지 않는다 — 0 을 넣으면 지도가 통째로 사라진다", () => {
+    // jsdom 은 레이아웃이 없어 offsetWidth 가 늘 0 이다 — 실기기처럼 CSS 기본 크기가 잡힌 상태를 만든다.
+    Object.defineProperty(HTMLElement.prototype, "offsetWidth", { configurable: true, value: 1372 });
+    setViewport(0, 0);
+
+    runMapDocument();
+
+    expect(mapLayer().style.width).toBe("");
+    Reflect.deleteProperty(HTMLElement.prototype, "offsetWidth");
+  });
+
+  it("크기를 CSS 로도 보장한다 — JS 가 못 재는 순간에도 0 이 되면 안 된다", () => {
+    expect(buildKakaoMapHtml("test-key")).toContain("width:150vmax;height:150vmax");
   });
 
   it("돌려도 가운데 정렬을 잃지 않는다 — translate 를 지우면 지도가 화면 밖으로 밀린다", () => {
