@@ -22,7 +22,9 @@ export function buildKakaoMapHtml(jsKey: string): string {
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <style>
     html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:${colors.bg};font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
-    #map{position:absolute;inset:-20%;width:140%;height:140%;background:${colors.bg};transform-origin:center;}
+    /* 회전해도 화면을 덮으려면 한 변이 화면 대각선 이상이어야 한다 — 크기는 sizeMapLayer 가 잡는다. */
+    #map{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+      background:${colors.bg};transform-origin:center center;}
     #poi-card{display:none;position:absolute;z-index:100;top:12px;left:12px;right:12px;padding:14px 16px;background:rgba(30,41,59,.97);border:1px solid #475569;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.35);color:#f8fafc;}
     #poi-card.visible{display:flex;gap:12px;align-items:flex-start;}
     #poi-dot{width:12px;height:12px;border-radius:9999px;margin-top:5px;flex:none;}
@@ -114,6 +116,26 @@ export function buildKakaoMapHtml(jsKey: string): string {
     var LABEL = ${JSON.stringify(MARKER_LABEL)};
     var HINT = ${JSON.stringify(MARKER_HINT)};
     var SEARCHABLE = ${JSON.stringify(MARKER_SEARCHABLE)};
+
+    /**
+      * 지도 레이어를 화면 대각선 크기의 정사각형으로 만든다. 화면 크기만 하면 휴대폰 방향으로
+      * 돌릴 때 모서리가 비어 배경이 드러난다(어느 각도로 돌려도 덮으려면 대각선이 필요하다).
+      */
+    function sizeMapLayer() {
+      var side = Math.ceil(Math.hypot(window.innerWidth, window.innerHeight));
+      var el = document.getElementById('map');
+      el.style.width = side + 'px';
+      el.style.height = side + 'px';
+    }
+    sizeMapLayer();
+
+    function mapOverflow() {
+      var el = document.getElementById('map');
+      return {
+        x: Math.max(0, (el.offsetWidth - window.innerWidth) / 2),
+        y: Math.max(0, (el.offsetHeight - window.innerHeight) / 2)
+      };
+    }
 
     function markerKey(marker) {
       return [marker.type, marker.lat, marker.lng].join(':');
@@ -306,8 +328,9 @@ export function buildKakaoMapHtml(jsKey: string): string {
       for (var i = 0; i < points.length; i++) {
         bounds.extend(new kakao.maps.LatLng(points[i].lat, points[i].lng));
       }
-      var overflowY = window.innerHeight * 0.2;
-      var overflowX = window.innerWidth * 0.2;
+      var overflow = mapOverflow();
+      var overflowY = overflow.y;
+      var overflowX = overflow.x;
       // 마커(출발·도착 말풍선)는 좌표보다 위로 솟아 있어 여백을 조금 더 준다.
       map.setBounds(
         bounds,
@@ -386,7 +409,8 @@ export function buildKakaoMapHtml(jsKey: string): string {
     };
     window.__setHeading = function (heading) {
       var normalized = Number.isFinite(heading) ? heading : 0;
-      document.getElementById('map').style.transform = 'rotate(' + (-normalized) + 'deg)';
+      document.getElementById('map').style.transform =
+        'translate(-50%,-50%) rotate(' + (-normalized) + 'deg)';
     };
 
     if (window.__sdkLoadFailed || typeof kakao === 'undefined' || !kakao.maps) {

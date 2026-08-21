@@ -11,6 +11,7 @@ interface MapDocumentWindow {
   ReactNativeWebView: { postMessage: (message: string) => void };
   __update: (payload: MapRenderPayload) => void;
   __setOwlDirection: (deg: number) => void;
+  __setHeading: (deg: number) => void;
 }
 
 /** 문서가 실행되며 심는 값이라 jsdom 의 Window 타입에는 없다. */
@@ -128,6 +129,30 @@ describe("부엉이 마커", () => {
 
     mapWindow().__update(payloadWithMe({ moving: true }));
     expect(document.querySelector(".owl-wrap")?.className).toContain("moving");
+  });
+});
+
+describe("휴대폰 방향으로 지도 돌리기", () => {
+  function mapLayer(): HTMLElement {
+    const layer = document.getElementById("map");
+    if (!layer) {
+      throw new Error("지도 레이어 없음");
+    }
+    return layer;
+  }
+
+  it("지도 레이어가 화면 대각선만큼 크다 — 화면 크기면 돌릴 때 모서리가 빈다", () => {
+    const side: number = Number.parseInt(mapLayer().style.width, 10);
+
+    expect(side).toBeGreaterThanOrEqual(Math.hypot(window.innerWidth, window.innerHeight));
+    expect(mapLayer().style.height).toBe(mapLayer().style.width);
+  });
+
+  it("돌려도 가운데 정렬을 잃지 않는다 — translate 를 지우면 지도가 화면 밖으로 밀린다", () => {
+    mapWindow().__setHeading(90);
+
+    expect(mapLayer().style.transform).toContain("translate(-50%,-50%)");
+    expect(mapLayer().style.transform).toContain("rotate(-90deg)");
   });
 });
 
