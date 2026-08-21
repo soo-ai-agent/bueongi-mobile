@@ -79,8 +79,8 @@ export function useShareSession(
   }, []);
   /**
    * 서버가 세션을 모른다고 답할 때(404). 만료 시각이 남아 있는데 사라졌다면 서버가 잊은 것이라
-   * (세션은 메모리에만 있어 서버가 재시작하면 지워진다) 새 링크로 이어 간다. 이때 예전 링크는
-   * 죽어 있으므로 화면이 '다시 보내주세요'를 띄운다. 시간이 정말 지났으면 만료로 알린다.
+   * (세션은 메모리에만 있어 서버가 재시작하면 지워진다) 새 링크로 조용히 이어 간다.
+   * 시간이 정말 지났으면 만료로 알린다.
    */
   const continueWithNewShare = useCallback(async (dead: CreateShareResponse): Promise<void> => {
     if (isShareExpired(dead)) {
@@ -95,7 +95,6 @@ export function useShareSession(
       );
       setActiveShare(created);
       await saveActiveShare(created);
-      setShareStatus(ShareStatus.RENEWED);
     } catch {
       setShareStatus(ShareStatus.FAILED);
     }
@@ -105,8 +104,7 @@ export function useShareSession(
     if (!activeShare) {
       return;
     }
-    // 새 링크 안내는 유지한다 — 링크가 바뀐 사실을 사용자가 봐야 다시 보낼 수 있다.
-    setShareStatus((prev) => (prev === ShareStatus.RENEWED ? prev : ShareStatus.OK));
+    setShareStatus(ShareStatus.OK);
     let clearDelayedTimer: ReturnType<typeof setTimeout> | undefined;
     const cancelDelayedClear = () => {
       if (clearDelayedTimer !== undefined) {

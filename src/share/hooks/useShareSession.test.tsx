@@ -78,7 +78,7 @@ afterEach(() => {
 });
 
 describe("공유 세션이 서버에서 사라졌을 때", () => {
-  it("만료 시각이 남았으면 새 링크로 이어 간다 — 서버 재시작이면 사용자는 방금 시작했다", async () => {
+  it("만료 시각이 남았으면 새 링크로 조용히 이어 간다 — 서버 재시작이면 사용자는 방금 시작했다", async () => {
     mockStored = {
       token: "old", ownerSecret: "s", shareUrl: "https://x/share/old",
       expiresAt: new Date(Date.now() + HOUR_MS).toISOString()
@@ -88,8 +88,8 @@ describe("공유 세션이 서버에서 사라졌을 때", () => {
     await serverForgetsSession();
 
     expect(mockCreateCalls).toBe(1);
-    expect(session.shareStatus).toBe(ShareStatus.RENEWED);
     expect(session.shareUrl).toBe("https://x/share/t1");
+    expect(session.shareStatus).toBe(ShareStatus.OK);
   });
 
   it("만료 시각이 지났으면 만료로 알린다 — 새 링크를 몰래 만들지 않는다", async () => {
