@@ -17,6 +17,7 @@ import { RouteComparisonScreen } from "./src/route/screens/RouteComparisonScreen
 import { RouteDetailScreen } from "./src/route/screens/RouteDetailScreen";
 import { NavigationScreen } from "./src/route/screens/NavigationScreen";
 import { SplashScreen } from "./src/common/components/layout/SplashScreen";
+import { loadClientId } from "./src/common/lib/clientId";
 import { colors } from "./src/common/lib/theme";
 import { hasSeenOnboarding, markOnboardingSeen } from "./src/common/lib/storage";
 import type { RootStackParamList } from "./src/common/types/navigationTypes";
@@ -44,6 +45,8 @@ export default function App() {
     warmUpUserLocation();
     // 광고 SDK 초기화 — 이걸 안 하면 배너·전면 광고가 요청조차 되지 않는다.
     initializeAds();
+    // 익명 관측 id 를 먼저 확보한다 — 이후 모든 API 호출에 X-Client-Id 로 실린다.
+    void loadClientId();
     let active: boolean = true;
     Promise.all([
       hasSeenOnboarding(),

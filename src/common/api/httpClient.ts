@@ -1,5 +1,6 @@
 import axios, { AxiosError, type AxiosInstance, type AxiosRequestConfig } from "axios";
 import { API_BASE_URL } from "../lib/config";
+import { currentClientId } from "../lib/clientId";
 
 /**
  * 중앙 axios 클라이언트 — 앱의 모든 백엔드 호출이 여기를 지난다(웹 프론트와 같은 규약).
@@ -9,6 +10,7 @@ import { API_BASE_URL } from "../lib/config";
  *   네트워크 끊김·타임아웃·취소는 원본 오류를 그대로 둔다(호출부가 구분해야 한다).
  * - 상태를 직접 봐야 하는 호출(공유 API 의 404 = 만료)은 `validateStatus: () => true` 로
  *   인터셉터 매핑을 건너뛰고 상태 코드를 직접 분기한다.
+ * - 익명 `X-Client-Id` 를 붙인다(웹과 같은 규약) — 서버가 고유 사용자 수를 세는 비PII 값이다.
  */
 
 /** 요청 제한 시간 — 걷는 중에 무한정 매달리지 않게 짧게 둔다(경로·장소 조회 모두 이 안에서 끝난다). */
@@ -30,6 +32,13 @@ export function createHttpClient(config: AxiosRequestConfig = {}): AxiosInstance
     timeout: REQUEST_TIMEOUT_MS,
     headers: { Accept: "application/json" },
     ...config,
+  });
+  instance.interceptors.request.use((requestConfig) => {
+    const clientId: string | null = currentClientId();
+    if (clientId !== null) {
+      requestConfig.headers.set("X-Client-Id", clientId);
+    }
+    return requestConfig;
   });
   instance.interceptors.response.use(
     (response) => response,
