@@ -84,10 +84,10 @@ export const styles = StyleSheet.create({
     marginHorizontal: spacing(4), marginBottom: spacing(3), backgroundColor: colors.bgElevated,
     borderWidth: 1, borderColor: colors.panelSoft, borderRadius: radius.lg,
     paddingHorizontal: spacing(4), paddingVertical: spacing(3), flexDirection: "row",
-    alignItems: "center", gap: spacing(3)
+    alignItems: "flex-start", gap: spacing(3)
   },
   guideDistance: {
-    color: colors.primary, fontSize: 18, fontWeight: "800"
+    color: colors.primary, fontSize: 18, fontWeight: "800", lineHeight: 22
   },
   guideText: {
     flex: 1, minWidth: 0, color: colors.text, fontSize: 16, fontWeight: "700", lineHeight: 22

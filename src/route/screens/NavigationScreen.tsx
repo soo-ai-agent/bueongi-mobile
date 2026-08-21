@@ -105,12 +105,6 @@ export function NavigationScreen({ navigation, route }: Props) {
             </View>
           )}
 
-          {shareStatus === ShareStatus.RENEWED && (
-            <View style={styles.shareDelayedBanner}>
-              <Text style={styles.shareDelayedText}>{ShareBannerMessages.RENEWED}</Text>
-            </View>
-          )}
-
           {shareStatus === ShareStatus.FAILED && (
             <View style={styles.shareExpiredBanner}>
               <Text style={styles.shareExpiredText}>{ShareBannerMessages.FAILED}</Text>
@@ -163,7 +157,7 @@ export function NavigationScreen({ navigation, route }: Props) {
         {guideText !== "" && (
           <View style={styles.guideCard}>
             <Text style={styles.guideDistance}>{guideDistanceText}</Text>
-            <Text style={styles.guideText} numberOfLines={2}>
+            <Text style={styles.guideText} numberOfLines={3} textBreakStrategy="balanced">
               {guideText}
             </Text>
           </View>
