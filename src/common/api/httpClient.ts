@@ -1,6 +1,7 @@
 import axios, { AxiosError, type AxiosInstance, type AxiosRequestConfig } from "axios";
 import { API_BASE_URL } from "../lib/config";
 import { loadClientId } from "../lib/clientId";
+import { clientPlatform } from "../lib/clientPlatform";
 
 /**
  * 중앙 axios 클라이언트 — 앱의 모든 백엔드 호출이 여기를 지난다(웹 프론트와 같은 규약).
@@ -37,6 +38,7 @@ export function createHttpClient(config: AxiosRequestConfig = {}): AxiosInstance
   });
   instance.interceptors.request.use(async (requestConfig) => {
     requestConfig.headers.set("X-Client-Id", await loadClientId());
+    requestConfig.headers.set("X-Client-Platform", clientPlatform());
     return requestConfig;
   });
   instance.interceptors.response.use(
