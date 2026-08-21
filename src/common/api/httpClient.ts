@@ -1,6 +1,6 @@
 import axios, { AxiosError, type AxiosInstance, type AxiosRequestConfig } from "axios";
 import { API_BASE_URL } from "../lib/config";
-import { currentClientId } from "../lib/clientId";
+import { loadClientId } from "../lib/clientId";
 
 /**
  * 중앙 axios 클라이언트 — 앱의 모든 백엔드 호출이 여기를 지난다(웹 프론트와 같은 규약).
@@ -11,6 +11,8 @@ import { currentClientId } from "../lib/clientId";
  * - 상태를 직접 봐야 하는 호출(공유 API 의 404 = 만료)은 `validateStatus: () => true` 로
  *   인터셉터 매핑을 건너뛰고 상태 코드를 직접 분기한다.
  * - 익명 `X-Client-Id` 를 붙인다(웹과 같은 규약) — 서버가 고유 사용자 수를 세는 비PII 값이다.
+ *   id 적재를 기다렸다 붙인다 — 앱이 뜨자마자 나가는 첫 호출(스플래시의 app-info)이 빠지면
+ *   그 사용자가 서버에서 unknown 으로 보인다.
  */
 
 /** 요청 제한 시간 — 걷는 중에 무한정 매달리지 않게 짧게 둔다(경로·장소 조회 모두 이 안에서 끝난다). */
@@ -33,11 +35,8 @@ export function createHttpClient(config: AxiosRequestConfig = {}): AxiosInstance
     headers: { Accept: "application/json" },
     ...config,
   });
-  instance.interceptors.request.use((requestConfig) => {
-    const clientId: string | null = currentClientId();
-    if (clientId !== null) {
-      requestConfig.headers.set("X-Client-Id", clientId);
-    }
+  instance.interceptors.request.use(async (requestConfig) => {
+    requestConfig.headers.set("X-Client-Id", await loadClientId());
     return requestConfig;
   });
   instance.interceptors.response.use(
