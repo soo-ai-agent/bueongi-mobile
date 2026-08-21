@@ -31,6 +31,9 @@ export const styles = StyleSheet.create({
     marginTop: spacing(2), color: colors.textDim, fontSize: 13, lineHeight: 20,
     textAlign: "center"
   },
+  offlineTarget: {
+    marginTop: spacing(2), color: colors.textMuted, fontSize: 11, letterSpacing: 0.2
+  },
   retryButton: {
     marginTop: spacing(4), paddingVertical: spacing(2), paddingHorizontal: spacing(6),
     borderRadius: radius.md, backgroundColor: colors.primary

@@ -3,6 +3,7 @@ import { useFonts } from "expo-font";
 import { Jua_400Regular } from "@expo-google-fonts/jua";
 import { GowunDodum_400Regular } from "@expo-google-fonts/gowun-dodum";
 import { StartupMessages } from "../../enums/messages";
+import { API_BASE_URL } from "../../lib/config";
 import { styles } from "./SplashScreen.styles";
 
 interface Props {
@@ -27,6 +28,8 @@ export function SplashScreen({ infoLine, serverUnreachable, onRetry }: Props) {
         <View style={styles.offline}>
           <Text style={styles.offlineTitle}>{StartupMessages.SERVER_UNREACHABLE_TITLE}</Text>
           <Text style={styles.offlineBody}>{StartupMessages.SERVER_UNREACHABLE_BODY}</Text>
+          {/* 어느 주소로 걸었는지 — 개발 중 주소가 낡아 못 닿는 경우를 바로 알아보게 한다. */}
+          <Text style={styles.offlineTarget}>{API_BASE_URL}</Text>
           <Pressable
             onPress={onRetry}
             accessibilityRole="button"
