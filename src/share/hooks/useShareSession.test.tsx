@@ -1,0 +1,106 @@
+import { act, create, type ReactTestRenderer } from "react-test-renderer";
+import { ShareStatus } from "../enums/share";
+import { useShareSession, type ShareSession } from "./useShareSession";
+import type { ShareLocationLoopOptions } from "../services/shareLocationLoop";
+
+const HOUR_MS: number = 60 * 60 * 1000;
+let mockStored: { token: string; ownerSecret: string; shareUrl: string; expiresAt: string } | undefined;
+let mockCreateCalls: number = 0;
+let mockLoopOptions: ShareLocationLoopOptions | undefined;
+
+jest.mock("../api/share", () => {
+  const actual = jest.requireActual("../api/share");
+  return {
+    ...actual,
+    createShare: () => {
+      mockCreateCalls += 1;
+      return Promise.resolve({
+        token: `t${mockCreateCalls}`, ownerSecret: "s", shareUrl: `https://x/share/t${mockCreateCalls}`,
+        expiresAt: new Date(Date.now() + HOUR_MS).toISOString()
+      });
+    },
+    endShare: () => Promise.resolve(),
+    getShareWatching: () => Promise.resolve(false),
+  };
+});
+jest.mock("../services/shareLocationLoop", () => ({
+  startShareLocationLoop: (_token: string, options: ShareLocationLoopOptions) => {
+    mockLoopOptions = options;
+    return { stop: () => {}, isRunning: () => true };
+  },
+}));
+jest.mock("../../common/lib/appData", () => ({
+  loadActiveShare: () => Promise.resolve(mockStored),
+  saveActiveShare: () => Promise.resolve(true),
+  clearActiveShare: () => Promise.resolve(true),
+}));
+jest.mock("../api/backgroundShareLocation", () => ({
+  startBackgroundShareLocation: () => Promise.resolve(),
+  stopBackgroundShareLocation: () => Promise.resolve(),
+}));
+jest.mock("../services/backgroundShareDisclosure", () => ({
+  ensureBackgroundShareLocationPermission: () => Promise.resolve(true),
+}));
+
+let session: ShareSession;
+// 마운트한 채 끝내면 보호자 확인 폴링(setInterval)이 남아 테스트 실행이 끝나지 않는다.
+let tree: ReactTestRenderer | undefined;
+
+function Host() {
+  session = useShareSession({ lat: 37.5, lng: 127.03 }, 500, 400, 20);
+  return null;
+}
+
+async function startSharing(): Promise<void> {
+  await act(async () => {
+    tree = create(<Host />);
+  });
+}
+
+/** 서버가 세션을 모른다고 답하는 순간(404 → onExpired). */
+async function serverForgetsSession(): Promise<void> {
+  await act(async () => {
+    mockLoopOptions?.onExpired();
+  });
+}
+
+beforeEach(() => {
+  mockCreateCalls = 0;
+  mockLoopOptions = undefined;
+  mockStored = undefined;
+});
+
+afterEach(() => {
+  act(() => {
+    tree?.unmount();
+  });
+  tree = undefined;
+});
+
+describe("공유 세션이 서버에서 사라졌을 때", () => {
+  it("만료 시각이 남았으면 새 링크로 이어 간다 — 서버 재시작이면 사용자는 방금 시작했다", async () => {
+    mockStored = {
+      token: "old", ownerSecret: "s", shareUrl: "https://x/share/old",
+      expiresAt: new Date(Date.now() + HOUR_MS).toISOString()
+    };
+    await startSharing();
+
+    await serverForgetsSession();
+
+    expect(mockCreateCalls).toBe(1);
+    expect(session.shareStatus).toBe(ShareStatus.RENEWED);
+    expect(session.shareUrl).toBe("https://x/share/t1");
+  });
+
+  it("만료 시각이 지났으면 만료로 알린다 — 새 링크를 몰래 만들지 않는다", async () => {
+    mockStored = {
+      token: "old", ownerSecret: "s", shareUrl: "https://x/share/old",
+      expiresAt: new Date(Date.now() - HOUR_MS).toISOString()
+    };
+    await startSharing();
+
+    await serverForgetsSession();
+
+    expect(session.shareStatus).toBe(ShareStatus.EXPIRED);
+  });
+});

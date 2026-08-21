@@ -9,6 +9,7 @@ import { styles } from "./NavigationScreen.styles";
 import { useNavigationScreen } from "../hooks/useNavigationScreen";
 import { useNavigationExit } from "../hooks/useNavigationExit";
 import { ShareStatus } from "../../share/hooks/useShareSession";
+import { ShareBannerMessages } from "../../share/enums/share";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Navigation">;
@@ -100,23 +101,25 @@ export function NavigationScreen({ navigation, route }: Props) {
 
           {shareStatus === ShareStatus.EXPIRED && (
             <View style={styles.shareExpiredBanner}>
-              <Text style={styles.shareExpiredText}>
-                위치 공유가 만료됐어요 · 안내를 끝내고 다시 시작해 주세요
-              </Text>
+              <Text style={styles.shareExpiredText}>{ShareBannerMessages.EXPIRED}</Text>
+            </View>
+          )}
+
+          {shareStatus === ShareStatus.RENEWED && (
+            <View style={styles.shareDelayedBanner}>
+              <Text style={styles.shareDelayedText}>{ShareBannerMessages.RENEWED}</Text>
             </View>
           )}
 
           {shareStatus === ShareStatus.FAILED && (
             <View style={styles.shareExpiredBanner}>
-              <Text style={styles.shareExpiredText}>
-                공유 링크를 만들지 못했어요 · 보호자에게 위치가 공유되지 않아요
-              </Text>
+              <Text style={styles.shareExpiredText}>{ShareBannerMessages.FAILED}</Text>
             </View>
           )}
 
           {shareStatus === ShareStatus.DELAYED && (
             <View style={styles.shareDelayedBanner}>
-              <Text style={styles.shareDelayedText}>위치 전송이 지연되고 있어요 · 재연결 중…</Text>
+              <Text style={styles.shareDelayedText}>{ShareBannerMessages.DELAYED}</Text>
             </View>
           )}
 

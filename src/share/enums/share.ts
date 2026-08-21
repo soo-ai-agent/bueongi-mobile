@@ -24,4 +24,13 @@ export enum ShareStatus {
   DELAYED = "delayed",
   EXPIRED = "expired",
   FAILED = "failed",
+  /** 서버가 세션을 잊어 새 링크로 이어 가는 중 — 예전 링크는 죽었으니 다시 보내야 한다. */
+  RENEWED = "renewed",
+}
+
+export enum ShareBannerMessages {
+  EXPIRED = "위치 공유가 만료됐어요 · 안내를 끝내고 다시 시작해 주세요",
+  FAILED = "공유 링크를 만들지 못했어요 · 보호자에게 위치가 공유되지 않아요",
+  DELAYED = "위치 전송이 지연되고 있어요 · 재연결 중…",
+  RENEWED = "공유 링크가 새로 만들어졌어요 · 보호자에게 다시 보내주세요",
 }

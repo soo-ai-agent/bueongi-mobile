@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, type AppStateStatus, type NativeEventSubscription } from "react-native";
 import type { LatLng } from "../../common/types/types";
 import {
-  createShare, endShare, getShareWatching, SHARE_LOCATION_INTERVAL_MS,
+  createShare, endShare, getShareWatching, isShareExpired, SHARE_LOCATION_INTERVAL_MS,
   type CreateShareResponse, type ShareRemaining,
 } from "../api/share";
 import { startShareLocationLoop } from "../services/shareLocationLoop";
@@ -77,11 +77,36 @@ export function useShareSession(
       cancelled = true;
     };
   }, []);
+  /**
+   * 서버가 세션을 모른다고 답할 때(404). 만료 시각이 남아 있는데 사라졌다면 서버가 잊은 것이라
+   * (세션은 메모리에만 있어 서버가 재시작하면 지워진다) 새 링크로 이어 간다. 이때 예전 링크는
+   * 죽어 있으므로 화면이 '다시 보내주세요'를 띄운다. 시간이 정말 지났으면 만료로 알린다.
+   */
+  const continueWithNewShare = useCallback(async (dead: CreateShareResponse): Promise<void> => {
+    if (isShareExpired(dead)) {
+      setShareStatus(ShareStatus.EXPIRED);
+      return;
+    }
+    await clearActiveShare();
+    try {
+      const created: CreateShareResponse = await createShare(
+        ShareExpiresHours.ONE,
+        initialEtaMinutesRef.current * 60,
+      );
+      setActiveShare(created);
+      await saveActiveShare(created);
+      setShareStatus(ShareStatus.RENEWED);
+    } catch {
+      setShareStatus(ShareStatus.FAILED);
+    }
+  }, []);
+
   useEffect(() => {
     if (!activeShare) {
       return;
     }
-    setShareStatus(ShareStatus.OK);
+    // 새 링크 안내는 유지한다 — 링크가 바뀐 사실을 사용자가 봐야 다시 보낼 수 있다.
+    setShareStatus((prev) => (prev === ShareStatus.RENEWED ? prev : ShareStatus.OK));
     let clearDelayedTimer: ReturnType<typeof setTimeout> | undefined;
     const cancelDelayedClear = () => {
       if (clearDelayedTimer !== undefined) {
@@ -95,7 +120,7 @@ export function useShareSession(
       ownerSecret: activeShare.ownerSecret,
       onExpired: () => {
         cancelDelayedClear();
-        setShareStatus(ShareStatus.EXPIRED);
+        void continueWithNewShare(activeShare);
       },
       onError: () => {
         setShareStatus((prev) => (prev === ShareStatus.EXPIRED ? prev : ShareStatus.DELAYED));
@@ -109,7 +134,7 @@ export function useShareSession(
       cancelDelayedClear();
       handle.stop();
     };
-  }, [activeShare]);
+  }, [activeShare, continueWithNewShare]);
   useEffect(() => {
     if (!activeShare) {
       return;
