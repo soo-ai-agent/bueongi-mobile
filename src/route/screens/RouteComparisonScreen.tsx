@@ -179,8 +179,9 @@ function RouteOptionCard({
   onPreview: () => void;
   onOpenDetail: () => void;
 }) {
-  // 0 도 그대로 보여 준다 — 숨기면 "세어 봤는데 없음"과 "아예 안 셈"을 구분할 수 없다.
-  const safetySpotCounts: SafetySpotCount[] = countSafetySpots(option.markers);
+  // 추천 카드는 있는 것만 짧게 보여 준다(0 까지 세어 보려면 경로 상세로 간다).
+  const safetySpotCounts: SafetySpotCount[] = countSafetySpots(option.markers)
+    .filter((spot) => spot.count > 0);
 
   return (
     <Pressable
