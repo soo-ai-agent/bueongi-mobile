@@ -60,7 +60,7 @@ export function NavigationScreen({ navigation, route }: Props) {
       {/* 안내 중에는 늘 날갯짓한다(currentLocationMoving) — 신호 대기로 잠깐 멈춰도 안내가 살아 있음이 보여야 한다. */}
       <KakaoMapView
         center={mapCenter}
-        level={2}
+        level={1}
         markers={mapMarkers}
         path={displayPath}
         currentLocation={livePosition}
