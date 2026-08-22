@@ -5,6 +5,7 @@ export const styles = StyleSheet.create({
   backdrop: {
     flex: 1, backgroundColor: "rgba(15, 23, 42, 0.7)", justifyContent: "flex-end"
   },
+  backdropTouch: StyleSheet.absoluteFillObject,
   sheet: {
     backgroundColor: colors.panel, borderTopLeftRadius: 32, borderTopRightRadius: 32,
     borderTopWidth: 1, borderTopColor: colors.panelSoft, paddingHorizontal: spacing(6),

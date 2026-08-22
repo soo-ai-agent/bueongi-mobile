@@ -1,10 +1,12 @@
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Animated, PanResponder, type LayoutChangeEvent, type PanResponderInstance } from "react-native";
 
 const DISMISS_DISTANCE: number = 90;
 const DISMISS_VELOCITY_PX_PER_MS: number = 0.7;
 const CLOSE_DURATION_MS: number = 180;
 const FALLBACK_SHEET_HEIGHT: number = 480;
+/** 이만큼 끌어내리면 뒤 배경이 완전히 걷힌다 — 손을 따라 어두움이 옅어져야 시트만 내려간 느낌이 난다. */
+const BACKDROP_FADE_DISTANCE: number = 260;
 
 export function shouldDismissSheet(draggedDownPx: number, velocityDownPxPerMs: number): boolean {
   return draggedDownPx > DISMISS_DISTANCE || velocityDownPxPerMs > DISMISS_VELOCITY_PX_PER_MS;
@@ -12,13 +14,15 @@ export function shouldDismissSheet(draggedDownPx: number, velocityDownPxPerMs: n
 
 export interface DraggableSheet {
   translateY: Animated.Value;
+  /** 뒤 배경(어두움)은 제자리에 있고 옅어지기만 한다 — 시트와 함께 내려가면 화면째 밀린 것처럼 보인다. */
+  backdropOpacity: Animated.AnimatedInterpolation<number>;
   panHandlers: PanResponderInstance["panHandlers"];
   measureSheet: (event: LayoutChangeEvent) => void;
   closeWithAnimation: () => void;
 }
 
-export function useDraggableSheet(onClose: () => void): DraggableSheet {
-  const translateY = useRef(new Animated.Value(0)).current;
+export function useDraggableSheet(open: boolean, onClose: () => void): DraggableSheet {
+  const translateY = useRef(new Animated.Value(FALLBACK_SHEET_HEIGHT)).current;
   const sheetHeightRef = useRef(FALLBACK_SHEET_HEIGHT);
 
   // PanResponder 를 한 번만 만들므로 최신 콜백을 ref 로 읽는다.
@@ -29,10 +33,19 @@ export function useDraggableSheet(onClose: () => void): DraggableSheet {
     Animated.timing(translateY, {
       toValue: sheetHeightRef.current, duration: CLOSE_DURATION_MS, useNativeDriver: true
     }).start(function afterSlide(): void {
-      translateY.setValue(0);
+      // 제자리로 되돌리지 않는다 — 닫히기 전 한 프레임 동안 시트가 도로 올라와 보인다.
       onCloseRef.current();
     });
   }).current;
+
+  // 열릴 때마다 아래에서 올라온다(닫을 때 내려간 자리에서 시작하므로 매번 되돌려 준다).
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+    translateY.setValue(sheetHeightRef.current);
+    Animated.spring(translateY, { toValue: 0, useNativeDriver: true, bounciness: 0 }).start();
+  }, [open, translateY]);
 
   const panResponder: PanResponderInstance = useMemo(
     function createSheetPanResponder(): PanResponderInstance {
@@ -62,7 +75,12 @@ export function useDraggableSheet(onClose: () => void): DraggableSheet {
     sheetHeightRef.current = Math.round(event.nativeEvent.layout.height);
   };
 
+  const backdropOpacity = translateY.interpolate({
+    inputRange: [0, BACKDROP_FADE_DISTANCE], outputRange: [1, 0], extrapolate: "clamp"
+  });
+
   return {
-    translateY, panHandlers: panResponder.panHandlers, measureSheet, closeWithAnimation
+    translateY, backdropOpacity, panHandlers: panResponder.panHandlers, measureSheet,
+    closeWithAnimation
   };
 }

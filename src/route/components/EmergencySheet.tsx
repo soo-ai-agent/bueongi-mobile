@@ -25,20 +25,18 @@ export function EmergencySheet({
   onRegisterContact,
 }: Props) {
   const insets: EdgeInsets = useSafeAreaInsets();
-  const sheet: DraggableSheet = useDraggableSheet(onClose);
+  const sheet: DraggableSheet = useDraggableSheet(open, onClose);
 
   return (
-    <Modal
-      visible={open}
-      transparent
-      animationType="slide"
-      onRequestClose={sheet.closeWithAnimation}
-    >
-      <Pressable
-        style={styles.backdrop}
-        onPress={sheet.closeWithAnimation}
-        accessibilityLabel="긴급 도움 닫기"
-      >
+    <Modal visible={open} transparent animationType="none" onRequestClose={sheet.closeWithAnimation}>
+      {/* 어두움은 이 층이 갖는다 — 시트만 움직이고 이 층은 제자리에서 옅어진다. */}
+      <Animated.View style={[styles.backdrop, { opacity: sheet.backdropOpacity }]}>
+        <Pressable
+          style={styles.backdropTouch}
+          onPress={sheet.closeWithAnimation}
+          accessibilityRole="button"
+          accessibilityLabel="긴급 도움 닫기"
+        />
         <Animated.View
           style={[
             styles.sheet,
@@ -101,7 +99,7 @@ export function EmergencySheet({
             </Pressable>
           )}
         </Animated.View>
-      </Pressable>
+      </Animated.View>
     </Modal>
   );
 }
