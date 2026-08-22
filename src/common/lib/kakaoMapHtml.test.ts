@@ -222,6 +222,14 @@ describe("경로 선", () => {
     expect(polylines.filter((line) => line.strokeStyle === "shortdash")).toHaveLength(0);
   });
 
+  it("화살표가 선보다 좁다 — 선 밖으로 삐져나오면 안 된다", () => {
+    const html: string = buildKakaoMapHtml("test-key");
+    const halfWidth: number = Number(/\.path-arrow\{[^}]*border-left:(\d+)px/.exec(html)?.[1]);
+    const strokes: number[] = [...html.matchAll(/strokeWeight: (\d+)/g)].map((m) => Number(m[1]));
+
+    expect(halfWidth * 2).toBeLessThan(Math.max(...strokes));
+  });
+
   it("진행 방향 화살표를 띄엄띄엄 놓는다", () => {
     mapWindow().__update(payloadWithMe({ path: PATH }));
 

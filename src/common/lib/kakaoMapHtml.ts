@@ -79,8 +79,10 @@ export function buildKakaoMapHtml(jsKey: string): string {
     .owl-dir-arrow:after{content:"";position:absolute;left:-5.5px;top:3px;width:0;height:0;
       border-left:5.5px solid transparent;border-right:5.5px solid transparent;border-bottom:9px solid #10b981;}
     /* 경로 진행 방향 화살표 — 선 위에 띄엄띄엄 놓아 어느 쪽으로 가는지 한눈에 보이게 한다. */
-    .path-arrow{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;
-      border-bottom:11px solid #ffffff;filter:drop-shadow(0 0 1px rgba(15,23,42,.9));}
+    /* 폭(좌우 3px+3px = 6px)이 선 두께(8px)보다 좁아야 선 밖으로 삐져나오지 않는다.
+       같은 이유로 그림자도 넣지 않는다 — 선 밖으로 번진다. */
+    .path-arrow{width:0;height:0;border-left:3px solid transparent;border-right:3px solid transparent;
+      border-bottom:7px solid #ffffff;}
     /* 부엉이 말풍선 — 화면이 주는 한 줄 안내를 부엉이 머리 위에 붙인다. */
     .owl-bubble{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);width:max-content;max-width:230px;
       animation:owl-bubble-float 2.2s ease-in-out infinite;
@@ -356,7 +358,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
       if (!anchor || metersBetween(anchor, path[0]) < START_LINK_MIN_M) { return; }
       var link = new kakao.maps.Polyline({
         path: [new kakao.maps.LatLng(anchor.lat, anchor.lng), new kakao.maps.LatLng(path[0].lat, path[0].lng)],
-        strokeWeight: 4, strokeColor: '${colors.primary}', strokeOpacity: 0.9, strokeStyle: 'shortdash'
+        strokeWeight: 5, strokeColor: '${colors.primary}', strokeOpacity: 0.9, strokeStyle: 'shortdash'
       });
       link.setMap(map);
       overlays.push(link);
@@ -475,7 +477,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
       if (payload.path && payload.path.length > 1) {
         var pts = payload.path.map(function (p) { return new kakao.maps.LatLng(p.lat, p.lng); });
         line = new kakao.maps.Polyline({
-          path: pts, strokeWeight: 6, strokeColor: '${colors.primary}', strokeOpacity: 0.9
+          path: pts, strokeWeight: 8, strokeColor: '${colors.primary}', strokeOpacity: 0.9
         });
         line.setMap(map);
         drawPathArrows(payload.path);
