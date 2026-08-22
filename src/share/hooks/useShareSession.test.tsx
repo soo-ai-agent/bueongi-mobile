@@ -7,6 +7,7 @@ const HOUR_MS: number = 60 * 60 * 1000;
 let mockStored: { token: string; ownerSecret: string; shareUrl: string; expiresAt: string } | undefined;
 let mockCreateCalls: number = 0;
 let mockLoopOptions: ShareLocationLoopOptions | undefined;
+let mockDisclosureAsked: number = 0;
 
 jest.mock("../api/share", () => {
   const actual = jest.requireActual("../api/share");
@@ -39,7 +40,10 @@ jest.mock("../api/backgroundShareLocation", () => ({
   stopBackgroundShareLocation: () => Promise.resolve(),
 }));
 jest.mock("../services/backgroundShareDisclosure", () => ({
-  ensureBackgroundShareLocationPermission: () => Promise.resolve(true),
+  ensureBackgroundShareLocationPermission: () => {
+    mockDisclosureAsked += 1;
+    return Promise.resolve(true);
+  },
 }));
 
 let session: ShareSession;
@@ -68,6 +72,7 @@ beforeEach(() => {
   mockCreateCalls = 0;
   mockLoopOptions = undefined;
   mockStored = undefined;
+  mockDisclosureAsked = 0;
 });
 
 afterEach(() => {
@@ -75,6 +80,25 @@ afterEach(() => {
     tree?.unmount();
   });
   tree = undefined;
+});
+
+describe("화면 꺼짐 뒤 전송 고지", () => {
+  it("공유 세션이 생겼다고 바로 묻지 않는다 — 사용자가 링크를 보낸 뒤에 묻는다", async () => {
+    await startSharing();
+
+    expect(mockDisclosureAsked).toBe(0);
+  });
+
+  it("링크를 보내면 한 번 묻고, 다시 보내도 되묻지 않는다", async () => {
+    await startSharing();
+
+    await act(async () => {
+      await session.confirmBackgroundSharing();
+      await session.confirmBackgroundSharing();
+    });
+
+    expect(mockDisclosureAsked).toBe(1);
+  });
 });
 
 describe("공유 세션이 서버에서 사라졌을 때", () => {

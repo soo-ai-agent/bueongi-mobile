@@ -262,7 +262,9 @@ export function useNavigationScreen(
     remainingDistanceM > 0 ? formatDistanceKo(remainingDistanceM) : routeOption.dist;
   const minutesLeft: number =
     remainingTimeS > 0 ? Math.max(1, Math.round(remainingTimeS / 60)) : timeLeft;
-  const { shareUrl, shareStatus, isGuardianWatching, endShareSession } = useShareSession(
+  const {
+    shareUrl, shareStatus, isGuardianWatching, confirmBackgroundSharing, endShareSession
+  } = useShareSession(
     livePosition,
     remainingDistanceM,
     remainingTimeS,
@@ -344,7 +346,10 @@ export function useNavigationScreen(
       await Share.share({ message: url });
     } catch {
       notify.shareFailed(ShareResultMessages.SHEET_FAILED);
+      return;
     }
+    // 보낸 다음에 묻는다 — 이 시점이라야 "누구에게 계속 보낼지"가 사용자에게 분명하다.
+    await confirmBackgroundSharing();
   };
   const callPhone = async (phone: string): Promise<void> => {
     try {
