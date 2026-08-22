@@ -2,6 +2,7 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { BottomTabBar } from "../../common/components/layout/BottomTabBar";
+import { AdBanner } from "../../common/components/ads/AdBanner";
 import { AppTab } from "../../common/enums/navigation";
 import { SavedPlacesSection } from "../components/SavedPlacesSection";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
@@ -34,6 +35,9 @@ export function SavedPlacesScreen({ navigation }: Props) {
         <SavedPlacesSection onRegister={registerPlace} />
       </ScrollView>
 
+      <View style={styles.adSlot}>
+        <AdBanner />
+      </View>
       <BottomTabBar active={AppTab.PLACES} />
     </SafeAreaView>
   );

@@ -8,6 +8,8 @@ import { AppTab } from "../../common/enums/navigation";
 import { MAX_CONTACTS } from "../../common/lib/storage";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { useEmergencyContacts } from "../hooks/useEmergencyContacts";
+import { FormModal } from "../../common/components/modal/FormModal";
+import { AdBanner } from "../../common/components/ads/AdBanner";
 
 type Props = NativeStackScreenProps<RootStackParamList, "EmergencyContacts">;
 
@@ -43,7 +45,7 @@ export function EmergencyContactScreen({ navigation }: Props) {
           </Text>
         </View>
 
-        {contacts.length === 0 && !isAddFormOpen && (
+        {contacts.length === 0 && (
           <Text style={styles.emptyText}>등록된 긴급 연락처가 없어요.</Text>
         )}
 
@@ -68,55 +70,17 @@ export function EmergencyContactScreen({ navigation }: Props) {
           </View>
         ))}
 
-        {isAddFormOpen ? (
-          <View style={styles.addForm}>
-            <TextInput
-              autoFocus
-              placeholder="이름 (예: 엄마)"
-              placeholderTextColor={colors.textMuted}
-              value={name}
-              onChangeText={changeName}
-              maxLength={20}
-              style={styles.input}
-            />
-            <TextInput
-              placeholder="전화번호 (예: 010-1234-5678)"
-              placeholderTextColor={colors.textMuted}
-              value={phone}
-              onChangeText={changePhone}
-              keyboardType="phone-pad"
-              style={styles.input}
-            />
-            <View style={styles.formActions}>
-              <Pressable
-                onPress={cancelAddForm}
-                accessibilityRole="button"
-                style={[styles.formButton, styles.formButtonSecondary]}
-              >
-                <Text style={styles.formButtonSecondaryText}>취소</Text>
-              </Pressable>
-              <Pressable
-                onPress={submitContact}
-                accessibilityRole="button"
-                style={[styles.formButton, styles.formButtonPrimary]}
-              >
-                <Text style={styles.formButtonPrimaryText}>등록</Text>
-              </Pressable>
+        {contacts.length < MAX_CONTACTS && (
+          <Pressable
+            onPress={() => openAddForm()}
+            accessibilityRole="button"
+            style={styles.addButton}
+          >
+            <View style={styles.addButtonIcon}>
+              <Text style={styles.addButtonPlus}>＋</Text>
             </View>
-          </View>
-        ) : (
-          contacts.length < MAX_CONTACTS && (
-            <Pressable
-              onPress={() => openAddForm()}
-              accessibilityRole="button"
-              style={styles.addButton}
-            >
-              <View style={styles.addButtonIcon}>
-                <Text style={styles.addButtonPlus}>＋</Text>
-              </View>
-              <Text style={styles.addButtonLabel}>새 연락처 추가</Text>
-            </Pressable>
-          )
+            <Text style={styles.addButtonLabel}>새 연락처 추가</Text>
+          </Pressable>
         )}
 
         <Pressable
@@ -128,6 +92,36 @@ export function EmergencyContactScreen({ navigation }: Props) {
         </Pressable>
       </ScrollView>
 
+      <FormModal
+        open={isAddFormOpen}
+        title="새 연락처 추가"
+        submitText="등록"
+        cancelText="취소"
+        onCancel={cancelAddForm}
+        onSubmit={submitContact}
+      >
+        <TextInput
+          autoFocus
+          placeholder="이름 (예: 엄마)"
+          placeholderTextColor={colors.textMuted}
+          value={name}
+          onChangeText={changeName}
+          maxLength={20}
+          style={styles.input}
+        />
+        <TextInput
+          placeholder="전화번호 (예: 010-1234-5678)"
+          placeholderTextColor={colors.textMuted}
+          value={phone}
+          onChangeText={changePhone}
+          keyboardType="phone-pad"
+          style={styles.input}
+        />
+      </FormModal>
+
+      <View style={styles.adSlot}>
+        <AdBanner />
+      </View>
       <BottomTabBar active={AppTab.ME} />
     </SafeAreaView>
   );
