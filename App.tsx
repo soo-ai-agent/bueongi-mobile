@@ -27,12 +27,6 @@ export type { RootStackParamList } from "./src/common/types/navigationTypes";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
-/**
- * 하단 탭 3화면(홈·자주 가는 곳·내 정보)과 경로 선택은 push 의 좌우 슬라이드가 어색하다 —
- * 전환·복귀가 전부 크로스페이드로 붙게 화면 단위로 지정한다(그 외 과업 흐름 화면은 슬라이드 유지).
- */
-const FADE_SCREEN_OPTIONS = { animation: "fade" } as const;
-
 export default function App() {
   const startup: AppStartup = useAppStartup();
 
@@ -59,6 +53,8 @@ export default function App() {
           screenOptions={{
             headerShown: false,
             contentStyle: { backgroundColor: colors.bg },
+            // 좌우로 밀고 들어오는 기본 전환을 쓰지 않는다 — 전 화면이 크로스페이드로 붙는다.
+            animation: "fade",
           }}
         >
           <Stack.Screen name="Onboarding">
@@ -71,26 +67,15 @@ export default function App() {
               />
             )}
           </Stack.Screen>
-          <Stack.Screen name="Home" component={HomeScreen} options={FADE_SCREEN_OPTIONS} />
+          <Stack.Screen name="Home" component={HomeScreen} />
           <Stack.Screen name="Navigation" component={NavigationScreen} />
-          <Stack.Screen
-            name="EmergencyContacts"
-            component={EmergencyContactScreen}
-            options={FADE_SCREEN_OPTIONS}
-          />
-          <Stack.Screen name="SavedPlaces" component={SavedPlacesScreen} options={FADE_SCREEN_OPTIONS} />
+          <Stack.Screen name="EmergencyContacts" component={EmergencyContactScreen} />
+          <Stack.Screen name="SavedPlaces" component={SavedPlacesScreen} />
           <Stack.Screen name="AppLegal" component={AppLegalScreen} />
           <Stack.Screen name="Arrived" component={ArrivalCompleteScreen} />
-          <Stack.Screen
-            name="ConfirmLocation"
-            component={ConfirmLocationScreen}
-          />
+          <Stack.Screen name="ConfirmLocation" component={ConfirmLocationScreen} />
           <Stack.Screen name="PlaceSearch" component={PlaceSearchScreen} />
-          <Stack.Screen
-            name="RouteComparison"
-            component={RouteComparisonScreen}
-            options={FADE_SCREEN_OPTIONS}
-          />
+          <Stack.Screen name="RouteComparison" component={RouteComparisonScreen} />
           <Stack.Screen name="RouteDetail" component={RouteDetailScreen} />
         </Stack.Navigator>
       </NavigationContainer>
