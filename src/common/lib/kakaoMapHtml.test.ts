@@ -12,6 +12,7 @@ interface MapDocumentWindow {
   __update: (payload: MapRenderPayload) => void;
   __setOwlDirection: (deg: number) => void;
   __setHeading: (deg: number) => void;
+  __zoomBy: (step: number) => void;
 }
 
 /** 문서가 실행되며 심는 값이라 jsdom 의 Window 타입에는 없다. */
@@ -26,18 +27,34 @@ interface FakeOverlay {
   attached: boolean;
 }
 
+interface FakePolyline {
+  points: FakeOverlay[];
+  strokeStyle: string;
+}
+
 const overlays: FakeOverlay[] = [];
+const polylines: FakePolyline[] = [];
 const posted: string[] = [];
+const currentLevel: number = 4;
+let lastSetLevel: number = 0;
 
 /** 카카오 SDK 대역 — 문서가 쓰는 것만 흉내 낸다(오버레이는 실제 DOM 에 붙여야 클릭을 볼 수 있다). */
 function installFakeKakao(): void {
   overlays.length = 0;
+  polylines.length = 0;
   function LatLng(this: Record<string, number>, lat: number, lng: number) {
     this.lat = lat;
     this.lng = lng;
   }
   function FakeMap() {
-    return { setCenter: () => {}, setLevel: () => {}, setBounds: () => {} };
+    return {
+      setCenter: () => {},
+      setLevel: (level: number) => {
+        lastSetLevel = level;
+      },
+      getLevel: () => currentLevel,
+      setBounds: () => {}
+    };
   }
   function CustomOverlay(options: { position: FakeOverlay; content: HTMLElement }) {
     const overlay: FakeOverlay = {
@@ -60,7 +77,8 @@ function installFakeKakao(): void {
       },
     };
   }
-  function Polyline() {
+  function Polyline(options: { path: FakeOverlay[]; strokeStyle?: string }) {
+    polylines.push({ points: options.path, strokeStyle: options.strokeStyle ?? "solid" });
     return { setMap: () => {} };
   }
   mapWindow().kakao = {
@@ -177,6 +195,57 @@ describe("휴대폰 방향으로 지도 돌리기", () => {
 
     expect(mapLayer().style.transform).toContain("translate(-50%,-50%)");
     expect(mapLayer().style.transform).toContain("rotate(-90deg)");
+  });
+});
+
+describe("경로 선", () => {
+  const PATH = [
+    { lat: 37.4990, lng: 127.0280 }, { lat: 37.5010, lng: 127.0285 },
+    { lat: 37.5030, lng: 127.0290 }, { lat: 37.5050, lng: 127.0295 }
+  ];
+
+  it("서 있는 자리와 경로 첫 점을 점선으로 잇는다", () => {
+    mapWindow().__update(payloadWithMe({ path: PATH }));
+
+    const dashed = polylines.filter((line) => line.strokeStyle === "shortdash");
+    expect(dashed).toHaveLength(1);
+    expect(dashed[0].points).toHaveLength(2);
+  });
+
+  it("붙어 있으면 점선을 그리지 않는다 — 선이 겹쳐 지저분해진다", () => {
+    mapWindow().__update(
+      payloadWithMe({ path: [HERE, { lat: 37.5050, lng: 127.0295 }], markers: [
+        { type: MapMarkerType.CURRENT_LOCATION, ...HERE }
+      ] }),
+    );
+
+    expect(polylines.filter((line) => line.strokeStyle === "shortdash")).toHaveLength(0);
+  });
+
+  it("진행 방향 화살표를 띄엄띄엄 놓는다", () => {
+    mapWindow().__update(payloadWithMe({ path: PATH }));
+
+    const arrows = overlays.filter((overlay) => overlay.content.className === "path-arrow");
+    expect(arrows.length).toBeGreaterThan(0);
+    expect(arrows[0].content.style.transform).toContain("rotate(");
+  });
+});
+
+describe("확대·축소", () => {
+  it("확대는 배율 숫자를 낮춘다 — 카카오는 숫자가 작을수록 크게 보인다", () => {
+    mapWindow().__update(payloadWithMe({ level: 4 }));
+
+    mapWindow().__zoomBy(1);
+
+    expect(lastSetLevel).toBe(3);
+  });
+
+  it("축소는 배율 숫자를 높인다", () => {
+    mapWindow().__update(payloadWithMe({ level: 4 }));
+
+    mapWindow().__zoomBy(-1);
+
+    expect(lastSetLevel).toBe(5);
   });
 });
 

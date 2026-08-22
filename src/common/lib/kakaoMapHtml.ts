@@ -12,6 +12,7 @@ import { OWL_STATIC_DATA_URI } from "./owlStaticImage";
  *  - `window.__centerOn(point)`   : 지도 중심만 옮긴다
  *  - `window.__setHeading(deg)`   : 지도를 휴대폰 방향으로 회전한다
  *  - `window.__setOwlDirection(deg)` : 부엉이 옆 방향 삼각형만 돌린다(지도는 그대로)
+ *  - `window.__zoomBy(step)`      : 확대(+1)·축소(-1)
  *  - postMessage(MapWebViewMessage) : 팝업 높이(닫힘 = 0)·SDK 실패·링크 열기를 RN 으로 올려보낸다
  */
 export function buildKakaoMapHtml(jsKey: string): string {
@@ -45,6 +46,10 @@ export function buildKakaoMapHtml(jsKey: string): string {
        떠다니는 움직임과 그림자 호흡을 얹는다. 걷는 중(.moving)에는 날개를 펴고 저어 나는 모습이 된다. */
     @keyframes owl-float{0%,100%{transform:translateY(0) rotate(-3deg);}50%{transform:translateY(-6px) rotate(3deg);}}
     @keyframes owl-fly{0%,100%{transform:translateY(0) rotate(-2deg);}50%{transform:translateY(-10px) rotate(2deg);}}
+    /* 말풍선은 부엉이와 같은 높이로 함께 뜬다. 글자가 기울면 읽기 나쁘니 회전은 빼고 위아래만,
+       가운데 정렬(translateX)은 유지해야 해서 전용 keyframes 를 쓴다. */
+    @keyframes owl-bubble-float{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(-6px);}}
+    @keyframes owl-bubble-fly{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(-10px);}}
     @keyframes owl-shadow{0%,100%{transform:scaleX(1);opacity:.34;}50%{transform:scaleX(.72);opacity:.2;}}
     @keyframes owl-wing-l{from{transform:rotate(14deg);}to{transform:rotate(-40deg);}}
     @keyframes owl-wing-r{from{transform:rotate(-14deg);}to{transform:rotate(40deg);}}
@@ -63,6 +68,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
     .owl-still{display:none;position:absolute;top:0;left:0;width:56px;height:56px;z-index:2;}
     .owl-wrap.moving .owl-still{display:block;}
     .owl-wrap.moving .owl-fly{display:none;}
+    .owl-wrap.moving .owl-bubble{animation:owl-bubble-fly 1s ease-in-out infinite;}
     /* 진행 방향 빔 — 부엉이 발밑에서 가는 쪽으로 퍼지는 부채꼴. 방향을 아는 동안만 그린다. */
     /* 방향 삼각형 — 부엉이 몸 중심(28,28)을 축으로 휴대폰이 향한 방위만큼 돌아, 부엉이 주위를 돈다.
        길안내처럼 방향을 봐야 하는 화면만 켠다(홈은 끈다). 흰 테두리로 밝은 지도에서도 읽히게. */
@@ -72,8 +78,12 @@ export function buildKakaoMapHtml(jsKey: string): string {
       filter:drop-shadow(0 1px 2px rgba(0,0,0,.4));}
     .owl-dir-arrow:after{content:"";position:absolute;left:-5.5px;top:3px;width:0;height:0;
       border-left:5.5px solid transparent;border-right:5.5px solid transparent;border-bottom:9px solid #10b981;}
+    /* 경로 진행 방향 화살표 — 선 위에 띄엄띄엄 놓아 어느 쪽으로 가는지 한눈에 보이게 한다. */
+    .path-arrow{width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;
+      border-bottom:11px solid #ffffff;filter:drop-shadow(0 0 1px rgba(15,23,42,.9));}
     /* 부엉이 말풍선 — 화면이 주는 한 줄 안내를 부엉이 머리 위에 붙인다. */
     .owl-bubble{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);width:max-content;max-width:230px;
+      animation:owl-bubble-float 2.2s ease-in-out infinite;
       padding:9px 12px;background:rgba(15,23,42,.95);border:1px solid rgba(16,185,129,.5);border-radius:14px;
       box-shadow:0 6px 16px rgba(0,0,0,.35);color:#f8fafc;font-size:12px;line-height:1.45;text-align:center;}
     .owl-bubble b{display:block;font-size:13px;font-weight:800;margin-bottom:2px;}
@@ -109,6 +119,11 @@ export function buildKakaoMapHtml(jsKey: string): string {
     var meOverlay = null;
     var meEl = null;
     var directionDeg = 0;
+    // 이보다 가까우면 점선을 그리지 않는다(선이 겹쳐 지저분해진다).
+    var START_LINK_MIN_M = 8;
+    // 화살표 간격과 상한 — 촘촘하면 선이 안 보이고, 긴 경로에서 수백 개가 되면 지도가 느려진다.
+    var PATH_ARROW_GAP_M = 120;
+    var MAX_PATH_ARROWS = 40;
     var showsDirection = false;
     // 지도 준비 전에 도착한 최신 payload — SDK 로드보다 경로 응답이 빠른 레이스에서 갱신이 유실되지 않게 보관한다.
     var pendingPayload = null;
@@ -307,6 +322,68 @@ export function buildKakaoMapHtml(jsKey: string): string {
       if (line) { line.setMap(null); line = null; }
     }
 
+    /** 두 점 사이 거리(m). 도심 보행 거리에서는 등장방형 근사로 충분하다. */
+    function metersBetween(a, b) {
+      var mPerLat = 111320;
+      var mPerLng = mPerLat * Math.cos(a.lat * Math.PI / 180);
+      var dx = (b.lng - a.lng) * mPerLng;
+      var dy = (b.lat - a.lat) * mPerLat;
+      return Math.sqrt(dx * dx + dy * dy);
+    }
+
+    /** 화면 위쪽(북)을 0 으로 한 진행 방위(도) — 화살표를 그쪽으로 돌린다. */
+    function bearingDeg(from, to) {
+      var mPerLat = 111320;
+      var mPerLng = mPerLat * Math.cos(from.lat * Math.PI / 180);
+      var dx = (to.lng - from.lng) * mPerLng;
+      var dy = (to.lat - from.lat) * mPerLat;
+      return (Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360;
+    }
+
+    /**
+     * 서 있는 자리와 경로 첫 점을 점선으로 잇는다. 경로는 도로 위에서 시작하는데 사람은 그 옆에
+     * 서 있어서, 잇지 않으면 선이 엉뚱한 데서 시작한 것처럼 보인다. 붙어 있으면 그리지 않는다.
+     */
+    function drawStartLink(payload) {
+      var path = payload.path || [];
+      if (path.length === 0) { return; }
+      var markers = payload.markers || [];
+      var anchor = null;
+      for (var i = 0; i < markers.length; i++) {
+        if (markers[i].type === 'me') { anchor = markers[i]; break; }
+        if (markers[i].type === 'start' && !anchor) { anchor = markers[i]; }
+      }
+      if (!anchor || metersBetween(anchor, path[0]) < START_LINK_MIN_M) { return; }
+      var link = new kakao.maps.Polyline({
+        path: [new kakao.maps.LatLng(anchor.lat, anchor.lng), new kakao.maps.LatLng(path[0].lat, path[0].lng)],
+        strokeWeight: 4, strokeColor: '${colors.primary}', strokeOpacity: 0.9, strokeStyle: 'shortdash'
+      });
+      link.setMap(map);
+      overlays.push(link);
+    }
+
+    /** 경로 위 일정 간격마다 진행 방향 화살표를 놓는다. */
+    function drawPathArrows(path) {
+      var walked = 0;
+      var placed = 0;
+      for (var i = 1; i < path.length && placed < MAX_PATH_ARROWS; i++) {
+        var segment = metersBetween(path[i - 1], path[i]);
+        walked += segment;
+        if (walked < PATH_ARROW_GAP_M || segment === 0) { continue; }
+        walked = 0;
+        placed += 1;
+        var el = document.createElement('div');
+        el.className = 'path-arrow';
+        el.style.transform = 'rotate(' + bearingDeg(path[i - 1], path[i]) + 'deg)';
+        var overlay = new kakao.maps.CustomOverlay({
+          position: new kakao.maps.LatLng(path[i].lat, path[i].lng), content: el,
+          yAnchor: 0.5, xAnchor: 0.5, clickable: false
+        });
+        overlay.setMap(map);
+        overlays.push(overlay);
+      }
+    }
+
     // 같은 경로를 다시 맞추지 않기 위한 표식 — 위치 갱신 때마다 화면이 튀면 사용자가 지도를 못 본다.
     var lastFitKey = '';
     // 사용자가 지도를 끌면 자동 따라가기를 멈춘다 — 안 그러면 다음 위치 갱신이 지도를 도로 끌어당겨
@@ -401,13 +478,20 @@ export function buildKakaoMapHtml(jsKey: string): string {
           path: pts, strokeWeight: 6, strokeColor: '${colors.primary}', strokeOpacity: 0.9
         });
         line.setMap(map);
+        drawPathArrows(payload.path);
       }
+      drawStartLink(payload);
     }
 
     window.__update = function (payload) { render(payload); };
     window.__centerOn = function (point) {
       followsUser = true;
       if (map) { map.setCenter(new kakao.maps.LatLng(point.lat, point.lng)); }
+    };
+    window.__zoomBy = function (step) {
+      if (!map) { return; }
+      // 카카오는 숫자가 작을수록 크게 보인다 — 확대(+1)를 레벨 감소로 옮긴다.
+      map.setLevel(map.getLevel() - step, { animate: true });
     };
     window.__setOwlDirection = function (deg) {
       directionDeg = Number.isFinite(deg) ? deg : 0;
