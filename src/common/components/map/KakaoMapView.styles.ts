@@ -25,6 +25,7 @@ export const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 }, elevation: 5
   },
   controlButtonActive: { borderColor: colors.primary },
+  zoomText: { color: colors.text, fontSize: 22, fontWeight: "700", lineHeight: 26 },
   controlButtonPressed: { opacity: 0.8 },
 
   // 현재 위치 버튼 — GPS 조준선(고리 + 중심점 + 상하좌우 눈금)을 View 로 그린다.

@@ -40,6 +40,8 @@ export interface KakaoMapViewState {
   payload: string;
   headingEnabled: boolean;
   toggleHeading: () => void;
+  zoomIn: () => void;
+  zoomOut: () => void;
   moveToCurrentLocation: () => void;
   handleWebViewMessage: (event: WebViewMessageEvent) => void;
 }
@@ -123,6 +125,14 @@ export function useKakaoMapView(params: KakaoMapViewParams): KakaoMapViewState {
     });
   }, []);
 
+  const zoomIn = useCallback(function zoomMapIn(): void {
+    runInWebView(webViewRef, `window.__zoomBy && window.__zoomBy(1);`);
+  }, []);
+
+  const zoomOut = useCallback(function zoomMapOut(): void {
+    runInWebView(webViewRef, `window.__zoomBy && window.__zoomBy(-1);`);
+  }, []);
+
   const { currentLocation } = params;
   const moveToCurrentLocation = useCallback(
     function centerOnCurrentLocation(): void {
@@ -163,8 +173,8 @@ export function useKakaoMapView(params: KakaoMapViewParams): KakaoMapViewState {
   );
 
   return {
-    webViewRef, html, payload, headingEnabled, toggleHeading, moveToCurrentLocation,
-    handleWebViewMessage, handleWebViewLoadEnd
+    webViewRef, html, payload, headingEnabled, toggleHeading, zoomIn, zoomOut,
+    moveToCurrentLocation, handleWebViewMessage, handleWebViewLoadEnd
   };
 }
 

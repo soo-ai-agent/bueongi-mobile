@@ -75,7 +75,8 @@ export function KakaoMapView({
     );
   }
 
-  const showControls: boolean = showLocationControls && Boolean(currentLocation);
+  // 확대·축소는 위치가 없어도 쓸 수 있다 — 현재 위치·나침반만 위치를 필요로 한다.
+  const showLocationButtons: boolean = showLocationControls && Boolean(currentLocation);
 
   return (
     <View style={[styles.container, style]}>
@@ -91,7 +92,7 @@ export function KakaoMapView({
         scrollEnabled={false}
         androidLayerType="hardware"
       />
-      {showControls && (
+      {showLocationControls && (
         <View
           style={[
             styles.controls,
@@ -100,6 +101,13 @@ export function KakaoMapView({
               : styles.controlsMiddle,
           ]}
         >
+          <MapControlButton label="지도 확대" onPress={map.zoomIn}>
+            <Text style={styles.zoomText}>＋</Text>
+          </MapControlButton>
+          <MapControlButton label="지도 축소" onPress={map.zoomOut}>
+            <Text style={styles.zoomText}>－</Text>
+          </MapControlButton>
+          {showLocationButtons && (
           <MapControlButton label="현재 위치로 이동" onPress={map.moveToCurrentLocation}>
             <View style={styles.crosshairWrap}>
               <View style={styles.crosshairRing}>
@@ -111,16 +119,19 @@ export function KakaoMapView({
               <View style={[styles.crosshairTick, styles.crosshairTickRight]} />
             </View>
           </MapControlButton>
-          <MapControlButton
-            label="휴대폰 방향으로 지도 회전"
-            onPress={map.toggleHeading}
-            active={map.headingEnabled}
-          >
-            <View style={[styles.needleWrap, { transform: [{ rotate: `${heading}deg` }] }]}>
-              <View style={styles.needleNorth} />
-              <View style={styles.needleSouth} />
-            </View>
-          </MapControlButton>
+          )}
+          {showLocationButtons && (
+            <MapControlButton
+              label="휴대폰 방향으로 지도 회전"
+              onPress={map.toggleHeading}
+              active={map.headingEnabled}
+            >
+              <View style={[styles.needleWrap, { transform: [{ rotate: `${heading}deg` }] }]}>
+                <View style={styles.needleNorth} />
+                <View style={styles.needleSouth} />
+              </View>
+            </MapControlButton>
+          )}
         </View>
       )}
     </View>
