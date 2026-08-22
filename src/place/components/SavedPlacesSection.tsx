@@ -4,6 +4,7 @@ import type { SavedPlaceSlot } from "../../common/types/types";
 import { styles } from "./SavedPlacesSection.styles";
 import { SlotFormMode } from "../enums/savedPlaceForm";
 import { useSavedPlacesSection, type SavedPlacesSectionState } from "../hooks/useSavedPlacesSection";
+import { FormModal } from "../../common/components/modal/FormModal";
 
 const ICON_PRESETS: readonly string[] = [
   "🏠", "🎓", "💼", "🏥", "🏋️", "☕", "🍚", "📚", "🏦", "🚇", "⛪", "📍"
@@ -83,48 +84,46 @@ export function SavedPlacesSection({ onRegister }: { onRegister: (slot: SavedPla
         })}
       </View>
 
-      {form.mode === SlotFormMode.ADD ? (
-        <SlotForm
+      {canAdd && (
+        <Pressable
+          onPress={openAddForm}
+          accessibilityRole="button"
+          accessibilityLabel="자주 가는 장소 추가"
+          style={({ pressed }) => [styles.addButton, pressed && styles.rowPressed]}
+        >
+          <Text style={styles.addButtonText}>＋ 새 장소 추가</Text>
+        </Pressable>
+      )}
+
+      <FormModal
+        open={form.mode === SlotFormMode.ADD}
+        title="새 장소 추가"
+        submitText="추가"
+        cancelText="취소"
+        onCancel={cancelForm}
+        onSubmit={submitForm}
+      >
+        <SlotFormFields
           form={form}
           changeFormIcon={changeFormIcon}
           changeFormLabel={changeFormLabel}
-          cancelForm={cancelForm}
-          submitForm={submitForm}
         />
-      ) : (
-        canAdd && (
-          <Pressable
-            onPress={openAddForm}
-            accessibilityRole="button"
-            accessibilityLabel="자주 가는 장소 추가"
-            style={({ pressed }) => [styles.addButton, pressed && styles.rowPressed]}
-          >
-            <Text style={styles.addButtonText}>＋ 새 장소 추가</Text>
-          </Pressable>
-        )
-      )}
+      </FormModal>
     </View>
   );
 }
 
-function SlotForm({
+function SlotFormFields({
   form,
   changeFormIcon,
   changeFormLabel,
-  cancelForm,
-  submitForm,
-  onRemove,
 }: {
   form: { icon: string; label: string };
   changeFormIcon: (icon: string) => void;
   changeFormLabel: (label: string) => void;
-  cancelForm: () => void;
-  submitForm: () => Promise<void>;
-  // 추가 모드에는 삭제할 슬롯이 없어 생략된다.
-  onRemove?: () => void;
 }) {
   return (
-    <View style={styles.form}>
+    <>
       <View style={styles.iconPresets}>
         {ICON_PRESETS.map((preset) => (
           <Pressable
@@ -156,6 +155,33 @@ function SlotForm({
           style={[styles.input, styles.labelInput]}
         />
       </View>
+    </>
+  );
+}
+
+function SlotForm({
+  form,
+  changeFormIcon,
+  changeFormLabel,
+  cancelForm,
+  submitForm,
+  onRemove,
+}: {
+  form: { icon: string; label: string };
+  changeFormIcon: (icon: string) => void;
+  changeFormLabel: (label: string) => void;
+  cancelForm: () => void;
+  submitForm: () => Promise<void>;
+  // 추가 모드에는 삭제할 슬롯이 없어 생략된다.
+  onRemove?: () => void;
+}) {
+  return (
+    <View style={styles.form}>
+      <SlotFormFields
+        form={form}
+        changeFormIcon={changeFormIcon}
+        changeFormLabel={changeFormLabel}
+      />
       <View style={styles.formActions}>
         {onRemove && (
           <Pressable
