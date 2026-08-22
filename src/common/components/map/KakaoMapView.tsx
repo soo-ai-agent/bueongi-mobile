@@ -101,12 +101,25 @@ export function KakaoMapView({
               : styles.controlsMiddle,
           ]}
         >
-          <MapControlButton label="지도 확대" onPress={map.zoomIn}>
-            <Text style={styles.zoomText}>＋</Text>
-          </MapControlButton>
-          <MapControlButton label="지도 축소" onPress={map.zoomOut}>
-            <Text style={styles.zoomText}>－</Text>
-          </MapControlButton>
+          <View style={styles.zoomGroup}>
+            <Pressable
+              onPress={map.zoomIn}
+              accessibilityRole="button"
+              accessibilityLabel="지도 확대"
+              style={({ pressed }) => [styles.zoomButton, pressed && styles.controlButtonPressed]}
+            >
+              <Text style={styles.zoomText}>＋</Text>
+            </Pressable>
+            <View style={styles.zoomDivider} />
+            <Pressable
+              onPress={map.zoomOut}
+              accessibilityRole="button"
+              accessibilityLabel="지도 축소"
+              style={({ pressed }) => [styles.zoomButton, pressed && styles.controlButtonPressed]}
+            >
+              <Text style={styles.zoomText}>－</Text>
+            </Pressable>
+          </View>
           {showLocationButtons && (
           <MapControlButton label="현재 위치로 이동" onPress={map.moveToCurrentLocation}>
             <View style={styles.crosshairWrap}>
