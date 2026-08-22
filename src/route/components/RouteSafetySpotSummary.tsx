@@ -2,15 +2,7 @@ import { Text, View } from "react-native";
 import { type RouteMapPoi } from "../../common/types/types";
 import { styles } from "./RouteSafetySpotSummary.styles";
 import { MapMarkerType } from "../../common/enums/map";
-
-const FACILITIES: { type: MapMarkerType; label: string }[] = [
-  { type: MapMarkerType.CCTV, label: "CCTV" },
-  { type: MapMarkerType.BELL, label: "비상벨" },
-  { type: MapMarkerType.SAFEHOUSE, label: "안심집" },
-  { type: MapMarkerType.POLICE, label: "지구대" },
-  { type: MapMarkerType.LAMP, label: "가로등" },
-  { type: MapMarkerType.SECURITY_LAMP, label: "보안등" },
-];
+import { countSafetySpots, totalSafetySpots, type SafetySpotCount } from "../lib/safetySpotCounts";
 
 interface Props {
   markers: RouteMapPoi[];
@@ -19,37 +11,30 @@ interface Props {
   provenanceBasedOn: string;
 }
 
-function countMarkers(markers: RouteMapPoi[], type: MapMarkerType): number {
-  return markers.filter((marker) => marker.type === type).length;
-}
-
 export function RouteSafetySpotSummary({
   markers,
   overlapPercent,
   provenanceOrigin,
   provenanceBasedOn,
 }: Props) {
-  const total = FACILITIES.reduce(
-    (sum, safetySpot) => sum + countMarkers(markers, safetySpot.type),
-    0,
-  );
-  const safehouseCount = countMarkers(markers, MapMarkerType.SAFEHOUSE);
+  const counts: SafetySpotCount[] = countSafetySpots(markers);
+  const safehouse = counts.find((spot) => spot.type === MapMarkerType.SAFEHOUSE);
 
   return (
     <View style={styles.card}>
       <View style={styles.header}>
         <Text style={styles.title}>경로 주변 안심 시설</Text>
-        <Text style={styles.total}>총 {total}개</Text>
+        <Text style={styles.total}>총 {totalSafetySpots(counts)}개</Text>
       </View>
       <View style={styles.grid}>
-        {FACILITIES.map((safetySpot) => (
+        {counts.map((safetySpot) => (
           <View key={safetySpot.type} style={styles.cell}>
-            <Text style={styles.count}>{countMarkers(markers, safetySpot.type)}</Text>
+            <Text style={styles.count}>{safetySpot.count}</Text>
             <Text style={styles.label}>{safetySpot.label}</Text>
           </View>
         ))}
       </View>
-      {safehouseCount > 0 && (
+      {safehouse !== undefined && safehouse.count > 0 && (
         <Text style={styles.note}>
           ⓘ 여성안심지킴이집은 지정된 거점일 뿐 영업시간 정보가 없어요. 방문 전 운영 여부를 확인해
           주세요.

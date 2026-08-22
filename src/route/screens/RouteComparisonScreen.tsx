@@ -8,9 +8,9 @@ import { MissingDestination } from "../components/MissingDestination";
 import { styles } from "./RouteComparisonScreen.styles";
 import { setSelectedDestination } from "../../common/lib/appData";
 import { useRouteComparison } from "../hooks/useRouteComparison";
-import { type RouteMapPoi, type RouteOption } from "../../common/types/types";
+import { type RouteOption } from "../../common/types/types";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
-import { MapMarkerType } from "../../common/enums/map";
+import { countSafetySpots, type SafetySpotCount } from "../lib/safetySpotCounts";
 import { useMapPoiCard, type MapPoiCard } from "../../common/hooks/useMapPoiCard";
 
 type Props = NativeStackScreenProps<RootStackParamList, "RouteComparison">;
@@ -168,14 +168,6 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
   );
 }
 
-const FACILITY_LABELS: { type: RouteMapPoi["type"]; label: string }[] = [
-  { type: MapMarkerType.CCTV, label: "CCTV" },
-  { type: MapMarkerType.BELL, label: "비상벨" },
-  { type: MapMarkerType.SAFEHOUSE, label: "안심집" },
-  { type: MapMarkerType.POLICE, label: "지구대" },
-  { type: MapMarkerType.LAMP, label: "가로등" },
-];
-
 function RouteOptionCard({
   option,
   active,
@@ -187,10 +179,8 @@ function RouteOptionCard({
   onPreview: () => void;
   onOpenDetail: () => void;
 }) {
-  const safetySpotCounts = FACILITY_LABELS.map((f) => ({
-    label: f.label,
-    count: option.markers.filter((m) => m.type === f.type).length,
-  })).filter((f) => f.count > 0);
+  // 0 도 그대로 보여 준다 — 숨기면 "세어 봤는데 없음"과 "아예 안 셈"을 구분할 수 없다.
+  const safetySpotCounts: SafetySpotCount[] = countSafetySpots(option.markers);
 
   return (
     <Pressable
@@ -235,7 +225,7 @@ function RouteOptionCard({
       {safetySpotCounts.length > 0 && (
         <View style={styles.safetySpotRow}>
           {safetySpotCounts.map((f) => (
-            <View key={f.label} style={styles.safetySpotChip}>
+            <View key={f.type} style={styles.safetySpotChip}>
               <Text style={styles.safetySpotChipText}>
                 {f.label} {f.count}
               </Text>
