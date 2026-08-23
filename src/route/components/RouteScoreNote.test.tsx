@@ -32,6 +32,21 @@ describe("안심 점수 안내", () => {
     expect(texts).toContain(RouteScoreMessages.TOGGLE_OPEN);
   });
 
+  it("카드 어디를 눌러도 펼쳐지고 다시 누르면 접힌다", () => {
+    const tree: ReactTestRenderer = renderNote();
+    const card = tree.root.findByProps({ accessibilityRole: "button" });
+
+    act(() => {
+      card.props.onPress();
+    });
+    expect(shownTexts(tree)).toContain(RouteScoreMessages.DENSITY);
+
+    act(() => {
+      card.props.onPress();
+    });
+    expect(shownTexts(tree)).not.toContain(RouteScoreMessages.DENSITY);
+  });
+
   it("펼치면 점수가 밀도 기준이라는 것과 후보에서 빠지는 길을 밝힌다", () => {
     const tree: ReactTestRenderer = renderNote();
 

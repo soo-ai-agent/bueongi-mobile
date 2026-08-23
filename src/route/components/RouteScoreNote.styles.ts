@@ -8,7 +8,9 @@ export const styles = StyleSheet.create({
     borderRadius: radius.md, gap: spacing(2)
   },
   summary: { color: colors.textDim, fontSize: 12, lineHeight: 18 },
+  toggleRow: { flexDirection: "row", alignItems: "center", gap: spacing(1) },
   toggleText: { color: colors.blue, fontSize: 12, fontWeight: "700" },
+  toggleChevron: { color: colors.blue, fontSize: 9 },
   bullets: { gap: spacing(2), marginTop: spacing(1) },
   bullet: { flexDirection: "row", gap: spacing(2) },
   bulletDot: { color: colors.textMuted, fontSize: 12, lineHeight: 18 },
