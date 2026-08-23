@@ -53,8 +53,9 @@ export default function App() {
           screenOptions={{
             headerShown: false,
             contentStyle: { backgroundColor: colors.bg },
-            // 좌우로 밀고 들어오는 기본 전환을 쓰지 않는다 — 전 화면이 크로스페이드로 붙는다.
-            animation: "fade",
+            // 전환 없이 바로 바꾼다 — 좌우로 미는 기본 전환도, 크로스페이드도 쓰지 않는다.
+            // 지도(WebView)가 있는 화면은 페이드 중에 한 번 깜빡였다.
+            animation: "none",
           }}
         >
           <Stack.Screen name="Onboarding">
