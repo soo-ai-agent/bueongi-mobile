@@ -212,6 +212,20 @@ describe("경로 선", () => {
     expect(dashed[0].points).toHaveLength(2);
   });
 
+  it("선 끝과 도착지도 점선으로 잇는다", () => {
+    mapWindow().__update(
+      payloadWithMe({
+        path: PATH,
+        markers: [
+          { type: MapMarkerType.CURRENT_LOCATION, ...HERE },
+          { type: MapMarkerType.END, lat: 37.5070, lng: 127.0310 }
+        ]
+      }),
+    );
+
+    expect(polylines.filter((line) => line.strokeStyle === "shortdash")).toHaveLength(2);
+  });
+
   it("붙어 있으면 점선을 그리지 않는다 — 선이 겹쳐 지저분해진다", () => {
     mapWindow().__update(
       payloadWithMe({ path: [HERE, { lat: 37.5050, lng: 127.0295 }], markers: [
@@ -276,6 +290,16 @@ describe("부엉이 방향 삼각형", () => {
     mapWindow().__setOwlDirection(10);
 
     expect(Math.abs(appliedAngle() - before)).toBe(20);
+  });
+});
+
+describe("지도를 돌릴 때", () => {
+  it("부엉이와 말풍선은 서 있는다 — 지도가 돈 만큼 되돌린다", () => {
+    mapWindow().__update(payloadWithMe());
+
+    mapWindow().__setHeading(90);
+
+    expect(document.querySelector<HTMLElement>(".owl-body")?.style.transform).toBe("rotate(90deg)");
   });
 });
 
