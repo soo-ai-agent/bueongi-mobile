@@ -19,7 +19,8 @@ export function RouteScoreNote({ summary }: { summary: string }) {
 
   return (
     <View style={styles.note}>
-      <Text style={styles.summary}>{summary}</Text>
+      {/* 빈 문자열이면 한 줄 요약 없이 접힌 설명만 둔다(경로 선택 화면). */}
+      {summary !== "" && <Text style={styles.summary}>{summary}</Text>}
       <Pressable
         onPress={note.toggle}
         accessibilityRole="button"

@@ -4,16 +4,11 @@
  * 중복 병합 기준(RouteCandidateMerger).
  */
 export enum RouteScoreMessages {
-  DETAIL_SUMMARY = "안심 점수는 이 길의 1km당 시설 수로 매긴 값이에요.",
+  DETAIL_SUMMARY = "안심 점수는 1km에 안전 시설이 몇 개인지로 매겨요.",
   TOGGLE_OPEN = "점수는 어떻게 매기나요?",
   TOGGLE_CLOSE = "설명 접기",
-  DENSITY = "1km당 시설 수로 매겨요. 길이 길면 시설도 그만큼 많아야 점수가 올라서, 시설이 더 많은 길이 더 낮은 점수를 받기도 해요.",
-  SATURATION = "항목마다 상한이 있어요. 1km당 CCTV 20대·조명 40개·비상벨 5개까지만 점수에 반영돼요.",
-  DETOUR_BUDGET = "크게 도는 길은 후보에서 빠져요. 가장 짧은 길보다 35% 넘게 도는 길은 점수를 매기기 전에 제외해요.",
-  MERGE = "거의 같은 길(85% 이상 겹침)은 하나로 묶어 보여 줘요.",
-}
-
-/** 후보가 몇 개였는지 그대로 적는다 — '가장 안전한 길'이 아니라 '받은 후보 중 높은 순서'다. */
-export function routeCandidateSummaryMessage(candidateCount: number): string {
-  return `이 구간에서 받은 후보 ${candidateCount}개 중 점수가 높은 순서예요.`;
+  DENSITY = "시설이 몇 개인지가 아니라 1km에 몇 개인지로 봐요. 그래서 길이 길면 시설이 더 많아도 점수가 낮을 수 있어요.",
+  SATURATION = "시설이 아주 많아도 점수가 계속 오르지는 않아요. 1km에 CCTV 20대, 조명 40개, 비상벨 5개까지만 반영해요.",
+  DETOUR_BUDGET = "너무 돌아가는 길은 후보에서 빼요. 가장 짧은 길보다 35% 넘게 길면 점수를 보기 전에 제외해요.",
+  MERGE = "거의 같은 길은 하나만 보여 줘요. 85% 넘게 겹치면 같은 길로 봐요.",
 }

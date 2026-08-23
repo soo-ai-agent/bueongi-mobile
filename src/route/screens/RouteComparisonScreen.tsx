@@ -12,7 +12,6 @@ import { type RouteOption } from "../../common/types/types";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { countSafetySpots, type SafetySpotCount } from "../lib/safetySpotCounts";
 import { RouteScoreNote } from "../components/RouteScoreNote";
-import { routeCandidateSummaryMessage } from "../enums/routeScore";
 import { useMapPoiCard, type MapPoiCard } from "../../common/hooks/useMapPoiCard";
 
 type Props = NativeStackScreenProps<RootStackParamList, "RouteComparison">;
@@ -132,6 +131,7 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
               </View>
             ) : (
               <>
+                {routeOptions.length > 0 && <RouteScoreNote summary="" />}
                 {routesLoading && (
                   <View style={styles.loadingRow}>
                     <ActivityIndicator size="small" color={colors.blue} />
@@ -161,9 +161,6 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
                     onOpenDetail={() => selectRoute(option)}
                   />
                 ))}
-                {routeOptions.length > 0 && (
-                  <RouteScoreNote summary={routeCandidateSummaryMessage(routeOptions.length)} />
-                )}
               </>
             )}
           </ScrollView>
