@@ -230,6 +230,21 @@ describe("경로 선", () => {
     expect(halfWidth * 2).toBeLessThan(Math.max(...strokes));
   });
 
+  it("긴 경로에서도 끝까지 화살표가 간다 — 상한에 걸려 앞부분에만 몰리면 안 된다", () => {
+    // 0.0009° ≈ 100m 씩 200점 = 약 20km.
+    const long: { lat: number; lng: number }[] = [];
+    for (let i = 0; i < 200; i += 1) {
+      long.push({ lat: 37.4000 + i * 0.0009, lng: 127.0280 });
+    }
+
+    mapWindow().__update(payloadWithMe({ path: long }));
+
+    const arrows = overlays.filter((overlay) => overlay.content.className === "path-arrow");
+    const lastArrowLat: number = arrows[arrows.length - 1].lat;
+    const routeSpan: number = long[long.length - 1].lat - long[0].lat;
+    expect(lastArrowLat).toBeGreaterThan(long[0].lat + routeSpan * 0.8);
+  });
+
   it("진행 방향 화살표를 촘촘히 놓는다", () => {
     // 30m 씩 21점 = 약 600m. 60m 보다 성기게 놓으면 10개를 못 채운다.
     const dense: { lat: number; lng: number }[] = [];

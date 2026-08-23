@@ -366,14 +366,22 @@ export function buildKakaoMapHtml(jsKey: string): string {
       overlays.push(link);
     }
 
-    /** 경로 위 일정 간격마다 진행 방향 화살표를 놓는다. */
+    /**
+      * 경로 위 일정 간격마다 진행 방향 화살표를 놓는다. 간격은 경로 길이에 맞춘다 —
+      * 짧은 길은 촘촘히, 긴 길은 상한에 걸려 앞부분에만 몰리지 않게 전체로 퍼뜨린다.
+      */
     function drawPathArrows(path) {
+      var total = 0;
+      for (var n = 1; n < path.length; n++) {
+        total += metersBetween(path[n - 1], path[n]);
+      }
+      var gap = Math.max(PATH_ARROW_GAP_M, total / MAX_PATH_ARROWS);
       var walked = 0;
       var placed = 0;
       for (var i = 1; i < path.length && placed < MAX_PATH_ARROWS; i++) {
         var segment = metersBetween(path[i - 1], path[i]);
         walked += segment;
-        if (walked < PATH_ARROW_GAP_M || segment === 0) { continue; }
+        if (walked < gap || segment === 0) { continue; }
         walked = 0;
         placed += 1;
         var el = document.createElement('div');
