@@ -3,10 +3,10 @@ import { Text } from "react-native";
 import { RouteScoreNote } from "./RouteScoreNote";
 import { RouteScoreMessages } from "../enums/routeScore";
 
-function renderNote(summary: string = ""): ReactTestRenderer {
+function renderNote(): ReactTestRenderer {
   let tree: ReactTestRenderer | undefined;
   act(() => {
-    tree = create(<RouteScoreNote summary={summary} />);
+    tree = create(<RouteScoreNote />);
   });
   if (!tree) {
     throw new Error("렌더 실패");
@@ -19,12 +19,6 @@ function shownTexts(tree: ReactTestRenderer): string[] {
 }
 
 describe("안심 점수 안내", () => {
-  it("한 줄 요약은 준 화면에만 붙는다 — 경로 선택에는 설명만 둔다", () => {
-    expect(shownTexts(renderNote())).not.toContain(RouteScoreMessages.DETAIL_SUMMARY);
-    expect(shownTexts(renderNote(RouteScoreMessages.DETAIL_SUMMARY)))
-      .toContain(RouteScoreMessages.DETAIL_SUMMARY);
-  });
-
   it("자세한 규칙은 접혀 있다 — 상시 노출하면 설명이 경로보다 커진다", () => {
     const texts: string[] = shownTexts(renderNote());
 

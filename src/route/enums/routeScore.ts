@@ -4,7 +4,6 @@
  * 중복 병합 기준(RouteCandidateMerger).
  */
 export enum RouteScoreMessages {
-  DETAIL_SUMMARY = "안심 점수는 1km에 안전 시설이 몇 개인지로 매겨져요.",
   TOGGLE_OPEN = "점수는 어떻게 매겨지나요?",
   TOGGLE_CLOSE = "설명 접기",
   DENSITY = "시설이 몇 개인지가 아니라 1km에 몇 개인지로 봐요. 그래서 길이 길면 시설이 더 많아도 점수가 낮을 수 있어요.",

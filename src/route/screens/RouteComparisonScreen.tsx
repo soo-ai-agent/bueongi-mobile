@@ -131,7 +131,7 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
               </View>
             ) : (
               <>
-                {routeOptions.length > 0 && <RouteScoreNote summary="" />}
+                {routeOptions.length > 0 && <RouteScoreNote />}
                 {routesLoading && (
                   <View style={styles.loadingRow}>
                     <ActivityIndicator size="small" color={colors.blue} />
