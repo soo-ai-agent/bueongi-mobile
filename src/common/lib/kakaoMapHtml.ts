@@ -69,15 +69,16 @@ export function buildKakaoMapHtml(jsKey: string): string {
     .owl-wrap.moving .owl-still{display:block;}
     .owl-wrap.moving .owl-fly{display:none;}
     .owl-wrap.moving .owl-bubble{animation:owl-bubble-fly 1s ease-in-out infinite;}
-    /* 진행 방향 빔 — 부엉이 발밑에서 가는 쪽으로 퍼지는 부채꼴. 방향을 아는 동안만 그린다. */
     /* 방향 삼각형 — 부엉이 몸 중심(28,28)을 축으로 휴대폰이 향한 방위만큼 돌아, 부엉이 주위를 돈다.
-       길안내처럼 방향을 봐야 하는 화면만 켠다(홈은 끈다). 흰 테두리로 밝은 지도에서도 읽히게. */
-    .owl-dir{position:absolute;left:50%;top:28px;width:0;height:0;transform-origin:0 0;}
-    .owl-dir-arrow{position:absolute;left:-8px;top:-42px;width:0;height:0;
-      border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:13px solid #ffffff;
-      filter:drop-shadow(0 1px 2px rgba(0,0,0,.4));}
-    .owl-dir-arrow:after{content:"";position:absolute;left:-5.5px;top:3px;width:0;height:0;
-      border-left:5.5px solid transparent;border-right:5.5px solid transparent;border-bottom:9px solid #10b981;}
+       길안내처럼 방향을 봐야 하는 화면만 켠다(홈은 끈다). 흰 테두리로 밝은 지도에서도 읽히게.
+       나침반 값은 뚝뚝 끊겨 오므로 각도를 부드럽게 따라가게 한다(그냥 두면 딱딱 꺾인다). */
+    .owl-dir{position:absolute;left:50%;top:28px;width:0;height:0;transform-origin:0 0;
+      transition:transform .18s ease-out;}
+    .owl-dir-arrow{position:absolute;left:-7px;top:-36px;width:0;height:0;
+      border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:11px solid rgba(255,255,255,.92);
+      filter:drop-shadow(0 1px 2px rgba(15,23,42,.35));}
+    .owl-dir-arrow:after{content:"";position:absolute;left:-4.5px;top:3px;width:0;height:0;
+      border-left:4.5px solid transparent;border-right:4.5px solid transparent;border-bottom:7px solid #10b981;}
     /* 경로 진행 방향 화살표 — 선 위에 띄엄띄엄 놓아 어느 쪽으로 가는지 한눈에 보이게 한다. */
     /* 폭(좌우 3px+3px = 6px)이 선 두께(8px)보다 좁아야 선 밖으로 삐져나오지 않는다.
        같은 이유로 그림자도 넣지 않는다 — 선 밖으로 번진다. */
@@ -120,12 +121,13 @@ export function buildKakaoMapHtml(jsKey: string): string {
     // 첫 위치가 오기 전에는 없다.
     var meOverlay = null;
     var meEl = null;
+    // 화면에 실제로 적용한 각도 — 359° 에서 1° 로 갈 때 뒤로 한 바퀴 돌지 않게 이어서 센다.
     var directionDeg = 0;
     // 이보다 가까우면 점선을 그리지 않는다(선이 겹쳐 지저분해진다).
     var START_LINK_MIN_M = 8;
-    // 화살표 간격과 상한 — 촘촘하면 선이 안 보이고, 긴 경로에서 수백 개가 되면 지도가 느려진다.
-    var PATH_ARROW_GAP_M = 120;
-    var MAX_PATH_ARROWS = 40;
+    // 화살표 간격과 상한 — 촘촘할수록 방향이 잘 읽히지만, 긴 경로에서 수백 개가 되면 지도가 느려진다.
+    var PATH_ARROW_GAP_M = 55;
+    var MAX_PATH_ARROWS = 90;
     var showsDirection = false;
     // 지도 준비 전에 도착한 최신 payload — SDK 로드보다 경로 응답이 빠른 레이스에서 갱신이 유실되지 않게 보관한다.
     var pendingPayload = null;
@@ -496,7 +498,10 @@ export function buildKakaoMapHtml(jsKey: string): string {
       map.setLevel(map.getLevel() - step, { animate: true });
     };
     window.__setOwlDirection = function (deg) {
-      directionDeg = Number.isFinite(deg) ? deg : 0;
+      var next = Number.isFinite(deg) ? deg : 0;
+      // 지금 각도에서 가까운 쪽으로만 돈다(예: 350° → 10° 는 +20°, -340° 가 아니다).
+      var delta = ((next - directionDeg) % 360 + 540) % 360 - 180;
+      directionDeg = directionDeg + delta;
       applyOwlDirection();
     };
     window.__setHeading = function (heading) {

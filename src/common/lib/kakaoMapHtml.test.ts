@@ -230,12 +230,37 @@ describe("경로 선", () => {
     expect(halfWidth * 2).toBeLessThan(Math.max(...strokes));
   });
 
-  it("진행 방향 화살표를 띄엄띄엄 놓는다", () => {
-    mapWindow().__update(payloadWithMe({ path: PATH }));
+  it("진행 방향 화살표를 촘촘히 놓는다", () => {
+    // 30m 씩 21점 = 약 600m. 60m 보다 성기게 놓으면 10개를 못 채운다.
+    const dense: { lat: number; lng: number }[] = [];
+    for (let i = 0; i < 21; i += 1) {
+      dense.push({ lat: 37.4990 + i * 0.00027, lng: 127.0280 });
+    }
+
+    mapWindow().__update(payloadWithMe({ path: dense }));
 
     const arrows = overlays.filter((overlay) => overlay.content.className === "path-arrow");
-    expect(arrows.length).toBeGreaterThan(0);
+    expect(arrows.length).toBeGreaterThanOrEqual(10);
     expect(arrows[0].content.style.transform).toContain("rotate(");
+  });
+});
+
+describe("부엉이 방향 삼각형", () => {
+  function appliedAngle(): number {
+    const rotated = /rotate\((-?[\d.]+)deg\)/.exec(
+      document.querySelector<HTMLElement>(".owl-dir")?.style.transform ?? "",
+    );
+    return Number(rotated?.[1]);
+  }
+
+  it("가까운 쪽으로만 돈다 — 350°에서 10°로 갈 때 뒤로 340° 를 되돌면 안 된다", () => {
+    mapWindow().__update(payloadWithMe());
+
+    mapWindow().__setOwlDirection(350);
+    const before: number = appliedAngle();
+    mapWindow().__setOwlDirection(10);
+
+    expect(Math.abs(appliedAngle() - before)).toBe(20);
   });
 });
 
