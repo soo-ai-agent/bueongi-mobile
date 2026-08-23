@@ -5,7 +5,17 @@ export const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.panel },
   map: { ...StyleSheet.absoluteFillObject },
   headerSafe: { position: "absolute", top: 0, left: 0, right: 0 },
-  header: { paddingHorizontal: spacing(3), paddingTop: spacing(3) },
+  header: {
+    flexDirection: "row", alignItems: "center", gap: spacing(2),
+    paddingHorizontal: spacing(3), paddingTop: spacing(3)
+  },
+  // 경로 목록으로 돌아가는 길 — 뒤로가기 화살표만으로는 어디로 가는지 읽히지 않는다.
+  listButton: {
+    flexDirection: "row", alignItems: "center", gap: spacing(2), paddingHorizontal: spacing(4),
+    paddingVertical: spacing(3), backgroundColor: "rgba(30,41,59,0.92)", borderRadius: radius.full,
+    borderWidth: 1, borderColor: colors.panelSoft
+  },
+  listButtonText: { color: colors.text, fontSize: 14, fontWeight: "700" },
   sheetSafe: {
     ...StyleSheet.absoluteFillObject, justifyContent: "flex-end"
   },

@@ -7,8 +7,6 @@ import { KakaoMapView } from "../../common/components/map/KakaoMapView";
 import type { MapMarker } from "../../common/types/map";
 import { MapBackButton } from "../../common/components/map/MapBackButton";
 import { RouteSafetySpotSummary } from "../components/RouteSafetySpotSummary";
-import { RouteScoreNote } from "../components/RouteScoreNote";
-import { RouteScoreMessages } from "../enums/routeScore";
 import { styles } from "./RouteDetailScreen.styles";
 import { useSheetInset } from "../../common/hooks/useSheetInset";
 import { useMapPoiCard, type MapPoiCard } from "../../common/hooks/useMapPoiCard";
@@ -69,6 +67,14 @@ export function RouteDetailScreen({ navigation, route }: Props) {
         {!poiCard.open && (
           <View style={styles.header}>
             <MapBackButton onPress={navigation.goBack} />
+            <Pressable
+              onPress={navigation.goBack}
+              accessibilityRole="button"
+              accessibilityLabel="경로 목록으로"
+              style={({ pressed }) => [styles.listButton, pressed && styles.pressed]}
+            >
+              <Text style={styles.listButtonText}>≡ 경로 목록</Text>
+            </Pressable>
           </View>
         )}
       </SafeAreaView>
@@ -107,8 +113,6 @@ export function RouteDetailScreen({ navigation, route }: Props) {
               provenanceOrigin={provenance?.origin ?? ""}
               provenanceBasedOn={provenance?.basedOn ?? ""}
             />
-
-            <RouteScoreNote summary={RouteScoreMessages.DETAIL_SUMMARY} />
 
             <Pressable
               onPress={startNavigation}
