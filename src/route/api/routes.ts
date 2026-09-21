@@ -25,15 +25,7 @@ function toRouteMapPois(markers: RouteMarkerResponseDto[]): RouteMapPoi[] {
     if (!type) {
       continue;
     }
-    pois.push({
-      ...marker,
-      type,
-      name: marker.name ?? "",
-      purpose: marker.purpose ?? "",
-      cameraCount: marker.cameraCount ?? 0,
-      address: marker.address ?? "",
-      phone: marker.phone ?? ""
-    });
+    pois.push({ ...marker, type });
   }
   return pois;
 }

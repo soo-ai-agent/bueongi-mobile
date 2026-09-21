@@ -18,8 +18,8 @@ afterEach(() => {
 
 function markerDto(type: string): Record<string, unknown> {
   return {
-    type, x: 0, y: 0, lat: 37.5, lng: 127.03, name: null, purpose: null, cameraCount: null,
-    address: null, phone: null
+    type, x: 0, y: 0, lat: 37.5, lng: 127.03, name: "", purpose: "", cameraCount: 0,
+    address: "", phone: ""
   };
 }
 
@@ -35,15 +35,5 @@ describe("경로 마커 좁히기", () => {
     const routes = await fetchSafeRoutes(HERE, THERE);
 
     expect(routes[0].markers.map((marker) => marker.type)).toEqual([MapMarkerType.CCTV]);
-  });
-
-  it("빈 값은 화면 모델의 빈 값으로 채운다", async () => {
-    stubRoutes([{ id: "safe", type: "safe", markers: [markerDto("bell")] }]);
-
-    const routes = await fetchSafeRoutes(HERE, THERE);
-
-    expect(routes[0].markers[0]).toMatchObject({
-      type: MapMarkerType.BELL, name: "", purpose: "", cameraCount: 0, address: "", phone: ""
-    });
   });
 });
