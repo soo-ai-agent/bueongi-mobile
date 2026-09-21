@@ -21,7 +21,8 @@ export interface RouteMarkerResponseDto {
   lng: number;
   name: string;
   purpose: string;
-  cameraCount: number;
+  /** CCTV 만 카메라 대수를 준다 — 그 밖의 시설은 null 이라 배지를 숨긴다. */
+  cameraCount: number | null;
   address: string;
   phone: string;
 }

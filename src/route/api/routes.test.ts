@@ -16,9 +16,9 @@ afterEach(() => {
   httpClient.defaults.adapter = realAdapter;
 });
 
-function markerDto(type: string): Record<string, unknown> {
+function markerDto(type: string, cameraCount: number | null = null): Record<string, unknown> {
   return {
-    type, x: 0, y: 0, lat: 37.5, lng: 127.03, name: "", purpose: "", cameraCount: 0,
+    type, x: 0, y: 0, lat: 37.5, lng: 127.03, name: "", purpose: "", cameraCount,
     address: "", phone: ""
   };
 }
@@ -35,5 +35,13 @@ describe("경로 마커 좁히기", () => {
     const routes = await fetchSafeRoutes(HERE, THERE);
 
     expect(routes[0].markers.map((marker) => marker.type)).toEqual([MapMarkerType.CCTV]);
+  });
+
+  it("카메라 대수가 없는 시설은 0 으로 내려 배지를 숨긴다", async () => {
+    stubRoutes([{ id: "safe", type: "safe", markers: [markerDto("bell")] }]);
+
+    const routes = await fetchSafeRoutes(HERE, THERE);
+
+    expect(routes[0].markers[0].cameraCount).toBe(0);
   });
 });
