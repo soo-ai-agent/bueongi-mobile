@@ -57,8 +57,8 @@ export interface RouteScoreBreakdownResponseDto {
 
 export interface RouteProvenanceResponseDto {
   kind: string;
-  /** 시설 데이터 기준일 "YYYY.MM". 백엔드 규격상 미상이면 null 로 직렬화된다. */
-  basedOn: string | null;
+  /** 시설 데이터 기준일 "YYYY.MM". 미상이면 서버가 빈 문자열로 내린다. */
+  basedOn: string;
   origin: string;
 }
 
