@@ -50,6 +50,15 @@ export interface RouteMapPoi {
   address: string;
   phone: string;
 }
+/** 안전 점수를 이루는 축. 백엔드 SafetyAxis 의 와이어 값과 동형. */
+export type SafetyAxisName =
+  | 'cctv'
+  | 'lamp'
+  | 'bell'
+  | 'safehouse'
+  | 'police'
+  | 'safePath';
+
 export interface RouteScoreBreakdown {
   routeKm: number;
   cctvDensity: number;
@@ -58,6 +67,10 @@ export interface RouteScoreBreakdown {
   safehouseCount: number;
   policeCount: number;
   safePathOverlap: number;
+  crimeProneAreaCount: number;
+  scoredAxes: SafetyAxisName[];
+  unscoredAxes: SafetyAxisName[];
+  axisCoverage: number;
 }
 export interface RouteProvenance {
   kind: string;

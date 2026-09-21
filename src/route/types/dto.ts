@@ -1,4 +1,5 @@
 import { RouteTagVariant, RouteType } from "../../common/enums/route";
+import type { SafetyAxisName } from "../../common/types/types";
 
 export interface RoutePointResponseDto {
   lat: number;
@@ -44,6 +45,13 @@ export interface RouteScoreBreakdownResponseDto {
   safehouseCount: number;
   policeCount: number;
   safePathOverlap: number;
+  crimeProneAreaCount: number;
+  /** 점수를 만든 축. 백엔드 SafetyAxis 의 와이어 값. */
+  scoredAxes: SafetyAxisName[];
+  /** 주변에 자료가 없어 계산에서 뺀 축. */
+  unscoredAxes: SafetyAxisName[];
+  /** scoredAxes 가 가진 가중치 합(0~1). */
+  axisCoverage: number;
 }
 
 export interface RouteProvenanceResponseDto {
