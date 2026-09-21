@@ -45,6 +45,8 @@ export interface FetchSafeRoutesOptions {
   safetyPreference?: SafetyPreference;
   /** 요청 중단이 필요 없는 호출부(재탐색)는 생략한다. */
   signal?: AbortSignal;
+  /** 경로 이탈 재탐색이면 true — 백엔드가 외부 호출 예산을 달리 쓴다. */
+  reroute?: boolean;
 }
 
 interface RouteRequestDto {
@@ -53,6 +55,8 @@ interface RouteRequestDto {
   destination: LatLng & { name?: string };
   /** 미지정이면 키 생략 — 백엔드가 기본 성향을 적용한다. */
   safetyPreference?: SafetyPreference;
+  /** 최초 탐색이면 키 생략 — 백엔드 기본값이 false 다. */
+  reroute?: boolean;
 }
 
 function buildRequestBody(
@@ -70,6 +74,7 @@ function buildRequestBody(
       ...(destinationName ? { name: destinationName } : {}),
     },
     ...(safetyPreference ? { safetyPreference } : {}),
+    ...(options.reroute ? { reroute: true } : {}),
   };
 }
 

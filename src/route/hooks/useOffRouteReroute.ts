@@ -65,7 +65,7 @@ export function useOffRouteReroute(
       reroutingRef.current = true;
       void (async () => {
         try {
-          const routes: RouteOption[] = await fetchSafeRoutes(current, destination);
+          const routes: RouteOption[] = await fetchSafeRoutes(current, destination, { reroute: true });
           const next = pickRerouteRoute(routes, currentType);
           if (next) {
             onRerouted(next, current);
