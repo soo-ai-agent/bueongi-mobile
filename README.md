@@ -51,17 +51,19 @@ npx expo run:android   # 또는  npx expo run:ios   (Android Studio / Xcode 필�
 # 또는 EAS dev client:  npx eas build --profile development --platform android
 ```
 
-## 설정 (`app.json` → `expo.extra`)
+## 설정 (`.env` — `EXPO_PUBLIC_*` 환경변수)
 
-- `apiBaseUrl`: 장소·경로·위치 공유 API 주소. 실기기에서는 개발 PC의 LAN 주소나 배포 주소를 사용한다.
-- `webAppUrl`: Kakao 지도 WebView의 base URL. Kakao 콘솔에 등록된 HTTPS origin을 사용한다.
-- `kakaoJsKey`: Kakao 지도 JavaScript 키.
-- `admobInterstitialId`: 전면광고 단위 ID. 비우면 Google **테스트 전면광고**(`TestIds.INTERSTITIAL`)가 뜬다(계정/수익화 불요).
-- `admobNativeId`: 네이티브 고급형 광고 단위 ID(홈 하단 `NativeAdCard`). 비우면 Google **테스트 네이티브 광고**(`TestIds.NATIVE`)가 뜬다.
-- `react-native-google-mobile-ads.android_app_id` / `ios_app_id`: 현재 **Google 테스트 App ID**. 실서비스는 콘솔 값으로 교체.
+`.env.example` 을 복사해 `.env` 를 만든다. `.env` 는 커밋하지 않는다.
 
-> **광고 ID 두 종류**: "앱 ID"(`ca-app-pub-…~…`, 물결표)는 여기 `app.json`에, "광고 단위 ID"(`ca-app-pub-…/…`, 슬래시)는
-> 위 `extra`에 넣는다. 실 광고는 네이티브 앱에서만 렌더된다.
+- `EXPO_PUBLIC_API_BASE_URL`: 장소·경로·위치 공유 API 주소. dev 실행에서는 hostUri 로 자동 파생되고, 프로덕션 빌드에서만 이 값을 쓴다.
+- `EXPO_PUBLIC_WEB_APP_URL`: Kakao 지도 WebView의 base URL. Kakao 콘솔에 등록된 HTTPS origin을 사용한다.
+- `EXPO_PUBLIC_KAKAO_JS_KEY`: Kakao 지도 JavaScript 키.
+- `EXPO_PUBLIC_ADMOB_INTERSTITIAL_ID`: 전면광고 단위 ID. 비우면 Google **테스트 전면광고**(`TestIds.INTERSTITIAL`)가 뜬다(계정/수익화 불요).
+- `EXPO_PUBLIC_ADMOB_NATIVE_ID`: 네이티브 고급형 광고 단위 ID(홈 하단 `NativeAdCard`). 비우면 Google **테스트 네이티브 광고**(`TestIds.NATIVE`)가 뜬다.
+- `react-native-google-mobile-ads.android_app_id` / `ios_app_id`: `app.json` 플러그인 설정에 남는다. 현재 **Google 테스트 App ID**. 실서비스는 콘솔 값으로 교체.
+
+> **광고 ID 두 종류**: "앱 ID"(`ca-app-pub-…~…`, 물결표)는 `app.json` 플러그인에, "광고 단위 ID"(`ca-app-pub-…/…`, 슬래시)는
+> 위 `.env`에 넣는다. 실 광고는 네이티브 앱에서만 렌더된다.
 
 ## 백그라운드 위치 공유 (F1)
 

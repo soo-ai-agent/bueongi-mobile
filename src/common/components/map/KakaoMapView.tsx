@@ -69,7 +69,7 @@ export function KakaoMapView({
       <View style={[styles.fallback, style]}>
         <Text style={styles.fallbackText}>지도 키(kakaoJsKey)가 설정되지 않았습니다.</Text>
         <Text style={styles.fallbackHint}>
-          app.json extra.kakaoJsKey에 Kakao JS 키를 넣어주세요.
+          .env 의 EXPO_PUBLIC_KAKAO_JS_KEY 에 Kakao JS 키를 넣어주세요.
         </Text>
       </View>
     );
