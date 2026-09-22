@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect } from "@react-navigation/native";
 import {
   addSavedPlaceSlot, loadSavedPlaceSlots, MAX_SAVED_PLACE_SLOTS, removeSavedPlaceSlot,
   setSlotPlace, updateSavedPlaceSlotMeta

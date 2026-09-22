@@ -1,6 +1,6 @@
 import { useCallback, useRef } from "react";
 import { BackHandler, Platform } from "react-native";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect } from "@react-navigation/native";
 import { notify } from "../lib/notify";
 import { AppExitMessages } from "../enums/messages";
 

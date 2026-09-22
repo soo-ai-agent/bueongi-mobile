@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect } from "@react-navigation/native";
 import * as Location from "expo-location";
 import { loadSavedPlaceSlots } from "../../common/lib/appData";
 import { savedPlaceShortcuts } from "../components/HomeShortcuts";

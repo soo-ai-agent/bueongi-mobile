@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect } from "@react-navigation/native";
 import type { LatLng } from "../types/types";
 import { getLastKnownUserLocation, subscribeUserLocation } from "../lib/locationStore";
 
