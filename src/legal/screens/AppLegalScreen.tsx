@@ -1,19 +1,16 @@
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import type { RootStackParamList } from "../../common/types/navigationTypes";
+import { router } from "expo-router";
 import { OSS_LICENSES } from "../lib/ossLicenses";
 import { styles } from "./AppLegalScreen.styles";
 
-type Props = NativeStackScreenProps<RootStackParamList, "AppLegal">;
-
 /** 플레이스토어 정책·라이선스 고지 의무를 이행하는 화면 — 권한·외부 서비스·오픈소스 라이선스. */
-export function AppLegalScreen({ navigation }: Props) {
+export function AppLegalScreen() {
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.headerRow}>
-          <Pressable onPress={() => navigation.goBack()} accessibilityRole="button" accessibilityLabel="뒤로 가기">
+          <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="뒤로 가기">
             <Text style={styles.back}>‹</Text>
           </Pressable>
           <Text style={styles.title}>권한·라이선스 안내</Text>

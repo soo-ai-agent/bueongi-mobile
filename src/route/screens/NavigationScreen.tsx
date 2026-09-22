@@ -1,7 +1,7 @@
 import { spacing } from "../../common/lib/theme";
 import { Pressable, Text, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-context";
-import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { router } from "expo-router";
 import { KakaoMapView } from "../../common/components/map/KakaoMapView";
 import { EmergencySheet } from "../components/EmergencySheet";
 import { Confirm112Modal } from "../components/Confirm112Modal";
@@ -10,11 +10,9 @@ import { useNavigationScreen } from "../hooks/useNavigationScreen";
 import { useNavigationExit } from "../hooks/useNavigationExit";
 import { ShareStatus } from "../../share/hooks/useShareSession";
 import { ShareBannerMessages } from "../../share/enums/share";
-import type { RootStackParamList } from "../../common/types/navigationTypes";
+import type { ActiveRouteSelection } from "../lib/activeRouteSelection";
 
-type Props = NativeStackScreenProps<RootStackParamList, "Navigation">;
-
-export function NavigationScreen({ navigation, route }: Props) {
+export function NavigationScreen({ selection }: { selection: ActiveRouteSelection }) {
   const insets: EdgeInsets = useSafeAreaInsets();
   const {
     livePosition,
@@ -47,11 +45,11 @@ export function NavigationScreen({ navigation, route }: Props) {
     handleRegisterContact,
     handleShareLink,
     handleCheckInNotify,
-  } = useNavigationScreen(route.params, {
-    goToArrived: (destinationName) => navigation.replace("Arrived", { destinationName }),
-    goToEmergencyContacts: () => navigation.navigate("EmergencyContacts"),
+  } = useNavigationScreen(selection, {
+    goToArrived: (destinationName) => router.replace({ pathname: "/arrived", params: { destinationName } }),
+    goToEmergencyContacts: () => router.push("/emergency-contacts"),
     // 안내를 끝내면 홈으로 — 중간 화면(경로 상세)으로 되돌아가면 끝낸 안내가 다시 보인다.
-    leave: () => navigation.reset({ index: 0, routes: [{ name: "Home" }] }),
+    leave: () => router.dismissTo("/"),
   });
   const { confirmExit } = useNavigationExit(handleExit);
 

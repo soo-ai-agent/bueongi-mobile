@@ -1,22 +1,20 @@
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import type { RootStackParamList } from "../../common/types/navigationTypes";
+import { router, useLocalSearchParams } from "expo-router";
 import { showInterstitial } from "../../common/lib/ads/interstitial";
 import { NativeAdCard } from "../components/NativeAdCard";
 import { ADMOB_NATIVE_ID } from "../../common/lib/config";
 import { useArrivalComplete } from "../hooks/useArrivalComplete";
 import { styles } from "./ArrivalCompleteScreen.styles";
 
-type Props = NativeStackScreenProps<RootStackParamList, "Arrived">;
-
-export function ArrivalCompleteScreen({ navigation, route }: Props) {
-  const destinationName: string = route.params?.destinationName ?? "";
+export function ArrivalCompleteScreen() {
+  const params = useLocalSearchParams<{ destinationName?: string }>();
+  const destinationName: string = typeof params.destinationName === "string" ? params.destinationName : "";
   const { primaryContact, notifyArrival } = useArrivalComplete(destinationName);
 
   const goHome = () => {
     showInterstitial();
-    navigation.reset({ index: 0, routes: [{ name: "Home" }] });
+    router.dismissTo("/");
   };
 
   return (

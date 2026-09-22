@@ -5,18 +5,19 @@ import { hasSeenOnboarding } from "../lib/storage";
 import { warmUpUserLocation } from "../lib/locationStore";
 import { initializeAds } from "../lib/ads/admob";
 import { loadClientId } from "../lib/clientId";
-import type { RootStackParamList } from "../types/navigationTypes";
 
 const SPLASH_DURATION_MS: number = 3_000;
 
 export interface AppStartup {
   /** 준비 전에는 빈 문자열 — 그동안 화면은 스플래시를 띄운다. */
-  initialRoute: keyof RootStackParamList | "";
+  initialRoute: "Home" | "Onboarding" | "";
   /** 서버에 못 닿았다 — 스플래시가 안내와 다시 시도를 띄우고 앱으로 들어가지 않는다. */
   serverUnreachable: boolean;
   /** 스플래시 하단 표기줄. 보일 조각이 하나도 없으면 없음. */
   infoLine: string | null;
   retry: () => void;
+  /** 온보딩 완료 시 관문이 홈을 그리게 한다. */
+  enterHome: () => void;
 }
 
 function waitFor(durationMs: number): Promise<void> {
@@ -30,7 +31,7 @@ function waitFor(durationMs: number): Promise<void> {
  * 못 받으면 스플래시에 머문다 — 로그인·경로·공유가 전부 서버에 기대기 때문이다.
  */
 export function useAppStartup(): AppStartup {
-  const [initialRoute, setInitialRoute] = useState<keyof RootStackParamList | "">("");
+  const [initialRoute, setInitialRoute] = useState<"Home" | "Onboarding" | "">("");
   const [serverUnreachable, setServerUnreachable] = useState(false);
   const [infoLine, setInfoLine] = useState<string | null>(formatAppInfoLine(null));
   const [attempt, setAttempt] = useState(0);
@@ -75,5 +76,9 @@ export function useAppStartup(): AppStartup {
     setAttempt((previous) => previous + 1);
   };
 
-  return { initialRoute, serverUnreachable, infoLine, retry };
+  const enterHome = (): void => {
+    setInitialRoute("Home");
+  };
+
+  return { initialRoute, serverUnreachable, infoLine, retry, enterHome };
 }

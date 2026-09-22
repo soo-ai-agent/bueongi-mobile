@@ -1,35 +1,49 @@
 import { colors, spacing } from "../../common/lib/theme";
+import { useMemo } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-context";
-import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { router, useLocalSearchParams } from "expo-router";
 import { KakaoMapView } from "../../common/components/map/KakaoMapView";
 import { MapBackButton } from "../../common/components/map/MapBackButton";
 import { MissingDestination } from "../components/MissingDestination";
 import { styles } from "./RouteComparisonScreen.styles";
 import { setSelectedDestination } from "../../common/lib/appData";
 import { useRouteComparison } from "../hooks/useRouteComparison";
-import { type RouteOption } from "../../common/types/types";
-import type { RootStackParamList } from "../../common/types/navigationTypes";
+import { type LatLng, type NativeDestination, type RouteOption } from "../../common/types/types";
+import { decodeRouteParam, encodeRouteParam } from "../../common/lib/routeParams";
+import { setActiveRouteSelection } from "../lib/activeRouteSelection";
 import { countSafetySpots, type SafetySpotCount } from "../lib/safetySpotCounts";
 import { RouteScoreNote } from "../components/RouteScoreNote";
 import { useMapPoiCard, type MapPoiCard } from "../../common/hooks/useMapPoiCard";
 
-type Props = NativeStackScreenProps<RootStackParamList, "RouteComparison">;
-
-export function RouteComparisonScreen({ navigation, route }: Props) {
+export function RouteComparisonScreen() {
   const insets: EdgeInsets = useSafeAreaInsets();
   const poiCard: MapPoiCard = useMapPoiCard();
+  const params = useLocalSearchParams<{ destination?: string; manualOrigin?: string }>();
+  // URL 파라미터 문자열이 같으면 같은 객체를 유지한다 — 렌더마다 새 객체면 훅의 effect 가 무한 발화한다.
+  const paramDestination = useMemo(
+    () => decodeRouteParam<NativeDestination>(params.destination), [params.destination],
+  );
+  const paramManualOrigin = useMemo(
+    () => decodeRouteParam<LatLng>(params.manualOrigin), [params.manualOrigin],
+  );
   const {
     destination, origin, originLoading, originError, requestOrigin, routeOptions, routesLoading,
     routesError, reload, previewType, selectPreviewType, previewRoute, mapCenter, currentPosition,
     sheetHeight, measureSheet, mapMarkers,
     selectRoute
   } = useRouteComparison(
-    { destination: route.params?.destination, manualOrigin: route.params?.manualOrigin },
-    (option, selectedOrigin, selectedDestination) =>
-      navigation.navigate("RouteDetail", {
+    {
+      destination: paramDestination,
+      manualOrigin: paramManualOrigin,
+    },
+    (option, selectedOrigin, selectedDestination) => {
+      // 경로 좌표열·단계 목록은 URL 파라미터로 나르기엔 크다 — 보관소에 담고 이동한다.
+      setActiveRouteSelection({
         route: option, origin: selectedOrigin, destination: selectedDestination
-      }),
+      });
+      router.push("/route-detail");
+    },
   );
 
   if (!destination) {
@@ -39,7 +53,7 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
           <Pressable
             onPress={async () => {
               await setSelectedDestination();
-              navigation.navigate("PlaceSearch");
+              router.push("/place-search");
             }}
             accessibilityRole="button"
             style={({ pressed }) => [styles.cta, pressed && styles.pressed]}
@@ -69,12 +83,15 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
       <SafeAreaView pointerEvents="box-none" style={styles.headerSafe} edges={["top"]}>
         {!poiCard.open && (
           <View style={styles.header}>
-            <MapBackButton onPress={navigation.goBack} />
+            <MapBackButton onPress={() => router.back()} />
             <Pressable
               onPress={() =>
-                navigation.navigate("PlaceSearch", {
-                  keyword: destination.name,
-                  ...(origin ? { currentOrigin: origin } : {}),
+                router.push({
+                  pathname: "/place-search",
+                  params: {
+                    keyword: destination.name,
+                    ...(origin ? { currentOrigin: encodeRouteParam(origin) } : {}),
+                  },
                 })
               }
               accessibilityRole="button"
@@ -122,7 +139,7 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
                   )}
                 </Pressable>
                 <Pressable
-                  onPress={() => navigation.navigate("PlaceSearch", { asOrigin: true })}
+                  onPress={() => router.push({ pathname: "/place-search", params: { asOrigin: "true" } })}
                   accessibilityRole="button"
                   style={styles.linkButton}
                 >

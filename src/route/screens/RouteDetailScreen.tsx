@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { spacing } from "../../common/lib/theme";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-context";
-import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { router } from "expo-router";
 import { KakaoMapView } from "../../common/components/map/KakaoMapView";
 import type { MapMarker } from "../../common/types/map";
 import { MapBackButton } from "../../common/components/map/MapBackButton";
@@ -12,7 +12,7 @@ import { useSheetInset } from "../../common/hooks/useSheetInset";
 import { useMapPoiCard, type MapPoiCard } from "../../common/hooks/useMapPoiCard";
 
 import { type RouteMapPoi } from "../../common/types/types";
-import type { RootStackParamList } from "../../common/types/navigationTypes";
+import type { ActiveRouteSelection } from "../lib/activeRouteSelection";
 import { MapMarkerType } from "../../common/enums/map";
 function poiToMapMarker(poi: RouteMapPoi): MapMarker {
   return {
@@ -21,13 +21,11 @@ function poiToMapMarker(poi: RouteMapPoi): MapMarker {
   };
 }
 
-type Props = NativeStackScreenProps<RootStackParamList, "RouteDetail">;
-
-export function RouteDetailScreen({ navigation, route }: Props) {
+export function RouteDetailScreen({ selection }: { selection: ActiveRouteSelection }) {
   const insets: EdgeInsets = useSafeAreaInsets();
   const { sheetHeight, measureSheet } = useSheetInset();
   const poiCard: MapPoiCard = useMapPoiCard();
-  const { route: option, origin, destination } = route.params;
+  const { route: option, origin, destination } = selection;
 
   const mapMarkers: MapMarker[] = useMemo<MapMarker[]>(() => {
     const fromRoute = option.markers.map(poiToMapMarker);
@@ -47,7 +45,8 @@ export function RouteDetailScreen({ navigation, route }: Props) {
       : 0;
 
   const startNavigation = () => {
-    navigation.navigate("Navigation", { route: option, origin, destination });
+    // 이동 대상 선택은 이미 보관소(activeRouteSelection)에 있다 — 그대로 다음 화면이 꺼낸다.
+    router.push("/navigation");
   };
 
   return (
@@ -66,9 +65,9 @@ export function RouteDetailScreen({ navigation, route }: Props) {
       <SafeAreaView pointerEvents="box-none" style={styles.headerSafe} edges={["top"]}>
         {!poiCard.open && (
           <View style={styles.header}>
-            <MapBackButton onPress={navigation.goBack} />
+            <MapBackButton onPress={() => router.back()} />
             <Pressable
-              onPress={navigation.goBack}
+              onPress={() => router.back()}
               accessibilityRole="button"
               accessibilityLabel="경로 목록으로"
               style={({ pressed }) => [styles.listButton, pressed && styles.pressed]}

@@ -1,35 +1,42 @@
 import { colors } from "../../common/lib/theme";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { router, useLocalSearchParams } from "expo-router";
 import { styles } from "./PlaceSearchScreen.styles";
-import type { RootStackParamList } from "../../common/types/navigationTypes";
+import { decodeRouteParam, encodeRouteParam } from "../../common/lib/routeParams";
+import type { LatLng } from "../../common/types/types";
 import { usePlaceSearchScreen } from "../hooks/usePlaceSearchScreen";
 import { PlaceResultRow, PlaceResults } from "../components/PlaceResults";
 
-type Props = NativeStackScreenProps<RootStackParamList, "PlaceSearch">;
-
-export function PlaceSearchScreen({ navigation, route }: Props) {
-  const currentOrigin = route.params?.currentOrigin;
+export function PlaceSearchScreen() {
+  const params = useLocalSearchParams<{
+    saveAs?: string; asOrigin?: string; currentOrigin?: string; keyword?: string;
+  }>();
+  const currentOrigin = decodeRouteParam<LatLng>(params.currentOrigin);
   const {
     keyword, trimmed, changeKeyword, placeholder, saveLabel, results, recents, searching, problem,
     retry, selectPlace
   } = usePlaceSearchScreen(
     {
-      saveAs: route.params?.saveAs, asOrigin: Boolean(route.params?.asOrigin),
-      initialKeyword: route.params?.keyword ?? ""
+      saveAs: decodeRouteParam<{ slotId: string; label: string }>(params.saveAs),
+      asOrigin: params.asOrigin === "true",
+      initialKeyword: typeof params.keyword === "string" ? params.keyword : ""
     },
     {
+      // 출발지 선택으로 들어왔으면 경로 비교 화면이 스택에 살아 있다 — 새로 쌓지 않고 되돌아간다.
       goToRouteComparisonWithOrigin: (origin) =>
-        navigation.navigate({
-          name: "RouteComparison", params: { manualOrigin: origin }, merge: true
+        router.dismissTo({
+          pathname: "/route-comparison", params: { manualOrigin: encodeRouteParam(origin) }
         }),
       goToConfirmLocation: (destination) =>
-        navigation.navigate("ConfirmLocation", {
-          destination,
-          ...(currentOrigin ? { manualOrigin: currentOrigin } : {}),
+        router.push({
+          pathname: "/confirm-location",
+          params: {
+            destination: encodeRouteParam(destination),
+            ...(currentOrigin ? { manualOrigin: encodeRouteParam(currentOrigin) } : {}),
+          },
         }),
-      goBack: () => navigation.goBack(),
+      goBack: () => router.back(),
     },
   );
 
@@ -37,7 +44,7 @@ export function PlaceSearchScreen({ navigation, route }: Props) {
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
       <View style={styles.header}>
         <Pressable
-          onPress={() => navigation.goBack()}
+          onPress={() => router.back()}
           accessibilityRole="button"
           accessibilityLabel="뒤로 가기"
           style={styles.backButton}

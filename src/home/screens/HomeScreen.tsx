@@ -1,6 +1,6 @@
 import { Pressable, Text, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-context";
-import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { router } from "expo-router";
 import { spacing } from "../../common/lib/theme";
 import { styles } from "./HomeScreen.styles";
 
@@ -12,14 +12,12 @@ import { useSheetInset } from "../../common/hooks/useSheetInset";
 import { AppTab } from "../../common/enums/navigation";
 import { HomeShortcuts } from "../components/HomeShortcuts";
 import { setSelectedDestination } from "../../common/lib/appData";
+import { encodeRouteParam } from "../../common/lib/routeParams";
 import { useHomeScreen } from "../hooks/useHomeScreen";
-import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { MapMarkerType } from "../../common/enums/map";
 import { HomeIntro } from "../enums/homeIntro";
 
-type Props = NativeStackScreenProps<RootStackParamList, "Home">;
-
-export function HomeScreen({ navigation }: Props) {
+export function HomeScreen() {
   const insets: EdgeInsets = useSafeAreaInsets();
   const { here, hasCurrentLocation, heading, isMoving, shortcuts } = useHomeScreen();
   // 광고 높이만큼 지도 버튼을 올린다 — 광고가 버튼을 덮으면 현재 위치·나침반을 누를 수 없다.
@@ -50,7 +48,10 @@ export function HomeScreen({ navigation }: Props) {
         <View style={styles.topRow}>
           <Pressable
             onPress={() =>
-              navigation.navigate("PlaceSearch", hasCurrentLocation ? { currentOrigin: here } : {})
+              router.push({
+                pathname: "/place-search",
+                params: hasCurrentLocation ? { currentOrigin: encodeRouteParam(here) } : {},
+              })
             }
             accessibilityRole="button"
             accessibilityLabel="장소 검색"
@@ -66,9 +67,12 @@ export function HomeScreen({ navigation }: Props) {
           shortcuts={shortcuts}
           onSelect={async (shortcut) => {
             await setSelectedDestination(shortcut.place);
-            navigation.navigate("RouteComparison", {
-              destination: shortcut.place,
-              ...(hasCurrentLocation ? { manualOrigin: here } : {}),
+            router.push({
+              pathname: "/route-comparison",
+              params: {
+                destination: encodeRouteParam(shortcut.place),
+                ...(hasCurrentLocation ? { manualOrigin: encodeRouteParam(here) } : {}),
+              },
             });
           }}
         />

@@ -1,26 +1,27 @@
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { router } from "expo-router";
 import { BottomTabBar } from "../../common/components/layout/BottomTabBar";
 import { AdBanner } from "../../common/components/ads/AdBanner";
 import { AppTab } from "../../common/enums/navigation";
 import { SavedPlacesSection } from "../components/SavedPlacesSection";
-import type { RootStackParamList } from "../../common/types/navigationTypes";
+import { encodeRouteParam } from "../../common/lib/routeParams";
 import { styles } from "./SavedPlacesScreen.styles";
 import type { SavedPlaceSlot } from "../../common/types/types";
 
-type Props = NativeStackScreenProps<RootStackParamList, "SavedPlaces">;
-
-export function SavedPlacesScreen({ navigation }: Props) {
+export function SavedPlacesScreen() {
   const registerPlace = (slot: SavedPlaceSlot): void => {
-    navigation.navigate("PlaceSearch", { saveAs: { slotId: slot.id, label: slot.label } });
+    router.push({
+      pathname: "/place-search",
+      params: { saveAs: encodeRouteParam({ slotId: slot.id, label: slot.label }) },
+    });
   };
 
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
       <View style={styles.header}>
         <Pressable
-          onPress={() => navigation.goBack()}
+          onPress={() => router.back()}
           accessibilityRole="button"
           accessibilityLabel="뒤로 가기"
           style={styles.headerButton}

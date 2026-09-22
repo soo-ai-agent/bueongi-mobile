@@ -1,19 +1,16 @@
 import { colors } from "../../common/lib/theme";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { router } from "expo-router";
 import { styles } from "./EmergencyContactScreen.styles";
 import { BottomTabBar } from "../../common/components/layout/BottomTabBar";
 import { AppTab } from "../../common/enums/navigation";
 import { MAX_CONTACTS } from "../../common/lib/storage";
-import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { useEmergencyContacts } from "../hooks/useEmergencyContacts";
 import { FormModal } from "../../common/components/modal/FormModal";
 import { AdBanner } from "../../common/components/ads/AdBanner";
 
-type Props = NativeStackScreenProps<RootStackParamList, "EmergencyContacts">;
-
-export function EmergencyContactScreen({ navigation }: Props) {
+export function EmergencyContactScreen() {
   const {
     contacts, isAddFormOpen, name, phone, changeName, changePhone, openAddForm, cancelAddForm,
     submitContact, removeContactById
@@ -23,7 +20,7 @@ export function EmergencyContactScreen({ navigation }: Props) {
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
       <View style={styles.header}>
         <Pressable
-          onPress={() => navigation.goBack()}
+          onPress={() => router.back()}
           accessibilityRole="button"
           accessibilityLabel="뒤로 가기"
           style={styles.headerButton}
@@ -84,7 +81,7 @@ export function EmergencyContactScreen({ navigation }: Props) {
         )}
 
         <Pressable
-          onPress={() => navigation.navigate("AppLegal")}
+          onPress={() => router.push("/app-legal")}
           accessibilityRole="button"
           style={styles.legalLink}
         >
