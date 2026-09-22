@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
-import { KakaoMapView } from "./KakaoMapView";
-import { MapMarkerType } from "../../enums/map";
+import { KakaoMapView } from "../../../../src/common/components/map/KakaoMapView";
+import { MapMarkerType } from "../../../../src/common/enums/map";
 
 const injected: string[] = [];
 let webViewProps: Record<string, unknown> = {};

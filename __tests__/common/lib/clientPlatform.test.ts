@@ -1,6 +1,6 @@
 import { Platform } from "react-native";
 import * as Device from "expo-device";
-import { clientPlatform } from "./clientPlatform";
+import { clientPlatform } from "../../../src/common/lib/clientPlatform";
 
 jest.mock("expo-device", () => ({ isDevice: true }));
 

@@ -1,7 +1,7 @@
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
-import { ShareStatus } from "../enums/share";
-import { useShareSession, type ShareSession } from "./useShareSession";
-import type { ShareLocationLoopOptions } from "../services/shareLocationLoop";
+import { ShareStatus } from "../../../src/share/enums/share";
+import { useShareSession, type ShareSession } from "../../../src/share/hooks/useShareSession";
+import type { ShareLocationLoopOptions } from "../../../src/share/services/shareLocationLoop";
 
 const HOUR_MS: number = 60 * 60 * 1000;
 let mockStored: { token: string; ownerSecret: string; shareUrl: string; expiresAt: string } | undefined;
@@ -9,8 +9,8 @@ let mockCreateCalls: number = 0;
 let mockLoopOptions: ShareLocationLoopOptions | undefined;
 let mockDisclosureAsked: number = 0;
 
-jest.mock("../api/share", () => {
-  const actual = jest.requireActual("../api/share");
+jest.mock("../../../src/share/api/share", () => {
+  const actual = jest.requireActual("../../../src/share/api/share");
   return {
     ...actual,
     createShare: () => {
@@ -24,22 +24,22 @@ jest.mock("../api/share", () => {
     getShareWatching: () => Promise.resolve(false),
   };
 });
-jest.mock("../services/shareLocationLoop", () => ({
+jest.mock("../../../src/share/services/shareLocationLoop", () => ({
   startShareLocationLoop: (_token: string, options: ShareLocationLoopOptions) => {
     mockLoopOptions = options;
     return { stop: () => {}, isRunning: () => true };
   },
 }));
-jest.mock("../../common/lib/appData", () => ({
+jest.mock("../../../src/common/lib/appData", () => ({
   loadActiveShare: () => Promise.resolve(mockStored),
   saveActiveShare: () => Promise.resolve(true),
   clearActiveShare: () => Promise.resolve(true),
 }));
-jest.mock("../api/backgroundShareLocation", () => ({
+jest.mock("../../../src/share/api/backgroundShareLocation", () => ({
   startBackgroundShareLocation: () => Promise.resolve(),
   stopBackgroundShareLocation: () => Promise.resolve(),
 }));
-jest.mock("../services/backgroundShareDisclosure", () => ({
+jest.mock("../../../src/share/services/backgroundShareDisclosure", () => ({
   ensureBackgroundShareLocationPermission: () => {
     mockDisclosureAsked += 1;
     return Promise.resolve(true);

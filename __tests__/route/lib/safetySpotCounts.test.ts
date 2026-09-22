@@ -1,6 +1,6 @@
-import { countSafetySpots, totalSafetySpots } from "./safetySpotCounts";
-import { MapMarkerType } from "../../common/enums/map";
-import type { RouteMapPoi } from "../../common/types/types";
+import { countSafetySpots, totalSafetySpots } from "../../../src/route/lib/safetySpotCounts";
+import { MapMarkerType } from "../../../src/common/enums/map";
+import type { RouteMapPoi } from "../../../src/common/types/types";
 
 function marker(type: MapMarkerType): RouteMapPoi {
   return {

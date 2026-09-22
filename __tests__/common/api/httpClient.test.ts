@@ -1,5 +1,5 @@
 import { AxiosError, type AxiosAdapter } from "axios";
-import { ApiError, createHttpClient, isCanceledRequest } from "./httpClient";
+import { ApiError, createHttpClient, isCanceledRequest } from "../../../src/common/api/httpClient";
 
 /**
  * 서버가 준 응답을 흉내 내는 어댑터 — 실제 네트워크 없이 인터셉터 계약만 확인한다.

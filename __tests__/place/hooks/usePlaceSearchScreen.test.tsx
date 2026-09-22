@@ -1,10 +1,10 @@
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
-import { usePlaceSearchScreen } from "./usePlaceSearchScreen";
+import { usePlaceSearchScreen } from "../../../src/place/hooks/usePlaceSearchScreen";
 
-jest.mock("./usePlaceSearch", () => ({
+jest.mock("../../../src/place/hooks/usePlaceSearch", () => ({
   usePlaceSearch: () => ({ results: [], searching: false, problem: false, retry: () => {} }),
 }));
-jest.mock("../../common/lib/appData", () => ({
+jest.mock("../../../src/common/lib/appData", () => ({
   loadRecentDestinations: () => Promise.resolve([]),
   setSlotPlace: () => Promise.resolve({ result: "saved" }),
   setSelectedDestination: () => Promise.resolve(),

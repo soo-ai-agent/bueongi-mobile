@@ -1,7 +1,7 @@
 import type { AxiosAdapter, InternalAxiosRequestConfig } from "axios";
-import { httpClient } from "../../common/api/httpClient";
-import { fetchSafeRoutes } from "./routes";
-import { MapMarkerType } from "../../common/enums/map";
+import { httpClient } from "../../../src/common/api/httpClient";
+import { fetchSafeRoutes } from "../../../src/route/api/routes";
+import { MapMarkerType } from "../../../src/common/enums/map";
 
 const realAdapter = httpClient.defaults.adapter;
 

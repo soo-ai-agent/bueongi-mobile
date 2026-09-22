@@ -1,4 +1,4 @@
-import { computeRouteRemaining, formatDistanceKo, parseEtaMinutes } from "./routeProgress";
+import { computeRouteRemaining, formatDistanceKo, parseEtaMinutes } from "../../../src/route/lib/routeProgress";
 
 // 경로 총합 1,000m / 900s → 페이스 0.9초/m.
 const TOTAL = { distanceM: 1000, timeS: 900 };

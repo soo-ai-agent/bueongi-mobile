@@ -1,5 +1,5 @@
-import { projectOntoPath, remainingPath } from "./geo";
-import type { LatLng } from "../types/types";
+import { projectOntoPath, remainingPath } from "../../../src/common/utils/geo";
+import type { LatLng } from "../../../src/common/types/types";
 
 const BASE: LatLng = { lat: 37.5665, lng: 126.978 };
 /** 위도 0.0005도 ≈ 55.7m — 10점이면 약 500m 짜리 직선 경로가 된다. */

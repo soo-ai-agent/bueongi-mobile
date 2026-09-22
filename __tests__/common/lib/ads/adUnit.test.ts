@@ -1,4 +1,4 @@
-import { resolveAdUnitId } from "./adUnit";
+import { resolveAdUnitId } from "../../../../src/common/lib/ads/adUnit";
 
 const TEST_ID = "ca-app-pub-3940256099942544/6300978111";
 const REAL_ID = "ca-app-pub-3637764302304393/3950671065";

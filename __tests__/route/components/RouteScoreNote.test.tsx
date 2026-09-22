@@ -1,7 +1,7 @@
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { Text } from "react-native";
-import { RouteScoreNote } from "./RouteScoreNote";
-import { RouteScoreMessages } from "../enums/routeScore";
+import { RouteScoreNote } from "../../../src/route/components/RouteScoreNote";
+import { RouteScoreMessages } from "../../../src/route/enums/routeScore";
 
 function renderNote(): ReactTestRenderer {
   let tree: ReactTestRenderer | undefined;

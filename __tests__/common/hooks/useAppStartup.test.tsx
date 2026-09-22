@@ -1,19 +1,19 @@
 import { act, create } from "react-test-renderer";
-import { AppInfoOutcome } from "../enums/appInfo";
-import type { AppInfoResult } from "../types/appInfo";
-import { useAppStartup, type AppStartup } from "./useAppStartup";
+import { AppInfoOutcome } from "../../../src/common/enums/appInfo";
+import type { AppInfoResult } from "../../../src/common/types/appInfo";
+import { useAppStartup, type AppStartup } from "../../../src/common/hooks/useAppStartup";
 
 // jest.mock 팩토리는 mock 접두 변수만 참조할 수 있다 — 케이스마다 결과를 갈아 끼우려 여기 둔다.
 let mockResult: AppInfoResult = { outcome: AppInfoOutcome.UNREACHABLE };
 
-jest.mock("../services/appInfo", () => ({
+jest.mock("../../../src/common/services/appInfo", () => ({
   loadAppInfo: () => Promise.resolve(mockResult),
   formatAppInfoLine: () => "앱 v1.0.0",
 }));
-jest.mock("../lib/storage", () => ({ hasSeenOnboarding: () => Promise.resolve(true) }));
-jest.mock("../lib/locationStore", () => ({ warmUpUserLocation: () => {} }));
-jest.mock("../lib/ads/admob", () => ({ initializeAds: () => {} }));
-jest.mock("../lib/clientId", () => ({ loadClientId: () => Promise.resolve("c1") }));
+jest.mock("../../../src/common/lib/storage", () => ({ hasSeenOnboarding: () => Promise.resolve(true) }));
+jest.mock("../../../src/common/lib/locationStore", () => ({ warmUpUserLocation: () => {} }));
+jest.mock("../../../src/common/lib/ads/admob", () => ({ initializeAds: () => {} }));
+jest.mock("../../../src/common/lib/clientId", () => ({ loadClientId: () => Promise.resolve("c1") }));
 
 let startup: AppStartup;
 

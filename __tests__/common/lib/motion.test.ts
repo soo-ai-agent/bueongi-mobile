@@ -1,4 +1,4 @@
-import { resolveSpeedMps } from "./motion";
+import { resolveSpeedMps } from "../../../src/common/lib/motion";
 
 const FROM = { lat: 37.5, lng: 127.0 };
 // 위도 0.00009도 ≈ 10m.

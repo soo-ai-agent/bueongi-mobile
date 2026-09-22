@@ -1,9 +1,9 @@
 import { AxiosError, type AxiosAdapter, type InternalAxiosRequestConfig } from "axios";
-import { httpClient } from "../../common/api/httpClient";
+import { httpClient } from "../../../src/common/api/httpClient";
 import {
   createShare, endShare, getShareWatching, isShareExpired, ShareExpiredError, updateShareLocation
-} from "./share";
-import { ShareExpiresHours } from "../enums/share";
+} from "../../../src/share/api/share";
+import { ShareExpiresHours } from "../../../src/share/enums/share";
 
 interface SentRequest {
   url: string;

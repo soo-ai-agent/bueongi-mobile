@@ -1,9 +1,9 @@
 /**
  * @jest-environment jsdom
  */
-import { buildKakaoMapHtml } from "./kakaoMapHtml";
-import { MapMarkerType, MapWebViewMessageType } from "../enums/map";
-import type { MapRenderPayload } from "../types/map";
+import { buildKakaoMapHtml } from "../../../src/common/lib/kakaoMapHtml";
+import { MapMarkerType, MapWebViewMessageType } from "../../../src/common/enums/map";
+import type { MapRenderPayload } from "../../../src/common/types/map";
 
 interface MapDocumentWindow {
   /** SDK 대역이라 실제 카카오 타입을 흉내 내지 않는다 — 문서가 쓰는 것만 채운다. */
