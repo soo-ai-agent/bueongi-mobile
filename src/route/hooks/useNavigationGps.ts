@@ -10,7 +10,6 @@ import {
 import { haversineMeters } from "../../common/utils/geo";
 import type { LatLng, NavStep } from "../../common/types/types";
 
-/** 다음 단계 지점 접근 판정 반경(m) — 이 안에 들어오면 단계를 전진한다. */
 const STEP_ADVANCE_METERS: number = 15;
 /** 이동 판정 속도(m/s). 켜지는 문턱과 꺼지는 문턱을 벌려 걷다 멈출 때 표시가 깜빡이지 않게 한다. */
 const MOVING_ON_MPS: number = 0.7;
@@ -35,11 +34,7 @@ interface NavigationGpsState {
   resetStepIndex: () => void;
 }
 
-/**
- * 길안내 GPS 추적의 단일책임 훅 — 위치는 싱글톤 저장소(locationStore) 구독으로 받고,
- * 방위 구독과 다음 단계 전진을 소유한다. 권한·추적 실패는 조용히 삼키지 않고 Alert 로 알린다.
- * 구독은 마운트 시 1회 — 단계 전진은 함수형 업데이트(+stepsRef)로 최신 상태를 읽는다.
- */
+/** 구독은 마운트 시 1회 — 단계 전진은 함수형 업데이트(+stepsRef)로 최신 상태를 읽는다. */
 export function useNavigationGps({
   initialPosition, steps, onGeoFix
 }: NavigationGpsParams): NavigationGpsState {

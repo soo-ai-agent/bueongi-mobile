@@ -1,6 +1,5 @@
 import { MapMarkerType } from "../enums/map";
 
-/** 마커 테두리 색. 모든 종류가 값을 갖는다. */
 export const MARKER_BORDER: Record<MapMarkerType, string> = {
   [MapMarkerType.CCTV]: "#34d399",
   [MapMarkerType.BELL]: "#f87171",

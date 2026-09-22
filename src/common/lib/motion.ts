@@ -7,7 +7,6 @@ const MAX_GAP_S: number = 30;
 export interface SpeedInput {
   /** OS 가 보고한 속도(m/s). 안드로이드는 속도를 모를 때 0 을 주므로 0 은 "모름"으로 다룬다. */
   reportedMps: number | undefined;
-  // 첫 fix 면 직전 위치가 없다.
   previous: LatLng | undefined;
   current: LatLng;
   elapsedS: number;

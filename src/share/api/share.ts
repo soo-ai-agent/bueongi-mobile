@@ -116,4 +116,3 @@ export async function getShareWatching(token: string, ownerSecret: string): Prom
   const dto = response.data as ShareWatchingResponseDto;
   return dto.watching;
 }
-// 위치 미획득이면 undefined — 그 틱의 전송은 건너뛴다.

@@ -84,7 +84,6 @@ export function buildKakaoMapHtml(jsKey: string): string {
     /* 지도가 돌아도 부엉이와 말풍선은 서 있어야 읽힌다 — 지도 회전만큼 되돌린다.
        방향 삼각형은 여기 들어가지 않는다(지도와 함께 돌아야 가리키는 곳이 맞다). */
     .owl-body{position:absolute;inset:0;transform-origin:50% 45%;transition:transform .6s ease-out;}
-    /* 경로 진행 방향 화살표 — 선 위에 띄엄띄엄 놓아 어느 쪽으로 가는지 한눈에 보이게 한다. */
     /* 폭(좌우 3px+3px = 6px)이 선 두께(8px)보다 좁아야 선 밖으로 삐져나오지 않는다.
        같은 이유로 그림자도 넣지 않는다 — 선 밖으로 번진다. */
     .path-arrow{width:0;height:0;border-left:3px solid transparent;border-right:3px solid transparent;
@@ -123,7 +122,6 @@ export function buildKakaoMapHtml(jsKey: string): string {
     var overlays = [];
     var line = null;
     var selectedMarkerKey = null;
-    // 첫 위치가 오기 전에는 없다.
     var meOverlay = null;
     var meEl = null;
     // 화면에 실제로 적용한 각도 — 359° 에서 1° 로 갈 때 뒤로 한 바퀴 돌지 않게 이어서 센다.
@@ -557,7 +555,6 @@ export function buildKakaoMapHtml(jsKey: string): string {
         map = new kakao.maps.Map(document.getElementById('map'), {
           center: new kakao.maps.LatLng(start.center.lat, start.center.lng), level: start.level || 4
         });
-        // 손으로 끌거나 확대/축소하면 그 화면을 유지한다(따라가기 해제).
         kakao.maps.event.addListener(map, 'dragstart', function () { followsUser = false; });
         kakao.maps.event.addListener(map, 'zoom_start', function () { followsUser = false; });
         render(start);

@@ -183,7 +183,6 @@ export function useNavigationScreen(
       active = false;
     };
   }, []);
-  // 실시간 GPS 추적(위치·방위·단계 전진·권한 알림)은 단일책임 훅이 소유한다.
   const { livePosition, heading, courseDeg, currentStepIdx, resetStepIndex } = useNavigationGps({
     initialPosition: origin, steps, onGeoFix: onOffRouteGeoFix
   });

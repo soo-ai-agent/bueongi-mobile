@@ -76,7 +76,6 @@ export function HomeScreen({ navigation }: Props) {
 
       {/* 광고는 하단 탭 바로 위 — 지도를 덮지 않는 좁은 띠 자리라 앵커 배너를 쓴다.
           탭 바가 절대 배치라 그 높이(spacing(22))만큼 띄워 겹치지 않게 한다. */}
-      {/* 광고 띠는 탭 바 바로 위에 붙는다 — 둘이 이어져 하나의 하단 영역으로 읽힌다. */}
       <View
         style={[styles.adSlot, { bottom: insets.bottom + TAB_BAR_HEIGHT }]}
         onLayout={measureAd}

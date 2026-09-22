@@ -37,7 +37,6 @@ export interface UserLocationListener {
   onError: (error: Error) => void;
 }
 
-// 앱 시작 후 첫 fix 전에는 캐시가 없다.
 let lastFix: LatLng | undefined;
 let lastFixAtMs: number = 0;
 let lastSpeedMps: number = 0;
@@ -45,7 +44,6 @@ let lastAccuracyM: number | undefined;
 // 멈춰 있으면 방향을 모르는 게 정상이다.
 let lastCourseDeg: number | undefined;
 const listeners = new Set<UserLocationListener>();
-// watch 미가동 상태가 기본이라 없음이 정상값이다.
 let watchSubscription: Location.LocationSubscription | undefined;
 let watchStarting: boolean = false;
 let seedStarted: boolean = false;

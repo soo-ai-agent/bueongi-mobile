@@ -3,10 +3,7 @@ import {
   SHARE_LOCATION_INTERVAL_MS, ShareExpiredError, updateShareLocation, type ShareRemaining
 } from "../api/share";
 
-/**
- * 위치 전송 루프 — 5초마다 현재 위치·잔여값을 서버로 보낸다(업무 오케스트레이션).
- * 엔드포인트 1:1 요청 함수(api/share)와 달리 재시도·만료·중단 정책을 소유하므로 services 에 둔다.
- */
+/** 위치 미획득이면 undefined — 그 틱의 전송은 건너뛴다. */
 export type LocationProvider = () => Promise<LatLng | undefined> | LatLng | undefined;
 
 export interface ShareLocationLoopOptions {

@@ -31,7 +31,6 @@ let homeLocationFailureNotified = false;
 export function useHomeScreen(): HomeScreenState {
   // 홈은 스택 뿌리 — 뒤로가기 첫 누름엔 종료 안내 토스트, 2초 안 재누름만 종료.
   useDoubleBackExit();
-  // 위치는 싱글톤 저장소 구독 — 캐시로 즉시 중심을 잡고 이어지는 fix 로 따라간다.
   // 위치 획득이 실패해도 홈은 그대로 쓸 수 있어야 한다(안전 앱).
   const { position, isMoving, error } = useUserLocation();
   const [heading, setHeading] = useState(0);

@@ -4,7 +4,6 @@ import { MapBackButtonSize } from "../../enums/map";
 
 interface Props {
   onPress: () => void;
-  // 생략하면 기본 크기로 그린다.
   size?: MapBackButtonSize;
 }
 
