@@ -17,7 +17,7 @@ export const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 12 },
   icon: { width: 48, height: 48, borderRadius: 12 },
   textCol: { flex: 1 },
-  headline: { color: "#f1f5f9", fontSize: 14, fontWeight: "700" },
+  headline: { color: colors.text, fontSize: 14, fontWeight: "700" },
   body: { color: colors.textDim, fontSize: 12, marginTop: 2 },
   media: { width: "100%", height: 140, borderRadius: 16 },
   cta: {
