@@ -56,10 +56,10 @@ export function HomeScreen({ navigation }: Props) {
             accessibilityLabel="장소 검색"
             style={({ pressed }) => [styles.searchTrigger, pressed && styles.pressed]}
           >
+            <Text style={styles.searchTriggerText}>어디로 가시나요?</Text>
             <View style={styles.searchIconWrap}>
               <Text style={styles.searchIcon}>🔍</Text>
             </View>
-            <Text style={styles.searchTriggerText}>어디로 가시나요?</Text>
           </Pressable>
         </View>
         <HomeShortcuts

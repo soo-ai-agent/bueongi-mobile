@@ -45,7 +45,6 @@ export function PlaceSearchScreen({ navigation, route }: Props) {
           <Text style={styles.backButtonText}>‹</Text>
         </Pressable>
         <View style={styles.searchBar}>
-          <Text style={styles.searchIcon}>🔍</Text>
           <TextInput
             autoFocus
             placeholder={placeholder}
@@ -64,6 +63,7 @@ export function PlaceSearchScreen({ navigation, route }: Props) {
               <Text style={styles.clearIcon}>✕</Text>
             </Pressable>
           )}
+          <Text style={styles.searchIcon}>🔍</Text>
         </View>
       </View>
 
