@@ -1,7 +1,8 @@
-import { Pressable, Text, View } from "react-native";
+import { Image, Pressable, Text, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { spacing } from "../../common/lib/theme";
+import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 import { styles } from "./HomeScreen.styles";
 
 import { KakaoMapView } from "../../common/components/map/KakaoMapView";
@@ -56,6 +57,7 @@ export function HomeScreen({ navigation }: Props) {
             accessibilityLabel="장소 검색"
             style={({ pressed }) => [styles.searchTrigger, pressed && styles.pressed]}
           >
+            <Image source={{ uri: OWL_STATIC_DATA_URI }} style={styles.searchOwl} />
             <Text style={styles.searchTriggerText}>어디로 가시나요?</Text>
             <View style={styles.searchIconWrap}>
               <Text style={styles.searchIcon}>🔍</Text>

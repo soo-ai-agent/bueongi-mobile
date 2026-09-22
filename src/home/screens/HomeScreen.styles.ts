@@ -18,6 +18,7 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.panel, borderWidth: 1, borderColor: "rgba(16,185,129,0.4)",
     borderRadius: radius.md, paddingHorizontal: spacing(3), paddingVertical: spacing(2)
   },
+  searchOwl: { width: 34, height: 34 },
   searchIconWrap: {
     width: 34, height: 34, borderRadius: radius.full, backgroundColor: "rgba(16,185,129,0.15)",
     alignItems: "center", justifyContent: "center"
