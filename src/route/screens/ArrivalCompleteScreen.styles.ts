@@ -20,12 +20,12 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.primary, borderRadius: radius.full, alignItems: "center",
     justifyContent: "center", borderWidth: 3, borderColor: colors.bgElevated
   },
-  checkMark: { color: "#ffffff", fontSize: 16, fontWeight: "800" },
+  checkMark: { color: colors.white, fontSize: 16, fontWeight: "800" },
   title: {
     color: colors.text, fontSize: 24, fontWeight: "800", marginBottom: spacing(2)
   },
   subtitle: {
-    color: "#cbd5e1", fontSize: 16, lineHeight: 24, textAlign: "center"
+    color: colors.textSoft, fontSize: 16, lineHeight: 24, textAlign: "center"
   },
   cta: {
     width: "100%", height: 56, backgroundColor: colors.primary, borderRadius: radius.lg,

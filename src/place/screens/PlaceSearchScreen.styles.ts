@@ -11,7 +11,7 @@ export const styles = StyleSheet.create({
     width: 40, height: 40, alignItems: "center", justifyContent: "center"
   },
   backButtonText: {
-    color: "#cbd5e1", fontSize: 32, lineHeight: 32, fontWeight: "600"
+    color: colors.textSoft, fontSize: 32, lineHeight: 32, fontWeight: "600"
   },
   searchBar: {
     flex: 1, flexDirection: "row", alignItems: "center", gap: spacing(2),
@@ -27,7 +27,7 @@ export const styles = StyleSheet.create({
     borderWidth: 1, borderColor: "rgba(59,130,246,0.2)", paddingHorizontal: spacing(4),
     paddingVertical: spacing(3), borderRadius: radius.md
   },
-  saveNoticeText: { color: "#cbd5e1", fontSize: 14, lineHeight: 20 },
+  saveNoticeText: { color: colors.textSoft, fontSize: 14, lineHeight: 20 },
   saveNoticeStrong: { color: colors.blue, fontWeight: "700" },
   section: { padding: spacing(6), gap: spacing(2) },
   sectionTitle: {

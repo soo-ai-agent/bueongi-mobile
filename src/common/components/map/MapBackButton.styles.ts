@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { radius } from "../../lib/theme";
+import { colors, radius } from "../../lib/theme";
 
 export const styles = StyleSheet.create({
   button: {
@@ -10,7 +10,7 @@ export const styles = StyleSheet.create({
     width: 48, height: 48, backgroundColor: "rgba(51,65,85,0.9)"
   },
   text: {
-    color: "#e2e8f0", fontSize: 28, lineHeight: 28, fontWeight: "600"
+    color: colors.textLight, fontSize: 28, lineHeight: 28, fontWeight: "600"
   },
   largeText: {
     fontSize: 30, lineHeight: 30

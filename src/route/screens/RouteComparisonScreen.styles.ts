@@ -39,7 +39,7 @@ export const styles = StyleSheet.create({
     borderRadius: radius.lg, padding: spacing(5), gap: spacing(2)
   },
   originTitle: { color: colors.text, fontSize: 17, fontWeight: "800" },
-  originDesc: { color: "#cbd5e1", fontSize: 14, lineHeight: 20 },
+  originDesc: { color: colors.textSoft, fontSize: 14, lineHeight: 20 },
   errorText: {
     color: colors.rose, fontSize: 14, lineHeight: 20, marginTop: spacing(1)
   },
@@ -58,7 +58,7 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.blue, borderRadius: radius.md, paddingHorizontal: spacing(5),
     paddingVertical: spacing(3)
   },
-  retryButtonText: { color: "#ffffff", fontSize: 14, fontWeight: "700" },
+  retryButtonText: { color: colors.white, fontSize: 14, fontWeight: "700" },
   optionCard: {
     backgroundColor: colors.panel, borderWidth: 1, borderColor: colors.panelSoft,
     borderRadius: radius.lg, padding: spacing(4), gap: spacing(2)
@@ -88,7 +88,7 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.bgElevated, borderRadius: radius.sm, paddingHorizontal: spacing(2),
     paddingVertical: 4
   },
-  tagText: { color: "#cbd5e1", fontSize: 12, fontWeight: "600" },
+  tagText: { color: colors.textSoft, fontSize: 12, fontWeight: "600" },
   safetySpotRow: {
     flexDirection: "row", flexWrap: "wrap", gap: spacing(2), marginTop: spacing(1)
   },
@@ -96,7 +96,7 @@ export const styles = StyleSheet.create({
     backgroundColor: "rgba(71,85,105,0.5)", borderRadius: radius.sm, paddingHorizontal: spacing(2),
     paddingVertical: 4
   },
-  safetySpotChipText: { color: "#e2e8f0", fontSize: 11, fontWeight: "600" },
+  safetySpotChipText: { color: colors.textLight, fontSize: 11, fontWeight: "600" },
   cta: {
     width: "100%", height: 52, backgroundColor: colors.primary, borderRadius: radius.md,
     alignItems: "center", justifyContent: "center", marginTop: spacing(2)

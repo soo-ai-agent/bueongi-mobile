@@ -34,7 +34,7 @@ export const styles = StyleSheet.create({
   endpointText: { color: colors.textDim, fontSize: 14, fontWeight: "600" },
   titleRow: { gap: spacing(1) },
   routeName: { color: colors.text, fontSize: 24, fontWeight: "800" },
-  routeMeta: { color: "#cbd5e1", fontSize: 16, fontWeight: "600" },
+  routeMeta: { color: colors.textSoft, fontSize: 16, fontWeight: "600" },
   routeTime: { color: colors.blue },
   scoreBadge: {
     flexDirection: "row", alignItems: "center", gap: spacing(2), alignSelf: "flex-start",

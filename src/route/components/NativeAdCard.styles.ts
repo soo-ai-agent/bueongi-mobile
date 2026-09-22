@@ -10,7 +10,7 @@ export const styles = StyleSheet.create({
   },
   header: { flexDirection: "row", alignItems: "center", gap: 8 },
   badge: {
-    color: "#fcd34d", backgroundColor: "rgba(245,158,11,0.15)", fontSize: 10, fontWeight: "800",
+    color: colors.amberLight, backgroundColor: "rgba(245,158,11,0.15)", fontSize: 10, fontWeight: "800",
     paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, overflow: "hidden"
   },
   advertiser: { color: colors.textDim, fontSize: 12 },

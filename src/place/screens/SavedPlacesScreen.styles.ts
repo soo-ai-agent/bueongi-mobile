@@ -13,7 +13,7 @@ export const styles = StyleSheet.create({
     width: 40, height: 40, alignItems: "center", justifyContent: "center"
   },
   headerButtonText: {
-    color: "#cbd5e1", fontSize: 32, lineHeight: 32, fontWeight: "600"
+    color: colors.textSoft, fontSize: 32, lineHeight: 32, fontWeight: "600"
   },
   headerTitle: { color: colors.text, fontSize: 18, fontWeight: "700" },
   // 광고는 탭 바 바로 위에 띄운다 — 목록 끝이 광고에 가리지 않게 아래 여백을 그만큼 준다.

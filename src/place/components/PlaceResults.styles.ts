@@ -31,6 +31,6 @@ export const styles = StyleSheet.create({
     marginTop: spacing(1), backgroundColor: colors.blue, borderRadius: radius.md,
     paddingHorizontal: spacing(5), paddingVertical: spacing(3)
   },
-  retryButtonText: { color: "#ffffff", fontSize: 14, fontWeight: "700" },
+  retryButtonText: { color: colors.white, fontSize: 14, fontWeight: "700" },
   pressed: { opacity: 0.85 },
 });

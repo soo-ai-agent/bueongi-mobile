@@ -13,7 +13,7 @@ export const styles = StyleSheet.create({
     width: 40, height: 40, alignItems: "center", justifyContent: "center"
   },
   headerButtonText: {
-    color: "#cbd5e1", fontSize: 32, lineHeight: 32, fontWeight: "600"
+    color: colors.textSoft, fontSize: 32, lineHeight: 32, fontWeight: "600"
   },
   headerTitle: { color: colors.text, fontSize: 18, fontWeight: "700" },
   // 광고는 탭 바 바로 위에 띄운다 — 목록 끝이 광고에 가리지 않게 아래 여백을 그만큼 준다.
@@ -29,7 +29,7 @@ export const styles = StyleSheet.create({
     borderColor: "rgba(59,130,246,0.2)", padding: spacing(4), borderRadius: radius.md
   },
   noticeIcon: { color: colors.blue, fontSize: 16, marginTop: 1 },
-  noticeText: { flex: 1, color: "#cbd5e1", fontSize: 14, lineHeight: 21 },
+  noticeText: { flex: 1, color: colors.textSoft, fontSize: 14, lineHeight: 21 },
   sectionTitle: { color: colors.text, fontSize: 16, fontWeight: "800" },
   emptyText: {
     textAlign: "center", color: colors.textDim, fontSize: 14, paddingVertical: spacing(6)
@@ -87,7 +87,7 @@ export const styles = StyleSheet.create({
     alignItems: "center", justifyContent: "center"
   },
   addButtonPlus: { color: colors.blue, fontSize: 26, lineHeight: 28 },
-  addButtonLabel: { color: "#cbd5e1", fontWeight: "700", fontSize: 15 },
+  addButtonLabel: { color: colors.textSoft, fontWeight: "700", fontSize: 15 },
   legalLink: {
     marginTop: spacing(6), paddingVertical: spacing(3), alignItems: "center"
   },

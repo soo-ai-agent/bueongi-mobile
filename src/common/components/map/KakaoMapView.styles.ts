@@ -18,7 +18,7 @@ export const styles = StyleSheet.create({
   // 확대·축소는 짝이라 한 알약으로 붙이고, 위치·나침반과는 사이를 띄운다.
   zoomGroup: {
     width: 46, borderRadius: 23, overflow: "hidden", backgroundColor: "rgba(30,41,59,0.94)",
-    borderWidth: 1, borderColor: colors.panelSoft, shadowColor: "#000000", shadowOpacity: 0.3,
+    borderWidth: 1, borderColor: colors.panelSoft, shadowColor: colors.black, shadowOpacity: 0.3,
     shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 5
   },
   zoomButton: { height: 44, alignItems: "center", justifyContent: "center" },
@@ -29,7 +29,7 @@ export const styles = StyleSheet.create({
   controlButton: {
     width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center",
     backgroundColor: "rgba(30,41,59,0.94)", borderWidth: 1, borderColor: colors.panelSoft,
-    shadowColor: "#000000", shadowOpacity: 0.3, shadowRadius: 6,
+    shadowColor: colors.black, shadowOpacity: 0.3, shadowRadius: 6,
     shadowOffset: { width: 0, height: 2 }, elevation: 5
   },
   controlButtonActive: { borderColor: colors.primary },
