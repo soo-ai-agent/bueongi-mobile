@@ -7,17 +7,11 @@ import { resolveAdUnitId } from "../../lib/ads/adUnit";
 import { ADMOB_BANNER_ID } from "../../lib/config";
 import { styles } from "./AdBanner.styles";
 
-/**
- * 앵커 배너(적응형) — 하단 탭 바로 위처럼 화면에 상시 붙는 좁은 띠에 쓴다.
- * 지면이 좁고 지도를 가리면 안 되는 자리라 네이티브 고급형 대신 배너를 쓴다(고급형은 도착 화면처럼
- * 세로로 여유 있는 카드 자리에 둔다). 광고가 들어오기 전·AdMob 모듈이 없는 빌드에서는 자리를 잡지 않는다.
- */
 export function AdBanner() {
   const admob = getAdMob();
   const [loaded, setLoaded] = useState(false);
 
-  // Expo Go 에는 광고 네이티브 모듈이 없어 실제 광고가 뜰 수 없다. 개발 중에는 자리라도 보여
-  // 레이아웃을 확인할 수 있게 하고(실광고로 오해하지 않게 문구를 적는다), 배포 빌드에서는 아무것도 그리지 않는다.
+  // Expo Go 에는 광고 네이티브 모듈이 없다 — 개발 빌드는 자리 표시만, 배포 빌드는 그리지 않는다.
   if (!admob) {
     if (!__DEV__) {
       return null;
@@ -55,7 +49,6 @@ export function AdBanner() {
           onAdFailedToLoad={(error: Error) => {
             setLoaded(false);
             if (__DEV__) {
-              // 광고는 조용히 실패해도 사용자 흐름에 지장이 없지만, 왜 안 나오는지는 개발 중에 보여야 한다.
               console.warn("[배너 광고] 로드 실패", error);
             }
           }}

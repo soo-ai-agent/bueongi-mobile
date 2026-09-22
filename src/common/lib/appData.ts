@@ -11,7 +11,6 @@ export const MAX_SAVED_PLACE_SLOTS: number = 6;
 
 const EMPTY_SAVED_PLACE: SavedPlace = { name: "", address: "", lat: 0, lng: 0 };
 
-// 기본 칸은 집 하나만 — 학교·회사는 기본 제공하지 않고, 필요한 사람이 직접 추가한다.
 function defaultSlots(): SavedPlaceSlot[] {
   return [{ id: "home", icon: "🏠", label: "집", place: { ...EMPTY_SAVED_PLACE } }];
 }
@@ -30,10 +29,6 @@ async function setItem(key: string, value: object): Promise<boolean> {
   }
 }
 
-/**
- * 커스텀 슬롯 도입(v2) 전의 고정 3칸(집·학교·회사) 저장분을 옮겨 담는다.
- * 학교·회사는 더 이상 기본 칸이 아니라, 실제로 장소가 등록돼 있던 것만 슬롯으로 살린다.
- */
 async function migrateFromV1(): Promise<SavedPlaceSlot[]> {
   const slots: SavedPlaceSlot[] = defaultSlots();
   try {
@@ -59,7 +54,6 @@ async function migrateFromV1(): Promise<SavedPlaceSlot[]> {
   return slots;
 }
 
-/** 기본 3칸 시절의 v2 저장분 정리 — 장소가 비어 있는 학교·회사 기본 칸은 걷어낸다(직접 추가분은 slot-* id 라 안 걸린다). */
 function dropEmptyLegacyDefaults(slots: SavedPlaceSlot[]): SavedPlaceSlot[] {
   return slots.filter(
     (slot) => !((slot.id === "school" || slot.id === "work") && slot.place.address === ""),
@@ -93,7 +87,7 @@ async function persistSlots(slots: SavedPlaceSlot[]): Promise<SavedPlaceSlotsOut
 
 export async function setSlotPlace(
   slotId: string,
-  // 생략은 해당 슬롯 해제(빈 장소 저장) — 해제 호출부가 있다.
+  /** 생략 = 슬롯 해제(빈 장소 저장). */
   place?: NativeDestination,
 ): Promise<SavedPlaceSlotsOutcome> {
   const current: SavedPlaceSlot[] = await loadSavedPlaceSlots();
@@ -169,7 +163,6 @@ export async function commitRecentDestination(
   };
 }
 
-// 저장된 목적지가 없으면(미선택 상태) undefined.
 export async function loadSelectedDestination(): Promise<NativeDestination | undefined> {
   try {
     const raw = await AsyncStorage.getItem(SELECTED_DEST_KEY);
@@ -183,7 +176,7 @@ export async function loadSelectedDestination(): Promise<NativeDestination | und
   }
 }
 export async function setSelectedDestination(
-  // 생략은 선택 해제(저장 삭제) — 해제 호출부가 있다.
+  /** 생략 = 선택 해제(저장 삭제). */
   dest?: NativeDestination,
 ): Promise<boolean> {
   if (!dest) {
@@ -198,7 +191,6 @@ export async function setSelectedDestination(
 }
 
 const ACTIVE_SHARE_KEY: string = "bueongi-active-share-v1";
-// 활성 공유가 없거나 만료됐으면 undefined.
 export async function loadActiveShare(): Promise<CreateShareResponse | undefined> {
   try {
     const raw = await AsyncStorage.getItem(ACTIVE_SHARE_KEY);

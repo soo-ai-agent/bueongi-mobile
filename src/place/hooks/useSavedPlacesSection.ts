@@ -42,7 +42,6 @@ export function useSavedPlacesSection(): SavedPlacesSectionState {
   const [slots, setSlots] = useState<SavedPlaceSlot[]>([]);
   const [form, setForm] = useState<SlotFormState>(CLOSED_FORM);
 
-  // 장소검색에서 등록하고 돌아오면 즉시 반영되도록 포커스마다 재조회한다.
   useFocusEffect(
     useCallback(() => {
       let active: boolean = true;
@@ -81,7 +80,6 @@ export function useSavedPlacesSection(): SavedPlacesSectionState {
     setForm((prev) => ({ ...prev, label }));
   };
 
-  // 저장 실패 시 거짓 "저장됨" 금지 — 비영속 사실을 정직 고지한다.
   const notifyIfNotPersisted = (result: SavePlaceResult): void => {
     if (result === SavePlaceResult.SAVED_NOT_PERSISTED) {
       notify.info(PlaceResultMessages.SLOT_CHANGE_NOT_PERSISTED);

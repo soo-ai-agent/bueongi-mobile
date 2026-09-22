@@ -1,10 +1,4 @@
-/**
- * 날갯짓할 때 쓰는 정지 부엉이 — 같은 Noto 애니메이션의 첫 프레임(정면·눈 뜬 상태)을 128px 로 뽑았다(3KB).
- *
- * 왜 정지 프레임인가: 애니메이션 부엉이는 제 몸이 계속 움직여서, 그 위에 얹은 날개가 따로 노는 것처럼
- * 보였다. 날갯짓 중에는 몸을 고정해 두고 날개만 젓는다 — 그래야 한 마리로 읽힌다.
- * 멈춰 있을 때는 원래 애니메이션(눈 깜빡임·고갯짓)을 그대로 쓴다.
- */
+/** 위 부엉이(🦉 Noto, CC BY 4.0)의 첫 프레임 정지 webp. */
 export const OWL_STATIC_DATA_URI: string =
   "data:image/webp;base64," +
   "UklGRs4OAABXRUJQVlA4WAoAAAAQAAAAfwAAfwAAQUxQSPkDAAABoIVt+zk3+npF9WQa26xtzSS1bevI9tq2k65txUlt20Ym" +

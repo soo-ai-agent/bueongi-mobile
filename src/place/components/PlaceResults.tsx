@@ -3,7 +3,6 @@ import { colors } from "../../common/lib/theme";
 import type { NativeDestination } from "../../common/types/types";
 import { styles } from "./PlaceResults.styles";
 
-/** 장소 1건 행 — 결과 목록과 최근 검색이 같은 모양을 쓴다. */
 export function PlaceResultRow({
   place,
   onPress,
@@ -28,10 +27,6 @@ export function PlaceResultRow({
   );
 }
 
-/**
- * 검색 결과 4상태(에러·로딩·결과·무결과) 렌더 — 홈(검색 병합)과 장소검색 화면이 함께 쓴다.
- * 실검색이 막히면 예시 데이터로 메우지 않고 안내 + 재시도를 보인다.
- */
 export function PlaceResults({
   keyword,
   results,

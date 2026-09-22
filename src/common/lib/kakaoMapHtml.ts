@@ -6,15 +6,6 @@ import {
 import { OWL_MARKER_DATA_URI } from "./owlMarkerImage";
 import { OWL_STATIC_DATA_URI } from "./owlStaticImage";
 
-/**
- * 카카오 지도를 띄우는 WebView 문서. RN 은 아래 세 창구로만 이 문서와 이야기한다(경계 계약).
- *  - `window.__update(payload)`   : 중심·배율·마커·경로·팝업 시작 위치를 통째로 다시 그린다
- *  - `window.__centerOn(point)`   : 지도 중심만 옮긴다
- *  - `window.__setHeading(deg)`   : 지도를 휴대폰 방향으로 회전한다
- *  - `window.__setOwlDirection(deg)` : 부엉이 옆 방향 삼각형만 돌린다(지도는 그대로)
- *  - `window.__zoomBy(step)`      : 확대(+1)·축소(-1)
- *  - postMessage(MapWebViewMessage) : 팝업 높이(닫힘 = 0)·SDK 실패·링크 열기를 RN 으로 올려보낸다
- */
 export function buildKakaoMapHtml(jsKey: string): string {
   return `<!DOCTYPE html>
 <html>
@@ -23,9 +14,6 @@ export function buildKakaoMapHtml(jsKey: string): string {
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <style>
     html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:${colors.bg};font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
-    /* 회전해도 화면을 덮으려면 한 변이 화면 대각선 이상이어야 한다. 150vmax 는 어떤 화면비에서도
-       대각선보다 크다 — sizeMapLayer 가 실제 대각선으로 줄여 준다(줄이기 전에도 검지 않게). */
-    /* 방향 회전은 천천히 — 나침반 값이 튈 때마다 지도가 홱 돌면 눈이 따라가지 못한다. */
     #map{position:absolute;top:50%;left:50%;width:150vmax;height:150vmax;
       transform:translate(-50%,-50%);background:${colors.bg};transform-origin:center center;
       transition:transform .6s ease-out;}
@@ -44,12 +32,8 @@ export function buildKakaoMapHtml(jsKey: string): string {
     #poi-phone{background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.35);color:#93c5fd;}
     #poi-map-link{background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.4);color:#6ee7b7;}
     #poi-close{width:28px;height:28px;border:0;border-radius:9999px;background:transparent;color:#94a3b8;font-size:20px;line-height:24px;}
-    /* 부엉이 마커 — 눈 깜빡임·고갯짓은 이미지(Noto 애니메이션 이모지)가 하고, 여기서는 지도 위를
-       떠다니는 움직임과 그림자 호흡을 얹는다. 걷는 중(.moving)에는 날개를 펴고 저어 나는 모습이 된다. */
     @keyframes owl-float{0%,100%{transform:translateY(0) rotate(-3deg);}50%{transform:translateY(-6px) rotate(3deg);}}
     @keyframes owl-fly{0%,100%{transform:translateY(0) rotate(-2deg);}50%{transform:translateY(-10px) rotate(2deg);}}
-    /* 말풍선은 부엉이와 같은 높이로 함께 뜬다. 글자가 기울면 읽기 나쁘니 회전은 빼고 위아래만,
-       가운데 정렬(translateX)은 유지해야 해서 전용 keyframes 를 쓴다. */
     @keyframes owl-bubble-float{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(-6px);}}
     @keyframes owl-bubble-fly{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(-10px);}}
     @keyframes owl-shadow{0%,100%{transform:scaleX(1);opacity:.34;}50%{transform:scaleX(.72);opacity:.2;}}
@@ -59,21 +43,15 @@ export function buildKakaoMapHtml(jsKey: string): string {
     .owl-fly{position:absolute;top:0;left:0;width:56px;height:56px;animation:owl-float 2.2s ease-in-out infinite;}
     .owl-wrap.moving .owl-fly{animation:owl-fly 1s ease-in-out infinite;}
     .owl-shadow{position:absolute;bottom:2px;left:14px;width:28px;height:6px;border-radius:9999px;background:#0b1220;filter:blur(2px);animation:owl-shadow 2.2s ease-in-out infinite;}
-    /* 날개 — 부엉이 그림에서 뽑은 접힌 날개 색(#6e4f44)과 외곽선 톤(#5a3d34)을 그대로 쓴다.
-       몸통에 절반 넘게 겹쳐 어깨에서 나오게 두어야 한 마리로 읽힌다(따로 뜬 덩어리로 보이지 않게). */
     .owl-wing{display:none;position:absolute;top:22px;width:24px;height:16px;box-sizing:border-box;
       background:#6e4f44;border:2px solid #5a3d34;}
     .owl-wrap.moving .owl-wing{display:block;}
     .owl-wing-l{left:-12px;border-radius:100% 30% 85% 25%/95% 35% 80% 30%;transform-origin:100% 50%;animation:owl-wing-l .32s ease-in-out infinite alternate;}
     .owl-wing-r{right:-12px;border-radius:30% 100% 25% 85%/35% 95% 30% 80%;transform-origin:0% 50%;animation:owl-wing-r .32s ease-in-out infinite alternate;}
-    /* 날갯짓 중에는 몸을 정지 프레임으로 바꾼다 — 몸이 따로 움직이면 날개가 붙어 보이지 않는다. */
     .owl-still{display:none;position:absolute;top:0;left:0;width:56px;height:56px;z-index:2;}
     .owl-wrap.moving .owl-still{display:block;}
     .owl-wrap.moving .owl-fly{display:none;}
     .owl-wrap.moving .owl-bubble{animation:owl-bubble-fly 1s ease-in-out infinite;}
-    /* 방향 삼각형 — 부엉이 몸 중심(28,28)을 축으로 휴대폰이 향한 방위만큼 돌아, 부엉이 주위를 돈다.
-       길안내처럼 방향을 봐야 하는 화면만 켠다(홈은 끈다). 흰 테두리로 밝은 지도에서도 읽히게.
-       나침반 값은 뚝뚝 끊겨 오므로 각도를 부드럽게 따라가게 한다(그냥 두면 딱딱 꺾인다). */
     .owl-dir{position:absolute;left:50%;top:28px;width:0;height:0;transform-origin:0 0;
       transition:transform .5s ease-out;}
     .owl-dir-arrow{position:absolute;left:-8px;top:-38px;width:0;height:0;
@@ -81,14 +59,9 @@ export function buildKakaoMapHtml(jsKey: string): string {
       filter:drop-shadow(0 1px 2px rgba(15,23,42,.35));}
     .owl-dir-arrow:after{content:"";position:absolute;left:-5px;top:3px;width:0;height:0;
       border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:8px solid #10b981;}
-    /* 지도가 돌아도 부엉이와 말풍선은 서 있어야 읽힌다 — 지도 회전만큼 되돌린다.
-       방향 삼각형은 여기 들어가지 않는다(지도와 함께 돌아야 가리키는 곳이 맞다). */
     .owl-body{position:absolute;inset:0;transform-origin:50% 45%;transition:transform .6s ease-out;}
-    /* 폭(좌우 3px+3px = 6px)이 선 두께(8px)보다 좁아야 선 밖으로 삐져나오지 않는다.
-       같은 이유로 그림자도 넣지 않는다 — 선 밖으로 번진다. */
     .path-arrow{width:0;height:0;border-left:3px solid transparent;border-right:3px solid transparent;
       border-bottom:7px solid #ffffff;}
-    /* 부엉이 말풍선 — 화면이 주는 한 줄 안내를 부엉이 머리 위에 붙인다. */
     .owl-bubble{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);width:max-content;max-width:230px;
       animation:owl-bubble-float 2.2s ease-in-out infinite;
       padding:9px 12px;background:rgba(15,23,42,.95);border:1px solid rgba(16,185,129,.5);border-radius:14px;
@@ -124,17 +97,12 @@ export function buildKakaoMapHtml(jsKey: string): string {
     var selectedMarkerKey = null;
     var meOverlay = null;
     var meEl = null;
-    // 화면에 실제로 적용한 각도 — 359° 에서 1° 로 갈 때 뒤로 한 바퀴 돌지 않게 이어서 센다.
     var directionDeg = 0;
-    // 지도를 돌린 각도 — 부엉이를 같은 만큼 되돌려 세운다.
     var mapHeadingDeg = 0;
-    // 이보다 가까우면 점선을 그리지 않는다(선이 겹쳐 지저분해진다).
     var LINK_MIN_M = 8;
-    // 화살표 간격과 상한 — 촘촘할수록 방향이 잘 읽히지만, 긴 경로에서 수백 개가 되면 지도가 느려진다.
     var PATH_ARROW_GAP_M = 55;
     var MAX_PATH_ARROWS = 90;
     var showsDirection = false;
-    // 지도 준비 전에 도착한 최신 payload — SDK 로드보다 경로 응답이 빠른 레이스에서 갱신이 유실되지 않게 보관한다.
     var pendingPayload = null;
     var BORDER = ${JSON.stringify(MARKER_BORDER)};
     var GLYPH = ${JSON.stringify(MARKER_GLYPH)};
@@ -142,10 +110,6 @@ export function buildKakaoMapHtml(jsKey: string): string {
     var HINT = ${JSON.stringify(MARKER_HINT)};
     var SEARCHABLE = ${JSON.stringify(MARKER_SEARCHABLE)};
 
-    /**
-      * 지도 레이어를 화면 대각선 크기의 정사각형으로 줄인다(CSS 기본값 150vmax 보다 작다).
-      * 화면 크기를 아직 모르는 시점(레이아웃 전)에는 손대지 않는다 — 0 을 넣으면 지도가 사라진다.
-      */
     function sizeMapLayer() {
       var side = Math.ceil(Math.hypot(window.innerWidth, window.innerHeight));
       if (side <= 0) { return; }
@@ -156,7 +120,6 @@ export function buildKakaoMapHtml(jsKey: string): string {
       if (map) { map.relayout(); }
     }
     sizeMapLayer();
-    // 처음엔 화면 크기를 모를 수 있다 — 알게 되는 순간(첫 레이아웃·화면 회전) 다시 잰다.
     window.addEventListener('resize', sizeMapLayer);
 
     function mapOverflow() {
@@ -175,7 +138,6 @@ export function buildKakaoMapHtml(jsKey: string): string {
       return marker.type !== 'start' && marker.type !== 'end' && marker.type !== 'me';
     }
 
-    // 출발·도착은 라벨 말풍선 핀 — 글자 배지 + 꼬리선 + 지점 점. 점 중심이 좌표에 오게 앵커한다.
     function labelPin(text, bg) {
       return '<div style="transform:translate(-50%,calc(-100% + 6px));display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))">'
         + '<div style="background:' + bg + ';color:#fff;font-size:12px;font-weight:800;letter-spacing:.04em;padding:4px 11px;border-radius:9999px;white-space:nowrap">' + text + '</div>'
@@ -186,7 +148,6 @@ export function buildKakaoMapHtml(jsKey: string): string {
 
     function markerHtml(type, payload) {
       if (type === 'me') {
-        // 상태별로 다른 HTML 을 만들지 않는다 — 켜고 끄는 것은 updateMeMarker 가 한다(아래 참조).
         return '<div class="owl-wrap" style="transform:translate(-50%,-72%)">'
           + '<div class="owl-dir"><div class="owl-dir-arrow"></div></div>'
           + '<div class="owl-body">'
@@ -210,10 +171,6 @@ export function buildKakaoMapHtml(jsKey: string): string {
       return '<div style="display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:9999px;background:#475569;border:2px solid ' + color + ';box-shadow:0 1px 4px rgba(0,0,0,.4);transform:translate(-50%,-50%)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="' + color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + glyph + '</svg></div>';
     }
 
-    /**
-     * 부엉이 마커는 한 번만 만들고 이후에는 위치·상태만 갈아 끼운다 — 다시 만들면 날개 CSS
-     * 애니메이션이 0 프레임부터 다시 시작해, 갱신이 잦은 화면에서 날갯짓이 끊겨 보인다.
-     */
     function syncMeMarker(marker, payload) {
       if (!meEl) {
         meEl = document.createElement('div');
@@ -263,13 +220,11 @@ export function buildKakaoMapHtml(jsKey: string): string {
       }
     }
 
-    /** 팝업의 전화·지도 링크 — WebView 안에서 열면 지도 문서가 대체되므로 RN 에 넘겨 밖에서 연다. */
     function openLink(url) {
       if (!window.ReactNativeWebView) { return; }
       window.ReactNativeWebView.postMessage(JSON.stringify({ type: '${MapWebViewMessageType.OPEN_LINK}', url: url }));
     }
 
-    /** 이름만으로는 동명 점포가 섞여 지역(주소 앞 두 마디)을 앞에 붙인다. */
     function placeQuery(marker) {
       if (SEARCHABLE.indexOf(marker.type) < 0) { return ''; }
       var name = (marker.name || '').trim();
@@ -279,7 +234,6 @@ export function buildKakaoMapHtml(jsKey: string): string {
       return region ? region + ' ' + name : name;
     }
 
-    // 닫힘 = 0 — RN 은 이 값으로 상단 배너를 팝업 아래로 비켜 세운다(경계 계약).
     function notifyPoiCardHeight() {
       if (!window.ReactNativeWebView) { return; }
       var card = document.getElementById('poi-card');
@@ -340,7 +294,6 @@ export function buildKakaoMapHtml(jsKey: string): string {
       if (line) { line.setMap(null); line = null; }
     }
 
-    /** 두 점 사이 거리(m). 도심 보행 거리에서는 등장방형 근사로 충분하다. */
     function metersBetween(a, b) {
       var mPerLat = 111320;
       var mPerLng = mPerLat * Math.cos(a.lat * Math.PI / 180);
@@ -349,7 +302,6 @@ export function buildKakaoMapHtml(jsKey: string): string {
       return Math.sqrt(dx * dx + dy * dy);
     }
 
-    /** 화면 위쪽(북)을 0 으로 한 진행 방위(도) — 화살표를 그쪽으로 돌린다. */
     function bearingDeg(from, to) {
       var mPerLat = 111320;
       var mPerLng = mPerLat * Math.cos(from.lat * Math.PI / 180);
@@ -365,7 +317,6 @@ export function buildKakaoMapHtml(jsKey: string): string {
       return null;
     }
 
-    /** 점 두 개를 점선으로 잇는다. 붙어 있으면 그리지 않는다 — 선이 겹쳐 지저분해진다. */
     function drawDashedLink(from, to) {
       if (!from || !to || metersBetween(from, to) < LINK_MIN_M) { return; }
       var link = new kakao.maps.Polyline({
@@ -376,10 +327,6 @@ export function buildKakaoMapHtml(jsKey: string): string {
       overlays.push(link);
     }
 
-    /**
-     * 경로선 양 끝과 실제 출발·도착 지점을 잇는다. 경로는 도로 위에서 시작하고 끝나는데 사람과
-     * 목적지는 그 옆에 있어서, 잇지 않으면 선이 엉뚱한 데서 시작하고 끝난 것처럼 보인다.
-     */
     function drawEndpointLinks(payload) {
       var path = payload.path || [];
       if (path.length === 0) { return; }
@@ -389,10 +336,6 @@ export function buildKakaoMapHtml(jsKey: string): string {
       drawDashedLink(path[path.length - 1], findMarker(markers, 'end'));
     }
 
-    /**
-      * 경로 위 일정 간격마다 진행 방향 화살표를 놓는다. 간격은 경로 길이에 맞춘다 —
-      * 짧은 길은 촘촘히, 긴 길은 상한에 걸려 앞부분에만 몰리지 않게 전체로 퍼뜨린다.
-      */
     function drawPathArrows(path) {
       var total = 0;
       for (var n = 1; n < path.length; n++) {
@@ -419,16 +362,9 @@ export function buildKakaoMapHtml(jsKey: string): string {
       }
     }
 
-    // 같은 경로를 다시 맞추지 않기 위한 표식 — 위치 갱신 때마다 화면이 튀면 사용자가 지도를 못 본다.
     var lastFitKey = '';
-    // 사용자가 지도를 끌면 자동 따라가기를 멈춘다 — 안 그러면 다음 위치 갱신이 지도를 도로 끌어당겨
-    // 주변을 볼 수 없다. '현재 위치로 이동'(__centerOn)을 누르면 다시 따라간다.
     var followsUser = true;
 
-    /**
-     * 출발지·도착지·경로 전체가 시트 위 보이는 영역에 들어오게 맞춘다(fitBottom 을 준 화면만).
-     * #map 은 회전 대비로 사방 20% 씩 넘쳐 있어, 그 넘침만큼을 여백에 더해야 실제 보이는 영역에 맞는다.
-     */
     function fitToPath(payload) {
       var path = payload.path || [];
       var ends = (payload.markers || []).filter(function (m) {
@@ -436,7 +372,6 @@ export function buildKakaoMapHtml(jsKey: string): string {
       });
       var points = path.concat(ends);
       if (!payload.fitBottom || points.length < 2) { return false; }
-      // 시트 높이가 바뀌면 다시 맞춘다 — 같은 경로라도 가려지는 영역이 달라진다.
       var key = points.length + ':' + points[0].lat + ',' + points[0].lng
         + ':' + points[points.length - 1].lat + ',' + points[points.length - 1].lng
         + ':' + payload.fitBottom;
@@ -449,7 +384,6 @@ export function buildKakaoMapHtml(jsKey: string): string {
       var overflow = mapOverflow();
       var overflowY = overflow.y;
       var overflowX = overflow.x;
-      // 마커(출발·도착 말풍선)는 좌표보다 위로 솟아 있어 여백을 조금 더 준다.
       map.setBounds(
         bounds,
         Math.round(overflowY + (payload.fitTop || 0) + 28),
@@ -462,7 +396,6 @@ export function buildKakaoMapHtml(jsKey: string): string {
 
     function render(payload) {
       pendingPayload = payload;
-      // 팝업 시작 위치는 지도 준비와 무관하게 즉시 반영한다(첫 payload 부터 상단 컨트롤과 안 겹치게).
       if (payload.poiCardTop) {
         document.getElementById('poi-card').style.top = payload.poiCardTop + 'px';
       }
@@ -525,12 +458,11 @@ export function buildKakaoMapHtml(jsKey: string): string {
     };
     window.__zoomBy = function (step) {
       if (!map) { return; }
-      // 카카오는 숫자가 작을수록 크게 보인다 — 확대(+1)를 레벨 감소로 옮긴다.
+      // 카카오 레벨은 숫자가 작을수록 확대.
       map.setLevel(map.getLevel() - step, { animate: true });
     };
     window.__setOwlDirection = function (deg) {
       var next = Number.isFinite(deg) ? deg : 0;
-      // 지금 각도에서 가까운 쪽으로만 돈다(예: 350° → 10° 는 +20°, -340° 가 아니다).
       var delta = ((next - directionDeg) % 360 + 540) % 360 - 180;
       directionDeg = directionDeg + delta;
       applyOwlDirection();
@@ -543,14 +475,12 @@ export function buildKakaoMapHtml(jsKey: string): string {
     };
 
     if (window.__sdkLoadFailed || typeof kakao === 'undefined' || !kakao.maps) {
-      // SDK 를 못 받아오면 지도를 그릴 수 없다 — 조용히 빈 화면을 두지 않고 RN 에 올려 사용자에게 알린다.
       if (window.ReactNativeWebView) {
         window.ReactNativeWebView.postMessage(JSON.stringify({ type: '${MapWebViewMessageType.MAP_LOAD_FAILED}' }));
       }
     } else {
       kakao.maps.load(function () {
         sizeMapLayer();
-        // 로드 중 __update 가 이미 왔다면 그 최신분을 그린다 — 마운트 시점 __INITIAL__ 로 되돌리지 않는다.
         var start = pendingPayload || window.__INITIAL__ || { center: { lat: 37.5665, lng: 126.978 }, level: 4 };
         map = new kakao.maps.Map(document.getElementById('map'), {
           center: new kakao.maps.LatLng(start.center.lat, start.center.lng), level: start.level || 4

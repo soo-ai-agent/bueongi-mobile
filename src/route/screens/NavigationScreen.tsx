@@ -50,14 +50,12 @@ export function NavigationScreen({ navigation, route }: Props) {
   } = useNavigationScreen(route.params, {
     goToArrived: (destinationName) => navigation.replace("Arrived", { destinationName }),
     goToEmergencyContacts: () => navigation.navigate("EmergencyContacts"),
-    // 안내를 끝내면 홈으로 — 중간 화면(경로 상세)으로 되돌아가면 끝낸 안내가 다시 보인다.
     leave: () => navigation.reset({ index: 0, routes: [{ name: "Home" }] }),
   });
   const { confirmExit } = useNavigationExit(handleExit);
 
   return (
     <View style={styles.root}>
-      {/* 안내 중에는 늘 날갯짓한다(currentLocationMoving) — 신호 대기로 잠깐 멈춰도 안내가 살아 있음이 보여야 한다. */}
       <KakaoMapView
         center={mapCenter}
         level={1}
@@ -86,7 +84,6 @@ export function NavigationScreen({ navigation, route }: Props) {
           </View>
         )}
 
-        {/* 시설 팝업이 열려 있으면 그 높이만큼 내려 배너가 팝업을 덮지 않게 한다. */}
         <View
           pointerEvents="box-none"
           style={poiCardHeight > 0 && { marginTop: poiCardHeight + spacing(5) }}
@@ -145,7 +142,6 @@ export function NavigationScreen({ navigation, route }: Props) {
         </View>
       </SafeAreaView>
       <View pointerEvents="box-none" style={styles.bottomSafe}>
-        {/* 긴급 도움 — 하단 바 위에 띄워 겹치지 않게 한다(웹 플로팅 버튼과 같은 위치·역할). */}
         <Pressable
           onPress={openEmergency}
           accessibilityRole="button"

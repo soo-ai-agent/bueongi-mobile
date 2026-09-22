@@ -4,8 +4,8 @@ export enum MapMarkerType {
   STORE = "store",
   POLICE = "police",
   SAFEHOUSE = "safehouse",
-  LAMP = "lamp",  // 가로등 — 간선도로·차도를 비추는 도로 조명.
-  SECURITY_LAMP = "security_lamp",  // 보안등 — 골목·이면도로 방범 조명.
+  LAMP = "lamp",
+  SECURITY_LAMP = "security_lamp",
   START = "start",
   END = "end",
   CURRENT_LOCATION = "me",

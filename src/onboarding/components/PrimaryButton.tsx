@@ -1,7 +1,6 @@
 import { Pressable, Text } from "react-native";
 import { styles } from "./PrimaryButton.styles";
 
-/** 온보딩 주 버튼 — 슬라이드·권한·보호자 단계가 같은 모양을 쓴다. */
 export function PrimaryButton({
   label,
   onPress,

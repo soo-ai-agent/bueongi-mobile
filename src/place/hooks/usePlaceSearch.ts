@@ -12,7 +12,6 @@ export interface PlaceSearchState {
 }
 export function usePlaceSearch(keyword: string): PlaceSearchState {
   const trimmed: string = keyword.trim();
-  // 타자마다 요청하지 않는다 — 멈춘 뒤 300ms 지난 키워드만 질의로 넘긴다.
   const [debounced, setDebounced] = useState(trimmed);
   useEffect(() => {
     const timer = setTimeout(() => setDebounced(trimmed), SEARCH_DEBOUNCE_MS);
@@ -30,7 +29,6 @@ export function usePlaceSearch(keyword: string): PlaceSearchState {
   }
   return {
     results: data ?? [],
-    // 디바운스 대기 중에도 화면은 "찾는 중"이어야 한다 — 빈 결과가 먼저 깜빡이지 않게.
     searching: isFetching || debounced !== trimmed,
     problem: isError,
     retry: () => void refetch(),

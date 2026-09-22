@@ -47,17 +47,14 @@ interface NavigationScreenNavigation {
 interface NavigationScreenState {
   livePosition: LatLng;
   heading: number;
-  /** 진행 방위(도) — 지도 방향 빔. 멈춰 있거나 알 수 없으면 없음. */
+  /** 멈춰 있거나 알 수 없으면 없음. */
   courseDeg: number | undefined;
   mapCenter: LatLng;
   mapMarkers: MapMarker[];
-  /** 경로 상세 좌표열이 없으면 직선으로 그린다. */
   displayPath: LatLng[] | undefined;
   minutesLeft: number;
   distanceText: string;
-  /** 다음 안내 문구 — 단계 정보가 없는 경로(폴백)면 빈 문자열이라 화면이 안내를 그리지 않는다. */
   guideText: string;
-  /** 다음 안내 지점까지 남은 거리 표기. guideText 가 비면 함께 빈다. */
   guideDistanceText: string;
   checkInOpen: boolean;
   closeCheckIn: () => void;
@@ -66,7 +63,6 @@ interface NavigationScreenState {
   isGuardianWatching: boolean;
   shareStatus: ShareStatus;
   primaryContact: EmergencyContact;
-  /** 미등록이면 긴급 시트가 '보호자 등록하기'로 바뀐다. */
   hasPrimaryContact: boolean;
   emergencyOpen: boolean;
   openEmergency: () => void;
@@ -75,9 +71,7 @@ interface NavigationScreenState {
   open112Confirm: () => void;
   close112Confirm: () => void;
   handleArrived: () => void;
-  /** 중도 종료(뒤로가기 확인 후) — 공유를 끝내고 화면을 나간다. */
   handleExit: () => void;
-  /** 귀가 완료 버튼 — 확인 팝업을 거쳐 handleArrived 로 이어진다. */
   confirmArrived: () => void;
   handleCall112: () => Promise<void>;
   handleCallGuardian: () => Promise<void>;
@@ -98,7 +92,6 @@ export function useNavigationScreen(
   const [emergencyOpen, setEmergencyOpen] = useState(false);
   const [is112ConfirmOpen, setIs112ConfirmOpen] = useState(false);
   const [primaryContact, setPrimaryContact] = useState<EmergencyContact>(NO_CONTACT);
-  // 시설 팝업(WebView)의 실측 높이 — 열려 있는 동안 상단 배너들을 그 아래로 밀어 겹침을 막는다.
   const [poiCardHeight, setPoiCardHeight] = useState(0);
 
   const closeCheckIn = (): void => {
@@ -145,7 +138,6 @@ export function useNavigationScreen(
   const arrivedRef = useRef(false);
   const arrivalStreakRef = useRef(0);
   const progressIndexRef = useRef(0);
-  // 단계 리셋은 아래 GPS 훅이 소유한다 — 훅 생성 순서(이탈 훅 → GPS 훅) 때문에 ref 로 배선한다.
   const resetStepIndexRef = useRef<() => void>(() => {});
   const onOffRouteGeoFix = useOffRouteReroute({
     isTripActive: true,
@@ -188,7 +180,6 @@ export function useNavigationScreen(
   });
   resetStepIndexRef.current = resetStepIndex;
 
-  // 다음 안내 지점 — 단계 전진 판정이 steps[currentStepIdx + 1] 도달로 이뤄지므로 그 지점이 다음 지시다.
   const nextStep = steps[currentStepIdx + 1] ?? steps[currentStepIdx];
   const guideText: string = nextStep ? nextStep.description.trim() : "";
   const guideDistanceText: string = nextStep
@@ -206,7 +197,6 @@ export function useNavigationScreen(
       ),
     [steps, currentStepIdx],
   );
-  // 되돌아가지 않게 직전 구간을 되먹인다 — GPS 가 흔들릴 때마다 선이 늘었다 줄었다 한다.
   const remainingPoints = useMemo<LatLng[] | undefined>(() => {
     if (!routePath || routePath.length < 2) {
       return undefined;
@@ -216,7 +206,6 @@ export function useNavigationScreen(
     return remaining.points;
   }, [routePath, livePosition]);
   const pathRemainingM: number = remainingPoints ? pathLengthMeters(remainingPoints) : 0;
-  // 경로 전체 합계 — 남은 거리를 시간으로 환산할 평균 보행 페이스의 근거.
   const routeTotal = useMemo(
     () =>
       steps.reduce(
@@ -280,15 +269,12 @@ export function useNavigationScreen(
     navigation.goToArrived(destination.name);
   }, [destination.name, endShareSession, navigation]);
 
-  // 사용자가 안내를 중도 종료하는 경로 — 공유도 함께 끝낸다(종료 확인 문구가 그렇게 약속한다).
-  // 안내가 끝나는 자연스러운 전환점이라 이때 전면 광고를 띄운다(안내 중에는 절대 띄우지 않는다).
   const handleExit = useCallback(() => {
     endShareSession();
     showInterstitial();
     navigation.leave();
   }, [endShareSession, navigation]);
 
-  // 귀가 완료 버튼 — 오터치로 안내·공유가 끝나지 않게 확인을 거친다(도착 자동 감지는 확인 없이 그대로).
   const confirmArrived = useCallback(() => {
     void showConfirm({
       icon: "🏠",
@@ -347,7 +333,6 @@ export function useNavigationScreen(
       notify.shareFailed(ShareResultMessages.SHEET_FAILED);
       return;
     }
-    // 보낸 다음에 묻는다 — 이 시점이라야 "누구에게 계속 보낼지"가 사용자에게 분명하다.
     await confirmBackgroundSharing();
   };
   const callPhone = async (phone: string): Promise<void> => {
@@ -357,7 +342,6 @@ export function useNavigationScreen(
       notify.callFailed(EmergencyResultMessages.CALL_FAILED);
     }
   };
-  // 발신 후에도 시트는 열어 둔다 — 통화 앱에서 돌아왔을 때 바로 다시 도움을 청할 수 있어야 한다.
   const handleCall112 = async (): Promise<void> => {
     setIs112ConfirmOpen(false);
     await callPhone(EMERGENCY_NUMBER);

@@ -16,18 +16,13 @@ export interface KakaoMapViewParams {
   markers: MapMarker[];
   path: LatLng[];
   currentLocation: LatLng | undefined; // 위치 권한이 없거나 첫 측위 전이면 없음
-  /** 이동 중이면 지도 부엉이가 날갯짓한다. */
   currentLocationMoving: boolean;
-  /** 휴대폰이 향한 방위(도) — 부엉이 주위 삼각형이 이 방향을 가리킨다. */
   deviceHeadingDeg: number;
-  /** 방향 삼각형을 그릴지 — 길안내처럼 방향이 필요한 화면만 켠다. */
   showHeadingIndicator: boolean;
-  /** 부엉이 말풍선 — 빈 문자열이면 그리지 않는다. */
   currentLocationBubbleTitle: string;
   currentLocationBubbleText: string;
   heading: number;
   poiCardTopInset: number;
-  /** 0 보다 크면 경로 전체가 이 높이(하단 시트) 위에 들어오게 지도를 맞춘다. 0 이면 center/level 을 쓴다. */
   fitPathBottomInset: number;
   onPoiCardHeightChange: ((height: number) => void) | undefined; // 팝업에 맞춰 배너를 밀 화면만 넘기므로 없을 수 있음
 }
@@ -46,7 +41,6 @@ export interface KakaoMapViewState {
   handleWebViewMessage: (event: WebViewMessageEvent) => void;
 }
 
-// 화면을 오갈 때마다 같은 Alert 가 반복되지 않게 세션당 1회만 알린다 — 지도 없이도 긴급 기능은 계속 쓸 수 있다.
 let mapLoadFailureNotified = false;
 
 export function useKakaoMapView(params: KakaoMapViewParams): KakaoMapViewState {
@@ -61,7 +55,6 @@ export function useKakaoMapView(params: KakaoMapViewParams): KakaoMapViewState {
     center, level, markers, path, poiCardTopInset, fitPathBottomInset, currentLocationMoving,
     deviceHeadingDeg, showHeadingIndicator, currentLocationBubbleTitle, currentLocationBubbleText
   } = params;
-  // 휴대폰 방향은 일부러 뺐다 — 초당 여러 번 바뀌어 매번 지도를 다시 그리게 된다(__setOwlDirection).
   const payload: string = useMemo<string>(
     function buildRenderPayload(): string {
       const renderPayload: MapRenderPayload = {
@@ -87,12 +80,6 @@ export function useKakaoMapView(params: KakaoMapViewParams): KakaoMapViewState {
 
   useEffect(pushPayload, [pushPayload]);
 
-  /**
-   * 문서 로드가 끝나면 payload 를 한 번 더 보낸다.
-   * 콘텐츠 로드 전 주입(`__INITIAL__`)은 Android 에서 보장되지 않아, 그것만 믿으면 지도가 기본 중심
-   * (서울)에 머문다. 위치가 계속 들어오는 화면은 다음 갱신이 덮어 주지만, 목적지 확인처럼 갱신이
-   * 없는 정적 화면은 영영 그 자리였다.
-   */
   const handleWebViewLoadEnd = useCallback(
     function resendPayloadOnLoad(): void {
       pushPayload();

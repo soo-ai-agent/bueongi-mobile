@@ -1,8 +1,4 @@
-/**
- * 오픈소스 라이선스 목록 — `python3` 로 package.json dependencies 의 node_modules 메타데이터에서
- * 생성한 정적 데이터(2026-08-17). 의존성이 바뀌면 같은 방식으로 재생성한다.
- * 플레이스토어 정책·각 라이선스(MIT/Apache-2.0 등)의 고지 의무를 앱 안에서 이행하는 화면의 원천.
- */
+// node_modules 메타데이터에서 생성한 정적 데이터 — 의존성이 바뀌면 재생성해야 한다.
 export interface OssLicense {
   name: string;
   version: string;

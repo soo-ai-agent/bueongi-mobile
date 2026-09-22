@@ -13,10 +13,7 @@ export const MARKER_BORDER: Record<MapMarkerType, string> = {
   [MapMarkerType.CURRENT_LOCATION]: "#34d399",
 };
 
-/**
- * 아래 세 표는 **안심시설 종류만** 채운다. 출발·도착·현위치 마커는 눌러도 팝업이 뜨지 않으므로
- * 아이콘·이름·설명이 없고, WebView 는 값이 없으면 기본 점 모양과 빈 문구로 그린다.
- */
+/** 아래 세 표는 안심시설 종류만 채운다 — 출발·도착·현위치는 팝업이 없다. */
 export const MARKER_GLYPH: Partial<Record<MapMarkerType, string>> = {
   [MapMarkerType.CCTV]:
     '<path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2"/>',
@@ -54,7 +51,6 @@ export const MARKER_HINT: Partial<Record<MapMarkerType, string>> = {
   [MapMarkerType.SECURITY_LAMP]: "골목·이면도로를 비추는 방범 조명이에요.",
 };
 
-/** 팝업이 카카오맵 검색 링크를 주는 종류 — 운영 여부를 확인하러 갈 수 있는 가게·기관만. */
 export const MARKER_SEARCHABLE: MapMarkerType[] = [
   MapMarkerType.SAFEHOUSE,
   MapMarkerType.STORE,

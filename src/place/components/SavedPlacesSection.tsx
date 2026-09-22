@@ -10,8 +10,6 @@ const ICON_PRESETS: readonly string[] = [
   "🏠", "🎓", "💼", "🏥", "🏋️", "☕", "🍚", "📚", "🏦", "🚇", "⛪", "📍"
 ];
 
-/** 자주 가는 장소 — 슬롯은 사용자가 자유롭게 추가·삭제하고 이름·이모지를 바꾼다.
- * 장소 등록/변경은 장소검색 saveAs 모드에 넘기고, 여기서는 목록·메타 편집·해제만 다룬다. */
 export function SavedPlacesSection({ onRegister }: { onRegister: (slot: SavedPlaceSlot) => void }) {
   const {
     slots, form, canAdd, openAddForm, openEditForm, cancelForm, changeFormIcon, changeFormLabel,
@@ -172,7 +170,6 @@ function SlotForm({
   changeFormLabel: (label: string) => void;
   cancelForm: () => void;
   submitForm: () => Promise<void>;
-  // 추가 모드에는 삭제할 슬롯이 없어 생략된다.
   onRemove?: () => void;
 }) {
   return (

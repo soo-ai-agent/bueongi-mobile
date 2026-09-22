@@ -72,7 +72,6 @@ export async function updateShareLocation(
   token: string,
   location: LatLng,
   ownerSecret: string,
-  // 백그라운드 위치 태스크는 잔여 거리·시간 없이 호출한다.
   remaining?: ShareRemaining,
 ): Promise<void> {
   const shareToken: string = resolveToken(token);

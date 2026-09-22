@@ -7,7 +7,6 @@ export interface SafetySpotCount {
   count: number;
 }
 
-/** 경로 화면이 세는 안심시설 — 0 이어도 자리를 지킨다(세어 보고 없는 것과 안 센 것은 다르다). */
 const COUNTED: { type: MapMarkerType; label: string }[] = [
   { type: MapMarkerType.CCTV, label: "CCTV" },
   { type: MapMarkerType.BELL, label: "비상벨" },

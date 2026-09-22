@@ -44,7 +44,6 @@ export function startShareLocationLoop(
     if (stopped) {
       return;
     }
-    // 위치 미획득이면 이번 틱은 전송하지 않는다.
     let location: LatLng | undefined;
     try {
       location = await options.getLocation();
@@ -54,7 +53,6 @@ export function startShareLocationLoop(
     if (!location) {
       return;
     }
-    // getRemaining 이 던지면 잔여 정보 없이 전송한다.
     let remaining: ShareRemaining | undefined;
     try {
       remaining = options.getRemaining();

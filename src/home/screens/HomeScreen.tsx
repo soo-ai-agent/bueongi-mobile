@@ -23,12 +23,11 @@ type Props = NativeStackScreenProps<RootStackParamList, "Home">;
 export function HomeScreen({ navigation }: Props) {
   const insets: EdgeInsets = useSafeAreaInsets();
   const { here, hasCurrentLocation, heading, isMoving, shortcuts } = useHomeScreen();
-  // 광고 높이만큼 지도 버튼을 올린다 — 광고가 버튼을 덮으면 현재 위치·나침반을 누를 수 없다.
   const { sheetHeight: adHeight, measureSheet: measureAd } = useSheetInset();
 
   return (
     <View style={styles.root}>
-      {/* 지도 로드가 실패하면 KakaoMapView 가 사용자에게 알린다(조용한 실패 금지). 오버레이는 지도와 독립이라 긴급 기능은 계속 동작한다. */}
+      {}
       <KakaoMapView
         center={here}
         level={2}
@@ -76,8 +75,7 @@ export function HomeScreen({ navigation }: Props) {
         />
       </SafeAreaView>
 
-      {/* 광고는 하단 탭 바로 위 — 지도를 덮지 않는 좁은 띠 자리라 앵커 배너를 쓴다.
-          탭 바가 절대 배치라 그 높이(spacing(22))만큼 띄워 겹치지 않게 한다. */}
+      {}
       <View
         style={[styles.adSlot, { bottom: insets.bottom + TAB_BAR_HEIGHT }]}
         onLayout={measureAd}

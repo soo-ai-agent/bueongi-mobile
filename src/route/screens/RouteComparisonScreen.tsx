@@ -181,7 +181,6 @@ function RouteOptionCard({
   onPreview: () => void;
   onOpenDetail: () => void;
 }) {
-  // 추천 카드는 있는 것만 짧게 보여 준다(0 까지 세어 보려면 경로 상세로 간다).
   const safetySpotCounts: SafetySpotCount[] = countSafetySpots(option.markers)
     .filter((spot) => spot.count > 0);
 

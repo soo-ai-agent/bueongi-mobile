@@ -8,7 +8,6 @@ import { MapMarkerType } from "../../common/enums/map";
 
 const DRAWN_MARKER_TYPES: MapMarkerType[] = Object.values(MapMarkerType);
 
-/** 앱이 그리지 않는 종류는 걷어낸다 — 그대로 두면 이름도 설명도 없는 회색 점이 지도에 찍힌다. */
 function toDrawnMarkerType(wireType: string): MapMarkerType | undefined {
   for (const type of DRAWN_MARKER_TYPES) {
     if (type === wireType) {

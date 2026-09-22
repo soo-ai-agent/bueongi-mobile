@@ -7,7 +7,6 @@ import { styles } from "./AppLegalScreen.styles";
 
 type Props = NativeStackScreenProps<RootStackParamList, "AppLegal">;
 
-/** 플레이스토어 정책·라이선스 고지 의무를 이행하는 화면 — 권한·외부 서비스·오픈소스 라이선스. */
 export function AppLegalScreen({ navigation }: Props) {
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>

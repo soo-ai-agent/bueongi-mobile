@@ -35,7 +35,6 @@ interface RouteComparisonParams {
 }
 
 interface RouteComparisonScreenState {
-  /** 목적지 미확정이 실제 상태 — 화면은 검색 유도 가드를 띄운다. */
   destination: NativeDestination | undefined;
   /** 현재 위치 확인 전이면 없다. */
   origin: LatLng | undefined;
@@ -50,11 +49,10 @@ interface RouteComparisonScreenState {
   previewType: RouteType;
   selectPreviewType: (routeType: RouteType) => void;
   previewRoute: RouteOption | undefined;
-  /** 목적지·출발지가 모두 없으면 지도 중심을 정할 수 없다 — 화면은 가드를 띄운다. */
+  /** 목적지·출발지가 모두 없으면 없다. */
   mapCenter: LatLng | undefined;
-  /** 첫 측위 전이면 없다 — 지도에 현재 위치(부엉이)를 그릴 때 쓴다. */
+  /** 첫 측위 전이면 없다. */
   currentPosition: LatLng | undefined;
-  /** 하단 시트 실측 높이(px) — 경로 전체가 시트 위에 들어오게 지도를 맞추는 데 쓴다. */
   sheetHeight: number;
   measureSheet: (event: LayoutChangeEvent) => void;
   mapMarkers: MapMarker[];
@@ -100,11 +98,8 @@ export function useRouteComparison(
     }
   }, [paramManualOrigin]);
 
-  // 싱글톤 위치 구독 — 지도에 현재 위치(부엉이)를 그리고, 출발지 자동 요청도 캐시로 빨라진다.
   const { position: currentPosition } = useUserLocation();
 
-  // 출발지를 손으로 고르지 않고 들어왔으면(홈이 위치를 아직 못 잡은 채 진입 등) 스스로 요청한다 —
-  // 요청 없이는 경로도, 현재 위치 중심도 영영 안 나온다.
   const originRequestedRef = useRef(false);
   useEffect(() => {
     if (origin || originRequestedRef.current) {

@@ -40,7 +40,6 @@ export function ArrivalCompleteScreen({ navigation, route }: Props) {
             <PrimaryButton label="↗  보호자에게 귀가 알리기" onPress={notifyArrival} />
           )}
         </View>
-        {/* 제품 결정: AdMob 지면은 네이티브 고급형 1개 — 전면광고는 오버레이라 지면을 차지하지 않는다. */}
         <View style={styles.adSlot}>
           <NativeAdCard admobNativeId={ADMOB_NATIVE_ID} />
         </View>

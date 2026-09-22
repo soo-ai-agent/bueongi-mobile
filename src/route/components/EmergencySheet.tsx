@@ -29,7 +29,6 @@ export function EmergencySheet({
 
   return (
     <Modal visible={open} transparent animationType="none" onRequestClose={sheet.closeWithAnimation}>
-      {/* 어두움은 이 층이 갖는다 — 시트만 움직이고 이 층은 제자리에서 옅어진다. */}
       <Animated.View style={[styles.backdrop, { opacity: sheet.backdropOpacity }]}>
         <Pressable
           style={styles.backdropTouch}
@@ -49,7 +48,6 @@ export function EmergencySheet({
           <View style={styles.handle} />
           <Text style={styles.title}>긴급 도움</Text>
 
-          {/* 112 오터치 방지: 즉시 발신하지 않고 확인 팝업을 한 번 거친다. */}
           <Pressable
             onPress={onCall112}
             accessibilityRole="button"

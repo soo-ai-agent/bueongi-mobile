@@ -12,7 +12,6 @@ interface Props {
   children: ReactNode;
 }
 
-/** 입력을 받는 공통 팝업 — 확인 팝업(ConfirmModal)과 같은 결의 카드에 입력칸만 얹는다. */
 export function FormModal({
   open,
   title,

@@ -1,8 +1,4 @@
-/**
- * 안심 점수가 실제로 무엇인지 화면에 그대로 적는다. 숫자는 백엔드 계산과 같아야 한다 —
- * 밀도 상한(SafetyScorer), 우회 예산(RouteCandidateCollector, 앱은 '안심'으로 요청),
- * 중복 병합 기준(RouteCandidateMerger).
- */
+/** 숫자는 백엔드 계산(SafetyScorer·RouteCandidateCollector·RouteCandidateMerger)과 같아야 한다. */
 export enum RouteScoreMessages {
   TOGGLE_OPEN = "점수는 어떻게 매겨지나요?",
   TOGGLE_CLOSE = "설명 접기",

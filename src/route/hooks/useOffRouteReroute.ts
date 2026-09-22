@@ -11,7 +11,6 @@ const REROUTE_COOLDOWN_MS: number = 20_000;
 
 interface OffRouteRerouteParams {
   isTripActive: boolean;
-  // 경로가 잡히기 전에도 훅은 호출된다 — 그때는 이탈 판정을 하지 않는다.
   destination: NativeDestination | undefined;
   routePath: LatLng[] | undefined;
   currentType: RouteType;
@@ -19,7 +18,6 @@ interface OffRouteRerouteParams {
   onRerouteFailed: () => void;
 }
 
-/** 오차가 큰 fix 가 이탈로 읽혀 경로가 통째로 갈아끼워지지 않게 오차 반경만큼 넓힌다. */
 function offRouteThresholdM(accuracyM: number | undefined): number {
   if (accuracyM === undefined) {
     return OFF_ROUTE_METERS;

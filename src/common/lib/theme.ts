@@ -1,4 +1,3 @@
-// 색 계열마다 한 줄, 줄 안은 밝음 → 어둠 순.
 export const colors = {
   white: "#ffffff", text: "#f8fafc", textLight: "#e2e8f0", textSoft: "#cbd5e1", textDim: "#94a3b8", textMuted: "#64748b",
   panelSoft: "#475569", panel: "#334155", border: "#334155", bgElevated: "#1e293b", bg: "#0f172a", black: "#000000",

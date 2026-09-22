@@ -9,7 +9,6 @@ interface Props {
   onConfirm: () => void;
 }
 
-/** 앱 디자인의 공통 확인 팝업 — OS 기본 Alert 대신 쓴다(Confirm112Modal 과 같은 결의 카드). */
 export function ConfirmModal({ open, options, onCancel, onConfirm }: Props) {
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={onCancel}>

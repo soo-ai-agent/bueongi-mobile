@@ -1,7 +1,6 @@
 import { StyleSheet } from "react-native";
 import { colors, radius, spacing } from "../../common/lib/theme";
 
-// 상태 배너 3종(지켜보는 중·만료·지연)은 색만 다르고 골격이 같다.
 const banner = {
   marginTop: spacing(3), marginHorizontal: spacing(4), borderWidth: 1, borderRadius: radius.md,
   paddingHorizontal: spacing(4), paddingVertical: spacing(3),
@@ -18,7 +17,6 @@ export const styles = StyleSheet.create({
     alignItems: "center", justifyContent: "center",
   },
   backButtonText: { color: colors.textLight, fontSize: 30, lineHeight: 30, fontWeight: "600" },
-  // 배너는 지도 위에 얹히므로 불투명 배경이어야 글자가 읽힌다(반투명은 지도와 섞여 흐려진다).
   watchingBanner: { ...banner, backgroundColor: colors.primaryDeep, borderColor: colors.primary },
   watchingText: { ...bannerText, color: colors.primarySoft },
   shareExpiredBanner: { ...banner, backgroundColor: colors.dangerDeep, borderColor: colors.dangerBorder },
@@ -52,7 +50,6 @@ export const styles = StyleSheet.create({
   },
   emergencyButtonText: { color: colors.text, fontSize: 34, fontWeight: "700", lineHeight: 38 },
   emergencyPressed: { opacity: 0.85 },
-  // 다음 안내 — 하단 바 바로 위. 지도 위에 얹히므로 불투명 배경이어야 걸으면서도 읽힌다.
   guideCard: {
     marginHorizontal: spacing(4), marginBottom: spacing(3), backgroundColor: colors.bgElevated,
     borderWidth: 1, borderColor: colors.panelSoft, borderRadius: radius.lg,

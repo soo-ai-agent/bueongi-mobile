@@ -19,7 +19,6 @@ export interface ShareSession {
   shareUrl: string;
   shareStatus: ShareStatus;
   isGuardianWatching: boolean;
-  /** 사용자가 링크를 실제로 보냈을 때 부른다 — 그때가 화면 꺼짐 뒤 전송을 물을 자리다. */
   confirmBackgroundSharing: () => Promise<void>;
   endShareSession: () => void;
 }
@@ -68,7 +67,6 @@ export function useShareSession(
         await saveActiveShare(created);
       } catch {
         if (!cancelled) {
-          // 링크가 없으면 보호자에게 아무것도 전달되지 않는다 — 조용히 넘기지 않고 배너로 알린다.
           setShareStatus(ShareStatus.FAILED);
         }
         return;
@@ -79,11 +77,7 @@ export function useShareSession(
       cancelled = true;
     };
   }, []);
-  /**
-   * 서버가 세션을 모른다고 답할 때(404). 만료 시각이 남아 있는데 사라졌다면 서버가 잊은 것이라
-   * (세션은 메모리에만 있어 서버가 재시작하면 지워진다) 새 링크로 조용히 이어 간다.
-   * 시간이 정말 지났으면 만료로 알린다.
-   */
+  /** 세션은 서버 메모리에만 있어 재시작하면 지워진다 — 만료 전 404 면 새 링크로 이어 간다. */
   const continueWithNewShare = useCallback(async (dead: CreateShareResponse): Promise<void> => {
     if (isShareExpired(dead)) {
       setShareStatus(ShareStatus.EXPIRED);
@@ -135,13 +129,8 @@ export function useShareSession(
       handle.stop();
     };
   }, [activeShare, continueWithNewShare]);
-  // 한 번 물었으면 다시 묻지 않는다 — 공유 버튼을 여러 번 눌러도 같은 질문이 반복되면 안 된다.
   const backgroundAskedRef = useRef(false);
-  /**
-   * 화면이 꺼진 뒤에도 위치를 보낼지 묻는다. 공유 세션이 생기는 순간이 아니라 사용자가 링크를
-   * 보낸 뒤에 묻는다 — 아무에게도 안 보낸 상태에서 물으면 무엇에 대한 질문인지 알 수 없다.
-   * Play 정책상 OS 권한 팝업 전에 앱이 직접 용도를 고지하고 동의받아야 한다.
-   */
+  /** Play 정책상 OS 권한 팝업 전에 앱이 직접 용도를 고지하고 동의받아야 한다. */
   const confirmBackgroundSharing = useCallback(async (): Promise<void> => {
     if (backgroundAskedRef.current) {
       return;

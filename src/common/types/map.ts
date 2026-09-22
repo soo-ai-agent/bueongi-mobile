@@ -25,7 +25,6 @@ export interface MapRenderPayload {
   bubbleText: string;
 }
 
-/** WebView → RN 통지 — 시설 팝업 높이(닫힘 = 0), 지도 SDK 로드 실패, 팝업 링크 열기. */
 export type MapWebViewMessage =
   | { type: MapWebViewMessageType.POI_CARD_HEIGHT; height: number }
   | { type: MapWebViewMessageType.MAP_LOAD_FAILED }

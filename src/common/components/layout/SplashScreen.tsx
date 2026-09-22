@@ -9,7 +9,6 @@ import { styles } from "./SplashScreen.styles";
 
 interface Props {
   infoLine: string | null;
-  /** 서버에 못 닿았을 때만 안내와 다시 시도를 띄운다. */
   serverUnreachable: boolean;
   onRetry: () => void;
 }

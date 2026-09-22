@@ -22,7 +22,6 @@ export function pickRerouteRoute(
   );
 }
 
-/** 걷는 속도를 알 수 없을 때 쓰는 기본 보행 페이스(초/m) — 약 4.3km/h. */
 const DEFAULT_PACE_S_PER_M: number = 0.83;
 
 interface RouteRemaining {
@@ -30,11 +29,6 @@ interface RouteRemaining {
   timeS: number;
 }
 
-/**
- * 남은 거리·시간 — 경로선 위 현재 위치 기준의 남은 거리를 우선 쓰고(연속적으로 줄어든다),
- * 시간은 경로 전체의 평균 보행 페이스로 환산한다.
- * 단계 합계만 쓰면 다음 안내 지점을 지날 때만 값이 뚝 떨어져, 긴 직진 구간에서 예상 시간이 멈춘 것처럼 보인다.
- */
 export function computeRouteRemaining(
   pathRemainingM: number,
   stepRemaining: RouteRemaining,

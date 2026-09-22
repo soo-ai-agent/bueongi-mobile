@@ -15,7 +15,6 @@ export const styles = StyleSheet.create({
   controls: {
     position: "absolute", right: 16, gap: 14, alignItems: "flex-end"
   },
-  // 확대·축소는 짝이라 한 알약으로 붙이고, 위치·나침반과는 사이를 띄운다.
   zoomGroup: {
     width: 46, borderRadius: 23, overflow: "hidden", backgroundColor: "rgba(30,41,59,0.94)",
     borderWidth: 1, borderColor: colors.panelSoft, shadowColor: colors.black, shadowOpacity: 0.3,
@@ -36,7 +35,6 @@ export const styles = StyleSheet.create({
   zoomText: { color: colors.text, fontSize: 21, fontWeight: "700", lineHeight: 24 },
   controlButtonPressed: { opacity: 0.8 },
 
-  // 현재 위치 버튼 — GPS 조준선(고리 + 중심점 + 상하좌우 눈금)을 View 로 그린다.
   crosshairWrap: {
     width: 46, height: 46, alignItems: "center", justifyContent: "center"
   },
@@ -53,7 +51,6 @@ export const styles = StyleSheet.create({
   crosshairTickLeft: { left: 6, top: 22, width: 5, height: 2 },
   crosshairTickRight: { right: 6, top: 22, width: 5, height: 2 },
 
-  // 방위 버튼 — 나침반 바늘(북쪽 빨강·남쪽 회백) 두 삼각형을 border 로 그린다.
   needleWrap: { alignItems: "center" },
   needleNorth: {
     width: 0, height: 0, borderLeftWidth: 6, borderRightWidth: 6, borderBottomWidth: 11,

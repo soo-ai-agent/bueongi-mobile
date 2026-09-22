@@ -27,10 +27,8 @@ export interface PathProjection {
   point: LatLng;
   distanceM: number;
 }
-/** 튄 fix 하나가 먼 구간(왕복 구간·교차로 회전)에 붙어 선이 껑충 뛰지 않게 훑는 범위(m). */
 const FORWARD_WINDOW_M: number = 200;
 
-/** `fromIndex` 를 주면 그 구간부터 앞쪽만 훑는다 — 되돌아가면 안 되는 호출자(길안내)가 쓴다. */
 export function projectOntoPath(
   path: LatLng[], current: LatLng, fromIndex: number = 0,
 ): PathProjection | undefined {
@@ -83,7 +81,6 @@ export function projectOntoPath(
 }
 export interface RemainingPath {
   points: LatLng[];
-  /** 투영이 걸린 구간 번호 — 다음 호출에 fromIndex 로 되먹여 선이 뒤로 되돌아가지 않게 한다. */
   segmentIndex: number;
 }
 
@@ -103,7 +100,6 @@ export function remainingPath(
   return { points, segmentIndex: proj.segmentIndex };
 }
 
-/** 두 지점의 진행 방위(도, 북=0·시계 방향). 지도 마커의 방향 표시에 쓴다. */
 export function bearingDeg(from: LatLng, to: LatLng): number {
   const toRad = (deg: number): number => (deg * Math.PI) / 180;
   const fromLat: number = toRad(from.lat);

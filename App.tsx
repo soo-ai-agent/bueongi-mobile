@@ -31,7 +31,6 @@ export type { RootStackParamList } from "./src/common/types/navigationTypes";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
-// 실패 표시·재시도는 각 화면이 직접 다룬다(안전 앱 — 조용한 자동 재시도로 낡은 경로를 보여 주지 않는다).
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false } },
 });
@@ -39,7 +38,6 @@ const queryClient = new QueryClient({
 export default function App() {
   const startup: AppStartup = useAppStartup();
 
-  // 서버 정보를 받기 전에는 들어가지 않는다 — 못 닿으면 스플래시가 안내와 다시 시도를 띄운다.
   if (!startup.initialRoute) {
     return (
       <SafeAreaProvider initialMetrics={initialWindowMetrics}>
@@ -63,8 +61,6 @@ export default function App() {
             screenOptions={{
               headerShown: false,
               contentStyle: { backgroundColor: colors.bg },
-              // 전환 없이 바로 바꾼다 — 좌우로 미는 기본 전환도, 크로스페이드도 쓰지 않는다.
-              // 지도(WebView)가 있는 화면은 페이드 중에 한 번 깜빡였다.
               animation: "none",
             }}
           >

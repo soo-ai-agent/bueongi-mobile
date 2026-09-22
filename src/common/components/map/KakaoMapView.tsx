@@ -13,30 +13,20 @@ interface Props {
   markers: MapMarker[];
   path?: LatLng[]; // 경로가 없는 화면(홈)에는 그릴 선이 없음
   currentLocation?: LatLng; // 위치 권한이 없거나 첫 측위 전이면 없음
-  /** 이동 중이면 지도 부엉이가 날갯짓한다 — 멈춰 있을 때는 조용히 떠 있는다. */
   currentLocationMoving?: boolean;
-  /** 부엉이 주위에 휴대폰 방향 삼각형을 띄울지 — 길안내처럼 방향이 필요한 화면만 켠다. */
   showHeadingIndicator?: boolean;
-  /** 부엉이 머리 위 말풍선 — 화면이 안내 문구를 줄 때만 그린다. */
   currentLocationBubbleTitle?: string;
   currentLocationBubbleText?: string;
   heading?: number; // 방향 센서를 안 읽는 화면에서는 없음
   showLocationControls?: boolean; // 지도 컨트롤을 얹지 않는 화면이 있음
   locationControlsBottomInset?: number; // 아래에 시트가 없는 화면은 안 넘김
-  /**
-   * 시설 팝업 카드의 상단 시작 위치(px, WebView = 화면 최상단 기준).
-   * 지도 위에 RN 상단 컨트롤을 얹는 화면은 이 값을 컨트롤 아래로 넘겨야 팝업이 뚫고 겹치지 않는다.
-   * 상단 컨트롤이 없는 화면(홈 등)은 안 넘겨 WebView 기본 위치를 쓴다.
-   */
   poiCardTopInset?: number;
-  /** 경로 전체를 이 높이(하단 시트) 위에 맞춰 보여줄 화면만 넘긴다 — 안 넘기면 center/level 로 그린다. */
   fitPathBottomInset?: number;
-  /** 시설 팝업이 열리고 닫힐 때 실측 높이를 받는다(닫힘 = 0) — 팝업에 맞춰 배너를 밀 화면만 넘기므로 없을 수 있음. */
+  // 팝업에 맞춰 배너를 밀 화면만 넘기므로 없을 수 있음
   onPoiCardHeightChange?: (height: number) => void;
   style: StyleProp<ViewStyle>;
 }
 
-/** 안 넘긴 목록의 기본값은 모듈 상수로 둔다 — 렌더마다 새 배열을 만들면 WebView 갱신이 매 렌더 일어난다. */
 const NO_PATH: LatLng[] = [];
 
 export function KakaoMapView({
@@ -75,7 +65,6 @@ export function KakaoMapView({
     );
   }
 
-  // 확대·축소는 위치가 없어도 쓸 수 있다 — 현재 위치·나침반만 위치를 필요로 한다.
   const showLocationButtons: boolean = showLocationControls && Boolean(currentLocation);
 
   return (

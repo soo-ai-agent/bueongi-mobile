@@ -6,7 +6,6 @@ import { loadContacts, type EmergencyContact } from "../../common/lib/storage";
 import { preloadInterstitial } from "../../common/lib/ads/interstitial";
 
 interface ArrivalCompleteScreenState {
-  /** 보호자 미등록이 실제 상태 — 알림 버튼 노출이 갈린다. */
   primaryContact: EmergencyContact | undefined;
   notifyArrival: () => Promise<void>;
 }
@@ -19,8 +18,7 @@ function composeArrivalMessage(destinationName: string): string {
 export function useArrivalComplete(destinationName: string): ArrivalCompleteScreenState {
   const [primaryContact, setPrimaryContact] = useState<EmergencyContact>();
 
-  // 홈으로 돌아갈 때 띄울 전면 광고를 도착 화면을 읽는 동안 받아 둔다 — 그 자리에서 요청하면
-  // 아직 안 받아져 그냥 넘어간다(길안내에서 미리 받아 둔 것이 이미 쓰였을 수도 있다).
+  // 전면 광고는 미리 로드해야 한다 — 표시 시점에 요청하면 로드 전이라 건너뛴다.
   useEffect(() => {
     preloadInterstitial();
   }, []);
