@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { fetchSafeRoutes } from "../api/routes";
 import type { LatLng, NativeDestination, RouteOption } from "../../common/types/types";
 import { SafetyPreference } from "../../common/enums/route";
@@ -15,58 +15,28 @@ export function useSafeRoutes(
   destination: NativeDestination | undefined,
   canRequestRoute: boolean,
 ): SafeRoutesState {
-  const [routeOptions, setRouteOptions] = useState<RouteOption[]>([]);
-  const [routesLoading, setRoutesLoading] = useState(false);
-  const [routesError, setRoutesError] = useState("");
-  const [reloadNonce, setReloadNonce] = useState(0);
+  const enabled: boolean = Boolean(origin && destination && canRequestRoute);
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey: ["safe-routes", origin, destination],
+    queryFn: ({ signal }) =>
+      fetchSafeRoutes(origin as LatLng, destination as NativeDestination, {
+        safetyPreference: SafetyPreference.SAFE, signal
+      }),
+    enabled,
+  });
 
-  useEffect(() => {
-    if (!origin || !destination || !canRequestRoute) {
-      setRouteOptions([]);
-      setRoutesLoading(false);
-      setRoutesError("");
-      return;
-    }
+  const routeOptions: RouteOption[] = data ?? [];
+  let routesError: string = "";
+  if (isError) {
+    routesError = "경로를 불러올 수 없어요. 잠시 후 다시 시도해 주세요.";
+  } else if (enabled && !isLoading && routeOptions.length === 0) {
+    routesError = "경로를 찾지 못했어요. 잠시 후 다시 시도해 주세요.";
+  }
 
-    const controller: AbortController = new AbortController();
-    let active: boolean = true;
-    setRouteOptions([]);
-    setRoutesLoading(true);
-    setRoutesError("");
-
-    fetchSafeRoutes(origin, destination, {
-      safetyPreference: SafetyPreference.SAFE, signal: controller.signal
-    })
-      .then((routes) => {
-        if (!active) {
-          return;
-        }
-        setRouteOptions(routes);
-        if (routes.length === 0) {
-          setRoutesError("경로를 찾지 못했어요. 잠시 후 다시 시도해 주세요.");
-        }
-      })
-      .catch((error) => {
-        if (!active || controller.signal.aborted) {
-          return;
-        }
-        console.warn("[경로 비교 실패]", error);
-        setRouteOptions([]);
-        setRoutesError("경로를 불러올 수 없어요. 잠시 후 다시 시도해 주세요.");
-      })
-      .finally(() => {
-        if (active && !controller.signal.aborted) {
-          setRoutesLoading(false);
-        }
-      });
-
-    return () => {
-      active = false;
-      controller.abort();
-    };
-  }, [origin, destination, canRequestRoute, reloadNonce]);
-
-  const reload = (): void => setReloadNonce((n) => n + 1);
-
-  return { routeOptions, routesLoading, routesError, reload };
+  return {
+    routeOptions,
+    routesLoading: enabled && isLoading,
+    routesError,
+    reload: () => void refetch(),
+  };
 }
