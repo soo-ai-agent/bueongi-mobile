@@ -1,4 +1,4 @@
-export const CHECKIN_GRACE_MS: number = 60_000;
+const CHECKIN_GRACE_MS: number = 60_000;
 export function expectedArrivalAt(
   startedAtMs: number,
   etaMinutes: number,

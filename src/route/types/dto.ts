@@ -1,12 +1,12 @@
 import { RouteTagVariant, RouteType } from "../../common/enums/route";
 import type { SafetyAxisName } from "../../common/types/types";
 
-export interface RoutePointResponseDto {
+interface RoutePointResponseDto {
   lat: number;
   lng: number;
 }
 
-export interface RouteTagResponseDto {
+interface RouteTagResponseDto {
   text: string;
   variant: RouteTagVariant;
 }
@@ -27,7 +27,7 @@ export interface RouteMarkerResponseDto {
   phone: string;
 }
 
-export interface NavigationStepResponseDto {
+interface NavigationStepResponseDto {
   index: number;
   lat: number;
   lng: number;
@@ -38,7 +38,7 @@ export interface NavigationStepResponseDto {
   pointType: string;
 }
 
-export interface RouteScoreBreakdownResponseDto {
+interface RouteScoreBreakdownResponseDto {
   routeKm: number;
   cctvDensity: number;
   lampDensity: number;
@@ -55,7 +55,7 @@ export interface RouteScoreBreakdownResponseDto {
   axisCoverage: number;
 }
 
-export interface RouteProvenanceResponseDto {
+interface RouteProvenanceResponseDto {
   kind: string;
   /** 시설 데이터 기준일 "YYYY.MM". 미상이면 서버가 빈 문자열로 내린다. */
   basedOn: string;

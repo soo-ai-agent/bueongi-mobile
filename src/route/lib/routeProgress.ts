@@ -25,7 +25,7 @@ export function pickRerouteRoute(
 /** 걷는 속도를 알 수 없을 때 쓰는 기본 보행 페이스(초/m) — 약 4.3km/h. */
 const DEFAULT_PACE_S_PER_M: number = 0.83;
 
-export interface RouteRemaining {
+interface RouteRemaining {
   distanceM: number;
   timeS: number;
 }

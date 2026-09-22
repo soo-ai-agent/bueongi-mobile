@@ -5,7 +5,7 @@ import { notify } from "../../common/lib/notify";
 import { loadContacts, type EmergencyContact } from "../../common/lib/storage";
 import { preloadInterstitial } from "../../common/lib/ads/interstitial";
 
-export interface ArrivalCompleteScreenState {
+interface ArrivalCompleteScreenState {
   /** 보호자 미등록이 실제 상태 — 알림 버튼 노출이 갈린다. */
   primaryContact: EmergencyContact | undefined;
   notifyArrival: () => Promise<void>;

@@ -16,14 +16,14 @@ const STEP_ADVANCE_METERS: number = 15;
 const MOVING_ON_MPS: number = 0.7;
 const MOVING_OFF_MPS: number = 0.3;
 
-export interface NavigationGpsParams {
+interface NavigationGpsParams {
   initialPosition: LatLng;
   steps: NavStep[];
   /** GPS fix 마다 호출 — 경로 이탈 판정(useOffRouteReroute) 배선용. 최신 함수를 ref 로 읽는다. */
   onGeoFix: (current: LatLng, meta: UserLocationFix) => void;
 }
 
-export interface NavigationGpsState {
+interface NavigationGpsState {
   livePosition: LatLng;
   heading: number;
   /** 걷는 중인지 — 지도 부엉이가 이때만 날갯짓한다. */

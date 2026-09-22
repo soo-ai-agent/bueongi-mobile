@@ -3,7 +3,7 @@ import { fetchSafeRoutes } from "../api/routes";
 import type { LatLng, NativeDestination, RouteOption } from "../../common/types/types";
 import { SafetyPreference } from "../../common/enums/route";
 
-export interface SafeRoutesState {
+interface SafeRoutesState {
   routeOptions: RouteOption[];
   routesLoading: boolean;
   routesError: string;

@@ -32,19 +32,19 @@ function composeRunningLateMessage(destinationName: string, shareUrl: string): s
 const EMERGENCY_NUMBER: string = "112";
 const NO_CONTACT: EmergencyContact = { id: 0, name: "", phone: "" };
 
-export interface NavigationScreenParams {
+interface NavigationScreenParams {
   route: RouteOption;
   origin: LatLng;
   destination: NativeDestination;
 }
 
-export interface NavigationScreenNavigation {
+interface NavigationScreenNavigation {
   goToArrived: (destinationName: string) => void;
   goToEmergencyContacts: () => void;
   leave: () => void;
 }
 
-export interface NavigationScreenState {
+interface NavigationScreenState {
   livePosition: LatLng;
   heading: number;
   /** 진행 방위(도) — 지도 방향 빔. 멈춰 있거나 알 수 없으면 없음. */
