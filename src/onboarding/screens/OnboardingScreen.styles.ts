@@ -25,6 +25,7 @@ export const styles = StyleSheet.create({
   },
   heroCircleCompact: { padding: spacing(4), marginBottom: spacing(5) },
   heroEmoji: { fontSize: 56, textAlign: "center" },
+  heroOwl: { width: 72, height: 72 },
   title: {
     color: colors.text, fontSize: 24, fontWeight: "800", textAlign: "center", lineHeight: 30,
     marginBottom: spacing(4)

@@ -4,6 +4,7 @@ import { Jua_400Regular } from "@expo-google-fonts/jua";
 import { GowunDodum_400Regular } from "@expo-google-fonts/gowun-dodum";
 import { StartupMessages } from "../../enums/messages";
 import { API_BASE_URL } from "../../lib/config";
+import { OWL_STATIC_DATA_URI } from "../../lib/owlStaticImage";
 import { styles } from "./SplashScreen.styles";
 
 interface Props {
@@ -18,7 +19,7 @@ export function SplashScreen({ infoLine, serverUnreachable, onRetry }: Props) {
 
   return (
     <View style={styles.container}>
-      <Image source={require("../../../../assets/splash-icon.png")} style={styles.logo} />
+      <Image source={{ uri: OWL_STATIC_DATA_URI }} style={styles.logo} />
       <Text style={[styles.title, fontsLoaded && styles.titleFont]}>부엉이</Text>
       <Text style={[styles.description, fontsLoaded && styles.descriptionFont]}>
         늦은 밤에도 안심할 수 있도록{"\n"}밝고 안전한 귀갓길을 안내해요

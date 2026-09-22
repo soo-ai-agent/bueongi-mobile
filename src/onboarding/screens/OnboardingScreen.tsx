@@ -1,6 +1,7 @@
 import { colors } from "../../common/lib/theme";
-import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Image, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 import { styles } from "./OnboardingScreen.styles";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { PermissionStatus } from "../enums/onboarding";
@@ -36,7 +37,11 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={[styles.heroCircle, header.points && styles.heroCircleCompact]}>
-          <Text style={styles.heroEmoji}>{header.emoji}</Text>
+          {header.emoji === "🦉" ? (
+            <Image source={{ uri: OWL_STATIC_DATA_URI }} style={styles.heroOwl} />
+          ) : (
+            <Text style={styles.heroEmoji}>{header.emoji}</Text>
+          )}
         </View>
         <Text style={styles.title}>{header.title}</Text>
         <Text style={styles.desc}>{header.desc}</Text>
