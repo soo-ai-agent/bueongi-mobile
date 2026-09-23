@@ -112,6 +112,7 @@ export function RouteDetailScreen({ navigation, route }: Props) {
               overlapPercent={overlapPercent}
               provenanceOrigin={provenance?.origin ?? ""}
               provenanceBasedOn={provenance?.basedOn ?? ""}
+              unscoredAxes={option.breakdown?.unscoredAxes ?? []}
             />
 
             <Pressable

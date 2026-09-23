@@ -3,12 +3,15 @@ import { type RouteMapPoi } from "../../common/types/types";
 import { styles } from "./RouteSafetySpotSummary.styles";
 import { MapMarkerType } from "../../common/enums/map";
 import { countSafetySpots, totalSafetySpots, type SafetySpotCount } from "../lib/safetySpotCounts";
+import { buildUnscoredAxesNotice } from "../lib/unscoredAxesNotice";
+import type { SafetyAxisName } from "../../common/types/types";
 
 interface Props {
   markers: RouteMapPoi[];
   overlapPercent: number;
   provenanceOrigin: string;
   provenanceBasedOn: string;
+  unscoredAxes: SafetyAxisName[];
 }
 
 export function RouteSafetySpotSummary({
@@ -16,9 +19,11 @@ export function RouteSafetySpotSummary({
   overlapPercent,
   provenanceOrigin,
   provenanceBasedOn,
+  unscoredAxes,
 }: Props) {
   const counts: SafetySpotCount[] = countSafetySpots(markers);
   const safehouse = counts.find((spot) => spot.type === MapMarkerType.SAFEHOUSE);
+  const unscoredNotice: string = buildUnscoredAxesNotice(unscoredAxes);
 
   return (
     <View style={styles.card}>
@@ -40,6 +45,7 @@ export function RouteSafetySpotSummary({
           주세요.
         </Text>
       )}
+      {unscoredNotice !== "" && <Text style={styles.note}>ⓘ {unscoredNotice}</Text>}
       {overlapPercent > 0 && (
         <Text style={styles.overlap}>
           이 경로의 {overlapPercent}%가 지자체 안심귀갓길과 겹쳐요.
