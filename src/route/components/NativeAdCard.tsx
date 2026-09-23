@@ -3,9 +3,7 @@ import { Image, Text, View } from "react-native";
 import type { NativeAd } from "react-native-google-mobile-ads";
 import { getAdMob } from "../../common/lib/ads/admob";
 import { resolveAdUnitId } from "../../common/lib/ads/adUnit";
-import { recordAdImpression } from "../../common/lib/ads/impression";
 import { styles } from "./NativeAdCard.styles";
-import { AdPlacement } from "../../common/enums/ads";
 export function NativeAdCard({ admobNativeId }: { admobNativeId: string }) {
   const admob = getAdMob();
   const adUnitId: string = admob ? resolveAdUnitId(admobNativeId, admob.TestIds.NATIVE) : "";
@@ -25,7 +23,6 @@ export function NativeAdCard({ admobNativeId }: { admobNativeId: string }) {
           return;
         }
         setNativeAd(ad);
-        recordAdImpression(AdPlacement.NATIVE);
       })
       .catch(() => {});
     return () => {

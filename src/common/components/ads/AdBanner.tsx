@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
 import { getAdMob } from "../../lib/ads/admob";
-import { recordAdImpression } from "../../lib/ads/impression";
-import { AdPlacement } from "../../enums/ads";
 import { resolveAdUnitId } from "../../lib/ads/adUnit";
 import { ADMOB_BANNER_ID } from "../../lib/config";
 import { styles } from "./AdBanner.styles";
@@ -44,7 +42,6 @@ export function AdBanner() {
           requestOptions={{ requestNonPersonalizedAdsOnly: true }}
           onAdLoaded={() => {
             setLoaded(true);
-            recordAdImpression(AdPlacement.BANNER);
           }}
           onAdFailedToLoad={(error: Error) => {
             setLoaded(false);

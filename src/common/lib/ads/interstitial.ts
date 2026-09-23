@@ -1,9 +1,7 @@
 import type { InterstitialAd } from "react-native-google-mobile-ads";
 import { getAdMob } from "./admob";
 import { resolveAdUnitId } from "./adUnit";
-import { recordAdImpression } from "./impression";
 import { ADMOB_INTERSTITIAL_ID } from "../config";
-import { AdPlacement } from "../../enums/ads";
 
 let ad: InterstitialAd | undefined;
 let loaded: boolean = false;
@@ -56,7 +54,6 @@ export function showInterstitial(): void {
     if (loaded && ad && !showing) {
       showing = true;
       ad.show();
-      recordAdImpression(AdPlacement.INTERSTITIAL);
     }
   } catch {
     showing = false;
