@@ -45,8 +45,7 @@ describe("앱 진입 관문", () => {
     mockResult = {
       outcome: AppInfoOutcome.LOADED,
       info: {
-        serverVersion: "1.2.3", serverBuiltAt: "", serverStatus: "UP", frontendVersion: "",
-        placeSource: "", locationStore: ""
+        serverVersion: "1.2.3", serverBuiltAt: "", serverStatus: "UP", frontendVersion: "", locationStore: "memory",
       }
     };
 
@@ -72,8 +71,7 @@ describe("앱 진입 관문", () => {
     mockResult = {
       outcome: AppInfoOutcome.LOADED,
       info: {
-        serverVersion: "1.2.3", serverBuiltAt: "", serverStatus: "UP", frontendVersion: "",
-        placeSource: "", locationStore: ""
+        serverVersion: "1.2.3", serverBuiltAt: "", serverStatus: "UP", frontendVersion: "", locationStore: "memory",
       }
     };
     await act(async () => {

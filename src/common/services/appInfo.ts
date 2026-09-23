@@ -26,7 +26,7 @@ export async function loadAppInfo(signal: AbortSignal): Promise<AppInfoResult> {
     info: {
       serverVersion: str(r.serverVersion), serverBuiltAt: str(r.serverBuiltAt),
       serverStatus: str(r.serverStatus), frontendVersion: str(r.frontendVersion),
-      placeSource: str(r.placeSource), locationStore: str(r.locationStore)
+      locationStore: str(r.locationStore)
     }
   };
 }

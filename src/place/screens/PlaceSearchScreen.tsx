@@ -13,7 +13,7 @@ export function PlaceSearchScreen({ navigation, route }: Props) {
   const currentOrigin = route.params?.currentOrigin;
   const {
     keyword, trimmed, changeKeyword, placeholder, saveLabel, results, recents, searching, problem,
-    retry, selectPlace
+    unavailable, retry, selectPlace
   } = usePlaceSearchScreen(
     {
       saveAs: route.params?.saveAs, asOrigin: Boolean(route.params?.asOrigin),
@@ -98,6 +98,7 @@ export function PlaceSearchScreen({ navigation, route }: Props) {
             results={results}
             searching={searching}
             problem={problem}
+            unavailable={unavailable}
             onRetry={retry}
             onSelect={selectPlace}
           />

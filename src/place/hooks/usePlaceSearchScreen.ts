@@ -22,6 +22,7 @@ export interface PlaceSearchScreenState {
   recents: NativeDestination[];
   searching: boolean;
   problem: boolean;
+  unavailable: boolean;
   retry: () => void;
   selectPlace: (place: NativeDestination) => Promise<void>;
 }
@@ -55,7 +56,7 @@ export function usePlaceSearchScreen(
   };
   const [recents, setRecents] = useState<NativeDestination[]>([]);
   const trimmed: string = keyword.trim();
-  const { results, searching, problem, retry } = usePlaceSearch(keyword);
+  const { results, searching, problem, unavailable, retry } = usePlaceSearch(keyword);
 
   useEffect(() => {
     let active: boolean = true;
@@ -88,6 +89,6 @@ export function usePlaceSearchScreen(
 
   return {
     keyword, trimmed, changeKeyword, placeholder: buildPlaceholder(asOrigin, saveLabel), saveLabel,
-    results, recents, searching, problem, retry, selectPlace
+    results, recents, searching, problem, unavailable, retry, selectPlace
   };
 }

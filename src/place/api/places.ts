@@ -1,8 +1,17 @@
+import axios from "axios";
 import { httpClient } from "../../common/api/httpClient";
 import type { NativeDestination } from "../../common/types/types";
 import type { PlaceResponseDto } from "../types/dto";
 
 export const PLACE_SEARCH_PATH = "/api/places/search";
+
+/** 서버가 외부 장소 검색을 쓸 수 없다고 알린 상태(503). 재시도하면 풀릴 수 있다. */
+export class PlaceSearchUnavailableError extends Error {
+  constructor() {
+    super("장소 검색을 사용할 수 없습니다.");
+    this.name = "PlaceSearchUnavailableError";
+  }
+}
 
 export async function searchPlaces(
   keyword: string,
@@ -13,9 +22,18 @@ export async function searchPlaces(
     return [];
   }
 
-  const response = await httpClient.get<PlaceResponseDto[]>(PLACE_SEARCH_PATH, {
-    params: { keyword: trimmed }, signal
-  });
+  let response;
+  try {
+    response = await httpClient.get<PlaceResponseDto[]>(PLACE_SEARCH_PATH, {
+      params: { keyword: trimmed }, signal
+    });
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response?.status === 503) {
+      throw new PlaceSearchUnavailableError();
+    }
+    throw error;
+  }
+
   const seen = new Set<string>();
   const places: NativeDestination[] = [];
   for (const dto of response.data) {

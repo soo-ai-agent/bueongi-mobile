@@ -10,6 +10,5 @@ export interface AppInfo {
   serverBuiltAt: string;
   serverStatus: string;
   frontendVersion: string;
-  placeSource: string;
   locationStore: string;
 }

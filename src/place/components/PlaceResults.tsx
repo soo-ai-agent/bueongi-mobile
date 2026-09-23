@@ -32,6 +32,7 @@ export function PlaceResults({
   results,
   searching,
   problem,
+  unavailable,
   onRetry,
   onSelect,
 }: {
@@ -39,9 +40,26 @@ export function PlaceResults({
   results: NativeDestination[];
   searching: boolean;
   problem: boolean;
+  unavailable: boolean;
   onRetry: () => void;
   onSelect: (place: NativeDestination) => void;
 }) {
+  if (unavailable && results.length === 0) {
+    return (
+      <View style={styles.stateBox}>
+        <Text style={styles.stateEmoji}>📍</Text>
+        <Text style={styles.stateTitle}>지금은 장소 검색을 쓸 수 없어요</Text>
+        <Text style={styles.stateDesc}>서버가 장소 검색을 제공하지 못하는 상태예요. 잠시 후 다시 시도해 주세요.</Text>
+        <Pressable
+          onPress={onRetry}
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.retryButton, pressed && styles.pressed]}
+        >
+          <Text style={styles.retryButtonText}>↻ 다시 시도</Text>
+        </Pressable>
+      </View>
+    );
+  }
   if (problem && results.length === 0) {
     return (
       <View style={styles.stateBox}>
