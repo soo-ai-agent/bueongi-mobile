@@ -4,24 +4,6 @@ import type { PlaceResponseDto } from "../types/dto";
 
 export const PLACE_SEARCH_PATH = "/api/places/search";
 
-function toDestination(dto: PlaceResponseDto): NativeDestination {
-  return {
-    name: dto.name, address: dto.address, lat: dto.lat, lng: dto.lng
-  };
-}
-
-export function dedupeDestinations(places: NativeDestination[]): NativeDestination[] {
-  const seen = new Set<string>();
-  return places.filter((place) => {
-    const key = `${place.name}|${place.lat},${place.lng}`;
-    if (seen.has(key)) {
-      return false;
-    }
-    seen.add(key);
-    return true;
-  });
-}
-
 export async function searchPlaces(
   keyword: string,
   signal: AbortSignal,
@@ -34,5 +16,15 @@ export async function searchPlaces(
   const response = await httpClient.get<PlaceResponseDto[]>(PLACE_SEARCH_PATH, {
     params: { keyword: trimmed }, signal
   });
-  return dedupeDestinations(response.data.map(toDestination));
+  const seen = new Set<string>();
+  const places: NativeDestination[] = [];
+  for (const dto of response.data) {
+    const key = `${dto.name}|${dto.lat},${dto.lng}`;
+    if (seen.has(key)) {
+      continue;
+    }
+    seen.add(key);
+    places.push({ name: dto.name, address: dto.address, lat: dto.lat, lng: dto.lng });
+  }
+  return places;
 }

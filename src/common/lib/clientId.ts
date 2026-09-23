@@ -4,10 +4,6 @@ const CLIENT_ID_KEY: string = "bueongi_client_id";
 
 let pending: Promise<string> | null = null;
 
-function randomId(): string {
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-}
-
 async function readOrCreate(): Promise<string> {
   try {
     const saved: string | null = await AsyncStorage.getItem(CLIENT_ID_KEY);
@@ -16,7 +12,7 @@ async function readOrCreate(): Promise<string> {
     }
   } catch {
   }
-  const created: string = randomId();
+  const created: string = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
   try {
     await AsyncStorage.setItem(CLIENT_ID_KEY, created);
   } catch {
