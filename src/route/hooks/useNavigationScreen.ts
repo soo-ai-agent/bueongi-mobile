@@ -55,6 +55,7 @@ interface NavigationScreenState {
   distanceText: string;
   guideText: string;
   guideDistanceText: string;
+  rerouteFailed: boolean;
   checkInOpen: boolean;
   closeCheckIn: () => void;
   poiCardHeight: number;
@@ -138,12 +139,14 @@ export function useNavigationScreen(
   const arrivalStreakRef = useRef(0);
   const progressIndexRef = useRef(0);
   const resetStepIndexRef = useRef<() => void>(() => {});
+  const [rerouteFailed, setRerouteFailed] = useState(false);
   const onOffRouteGeoFix = useOffRouteReroute({
     isTripActive: true,
     destination,
     routePath,
     currentType: routeOption.type,
     onRerouted: (next, current) => {
+      setRerouteFailed(false);
       setRouteOption(next);
       setRouteOrigin(current);
       progressIndexRef.current = 0;
@@ -151,7 +154,7 @@ export function useNavigationScreen(
       setTimeLeft((prev) => parseEtaMinutes(next.time, prev));
     },
     onRerouteFailed: () => {
-      console.warn("[길안내] 경로 재탐색 실패 — 기존 경로 유지");
+      setRerouteFailed(true);
     },
   });
   useEffect(() => {
@@ -367,6 +370,7 @@ export function useNavigationScreen(
     livePosition, heading, courseDeg, mapCenter, mapMarkers, displayPath, minutesLeft,
     distanceText,
     guideText, guideDistanceText,
+    rerouteFailed,
     checkInOpen, closeCheckIn, poiCardHeight, changePoiCardHeight, isGuardianWatching, shareStatus,
     primaryContact, hasPrimaryContact: primaryContact.phone.length > 0, emergencyOpen,
     openEmergency, closeEmergency, is112ConfirmOpen, open112Confirm, close112Confirm, handleArrived,

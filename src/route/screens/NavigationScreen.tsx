@@ -9,6 +9,7 @@ import { styles } from "./NavigationScreen.styles";
 import { useNavigationScreen } from "../hooks/useNavigationScreen";
 import { useNavigationExit } from "../hooks/useNavigationExit";
 import { ShareStatus } from "../../share/hooks/useShareSession";
+import { RouteBannerMessages } from "../../common/enums/route";
 import { ShareBannerMessages } from "../../share/enums/share";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 
@@ -26,6 +27,7 @@ export function NavigationScreen({ navigation, route }: Props) {
     distanceText,
     guideText,
     guideDistanceText,
+    rerouteFailed,
     checkInOpen,
     closeCheckIn,
     poiCardHeight,
@@ -105,6 +107,12 @@ export function NavigationScreen({ navigation, route }: Props) {
           {shareStatus === ShareStatus.FAILED && (
             <View style={styles.shareExpiredBanner}>
               <Text style={styles.shareExpiredText}>{ShareBannerMessages.FAILED}</Text>
+            </View>
+          )}
+
+          {rerouteFailed && (
+            <View style={styles.shareExpiredBanner}>
+              <Text style={styles.shareExpiredText}>{RouteBannerMessages.REROUTE_FAILED}</Text>
             </View>
           )}
 
