@@ -47,7 +47,6 @@ interface NavigationScreenNavigation {
 interface NavigationScreenState {
   livePosition: LatLng;
   heading: number;
-  /** 멈춰 있거나 알 수 없으면 없음. */
   courseDeg: number | undefined;
   mapCenter: LatLng;
   mapMarkers: MapMarker[];

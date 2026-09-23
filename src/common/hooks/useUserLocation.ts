@@ -7,10 +7,8 @@ const MOVING_ON_MPS: number = 0.7;
 const MOVING_OFF_MPS: number = 0.3;
 
 export interface UserLocationState {
-  // 첫 fix 전이고 캐시도 없으면 없다 — 화면이 기본 중심으로 폴백한다.
   position: LatLng | undefined;
   isMoving: boolean;
-  // 측위 실패(권한 거부·신호 없음) 시에만 채워진다.
   error: Error | undefined;
 }
 

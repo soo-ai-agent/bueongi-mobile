@@ -11,18 +11,17 @@ interface Props {
   center: LatLng;
   level: number;
   markers: MapMarker[];
-  path?: LatLng[]; // 경로가 없는 화면(홈)에는 그릴 선이 없음
-  currentLocation?: LatLng; // 위치 권한이 없거나 첫 측위 전이면 없음
+  path?: LatLng[];
+  currentLocation?: LatLng;
   currentLocationMoving?: boolean;
   showHeadingIndicator?: boolean;
   currentLocationBubbleTitle?: string;
   currentLocationBubbleText?: string;
-  heading?: number; // 방향 센서를 안 읽는 화면에서는 없음
-  showLocationControls?: boolean; // 지도 컨트롤을 얹지 않는 화면이 있음
-  locationControlsBottomInset?: number; // 아래에 시트가 없는 화면은 안 넘김
+  heading?: number;
+  showLocationControls?: boolean;
+  locationControlsBottomInset?: number;
   poiCardTopInset?: number;
   fitPathBottomInset?: number;
-  // 팝업에 맞춰 배너를 밀 화면만 넘기므로 없을 수 있음
   onPoiCardHeightChange?: (height: number) => void;
   style: StyleProp<ViewStyle>;
 }
@@ -143,7 +142,7 @@ export function KakaoMapView({
 interface MapControlButtonProps {
   label: string;
   onPress: () => void;
-  active?: boolean; // 켜짐·꺼짐이 없는 버튼(현재 위치로 이동)에는 없음
+  active?: boolean;
   children: ReactElement;
 }
 

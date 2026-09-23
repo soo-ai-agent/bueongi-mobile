@@ -87,7 +87,6 @@ async function persistSlots(slots: SavedPlaceSlot[]): Promise<SavedPlaceSlotsOut
 
 export async function setSlotPlace(
   slotId: string,
-  /** 생략 = 슬롯 해제(빈 장소 저장). */
   place?: NativeDestination,
 ): Promise<SavedPlaceSlotsOutcome> {
   const current: SavedPlaceSlot[] = await loadSavedPlaceSlots();
@@ -176,7 +175,6 @@ export async function loadSelectedDestination(): Promise<NativeDestination | und
   }
 }
 export async function setSelectedDestination(
-  /** 생략 = 선택 해제(저장 삭제). */
   dest?: NativeDestination,
 ): Promise<boolean> {
   if (!dest) {

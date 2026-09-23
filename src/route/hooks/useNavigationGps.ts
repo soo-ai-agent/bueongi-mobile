@@ -24,7 +24,6 @@ interface NavigationGpsState {
   livePosition: LatLng;
   heading: number;
   isMoving: boolean;
-  /** 멈춰 있거나 알 수 없으면 없음. */
   courseDeg: number | undefined;
   currentStepIdx: number;
   resetStepIndex: () => void;

@@ -14,7 +14,6 @@ const DEFAULT_FORM_ICON: string = "📍";
 
 export interface SlotFormState {
   mode: SlotFormMode;
-  // EDIT 모드에서만 대상 슬롯을 가리킨다 — 그 외에는 빈 문자열.
   slotId: string;
   icon: string;
   label: string;

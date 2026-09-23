@@ -10,10 +10,8 @@ import type { RootStackParamList } from "../types/navigationTypes";
 const SPLASH_DURATION_MS: number = 3_000;
 
 export interface AppStartup {
-  /** 준비 전에는 빈 문자열 — 그동안 화면은 스플래시를 띄운다. */
   initialRoute: keyof RootStackParamList | "";
   serverUnreachable: boolean;
-  /** 스플래시 하단 표기줄. 보일 조각이 하나도 없으면 없음. */
   infoLine: string | null;
   retry: () => void;
 }

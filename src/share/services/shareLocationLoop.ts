@@ -3,14 +3,12 @@ import {
   SHARE_LOCATION_INTERVAL_MS, ShareExpiredError, updateShareLocation, type ShareRemaining
 } from "../api/share";
 
-/** 위치 미획득이면 undefined — 그 틱의 전송은 건너뛴다. */
 export type LocationProvider = () => Promise<LatLng | undefined> | LatLng | undefined;
 
 export interface ShareLocationLoopOptions {
   getLocation: LocationProvider;
   ownerSecret: string;
   getRemaining: () => ShareRemaining;
-  /** 미지정이면 기본 전송 주기(SHARE_LOCATION_INTERVAL_MS). */
   intervalMs?: number;
   onExpired: () => void;
   onError: (error: Error) => void;
@@ -26,7 +24,6 @@ export function startShareLocationLoop(
 ): ShareLocationLoopHandle {
   const intervalMs: number = options.intervalMs ?? SHARE_LOCATION_INTERVAL_MS;
   let stopped: boolean = false;
-  // 기동 전·stop() 후에는 타이머가 없다.
   let timer: ReturnType<typeof setInterval> | undefined;
 
   const stop = () => {

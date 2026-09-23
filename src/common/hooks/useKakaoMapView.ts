@@ -15,7 +15,7 @@ export interface KakaoMapViewParams {
   level: number;
   markers: MapMarker[];
   path: LatLng[];
-  currentLocation: LatLng | undefined; // 위치 권한이 없거나 첫 측위 전이면 없음
+  currentLocation: LatLng | undefined;
   currentLocationMoving: boolean;
   deviceHeadingDeg: number;
   showHeadingIndicator: boolean;
@@ -24,7 +24,7 @@ export interface KakaoMapViewParams {
   heading: number;
   poiCardTopInset: number;
   fitPathBottomInset: number;
-  onPoiCardHeightChange: ((height: number) => void) | undefined; // 팝업에 맞춰 배너를 밀 화면만 넘기므로 없을 수 있음
+  onPoiCardHeightChange: ((height: number) => void) | undefined;
 }
 
 export interface KakaoMapViewState {

@@ -17,7 +17,6 @@ export interface PlaceSearchScreenState {
   trimmed: string;
   changeKeyword: (value: string) => void;
   placeholder: string;
-  /** 자주 가는 장소 등록 모드에서만 채워진다 — 빈 문자열이면 일반 검색 모드. */
   saveLabel: string;
   results: NativeDestination[];
   recents: NativeDestination[];

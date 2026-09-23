@@ -8,7 +8,6 @@ export function PrimaryButton({
 }: {
   label: string;
   onPress: () => void;
-  // 생략하면 눌리는 버튼이다.
   disabled?: boolean;
 }) {
   return (

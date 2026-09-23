@@ -19,7 +19,6 @@ export interface UserLocationFix {
   /** OS 가 안 주는 기기가 있어 없을 수 있다. */
   accuracyM: number | undefined;
   speedMps: number;
-  /** 멈춰 있거나 알 수 없으면 없음. */
   courseDeg: number | undefined;
 }
 

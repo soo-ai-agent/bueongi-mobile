@@ -30,16 +30,14 @@ function poiToMapMarker(poi: RouteMapPoi): MapMarker {
 }
 
 interface RouteComparisonParams {
-  destination?: NativeDestination; // 목적지를 고르기 전에 화면이 열리면 없음
-  manualOrigin?: LatLng; // 출발지를 손으로 고르지 않았으면 없음
+  destination?: NativeDestination;
+  manualOrigin?: LatLng;
 }
 
 interface RouteComparisonScreenState {
   destination: NativeDestination | undefined;
-  /** 현재 위치 확인 전이면 없다. */
   origin: LatLng | undefined;
   originLoading: boolean;
-  /** 위치 획득 실패 시에만 채워진다. */
   originError: string;
   requestOrigin: () => Promise<void>;
   routeOptions: RouteOption[];
@@ -49,9 +47,7 @@ interface RouteComparisonScreenState {
   previewType: RouteType;
   selectPreviewType: (routeType: RouteType) => void;
   previewRoute: RouteOption | undefined;
-  /** 목적지·출발지가 모두 없으면 없다. */
   mapCenter: LatLng | undefined;
-  /** 첫 측위 전이면 없다. */
   currentPosition: LatLng | undefined;
   sheetHeight: number;
   measureSheet: (event: LayoutChangeEvent) => void;
