@@ -244,7 +244,7 @@ export function useNavigationScreen(
     return markers;
   }, [routeOrigin, destination, livePosition, safetySpotMarkers]);
 
-  const mapCenter: LatLng = livePosition ?? routeOrigin ?? destinationPoint;
+  const mapCenter: LatLng = livePosition;
 
   const distanceText: string =
     remainingDistanceM > 0 ? formatDistanceKo(remainingDistanceM) : routeOption.dist;

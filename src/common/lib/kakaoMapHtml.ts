@@ -254,7 +254,8 @@ export function buildKakaoMapHtml(jsKey: string): string {
       var label = document.getElementById('poi-label');
       label.textContent = LABEL[marker.type] || marker.type;
       label.style.color = color;
-      document.getElementById('poi-name').textContent = (marker.name || '').trim() || '관리기관 정보 없음';
+      var poiName = (marker.name || '').trim();
+      document.getElementById('poi-name').textContent = poiName || '관리기관 정보 없음';
       var address = document.getElementById('poi-address');
       address.textContent = marker.address || '';
       address.style.display = marker.address ? 'block' : 'none';
@@ -481,7 +482,10 @@ export function buildKakaoMapHtml(jsKey: string): string {
     } else {
       kakao.maps.load(function () {
         sizeMapLayer();
-        var start = pendingPayload || window.__INITIAL__ || { center: { lat: 37.5665, lng: 126.978 }, level: 4 };
+        var start = pendingPayload || window.__INITIAL__;
+        if (!start) {
+          start = { center: { lat: 37.5665, lng: 126.978 }, level: 4 };
+        }
         map = new kakao.maps.Map(document.getElementById('map'), {
           center: new kakao.maps.LatLng(start.center.lat, start.center.lng), level: start.level || 4
         });

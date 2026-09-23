@@ -145,7 +145,13 @@ export function useRouteComparison(
     return routeOptions.find((r) => r.type === previewType) ?? routeOptions[0];
   }, [routeOptions, previewType]);
 
-  const mapCenter = origin ?? currentPosition ?? destination;
+  let mapCenter: LatLng | undefined = origin;
+  if (!mapCenter) {
+    mapCenter = currentPosition;
+  }
+  if (!mapCenter && destination) {
+    mapCenter = { lat: destination.lat, lng: destination.lng };
+  }
 
   const mapMarkers: MapMarker[] = useMemo<MapMarker[]>(() => {
     if (!destination) {
