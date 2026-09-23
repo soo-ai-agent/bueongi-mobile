@@ -3,7 +3,6 @@ import { spacing } from "../../common/lib/theme";
 import { SafeAreaView, useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { KakaoMapView } from "../../common/components/map/KakaoMapView";
-import { MissingDestination } from "../components/MissingDestination";
 import { MapBackButton } from "../../common/components/map/MapBackButton";
 import { styles } from "./ConfirmLocationScreen.styles";
 
@@ -14,24 +13,8 @@ type Props = NativeStackScreenProps<RootStackParamList, "ConfirmLocation">;
 
 export function ConfirmLocationScreen({ navigation, route }: Props) {
   const insets: EdgeInsets = useSafeAreaInsets();
-  const destination = route.params?.destination;
-  const manualOrigin = route.params?.manualOrigin;
-
-  if (!destination) {
-    return (
-      <MissingDestination
-        action={
-          <Pressable
-            onPress={() => navigation.navigate("PlaceSearch")}
-            accessibilityRole="button"
-            style={({ pressed }) => [styles.cta, pressed && styles.pressed]}
-          >
-            <Text style={styles.ctaText}>목적지 검색하기</Text>
-          </Pressable>
-        }
-      />
-    );
-  }
+  const destination = route.params.destination;
+  const manualOrigin = route.params.manualOrigin;
 
   const center = { lat: destination.lat, lng: destination.lng };
 

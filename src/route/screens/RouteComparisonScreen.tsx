@@ -25,7 +25,7 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
     sheetHeight, measureSheet, mapMarkers,
     selectRoute
   } = useRouteComparison(
-    { destination: route.params?.destination, manualOrigin: route.params?.manualOrigin },
+    { destination: route.params.destination, manualOrigin: route.params.manualOrigin },
     (option, selectedOrigin, selectedDestination) =>
       navigation.navigate("RouteDetail", {
         route: option, origin: selectedOrigin, destination: selectedDestination

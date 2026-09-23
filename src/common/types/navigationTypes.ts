@@ -8,11 +8,11 @@ export interface SelectedRouteParams {
 }
 
 export interface ArrivedParams {
-  destinationName?: string;
+  destinationName: string;
 }
 
 export interface ConfirmLocationParams {
-  destination?: NativeDestination;
+  destination: NativeDestination;
   manualOrigin?: LatLng;
 }
 
@@ -24,7 +24,7 @@ export interface PlaceSearchParams {
 }
 
 export interface RouteComparisonParams {
-  destination?: NativeDestination;
+  destination?: NativeDestination; // merge navigate(출발지만 갱신해 복귀)가 있어 부분 갱신을 허용해야 한다
   manualOrigin?: LatLng;
 }
 
@@ -36,8 +36,8 @@ export type RootStackParamList = {
   SavedPlaces: undefined;
   Navigation: SelectedRouteParams;
   RouteDetail: SelectedRouteParams;
-  Arrived: ArrivedParams | undefined;
-  ConfirmLocation: ConfirmLocationParams | undefined;
+  Arrived: ArrivedParams;
+  ConfirmLocation: ConfirmLocationParams;
   PlaceSearch: PlaceSearchParams | undefined;
-  RouteComparison: RouteComparisonParams | undefined;
+  RouteComparison: RouteComparisonParams;
 };

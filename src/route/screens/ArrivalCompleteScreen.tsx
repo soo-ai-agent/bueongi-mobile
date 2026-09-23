@@ -11,7 +11,7 @@ import { styles } from "./ArrivalCompleteScreen.styles";
 type Props = NativeStackScreenProps<RootStackParamList, "Arrived">;
 
 export function ArrivalCompleteScreen({ navigation, route }: Props) {
-  const destinationName: string = route.params?.destinationName ?? "";
+  const destinationName: string = route.params.destinationName;
   const { primaryContact, notifyArrival } = useArrivalComplete(destinationName);
 
   const goHome = () => {
