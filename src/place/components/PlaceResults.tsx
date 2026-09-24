@@ -49,7 +49,7 @@ export function PlaceResults({
       <View style={styles.stateBox}>
         <Text style={styles.stateEmoji}>📍</Text>
         <Text style={styles.stateTitle}>지금은 장소 검색을 쓸 수 없어요</Text>
-        <Text style={styles.stateDesc}>서버가 장소 검색을 제공하지 못하는 상태예요. 잠시 후 다시 시도해 주세요.</Text>
+        <Text style={styles.stateDesc}>서버가 장소 검색을 제공하지 못하는 상태예요. 잠시 후에도 계속되면 관리자에게 문의해 주세요.</Text>
         <Pressable
           onPress={onRetry}
           accessibilityRole="button"

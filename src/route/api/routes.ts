@@ -1,3 +1,4 @@
+import axios from "axios";
 import { httpClient } from "../../common/api/httpClient";
 import type {
   LatLng, NativeDestination, RouteMapPoi, RouteOption
@@ -30,6 +31,14 @@ function toRouteMapPois(markers: RouteMarkerResponseDto[]): RouteMapPoi[] {
 }
 
 const SAFE_COMPARE_PATH = "/api/routes/safe-compare";
+
+/** 서버가 경로 탐색을 제공하지 못하는 상태(외부 API 장애·한도 초과) — 503 전용. */
+export class RouteSearchUnavailableError extends Error {
+  constructor() {
+    super("route search unavailable");
+    this.name = "RouteSearchUnavailableError";
+  }
+}
 
 interface FetchSafeRoutesOptions {
   /** 미지정이면 백엔드 기본 안전 성향 — 재탐색 호출부는 생략한다. */
@@ -85,10 +94,18 @@ export async function fetchSafeRoutes(
   destination: NativeDestination,
   options: FetchSafeRoutesOptions = {},
 ): Promise<RouteOption[]> {
-  const response = await httpClient.post<SafeRouteResponseDto[]>(
-    SAFE_COMPARE_PATH,
-    buildRequestBody(origin, destination, options),
-    { signal: options.signal },
-  );
+  let response;
+  try {
+    response = await httpClient.post<SafeRouteResponseDto[]>(
+      SAFE_COMPARE_PATH,
+      buildRequestBody(origin, destination, options),
+      { signal: options.signal },
+    );
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response?.status === 503) {
+      throw new RouteSearchUnavailableError();
+    }
+    throw error;
+  }
   return response.data.map(toRouteOption);
 }
