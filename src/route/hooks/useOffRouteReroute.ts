@@ -5,80 +5,72 @@ import { pickRerouteRoute } from "../lib/routeProgress";
 import { fetchSafeRoutes } from "../api/routes";
 import { RouteType } from "../../common/enums/route";
 import type { UserLocationFix } from "../../common/lib/locationStore";
+
 const OFF_ROUTE_METERS: number = 40;
-const OFF_ROUTE_CONSECUTIVE: number = 2;
+const OFF_ROUTE_STREAK: number = 2;
 const REROUTE_COOLDOWN_MS: number = 20_000;
 
 interface OffRouteRerouteParams {
-  isTripActive: boolean;
-  destination: NativeDestination | undefined;
-  routePath: LatLng[] | undefined;
+  destination: NativeDestination;
+  routePath: LatLng[];
   currentType: RouteType;
   onRerouted: (next: RouteOption, current: LatLng) => void;
   onRerouteFailed: () => void;
 }
 
-function offRouteThresholdM(accuracyM: number | undefined): number {
-  if (accuracyM === undefined) {
-    return OFF_ROUTE_METERS;
-  }
-  return Math.max(OFF_ROUTE_METERS, accuracyM);
-}
+export function useOffRouteReroute(params: OffRouteRerouteParams): (current: LatLng, fix: UserLocationFix) => void {
+  const { destination, routePath, currentType, onRerouted, onRerouteFailed } = params;
+  const offRouteStreakRef = useRef(0);
+  const requestingRef = useRef(false);
+  const lastRequestAtRef = useRef(0);
 
-export function useOffRouteReroute(
-  params: OffRouteRerouteParams,
-): (current: LatLng, meta: UserLocationFix) => void {
-  const paramsRef = useRef(params);
-  paramsRef.current = params;
-  const offRouteCountRef = useRef(0);
-  const reroutingRef = useRef(false);
-  const lastRerouteAtRef = useRef(0);
+  const requestNewRoute = async (current: LatLng): Promise<void> => {
+    requestingRef.current = true;
+    try {
+      const routes: RouteOption[] = await fetchSafeRoutes(current, destination, { reroute: true });
+      const next = pickRerouteRoute(routes, currentType);
+      if (next) {
+        onRerouted(next, current);
+      } else {
+        onRerouteFailed();
+      }
+    } catch {
+      onRerouteFailed();
+    } finally {
+      offRouteStreakRef.current = 0;
+      lastRequestAtRef.current = Date.now();
+      requestingRef.current = false;
+    }
+  };
 
-  const onGeoFixRef =
-    useRef<((current: LatLng, meta: UserLocationFix) => void) | undefined>(undefined);
-  if (onGeoFixRef.current === undefined) {
-    onGeoFixRef.current = (current: LatLng, meta: UserLocationFix) => {
-      const { isTripActive, destination, routePath, currentType, onRerouted, onRerouteFailed } =
-        paramsRef.current;
-      if (!isTripActive || !destination || !routePath || routePath.length < 2) {
-        offRouteCountRef.current = 0;
-        return;
-      }
-      const proj = projectOntoPath(routePath, current);
-      if (!proj) {
-        return;
-      }
-      if (proj.distanceM <= offRouteThresholdM(meta.accuracyM)) {
-        offRouteCountRef.current = 0;
-        return;
-      }
-      offRouteCountRef.current += 1;
-      if (offRouteCountRef.current < OFF_ROUTE_CONSECUTIVE) {
-        return;
-      }
-      if (reroutingRef.current || Date.now() - lastRerouteAtRef.current < REROUTE_COOLDOWN_MS) {
-        return;
-      }
+  return (current: LatLng, fix: UserLocationFix) => {
+    if (routePath.length < 2) {
+      offRouteStreakRef.current = 0;
+      return;
+    }
 
-      reroutingRef.current = true;
-      void (async () => {
-        try {
-          const routes: RouteOption[] = await fetchSafeRoutes(current, destination, { reroute: true });
-          const next = pickRerouteRoute(routes, currentType);
-          if (next) {
-            onRerouted(next, current);
-          } else {
-            onRerouteFailed();
-          }
-        } catch {
-          onRerouteFailed();
-        } finally {
-          offRouteCountRef.current = 0;
-          lastRerouteAtRef.current = Date.now();
-          reroutingRef.current = false;
-        }
-      })();
-    };
-  }
-  return onGeoFixRef.current;
+    const onPath = projectOntoPath(routePath, current);
+    if (!onPath) {
+      return;
+    }
+
+    const allowedM = Math.max(OFF_ROUTE_METERS, fix.accuracyM ?? 0);
+    if (onPath.distanceM <= allowedM) {
+      offRouteStreakRef.current = 0;
+      return;
+    }
+
+    offRouteStreakRef.current += 1;
+    if (offRouteStreakRef.current < OFF_ROUTE_STREAK) {
+      return;
+    }
+    if (requestingRef.current) {
+      return;
+    }
+    if (Date.now() - lastRequestAtRef.current < REROUTE_COOLDOWN_MS) {
+      return;
+    }
+
+    void requestNewRoute(current);
+  };
 }

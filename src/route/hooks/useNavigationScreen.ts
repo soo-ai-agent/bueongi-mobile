@@ -141,7 +141,6 @@ export function useNavigationScreen(
   const resetStepIndexRef = useRef<() => void>(() => {});
   const [rerouteFailed, setRerouteFailed] = useState(false);
   const onOffRouteGeoFix = useOffRouteReroute({
-    isTripActive: true,
     destination,
     routePath,
     currentType: routeOption.type,
