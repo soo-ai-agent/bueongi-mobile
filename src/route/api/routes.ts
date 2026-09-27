@@ -30,7 +30,7 @@ function toRouteMapPois(markers: RouteMarkerResponseDto[]): RouteMapPoi[] {
   return pois;
 }
 
-const SAFE_COMPARE_PATH = "/api/routes/safe-compare";
+const ROUTE_OPTIONS_PATH = "/api/routes";
 
 /** 서버가 경로 탐색을 제공하지 못하는 상태(외부 API 장애·한도 초과) — 503 전용. */
 export class RouteSearchUnavailableError extends Error {
@@ -97,7 +97,7 @@ export async function fetchSafeRoutes(
   let response;
   try {
     response = await httpClient.post<SafeRouteResponseDto[]>(
-      SAFE_COMPARE_PATH,
+      ROUTE_OPTIONS_PATH,
       buildRequestBody(origin, destination, options),
       { signal: options.signal },
     );

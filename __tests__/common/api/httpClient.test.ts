@@ -27,8 +27,8 @@ describe("중앙 axios 클라이언트", () => {
 
   it("서버가 응답한 비2xx 는 상태 코드를 담은 ApiError 로 바뀐다", async () => {
     const client = createHttpClient({ adapter: respondWith(503, { message: "down" }) });
-    await expect(client.get("/api/routes/safe-compare")).rejects.toBeInstanceOf(ApiError);
-    await expect(client.get("/api/routes/safe-compare")).rejects.toMatchObject({ status: 503 });
+    await expect(client.get("/api/routes")).rejects.toBeInstanceOf(ApiError);
+    await expect(client.get("/api/routes")).rejects.toMatchObject({ status: 503 });
   });
 
   it("네트워크 오류는 원본을 그대로 둔다 — 호출부가 서버 실패와 구분해야 한다", async () => {
