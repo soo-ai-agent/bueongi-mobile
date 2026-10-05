@@ -82,7 +82,10 @@ export function useNavigationGps({
           const distance: number = haversineMeters(current, {
             lat: nextStep.lat, lng: nextStep.lng
           });
-          return distance < STEP_ADVANCE_METERS ? Math.min(prev + 1, stepList.length - 1) : prev;
+          if (distance < STEP_ADVANCE_METERS) {
+            return prev + 1;
+          }
+          return prev;
         });
       },
       onError: notifyOnce,

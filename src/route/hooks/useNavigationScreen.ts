@@ -193,10 +193,13 @@ export function useNavigationScreen(
   resetStepIndexRef.current = resetStepIndex;
 
   const nextStep = steps[currentStepIdx + 1] ?? steps[currentStepIdx];
-  const guideText: string = nextStep ? nextStep.description.trim() : "";
-  const guideDistanceText: string = nextStep
-    ? formatDistanceKo(haversineMeters(livePosition, { lat: nextStep.lat, lng: nextStep.lng }))
-    : "";
+  let guideText: string = "";
+  let guideDistanceText: string = "";
+  if (nextStep) {
+    guideText = nextStep.description.trim();
+    guideDistanceText =
+      formatDistanceKo(haversineMeters(livePosition, { lat: nextStep.lat, lng: nextStep.lng }));
+  }
 
   const stepRemaining = useMemo<RouteRemaining>(
     () => sumSteps(steps.slice(currentStepIdx)),

@@ -154,11 +154,13 @@ export function useRouteComparison(
       return [];
     }
     const fromRoute = (previewRoute?.markers ?? []).map(poiToMapMarker);
-    const markers: MapMarker[] = fromRoute.length > 0
-      ? fromRoute
-      : [{ lat: destination.lat, lng: destination.lng, type: MapMarkerType.END }];
-    if (fromRoute.length === 0 && origin) {
-      markers.unshift({ lat: origin.lat, lng: origin.lng, type: MapMarkerType.START });
+    let markers: MapMarker[] = fromRoute;
+    if (fromRoute.length === 0) {
+      markers = [];
+      if (origin) {
+        markers.push({ lat: origin.lat, lng: origin.lng, type: MapMarkerType.START });
+      }
+      markers.push({ lat: destination.lat, lng: destination.lng, type: MapMarkerType.END });
     }
     if (currentPosition) {
       markers.push({

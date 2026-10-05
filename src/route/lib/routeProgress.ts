@@ -15,11 +15,11 @@ export function pickRerouteRoute(
   currentType: RouteType,
 ): RouteOption | undefined {
   const hasPath = (route: RouteOption) => Array.isArray(route.path) && route.path.length >= 2;
-  return (
-    routes.find((route) => route.type === currentType && hasPath(route)) ??
-    routes.find(hasPath) ??
-    undefined
-  );
+  const sameType = routes.find((route) => route.type === currentType && hasPath(route));
+  if (sameType) {
+    return sameType;
+  }
+  return routes.find(hasPath);
 }
 
 const DEFAULT_PACE_S_PER_M: number = 0.83;

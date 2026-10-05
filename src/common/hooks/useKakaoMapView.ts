@@ -47,121 +47,90 @@ export function useKakaoMapView(params: KakaoMapViewParams): KakaoMapViewState {
   const webViewRef = useRef<WebView | null>(null);
   const [headingEnabled, setHeadingEnabled] = useState<boolean>(false);
 
-  const html: string = useMemo<string>(function buildHtmlOnce(): string {
-    return buildKakaoMapHtml(KAKAO_JS_KEY);
-  }, []);
+  const html: string = useMemo<string>(() => buildKakaoMapHtml(KAKAO_JS_KEY), []);
 
   const {
     center, level, markers, path, poiCardTopInset, fitPathBottomInset, currentLocationMoving,
     deviceHeadingDeg, showHeadingIndicator, currentLocationBubbleTitle, currentLocationBubbleText
   } = params;
-  const payload: string = useMemo<string>(
-    function buildRenderPayload(): string {
-      const renderPayload: MapRenderPayload = {
-        center, level, markers, path, poiCardTop: poiCardTopInset,
-        fitBottom: fitPathBottomInset, fitTop: poiCardTopInset, moving: currentLocationMoving,
-        showHeading: showHeadingIndicator, bubbleTitle: currentLocationBubbleTitle,
-        bubbleText: currentLocationBubbleText
-      };
-      return JSON.stringify(renderPayload);
-    },
-    [
-      center, level, markers, path, poiCardTopInset, fitPathBottomInset, currentLocationMoving,
-      showHeadingIndicator, currentLocationBubbleTitle, currentLocationBubbleText
-    ],
-  );
+  const payload: string = useMemo<string>(() => {
+    const renderPayload: MapRenderPayload = {
+      center, level, markers, path, poiCardTop: poiCardTopInset,
+      fitBottom: fitPathBottomInset, fitTop: poiCardTopInset, moving: currentLocationMoving,
+      showHeading: showHeadingIndicator, bubbleTitle: currentLocationBubbleTitle,
+      bubbleText: currentLocationBubbleText
+    };
+    return JSON.stringify(renderPayload);
+  }, [
+    center, level, markers, path, poiCardTopInset, fitPathBottomInset, currentLocationMoving,
+    showHeadingIndicator, currentLocationBubbleTitle, currentLocationBubbleText
+  ]);
 
-  const pushPayload = useCallback(
-    function sendPayloadToWebView(): void {
-      runInWebView(webViewRef, `window.__update && window.__update(${payload});`);
-    },
-    [payload],
-  );
+  const pushPayload = useCallback((): void => {
+    runInWebView(webViewRef, `window.__update && window.__update(${payload});`);
+  }, [payload]);
 
   useEffect(pushPayload, [pushPayload]);
 
-  const handleWebViewLoadEnd = useCallback(
-    function resendPayloadOnLoad(): void {
-      pushPayload();
-    },
-    [pushPayload],
-  );
-
-  useEffect(
-    function pushOwlDirectionToWebView(): void {
-      runInWebView(
-        webViewRef,
-        `window.__setOwlDirection && window.__setOwlDirection(${deviceHeadingDeg});`,
-      );
-    },
-    [deviceHeadingDeg],
-  );
+  useEffect((): void => {
+    runInWebView(
+      webViewRef,
+      `window.__setOwlDirection && window.__setOwlDirection(${deviceHeadingDeg});`,
+    );
+  }, [deviceHeadingDeg]);
 
   const { heading } = params;
-  useEffect(
-    function pushHeadingToWebView(): void {
-      const mapHeading: number = headingEnabled ? heading : 0;
-      runInWebView(webViewRef, `window.__setHeading && window.__setHeading(${mapHeading});`);
-    },
-    [heading, headingEnabled],
-  );
+  useEffect((): void => {
+    const mapHeading: number = headingEnabled ? heading : 0;
+    runInWebView(webViewRef, `window.__setHeading && window.__setHeading(${mapHeading});`);
+  }, [heading, headingEnabled]);
 
-  const toggleHeading = useCallback(function toggleHeadingFollow(): void {
-    setHeadingEnabled(function invert(enabled: boolean): boolean {
-      return !enabled;
-    });
+  const toggleHeading = useCallback((): void => {
+    setHeadingEnabled((enabled) => !enabled);
   }, []);
 
-  const zoomIn = useCallback(function zoomMapIn(): void {
+  const zoomIn = useCallback((): void => {
     runInWebView(webViewRef, `window.__zoomBy && window.__zoomBy(1);`);
   }, []);
 
-  const zoomOut = useCallback(function zoomMapOut(): void {
+  const zoomOut = useCallback((): void => {
     runInWebView(webViewRef, `window.__zoomBy && window.__zoomBy(-1);`);
   }, []);
 
   const { currentLocation } = params;
-  const moveToCurrentLocation = useCallback(
-    function centerOnCurrentLocation(): void {
-      if (!currentLocation) {
-        return;
-      }
-      runInWebView(
-        webViewRef,
-        `window.__centerOn && window.__centerOn(${JSON.stringify(currentLocation)});`,
-      );
-    },
-    [currentLocation],
-  );
+  const moveToCurrentLocation = useCallback((): void => {
+    if (!currentLocation) {
+      return;
+    }
+    runInWebView(
+      webViewRef,
+      `window.__centerOn && window.__centerOn(${JSON.stringify(currentLocation)});`,
+    );
+  }, [currentLocation]);
 
   const { onPoiCardHeightChange } = params;
-  const handleWebViewMessage = useCallback(
-    function receiveMapMessage(event: WebViewMessageEvent): void {
-      const message: MapWebViewMessage | null = parseMapMessage(event.nativeEvent.data);
-      if (!message) {
-        return;
+  const handleWebViewMessage = useCallback((event: WebViewMessageEvent): void => {
+    const message: MapWebViewMessage | null = parseMapMessage(event.nativeEvent.data);
+    if (!message) {
+      return;
+    }
+    if (message.type === MapWebViewMessageType.MAP_LOAD_FAILED) {
+      if (!mapLoadFailureNotified) {
+        mapLoadFailureNotified = true;
+        notify.mapLoadFailed(MapResultMessages.LOAD_FAILED);
       }
-      if (message.type === MapWebViewMessageType.MAP_LOAD_FAILED) {
-        if (!mapLoadFailureNotified) {
-          mapLoadFailureNotified = true;
-          notify.mapLoadFailed(MapResultMessages.LOAD_FAILED);
-        }
-        return;
-      }
-      if (message.type === MapWebViewMessageType.OPEN_LINK) {
-        void Linking.openURL(message.url).catch(function notifyOpenFailure(): void {
-          notify.info(MapResultMessages.LINK_FAILED);
-        });
-        return;
-      }
-      onPoiCardHeightChange?.(Math.max(0, message.height));
-    },
-    [onPoiCardHeightChange],
-  );
+      return;
+    }
+    if (message.type === MapWebViewMessageType.OPEN_LINK) {
+      void Linking.openURL(message.url).catch(() => notify.info(MapResultMessages.LINK_FAILED));
+      return;
+    }
+    onPoiCardHeightChange?.(Math.max(0, message.height));
+  }, [onPoiCardHeightChange]);
 
   return {
     webViewRef, html, payload, headingEnabled, toggleHeading, zoomIn, zoomOut,
-    moveToCurrentLocation, handleWebViewMessage, handleWebViewLoadEnd
+    moveToCurrentLocation, handleWebViewMessage, handleWebViewLoadEnd: pushPayload
   };
 }
 

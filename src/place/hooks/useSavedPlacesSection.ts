@@ -91,11 +91,16 @@ export function useSavedPlacesSection(): SavedPlacesSectionState {
       notify.info(PlaceResultMessages.SLOT_LABEL_REQUIRED);
       return;
     }
-    const icon: string = form.icon.trim() === "" ? DEFAULT_FORM_ICON : form.icon.trim();
-    const outcome =
-      form.mode === SlotFormMode.EDIT
-        ? await updateSavedPlaceSlotMeta(form.slotId, icon, label)
-        : await addSavedPlaceSlot(icon, label);
+    let icon: string = form.icon.trim();
+    if (icon === "") {
+      icon = DEFAULT_FORM_ICON;
+    }
+    let outcome: { slots: SavedPlaceSlot[]; result: SavePlaceResult };
+    if (form.mode === SlotFormMode.EDIT) {
+      outcome = await updateSavedPlaceSlotMeta(form.slotId, icon, label);
+    } else {
+      outcome = await addSavedPlaceSlot(icon, label);
+    }
     setSlots(outcome.slots);
     notifyIfNotPersisted(outcome.result);
     setForm(CLOSED_FORM);

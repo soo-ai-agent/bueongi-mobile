@@ -26,12 +26,10 @@ export function useDraggableSheet(open: boolean, onClose: () => void): Draggable
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
-  const closeWithAnimation = useRef(function slideDownThenClose(): void {
+  const closeWithAnimation = useRef((): void => {
     Animated.timing(translateY, {
       toValue: sheetHeightRef.current, duration: CLOSE_DURATION_MS, useNativeDriver: true
-    }).start(function afterSlide(): void {
-      onCloseRef.current();
-    });
+    }).start(() => onCloseRef.current());
   }).current;
 
   useEffect(() => {
@@ -43,8 +41,8 @@ export function useDraggableSheet(open: boolean, onClose: () => void): Draggable
   }, [open, translateY]);
 
   const panResponder: PanResponderInstance = useMemo(
-    function createSheetPanResponder(): PanResponderInstance {
-      return PanResponder.create({
+    () =>
+      PanResponder.create({
         onStartShouldSetPanResponder: () => true,
         onMoveShouldSetPanResponder: (_event, gesture) =>
           gesture.dy > 6 && Math.abs(gesture.dy) > Math.abs(gesture.dx),
@@ -60,8 +58,7 @@ export function useDraggableSheet(open: boolean, onClose: () => void): Draggable
             toValue: 0, useNativeDriver: true, bounciness: 0
           }).start();
         },
-      });
-    },
+      }),
     [translateY, closeWithAnimation],
   );
 

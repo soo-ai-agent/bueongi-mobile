@@ -32,7 +32,7 @@ async function setItem(key: string, value: object): Promise<boolean> {
 async function migrateFromV1(): Promise<SavedPlaceSlot[]> {
   const slots: SavedPlaceSlot[] = defaultSlots();
   try {
-    const raw = await AsyncStorage.getItem(SAVED_PLACES_V1_KEY);
+    const raw: string | null = await AsyncStorage.getItem(SAVED_PLACES_V1_KEY);
     if (!raw) {
       return slots;
     }

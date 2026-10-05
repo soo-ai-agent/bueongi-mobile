@@ -70,11 +70,11 @@ export function useOnboarding(onComplete: () => void): OnboardingScreenState {
     try {
       const result: Location.LocationPermissionResponse =
         await Location.requestForegroundPermissionsAsync();
-      setPermStatus(
-        result.status === Location.PermissionStatus.GRANTED
-          ? PermissionStatus.GRANTED
-          : PermissionStatus.DENIED,
-      );
+      if (result.status === Location.PermissionStatus.GRANTED) {
+        setPermStatus(PermissionStatus.GRANTED);
+      } else {
+        setPermStatus(PermissionStatus.DENIED);
+      }
     } catch {
       setPermStatus(PermissionStatus.DENIED);
     }

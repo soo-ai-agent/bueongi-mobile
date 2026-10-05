@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import * as Location from "expo-location";
 import { loadSavedPlaceSlots } from "../../common/lib/appData";
-import { savedPlaceShortcuts } from "../components/HomeShortcuts";
 import type { SavedPlaceSlot } from "../../common/types/types";
 import { useUserLocation } from "../../common/hooks/useUserLocation";
 import type { LatLng } from "../../common/types/types";
@@ -56,7 +55,7 @@ export function useHomeScreen(): HomeScreenState {
       let headingSubscription: Location.LocationSubscription | false = false;
       void loadSavedPlaceSlots().then((slots) => {
         if (active) {
-          setShortcuts(savedPlaceShortcuts(slots));
+          setShortcuts(slots.filter((slot) => slot.place.name !== ""));
         }
       });
       void Location.watchHeadingAsync((result) => {

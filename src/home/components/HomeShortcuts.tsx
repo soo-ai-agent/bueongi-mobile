@@ -2,10 +2,6 @@ import { Pressable, Text, View } from "react-native";
 import { type SavedPlaceSlot } from "../../common/types/types";
 import { styles } from "./HomeShortcuts.styles";
 
-export function savedPlaceShortcuts(slots: SavedPlaceSlot[]): SavedPlaceSlot[] {
-  return slots.filter((slot) => slot.place.name !== "");
-}
-
 export function HomeShortcuts({
   shortcuts,
   onSelect,
