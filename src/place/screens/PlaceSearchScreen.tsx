@@ -5,7 +5,8 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { styles } from "./PlaceSearchScreen.styles";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { usePlaceSearchScreen } from "../hooks/usePlaceSearchScreen";
-import { PlaceResultRow, PlaceResults } from "../components/PlaceResults";
+import { PlaceResultRow } from "../components/PlaceResultRow";
+import { PlaceResults } from "../components/PlaceResults";
 
 type Props = NativeStackScreenProps<RootStackParamList, "PlaceSearch">;
 
