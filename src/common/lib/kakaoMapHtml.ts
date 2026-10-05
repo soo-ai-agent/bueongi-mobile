@@ -13,11 +13,14 @@ export function buildKakaoMapHtml(jsKey: string): string {
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <style>
-    html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:${colors.bg};font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
-    #map{position:absolute;top:50%;left:50%;width:150vmax;height:150vmax;
-      transform:translate(-50%,-50%);background:${colors.bg};transform-origin:center center;
-      transition:transform .6s ease-out;}
-    #poi-card{display:none;position:absolute;z-index:100;top:12px;left:12px;right:12px;padding:14px 16px;background:rgba(30,41,59,.97);border:1px solid #475569;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.35);color:#f8fafc;}
+    html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:${colors.bg};
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
+    #map{position:absolute;top:50%;left:50%;width:150vmax;height:150vmax;transform:translate(-50%,-50%);
+      background:${colors.bg};transform-origin:center center;transition:transform .6s ease-out;}
+
+    #poi-card{display:none;position:absolute;z-index:100;top:12px;left:12px;right:12px;padding:14px 16px;
+      background:rgba(30,41,59,.97);border:1px solid #475569;border-radius:16px;
+      box-shadow:0 8px 24px rgba(0,0,0,.35);color:#f8fafc;}
     #poi-card.visible{display:flex;gap:12px;align-items:flex-start;}
     #poi-dot{width:12px;height:12px;border-radius:9999px;margin-top:5px;flex:none;}
     #poi-content{min-width:0;flex:1;}
@@ -31,29 +34,35 @@ export function buildKakaoMapHtml(jsKey: string): string {
     .poi-action{display:none;align-items:center;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:800;}
     #poi-phone{background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.35);color:#93c5fd;}
     #poi-map-link{background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.4);color:#6ee7b7;}
-    #poi-close{width:28px;height:28px;border:0;border-radius:9999px;background:transparent;color:#94a3b8;font-size:20px;line-height:24px;}
+    #poi-close{width:28px;height:28px;border:0;border-radius:9999px;background:transparent;color:#94a3b8;
+      font-size:20px;line-height:24px;}
+
     @keyframes owl-float{0%,100%{transform:translateY(0) rotate(-3deg);}50%{transform:translateY(-6px) rotate(3deg);}}
     @keyframes owl-fly{0%,100%{transform:translateY(0) rotate(-2deg);}50%{transform:translateY(-10px) rotate(2deg);}}
-    @keyframes owl-bubble-float{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(-6px);}}
-    @keyframes owl-bubble-fly{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(-10px);}}
+    @keyframes owl-bubble-float{0%,100%{transform:translateX(-50%) translateY(0);}
+      50%{transform:translateX(-50%) translateY(-6px);}}
+    @keyframes owl-bubble-fly{0%,100%{transform:translateX(-50%) translateY(0);}
+      50%{transform:translateX(-50%) translateY(-10px);}}
     @keyframes owl-shadow{0%,100%{transform:scaleX(1);opacity:.34;}50%{transform:scaleX(.72);opacity:.2;}}
     @keyframes owl-wing-l{from{transform:rotate(14deg);}to{transform:rotate(-40deg);}}
     @keyframes owl-wing-r{from{transform:rotate(-14deg);}to{transform:rotate(40deg);}}
+
     .owl-wrap{position:relative;width:56px;height:62px;}
     .owl-fly{position:absolute;top:0;left:0;width:56px;height:56px;animation:owl-float 2.2s ease-in-out infinite;}
-    .owl-wrap.moving .owl-fly{animation:owl-fly 1s ease-in-out infinite;}
-    .owl-shadow{position:absolute;bottom:2px;left:14px;width:28px;height:6px;border-radius:9999px;background:#0b1220;filter:blur(2px);animation:owl-shadow 2.2s ease-in-out infinite;}
+    .owl-still{display:none;position:absolute;top:0;left:0;width:56px;height:56px;z-index:2;}
+    .owl-shadow{position:absolute;bottom:2px;left:14px;width:28px;height:6px;border-radius:9999px;
+      background:#0b1220;filter:blur(2px);animation:owl-shadow 2.2s ease-in-out infinite;}
     .owl-wing{display:none;position:absolute;top:22px;width:24px;height:16px;box-sizing:border-box;
       background:#6e4f44;border:2px solid #5a3d34;}
-    .owl-wrap.moving .owl-wing{display:block;}
-    .owl-wing-l{left:-12px;border-radius:100% 30% 85% 25%/95% 35% 80% 30%;transform-origin:100% 50%;animation:owl-wing-l .32s ease-in-out infinite alternate;}
-    .owl-wing-r{right:-12px;border-radius:30% 100% 25% 85%/35% 95% 30% 80%;transform-origin:0% 50%;animation:owl-wing-r .32s ease-in-out infinite alternate;}
-    .owl-still{display:none;position:absolute;top:0;left:0;width:56px;height:56px;z-index:2;}
-    .owl-wrap.moving .owl-still{display:block;}
+    .owl-wing-l{left:-12px;border-radius:100% 30% 85% 25%/95% 35% 80% 30%;transform-origin:100% 50%;
+      animation:owl-wing-l .32s ease-in-out infinite alternate;}
+    .owl-wing-r{right:-12px;border-radius:30% 100% 25% 85%/35% 95% 30% 80%;transform-origin:0% 50%;
+      animation:owl-wing-r .32s ease-in-out infinite alternate;}
     .owl-wrap.moving .owl-fly{display:none;}
+    .owl-wrap.moving .owl-still{display:block;}
+    .owl-wrap.moving .owl-wing{display:block;}
     .owl-wrap.moving .owl-bubble{animation:owl-bubble-fly 1s ease-in-out infinite;}
-    .owl-dir{position:absolute;left:50%;top:28px;width:0;height:0;transform-origin:0 0;
-      transition:transform .5s ease-out;}
+    .owl-dir{position:absolute;left:50%;top:28px;width:0;height:0;transform-origin:0 0;transition:transform .5s ease-out;}
     .owl-dir-arrow{position:absolute;left:-8px;top:-38px;width:0;height:0;
       border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:13px solid rgba(255,255,255,.92);
       filter:drop-shadow(0 1px 2px rgba(15,23,42,.35));}
@@ -62,11 +71,13 @@ export function buildKakaoMapHtml(jsKey: string): string {
     .owl-body{position:absolute;inset:0;transform-origin:50% 45%;transition:transform .6s ease-out;}
     .path-arrow{width:0;height:0;border-left:3px solid transparent;border-right:3px solid transparent;
       border-bottom:7px solid #ffffff;}
-    .owl-bubble{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);width:max-content;max-width:230px;
-      animation:owl-bubble-float 2.2s ease-in-out infinite;
-      padding:9px 12px;background:rgba(15,23,42,.95);border:1px solid rgba(16,185,129,.5);border-radius:14px;
-      box-shadow:0 6px 16px rgba(0,0,0,.35);color:#f8fafc;font-size:12px;line-height:1.45;text-align:center;}
-    .owl-bubble b{display:block;font-size:13px;font-weight:800;margin-bottom:2px;}
+
+    .owl-bubble{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);
+      width:max-content;max-width:280px;padding:12px 16px;text-align:center;
+      background:rgba(15,23,42,.95);border:1px solid rgba(16,185,129,.5);border-radius:14px;
+      box-shadow:0 6px 16px rgba(0,0,0,.35);color:#f8fafc;font-size:15px;line-height:1.45;
+      animation:owl-bubble-float 2.2s ease-in-out infinite;}
+    .owl-bubble b{display:block;font-size:16px;font-weight:800;margin-bottom:2px;}
     .owl-bubble:after{content:"";position:absolute;left:50%;top:100%;width:0;height:0;margin-left:-6px;
       border-left:6px solid transparent;border-right:6px solid transparent;border-top:7px solid rgba(16,185,129,.5);}
   </style>

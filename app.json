@@ -59,7 +59,7 @@
         "react-native-google-mobile-ads",
         {
           "androidAppId": "ca-app-pub-3637764302304393~9456682603",
-          "iosAppId": "ca-app-pub-3940256099942544~1458002511"
+          "iosAppId": "ca-app-pub-3637764302304393~2392237269"
         }
       ],
       "expo-asset",

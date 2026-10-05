@@ -1,4 +1,5 @@
 import Constants from "expo-constants";
+import { Platform } from "react-native";
 
 const BACKEND_PORT: number = 8119;
 
@@ -19,6 +20,10 @@ function resolveApiBaseUrl(): string {
 export const API_BASE_URL = resolveApiBaseUrl();
 export const WEB_APP_URL = process.env.EXPO_PUBLIC_WEB_APP_URL ?? "";
 export const KAKAO_JS_KEY = process.env.EXPO_PUBLIC_KAKAO_JS_KEY ?? "";
-export const ADMOB_INTERSTITIAL_ID = process.env.EXPO_PUBLIC_ADMOB_INTERSTITIAL_ID ?? "";
+export const ADMOB_INTERSTITIAL_ID = Platform.OS === "ios"
+  ? process.env.EXPO_PUBLIC_ADMOB_INTERSTITIAL_ID_IOS ?? ""
+  : process.env.EXPO_PUBLIC_ADMOB_INTERSTITIAL_ID_ANDROID ?? "";
 export const ADMOB_NATIVE_ID = process.env.EXPO_PUBLIC_ADMOB_NATIVE_ID ?? "";
-export const ADMOB_BANNER_ID = process.env.EXPO_PUBLIC_ADMOB_BANNER_ID ?? "";
+export const ADMOB_BANNER_ID = Platform.OS === "ios"
+  ? process.env.EXPO_PUBLIC_ADMOB_BANNER_ID_IOS ?? ""
+  : process.env.EXPO_PUBLIC_ADMOB_BANNER_ID_ANDROID ?? "";
