@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, type AppStateStatus, type NativeEventSubscription } from "react-native";
 import type { LatLng } from "../../common/types/types";
 import {
-  createShare, endShare, getShareWatching, isShareExpired, SHARE_LOCATION_INTERVAL_MS,
-  type CreateShareResponse, type ShareRemaining,
+  createShare, endShare, getShareWatching, isShareExpired, saveShareRoute, SHARE_LOCATION_INTERVAL_MS,
+  type CreateShareResponse, type ShareRemaining, type ShareRoute,
 } from "../api/share";
 import { startShareLocationLoop } from "../services/shareLocationLoop";
 import { loadActiveShare, saveActiveShare, clearActiveShare } from "../../common/lib/appData";
@@ -27,6 +27,7 @@ export function useShareSession(
   remainingM: number,
   remainingS: number,
   etaMinutes: number,
+  route: ShareRoute,
 ): ShareSession {
   const [activeShare, setActiveShare] = useState<CreateShareResponse>();
   const [isGuardianWatching, setGuardianWatching] = useState(false);
@@ -129,6 +130,13 @@ export function useShareSession(
       handle.stop();
     };
   }, [activeShare, continueWithNewShare]);
+  useEffect(() => {
+    if (!activeShare) {
+      return;
+    }
+    // 실패해도 위치 공유는 이어진다 — 보호자 지도에 경로선만 빠지고, 다음 경로 변경 때 다시 보낸다.
+    void saveShareRoute(activeShare.token, activeShare.ownerSecret, route).catch(() => undefined);
+  }, [activeShare, route]);
   const backgroundAskedRef = useRef(false);
   /** Play 정책상 OS 권한 팝업 전에 앱이 직접 용도를 고지하고 동의받아야 한다. */
   const confirmBackgroundSharing = useCallback(async (): Promise<void> => {

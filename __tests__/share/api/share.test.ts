@@ -1,8 +1,11 @@
 import { AxiosError, type AxiosAdapter, type InternalAxiosRequestConfig } from "axios";
 import { httpClient } from "../../../src/common/api/httpClient";
 import {
-  createShare, endShare, getShareWatching, isShareExpired, ShareExpiredError, updateShareLocation
+  createShare, endShare, getShareWatching, isShareExpired, saveShareRoute, ShareExpiredError, updateShareLocation,
+  type ShareRoute
 } from "../../../src/share/api/share";
+import { MapMarkerType } from "../../../src/common/enums/map";
+import { RouteType } from "../../../src/common/enums/route";
 import { ShareExpiresHours } from "../../../src/share/enums/share";
 
 interface SentRequest {
@@ -78,6 +81,45 @@ describe("공유 세션 API", () => {
   it("종료는 404(이미 만료)도 성공으로 본다 — 종료는 멱등이다", async () => {
     stubStatus(404);
     await expect(endShare("t1", "s1")).resolves.toBeUndefined();
+  });
+
+  it("경로 등록은 서버 필드 이름(snake_case)으로 보낸다", async () => {
+    stubStatus(200);
+    const route: ShareRoute = {
+      destination: { name: "집", address: "서울시", lat: 37.56, lng: 126.97 },
+      path: [{ lat: 37.5, lng: 127.03 }, { lat: 37.56, lng: 126.97 }],
+      safetySpotMarkers: [{
+        type: MapMarkerType.CCTV, x: 1, y: 2, lat: 37.51, lng: 127.02, name: "CCTV", purpose: "생활방범",
+        cameraCount: 2, address: "서울시", phone: ""
+      }],
+      type: RouteType.SAFE, totalDistanceM: 1200, totalTimeS: 900
+    };
+
+    await saveShareRoute("t1", "s1", route);
+
+    expect(sent[0].url).toBe("/share/t1/route");
+    expect(sent[0].body).toEqual({
+      owner_secret: "s1",
+      destination: { name: "집", lat: 37.56, lng: 126.97 },
+      path: [{ lat: 37.5, lng: 127.03 }, { lat: 37.56, lng: 126.97 }],
+      markers: [{
+        type: "cctv", lat: 37.51, lng: 127.02, x: 1, y: 2, name: "CCTV", purpose: "생활방범",
+        camera_count: 2, address: "서울시", phone: ""
+      }],
+      total_distance_m: 1200,
+      total_time_s: 900,
+      type: "safe"
+    });
+  });
+
+  it("경로 등록 404 는 만료로 읽는다", async () => {
+    stubStatus(404);
+    const route: ShareRoute = {
+      destination: { name: "집", address: "", lat: 37.56, lng: 126.97 }, path: [], safetySpotMarkers: [],
+      type: RouteType.SAFE, totalDistanceM: 0, totalTimeS: 0
+    };
+
+    await expect(saveShareRoute("t1", "s1", route)).rejects.toBeInstanceOf(ShareExpiredError);
   });
 
   it("보호자 시청 조회는 실패하면 '보고 있지 않음'으로 답한다(거짓 안심 금지)", async () => {

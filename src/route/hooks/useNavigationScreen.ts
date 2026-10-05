@@ -16,6 +16,7 @@ import { useOffRouteReroute } from "./useOffRouteReroute";
 import { preloadInterstitial, showInterstitial } from "../../common/lib/ads/interstitial";
 import { expectedArrivalAt, msUntilCheckIn } from "../lib/arrivalCheckIn";
 import { ShareStatus, useShareSession } from "../../share/hooks/useShareSession";
+import type { ShareRoute } from "../../share/api/share";
 import { MapMarkerType } from "../../common/enums/map";
 import { useNavigationGps } from "./useNavigationGps";
 
@@ -251,6 +252,13 @@ export function useNavigationScreen(
     remainingDistanceM > 0 ? formatDistanceKo(remainingDistanceM) : routeOption.dist;
   const minutesLeft: number =
     remainingTimeS > 0 ? Math.max(1, Math.round(remainingTimeS / 60)) : timeLeft;
+  const shareRoute: ShareRoute = useMemo<ShareRoute>(
+    () => ({
+      destination, path: routePath, safetySpotMarkers, type: routeOption.type,
+      totalDistanceM: routeTotal.distanceM, totalTimeS: routeTotal.timeS
+    }),
+    [destination, routePath, safetySpotMarkers, routeOption.type, routeTotal],
+  );
   const {
     shareUrl, shareStatus, isGuardianWatching, confirmBackgroundSharing, endShareSession
   } = useShareSession(
@@ -258,6 +266,7 @@ export function useNavigationScreen(
     remainingDistanceM,
     remainingTimeS,
     initialEtaMin,
+    shareRoute,
   );
 
   const handleArrived = useCallback(() => {

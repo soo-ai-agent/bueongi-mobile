@@ -1,4 +1,6 @@
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
+import { RouteType } from "../../../src/common/enums/route";
+import type { ShareRoute } from "../../../src/share/api/share";
 import { ShareStatus } from "../../../src/share/enums/share";
 import { useShareSession, type ShareSession } from "../../../src/share/hooks/useShareSession";
 import type { ShareLocationLoopOptions } from "../../../src/share/services/shareLocationLoop";
@@ -8,6 +10,7 @@ let mockStored: { token: string; ownerSecret: string; shareUrl: string; expiresA
 let mockCreateCalls: number = 0;
 let mockLoopOptions: ShareLocationLoopOptions | undefined;
 let mockDisclosureAsked: number = 0;
+let mockSavedRoutes: { token: string; route: ShareRoute }[] = [];
 
 jest.mock("../../../src/share/api/share", () => {
   const actual = jest.requireActual("../../../src/share/api/share");
@@ -22,6 +25,10 @@ jest.mock("../../../src/share/api/share", () => {
     },
     endShare: () => Promise.resolve(),
     getShareWatching: () => Promise.resolve(false),
+    saveShareRoute: (token: string, _ownerSecret: string, route: ShareRoute) => {
+      mockSavedRoutes.push({ token, route });
+      return Promise.resolve();
+    },
   };
 });
 jest.mock("../../../src/share/services/shareLocationLoop", () => ({
@@ -50,14 +57,24 @@ let session: ShareSession;
 // 마운트한 채 끝내면 보호자 확인 폴링(setInterval)이 남아 테스트 실행이 끝나지 않는다.
 let tree: ReactTestRenderer | undefined;
 
-function Host() {
-  session = useShareSession({ lat: 37.5, lng: 127.03 }, 500, 400, 20);
+function shareRoute(type: RouteType): ShareRoute {
+  return {
+    destination: { name: "집", address: "", lat: 37.56, lng: 126.97 },
+    path: [{ lat: 37.5, lng: 127.03 }, { lat: 37.56, lng: 126.97 }],
+    safetySpotMarkers: [], type, totalDistanceM: 1200, totalTimeS: 900
+  };
+}
+
+const SAFE_ROUTE: ShareRoute = shareRoute(RouteType.SAFE);
+
+function Host({ route }: { route: ShareRoute }) {
+  session = useShareSession({ lat: 37.5, lng: 127.03 }, 500, 400, 20, route);
   return null;
 }
 
 async function startSharing(): Promise<void> {
   await act(async () => {
-    tree = create(<Host />);
+    tree = create(<Host route={SAFE_ROUTE} />);
   });
 }
 
@@ -73,6 +90,7 @@ beforeEach(() => {
   mockLoopOptions = undefined;
   mockStored = undefined;
   mockDisclosureAsked = 0;
+  mockSavedRoutes = [];
 });
 
 afterEach(() => {
@@ -126,5 +144,24 @@ describe("공유 세션이 서버에서 사라졌을 때", () => {
     await serverForgetsSession();
 
     expect(session.shareStatus).toBe(ShareStatus.EXPIRED);
+  });
+});
+
+describe("보호자 지도용 경로 등록", () => {
+  it("공유 링크가 생기면 지금 경로를 그 링크에 등록한다", async () => {
+    await startSharing();
+
+    expect(mockSavedRoutes).toEqual([{ token: "t1", route: SAFE_ROUTE }]);
+  });
+
+  it("경로를 다시 찾으면 새 경로로 다시 등록한다", async () => {
+    await startSharing();
+    const rerouted: ShareRoute = shareRoute(RouteType.FAST);
+
+    await act(async () => {
+      tree?.update(<Host route={rerouted} />);
+    });
+
+    expect(mockSavedRoutes.map((saved) => saved.route)).toEqual([SAFE_ROUTE, rerouted]);
   });
 });

@@ -1,7 +1,10 @@
 import type { AxiosResponse } from "axios";
-import type { LatLng } from "../../common/types/types";
+import type { LatLng, NativeDestination, RouteMapPoi } from "../../common/types/types";
 import { httpClient } from "../../common/api/httpClient";
-import type { CreateShareResponseDto, ShareWatchingResponseDto } from "../types/dto";
+import type { RouteType } from "../../common/enums/route";
+import type {
+  CreateShareResponseDto, SaveShareRouteRequestDto, ShareRouteMarkerRequestDto, ShareWatchingResponseDto
+} from "../types/dto";
 import { ShareExpiresHours } from "../enums/share";
 export const SHARE_LOCATION_INTERVAL_MS: number = 5000;
 
@@ -29,6 +32,14 @@ export interface CreateShareResponse {
 export interface ShareRemaining {
   remainingM: number;
   remainingS: number;
+}
+export interface ShareRoute {
+  destination: NativeDestination;
+  path: LatLng[];
+  safetySpotMarkers: RouteMapPoi[];
+  type: RouteType;
+  totalDistanceM: number;
+  totalTimeS: number;
 }
 function isOkStatus(status: number): boolean {
   return status >= 200 && status < 300;
@@ -92,6 +103,32 @@ export async function updateShareLocation(
   }
   if (!isOkStatus(response.status)) {
     throw new Error(`위치 갱신 실패: ${response.status}`);
+  }
+}
+export async function saveShareRoute(token: string, ownerSecret: string, route: ShareRoute): Promise<void> {
+  const shareToken: string = resolveToken(token);
+  const markers: ShareRouteMarkerRequestDto[] = [];
+  for (const marker of route.safetySpotMarkers) {
+    markers.push({
+      type: marker.type, lat: marker.lat, lng: marker.lng, x: marker.x, y: marker.y, name: marker.name,
+      purpose: marker.purpose, camera_count: marker.cameraCount, address: marker.address, phone: marker.phone
+    });
+  }
+  const body: SaveShareRouteRequestDto = {
+    owner_secret: ownerSecret,
+    destination: { name: route.destination.name, lat: route.destination.lat, lng: route.destination.lng },
+    path: route.path,
+    markers,
+    total_distance_m: route.totalDistanceM,
+    total_time_s: route.totalTimeS,
+    type: route.type,
+  };
+  const response = await postShare(`/share/${encodeURIComponent(shareToken)}/route`, body);
+  if (response.status === 404) {
+    throw new ShareExpiredError();
+  }
+  if (!isOkStatus(response.status)) {
+    throw new Error(`경로 등록 실패: ${response.status}`);
   }
 }
 export async function endShare(token: string, ownerSecret: string): Promise<void> {
