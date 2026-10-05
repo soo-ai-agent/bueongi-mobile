@@ -3,12 +3,12 @@ import { spacing } from "../../common/lib/theme";
 import { SafeAreaView, useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { KakaoMapView } from "../../common/components/map/KakaoMapView";
-import { MapBackButton } from "../../common/components/map/MapBackButton";
+import { MapBackButton } from "../components/MapBackButton";
 import { styles } from "./ConfirmLocationScreen.styles";
 
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { MapMarkerType } from "../../common/enums/map";
-import { MapBackButtonSize } from "../../common/enums/map";
+import { MapBackButtonSize } from "../enums/mapBackButton";
 type Props = NativeStackScreenProps<RootStackParamList, "ConfirmLocation">;
 
 export function ConfirmLocationScreen({ navigation, route }: Props) {

@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-nati
 import { SafeAreaView, useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { KakaoMapView } from "../../common/components/map/KakaoMapView";
-import { MapBackButton } from "../../common/components/map/MapBackButton";
+import { MapBackButton } from "../components/MapBackButton";
 import { MissingDestination } from "../components/MissingDestination";
 import { styles } from "./RouteComparisonScreen.styles";
 import { setSelectedDestination } from "../../common/lib/appData";

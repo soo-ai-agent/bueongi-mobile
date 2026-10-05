@@ -1,6 +1,6 @@
 import { Pressable, Text } from "react-native";
 import { styles } from "./MapBackButton.styles";
-import { MapBackButtonSize } from "../../enums/map";
+import { MapBackButtonSize } from "../enums/mapBackButton";
 
 interface Props {
   onPress: () => void;

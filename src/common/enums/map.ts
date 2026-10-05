@@ -11,11 +11,6 @@ export enum MapMarkerType {
   CURRENT_LOCATION = "me",
 }
 
-export enum MapBackButtonSize {
-  REGULAR = "regular",
-  LARGE = "large",
-}
-
 export enum MapWebViewMessageType {
   POI_CARD_HEIGHT = "poiCardHeight",
   MAP_LOAD_FAILED = "mapLoadFailed",

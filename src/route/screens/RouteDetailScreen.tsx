@@ -5,7 +5,7 @@ import { SafeAreaView, useSafeAreaInsets, type EdgeInsets } from "react-native-s
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { KakaoMapView } from "../../common/components/map/KakaoMapView";
 import type { MapMarker } from "../../common/types/map";
-import { MapBackButton } from "../../common/components/map/MapBackButton";
+import { MapBackButton } from "../components/MapBackButton";
 import { RouteSafetySpotSummary } from "../components/RouteSafetySpotSummary";
 import { styles } from "./RouteDetailScreen.styles";
 import { useSheetInset } from "../../common/hooks/useSheetInset";
