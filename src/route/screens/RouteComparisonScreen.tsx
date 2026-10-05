@@ -140,9 +140,7 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
                 )}
                 {!routesLoading && routeOptions.length === 0 && (
                   <View style={styles.errorBox}>
-                    <Text style={styles.errorBoxText}>
-                      {routesError ?? "경로를 불러올 수 없어요."}
-                    </Text>
+                    <Text style={styles.errorBoxText}>{routesError}</Text>
                     <Pressable
                       onPress={reload}
                       accessibilityRole="button"
