@@ -24,8 +24,7 @@ export interface ShareSession {
 }
 export function useShareSession(
   livePosition: LatLng,
-  remainingM: number,
-  remainingS: number,
+  remaining: ShareRemaining,
   etaMinutes: number,
   route: ShareRoute,
 ): ShareSession {
@@ -34,17 +33,11 @@ export function useShareSession(
   const [shareStatus, setShareStatus] = useState<ShareStatus>(ShareStatus.OK);
   const initialEtaMinutesRef = useRef(etaMinutes);
   const livePositionRef = useRef(livePosition);
-  useEffect(() => {
-    livePositionRef.current = livePosition;
-  }, [livePosition]);
-  const remainingRef = useRef<ShareRemaining>({ remainingM, remainingS });
-  useEffect(() => {
-    remainingRef.current = { remainingM, remainingS };
-  }, [remainingM, remainingS]);
+  livePositionRef.current = livePosition;
+  const remainingRef = useRef<ShareRemaining>(remaining);
+  remainingRef.current = remaining;
   const activeShareRef = useRef<CreateShareResponse | undefined>(activeShare);
-  useEffect(() => {
-    activeShareRef.current = activeShare;
-  }, [activeShare]);
+  activeShareRef.current = activeShare;
   useEffect(() => {
     let cancelled: boolean = false;
     const ensureShare = async () => {

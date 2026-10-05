@@ -34,7 +34,7 @@ jest.mock("../../../src/share/api/share", () => {
 jest.mock("../../../src/share/services/shareLocationLoop", () => ({
   startShareLocationLoop: (_token: string, options: ShareLocationLoopOptions) => {
     mockLoopOptions = options;
-    return { stop: () => {}, isRunning: () => true };
+    return { stop: () => {} };
   },
 }));
 jest.mock("../../../src/common/lib/appData", () => ({
@@ -68,7 +68,7 @@ function shareRoute(type: RouteType): ShareRoute {
 const SAFE_ROUTE: ShareRoute = shareRoute(RouteType.SAFE);
 
 function Host({ route }: { route: ShareRoute }) {
-  session = useShareSession({ lat: 37.5, lng: 127.03 }, 500, 400, 20, route);
+  session = useShareSession({ lat: 37.5, lng: 127.03 }, { remainingM: 500, remainingS: 400 }, 20, route);
   return null;
 }
 

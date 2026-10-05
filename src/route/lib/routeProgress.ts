@@ -24,7 +24,7 @@ export function pickRerouteRoute(
 
 const DEFAULT_PACE_S_PER_M: number = 0.83;
 
-interface RouteRemaining {
+export interface RouteRemaining {
   distanceM: number;
   timeS: number;
 }

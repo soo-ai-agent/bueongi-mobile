@@ -9,20 +9,17 @@ export interface ShareLocationLoopOptions {
   getLocation: LocationProvider;
   ownerSecret: string;
   getRemaining: () => ShareRemaining;
-  intervalMs?: number;
   onExpired: () => void;
   onError: (error: Error) => void;
 }
 
 export interface ShareLocationLoopHandle {
   stop: () => void;
-  isRunning: () => boolean;
 }
 export function startShareLocationLoop(
   token: string,
   options: ShareLocationLoopOptions,
 ): ShareLocationLoopHandle {
-  const intervalMs: number = options.intervalMs ?? SHARE_LOCATION_INTERVAL_MS;
   let stopped: boolean = false;
   let timer: ReturnType<typeof setInterval> | undefined;
 
@@ -74,7 +71,7 @@ export function startShareLocationLoop(
   void tick();
   timer = setInterval(() => {
     void tick();
-  }, intervalMs);
+  }, SHARE_LOCATION_INTERVAL_MS);
 
-  return { stop, isRunning: () => !stopped };
+  return { stop };
 }

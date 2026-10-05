@@ -9,9 +9,9 @@ import { notify } from "../../common/lib/notify";
 import { showConfirm } from "../../common/lib/confirmDialog";
 import { sanitizePhone } from "../../common/utils/contactValidation";
 import { loadContacts, type EmergencyContact } from "../../common/lib/storage";
-import { type LatLng, type NativeDestination, type RouteOption } from "../../common/types/types";
+import { type LatLng, type NativeDestination, type NavStep, type RouteOption } from "../../common/types/types";
 import { haversineMeters, pathLengthMeters, remainingPath } from "../../common/utils/geo";
-import { computeRouteRemaining, formatDistanceKo, parseEtaMinutes } from "../lib/routeProgress";
+import { computeRouteRemaining, formatDistanceKo, parseEtaMinutes, type RouteRemaining } from "../lib/routeProgress";
 import { useOffRouteReroute } from "./useOffRouteReroute";
 import { preloadInterstitial, showInterstitial } from "../../common/lib/ads/interstitial";
 import { expectedArrivalAt, msUntilCheckIn } from "../lib/arrivalCheckIn";
@@ -32,6 +32,16 @@ function composeRunningLateMessage(destinationName: string, shareUrl: string): s
 
 const EMERGENCY_NUMBER: string = "112";
 const NO_CONTACT: EmergencyContact = { id: 0, name: "", phone: "" };
+
+function sumSteps(steps: NavStep[]): RouteRemaining {
+  let distanceM: number = 0;
+  let timeS: number = 0;
+  for (const step of steps) {
+    distanceM += step.distanceM;
+    timeS += step.timeS;
+  }
+  return { distanceM, timeS };
+}
 
 interface NavigationScreenParams {
   route: RouteOption;
@@ -188,15 +198,8 @@ export function useNavigationScreen(
     ? formatDistanceKo(haversineMeters(livePosition, { lat: nextStep.lat, lng: nextStep.lng }))
     : "";
 
-  const stepRemaining = useMemo(
-    () =>
-      steps.slice(currentStepIdx).reduce(
-        (acc, s) => ({
-          dist: acc.dist + s.distanceM,
-          time: acc.time + s.timeS,
-        }),
-        { dist: 0, time: 0 },
-      ),
+  const stepRemaining = useMemo<RouteRemaining>(
+    () => sumSteps(steps.slice(currentStepIdx)),
     [steps, currentStepIdx],
   );
   const remainingPoints = useMemo<LatLng[] | undefined>(() => {
@@ -208,17 +211,10 @@ export function useNavigationScreen(
     return remaining.points;
   }, [routePath, livePosition]);
   const pathRemainingM: number = remainingPoints ? pathLengthMeters(remainingPoints) : 0;
-  const routeTotal = useMemo(
-    () =>
-      steps.reduce(
-        (acc, step) => ({ distanceM: acc.distanceM + step.distanceM, timeS: acc.timeS + step.timeS }),
-        { distanceM: 0, timeS: 0 },
-      ),
-    [steps],
-  );
+  const routeTotal = useMemo<RouteRemaining>(() => sumSteps(steps), [steps]);
   const { distanceM: remainingDistanceM, timeS: remainingTimeS } = computeRouteRemaining(
     pathRemainingM,
-    { distanceM: stepRemaining.dist, timeS: stepRemaining.time },
+    stepRemaining,
     routeTotal,
   );
   const displayPath: LatLng[] | undefined = remainingPoints ?? routePath;
@@ -263,8 +259,7 @@ export function useNavigationScreen(
     shareUrl, shareStatus, isGuardianWatching, confirmBackgroundSharing, endShareSession
   } = useShareSession(
     livePosition,
-    remainingDistanceM,
-    remainingTimeS,
+    { remainingM: remainingDistanceM, remainingS: remainingTimeS },
     initialEtaMin,
     shareRoute,
   );
