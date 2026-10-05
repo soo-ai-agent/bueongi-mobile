@@ -44,9 +44,7 @@ describe("앱 진입 관문", () => {
   it("서버 정보를 받으면 첫 화면으로 들어간다", async () => {
     mockResult = {
       outcome: AppInfoOutcome.LOADED,
-      info: {
-        serverVersion: "1.2.3", serverBuiltAt: "", serverStatus: "UP", frontendVersion: "", locationStore: "memory",
-      }
+      info: { serverVersion: "1.2.3" }
     };
 
     await bootApp();
@@ -70,9 +68,7 @@ describe("앱 진입 관문", () => {
 
     mockResult = {
       outcome: AppInfoOutcome.LOADED,
-      info: {
-        serverVersion: "1.2.3", serverBuiltAt: "", serverStatus: "UP", frontendVersion: "", locationStore: "memory",
-      }
+      info: { serverVersion: "1.2.3" }
     };
     await act(async () => {
       startup.retry();

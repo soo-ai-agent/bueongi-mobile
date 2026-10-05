@@ -23,11 +23,7 @@ export async function loadAppInfo(signal: AbortSignal): Promise<AppInfoResult> {
   const r = payload as Record<string, unknown>;
   return {
     outcome: AppInfoOutcome.LOADED,
-    info: {
-      serverVersion: str(r.serverVersion), serverBuiltAt: str(r.serverBuiltAt),
-      serverStatus: str(r.serverStatus), frontendVersion: str(r.frontendVersion),
-      locationStore: str(r.locationStore)
-    }
+    info: { serverVersion: str(r.serverVersion) }
   };
 }
 
