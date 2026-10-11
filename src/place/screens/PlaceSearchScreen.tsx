@@ -69,7 +69,7 @@ export function PlaceSearchScreen({ navigation, route }: Props) {
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
-        {saveLabel && (
+        {saveLabel !== "" && (
           <View style={styles.saveNotice}>
             <Text style={styles.saveNoticeText}>
               <Text style={styles.saveNoticeStrong}>{saveLabel}</Text> 주소로 등록할 장소를 검색해

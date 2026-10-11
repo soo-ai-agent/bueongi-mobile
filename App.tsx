@@ -1,9 +1,6 @@
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import {
-  SafeAreaProvider,
-  initialWindowMetrics,
-} from "react-native-safe-area-context";
+import { SafeAreaProvider, initialWindowMetrics } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { OnboardingScreen } from "./src/onboarding/screens/OnboardingScreen";
@@ -16,18 +13,13 @@ import { PlaceSearchScreen } from "./src/place/screens/PlaceSearchScreen";
 import { RouteComparisonScreen } from "./src/route/screens/RouteComparisonScreen";
 import { RouteDetailScreen } from "./src/route/screens/RouteDetailScreen";
 import { NavigationScreen } from "./src/route/screens/NavigationScreen";
-import { SplashScreen } from "./src/common/components/layout/SplashScreen";
+import { SplashScreen } from "./src/app/components/SplashScreen";
 import { colors } from "./src/common/lib/theme";
-import { markOnboardingSeen } from "./src/common/lib/storage";
 import type { RootStackParamList } from "./src/common/types/navigationTypes";
 import "./src/share/api/backgroundShareLocation";
 import { AppLegalScreen } from "./src/legal/screens/AppLegalScreen";
-import { ConfirmDialogHost } from "./src/common/components/modal/ConfirmDialogHost";
-import {
-  useAppStartup,
-  type AppStartup,
-} from "./src/common/hooks/useAppStartup";
-export type { RootStackParamList } from "./src/common/types/navigationTypes";
+import { ConfirmDialogHost } from "./src/app/components/ConfirmDialogHost";
+import { useAppStartup, type AppStartup } from "./src/app/hooks/useAppStartup";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -67,31 +59,19 @@ export default function App() {
             <Stack.Screen name="Onboarding">
               {({ navigation }) => (
                 <OnboardingScreen
-                  onComplete={async () => {
-                    await markOnboardingSeen();
-                    navigation.reset({ index: 0, routes: [{ name: "Home" }] });
-                  }}
+                  onComplete={() => navigation.reset({ index: 0, routes: [{ name: "Home" }] })}
                 />
               )}
             </Stack.Screen>
             <Stack.Screen name="Home" component={HomeScreen} />
             <Stack.Screen name="Navigation" component={NavigationScreen} />
-            <Stack.Screen
-              name="EmergencyContacts"
-              component={EmergencyContactScreen}
-            />
+            <Stack.Screen name="EmergencyContacts" component={EmergencyContactScreen} />
             <Stack.Screen name="SavedPlaces" component={SavedPlacesScreen} />
             <Stack.Screen name="AppLegal" component={AppLegalScreen} />
             <Stack.Screen name="Arrived" component={ArrivalCompleteScreen} />
-            <Stack.Screen
-              name="ConfirmLocation"
-              component={ConfirmLocationScreen}
-            />
+            <Stack.Screen name="ConfirmLocation" component={ConfirmLocationScreen} />
             <Stack.Screen name="PlaceSearch" component={PlaceSearchScreen} />
-            <Stack.Screen
-              name="RouteComparison"
-              component={RouteComparisonScreen}
-            />
+            <Stack.Screen name="RouteComparison" component={RouteComparisonScreen} />
             <Stack.Screen name="RouteDetail" component={RouteDetailScreen} />
           </Stack.Navigator>
         </NavigationContainer>

@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, radius, spacing } from "../../lib/theme";
+import { colors, radius, spacing } from "../../common/lib/theme";
 
 export const styles = StyleSheet.create({
   container: {
@@ -30,9 +30,6 @@ export const styles = StyleSheet.create({
   offlineBody: {
     marginTop: spacing(2), color: colors.textDim, fontSize: 13, lineHeight: 20,
     textAlign: "center"
-  },
-  offlineTarget: {
-    marginTop: spacing(2), color: colors.textMuted, fontSize: 11, letterSpacing: 0.2
   },
   retryButton: {
     marginTop: spacing(4), paddingVertical: spacing(2), paddingHorizontal: spacing(6),

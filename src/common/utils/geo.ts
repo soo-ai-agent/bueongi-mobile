@@ -35,16 +35,15 @@ export function projectOntoPath(
   if (path.length === 0) {
     return undefined;
   }
-  const mPerDegLng: number = M_PER_DEG_LAT * Math.cos((current.lat * Math.PI) / 180);
+  const mPerDegLng: number = M_PER_DEG_LAT * Math.cos(toRad(current.lat));
   const toXY = (p: LatLng) => ({
     x: (p.lng - current.lng) * mPerDegLng,
     y: (p.lat - current.lat) * M_PER_DEG_LAT,
   });
 
-  const first: LatLng = path[0];
   if (path.length === 1) {
-    const a = toXY(first);
-    return { segmentIndex: 0, point: first, distanceM: Math.hypot(a.x, a.y) };
+    const only = toXY(path[0]);
+    return { segmentIndex: 0, point: path[0], distanceM: Math.hypot(only.x, only.y) };
   }
 
   const start: number = Math.min(Math.max(0, fromIndex), path.length - 2);
@@ -101,7 +100,6 @@ export function remainingPath(
 }
 
 export function bearingDeg(from: LatLng, to: LatLng): number {
-  const toRad = (deg: number): number => (deg * Math.PI) / 180;
   const fromLat: number = toRad(from.lat);
   const toLat: number = toRad(to.lat);
   const deltaLng: number = toRad(to.lng - from.lng);

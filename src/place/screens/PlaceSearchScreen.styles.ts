@@ -36,5 +36,4 @@ export const styles = StyleSheet.create({
   emptyText: {
     color: colors.textDim, fontSize: 14, paddingVertical: spacing(4)
   },
-  pressed: { opacity: 0.85 },
 });

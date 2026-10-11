@@ -6,13 +6,12 @@ import { KakaoMapView } from "../../common/components/map/KakaoMapView";
 import { MapBackButton } from "../components/MapBackButton";
 import { MissingDestination } from "../components/MissingDestination";
 import { styles } from "./RouteComparisonScreen.styles";
-import { setSelectedDestination } from "../../common/lib/appData";
 import { useRouteComparison } from "../hooks/useRouteComparison";
 import { type RouteOption } from "../../common/types/types";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { countSafetySpots, type SafetySpotCount } from "../lib/safetySpotCounts";
 import { RouteScoreNote } from "../components/RouteScoreNote";
-import { useMapPoiCard, type MapPoiCard } from "../../common/hooks/useMapPoiCard";
+import { useMapPoiCard, type MapPoiCard } from "../hooks/useMapPoiCard";
 
 type Props = NativeStackScreenProps<RootStackParamList, "RouteComparison">;
 
@@ -22,14 +21,14 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
   const {
     destination, origin, originLoading, originError, requestOrigin, routeOptions, routesLoading,
     routesError, reload, previewType, selectPreviewType, previewRoute, mapCenter, currentPosition,
-    sheetHeight, measureSheet, mapMarkers,
-    selectRoute
+    sheetHeight, measureSheet, mapMarkers, selectRoute, searchDestination
   } = useRouteComparison(
     { destination: route.params.destination, manualOrigin: route.params.manualOrigin },
     (option, selectedOrigin, selectedDestination) =>
       navigation.navigate("RouteDetail", {
         route: option, origin: selectedOrigin, destination: selectedDestination
       }),
+    () => navigation.navigate("PlaceSearch"),
   );
 
   if (!destination) {
@@ -37,10 +36,7 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
       <MissingDestination
         action={
           <Pressable
-            onPress={async () => {
-              await setSelectedDestination();
-              navigation.navigate("PlaceSearch");
-            }}
+            onPress={searchDestination}
             accessibilityRole="button"
             style={({ pressed }) => [styles.cta, pressed && styles.pressed]}
           >
@@ -59,7 +55,7 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
           level={4}
           markers={mapMarkers}
           path={previewRoute?.path}
-          {...(currentPosition ? { currentLocation: currentPosition } : {})}
+          currentLocation={currentPosition}
           poiCardTopInset={insets.top + spacing(3)}
           onPoiCardHeightChange={poiCard.changeHeight}
           fitPathBottomInset={sheetHeight}
@@ -224,11 +220,9 @@ function RouteOptionCard({
 
       {safetySpotCounts.length > 0 && (
         <View style={styles.safetySpotRow}>
-          {safetySpotCounts.map((f) => (
-            <View key={f.type} style={styles.safetySpotChip}>
-              <Text style={styles.safetySpotChipText}>
-                {f.label} {f.count}
-              </Text>
+          {safetySpotCounts.map((spot) => (
+            <View key={spot.type} style={styles.safetySpotChip}>
+              <Text style={styles.safetySpotChipText}>{spot.label} {spot.count}</Text>
             </View>
           ))}
         </View>

@@ -1,9 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { fetchSafeRoutes, RouteSearchUnavailableError } from "../api/routes";
 import type { LatLng, NativeDestination, RouteOption } from "../../common/types/types";
-import { SafetyPreference } from "../../common/enums/route";
-import { RouteSearchMessages } from "../enums/routeSearch";
-
+import { SafetyPreference, RouteSearchMessages } from "../enums/routeSearch";
 interface SafeRoutesState {
   routeOptions: RouteOption[];
   routesLoading: boolean;

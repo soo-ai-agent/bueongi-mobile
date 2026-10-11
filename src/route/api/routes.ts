@@ -4,24 +4,16 @@ import type {
   LatLng, NativeDestination, RouteMapPoi, RouteOption
 } from "../../common/types/types";
 import type { RouteMarkerResponseDto, SafeRouteResponseDto } from "../types/dto";
-import { SafetyPreference } from "../../common/enums/route";
+import { SafetyPreference } from "../enums/routeSearch";
 import { MapMarkerType } from "../../common/enums/map";
 
 const DRAWN_MARKER_TYPES: MapMarkerType[] = Object.values(MapMarkerType);
 
-function toDrawnMarkerType(wireType: string): MapMarkerType | undefined {
-  for (const type of DRAWN_MARKER_TYPES) {
-    if (type === wireType) {
-      return type;
-    }
-  }
-  return undefined;
-}
-
 function toRouteMapPois(markers: RouteMarkerResponseDto[]): RouteMapPoi[] {
   const pois: RouteMapPoi[] = [];
   for (const marker of markers) {
-    const type: MapMarkerType | undefined = toDrawnMarkerType(marker.type);
+    const type: MapMarkerType | undefined =
+      DRAWN_MARKER_TYPES.find((drawnType) => drawnType === marker.type);
     if (!type) {
       continue;
     }
@@ -84,7 +76,6 @@ function toRouteOption(dto: SafeRouteResponseDto): RouteOption {
     path: dto.path ?? [],
     steps: dto.steps ?? [],
     score: dto.score ?? 0,
-    provenance: dto.provenance,
     markers: toRouteMapPois(dto.markers ?? []),
   };
 }

@@ -1,17 +1,16 @@
 import { Modal, Pressable, Text, View } from "react-native";
-import type { ConfirmDialogOptions } from "../../lib/confirmDialog";
+import type { ConfirmDialogOptions } from "../../common/lib/confirmDialog";
 import { styles } from "./ConfirmModal.styles";
 
 interface Props {
-  open: boolean;
   options: ConfirmDialogOptions;
   onCancel: () => void;
   onConfirm: () => void;
 }
 
-export function ConfirmModal({ open, options, onCancel, onConfirm }: Props) {
+export function ConfirmModal({ options, onCancel, onConfirm }: Props) {
   return (
-    <Modal visible={open} transparent animationType="fade" onRequestClose={onCancel}>
+    <Modal visible transparent animationType="fade" onRequestClose={onCancel}>
       <Pressable style={styles.backdrop} onPress={onCancel}>
         <Pressable
           style={styles.dialog}

@@ -12,7 +12,6 @@ import { AdBanner } from "../../common/components/ads/AdBanner";
 import { useSheetInset } from "../../common/hooks/useSheetInset";
 import { AppTab } from "../../common/enums/navigation";
 import { HomeShortcuts } from "../components/HomeShortcuts";
-import { setSelectedDestination } from "../../common/lib/appData";
 import { useHomeScreen } from "../hooks/useHomeScreen";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { MapMarkerType } from "../../common/enums/map";
@@ -22,12 +21,13 @@ type Props = NativeStackScreenProps<RootStackParamList, "Home">;
 
 export function HomeScreen({ navigation }: Props) {
   const insets: EdgeInsets = useSafeAreaInsets();
-  const { here, hasCurrentLocation, heading, isMoving, shortcuts } = useHomeScreen();
+  const { here, hasCurrentLocation, heading, isMoving, shortcuts, selectShortcut } = useHomeScreen(
+    (params) => navigation.navigate("RouteComparison", params),
+  );
   const { sheetHeight: adHeight, measureSheet: measureAd } = useSheetInset();
 
   return (
     <View style={styles.root}>
-      {}
       <KakaoMapView
         center={here}
         level={2}
@@ -58,28 +58,13 @@ export function HomeScreen({ navigation }: Props) {
           >
             <Image source={{ uri: OWL_STATIC_DATA_URI }} style={styles.searchOwl} />
             <Text style={styles.searchTriggerText}>어디로 가시나요?</Text>
-            <View style={styles.searchIconWrap}>
-              <Text style={styles.searchIcon}>🔍</Text>
-            </View>
+            <View style={styles.searchIconWrap}><Text style={styles.searchIcon}>🔍</Text></View>
           </Pressable>
         </View>
-        <HomeShortcuts
-          shortcuts={shortcuts}
-          onSelect={async (shortcut) => {
-            await setSelectedDestination(shortcut.place);
-            navigation.navigate("RouteComparison", {
-              destination: shortcut.place,
-              ...(hasCurrentLocation ? { manualOrigin: here } : {}),
-            });
-          }}
-        />
+        <HomeShortcuts shortcuts={shortcuts} onSelect={selectShortcut} />
       </SafeAreaView>
 
-      {}
-      <View
-        style={[styles.adSlot, { bottom: insets.bottom + TAB_BAR_HEIGHT }]}
-        onLayout={measureAd}
-      >
+      <View style={[styles.adSlot, { bottom: insets.bottom + TAB_BAR_HEIGHT }]} onLayout={measureAd}>
         <AdBanner />
       </View>
 

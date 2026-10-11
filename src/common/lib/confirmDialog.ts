@@ -1,4 +1,3 @@
-
 export interface ConfirmDialogOptions {
   icon: string;
   title: string;

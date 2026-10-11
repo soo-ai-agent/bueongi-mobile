@@ -21,28 +21,21 @@ export function PlaceResults({
   onRetry: () => void;
   onSelect: (place: NativeDestination) => void;
 }) {
-  if (unavailable && results.length === 0) {
+  if ((unavailable || problem) && results.length === 0) {
+    let title: string;
+    let description: string;
+    if (unavailable) {
+      title = "지금은 장소 검색을 쓸 수 없어요";
+      description = "서버가 장소 검색을 제공하지 못하는 상태예요. 잠시 후에도 계속되면 관리자에게 문의해 주세요.";
+    } else {
+      title = "검색 결과를 불러올 수 없어요";
+      description = "잠시 후 다시 시도하거나, 다른 검색어로 검색해 보세요.";
+    }
     return (
       <View style={styles.stateBox}>
         <Text style={styles.stateEmoji}>📍</Text>
-        <Text style={styles.stateTitle}>지금은 장소 검색을 쓸 수 없어요</Text>
-        <Text style={styles.stateDesc}>서버가 장소 검색을 제공하지 못하는 상태예요. 잠시 후에도 계속되면 관리자에게 문의해 주세요.</Text>
-        <Pressable
-          onPress={onRetry}
-          accessibilityRole="button"
-          style={({ pressed }) => [styles.retryButton, pressed && styles.pressed]}
-        >
-          <Text style={styles.retryButtonText}>↻ 다시 시도</Text>
-        </Pressable>
-      </View>
-    );
-  }
-  if (problem && results.length === 0) {
-    return (
-      <View style={styles.stateBox}>
-        <Text style={styles.stateEmoji}>📍</Text>
-        <Text style={styles.stateTitle}>검색 결과를 불러올 수 없어요</Text>
-        <Text style={styles.stateDesc}>잠시 후 다시 시도하거나, 다른 검색어로 검색해 보세요.</Text>
+        <Text style={styles.stateTitle}>{title}</Text>
+        <Text style={styles.stateDesc}>{description}</Text>
         <Pressable
           onPress={onRetry}
           accessibilityRole="button"

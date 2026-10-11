@@ -7,7 +7,7 @@ import { AppTab } from "../../common/enums/navigation";
 import { SavedPlacesSection } from "../components/SavedPlacesSection";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { styles } from "./SavedPlacesScreen.styles";
-import type { SavedPlaceSlot } from "../../common/types/types";
+import type { SavedPlaceSlot } from "../types/place";
 
 type Props = NativeStackScreenProps<RootStackParamList, "SavedPlaces">;
 

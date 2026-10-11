@@ -54,28 +54,10 @@ export const styles = StyleSheet.create({
   },
   removeButton: { padding: spacing(2) },
   removeButtonText: { color: colors.textDim, fontSize: 18 },
-  addForm: {
-    backgroundColor: colors.panel, borderWidth: 1, borderColor: colors.panelSoft,
-    borderRadius: radius.lg, padding: spacing(5), gap: spacing(3)
-  },
   input: {
     width: "100%", backgroundColor: colors.bgElevated, borderWidth: 1,
     borderColor: colors.panelSoft, borderRadius: radius.md, paddingHorizontal: spacing(4),
     paddingVertical: spacing(3), color: colors.text, fontSize: 16
-  },
-  formActions: {
-    flexDirection: "row", gap: spacing(2), paddingTop: spacing(1)
-  },
-  formButton: {
-    flex: 1, borderRadius: radius.md, paddingVertical: spacing(3), alignItems: "center"
-  },
-  formButtonSecondary: { backgroundColor: colors.panelSoft },
-  formButtonSecondaryText: {
-    color: colors.text, fontWeight: "700", fontSize: 15
-  },
-  formButtonPrimary: { backgroundColor: colors.primary },
-  formButtonPrimaryText: {
-    color: colors.primaryInk, fontWeight: "700", fontSize: 15
   },
   addButton: {
     borderWidth: 1, borderColor: colors.panelSoft, borderStyle: "dashed", borderRadius: radius.lg,

@@ -9,7 +9,7 @@ import { MapBackButton } from "../components/MapBackButton";
 import { RouteSafetySpotSummary } from "../components/RouteSafetySpotSummary";
 import { styles } from "./RouteDetailScreen.styles";
 import { useSheetInset } from "../../common/hooks/useSheetInset";
-import { useMapPoiCard, type MapPoiCard } from "../../common/hooks/useMapPoiCard";
+import { useMapPoiCard, type MapPoiCard } from "../hooks/useMapPoiCard";
 
 import { type RouteMapPoi } from "../../common/types/types";
 import type { RootStackParamList } from "../../common/types/navigationTypes";

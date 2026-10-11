@@ -15,19 +15,18 @@ export interface UserLocationState {
 export function useUserLocation(): UserLocationState {
   const [position, setPosition] = useState<LatLng | undefined>(getLastKnownUserLocation());
   const [error, setError] = useState<Error | undefined>(undefined);
-  const [isMoving, setMoving] = useState(false);
+  const [isMoving, setIsMoving] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
-      const unsubscribe = subscribeUserLocation({
+      return subscribeUserLocation({
         onFix: (fix, meta) => {
           setPosition(fix);
-          setMoving((prev) => (prev ? meta.speedMps > MOVING_OFF_MPS : meta.speedMps > MOVING_ON_MPS));
+          setIsMoving((wasMoving) => (wasMoving ? meta.speedMps > MOVING_OFF_MPS : meta.speedMps > MOVING_ON_MPS));
           setError(undefined);
         },
-        onError: (failure) => setError(failure),
+        onError: setError,
       });
-      return unsubscribe;
     }, []),
   );
 

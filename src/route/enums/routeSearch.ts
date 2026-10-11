@@ -3,3 +3,9 @@ export enum RouteSearchMessages {
   LOAD_FAILED = "경로를 불러올 수 없어요. 잠시 후 다시 시도해 주세요.",
   NOT_FOUND = "경로를 찾지 못했어요. 잠시 후 다시 시도해 주세요.",
 }
+
+export enum SafetyPreference {
+  BALANCED = "balanced",
+  SAFE = "safe",
+  SAFEST = "safest",
+}

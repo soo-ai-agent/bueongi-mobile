@@ -4,11 +4,7 @@ import { AppInfoLabel, AppInfoOutcome } from "../enums/appInfo";
 import type { AppInfo, AppInfoResult } from "../types/appInfo";
 
 // expoConfig 는 임베드 설정이 없는 실행 형태에서 null 이 가능해 빈 문자열로 수렴한다.
-export const APP_VERSION: string = Constants.expoConfig?.version ?? "";
-
-function str(value: unknown): string {
-  return typeof value === "string" ? value : "";
-}
+const APP_VERSION: string = Constants.expoConfig?.version ?? "";
 
 export async function loadAppInfo(signal: AbortSignal): Promise<AppInfoResult> {
   let payload: unknown;
@@ -20,11 +16,9 @@ export async function loadAppInfo(signal: AbortSignal): Promise<AppInfoResult> {
   if (!payload || typeof payload !== "object") {
     return { outcome: AppInfoOutcome.UNREACHABLE };
   }
-  const r = payload as Record<string, unknown>;
-  return {
-    outcome: AppInfoOutcome.LOADED,
-    info: { serverVersion: str(r.serverVersion) }
-  };
+  const body = payload as Record<string, unknown>;
+  const serverVersion: string = typeof body.serverVersion === "string" ? body.serverVersion : "";
+  return { outcome: AppInfoOutcome.LOADED, info: { serverVersion } };
 }
 
 export function formatAppInfoLine(info: AppInfo | null): string | null {

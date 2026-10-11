@@ -1,9 +1,9 @@
 import { AxiosError, type AxiosAdapter, type InternalAxiosRequestConfig } from "axios";
 import { httpClient } from "../../../src/common/api/httpClient";
 import {
-  createShare, endShare, getShareWatching, isShareExpired, saveShareRoute, ShareExpiredError, updateShareLocation,
-  type ShareRoute
+  createShare, endShare, getShareWatching, isShareExpired, saveShareRoute, ShareExpiredError, updateShareLocation
 } from "../../../src/share/api/share";
+import type { ShareRoute } from "../../../src/share/types/share";
 import { MapMarkerType } from "../../../src/common/enums/map";
 import { RouteType } from "../../../src/common/enums/route";
 import { ShareExpiresHours } from "../../../src/share/enums/share";

@@ -1,30 +1,9 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { AddContactResult, RemoveContactResult } from "../enums/store";
-const ONBOARDED_KEY: string = "bueongi-onboarded-v1";
+import type {EmergencyContact} from "../types/emergency";
+import {AddContactResult, RemoveContactResult} from "../enums/emergency";
+
 const CONTACTS_KEY: string = "bueongi-contacts-v1";
 export const MAX_CONTACTS: number = 3;
-
-export interface EmergencyContact {
-  id: number;
-  name: string;
-  phone: string;
-}
-
-export async function hasSeenOnboarding(): Promise<boolean> {
-  try {
-    return (await AsyncStorage.getItem(ONBOARDED_KEY)) === "1";
-  } catch {
-    return false;
-  }
-}
-
-export async function markOnboardingSeen(): Promise<void> {
-  try {
-    await AsyncStorage.setItem(ONBOARDED_KEY, "1");
-  } catch {
-    return;
-  }
-}
 
 export async function loadContacts(): Promise<EmergencyContact[]> {
   try {
@@ -32,8 +11,7 @@ export async function loadContacts(): Promise<EmergencyContact[]> {
     if (!raw) {
       return [];
     }
-    const contacts: EmergencyContact[] = JSON.parse(raw);
-    return contacts;
+    return JSON.parse(raw);
   } catch {
     return [];
   }

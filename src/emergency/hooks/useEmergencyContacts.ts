@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
-import { ContactResultMessages, contactLimitMessage } from "../../common/enums/messages";
-import { validateContactInput } from "../../common/utils/contactValidation";
+import { AddContactResult, ContactResultMessages, contactLimitMessage, RemoveContactResult } from "../enums/emergency";
+import { validateContactInput } from "../lib/contactValidation";
 import { notify } from "../../common/lib/notify";
-import { addContact, loadContacts, MAX_CONTACTS, removeContact, type EmergencyContact } from "../../common/lib/storage";
-import { AddContactResult, RemoveContactResult } from "../../common/enums/store";
+import { addContact, loadContacts, MAX_CONTACTS, removeContact } from "../api/contactStorage";
+import type { EmergencyContact } from "../types/emergency";
 
 export interface EmergencyContactsScreenState {
   contacts: EmergencyContact[];
+  maxContacts: number;
+  canAddContact: boolean;
   isAddFormOpen: boolean;
   name: string;
   phone: string;
@@ -81,7 +83,7 @@ export function useEmergencyContacts(): EmergencyContactsScreenState {
   };
 
   return {
-    contacts, isAddFormOpen, name, phone, changeName, changePhone, openAddForm,
-    cancelAddForm: resetForm, submitContact, removeContactById
+    contacts, maxContacts: MAX_CONTACTS, canAddContact: contacts.length < MAX_CONTACTS, isAddFormOpen, name, phone,
+    changeName, changePhone, openAddForm, cancelAddForm: resetForm, submitContact, removeContactById
   };
 }

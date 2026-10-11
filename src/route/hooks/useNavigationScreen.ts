@@ -1,24 +1,25 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Linking, Share } from "react-native";
+import { Share } from "react-native";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import type { MapMarker } from "../../common/types/map";
-import {
-  ArrivalConfirmMessages, EmergencyResultMessages, ShareResultMessages
-} from "../../common/enums/messages";
+import { ArrivalConfirmMessages } from "../enums/navigation";
+import { ShareResultMessages, ShareStatus } from "../../share/enums/share";
 import { notify } from "../../common/lib/notify";
 import { showConfirm } from "../../common/lib/confirmDialog";
-import { sanitizePhone } from "../../common/utils/contactValidation";
-import { loadContacts, type EmergencyContact } from "../../common/lib/storage";
+import { usePrimaryContact } from "../../emergency/hooks/usePrimaryContact";
+import { usePhoneCall, type PhoneCall } from "../../emergency/hooks/usePhoneCall";
+import type { EmergencyContact } from "../../emergency/types/emergency";
 import { type LatLng, type NativeDestination, type NavStep, type RouteOption } from "../../common/types/types";
 import { haversineMeters, pathLengthMeters, remainingPath } from "../../common/utils/geo";
 import { computeRouteRemaining, formatDistanceKo, parseEtaMinutes, type RouteRemaining } from "../lib/routeProgress";
 import { useOffRouteReroute } from "./useOffRouteReroute";
 import { preloadInterstitial, showInterstitial } from "../../common/lib/ads/interstitial";
-import { expectedArrivalAt, msUntilCheckIn } from "../lib/arrivalCheckIn";
-import { ShareStatus, useShareSession } from "../../share/hooks/useShareSession";
-import type { ShareRoute } from "../../share/api/share";
+import { expectedArrivalAt } from "../lib/arrivalCheckIn";
+import { useShareSession } from "../../share/hooks/useShareSession";
+import type { ShareRoute } from "../../share/types/share";
 import { MapMarkerType } from "../../common/enums/map";
 import { useNavigationGps } from "./useNavigationGps";
+import { useMapPoiCard, type MapPoiCard } from "./useMapPoiCard";
 
 const ARRIVAL_METERS: number = 30;
 const ARRIVAL_CONFIRM_SAMPLES: number = 2;
@@ -58,10 +59,8 @@ interface NavigationScreenNavigation {
 interface NavigationScreenState {
   livePosition: LatLng;
   heading: number;
-  courseDeg: number | undefined;
-  mapCenter: LatLng;
   mapMarkers: MapMarker[];
-  displayPath: LatLng[] | undefined;
+  displayPath: LatLng[];
   minutesLeft: number;
   distanceText: string;
   guideText: string;
@@ -69,8 +68,7 @@ interface NavigationScreenState {
   rerouteFailed: boolean;
   checkInOpen: boolean;
   closeCheckIn: () => void;
-  poiCardHeight: number;
-  changePoiCardHeight: (height: number) => void;
+  poiCard: MapPoiCard;
   isGuardianWatching: boolean;
   shareStatus: ShareStatus;
   primaryContact: EmergencyContact;
@@ -81,7 +79,6 @@ interface NavigationScreenState {
   is112ConfirmOpen: boolean;
   open112Confirm: () => void;
   close112Confirm: () => void;
-  handleArrived: () => void;
   handleExit: () => void;
   confirmArrived: () => void;
   handleCall112: () => Promise<void>;
@@ -102,15 +99,13 @@ export function useNavigationScreen(
   const [checkInOpen, setCheckInOpen] = useState(false);
   const [emergencyOpen, setEmergencyOpen] = useState(false);
   const [is112ConfirmOpen, setIs112ConfirmOpen] = useState(false);
-  const [primaryContact, setPrimaryContact] = useState<EmergencyContact>(NO_CONTACT);
-  const [poiCardHeight, setPoiCardHeight] = useState(0);
+  const firstContact: EmergencyContact | undefined = usePrimaryContact();
+  const primaryContact: EmergencyContact = firstContact ?? NO_CONTACT;
+  const { callPhone }: PhoneCall = usePhoneCall();
+  const poiCard: MapPoiCard = useMapPoiCard();
 
   const closeCheckIn = (): void => {
     setCheckInOpen(false);
-  };
-
-  const changePoiCardHeight = (height: number): void => {
-    setPoiCardHeight(height);
   };
 
   const openEmergency = (): void => {
@@ -133,10 +128,6 @@ export function useNavigationScreen(
   const navStartedAtRef = useRef(Date.now());
   const [initialEtaMin] = useState(() => parseEtaMinutes(initialRoute.time, 24));
 
-  const destinationPoint: LatLng = useMemo<LatLng>(
-    () => ({ lat: destination.lat, lng: destination.lng }),
-    [destination],
-  );
   const steps = routeOption.steps;
   const routePath = routeOption.path;
   const safetySpotMarkers = useMemo(
@@ -176,18 +167,7 @@ export function useNavigationScreen(
   useEffect(() => {
     preloadInterstitial();
   }, []);
-  useEffect(() => {
-    let active: boolean = true;
-    void loadContacts().then((contacts) => {
-      if (active && contacts.length > 0) {
-        setPrimaryContact(contacts[0]);
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
-  const { livePosition, heading, courseDeg, currentStepIdx, resetStepIndex } = useNavigationGps({
+  const { livePosition, heading, currentStepIdx, resetStepIndex } = useNavigationGps({
     initialPosition: origin, steps, onGeoFix: onOffRouteGeoFix
   });
   resetStepIndexRef.current = resetStepIndex;
@@ -197,8 +177,7 @@ export function useNavigationScreen(
   let guideDistanceText: string = "";
   if (nextStep) {
     guideText = nextStep.description.trim();
-    guideDistanceText =
-      formatDistanceKo(haversineMeters(livePosition, { lat: nextStep.lat, lng: nextStep.lng }));
+    guideDistanceText = formatDistanceKo(haversineMeters(livePosition, nextStep));
   }
 
   const stepRemaining = useMemo<RouteRemaining>(
@@ -206,7 +185,7 @@ export function useNavigationScreen(
     [steps, currentStepIdx],
   );
   const remainingPoints = useMemo<LatLng[] | undefined>(() => {
-    if (!routePath || routePath.length < 2) {
+    if (routePath.length < 2) {
       return undefined;
     }
     const remaining = remainingPath(routePath, livePosition, progressIndexRef.current);
@@ -220,21 +199,13 @@ export function useNavigationScreen(
     stepRemaining,
     routeTotal,
   );
-  const displayPath: LatLng[] | undefined = remainingPoints ?? routePath;
+  const displayPath: LatLng[] = remainingPoints ?? routePath;
   const mapMarkers: MapMarker[] = useMemo<MapMarker[]>(() => {
     const markers: MapMarker[] = [
-      {
-        lat: routeOrigin.lat, lng: routeOrigin.lng, type: MapMarkerType.START
-      },
-      {
-        lat: destination.lat, lng: destination.lng, type: MapMarkerType.END
-      },
+      { lat: routeOrigin.lat, lng: routeOrigin.lng, type: MapMarkerType.START },
+      { lat: destination.lat, lng: destination.lng, type: MapMarkerType.END },
+      { lat: livePosition.lat, lng: livePosition.lng, type: MapMarkerType.CURRENT_LOCATION },
     ];
-    if (livePosition) {
-      markers.push({
-        lat: livePosition.lat, lng: livePosition.lng, type: MapMarkerType.CURRENT_LOCATION
-      });
-    }
     for (const safetySpot of safetySpotMarkers) {
       markers.push({
         lat: safetySpot.lat, lng: safetySpot.lng, type: safetySpot.type, name: safetySpot.name,
@@ -244,8 +215,6 @@ export function useNavigationScreen(
     }
     return markers;
   }, [routeOrigin, destination, livePosition, safetySpotMarkers]);
-
-  const mapCenter: LatLng = livePosition;
 
   const distanceText: string =
     remainingDistanceM > 0 ? formatDistanceKo(remainingDistanceM) : routeOption.dist;
@@ -276,7 +245,6 @@ export function useNavigationScreen(
     setCheckInOpen(false);
     navigation.goToArrived(destination.name);
   }, [destination.name, endShareSession, navigation]);
-
   const handleExit = useCallback(() => {
     endShareSession();
     showInterstitial();
@@ -298,10 +266,10 @@ export function useNavigationScreen(
     });
   }, [handleArrived]);
   useEffect(() => {
-    if (!livePosition || arrivedRef.current) {
+    if (arrivedRef.current) {
       return;
     }
-    if (haversineMeters(livePosition, destinationPoint) > ARRIVAL_METERS) {
+    if (haversineMeters(livePosition, destination) > ARRIVAL_METERS) {
       arrivalStreakRef.current = 0;
       return;
     }
@@ -309,10 +277,10 @@ export function useNavigationScreen(
     if (arrivalStreakRef.current >= ARRIVAL_CONFIRM_SAMPLES) {
       handleArrived();
     }
-  }, [livePosition, destinationPoint, handleArrived]);
+  }, [livePosition, destination, handleArrived]);
   useEffect(() => {
     const target: number = expectedArrivalAt(navStartedAtRef.current, initialEtaMin);
-    const delay: number = Math.max(0, msUntilCheckIn(target, Date.now()));
+    const delay: number = Math.max(0, target - Date.now());
     const timer: NodeJS.Timeout = setTimeout(() => {
       if (!arrivedRef.current) {
         setCheckInOpen(true);
@@ -330,25 +298,17 @@ export function useNavigationScreen(
     return () => clearInterval(timer);
   }, [steps.length]);
   const handleShareLink = async () => {
-    const url = shareUrl;
-    if (!url) {
+    if (!shareUrl) {
       notify.sharePreparing(ShareResultMessages.LINK_PREPARING);
       return;
     }
     try {
-      await Share.share({ message: url });
+      await Share.share({ message: shareUrl });
     } catch {
       notify.shareFailed(ShareResultMessages.SHEET_FAILED);
       return;
     }
     await confirmBackgroundSharing();
-  };
-  const callPhone = async (phone: string): Promise<void> => {
-    try {
-      await Linking.openURL(`tel:${sanitizePhone(phone)}`);
-    } catch {
-      notify.callFailed(EmergencyResultMessages.CALL_FAILED);
-    }
   };
   const handleCall112 = async (): Promise<void> => {
     setIs112ConfirmOpen(false);
@@ -363,9 +323,7 @@ export function useNavigationScreen(
   };
   const handleCheckInNotify = async () => {
     try {
-      await Share.share({
-        message: composeRunningLateMessage(destination.name, shareUrl),
-      });
+      await Share.share({ message: composeRunningLateMessage(destination.name, shareUrl) });
     } catch {
       notify.info(ShareResultMessages.NOTIFY_FAILED);
     }
@@ -373,15 +331,11 @@ export function useNavigationScreen(
   };
 
   return {
-    livePosition, heading, courseDeg, mapCenter, mapMarkers, displayPath, minutesLeft,
-    distanceText,
-    guideText, guideDistanceText,
-    rerouteFailed,
-    checkInOpen, closeCheckIn, poiCardHeight, changePoiCardHeight, isGuardianWatching, shareStatus,
-    primaryContact, hasPrimaryContact: primaryContact.phone.length > 0, emergencyOpen,
-    openEmergency, closeEmergency, is112ConfirmOpen, open112Confirm, close112Confirm, handleArrived,
-    handleExit, confirmArrived, handleCall112, handleCallGuardian, handleRegisterContact,
-    handleShareLink,
+    livePosition, heading, mapMarkers, displayPath, minutesLeft, distanceText, guideText,
+    guideDistanceText, rerouteFailed, checkInOpen, closeCheckIn, poiCard, isGuardianWatching,
+    shareStatus, primaryContact, hasPrimaryContact: firstContact !== undefined, emergencyOpen,
+    openEmergency, closeEmergency, is112ConfirmOpen, open112Confirm, close112Confirm, handleExit,
+    confirmArrived, handleCall112, handleCallGuardian, handleRegisterContact, handleShareLink,
     handleCheckInNotify
   };
 }

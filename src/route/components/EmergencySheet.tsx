@@ -2,8 +2,8 @@ import { Animated, Modal, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-context";
 import { spacing } from "../../common/lib/theme";
 import { styles } from "./EmergencySheet.styles";
-import { useDraggableSheet, type DraggableSheet } from "../../common/hooks/useDraggableSheet";
-import type { EmergencyContact } from "../../common/lib/storage";
+import { useDraggableSheet, type DraggableSheet } from "../hooks/useDraggableSheet";
+import type { EmergencyContact } from "../../emergency/types/emergency";
 
 interface Props {
   open: boolean;

@@ -1,5 +1,5 @@
 import { Pressable, Text, View } from "react-native";
-import { type SavedPlaceSlot } from "../../common/types/types";
+import type { SavedPlaceSlot } from "../../place/types/place";
 import { styles } from "./HomeShortcuts.styles";
 
 export function HomeShortcuts({

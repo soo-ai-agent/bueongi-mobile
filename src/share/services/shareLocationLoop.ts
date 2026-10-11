@@ -1,7 +1,6 @@
 import type { LatLng } from "../../common/types/types";
-import {
-  SHARE_LOCATION_INTERVAL_MS, ShareExpiredError, updateShareLocation, type ShareRemaining
-} from "../api/share";
+import { SHARE_LOCATION_INTERVAL_MS, ShareExpiredError, updateShareLocation } from "../api/share";
+import type { ShareRemaining } from "../types/share";
 
 export type LocationProvider = () => Promise<LatLng | undefined> | LatLng | undefined;
 
@@ -10,7 +9,7 @@ export interface ShareLocationLoopOptions {
   ownerSecret: string;
   getRemaining: () => ShareRemaining;
   onExpired: () => void;
-  onError: (error: Error) => void;
+  onError: () => void;
 }
 
 export interface ShareLocationLoopHandle {
@@ -64,7 +63,7 @@ export function startShareLocationLoop(
         stop();
         return;
       }
-      options.onError(error instanceof Error ? error : new Error("위치 공유에 실패했습니다"));
+      options.onError();
     }
   };
 

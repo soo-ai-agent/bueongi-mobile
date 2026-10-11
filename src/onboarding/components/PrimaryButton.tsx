@@ -15,11 +15,7 @@ export function PrimaryButton({
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
-      style={({ pressed }) => [
-        styles.cta,
-        pressed && styles.ctaPressed,
-        disabled && styles.ctaDisabled,
-      ]}
+      style={({ pressed }) => [styles.cta, pressed && styles.ctaPressed, disabled && styles.ctaDisabled]}
     >
       <Text style={styles.ctaText}>{label}</Text>
     </Pressable>

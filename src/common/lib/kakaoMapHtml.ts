@@ -157,7 +157,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
         + '</div>';
     }
 
-    function markerHtml(type, payload) {
+    function markerHtml(type) {
       if (type === 'me') {
         return '<div class="owl-wrap" style="transform:translate(-50%,-72%)">'
           + '<div class="owl-dir"><div class="owl-dir-arrow"></div></div>'
@@ -185,7 +185,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
     function syncMeMarker(marker, payload) {
       if (!meEl) {
         meEl = document.createElement('div');
-        meEl.innerHTML = markerHtml('me', payload);
+        meEl.innerHTML = markerHtml('me');
         meOverlay = new kakao.maps.CustomOverlay({
           position: new kakao.maps.LatLng(marker.lat, marker.lng), content: meEl,
           yAnchor: 0.5, xAnchor: 0.5, clickable: false
@@ -394,14 +394,12 @@ export function buildKakaoMapHtml(jsKey: string): string {
         bounds.extend(new kakao.maps.LatLng(points[i].lat, points[i].lng));
       }
       var overflow = mapOverflow();
-      var overflowY = overflow.y;
-      var overflowX = overflow.x;
       map.setBounds(
         bounds,
-        Math.round(overflowY + (payload.fitTop || 0) + 28),
-        Math.round(overflowX + 28),
-        Math.round(overflowY + payload.fitBottom + 16),
-        Math.round(overflowX + 28)
+        Math.round(overflow.y + (payload.fitTop || 0) + 28),
+        Math.round(overflow.x + 28),
+        Math.round(overflow.y + payload.fitBottom + 16),
+        Math.round(overflow.x + 28)
       );
       return true;
     }
@@ -428,7 +426,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
           return;
         }
         var el = document.createElement('div');
-        el.innerHTML = markerHtml(m.type, payload);
+        el.innerHTML = markerHtml(m.type);
         if (isSafetySpot(m)) {
           el.style.cursor = 'pointer';
           el.addEventListener('click', function () { showPopup(m); });

@@ -55,7 +55,7 @@ const guardianSlide: InfoSlide = {
 };
 
 export function headerFor(step: number): InfoSlide {
-  if (step <= infoSlides.length - 1) {
+  if (step < infoSlides.length) {
     return infoSlides[step];
   }
   if (step === PERMISSION_STEP) {

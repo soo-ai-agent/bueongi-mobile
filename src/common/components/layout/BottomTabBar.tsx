@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import { Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
@@ -22,41 +23,38 @@ const TABS: TabMeta[] = [
 export function BottomTabBar({ active }: { active: AppTab }) {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
+  const tabButtons: ReactElement[] = [];
+  for (const tab of TABS) {
+    const isActive: boolean = tab.key === active;
+    tabButtons.push(
+      <Pressable
+        key={tab.key}
+        onPress={() => {
+          if (isActive) {
+            return;
+          }
+          if (tab.screen === "Home") {
+            navigation.popTo("Home");
+          } else if (active === AppTab.HOME) {
+            navigation.navigate(tab.screen);
+          } else {
+            navigation.replace(tab.screen);
+          }
+        }}
+        accessibilityRole="button"
+        accessibilityLabel={tab.label}
+        accessibilityState={{ selected: isActive }}
+        style={({ pressed }) => [styles.item, isActive && styles.itemActive, pressed && styles.pressed]}
+      >
+        <Text style={isActive ? styles.iconActive : styles.icon}>{tab.icon}</Text>
+        <Text style={isActive ? styles.labelActive : styles.label}>{tab.label}</Text>
+      </Pressable>,
+    );
+  }
+
   return (
     <SafeAreaView style={styles.safe} edges={["bottom"]} pointerEvents="box-none">
-      <View style={styles.bar}>
-        {TABS.map((tab) => {
-          const isActive: boolean = tab.key === active;
-          return (
-            <Pressable
-              key={tab.key}
-              onPress={() => {
-                if (isActive) {
-                  return;
-                }
-                if (tab.screen === "Home") {
-                  navigation.popTo("Home");
-                } else if (active === AppTab.HOME) {
-                  navigation.navigate(tab.screen);
-                } else {
-                  navigation.replace(tab.screen);
-                }
-              }}
-              accessibilityRole="button"
-              accessibilityLabel={tab.label}
-              accessibilityState={{ selected: isActive }}
-              style={({ pressed }) => [
-                styles.item,
-                isActive && styles.itemActive,
-                pressed && styles.pressed,
-              ]}
-            >
-              <Text style={isActive ? styles.iconActive : styles.icon}>{tab.icon}</Text>
-              <Text style={isActive ? styles.labelActive : styles.label}>{tab.label}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      <View style={styles.bar}>{tabButtons}</View>
     </SafeAreaView>
   );
 }

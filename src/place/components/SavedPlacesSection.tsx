@@ -1,6 +1,7 @@
+import type { ReactElement } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { colors } from "../../common/lib/theme";
-import type { SavedPlaceSlot } from "../../common/types/types";
+import type { SavedPlaceSlot } from "../types/place";
 import { styles } from "./SavedPlacesSection.styles";
 import { SlotFormMode } from "../enums/savedPlaceForm";
 import { useSavedPlacesSection, type SavedPlacesSectionState } from "../hooks/useSavedPlacesSection";
@@ -16,6 +17,60 @@ export function SavedPlacesSection({ onRegister }: { onRegister: (slot: SavedPla
     submitForm, removeSlot, clearPlace
   }: SavedPlacesSectionState = useSavedPlacesSection();
 
+  const rows: ReactElement[] = [];
+  for (const slot of slots) {
+    const isSet: boolean = slot.place.address !== "";
+    const isEditing: boolean = form.mode === SlotFormMode.EDIT && form.slotId === slot.id;
+    rows.push(
+      <View key={slot.id}>
+        <View style={styles.row}>
+          <Pressable
+            onPress={() => (isEditing ? cancelForm() : openEditForm(slot))}
+            accessibilityRole="button"
+            accessibilityLabel={`${slot.label} 이름·이모지 수정`}
+            style={({ pressed }) => [styles.iconButton, pressed && styles.rowPressed]}
+          >
+            <Text style={styles.icon}>{slot.icon}</Text>
+          </Pressable>
+          <Pressable
+            onPress={() => onRegister(slot)}
+            accessibilityRole="button"
+            accessibilityLabel={isSet ? `${slot.label} 변경` : `${slot.label} 등록하기`}
+            style={({ pressed }) => [styles.body, pressed && styles.rowPressed]}
+          >
+            <Text style={styles.label}>{slot.label}</Text>
+            <Text style={styles.value} numberOfLines={1}>
+              {isSet ? slot.place.address : "등록하려면 눌러 주세요"}
+            </Text>
+          </Pressable>
+          {isSet ? (
+            <Pressable
+              onPress={() => void clearPlace(slot)}
+              accessibilityRole="button"
+              accessibilityLabel={`${slot.label} 등록 해제`}
+              style={({ pressed }) => [styles.clearButton, pressed && styles.rowPressed]}
+            >
+              <Text style={styles.clearIcon}>🗑</Text>
+            </Pressable>
+          ) : (
+            <Text style={styles.chevron}>›</Text>
+          )}
+        </View>
+
+        {isEditing && (
+          <SlotForm
+            form={form}
+            changeFormIcon={changeFormIcon}
+            changeFormLabel={changeFormLabel}
+            cancelForm={cancelForm}
+            submitForm={submitForm}
+            onRemove={() => void removeSlot(slot)}
+          />
+        )}
+      </View>
+    );
+  }
+
   return (
     <View style={styles.section}>
       <View>
@@ -27,59 +82,7 @@ export function SavedPlacesSection({ onRegister }: { onRegister: (slot: SavedPla
       </View>
 
       <View style={styles.list}>
-        {slots.map((slot) => {
-          const isSet: boolean = slot.place.address !== "";
-          const isEditing: boolean =
-            form.mode === SlotFormMode.EDIT && form.slotId === slot.id;
-          return (
-            <View key={slot.id}>
-              <View style={styles.row}>
-                <Pressable
-                  onPress={() => (isEditing ? cancelForm() : openEditForm(slot))}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${slot.label} 이름·이모지 수정`}
-                  style={({ pressed }) => [styles.iconButton, pressed && styles.rowPressed]}
-                >
-                  <Text style={styles.icon}>{slot.icon}</Text>
-                </Pressable>
-                <Pressable
-                  onPress={() => onRegister(slot)}
-                  accessibilityRole="button"
-                  accessibilityLabel={isSet ? `${slot.label} 변경` : `${slot.label} 등록하기`}
-                  style={({ pressed }) => [styles.body, pressed && styles.rowPressed]}
-                >
-                  <Text style={styles.label}>{slot.label}</Text>
-                  <Text style={styles.value} numberOfLines={1}>
-                    {isSet ? slot.place.address : "등록하려면 눌러 주세요"}
-                  </Text>
-                </Pressable>
-                {isSet ? (
-                  <Pressable
-                    onPress={() => void clearPlace(slot)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${slot.label} 등록 해제`}
-                    style={({ pressed }) => [styles.clearButton, pressed && styles.rowPressed]}
-                  >
-                    <Text style={styles.clearIcon}>🗑</Text>
-                  </Pressable>
-                ) : (
-                  <Text style={styles.chevron}>›</Text>
-                )}
-              </View>
-
-              {isEditing && (
-                <SlotForm
-                  form={form}
-                  changeFormIcon={changeFormIcon}
-                  changeFormLabel={changeFormLabel}
-                  cancelForm={cancelForm}
-                  submitForm={submitForm}
-                  onRemove={() => void removeSlot(slot)}
-                />
-              )}
-            </View>
-          );
-        })}
+        {rows}
       </View>
 
       {canAdd && (
@@ -170,7 +173,7 @@ function SlotForm({
   changeFormLabel: (label: string) => void;
   cancelForm: () => void;
   submitForm: () => Promise<void>;
-  onRemove?: () => void;
+  onRemove: () => void;
 }) {
   return (
     <View style={styles.form}>
@@ -180,15 +183,13 @@ function SlotForm({
         changeFormLabel={changeFormLabel}
       />
       <View style={styles.formActions}>
-        {onRemove && (
-          <Pressable
-            onPress={onRemove}
-            accessibilityRole="button"
-            style={[styles.formButton, styles.formButtonDanger]}
-          >
-            <Text style={styles.formButtonDangerText}>삭제</Text>
-          </Pressable>
-        )}
+        <Pressable
+          onPress={onRemove}
+          accessibilityRole="button"
+          style={[styles.formButton, styles.formButtonDanger]}
+        >
+          <Text style={styles.formButtonDangerText}>삭제</Text>
+        </Pressable>
         <Pressable
           onPress={cancelForm}
           accessibilityRole="button"

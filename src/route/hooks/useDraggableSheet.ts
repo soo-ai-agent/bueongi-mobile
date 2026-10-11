@@ -54,9 +54,7 @@ export function useDraggableSheet(open: boolean, onClose: () => void): Draggable
             closeWithAnimation();
             return;
           }
-          Animated.spring(translateY, {
-            toValue: 0, useNativeDriver: true, bounciness: 0
-          }).start();
+          Animated.spring(translateY, { toValue: 0, useNativeDriver: true, bounciness: 0 }).start();
         },
       }),
     [translateY, closeWithAnimation],
@@ -70,8 +68,5 @@ export function useDraggableSheet(open: boolean, onClose: () => void): Draggable
     inputRange: [0, BACKDROP_FADE_DISTANCE], outputRange: [1, 0], extrapolate: "clamp"
   });
 
-  return {
-    translateY, backdropOpacity, panHandlers: panResponder.panHandlers, measureSheet,
-    closeWithAnimation
-  };
+  return { translateY, backdropOpacity, panHandlers: panResponder.panHandlers, measureSheet, closeWithAnimation };
 }

@@ -1,11 +1,11 @@
 import type { AxiosResponse } from "axios";
-import type { LatLng, NativeDestination, RouteMapPoi } from "../../common/types/types";
+import type { LatLng } from "../../common/types/types";
 import { httpClient } from "../../common/api/httpClient";
-import type { RouteType } from "../../common/enums/route";
 import type {
   CreateShareResponseDto, SaveShareRouteRequestDto, ShareRouteMarkerRequestDto, ShareWatchingResponseDto
 } from "../types/dto";
 import { ShareExpiresHours } from "../enums/share";
+import type { CreateShareResponse, ShareRemaining, ShareRoute } from "../types/share";
 export const SHARE_LOCATION_INTERVAL_MS: number = 5000;
 
 export class ShareExpiredError extends Error {
@@ -23,24 +23,6 @@ export function isShareExpired(share: { expiresAt?: string }, nowMs: number = Da
   return Number.isFinite(parsed) && parsed <= nowMs;
 }
 
-export interface CreateShareResponse {
-  token: string;
-  ownerSecret: string;
-  shareUrl: string;
-  expiresAt: string;
-}
-export interface ShareRemaining {
-  remainingM: number;
-  remainingS: number;
-}
-export interface ShareRoute {
-  destination: NativeDestination;
-  path: LatLng[];
-  safetySpotMarkers: RouteMapPoi[];
-  type: RouteType;
-  totalDistanceM: number;
-  totalTimeS: number;
-}
 function isOkStatus(status: number): boolean {
   return status >= 200 && status < 300;
 }
@@ -65,7 +47,7 @@ export async function createShare(
   if (expiresInHours !== 1 && expiresInHours !== 2 && expiresInHours !== 3) {
     throw new Error("공유 만료는 1, 2, 3시간만 허용됩니다");
   }
-  const eta = etaSeconds && etaSeconds > 0 ? Math.round(etaSeconds) : 0;
+  const eta = etaSeconds > 0 ? Math.round(etaSeconds) : 0;
   const response = await postShare("/share/create", {
     expires_in_hours: expiresInHours,
     ...(eta > 0 ? { eta_seconds: eta } : {}),

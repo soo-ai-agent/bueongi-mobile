@@ -50,9 +50,7 @@ export function AppLegalScreen({ navigation }: Props) {
           </Text>
           {OSS_LICENSES.map((row) => (
             <View key={row.name} style={styles.itemRow}>
-              <Text style={styles.itemName}>
-                {row.name} {row.version}
-              </Text>
+              <Text style={styles.itemName}>{row.name} {row.version}</Text>
               <Text style={styles.itemLicense}>{row.license}</Text>
             </View>
           ))}

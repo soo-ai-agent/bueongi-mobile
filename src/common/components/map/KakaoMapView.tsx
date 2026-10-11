@@ -47,10 +47,9 @@ export function KakaoMapView({
   style,
 }: Props): ReactElement {
   const map: KakaoMapViewState = useKakaoMapView({
-    center, level, markers, path, currentLocation, currentLocationMoving,
-    deviceHeadingDeg: heading, showHeadingIndicator, currentLocationBubbleTitle,
-    currentLocationBubbleText, heading,
-    poiCardTopInset, fitPathBottomInset, onPoiCardHeightChange
+    center, level, markers, path, currentLocation, currentLocationMoving, showHeadingIndicator,
+    currentLocationBubbleTitle, currentLocationBubbleText, heading, poiCardTopInset, fitPathBottomInset,
+    onPoiCardHeightChange
   });
 
   if (!KAKAO_JS_KEY) {
@@ -109,29 +108,29 @@ export function KakaoMapView({
             </Pressable>
           </View>
           {showLocationButtons && (
-          <MapControlButton label="현재 위치로 이동" onPress={map.moveToCurrentLocation}>
-            <View style={styles.crosshairWrap}>
-              <View style={styles.crosshairRing}>
-                <View style={styles.crosshairDot} />
-              </View>
-              <View style={[styles.crosshairTick, styles.crosshairTickTop]} />
-              <View style={[styles.crosshairTick, styles.crosshairTickBottom]} />
-              <View style={[styles.crosshairTick, styles.crosshairTickLeft]} />
-              <View style={[styles.crosshairTick, styles.crosshairTickRight]} />
-            </View>
-          </MapControlButton>
-          )}
-          {showLocationButtons && (
-            <MapControlButton
-              label="휴대폰 방향으로 지도 회전"
-              onPress={map.toggleHeading}
-              active={map.headingEnabled}
-            >
-              <View style={[styles.needleWrap, { transform: [{ rotate: `${heading}deg` }] }]}>
-                <View style={styles.needleNorth} />
-                <View style={styles.needleSouth} />
-              </View>
-            </MapControlButton>
+            <>
+              <MapControlButton label="현재 위치로 이동" onPress={map.moveToCurrentLocation}>
+                <View style={styles.crosshairWrap}>
+                  <View style={styles.crosshairRing}>
+                    <View style={styles.crosshairDot} />
+                  </View>
+                  <View style={[styles.crosshairTick, styles.crosshairTickTop]} />
+                  <View style={[styles.crosshairTick, styles.crosshairTickBottom]} />
+                  <View style={[styles.crosshairTick, styles.crosshairTickLeft]} />
+                  <View style={[styles.crosshairTick, styles.crosshairTickRight]} />
+                </View>
+              </MapControlButton>
+              <MapControlButton
+                label="휴대폰 방향으로 지도 회전"
+                onPress={map.toggleHeading}
+                active={map.headingEnabled}
+              >
+                <View style={[styles.needleWrap, { transform: [{ rotate: `${heading}deg` }] }]}>
+                  <View style={styles.needleNorth} />
+                  <View style={styles.needleSouth} />
+                </View>
+              </MapControlButton>
+            </>
           )}
         </View>
       )}
@@ -158,13 +157,11 @@ function MapControlButton({
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected: active }}
-      style={function pressedStyle({ pressed }: { pressed: boolean }) {
-        return [
-          styles.controlButton,
-          active && styles.controlButtonActive,
-          pressed && styles.controlButtonPressed,
-        ];
-      }}
+      style={({ pressed }) => [
+        styles.controlButton,
+        active && styles.controlButtonActive,
+        pressed && styles.controlButtonPressed,
+      ]}
     >
       {children}
     </Pressable>

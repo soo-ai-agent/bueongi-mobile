@@ -1,9 +1,10 @@
 import * as Location from "expo-location";
 import type { LatLng } from "../types/types";
-import { bearingDeg, haversineMeters as metersBetween } from "../utils/geo";
+import { bearingDeg, haversineMeters } from "../utils/geo";
 import { resolveSpeedMps } from "./motion";
 import { CurrentOriginError, getCurrentOrigin } from "./location";
 import { OriginFailureCode } from "../enums/location";
+import { LocationResultMessages } from "../enums/messages";
 
 const FRESH_FIX_MAX_AGE_MS: number = 30_000;
 const LAST_KNOWN_MAX_AGE_MS: number = 600_000;
@@ -29,9 +30,7 @@ export interface UserLocationListener {
 
 let lastFix: LatLng | undefined;
 let lastFixAtMs: number = 0;
-let lastSpeedMps: number = 0;
-let lastAccuracyM: number | undefined;
-let lastCourseDeg: number | undefined;
+let lastMeta: UserLocationFix = { speedMps: 0, courseDeg: undefined, accuracyM: undefined };
 const listeners = new Set<UserLocationListener>();
 let watchSubscription: Location.LocationSubscription | undefined;
 let watchStarting: boolean = false;
@@ -71,9 +70,7 @@ export async function refreshUserLocation(): Promise<void> {
 export function subscribeUserLocation(listener: UserLocationListener): () => void {
   listeners.add(listener);
   if (lastFix) {
-    listener.onFix(lastFix, {
-      speedMps: lastSpeedMps, courseDeg: lastCourseDeg, accuracyM: lastAccuracyM
-    });
+    listener.onFix(lastFix, lastMeta);
   }
   void ensureWatch();
   return () => {
@@ -86,27 +83,26 @@ function resolveCourseDeg(fix: LatLng, reported: number | undefined): number | u
   if (reported !== undefined && reported >= 0) {
     return reported;
   }
-  if (!lastFix || metersBetween(lastFix, fix) < MIN_COURSE_MOVE_M) {
-    return lastCourseDeg;
+  if (!lastFix || haversineMeters(lastFix, fix) < MIN_COURSE_MOVE_M) {
+    return lastMeta.courseDeg;
   }
   return bearingDeg(lastFix, fix);
 }
 
 function publishFix(fix: LatLng, reported: ReportedFix = {}): void {
   const nowMs: number = Date.now();
-  lastSpeedMps = resolveSpeedMps({
-    reportedMps: reported.speedMps, previous: lastFix, current: fix,
-    elapsedS: (nowMs - lastFixAtMs) / 1000
-  });
-  lastCourseDeg = resolveCourseDeg(fix, reported.headingDeg);
-  lastAccuracyM = reported.accuracyM;
+  lastMeta = {
+    speedMps: resolveSpeedMps({
+      reportedMps: reported.speedMps, previous: lastFix, current: fix,
+      elapsedS: (nowMs - lastFixAtMs) / 1000
+    }),
+    courseDeg: resolveCourseDeg(fix, reported.headingDeg),
+    accuracyM: reported.accuracyM,
+  };
   lastFix = fix;
   lastFixAtMs = nowMs;
-  const meta: UserLocationFix = {
-    speedMps: lastSpeedMps, courseDeg: lastCourseDeg, accuracyM: lastAccuracyM
-  };
   for (const listener of listeners) {
-    listener.onFix(fix, meta);
+    listener.onFix(fix, lastMeta);
   }
 }
 
@@ -114,10 +110,7 @@ async function requestPermission(): Promise<void> {
   const permission: Location.LocationPermissionResponse =
     await Location.requestForegroundPermissionsAsync();
   if (permission.status !== Location.PermissionStatus.GRANTED) {
-    throw new CurrentOriginError(
-      OriginFailureCode.PERMISSION_DENIED,
-      "위치 권한이 거부되었어요. 설정에서 위치 권한을 허용하거나, 출발지를 직접 선택해 주세요.",
-    );
+    throw new CurrentOriginError(OriginFailureCode.PERMISSION_DENIED, LocationResultMessages.PERMISSION_DENIED);
   }
 }
 

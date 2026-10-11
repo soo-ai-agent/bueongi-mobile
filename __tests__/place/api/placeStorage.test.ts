@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
   addSavedPlaceSlot, loadSavedPlaceSlots, removeSavedPlaceSlot, setSlotPlace,
   updateSavedPlaceSlotMeta
-} from "../../../src/common/lib/appData";
+} from "../../../src/place/api/placeStorage";
 
 const V1_KEY = "bueongi-saved-places-v1";
 const V2_KEY = "bueongi-saved-places-v2";

@@ -17,11 +17,11 @@ Kakao 지도만 `KakaoMapView` 내부의 제한된 WebView를 사용한다.
 
 ## 구조
 
-- `App.tsx` — 온보딩 여부를 확인하고 네이티브 화면 스택을 구성한다.
-- `src/screens` — 홈, 장소 검색, 경로 비교·상세, 길안내, 도착 및 연락처 화면.
-- `src/components` — Kakao 지도와 네이티브 광고 등 재사용 컴포넌트.
-- `src/api` — 장소·경로·위치 공유 API와 백그라운드 위치 태스크.
-- `src/appData.ts`, `src/storage.ts` — AsyncStorage 기반 앱 상태 저장.
+- `App.tsx` — 네이티브 화면 스택(`<Stack.Screen>`)을 구성한다.
+- `src/app` — 앱 시작 처리(`useAppStartup`)·스플래시·확인 대화상자 호스트·앱 정보 조회. 어떤 도메인도 아니다.
+- `src/<도메인>` — `home`·`place`·`route`·`share`·`emergency`·`onboarding`·`legal`. 도메인마다 `screens`·`components`·`hooks`·`services`·`api`·`lib`·`types`·`enums` 를 필요한 만큼 갖는다. 기기 저장(AsyncStorage)도 그 도메인의 `api/*Storage.ts` 에 있다.
+- `src/common` — 여러 도메인이 쓰는 것만(Kakao 지도·위치·HTTP 클라이언트·알림·테마·광고).
+- 의존 방향: `screens → hooks → services → api → lib`. 다른 도메인은 같은 계층(훅 → 훅)이나 `types`·`enums` 로만 가져온다.
 - 아이콘/스플래시: `assets/`(부엉이 브랜드, `app.json`에 배선).
 
 ## EAS 빌드(클라우드)

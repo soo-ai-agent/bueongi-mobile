@@ -17,7 +17,6 @@ export interface KakaoMapViewParams {
   path: LatLng[];
   currentLocation: LatLng | undefined;
   currentLocationMoving: boolean;
-  deviceHeadingDeg: number;
   showHeadingIndicator: boolean;
   currentLocationBubbleTitle: string;
   currentLocationBubbleText: string;
@@ -43,16 +42,16 @@ export interface KakaoMapViewState {
 
 let mapLoadFailureNotified = false;
 
-export function useKakaoMapView(params: KakaoMapViewParams): KakaoMapViewState {
+export function useKakaoMapView({
+  center, level, markers, path, currentLocation, currentLocationMoving, showHeadingIndicator,
+  currentLocationBubbleTitle, currentLocationBubbleText, heading, poiCardTopInset, fitPathBottomInset,
+  onPoiCardHeightChange
+}: KakaoMapViewParams): KakaoMapViewState {
   const webViewRef = useRef<WebView | null>(null);
   const [headingEnabled, setHeadingEnabled] = useState<boolean>(false);
 
   const html: string = useMemo<string>(() => buildKakaoMapHtml(KAKAO_JS_KEY), []);
 
-  const {
-    center, level, markers, path, poiCardTopInset, fitPathBottomInset, currentLocationMoving,
-    deviceHeadingDeg, showHeadingIndicator, currentLocationBubbleTitle, currentLocationBubbleText
-  } = params;
   const payload: string = useMemo<string>(() => {
     const renderPayload: MapRenderPayload = {
       center, level, markers, path, poiCardTop: poiCardTopInset,
@@ -73,13 +72,9 @@ export function useKakaoMapView(params: KakaoMapViewParams): KakaoMapViewState {
   useEffect(pushPayload, [pushPayload]);
 
   useEffect((): void => {
-    runInWebView(
-      webViewRef,
-      `window.__setOwlDirection && window.__setOwlDirection(${deviceHeadingDeg});`,
-    );
-  }, [deviceHeadingDeg]);
+    runInWebView(webViewRef, `window.__setOwlDirection && window.__setOwlDirection(${heading});`);
+  }, [heading]);
 
-  const { heading } = params;
   useEffect((): void => {
     const mapHeading: number = headingEnabled ? heading : 0;
     runInWebView(webViewRef, `window.__setHeading && window.__setHeading(${mapHeading});`);
@@ -97,7 +92,6 @@ export function useKakaoMapView(params: KakaoMapViewParams): KakaoMapViewState {
     runInWebView(webViewRef, `window.__zoomBy && window.__zoomBy(-1);`);
   }, []);
 
-  const { currentLocation } = params;
   const moveToCurrentLocation = useCallback((): void => {
     if (!currentLocation) {
       return;
@@ -108,7 +102,6 @@ export function useKakaoMapView(params: KakaoMapViewParams): KakaoMapViewState {
     );
   }, [currentLocation]);
 
-  const { onPoiCardHeightChange } = params;
   const handleWebViewMessage = useCallback((event: WebViewMessageEvent): void => {
     const message: MapWebViewMessage | null = parseMapMessage(event.nativeEvent.data);
     if (!message) {

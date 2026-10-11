@@ -10,8 +10,9 @@ import { TOTAL_STEPS, PERMISSION_STEP, GUARDIAN_STEP } from "../lib/onboardingSl
 
 export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
   const {
-    step, header, isInfoStep, permStatus, guardianName, guardianPhone, changeGuardianName,
-    changeGuardianPhone, goNextInfo, goBack, goToGuardianStep, requestPermission, registerGuardian
+    step, header, isInfoStep, permStatus, isPermissionAnswered, guardianName, guardianPhone, changeGuardianName,
+    changeGuardianPhone, goNextInfo, goBack, goToGuardianStep, requestPermission, registerGuardian,
+    completeOnboarding
   } = useOnboarding(onComplete);
 
   return (
@@ -27,7 +28,7 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
         </Pressable>
       )}
       <Pressable
-        onPress={onComplete}
+        onPress={completeOnboarding}
         accessibilityRole="button"
         accessibilityLabel="건너뛰기"
         style={styles.skipButton}
@@ -102,11 +103,7 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
           {Array.from({ length: TOTAL_STEPS }).map((_, index) => (
             <View
               key={index}
-              style={[
-                styles.dot,
-                index === step && styles.dotActive,
-                index < step && styles.dotPast,
-              ]}
+              style={[styles.dot, index === step && styles.dotActive, index < step && styles.dotPast]}
             />
           ))}
         </View>
@@ -115,8 +112,8 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
 
         {step === PERMISSION_STEP && (
           <View style={styles.footerActions}>
-            {permStatus === PermissionStatus.GRANTED || permStatus === PermissionStatus.DENIED ? (
-              <PrimaryButton label="다음  ›" onPress={() => goToGuardianStep()} />
+            {isPermissionAnswered ? (
+              <PrimaryButton label="다음  ›" onPress={goToGuardianStep} />
             ) : (
               <PrimaryButton
                 label={
@@ -126,8 +123,8 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
                 disabled={permStatus === PermissionStatus.REQUESTING}
               />
             )}
-            {permStatus !== PermissionStatus.GRANTED && permStatus !== PermissionStatus.DENIED && (
-              <Pressable onPress={() => goToGuardianStep()} accessibilityRole="button">
+            {!isPermissionAnswered && (
+              <Pressable onPress={goToGuardianStep} accessibilityRole="button">
                 <Text style={styles.textLink}>나중에 할게요</Text>
               </Pressable>
             )}
@@ -137,7 +134,7 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
         {step === GUARDIAN_STEP && (
           <View style={styles.footerActions}>
             <PrimaryButton label="등록하고 시작하기" onPress={registerGuardian} />
-            <Pressable onPress={onComplete} accessibilityRole="button">
+            <Pressable onPress={completeOnboarding} accessibilityRole="button">
               <Text style={styles.textLink}>건너뛰고 시작하기</Text>
             </Pressable>
           </View>

@@ -11,8 +11,6 @@ import { haversineMeters } from "../../common/utils/geo";
 import type { LatLng, NavStep } from "../../common/types/types";
 
 const STEP_ADVANCE_METERS: number = 15;
-const MOVING_ON_MPS: number = 0.7;
-const MOVING_OFF_MPS: number = 0.3;
 
 interface NavigationGpsParams {
   initialPosition: LatLng;
@@ -23,8 +21,6 @@ interface NavigationGpsParams {
 interface NavigationGpsState {
   livePosition: LatLng;
   heading: number;
-  isMoving: boolean;
-  courseDeg: number | undefined;
   currentStepIdx: number;
   resetStepIndex: () => void;
 }
@@ -37,8 +33,6 @@ export function useNavigationGps({
   );
   const [heading, setHeading] = useState(0);
   const [currentStepIdx, setCurrentStepIdx] = useState(0);
-  const [isMoving, setMoving] = useState(false);
-  const [courseDeg, setCourseDeg] = useState<number | undefined>(undefined);
 
   const stepsRef = useRef(steps);
   useEffect(() => {
@@ -67,10 +61,8 @@ export function useNavigationGps({
 
     const unsubscribe = subscribeUserLocation({
       onFix: (current, meta) => {
-        setMoving((prev) => (prev ? meta.speedMps > MOVING_OFF_MPS : meta.speedMps > MOVING_ON_MPS));
-        setCourseDeg(meta.courseDeg);
         setLivePosition((prev) =>
-          prev && prev.lat === current.lat && prev.lng === current.lng ? prev : current,
+          prev.lat === current.lat && prev.lng === current.lng ? prev : current,
         );
         onGeoFixRef.current(current, meta);
         setCurrentStepIdx((prev) => {
@@ -79,9 +71,7 @@ export function useNavigationGps({
             return prev;
           }
           const nextStep = stepList[prev + 1];
-          const distance: number = haversineMeters(current, {
-            lat: nextStep.lat, lng: nextStep.lng
-          });
+          const distance: number = haversineMeters(current, nextStep);
           if (distance < STEP_ADVANCE_METERS) {
             return prev + 1;
           }
@@ -118,5 +108,5 @@ export function useNavigationGps({
     setCurrentStepIdx(0);
   };
 
-  return { livePosition, heading, isMoving, courseDeg, currentStepIdx, resetStepIndex };
+  return { livePosition, heading, currentStepIdx, resetStepIndex };
 }

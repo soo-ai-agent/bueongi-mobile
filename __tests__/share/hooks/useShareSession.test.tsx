@@ -1,6 +1,6 @@
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { RouteType } from "../../../src/common/enums/route";
-import type { ShareRoute } from "../../../src/share/api/share";
+import type { ShareRoute } from "../../../src/share/types/share";
 import { ShareStatus } from "../../../src/share/enums/share";
 import { useShareSession, type ShareSession } from "../../../src/share/hooks/useShareSession";
 import type { ShareLocationLoopOptions } from "../../../src/share/services/shareLocationLoop";
@@ -37,7 +37,7 @@ jest.mock("../../../src/share/services/shareLocationLoop", () => ({
     return { stop: () => {} };
   },
 }));
-jest.mock("../../../src/common/lib/appData", () => ({
+jest.mock("../../../src/share/api/shareStorage", () => ({
   loadActiveShare: () => Promise.resolve(mockStored),
   saveActiveShare: () => Promise.resolve(true),
   clearActiveShare: () => Promise.resolve(true),

@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
-import { PlaceResultMessages } from "../../common/enums/messages";
-import { loadRecentDestinations, setSlotPlace, setSelectedDestination } from "../../common/lib/appData";
+import { PlaceResultMessages, SavePlaceResult } from "../enums/place";
+import { loadRecentDestinations, setSlotPlace, setSelectedDestination } from "../api/placeStorage";
 import { notify } from "../../common/lib/notify";
 import { usePlaceSearch } from "./usePlaceSearch";
 import { type LatLng, type NativeDestination } from "../../common/types/types";
-import { SavePlaceResult } from "../../common/enums/store";
 
 export interface PlaceSearchNavigation {
   goToRouteComparisonWithOrigin: (origin: LatLng) => void;
@@ -27,16 +26,6 @@ export interface PlaceSearchScreenState {
   selectPlace: (place: NativeDestination) => Promise<void>;
 }
 
-function buildPlaceholder(asOrigin: boolean, saveLabel: string): string {
-  if (asOrigin) {
-    return "출발지로 지정할 장소 검색";
-  }
-  if (saveLabel) {
-    return `${saveLabel}(으)로 등록할 장소 검색`;
-  }
-  return "장소, 버스, 지하철역 검색";
-}
-
 export function usePlaceSearchScreen(
   params: {
     saveAs?: { slotId: string; label: string }; asOrigin: boolean; initialKeyword: string
@@ -45,15 +34,18 @@ export function usePlaceSearchScreen(
 ): PlaceSearchScreenState {
   const { saveAs, asOrigin, initialKeyword } = params;
   const saveLabel: string = saveAs ? saveAs.label : "";
+  let placeholder: string = "장소, 버스, 지하철역 검색";
+  if (asOrigin) {
+    placeholder = "출발지로 지정할 장소 검색";
+  } else if (saveLabel) {
+    placeholder = `${saveLabel}(으)로 등록할 장소 검색`;
+  }
   const [keyword, setKeyword] = useState(initialKeyword);
 
   useEffect(() => {
     setKeyword(initialKeyword);
   }, [initialKeyword]);
 
-  const changeKeyword = (value: string): void => {
-    setKeyword(value);
-  };
   const [recents, setRecents] = useState<NativeDestination[]>([]);
   const trimmed: string = keyword.trim();
   const { results, searching, problem, unavailable, retry } = usePlaceSearch(keyword);
@@ -88,7 +80,7 @@ export function usePlaceSearchScreen(
   };
 
   return {
-    keyword, trimmed, changeKeyword, placeholder: buildPlaceholder(asOrigin, saveLabel), saveLabel,
+    keyword, trimmed, changeKeyword: setKeyword, placeholder, saveLabel,
     results, recents, searching, problem, unavailable, retry, selectPlace
   };
 }

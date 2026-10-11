@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import * as Location from "expo-location";
-import { loadSavedPlaceSlots } from "../../common/lib/appData";
-import type { SavedPlaceSlot } from "../../common/types/types";
-import { useUserLocation } from "../../common/hooks/useUserLocation";
 import type { LatLng } from "../../common/types/types";
+import type { SavedPlaceSlot } from "../../place/types/place";
+import { useSavedPlaceShortcuts, type SavedPlaceShortcuts } from "../../place/hooks/useSavedPlaceShortcuts";
+import type { RouteComparisonParams } from "../../common/types/navigationTypes";
+import { useUserLocation } from "../../common/hooks/useUserLocation";
 import { notify } from "../../common/lib/notify";
 import { LocationResultMessages } from "../../common/enums/messages";
 import { getOriginErrorMessage } from "../../common/lib/location";
-import { useDoubleBackExit } from "../../common/hooks/useDoubleBackExit";
+import { useDoubleBackExit } from "./useDoubleBackExit";
 
 const DEFAULT_MAP_CENTER: LatLng = { lat: 37.5665, lng: 126.978 };
 const NO_FIX_TIMEOUT_MS: number = 12_000;
@@ -19,15 +20,18 @@ export interface HomeScreenState {
   heading: number;
   isMoving: boolean;
   shortcuts: SavedPlaceSlot[];
+  selectShortcut: (shortcut: SavedPlaceSlot) => Promise<void>;
 }
 
 let homeLocationFailureNotified = false;
 
-export function useHomeScreen(): HomeScreenState {
+export function useHomeScreen(goToRouteComparison: (params: RouteComparisonParams) => void): HomeScreenState {
   useDoubleBackExit();
   const { position, isMoving, error } = useUserLocation();
   const [heading, setHeading] = useState(0);
-  const [shortcuts, setShortcuts] = useState<SavedPlaceSlot[]>([]);
+  const { shortcuts, selectShortcut }: SavedPlaceShortcuts = useSavedPlaceShortcuts((place) =>
+    goToRouteComparison({ destination: place, ...(position ? { manualOrigin: position } : {}) }),
+  );
 
   useEffect(() => {
     if (error && !homeLocationFailureNotified) {
@@ -53,11 +57,6 @@ export function useHomeScreen(): HomeScreenState {
     useCallback(() => {
       let active: boolean = true;
       let headingSubscription: Location.LocationSubscription | false = false;
-      void loadSavedPlaceSlots().then((slots) => {
-        if (active) {
-          setShortcuts(slots.filter((slot) => slot.place.name !== ""));
-        }
-      });
       void Location.watchHeadingAsync((result) => {
         setHeading(result.trueHeading >= 0 ? result.trueHeading : result.magHeading);
       })
@@ -80,6 +79,6 @@ export function useHomeScreen(): HomeScreenState {
 
   return {
     here: position ?? DEFAULT_MAP_CENTER, hasCurrentLocation: position !== undefined, heading,
-    isMoving, shortcuts
+    isMoving, shortcuts, selectShortcut
   };
 }

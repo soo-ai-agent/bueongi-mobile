@@ -1,6 +1,6 @@
 import { Pressable, Text, View } from "react-native";
 import { RouteScoreMessages } from "../enums/routeScore";
-import { useExpanded, type Expanded } from "../../common/hooks/useExpanded";
+import { useExpanded, type Expanded } from "../hooks/useExpanded";
 import { styles } from "./RouteScoreNote.styles";
 
 const RULES: RouteScoreMessages[] = [

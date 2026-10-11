@@ -3,7 +3,7 @@ import { httpClient } from "../../common/api/httpClient";
 import type { NativeDestination } from "../../common/types/types";
 import type { PlaceResponseDto } from "../types/dto";
 
-export const PLACE_SEARCH_PATH = "/api/places/search";
+const PLACE_SEARCH_PATH = "/api/places/search";
 
 /** 서버가 외부 장소 검색을 쓸 수 없다고 알린 상태(503). 재시도하면 풀릴 수 있다. */
 export class PlaceSearchUnavailableError extends Error {

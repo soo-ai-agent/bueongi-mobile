@@ -1,12 +1,12 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { type NativeDestination, type SavedPlace, type SavedPlaceSlot } from "../types/types";
-import { isShareExpired, type CreateShareResponse } from "../../share/api/share";
-import { PersistResult, SavePlaceResult } from "../enums/store";
+import type { NativeDestination } from "../../common/types/types";
+import type { SavedPlace, SavedPlaceSlot } from "../types/place";
+import { SavePlaceResult } from "../enums/place";
 const SAVED_PLACES_V1_KEY: string = "bueongi-saved-places-v1";
 const SAVED_PLACE_SLOTS_KEY: string = "bueongi-saved-places-v2";
 const RECENTS_KEY: string = "bueongi-recent-destinations-v1";
 const SELECTED_DEST_KEY: string = "bueongi-selected-destination-v1";
-export const MAX_RECENTS: number = 10;
+const MAX_RECENTS: number = 10;
 export const MAX_SAVED_PLACE_SLOTS: number = 6;
 
 const EMPTY_SAVED_PLACE: SavedPlace = { name: "", address: "", lat: 0, lng: 0 };
@@ -139,27 +139,11 @@ export async function loadRecentDestinations(): Promise<NativeDestination[]> {
     return [];
   }
 }
-export function addRecentDestination(
-  recents: NativeDestination[],
-  dest: NativeDestination,
-  max: number = MAX_RECENTS,
-): NativeDestination[] {
-  return [dest, ...recents.filter((d) => d.name !== dest.name)].slice(0, max);
-}
 
-export interface CommitRecentOutcome {
-  result: PersistResult;
-  recents: NativeDestination[];
-}
-export async function commitRecentDestination(
-  dest: NativeDestination,
-): Promise<CommitRecentOutcome> {
+export async function commitRecentDestination(dest: NativeDestination): Promise<void> {
   const current: NativeDestination[] = await loadRecentDestinations();
-  const next: NativeDestination[] = addRecentDestination(current, dest);
-  const persisted: boolean = await setItem(RECENTS_KEY, next);
-  return {
-    result: persisted ? PersistResult.PERSISTED : PersistResult.NOT_PERSISTED, recents: next
-  };
+  const next: NativeDestination[] = [dest, ...current.filter((d) => d.name !== dest.name)].slice(0, MAX_RECENTS);
+  await setItem(RECENTS_KEY, next);
 }
 
 export async function loadSelectedDestination(): Promise<NativeDestination | undefined> {
@@ -186,32 +170,4 @@ export async function setSelectedDestination(
     }
   }
   return setItem(SELECTED_DEST_KEY, dest);
-}
-
-const ACTIVE_SHARE_KEY: string = "bueongi-active-share-v1";
-export async function loadActiveShare(): Promise<CreateShareResponse | undefined> {
-  try {
-    const raw = await AsyncStorage.getItem(ACTIVE_SHARE_KEY);
-    if (!raw) {
-      return undefined;
-    }
-    const share: CreateShareResponse = JSON.parse(raw);
-    if (isShareExpired(share)) {
-      return undefined;
-    }
-    return share;
-  } catch {
-    return undefined;
-  }
-}
-export async function saveActiveShare(share: CreateShareResponse): Promise<boolean> {
-  return setItem(ACTIVE_SHARE_KEY, share);
-}
-export async function clearActiveShare(): Promise<boolean> {
-  try {
-    await AsyncStorage.removeItem(ACTIVE_SHARE_KEY);
-    return true;
-  } catch {
-    return false;
-  }
 }

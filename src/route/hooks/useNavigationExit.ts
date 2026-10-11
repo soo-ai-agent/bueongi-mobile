@@ -2,7 +2,7 @@ import { useCallback } from "react";
 import { BackHandler } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { showConfirm } from "../../common/lib/confirmDialog";
-import { NavigationExitMessages } from "../../common/enums/messages";
+import { NavigationExitMessages } from "../enums/navigation";
 
 export function useNavigationExit(exit: () => void): { confirmExit: () => void } {
   const confirmExit = useCallback((): void => {

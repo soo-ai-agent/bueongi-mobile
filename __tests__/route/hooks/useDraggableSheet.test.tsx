@@ -1,6 +1,6 @@
 import { act, create } from "react-test-renderer";
 import type { Animated } from "react-native";
-import { shouldDismissSheet, useDraggableSheet, type DraggableSheet } from "../../../src/common/hooks/useDraggableSheet";
+import { shouldDismissSheet, useDraggableSheet, type DraggableSheet } from "../../../src/route/hooks/useDraggableSheet";
 
 let sheet: DraggableSheet;
 

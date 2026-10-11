@@ -1,8 +1,8 @@
 import * as Location from "expo-location";
 import * as TaskManager from "expo-task-manager";
-import { loadActiveShare, clearActiveShare } from "../../common/lib/appData";
-import { isShareExpired, updateShareLocation, ShareExpiredError, SHARE_LOCATION_INTERVAL_MS } from "./share";
-export const BACKGROUND_SHARE_LOCATION_TASK: string = "bueongi-share-location";
+import { loadActiveShare, clearActiveShare } from "./shareStorage";
+import { updateShareLocation, ShareExpiredError, SHARE_LOCATION_INTERVAL_MS } from "./share";
+const BACKGROUND_SHARE_LOCATION_TASK: string = "bueongi-share-location";
 
 interface LocationTaskData {
   /** expo-task-manager 위치 이벤트 규격 — 위치 배열이 없는 이벤트가 올 수 있다. */
@@ -20,7 +20,7 @@ TaskManager.defineTask<LocationTaskData>(
     }
     const latest: Location.LocationObject = locations[locations.length - 1];
     const share = await loadActiveShare();
-    if (!share || isShareExpired(share)) {
+    if (!share) {
       await stopBackgroundShareLocation();
       return;
     }

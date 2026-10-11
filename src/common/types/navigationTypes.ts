@@ -1,5 +1,4 @@
 import type { LatLng, NativeDestination, RouteOption } from "./types";
-export type { NativeDestination } from "./types";
 
 export interface SelectedRouteParams {
   route: RouteOption;

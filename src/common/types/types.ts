@@ -10,18 +10,6 @@ export interface NativeDestination {
   lat: number;
   lng: number;
 }
-export interface SavedPlace {
-  name: string;
-  address: string;
-  lat: number;
-  lng: number;
-}
-export interface SavedPlaceSlot {
-  id: string;
-  icon: string;
-  label: string;
-  place: SavedPlace;
-}
 export interface NavStep {
   index: number;
   lat: number;

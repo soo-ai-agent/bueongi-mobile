@@ -1,18 +1,16 @@
 import { useState } from "react";
 import * as Location from "expo-location";
-import { ContactResultMessages, guardianLimitMessage } from "../../common/enums/messages";
 import { PermissionStatus } from "../enums/onboarding";
-import { validateContactInput } from "../../common/utils/contactValidation";
-import { notify } from "../../common/lib/notify";
-import { GUARDIAN_STEP, PERMISSION_STEP, infoSlides, headerFor, type InfoSlide } from "../lib/onboardingSlides";
-import { addContact, MAX_CONTACTS } from "../../common/lib/storage";
-import { AddContactResult } from "../../common/enums/store";
+import { GUARDIAN_STEP, infoSlides, headerFor, type InfoSlide } from "../lib/onboardingSlides";
+import { useGuardianRegistration, type GuardianRegistration } from "../../emergency/hooks/useGuardianRegistration";
+import { markOnboardingSeen } from "../api/onboardingStorage";
 
 export interface OnboardingScreenState {
   step: number;
   header: InfoSlide;
   isInfoStep: boolean;
   permStatus: PermissionStatus;
+  isPermissionAnswered: boolean;
   guardianName: string;
   guardianPhone: string;
   changeGuardianName: (value: string) => void;
@@ -22,6 +20,7 @@ export interface OnboardingScreenState {
   goToGuardianStep: () => void;
   requestPermission: () => Promise<void>;
   registerGuardian: () => Promise<void>;
+  completeOnboarding: () => Promise<void>;
 }
 
 export function useOnboarding(onComplete: () => void): OnboardingScreenState {
@@ -43,27 +42,16 @@ export function useOnboarding(onComplete: () => void): OnboardingScreenState {
   };
 
   const header: InfoSlide = headerFor(step);
-  const isInfoStep = step <= infoSlides.length - 1;
-  const handleInfoNext = () => {
-    if (step < infoSlides.length - 1) {
-      setStep(step + 1);
-      return;
-    }
-    setStep(PERMISSION_STEP);
+  const isInfoStep: boolean = step < infoSlides.length;
+  const isPermissionAnswered: boolean =
+    permStatus === PermissionStatus.GRANTED || permStatus === PermissionStatus.DENIED;
+  const goNextInfo = (): void => {
+    setStep(step + 1);
   };
-  const handleBack = () => {
-    if (step === 0) {
-      return;
+  const goBack = (): void => {
+    if (step > 0) {
+      setStep(step - 1);
     }
-    if (step === GUARDIAN_STEP) {
-      setStep(PERMISSION_STEP);
-      return;
-    }
-    if (step === PERMISSION_STEP) {
-      setStep(infoSlides.length - 1);
-      return;
-    }
-    setStep(step - 1);
   };
   const requestPermission = async () => {
     setPermStatus(PermissionStatus.REQUESTING);
@@ -80,26 +68,17 @@ export function useOnboarding(onComplete: () => void): OnboardingScreenState {
     }
   };
 
-  const handleRegisterGuardian = async () => {
-    const valid = validateContactInput(guardianName, guardianPhone);
-    if (!valid.ok) {
-      notify.info(valid.error);
-      return;
-    }
-    const result = await addContact(valid.name, valid.phone);
-    if (result.result === AddContactResult.LIMIT_EXCEEDED) {
-      notify.info(guardianLimitMessage(MAX_CONTACTS));
-      return;
-    }
-    if (result.result === AddContactResult.ADDED_NOT_PERSISTED) {
-      notify.info(ContactResultMessages.GUARDIAN_ADD_NOT_PERSISTED);
-    }
+  const completeOnboarding = async (): Promise<void> => {
+    await markOnboardingSeen();
     onComplete();
   };
 
+  const guardian: GuardianRegistration = useGuardianRegistration(completeOnboarding);
+  const registerGuardian = (): Promise<void> => guardian.registerGuardian(guardianName, guardianPhone);
+
   return {
-    step, header, isInfoStep, permStatus, guardianName, guardianPhone, changeGuardianName,
-    changeGuardianPhone, goNextInfo: handleInfoNext, goBack: handleBack, goToGuardianStep,
-    requestPermission, registerGuardian: handleRegisterGuardian
+    step, header, isInfoStep, permStatus, isPermissionAnswered, guardianName, guardianPhone, changeGuardianName,
+    changeGuardianPhone, goNextInfo, goBack, goToGuardianStep, requestPermission, registerGuardian,
+    completeOnboarding
   };
 }

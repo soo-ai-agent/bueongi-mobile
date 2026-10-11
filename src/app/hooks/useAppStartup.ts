@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { AppInfoOutcome } from "../enums/appInfo";
 import { formatAppInfoLine, loadAppInfo } from "../services/appInfo";
-import { hasSeenOnboarding } from "../lib/storage";
-import { warmUpUserLocation } from "../lib/locationStore";
-import { initializeAds } from "../lib/ads/admob";
-import { loadClientId } from "../lib/clientId";
-import type { RootStackParamList } from "../types/navigationTypes";
+import { hasSeenOnboarding } from "../../onboarding/api/onboardingStorage";
+import { warmUpUserLocation } from "../../common/lib/locationStore";
+import { initializeAds } from "../../common/lib/ads/admob";
+import { loadClientId } from "../../common/lib/clientId";
+import type { RootStackParamList } from "../../common/types/navigationTypes";
 
 const SPLASH_DURATION_MS: number = 3_000;
 
@@ -14,12 +14,6 @@ export interface AppStartup {
   serverUnreachable: boolean;
   infoLine: string | null;
   retry: () => void;
-}
-
-function waitFor(durationMs: number): Promise<void> {
-  return new Promise((resolve) => {
-    setTimeout(resolve, durationMs);
-  });
 }
 
 export function useAppStartup(): AppStartup {
@@ -42,7 +36,7 @@ export function useAppStartup(): AppStartup {
     Promise.all([
       hasSeenOnboarding(),
       loadAppInfo(controller.signal),
-      waitFor(minimumWaitMs),
+      new Promise<void>((resolve) => setTimeout(resolve, minimumWaitMs)),
     ]).then(([seen, result]) => {
       if (!active) {
         return;

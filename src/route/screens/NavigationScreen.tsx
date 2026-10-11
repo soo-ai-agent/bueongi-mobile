@@ -8,9 +8,8 @@ import { Confirm112Modal } from "../components/Confirm112Modal";
 import { styles } from "./NavigationScreen.styles";
 import { useNavigationScreen } from "../hooks/useNavigationScreen";
 import { useNavigationExit } from "../hooks/useNavigationExit";
-import { ShareStatus } from "../../share/hooks/useShareSession";
-import { RouteBannerMessages } from "../../common/enums/route";
-import { ShareBannerMessages } from "../../share/enums/share";
+import { RouteBannerMessages } from "../enums/navigation";
+import { ShareBannerMessages, ShareStatus } from "../../share/enums/share";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Navigation">;
@@ -18,37 +17,11 @@ type Props = NativeStackScreenProps<RootStackParamList, "Navigation">;
 export function NavigationScreen({ navigation, route }: Props) {
   const insets: EdgeInsets = useSafeAreaInsets();
   const {
-    livePosition,
-    heading,
-    mapCenter,
-    mapMarkers,
-    displayPath,
-    minutesLeft,
-    distanceText,
-    guideText,
-    guideDistanceText,
-    rerouteFailed,
-    checkInOpen,
-    closeCheckIn,
-    poiCardHeight,
-    changePoiCardHeight,
-    isGuardianWatching,
-    shareStatus,
-    primaryContact,
-    hasPrimaryContact,
-    emergencyOpen,
-    openEmergency,
-    closeEmergency,
-    is112ConfirmOpen,
-    open112Confirm,
-    close112Confirm,
-    confirmArrived,
-    handleExit,
-    handleCall112,
-    handleCallGuardian,
-    handleRegisterContact,
-    handleShareLink,
-    handleCheckInNotify,
+    livePosition, heading, mapMarkers, displayPath, minutesLeft, distanceText, guideText,
+    guideDistanceText, rerouteFailed, checkInOpen, closeCheckIn, poiCard, isGuardianWatching,
+    shareStatus, primaryContact, hasPrimaryContact, emergencyOpen, openEmergency, closeEmergency,
+    is112ConfirmOpen, open112Confirm, close112Confirm, confirmArrived, handleExit, handleCall112,
+    handleCallGuardian, handleRegisterContact, handleShareLink, handleCheckInNotify,
   } = useNavigationScreen(route.params, {
     goToArrived: (destinationName) => navigation.replace("Arrived", { destinationName }),
     goToEmergencyContacts: () => navigation.navigate("EmergencyContacts"),
@@ -59,7 +32,7 @@ export function NavigationScreen({ navigation, route }: Props) {
   return (
     <View style={styles.root}>
       <KakaoMapView
-        center={mapCenter}
+        center={livePosition}
         level={1}
         markers={mapMarkers}
         path={displayPath}
@@ -69,11 +42,11 @@ export function NavigationScreen({ navigation, route }: Props) {
         heading={heading}
         showLocationControls
         poiCardTopInset={insets.top + spacing(3)}
-        onPoiCardHeightChange={changePoiCardHeight}
+        onPoiCardHeightChange={poiCard.changeHeight}
         style={styles.map}
       />
       <SafeAreaView pointerEvents="box-none" style={styles.topSafe} edges={["top"]}>
-        {poiCardHeight === 0 && (
+        {!poiCard.open && (
           <View pointerEvents="box-none" style={styles.topRow}>
             <Pressable
               onPress={confirmExit}
@@ -88,7 +61,7 @@ export function NavigationScreen({ navigation, route }: Props) {
 
         <View
           pointerEvents="box-none"
-          style={poiCardHeight > 0 && { marginTop: poiCardHeight + spacing(5) }}
+          style={poiCard.open && { marginTop: poiCard.height + spacing(5) }}
         >
           {isGuardianWatching && (
             <View style={styles.watchingBanner}>

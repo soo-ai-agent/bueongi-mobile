@@ -1,6 +1,6 @@
-import { httpClient } from "./httpClient";
+import { httpClient } from "../../common/api/httpClient";
 
-export const APP_INFO_PATH = "/api/app-info";
+const APP_INFO_PATH = "/api/app-info";
 
 export async function requestAppInfo(signal: AbortSignal): Promise<unknown> {
   const response = await httpClient.get<unknown>(APP_INFO_PATH, { signal });

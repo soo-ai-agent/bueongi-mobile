@@ -5,7 +5,6 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { styles } from "./EmergencyContactScreen.styles";
 import { BottomTabBar } from "../../common/components/layout/BottomTabBar";
 import { AppTab } from "../../common/enums/navigation";
-import { MAX_CONTACTS } from "../../common/lib/storage";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { useEmergencyContacts } from "../hooks/useEmergencyContacts";
 import { FormModal } from "../../common/components/modal/FormModal";
@@ -15,8 +14,8 @@ type Props = NativeStackScreenProps<RootStackParamList, "EmergencyContacts">;
 
 export function EmergencyContactScreen({ navigation }: Props) {
   const {
-    contacts, isAddFormOpen, name, phone, changeName, changePhone, openAddForm, cancelAddForm,
-    submitContact, removeContactById
+    contacts, maxContacts, canAddContact, isAddFormOpen, name, phone, changeName, changePhone, openAddForm,
+    cancelAddForm, submitContact, removeContactById
   } = useEmergencyContacts();
 
   return (
@@ -41,13 +40,11 @@ export function EmergencyContactScreen({ navigation }: Props) {
           <Text style={styles.noticeText}>
             위급 상황에서 길안내 화면의 '긴급 도움'을 누르면 112 전화, 보호자에게 바로 전화, 위치
             링크가 담긴 긴급 메시지 공유를 한 번에 할 수 있어요. 여기에 보호자를 등록해 두세요.
-            (최대 {MAX_CONTACTS}명)
+            (최대 {maxContacts}명)
           </Text>
         </View>
 
-        {contacts.length === 0 && (
-          <Text style={styles.emptyText}>등록된 긴급 연락처가 없어요.</Text>
-        )}
+        {contacts.length === 0 && <Text style={styles.emptyText}>등록된 긴급 연락처가 없어요.</Text>}
 
         {contacts.map((contact) => (
           <View key={contact.id} style={styles.contactCard}>
@@ -70,9 +67,9 @@ export function EmergencyContactScreen({ navigation }: Props) {
           </View>
         ))}
 
-        {contacts.length < MAX_CONTACTS && (
+        {canAddContact && (
           <Pressable
-            onPress={() => openAddForm()}
+            onPress={openAddForm}
             accessibilityRole="button"
             style={styles.addButton}
           >

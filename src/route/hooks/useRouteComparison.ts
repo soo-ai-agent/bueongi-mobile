@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { LayoutChangeEvent } from "react-native";
 import { useSheetInset } from "../../common/hooks/useSheetInset";
-import { commitRecentDestination, loadSelectedDestination } from "../../common/lib/appData";
+import { useSelectedDestination, type SelectedDestination } from "../../place/hooks/useSelectedDestination";
 import type { MapMarker } from "../../common/types/map";
 import { getOriginErrorMessage } from "../../common/lib/location";
 import { getCurrentUserLocation } from "../../common/lib/locationStore";
@@ -53,13 +53,16 @@ interface RouteComparisonScreenState {
   measureSheet: (event: LayoutChangeEvent) => void;
   mapMarkers: MapMarker[];
   selectRoute: (option: RouteOption) => Promise<void>;
+  searchDestination: () => Promise<void>;
 }
 
 export function useRouteComparison(
   params: RouteComparisonParams,
   onRouteSelected: (option: RouteOption, origin: LatLng, destination: NativeDestination) => void,
+  goToPlaceSearch: () => void,
 ): RouteComparisonScreenState {
-  const [destination, setDestination] = useState<NativeDestination | undefined>(params.destination);
+  const { destination, commitRecent, clearSelected }: SelectedDestination =
+    useSelectedDestination(params.destination);
   const [origin, setOrigin] = useState<LatLng | undefined>(params.manualOrigin);
   const [originLoading, setOriginLoading] = useState(false);
   const [originError, setOriginError] = useState("");
@@ -70,23 +73,7 @@ export function useRouteComparison(
     setPreviewType(routeType);
   };
 
-  const paramDestination = params.destination;
   const paramManualOrigin = params.manualOrigin;
-  useEffect(() => {
-    if (paramDestination) {
-      setDestination(paramDestination);
-      return;
-    }
-    let active: boolean = true;
-    loadSelectedDestination().then((loaded) => {
-      if (active && loaded) {
-        setDestination(loaded);
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, [paramDestination]);
   useEffect(() => {
     if (paramManualOrigin) {
       setOrigin(paramManualOrigin);
@@ -130,8 +117,13 @@ export function useRouteComparison(
     if (!origin || !destination) {
       return;
     }
-    await commitRecentDestination(destination);
+    await commitRecent(destination);
     onRouteSelected(option, origin, destination);
+  };
+
+  const searchDestination = async (): Promise<void> => {
+    await clearSelected();
+    goToPlaceSearch();
   };
 
   const previewRoute: RouteOption | undefined = useMemo(() => {
@@ -153,10 +145,8 @@ export function useRouteComparison(
     if (!destination) {
       return [];
     }
-    const fromRoute = (previewRoute?.markers ?? []).map(poiToMapMarker);
-    let markers: MapMarker[] = fromRoute;
-    if (fromRoute.length === 0) {
-      markers = [];
+    const markers: MapMarker[] = (previewRoute?.markers ?? []).map(poiToMapMarker);
+    if (markers.length === 0) {
       if (origin) {
         markers.push({ lat: origin.lat, lng: origin.lng, type: MapMarkerType.START });
       }
@@ -173,6 +163,6 @@ export function useRouteComparison(
   return {
     destination, origin, originLoading, originError, requestOrigin, routeOptions, routesLoading,
     routesError, reload, previewType, selectPreviewType, previewRoute, mapCenter, currentPosition,
-    sheetHeight, measureSheet, mapMarkers, selectRoute
+    sheetHeight, measureSheet, mapMarkers, selectRoute, searchDestination
   };
 }

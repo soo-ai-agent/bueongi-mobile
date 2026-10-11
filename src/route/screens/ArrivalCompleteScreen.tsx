@@ -37,7 +37,13 @@ export function ArrivalCompleteScreen({ navigation, route }: Props) {
           </Text>
 
           {primaryContact && (
-            <PrimaryButton label="↗  보호자에게 귀가 알리기" onPress={notifyArrival} />
+            <Pressable
+              onPress={notifyArrival}
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.cta, pressed && styles.pressed]}
+            >
+              <Text style={styles.ctaText}>↗  보호자에게 귀가 알리기</Text>
+            </Pressable>
           )}
         </View>
         <View style={styles.adSlot}>
@@ -55,17 +61,5 @@ export function ArrivalCompleteScreen({ navigation, route }: Props) {
         </Pressable>
       </View>
     </SafeAreaView>
-  );
-}
-
-function PrimaryButton({ label, onPress }: { label: string; onPress: () => void }) {
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      style={({ pressed }) => [styles.cta, pressed && styles.pressed]}
-    >
-      <Text style={styles.ctaText}>{label}</Text>
-    </Pressable>
   );
 }

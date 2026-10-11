@@ -1,6 +1,7 @@
 import * as Location from "expo-location";
 import type { LatLng } from "../types/types";
 import { OriginFailureCode } from "../enums/location";
+import { LocationResultMessages } from "../enums/messages";
 
 export class CurrentOriginError extends Error {
   readonly code: OriginFailureCode;
@@ -16,16 +17,10 @@ export async function getCurrentOrigin(): Promise<LatLng> {
   try {
     permission = await Location.requestForegroundPermissionsAsync();
   } catch {
-    throw new CurrentOriginError(
-      OriginFailureCode.UNAVAILABLE,
-      "위치 권한을 확인하지 못했어요. 잠시 후 다시 시도해 주세요.",
-    );
+    throw new CurrentOriginError(OriginFailureCode.UNAVAILABLE, LocationResultMessages.PERMISSION_CHECK_FAILED);
   }
   if (permission.status !== Location.PermissionStatus.GRANTED) {
-    throw new CurrentOriginError(
-      OriginFailureCode.PERMISSION_DENIED,
-      "위치 권한이 거부되었어요. 설정에서 위치 권한을 허용하거나, 출발지를 직접 선택해 주세요.",
-    );
+    throw new CurrentOriginError(OriginFailureCode.PERMISSION_DENIED, LocationResultMessages.PERMISSION_DENIED);
   }
   try {
     const position: Location.LocationObject = await Location.getCurrentPositionAsync({

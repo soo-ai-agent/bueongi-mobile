@@ -2,8 +2,8 @@ import { Image, Pressable, Text, View } from "react-native";
 import { useFonts } from "expo-font";
 import { Jua_400Regular } from "@expo-google-fonts/jua";
 import { GowunDodum_400Regular } from "@expo-google-fonts/gowun-dodum";
-import { StartupMessages } from "../../enums/messages";
-import { OWL_STATIC_DATA_URI } from "../../lib/owlStaticImage";
+import { StartupMessages } from "../enums/startup";
+import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 import { styles } from "./SplashScreen.styles";
 
 interface Props {

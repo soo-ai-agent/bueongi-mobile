@@ -3,11 +3,10 @@ import { useFocusEffect } from "@react-navigation/native";
 import {
   addSavedPlaceSlot, loadSavedPlaceSlots, MAX_SAVED_PLACE_SLOTS, removeSavedPlaceSlot,
   setSlotPlace, updateSavedPlaceSlotMeta
-} from "../../common/lib/appData";
-import type { SavedPlaceSlot } from "../../common/types/types";
+} from "../api/placeStorage";
+import type { SavedPlaceSlot } from "../types/place";
 import { notify } from "../../common/lib/notify";
-import { PlaceResultMessages, savedPlaceLimitMessage } from "../../common/enums/messages";
-import { SavePlaceResult } from "../../common/enums/store";
+import { PlaceResultMessages, SavePlaceResult, savedPlaceLimitMessage } from "../enums/place";
 import { SlotFormMode } from "../enums/savedPlaceForm";
 
 const DEFAULT_FORM_ICON: string = "📍";
@@ -60,7 +59,7 @@ export function useSavedPlacesSection(): SavedPlacesSectionState {
       notify.info(savedPlaceLimitMessage(MAX_SAVED_PLACE_SLOTS));
       return;
     }
-    setForm({ mode: SlotFormMode.ADD, slotId: "", icon: DEFAULT_FORM_ICON, label: "" });
+    setForm({ ...CLOSED_FORM, mode: SlotFormMode.ADD });
   };
 
   const openEditForm = (slot: SavedPlaceSlot): void => {

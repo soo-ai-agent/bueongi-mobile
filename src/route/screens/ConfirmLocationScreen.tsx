@@ -23,11 +23,7 @@ export function ConfirmLocationScreen({ navigation, route }: Props) {
       <KakaoMapView
         center={center}
         level={2}
-        markers={[
-          {
-            lat: destination.lat, lng: destination.lng, type: MapMarkerType.END
-          },
-        ]}
+        markers={[{ lat: destination.lat, lng: destination.lng, type: MapMarkerType.END }]}
         style={styles.map}
       />
       <View pointerEvents="none" style={styles.crosshairWrap}>

@@ -4,7 +4,7 @@ import { usePlaceSearchScreen } from "../../../src/place/hooks/usePlaceSearchScr
 jest.mock("../../../src/place/hooks/usePlaceSearch", () => ({
   usePlaceSearch: () => ({ results: [], searching: false, problem: false, retry: () => {} }),
 }));
-jest.mock("../../../src/common/lib/appData", () => ({
+jest.mock("../../../src/place/api/placeStorage", () => ({
   loadRecentDestinations: () => Promise.resolve([]),
   setSlotPlace: () => Promise.resolve({ result: "saved" }),
   setSelectedDestination: () => Promise.resolve(),

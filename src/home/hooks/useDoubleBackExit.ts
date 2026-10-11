@@ -1,8 +1,8 @@
 import { useCallback, useRef } from "react";
 import { BackHandler, Platform } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
-import { notify } from "../lib/notify";
-import { AppExitMessages } from "../enums/messages";
+import { notify } from "../../common/lib/notify";
+import { AppExitMessages } from "../enums/appExit";
 
 const EXIT_WINDOW_MS: number = 2000;
 
