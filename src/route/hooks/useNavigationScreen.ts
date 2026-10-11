@@ -245,6 +245,10 @@ export function useNavigationScreen(
     setCheckInOpen(false);
     navigation.goToArrived(destination.name);
   }, [destination.name, endShareSession, navigation]);
+  // 도착 판정은 렌더가 아니라 GPS 신호 횟수를 세야 해서, 아래 효과가 handleArrived 변경으로 다시 돌지 않게 ref 로 둔다.
+  const handleArrivedRef = useRef(handleArrived);
+  handleArrivedRef.current = handleArrived;
+
   const handleExit = useCallback(() => {
     endShareSession();
     showInterstitial();
@@ -275,9 +279,9 @@ export function useNavigationScreen(
     }
     arrivalStreakRef.current += 1;
     if (arrivalStreakRef.current >= ARRIVAL_CONFIRM_SAMPLES) {
-      handleArrived();
+      handleArrivedRef.current();
     }
-  }, [livePosition, destination, handleArrived]);
+  }, [livePosition, destination]);
   useEffect(() => {
     const target: number = expectedArrivalAt(navStartedAtRef.current, initialEtaMin);
     const delay: number = Math.max(0, target - Date.now());
