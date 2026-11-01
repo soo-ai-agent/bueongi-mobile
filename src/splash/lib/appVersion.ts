@@ -15,11 +15,8 @@ export function isVersionBefore(version: string, target: string): boolean {
   for (let i = 0; i < partCount; i += 1) {
     const versionPart: number = versionParts[i] ?? 0;
     const targetPart: number = targetParts[i] ?? 0;
-    if (versionPart < targetPart) {
-      return true;
-    }
-    if (versionPart > targetPart) {
-      return false;
+    if (versionPart !== targetPart) {
+      return versionPart < targetPart;
     }
   }
   return false;

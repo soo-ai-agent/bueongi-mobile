@@ -8,6 +8,7 @@ export interface GuardianRegistration {
   registerGuardian: (name: string, phone: string) => Promise<void>;
 }
 
+/** 보호자 등록 하나만 책임진다 — 검증, 저장, 한도·미저장 알림까지. 성공하면 갱신된 목록을 onRegistered 로 넘긴다. */
 export function useGuardianRegistration(
   onRegistered: (guardians: Guardian[]) => void,
 ): GuardianRegistration {

@@ -1,10 +1,10 @@
 import { StyleSheet } from "react-native";
-import { colors, radius, spacing } from "../../common/lib/theme";
+import { fontSize, colors, radius, spacing } from "../../common/lib/theme";
 
 export const styles = StyleSheet.create({
   section: { gap: spacing(3) },
-  title: { color: colors.text, fontSize: 16, fontWeight: "800" },
-  description: { color: colors.textDim, fontSize: 14 },
+  title: { color: colors.text, fontSize: fontSize.body, fontWeight: "800" },
+  description: { color: colors.textDim, fontSize: fontSize.small },
   list: { gap: spacing(2) },
   row: {
     flexDirection: "row", alignItems: "center", gap: spacing(2), backgroundColor: colors.panel,
@@ -13,7 +13,7 @@ export const styles = StyleSheet.create({
   },
   rowPressed: { opacity: 0.85 },
   iconButton: {
-    width: 40, height: 40, borderRadius: radius.full, alignItems: "center",
+    width: 48, height: 48, borderRadius: radius.full, alignItems: "center",
     justifyContent: "center", backgroundColor: colors.bgElevated
   },
   icon: { fontSize: 20 },
@@ -21,9 +21,9 @@ export const styles = StyleSheet.create({
   label: { color: colors.text, fontSize: 15, fontWeight: "600" },
   value: { color: colors.textDim, fontSize: 13, marginTop: 2 },
   clearButton: {
-    width: 36, height: 36, borderRadius: radius.full, alignItems: "center", justifyContent: "center"
+    width: 48, height: 48, borderRadius: radius.full, alignItems: "center", justifyContent: "center"
   },
-  clearIcon: { color: colors.textDim, fontSize: 16 },
+  clearIcon: { color: colors.textDim, fontSize: fontSize.body },
   chevron: {
     color: colors.textMuted, fontSize: 20, paddingHorizontal: spacing(2)
   },
@@ -31,5 +31,5 @@ export const styles = StyleSheet.create({
     borderWidth: 1, borderColor: colors.panelSoft, borderStyle: "dashed", borderRadius: radius.md,
     paddingVertical: spacing(3), alignItems: "center"
   },
-  addButtonText: { color: colors.blue, fontWeight: "700", fontSize: 14 },
+  addButtonText: { color: colors.blue, fontWeight: "700", fontSize: fontSize.small },
 });

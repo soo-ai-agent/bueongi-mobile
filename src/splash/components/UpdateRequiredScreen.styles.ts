@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors } from "../../common/lib/theme";
+import { fontSize, colors } from "../../common/lib/theme";
 
 export const styles = StyleSheet.create({
   root: {
@@ -7,8 +7,8 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.bg, padding: 24
   },
   owl: { width: 96, height: 96, marginBottom: 8 },
-  title: { color: colors.text, fontSize: 18, fontWeight: "700", textAlign: "center" },
-  body: { color: colors.textDim, fontSize: 14, textAlign: "center", lineHeight: 21 },
+  title: { color: colors.text, fontSize: fontSize.heading, fontWeight: "700", textAlign: "center" },
+  body: { color: colors.textDim, fontSize: fontSize.small, textAlign: "center", lineHeight: 21 },
   storeButton: {
     marginTop: 12, paddingHorizontal: 24, paddingVertical: 14, borderRadius: 12,
     backgroundColor: colors.primary, alignItems: "center"

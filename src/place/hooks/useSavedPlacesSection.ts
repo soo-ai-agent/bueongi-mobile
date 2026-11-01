@@ -23,6 +23,7 @@ export interface SavedPlacesSectionState {
   clearPlace: (savedPlace: SavedPlace) => Promise<void>;
 }
 
+/** 저장한 장소 구역의 조립 훅 — 목록과 폼을 연결하고, 한도 가드·저장 호출·미저장 알림을 맡는다. */
 export function useSavedPlacesSection(): SavedPlacesSectionState {
   const { savedPlaces, replaceSavedPlaces }: SavedPlaceList = useSavedPlaceList();
   const form: SavedPlaceForm = useSavedPlaceForm();

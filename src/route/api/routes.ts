@@ -30,9 +30,7 @@ export class RouteSearchUnavailableError extends Error {
 }
 
 interface FetchSafeRoutesOptions {
-  /** 미지정이면 백엔드 기본 안전 성향 — 재탐색 호출부는 생략한다. */
   safetyPreference?: SafetyPreference;
-  /** 요청 중단이 필요 없는 호출부(재탐색)는 생략한다. */
   signal?: AbortSignal;
   /** 경로 이탈 재탐색이면 true — 백엔드가 외부 호출 예산을 달리 쓴다. */
   reroute?: boolean;

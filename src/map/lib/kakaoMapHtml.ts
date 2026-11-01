@@ -3,7 +3,7 @@ import { colors } from "../../common/lib/theme";
 import {
   MARKER_BORDER, MARKER_GLYPH, MARKER_HINT, MARKER_LABEL, MARKER_SEARCHABLE
 } from "./kakaoMapMarkers";
-import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
+import { OWL_FLIGHT_SPRITE_DATA_URI } from "../../common/lib/owlFlightSprite";
 
 export function buildKakaoMapHtml(jsKey: string): string {
   return `<!DOCTYPE html>
@@ -18,46 +18,40 @@ export function buildKakaoMapHtml(jsKey: string): string {
       background:${colors.bg};transform-origin:center center;transition:transform .6s ease-out;}
 
     #poi-card{display:none;position:absolute;z-index:100;top:12px;left:12px;right:12px;padding:14px 16px;
-      background:rgba(30,41,59,.97);border:1px solid #475569;border-radius:16px;
-      box-shadow:0 8px 24px rgba(0,0,0,.35);color:#f8fafc;}
+      background:${colors.mapSurface};border:1px solid ${colors.panelSoft};border-radius:16px;
+      box-shadow:0 8px 24px rgba(0,0,0,.35);color:${colors.text};}
     #poi-card.visible{display:flex;gap:12px;align-items:flex-start;}
     #poi-dot{width:12px;height:12px;border-radius:9999px;margin-top:5px;flex:none;}
     #poi-content{min-width:0;flex:1;}
     #poi-label{font-size:11px;font-weight:800;letter-spacing:.03em;}
     #poi-name{font-size:15px;font-weight:800;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-    #poi-purpose{display:none;font-size:12px;font-weight:700;color:#e2e8f0;margin-top:3px;}
-    #poi-address,#poi-hint{font-size:11px;line-height:1.45;color:#cbd5e1;margin-top:5px;}
+    #poi-purpose{display:none;font-size:12px;font-weight:700;color:${colors.textLight};margin-top:3px;}
+    #poi-address,#poi-hint{font-size:11px;line-height:1.45;color:${colors.textSoft};margin-top:5px;}
     #poi-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;}
-    .poi-chip{font-size:11px;font-weight:700;border-radius:6px;padding:3px 6px;background:rgba(71,85,105,.8);}
+    .poi-chip{font-size:11px;font-weight:700;border-radius:6px;padding:3px 6px;background:${colors.panel};}
     #poi-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
     .poi-action{display:none;align-items:center;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:800;}
     #poi-phone{background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.35);color:#93c5fd;}
-    #poi-map-link{background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.4);color:#6ee7b7;}
-    #poi-close{width:28px;height:28px;border:0;border-radius:9999px;background:transparent;color:#94a3b8;
+    #poi-map-link{background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.4);color:${colors.primaryLight};}
+    #poi-close{width:28px;height:28px;border:0;border-radius:9999px;background:transparent;color:${colors.textDim};
       font-size:20px;line-height:24px;}
 
-    @keyframes owl-float{0%,100%{transform:translateY(0) rotate(-3deg);}50%{transform:translateY(-6px) rotate(3deg);}}
+    @keyframes owl-float{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
     @keyframes owl-fly{0%,100%{transform:translateY(0) rotate(-2deg);}50%{transform:translateY(-10px) rotate(2deg);}}
     @keyframes owl-bubble-float{0%,100%{transform:translateX(-50%) translateY(0);}
       50%{transform:translateX(-50%) translateY(-6px);}}
     @keyframes owl-bubble-fly{0%,100%{transform:translateX(-50%) translateY(0);}
       50%{transform:translateX(-50%) translateY(-10px);}}
     @keyframes owl-shadow{0%,100%{transform:scaleX(1);opacity:.34;}50%{transform:scaleX(.72);opacity:.2;}}
-    @keyframes owl-wing-l{from{transform:rotate(14deg);}to{transform:rotate(-40deg);}}
-    @keyframes owl-wing-r{from{transform:rotate(-14deg);}to{transform:rotate(40deg);}}
+    /* 8 steps × 56px: percentage positions use the image/container width difference. */
+    @keyframes owl-flap{from{background-position-x:0;}to{background-position-x:-448px;}}
 
     .owl-wrap{position:relative;width:56px;height:62px;}
-    .owl-fly{position:absolute;top:0;left:0;width:56px;height:56px;animation:owl-float 2.2s ease-in-out infinite;}
+    .owl-fly{position:absolute;top:0;left:0;width:56px;height:56px;
+      background-image:url("${OWL_FLIGHT_SPRITE_DATA_URI}");background-size:448px 56px;background-repeat:no-repeat;
+      animation:owl-float 2.2s ease-in-out infinite,owl-flap .72s steps(8,end) infinite;}
     .owl-shadow{position:absolute;bottom:2px;left:14px;width:28px;height:6px;border-radius:9999px;
       background:#0b1220;filter:blur(2px);animation:owl-shadow 2.2s ease-in-out infinite;}
-    .owl-wing{display:none;position:absolute;top:22px;width:24px;height:16px;box-sizing:border-box;
-      background:#6e4f44;border:2px solid #5a3d34;}
-    .owl-wing-l{left:-12px;border-radius:100% 30% 85% 25%/95% 35% 80% 30%;transform-origin:100% 50%;
-      animation:owl-wing-l .32s ease-in-out infinite alternate;}
-    .owl-wing-r{right:-12px;border-radius:30% 100% 25% 85%/35% 95% 30% 80%;transform-origin:0% 50%;
-      animation:owl-wing-r .32s ease-in-out infinite alternate;}
-    .owl-wrap.moving .owl-fly{animation:none;}
-    .owl-wrap.moving .owl-wing{display:block;}
     .owl-wrap.moving .owl-bubble{animation:owl-bubble-fly 1s ease-in-out infinite;}
     .owl-dir{position:absolute;left:50%;top:28px;width:0;height:0;transform-origin:0 0;transition:transform .5s ease-out;}
     .owl-dir-arrow{position:absolute;left:-8px;top:-38px;width:0;height:0;
@@ -70,13 +64,14 @@ export function buildKakaoMapHtml(jsKey: string): string {
       border-bottom:7px solid #ffffff;}
 
     .owl-bubble{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);
-      width:max-content;max-width:280px;padding:12px 16px;text-align:center;
-      background:rgba(15,23,42,.95);border:1px solid rgba(16,185,129,.5);border-radius:14px;
-      box-shadow:0 6px 16px rgba(0,0,0,.35);color:#f8fafc;font-size:15px;line-height:1.45;
+      box-sizing:border-box;width:max-content;max-width:min(280px,calc(100vw - 32px));
+      padding:12px 16px;text-align:center;white-space:normal;overflow-wrap:anywhere;word-break:normal;
+      background:${colors.mapSurface};border:1px solid ${colors.primaryBorder};border-radius:14px;
+      box-shadow:0 6px 16px rgba(0,0,0,.35);color:${colors.text};font-size:15px;line-height:1.45;
       animation:owl-bubble-float 2.2s ease-in-out infinite;}
     .owl-bubble b{display:block;font-size:16px;font-weight:800;margin-bottom:2px;}
     .owl-bubble:after{content:"";position:absolute;left:50%;top:100%;width:0;height:0;margin-left:-6px;
-      border-left:6px solid transparent;border-right:6px solid transparent;border-top:7px solid rgba(16,185,129,.5);}
+      border-left:6px solid transparent;border-right:6px solid transparent;border-top:7px solid ${colors.primaryBorder};}
   </style>
 </head>
 <body>
@@ -160,8 +155,8 @@ export function buildKakaoMapHtml(jsKey: string): string {
           + '<div class="owl-dir"><div class="owl-dir-arrow"></div></div>'
           + '<div class="owl-body">'
           + '<div class="owl-bubble"></div>'
-          + '<div class="owl-shadow"></div><div class="owl-wing owl-wing-l"></div><div class="owl-wing owl-wing-r"></div>'
-          + '<img class="owl-fly" src="${OWL_STATIC_DATA_URI}" alt="현재 위치"/>'
+          + '<div class="owl-shadow"></div>'
+          + '<div class="owl-fly" role="img" aria-label="현재 위치"></div>'
           + '</div></div>';
       }
       if (type === 'start') {

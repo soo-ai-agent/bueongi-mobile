@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, radius, spacing } from "../../common/lib/theme";
+import { fontSize, colors, radius, spacing } from "../../common/lib/theme";
 
 export const styles = StyleSheet.create({
   root: {
@@ -10,7 +10,7 @@ export const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center"
   },
   crosshair: {
-    fontSize: 32, color: colors.primary, opacity: 0.5, marginBottom: 48
+    fontSize: fontSize.display, color: colors.primary, opacity: 0.5, marginBottom: 48
   },
   headerSafe: { position: "absolute", top: 0, left: 0, right: 0 },
   header: {
@@ -19,10 +19,10 @@ export const styles = StyleSheet.create({
   },
   headerPill: {
     marginLeft: spacing(3), paddingHorizontal: spacing(4), paddingVertical: 10,
-    backgroundColor: "rgba(51,65,85,0.9)", borderRadius: radius.full, borderWidth: 1,
+    backgroundColor: colors.mapSurface, borderRadius: radius.full, borderWidth: 1,
     borderColor: colors.panelSoft
   },
-  headerPillText: { color: colors.text, fontWeight: "700", fontSize: 14 },
+  headerPillText: { color: colors.text, fontWeight: "700", fontSize: fontSize.small },
   sheetSafe: {
     ...StyleSheet.absoluteFillObject, justifyContent: "flex-end"
   },
@@ -35,7 +35,7 @@ export const styles = StyleSheet.create({
     borderRadius: radius.full, marginBottom: spacing(6)
   },
   sheetTitle: {
-    color: colors.text, fontSize: 24, fontWeight: "800", marginBottom: spacing(4)
+    color: colors.text, fontSize: fontSize.title, fontWeight: "800", marginBottom: spacing(4)
   },
   destCard: {
     flexDirection: "row", alignItems: "center", gap: spacing(4), backgroundColor: colors.panel,
@@ -48,10 +48,10 @@ export const styles = StyleSheet.create({
   },
   destIconText: { fontSize: 22 },
   destBody: { flex: 1 },
-  destName: { color: colors.text, fontWeight: "700", fontSize: 18 },
-  destAddress: { color: colors.textDim, fontSize: 14, marginTop: 2 },
+  destName: { color: colors.text, fontWeight: "700", fontSize: fontSize.heading },
+  destAddress: { color: colors.textDim, fontSize: fontSize.small, marginTop: 2 },
   cta: {
-    width: "100%", height: 56, backgroundColor: colors.primary, borderRadius: radius.lg,
+    width: "100%", minHeight: 56, backgroundColor: colors.primary, borderRadius: radius.lg,
     alignItems: "center", justifyContent: "center"
   },
   ctaText: { color: colors.primaryInk, fontSize: 17, fontWeight: "800" },

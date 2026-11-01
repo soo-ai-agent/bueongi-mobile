@@ -1,4 +1,4 @@
-import { Image, Pressable, Text, View } from "react-native";
+import { View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 
@@ -11,7 +11,7 @@ import { useUserLocation } from "../../common/hooks/useUserLocation";
 import { AppTab } from "../../common/enums/navigation";
 import { MapMarkerType } from "../../common/enums/map";
 import { spacing } from "../../common/lib/theme";
-import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
+import { HomeSearchBar } from "../components/HomeSearchBar";
 import type { LatLng } from "../../common/types/types";
 import type { MapMarker } from "../../common/types/map";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
@@ -72,18 +72,9 @@ export function HomeScreen({ navigation }: Props) {
 
       <SafeAreaView style={styles.topOverlay} edges={["top"]} pointerEvents="box-none">
         <View style={styles.topRow}>
-          <Pressable
-            onPress={() => navigation.navigate("PlaceSearch", hasCurrentLocation ? { currentOrigin: here } : {})}
-            accessibilityRole="button"
-            accessibilityLabel="장소 검색"
-            style={({ pressed }) => [styles.searchTrigger, pressed && styles.pressed]}
-          >
-            <Image source={{ uri: OWL_STATIC_DATA_URI }} style={styles.searchOwl} />
-            <Text style={styles.searchTriggerText}>어디로 가시나요?</Text>
-            <View style={styles.searchIconWrap}>
-              <Text style={styles.searchIcon}>🔍</Text>
-            </View>
-          </Pressable>
+          <HomeSearchBar
+            onSearch={() => navigation.navigate("PlaceSearch", hasCurrentLocation ? { currentOrigin: here } : {})}
+          />
         </View>
         <HomeSavedPlaces savedPlaces={savedPlaces} onSelect={selectSavedPlace} />
       </SafeAreaView>

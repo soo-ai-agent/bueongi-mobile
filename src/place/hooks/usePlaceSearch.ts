@@ -14,6 +14,7 @@ interface PlaceSearchState {
   isSearchUnavailable: boolean;
   retry: () => void;
 }
+/** 장소 검색 하나만 책임진다 — 500ms 디바운스, 2자 미만은 요청 없이 조용히 대기, 외부 검색 장애(503)는 따로 알린다. */
 export function usePlaceSearch(keyword: string): PlaceSearchState {
   const trimmed: string = keyword.trim();
   const [debounced, setDebounced] = useState(trimmed);

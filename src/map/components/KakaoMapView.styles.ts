@@ -1,5 +1,5 @@
 import { StyleSheet, type StyleProp, type ViewStyle } from "react-native";
-import { colors } from "../../common/lib/theme";
+import { fontSize, colors } from "../../common/lib/theme";
 
 const sheet = StyleSheet.create({
   container: { overflow: "hidden", backgroundColor: colors.bg },
@@ -9,22 +9,22 @@ const sheet = StyleSheet.create({
     backgroundColor: colors.bgElevated, padding: 16
   },
   fallbackText: {
-    color: colors.text, fontSize: 14, fontWeight: "600", textAlign: "center"
+    color: colors.text, fontSize: fontSize.small, fontWeight: "600", textAlign: "center"
   },
-  fallbackHint: { color: colors.textDim, fontSize: 12, textAlign: "center" },
+  fallbackHint: { color: colors.textDim, fontSize: fontSize.caption, textAlign: "center" },
   controls: {
     position: "absolute", right: 16, gap: 14, alignItems: "flex-end"
   },
   zoomGroup: {
-    width: 46, borderRadius: 23, overflow: "hidden", backgroundColor: "rgba(30,41,59,0.94)",
+    width: 48, borderRadius: 24, overflow: "hidden", backgroundColor: colors.mapSurface,
     borderWidth: 1, borderColor: colors.panelSoft, shadowColor: colors.black, shadowOpacity: 0.3,
     shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 5
   },
-  zoomButton: { height: 44, alignItems: "center", justifyContent: "center" },
+  zoomButton: { height: 48, alignItems: "center", justifyContent: "center" },
   zoomDivider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.panelSoft },
   controlButton: {
-    width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center",
-    backgroundColor: "rgba(30,41,59,0.94)", borderWidth: 1, borderColor: colors.panelSoft,
+    width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center",
+    backgroundColor: colors.mapSurface, borderWidth: 1, borderColor: colors.panelSoft,
     shadowColor: colors.black, shadowOpacity: 0.3, shadowRadius: 6,
     shadowOffset: { width: 0, height: 2 }, elevation: 5
   },

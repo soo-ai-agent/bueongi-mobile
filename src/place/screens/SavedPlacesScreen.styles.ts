@@ -1,6 +1,6 @@
 import { StyleSheet } from "react-native";
 import { TAB_BAR_HEIGHT } from "../../common/components/layout/BottomTabBar.styles";
-import { colors, spacing } from "../../common/lib/theme";
+import { fontSize, colors, spacing } from "../../common/lib/theme";
 
 export const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bgElevated },
@@ -10,12 +10,12 @@ export const styles = StyleSheet.create({
     borderBottomColor: colors.border
   },
   headerButton: {
-    width: 40, height: 40, alignItems: "center", justifyContent: "center"
+    width: 48, height: 48, alignItems: "center", justifyContent: "center"
   },
   headerButtonText: {
-    color: colors.textSoft, fontSize: 32, lineHeight: 32, fontWeight: "600"
+    color: colors.textSoft, fontSize: fontSize.display, lineHeight: 32, fontWeight: "600"
   },
-  headerTitle: { color: colors.text, fontSize: 18, fontWeight: "700" },
+  headerTitle: { color: colors.text, fontSize: fontSize.heading, fontWeight: "700" },
   adSlot: { marginBottom: TAB_BAR_HEIGHT },
   scrollContent: { paddingHorizontal: spacing(6), paddingVertical: spacing(8) },
 });

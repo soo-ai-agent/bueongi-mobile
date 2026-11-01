@@ -10,6 +10,7 @@ export function sanitizePhone(phone: string): string {
   return phone.replace(/[^0-9+]/g, "");
 }
 
+/** 이름·전화 입력을 다듬어 검사한다 — 통과하면 다듬은 값을, 아니면 그대로 보여줄 오류 문구를 돌려준다. */
 export function validateGuardianInput(nameRaw: string, phoneRaw: string): GuardianValidationResult {
   const name: string = nameRaw.trim();
   const phone: string = phoneRaw.trim();

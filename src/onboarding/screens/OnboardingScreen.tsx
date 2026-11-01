@@ -1,3 +1,4 @@
+import Ionicons from "@expo/vector-icons/Ionicons";
 import type { ReactElement } from "react";
 import { colors } from "../../common/lib/theme";
 import { Image, Pressable, ScrollView, Text, TextInput, View } from "react-native";
@@ -21,7 +22,7 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
     pointCards.push(
       <View key={point.title} style={styles.pointCard}>
         <View style={styles.pointIconWrap}>
-          <Text style={[styles.pointEmoji, { color: point.color }]}>{point.emoji}</Text>
+          <Ionicons name={point.icon} size={22} color={point.color} accessible={false} />
         </View>
         <View style={styles.pointTextWrap}>
           <Text style={styles.pointTitle}>{point.title}</Text>
@@ -66,10 +67,10 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={[styles.heroCircle, header.points.length > 0 && styles.heroCircleCompact]}>
-          {header.emoji === "🦉" ? (
+          {header.icon === "owl" ? (
             <Image source={{ uri: OWL_STATIC_DATA_URI }} style={styles.heroOwl} />
           ) : (
-            <Text style={styles.heroEmoji}>{header.emoji}</Text>
+            <Ionicons name={header.icon} size={56} color={colors.primaryLight} accessible={false} />
           )}
         </View>
         <Text style={styles.title}>{header.title}</Text>

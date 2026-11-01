@@ -1,4 +1,6 @@
-import type { ReactElement } from "react";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { colors } from "../../lib/theme";
+import type { ComponentProps, ReactElement } from "react";
 import { Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
@@ -10,14 +12,14 @@ import { AppTab } from "../../enums/navigation";
 interface TabMeta {
   key: AppTab;
   screen: "Home" | "SavedPlaces" | "Guardians";
-  icon: string;
+  icon: ComponentProps<typeof Ionicons>["name"];
   label: string;
 }
 
 const TABS: TabMeta[] = [
-  { key: AppTab.HOME, screen: "Home", icon: "⌂", label: "홈" },
-  { key: AppTab.PLACES, screen: "SavedPlaces", icon: "⭐", label: "저장한 장소" },
-  { key: AppTab.ME, screen: "Guardians", icon: "👥", label: "내 정보" },
+  { key: AppTab.HOME, screen: "Home", icon: "home-outline", label: "홈" },
+  { key: AppTab.PLACES, screen: "SavedPlaces", icon: "bookmark-outline", label: "저장한 장소" },
+  { key: AppTab.ME, screen: "Guardians", icon: "people-outline", label: "내 정보" },
 ];
 
 export function BottomTabBar({ active }: { active: AppTab }) {
@@ -48,7 +50,7 @@ export function BottomTabBar({ active }: { active: AppTab }) {
         accessibilityState={{ selected: isActive }}
         style={({ pressed }) => [styles.item, isActive && styles.itemActive, pressed && styles.pressed]}
       >
-        <Text style={isActive ? styles.iconActive : styles.icon}>{tab.icon}</Text>
+        <Ionicons name={tab.icon} size={24} color={isActive ? colors.primary : colors.textDim} accessible={false} />
         <Text style={isActive ? styles.labelActive : styles.label}>{tab.label}</Text>
       </Pressable>,
     );

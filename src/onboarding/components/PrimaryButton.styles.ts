@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, radius } from "../../common/lib/theme";
+import { fontSize, colors, radius } from "../../common/lib/theme";
 
 export const styles = StyleSheet.create({
   cta: {
@@ -8,5 +8,5 @@ export const styles = StyleSheet.create({
   },
   ctaPressed: { opacity: 0.85 },
   ctaDisabled: { opacity: 0.6 },
-  ctaText: { color: colors.primaryInk, fontSize: 18, fontWeight: "800" },
+  ctaText: { color: colors.primaryInk, fontSize: fontSize.heading, fontWeight: "800" },
 });

@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, radius, spacing } from "../../common/lib/theme";
+import { fontSize, colors, radius, spacing } from "../../common/lib/theme";
 
 export const styles = StyleSheet.create({
   form: {
@@ -12,9 +12,9 @@ export const styles = StyleSheet.create({
     alignItems: "center", justifyContent: "center"
   },
   formButtonDanger: { backgroundColor: colors.panel, marginRight: "auto" },
-  formButtonDangerText: { color: colors.danger, fontWeight: "700", fontSize: 14 },
+  formButtonDangerText: { color: colors.danger, fontWeight: "700", fontSize: fontSize.small },
   formButtonSecondary: { backgroundColor: colors.panel },
-  formButtonSecondaryText: { color: colors.text, fontWeight: "700", fontSize: 14 },
+  formButtonSecondaryText: { color: colors.text, fontWeight: "700", fontSize: fontSize.small },
   formButtonPrimary: { backgroundColor: colors.primary },
-  formButtonPrimaryText: { color: colors.primaryInk, fontWeight: "700", fontSize: 14 },
+  formButtonPrimaryText: { color: colors.primaryInk, fontWeight: "700", fontSize: fontSize.small },
 });

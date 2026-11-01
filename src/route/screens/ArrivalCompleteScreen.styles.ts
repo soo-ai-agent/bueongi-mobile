@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, radius, spacing } from "../../common/lib/theme";
+import { fontSize, colors, radius, spacing } from "../../common/lib/theme";
 
 export const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bgElevated },
@@ -9,25 +9,25 @@ export const styles = StyleSheet.create({
   },
   hero: { alignItems: "center" },
   owlBadge: {
-    width: 96, height: 96, backgroundColor: colors.panel, borderWidth: 1,
+    width: 144, height: 144, backgroundColor: colors.primaryDeep, borderWidth: 1,
     borderColor: colors.panelSoft, borderRadius: radius.full, alignItems: "center",
     justifyContent: "center", marginBottom: spacing(5)
   },
-  owl: { width: 56, height: 56 },
+  owl: { width: 112, height: 112 },
   checkBadge: {
     position: "absolute", bottom: -4, right: -4, width: 32, height: 32,
     backgroundColor: colors.primary, borderRadius: radius.full, alignItems: "center",
     justifyContent: "center", borderWidth: 3, borderColor: colors.bgElevated
   },
-  checkMark: { color: colors.white, fontSize: 16, fontWeight: "800" },
+  checkMark: { color: colors.primaryInk, fontSize: fontSize.body, fontWeight: "800" },
   title: {
-    color: colors.text, fontSize: 24, fontWeight: "800", marginBottom: spacing(2)
+    color: colors.text, fontSize: fontSize.title, fontWeight: "800", marginBottom: spacing(2)
   },
   subtitle: {
-    color: colors.textSoft, fontSize: 16, lineHeight: 24, textAlign: "center"
+    color: colors.textSoft, fontSize: fontSize.body, lineHeight: 24, textAlign: "center"
   },
   cta: {
-    width: "100%", height: 56, backgroundColor: colors.primary, borderRadius: radius.lg,
+    width: "100%", minHeight: 56, backgroundColor: colors.primary, borderRadius: radius.lg,
     alignItems: "center", justifyContent: "center", marginTop: spacing(6)
   },
   ctaText: { color: colors.primaryInk, fontSize: 17, fontWeight: "800" },
@@ -37,7 +37,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: spacing(6), paddingBottom: spacing(8), paddingTop: spacing(2)
   },
   homeButton: {
-    width: "100%", height: 56, backgroundColor: colors.primary, borderRadius: radius.lg,
+    width: "100%", minHeight: 56, backgroundColor: colors.primary, borderRadius: radius.lg,
     alignItems: "center", justifyContent: "center"
   },
   homeButtonText: { color: colors.primaryInk, fontSize: 17, fontWeight: "800" },

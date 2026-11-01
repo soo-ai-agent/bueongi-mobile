@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, radius, spacing } from "../../common/lib/theme";
+import { fontSize, colors, radius, spacing } from "../../common/lib/theme";
 
 export const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
@@ -14,6 +14,6 @@ export const styles = StyleSheet.create({
   sectionTitle: { color: colors.text, fontSize: 15, fontWeight: "700" },
   body: { color: colors.textDim, fontSize: 13, lineHeight: 20 },
   itemRow: { flexDirection: "row", justifyContent: "space-between", gap: spacing(2) },
-  itemName: { color: colors.textDim, fontSize: 12, flexShrink: 1 },
-  itemLicense: { color: colors.textMuted, fontSize: 12 },
+  itemName: { color: colors.textDim, fontSize: fontSize.caption, flexShrink: 1 },
+  itemLicense: { color: colors.textMuted, fontSize: fontSize.caption },
 });

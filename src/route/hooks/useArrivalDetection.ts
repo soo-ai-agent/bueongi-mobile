@@ -4,6 +4,7 @@ import { notify } from "../../common/lib/notify";
 import type { LatLng } from "../../common/types/types";
 import { metersBetween } from "../../common/utils/geo";
 
+// 서버의 도착 추정 반경(backend SharePolicy.ARRIVAL_RADIUS_METERS)과 같은 값 — 바꾸면 서버도 같이 바꾼다.
 const ARRIVAL_METERS: number = 30;
 const ARRIVAL_CONFIRM_SAMPLES: number = 2;
 

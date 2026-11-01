@@ -7,6 +7,7 @@ export interface GuardianForm {
   changeGuardianPhone: (value: string) => void;
 }
 
+/** 보호자 추가 폼의 입력값 하나만 책임진다 — 온보딩과 보호자 화면이 같이 쓴다. */
 export function useGuardianForm(): GuardianForm {
   const [guardianName, setGuardianName] = useState("");
   const [guardianPhone, setGuardianPhone] = useState("");

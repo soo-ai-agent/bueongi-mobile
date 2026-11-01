@@ -1,11 +1,11 @@
 import { useEffect } from "react";
-import { Image, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { useFonts } from "expo-font";
 import * as ExpoSplashScreen from "expo-splash-screen";
 import { Jua_400Regular } from "@expo-google-fonts/jua";
 import { GowunDodum_400Regular } from "@expo-google-fonts/gowun-dodum";
 import { StartupMessages } from "../enums/startup";
-import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
+import { OwlSprite } from "../../common/components/OwlSprite";
 import { styles } from "./SplashScreen.styles";
 
 interface Props {
@@ -32,8 +32,8 @@ export function SplashScreen({ versionLine, isUnreachable, onRetry }: Props) {
 
   return (
     <View style={styles.container}>
-      <Image source={{ uri: OWL_STATIC_DATA_URI }} style={styles.logo} />
-      <Text style={[styles.title, hasLoadedFonts && styles.titleFont]}>부엉이</Text>
+      <OwlSprite size={144} style={styles.logo} />
+      <Text style={[styles.title, hasLoadedFonts && styles.titleFont]}>안심귀가 부엉이</Text>
       <Text style={[styles.description, hasLoadedFonts && styles.descriptionFont]}>
         늦은 밤에도 안심할 수 있도록{"\n"}밝고 안전한 귀갓길을 안내해요
       </Text>

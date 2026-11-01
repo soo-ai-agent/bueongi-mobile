@@ -21,7 +21,6 @@ import "./src/share/api/backgroundShareLocation";
 void ExpoSplashScreen.preventAutoHideAsync();
 
 export default function App(): JSX.Element {
-  // 화면이 단일책임 훅들을 직접 조립한다.
   const { appInfo, loadAppInfo } = useLoadAppInfo();
   const { isComplete, loadOnboardingStatus, completeOnboarding } = useOnboardingStatus();
   const isSplashDelayDone: boolean = useSplashDelay();

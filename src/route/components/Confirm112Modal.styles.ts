@@ -1,9 +1,9 @@
 import { StyleSheet } from "react-native";
-import { colors, radius, spacing } from "../../common/lib/theme";
+import { fontSize, colors, radius, spacing } from "../../common/lib/theme";
 
 export const styles = StyleSheet.create({
   backdrop: {
-    flex: 1, backgroundColor: "rgba(15, 23, 42, 0.7)", alignItems: "center",
+    flex: 1, backgroundColor: colors.scrim, alignItems: "center",
     justifyContent: "center", padding: spacing(6)
   },
   dialog: {
@@ -11,9 +11,9 @@ export const styles = StyleSheet.create({
     borderColor: colors.danger, borderRadius: 28, padding: spacing(6)
   },
   icon: {
-    alignSelf: "center", width: 56, height: 56, borderRadius: radius.full,
-    backgroundColor: "rgba(239, 68, 68, 0.15)", borderWidth: 1,
-    borderColor: "rgba(239, 68, 68, 0.4)", alignItems: "center", justifyContent: "center",
+    alignSelf: "center", width: 56, minHeight: 56, borderRadius: radius.full,
+    backgroundColor: colors.dangerTint, borderWidth: 1,
+    borderColor: colors.dangerBorder, alignItems: "center", justifyContent: "center",
     marginBottom: spacing(4)
   },
   iconText: {
@@ -27,18 +27,18 @@ export const styles = StyleSheet.create({
     flexDirection: "row", gap: spacing(3)
   },
   cancelButton: {
-    flex: 1, height: 56, borderRadius: radius.md, backgroundColor: colors.panel,
+    flex: 1, minHeight: 56, borderRadius: radius.md, backgroundColor: colors.panel,
     alignItems: "center", justifyContent: "center"
   },
   cancelText: {
-    color: colors.text, fontSize: 16, fontWeight: "700"
+    color: colors.text, fontSize: fontSize.body, fontWeight: "700"
   },
   callButton: {
-    flex: 2, height: 56, borderRadius: radius.md, backgroundColor: colors.danger,
+    flex: 2, minHeight: 56, borderRadius: radius.md, backgroundColor: colors.danger,
     alignItems: "center", justifyContent: "center"
   },
   callText: {
-    color: colors.text, fontSize: 18, fontWeight: "700"
+    color: colors.text, fontSize: fontSize.heading, fontWeight: "700"
   },
   pressed: {
     opacity: 0.85,

@@ -8,7 +8,7 @@ export interface SavedPlaces {
   selectSavedPlace: (savedPlace: SavedPlace) => Promise<void>;
 }
 
-// 장소를 등록해 둔 저장한 장소만 돌려준다. 화면에 돌아올 때마다 다시 읽는다.
+/** 장소가 등록된 저장한 장소만 돌려준다. 등록 화면에 다녀온 변화가 보이도록 화면에 돌아올 때마다 다시 읽는다. */
 export function useSavedPlaces(onSelected: (place: Place) => void): SavedPlaces {
   const [savedPlaces, setSavedPlaces] = useState<SavedPlace[]>([]);
 

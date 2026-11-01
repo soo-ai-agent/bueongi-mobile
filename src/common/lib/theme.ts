@@ -1,15 +1,24 @@
 export const colors = {
-  white: "#ffffff", text: "#f8fafc", textLight: "#e2e8f0", textSoft: "#cbd5e1", textDim: "#94a3b8", textMuted: "#64748b",
-  panelSoft: "#475569", panel: "#334155", border: "#334155", bgElevated: "#1e293b", bg: "#0f172a", black: "#000000",
-  primarySoft: "#d1fae5", primaryLight: "#6ee7b7", primary: "#10b981", primaryDeep: "#064e3b", primaryInk: "#052e2b",
-  amberSoft: "#fef3c7", amberLight: "#fcd34d", amber: "#fbbf24", amberDeep: "#78350f", amberInk: "#451a03",
-  dangerSoft: "#fee2e2", dangerBorder: "#fca5a5", danger: "#ef4444", dangerDeep: "#7f1d1d",
-  blue: "#60a5fa", rose: "#fb7185"
+  white: "#ffffff", text: "#faf7ff", textLight: "#eee8fa", textSoft: "#d5cde6",
+  textDim: "#b8afca", textMuted: "#a69bbd",
+  panelSoft: "#655b7b", panel: "#2c2640", border: "#423852", bgElevated: "#201b30",
+  bg: "#141225", black: "#000000",
+  primarySoft: "#eee7ff", primaryLight: "#d5c4ff", primary: "#bba3ff",
+  primaryDeep: "#35274f", primaryInk: "#211533",
+  primaryTint: "rgba(187,163,255,0.14)", primaryBorder: "rgba(187,163,255,0.55)",
+  amberSoft: "#fff3d1", amberLight: "#ffe08a", amber: "#ffd05a", amberDeep: "#60431c", amberInk: "#35230c",
+  amberTint: "rgba(255,208,90,0.14)", amberBorder: "rgba(255,208,90,0.55)",
+  dangerSoft: "#ffe3e5", dangerBorder: "#ffadb5", danger: "#bd2941", dangerDeep: "#642336",
+  dangerTint: "rgba(189,41,65,0.18)",
+  blue: "#9cc8ff", blueTint: "rgba(156,200,255,0.12)", blueBorder: "rgba(156,200,255,0.4)",
+  rose: "#ffa9c4", success: "#7bd9b1",
+  mapSurface: "rgba(32,27,48,0.97)", scrim: "rgba(10,8,20,0.78)",
+  surfaceTint: "rgba(20,18,37,0.6)", onColorTint: "rgba(255,255,255,0.16)"
 };
 
-export const radius = {
-  sm: 8, md: 16, lg: 24, full: 999
-};
+export const radius = { sm: 10, md: 18, lg: 28, full: 999 };
+export const fontSize = { caption: 12, small: 14, body: 16, heading: 18, title: 24, display: 32 };
+
 export function spacing(step: number): number {
   return step * 4;
 }

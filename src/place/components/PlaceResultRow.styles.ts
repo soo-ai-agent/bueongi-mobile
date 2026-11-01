@@ -1,18 +1,18 @@
 import { StyleSheet } from "react-native";
-import { colors, radius, spacing } from "../../common/lib/theme";
+import { fontSize, colors, radius, spacing } from "../../common/lib/theme";
 
 export const styles = StyleSheet.create({
   resultRow: {
     flexDirection: "row", alignItems: "center", gap: spacing(4), paddingHorizontal: spacing(5),
-    paddingVertical: spacing(4), borderBottomWidth: 1, borderBottomColor: "rgba(51,65,85,0.5)"
+    paddingVertical: spacing(4), borderBottomWidth: 1, borderBottomColor: colors.border
   },
   resultRowPressed: { backgroundColor: colors.panel },
   resultIcon: {
-    width: 40, height: 40, borderRadius: radius.full, backgroundColor: colors.panel, borderWidth: 1,
+    width: 48, height: 48, borderRadius: radius.full, backgroundColor: colors.panel, borderWidth: 1,
     borderColor: colors.panelSoft, alignItems: "center", justifyContent: "center"
   },
-  resultIconText: { fontSize: 18 },
+  resultIconText: { fontSize: fontSize.heading },
   resultBody: { flex: 1 },
-  resultName: { color: colors.text, fontSize: 16, fontWeight: "700" },
+  resultName: { color: colors.text, fontSize: fontSize.body, fontWeight: "700" },
   resultAddress: { color: colors.textDim, fontSize: 13, marginTop: 2 },
 });

@@ -21,6 +21,7 @@ interface GuardianScreenState {
   removeGuardianById: (guardian: Guardian) => Promise<void>;
 }
 
+/** 보호자 화면의 조립 훅 — 목록·추가 폼·등록·삭제를 연결한다. 하위 훅끼리는 서로 모르고, 목록 갱신은 콜백으로 주입한다. */
 export function useGuardians(): GuardianScreenState {
   const { guardians, replaceGuardians }: GuardianList = useGuardianList();
   const [isAddFormOpen, setIsAddFormOpen] = useState(false);

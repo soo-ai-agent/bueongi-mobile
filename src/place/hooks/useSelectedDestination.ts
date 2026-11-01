@@ -8,7 +8,7 @@ export interface SelectedDestination {
   clearSelected: () => Promise<void>;
 }
 
-// 파라미터로 목적지가 오지 않으면 마지막으로 고른 목적지를 기기에서 읽는다.
+/** 파라미터로 목적지가 안 오면 마지막으로 고른 목적지를 기기에서 읽는다. */
 export function useSelectedDestination(paramDestination: NativeDestination | undefined): SelectedDestination {
   const [destination, setDestination] = useState<NativeDestination | undefined>(paramDestination);
 

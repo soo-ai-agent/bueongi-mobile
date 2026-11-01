@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, radius, spacing } from "../../common/lib/theme";
+import { fontSize, colors, radius, spacing } from "../../common/lib/theme";
 
 export const styles = StyleSheet.create({
   savedPlaces: {
@@ -8,12 +8,12 @@ export const styles = StyleSheet.create({
   },
   savedPlaceButton: {
     flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14,
-    paddingVertical: spacing(2), backgroundColor: "rgba(30,41,59,0.95)", borderWidth: 1,
+    paddingVertical: spacing(2), minHeight: 48, backgroundColor: colors.mapSurface, borderWidth: 1,
     borderColor: colors.panelSoft, borderRadius: radius.full
   },
-  savedPlaceIcon: { fontSize: 14 },
+  savedPlaceIcon: { fontSize: fontSize.small },
   savedPlaceLabel: {
-    color: colors.text, fontSize: 14, fontWeight: "600"
+    color: colors.text, fontSize: fontSize.small, fontWeight: "600"
   },
   pressed: { opacity: 0.85 },
 });

@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors } from "../../common/lib/theme";
+import { fontSize, colors } from "../../common/lib/theme";
 
 export const styles = StyleSheet.create({
   reserved: { minHeight: 300 },
@@ -9,18 +9,18 @@ export const styles = StyleSheet.create({
   },
   header: { flexDirection: "row", alignItems: "center", gap: 8 },
   badge: {
-    color: colors.amberLight, backgroundColor: "rgba(245,158,11,0.15)", fontSize: 10, fontWeight: "800",
+    color: colors.amberLight, backgroundColor: colors.amberTint, fontSize: fontSize.caption, fontWeight: "800",
     paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, overflow: "hidden"
   },
-  advertiser: { color: colors.textDim, fontSize: 12 },
+  advertiser: { color: colors.textDim, fontSize: fontSize.caption },
   row: { flexDirection: "row", alignItems: "center", gap: 12 },
   icon: { width: 48, height: 48, borderRadius: 12 },
   textCol: { flex: 1 },
-  headline: { color: colors.text, fontSize: 14, fontWeight: "700" },
-  body: { color: colors.textDim, fontSize: 12, marginTop: 2 },
+  headline: { color: colors.text, fontSize: fontSize.small, fontWeight: "700" },
+  body: { color: colors.textDim, fontSize: fontSize.caption, marginTop: 2 },
   media: { width: "100%", height: 140, borderRadius: 16 },
   cta: {
     backgroundColor: colors.primary, borderRadius: 999, paddingVertical: 12, alignItems: "center"
   },
-  ctaText: { color: colors.primaryInk, fontSize: 14, fontWeight: "800" },
+  ctaText: { color: colors.primaryInk, fontSize: fontSize.small, fontWeight: "800" },
 });
