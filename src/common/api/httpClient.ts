@@ -32,7 +32,8 @@ export function createHttpClient(config: AxiosRequestConfig = {}): AxiosInstance
     (error: AxiosError) => {
       if (error.response) {
         const url: string = error.config?.url ?? "";
-        return Promise.reject(new ApiError(error.response.status, `${url} (${error.response.status})`));
+        const status: number = error.response.status;
+        return Promise.reject(new ApiError(status, `${url} (${status})`));
       }
       // AxiosError: response 없음 = 네트워크 끊김·타임아웃·취소 — 원본 오류를 그대로 둔다.
       return Promise.reject(error);
@@ -42,7 +43,3 @@ export function createHttpClient(config: AxiosRequestConfig = {}): AxiosInstance
 }
 
 export const httpClient: AxiosInstance = createHttpClient();
-
-export function isCanceledRequest(error: unknown): boolean {
-  return axios.isCancel(error);
-}

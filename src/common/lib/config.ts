@@ -4,7 +4,7 @@ import { Platform } from "react-native";
 const BACKEND_PORT: number = 8119;
 
 /** dev 는 번들을 내려준 hostUri 에서 파생(localhost 는 폰 자신을 가리킴), 프로덕션은 hostUri 가 없어 .env 값. */
-function resolveApiBaseUrl(): string {
+function pickApiBaseUrl(): string {
   const hostUri: string | undefined = Constants.expoConfig?.hostUri;
   if (hostUri) {
     const host: string = hostUri.split(":")[0];
@@ -17,13 +17,13 @@ function resolveApiBaseUrl(): string {
   return url;
 }
 
-export const API_BASE_URL = resolveApiBaseUrl();
-export const WEB_APP_URL = process.env.EXPO_PUBLIC_WEB_APP_URL ?? "";
-export const KAKAO_JS_KEY = process.env.EXPO_PUBLIC_KAKAO_JS_KEY ?? "";
-export const ADMOB_INTERSTITIAL_ID = Platform.OS === "ios"
+export const API_BASE_URL: string = pickApiBaseUrl();
+export const WEB_APP_URL: string = process.env.EXPO_PUBLIC_WEB_APP_URL ?? "";
+export const KAKAO_JS_KEY: string = process.env.EXPO_PUBLIC_KAKAO_JS_KEY ?? "";
+export const ADMOB_INTERSTITIAL_ID: string = Platform.OS === "ios"
   ? process.env.EXPO_PUBLIC_ADMOB_INTERSTITIAL_ID_IOS ?? ""
   : process.env.EXPO_PUBLIC_ADMOB_INTERSTITIAL_ID_ANDROID ?? "";
-export const ADMOB_NATIVE_ID = process.env.EXPO_PUBLIC_ADMOB_NATIVE_ID ?? "";
-export const ADMOB_BANNER_ID = Platform.OS === "ios"
+export const ADMOB_NATIVE_ID: string = process.env.EXPO_PUBLIC_ADMOB_NATIVE_ID ?? "";
+export const ADMOB_BANNER_ID: string = Platform.OS === "ios"
   ? process.env.EXPO_PUBLIC_ADMOB_BANNER_ID_IOS ?? ""
   : process.env.EXPO_PUBLIC_ADMOB_BANNER_ID_ANDROID ?? "";

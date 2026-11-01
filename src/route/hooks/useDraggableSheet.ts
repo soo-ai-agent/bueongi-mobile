@@ -1,15 +1,11 @@
 import { useEffect, useMemo, useRef } from "react";
 import { Animated, PanResponder, type LayoutChangeEvent, type PanResponderInstance } from "react-native";
+import { shouldDismissSheet } from "../lib/sheetDismiss";
 
-const DISMISS_DISTANCE: number = 90;
-const DISMISS_VELOCITY_PX_PER_MS: number = 0.7;
+const DRAG_START_DISTANCE: number = 6;
 const CLOSE_DURATION_MS: number = 180;
 const FALLBACK_SHEET_HEIGHT: number = 480;
 const BACKDROP_FADE_DISTANCE: number = 260;
-
-export function shouldDismissSheet(draggedDownPx: number, velocityDownPxPerMs: number): boolean {
-  return draggedDownPx > DISMISS_DISTANCE || velocityDownPxPerMs > DISMISS_VELOCITY_PX_PER_MS;
-}
 
 export interface DraggableSheet {
   translateY: Animated.Value;
@@ -19,7 +15,7 @@ export interface DraggableSheet {
   closeWithAnimation: () => void;
 }
 
-export function useDraggableSheet(open: boolean, onClose: () => void): DraggableSheet {
+export function useDraggableSheet(isOpen: boolean, onClose: () => void): DraggableSheet {
   const translateY = useRef(new Animated.Value(FALLBACK_SHEET_HEIGHT)).current;
   const sheetHeightRef = useRef(FALLBACK_SHEET_HEIGHT);
 
@@ -33,19 +29,22 @@ export function useDraggableSheet(open: boolean, onClose: () => void): Draggable
   }).current;
 
   useEffect(() => {
-    if (!open) {
+    if (!isOpen) {
       return;
     }
     translateY.setValue(sheetHeightRef.current);
     Animated.spring(translateY, { toValue: 0, useNativeDriver: true, bounciness: 0 }).start();
-  }, [open, translateY]);
+  }, [isOpen, translateY]);
 
   const panResponder: PanResponderInstance = useMemo(
     () =>
       PanResponder.create({
         onStartShouldSetPanResponder: () => true,
-        onMoveShouldSetPanResponder: (_event, gesture) =>
-          gesture.dy > 6 && Math.abs(gesture.dy) > Math.abs(gesture.dx),
+        onMoveShouldSetPanResponder: (_event, gesture) => {
+          const isDraggingDown: boolean = gesture.dy > DRAG_START_DISTANCE;
+          const isMostlyVertical: boolean = Math.abs(gesture.dy) > Math.abs(gesture.dx);
+          return isDraggingDown && isMostlyVertical;
+        },
         onPanResponderMove: (_event, gesture) => {
           translateY.setValue(Math.max(0, gesture.dy));
         },
@@ -64,9 +63,12 @@ export function useDraggableSheet(open: boolean, onClose: () => void): Draggable
     sheetHeightRef.current = Math.round(event.nativeEvent.layout.height);
   };
 
-  const backdropOpacity = translateY.interpolate({
+  const backdropOpacity: Animated.AnimatedInterpolation<number> = translateY.interpolate({
     inputRange: [0, BACKDROP_FADE_DISTANCE], outputRange: [1, 0], extrapolate: "clamp"
   });
 
-  return { translateY, backdropOpacity, panHandlers: panResponder.panHandlers, measureSheet, closeWithAnimation };
+  return {
+    translateY, backdropOpacity, panHandlers: panResponder.panHandlers, measureSheet,
+    closeWithAnimation
+  };
 }

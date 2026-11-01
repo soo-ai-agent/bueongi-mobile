@@ -10,9 +10,3 @@ export enum MapMarkerType {
   END = "end",
   CURRENT_LOCATION = "me",
 }
-
-export enum MapWebViewMessageType {
-  POI_CARD_HEIGHT = "poiCardHeight",
-  MAP_LOAD_FAILED = "mapLoadFailed",
-  OPEN_LINK = "openLink",
-}

@@ -1,25 +1,25 @@
+import type { ReactElement } from "react";
 import { colors, spacing } from "../../common/lib/theme";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { KakaoMapView } from "../../common/components/map/KakaoMapView";
+import { KakaoMapView } from "../../map/components/KakaoMapView";
 import { MapBackButton } from "../components/MapBackButton";
 import { MissingDestination } from "../components/MissingDestination";
+import { RouteOptionCard } from "../components/RouteOptionCard";
 import { styles } from "./RouteComparisonScreen.styles";
 import { useRouteComparison } from "../hooks/useRouteComparison";
-import { type RouteOption } from "../../common/types/types";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
-import { countSafetySpots, type SafetySpotCount } from "../lib/safetySpotCounts";
 import { RouteScoreNote } from "../components/RouteScoreNote";
-import { useMapPoiCard, type MapPoiCard } from "../hooks/useMapPoiCard";
+import { useMarkerCard, type MarkerCard } from "../hooks/useMarkerCard";
 
 type Props = NativeStackScreenProps<RootStackParamList, "RouteComparison">;
 
 export function RouteComparisonScreen({ navigation, route }: Props) {
   const insets: EdgeInsets = useSafeAreaInsets();
-  const poiCard: MapPoiCard = useMapPoiCard();
+  const markerCard: MarkerCard = useMarkerCard();
   const {
-    destination, origin, originLoading, originError, requestOrigin, routeOptions, routesLoading,
+    destination, origin, isOriginLoading, originError, requestOrigin, routeOptions, isRoutesLoading,
     routesError, reload, previewType, selectPreviewType, previewRoute, mapCenter, currentPosition,
     sheetHeight, measureSheet, mapMarkers, selectRoute, searchDestination
   } = useRouteComparison(
@@ -47,6 +47,20 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
     );
   }
 
+  const routeOptionCards: ReactElement[] = [];
+  for (const option of routeOptions) {
+    const isActive: boolean = option.type === previewType;
+    routeOptionCards.push(
+      <RouteOptionCard
+        key={option.id}
+        option={option}
+        isActive={isActive}
+        onPreview={() => selectPreviewType(option.type)}
+        onOpenDetail={() => selectRoute(option)}
+      />,
+    );
+  }
+
   return (
     <View style={styles.root}>
       {mapCenter && (
@@ -56,23 +70,26 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
           markers={mapMarkers}
           path={previewRoute?.path}
           currentLocation={currentPosition}
-          poiCardTopInset={insets.top + spacing(3)}
-          onPoiCardHeightChange={poiCard.changeHeight}
+          markerCardTopInset={insets.top + spacing(3)}
+          onMarkerCardHeightChange={markerCard.changeHeight}
           fitPathBottomInset={sheetHeight}
           style={styles.map}
         />
       )}
       <SafeAreaView pointerEvents="box-none" style={styles.headerSafe} edges={["top"]}>
-        {!poiCard.open && (
+        {!markerCard.isOpen && (
           <View style={styles.header}>
             <MapBackButton onPress={navigation.goBack} />
             <Pressable
-              onPress={() =>
-                navigation.navigate("PlaceSearch", {
-                  keyword: destination.name,
-                  ...(origin ? { currentOrigin: origin } : {}),
-                })
-              }
+              onPress={() => {
+                if (origin) {
+                  navigation.navigate("PlaceSearch", {
+                    keyword: destination.name, currentOrigin: origin
+                  });
+                } else {
+                  navigation.navigate("PlaceSearch", { keyword: destination.name });
+                }
+              }}
               accessibilityRole="button"
               style={styles.endpointPill}
             >
@@ -100,25 +117,25 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
                 <Text style={styles.originDesc}>
                   위치를 허용하면 선택한 목적지까지의 안심 경로를 요청할 수 있어요.
                 </Text>
-                {originError && <Text style={styles.errorText}>{originError}</Text>}
+                {originError !== "" && <Text style={styles.errorText}>{originError}</Text>}
                 <Pressable
                   onPress={requestOrigin}
-                  disabled={originLoading}
+                  disabled={isOriginLoading}
                   accessibilityRole="button"
                   style={({ pressed }) => [
                     styles.cta,
                     pressed && styles.pressed,
-                    originLoading && styles.ctaDisabled,
+                    isOriginLoading && styles.ctaDisabled,
                   ]}
                 >
-                  {originLoading ? (
+                  {isOriginLoading ? (
                     <ActivityIndicator size="small" color={colors.primaryInk} />
                   ) : (
                     <Text style={styles.ctaText}>현재 위치 확인</Text>
                   )}
                 </Pressable>
                 <Pressable
-                  onPress={() => navigation.navigate("PlaceSearch", { asOrigin: true })}
+                  onPress={() => navigation.navigate("PlaceSearch", { isOriginSearch: true })}
                   accessibilityRole="button"
                   style={styles.linkButton}
                 >
@@ -128,13 +145,13 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
             ) : (
               <>
                 {routeOptions.length > 0 && <RouteScoreNote />}
-                {routesLoading && (
+                {isRoutesLoading && (
                   <View style={styles.loadingRow}>
                     <ActivityIndicator size="small" color={colors.blue} />
                     <Text style={styles.loadingText}>실시간 경로를 불러오는 중입니다.</Text>
                   </View>
                 )}
-                {!routesLoading && routeOptions.length === 0 && (
+                {!isRoutesLoading && routeOptions.length === 0 && (
                   <View style={styles.errorBox}>
                     <Text style={styles.errorBoxText}>{routesError}</Text>
                     <Pressable
@@ -146,87 +163,12 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
                     </Pressable>
                   </View>
                 )}
-                {routeOptions.map((option) => (
-                  <RouteOptionCard
-                    key={option.id}
-                    option={option}
-                    active={option.type === previewType}
-                    onPreview={() => selectPreviewType(option.type)}
-                    onOpenDetail={() => selectRoute(option)}
-                  />
-                ))}
+                {routeOptionCards}
               </>
             )}
           </ScrollView>
         </View>
       </View>
     </View>
-  );
-}
-
-function RouteOptionCard({
-  option,
-  active,
-  onPreview,
-  onOpenDetail,
-}: {
-  option: RouteOption;
-  active: boolean;
-  onPreview: () => void;
-  onOpenDetail: () => void;
-}) {
-  const safetySpotCounts: SafetySpotCount[] = countSafetySpots(option.markers)
-    .filter((spot) => spot.count > 0);
-
-  return (
-    <Pressable
-      onPress={onPreview}
-      accessibilityRole="button"
-      style={[styles.optionCard, active && styles.optionCardActive]}
-    >
-      <View style={styles.optionHeader}>
-        <View style={styles.optionTitleWrap}>
-          <Text style={[styles.optionName, active && styles.optionNameActive]}>{option.name}</Text>
-          <Text style={styles.optionMeta}>
-            {option.time} · {option.dist}
-          </Text>
-        </View>
-        <Pressable
-          onPress={onOpenDetail}
-          accessibilityRole="button"
-          accessibilityLabel={`${option.name} 경로 보기`}
-          style={({ pressed }) => [styles.detailButton, pressed && styles.pressed]}
-        >
-          <Text style={styles.detailButtonText}>경로 보기</Text>
-        </Pressable>
-      </View>
-
-      {option.score > 0 ? (
-        <Text style={styles.scoreLine}>
-          <Text style={styles.scoreLabel}>안전 점수 </Text>
-          <Text style={styles.scoreValue}>{option.score}점</Text>
-        </Text>
-      ) : (
-        option.tags.length > 0 && (
-          <View style={styles.tagRow}>
-            {option.tags.map((tag) => (
-              <View key={tag.text} style={styles.tag}>
-                <Text style={styles.tagText}>{tag.text}</Text>
-              </View>
-            ))}
-          </View>
-        )
-      )}
-
-      {safetySpotCounts.length > 0 && (
-        <View style={styles.safetySpotRow}>
-          {safetySpotCounts.map((spot) => (
-            <View key={spot.type} style={styles.safetySpotChip}>
-              <Text style={styles.safetySpotChipText}>{spot.label} {spot.count}</Text>
-            </View>
-          ))}
-        </View>
-      )}
-    </Pressable>
   );
 }

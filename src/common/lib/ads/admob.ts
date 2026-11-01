@@ -2,18 +2,18 @@ import Constants, { ExecutionEnvironment } from "expo-constants";
 
 export type AdMobModule = typeof import("react-native-google-mobile-ads");
 let cached: AdMobModule | undefined;
-let loaded = false;
-let initialized = false;
+let isLoaded: boolean = false;
+let isInitialized: boolean = false;
 function isExpoGo(): boolean {
   return Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
 }
 /** Google Mobile Ads 는 초기화 전에는 광고를 내려주지 않는다. */
 export function initializeAds(): void {
-  if (initialized) {
+  if (isInitialized) {
     return;
   }
-  initialized = true;
-  const admob = getAdMob();
+  isInitialized = true;
+  const admob: AdMobModule | undefined = getAdMob();
   if (!admob) {
     return;
   }
@@ -24,12 +24,12 @@ export function initializeAds(): void {
 }
 
 export function getAdMob(): AdMobModule | undefined {
-  if (loaded) {
+  if (isLoaded) {
     return cached;
   }
-  loaded = true;
+  isLoaded = true;
   if (isExpoGo()) {
-    return cached;
+    return undefined;
   }
   try {
     cached = require("react-native-google-mobile-ads") as AdMobModule;

@@ -1,6 +1,7 @@
 import type { MapMarkerType } from "../../common/enums/map";
 import type { RouteType } from "../../common/enums/route";
 import type { LatLng } from "../../common/types/types";
+import type { ShareExpiresHours } from "../enums/share";
 
 export interface CreateShareResponseDto {
   token: string;
@@ -22,6 +23,22 @@ export interface ShareRouteMarkerRequestDto {
   phone: string;
 }
 
+export interface CreateShareRequestDto {
+  expires_in_hours: ShareExpiresHours;
+  /** 0 이하면 키 생략 — 요청 와이어 규격. */
+  eta_seconds?: number;
+}
+
+export interface UpdateShareLocationRequestDto {
+  lat: number;
+  lng: number;
+  owner_secret: string;
+  /** 0 이하면 키 생략 — 요청 와이어 규격. */
+  remaining_meters?: number;
+  /** 0 이하면 키 생략 — 요청 와이어 규격. */
+  remaining_seconds?: number;
+}
+
 export interface SaveShareRouteRequestDto {
   owner_secret: string;
   destination: { name: string; lat: number; lng: number };
@@ -32,13 +49,6 @@ export interface SaveShareRouteRequestDto {
   type: RouteType;
 }
 
-/** 백엔드 공유 조회 직렬화 그대로 — 위치 미보고·잔여 미지정 값은 명시적 null 로 온다. */
 export interface ShareWatchingResponseDto {
   watching: boolean;
-  lat: number | null;
-  lng: number | null;
-  updated_at: string | null;
-  expired: boolean;
-  remaining_m: number | null;
-  remaining_s: number | null;
 }

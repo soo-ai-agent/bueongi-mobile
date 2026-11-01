@@ -1,5 +1,13 @@
-import { Alert, Platform, ToastAndroid } from "react-native";
+import { Alert, Platform, ToastAndroid, type AlertButton } from "react-native";
 import { NotifyTitle } from "../enums/notify";
+
+interface ConfirmOptions {
+  title: string;
+  body: string;
+  confirmText: string;
+  cancelText: string;
+  isDestructive: boolean;
+}
 
 /** iOS 는 토스트가 없어 Alert. */
 function brief(title: NotifyTitle, message: string): void {
@@ -43,5 +51,18 @@ export const notify = {
     if (Platform.OS === "android") {
       ToastAndroid.show(message, ToastAndroid.SHORT);
     }
+  },
+
+  confirm(options: ConfirmOptions): Promise<boolean> {
+    let confirmStyle: AlertButton["style"] = "default";
+    if (options.isDestructive) {
+      confirmStyle = "destructive";
+    }
+    return new Promise((resolve) => {
+      Alert.alert(options.title, options.body, [
+        { text: options.cancelText, style: "cancel", onPress: () => resolve(false) },
+        { text: options.confirmText, style: confirmStyle, onPress: () => resolve(true) },
+      ], { cancelable: true, onDismiss: () => resolve(false) });
+    });
   },
 };

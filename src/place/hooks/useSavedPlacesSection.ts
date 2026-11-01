@@ -1,127 +1,84 @@
-import { useCallback, useState } from "react";
-import { useFocusEffect } from "@react-navigation/native";
 import {
-  addSavedPlaceSlot, loadSavedPlaceSlots, MAX_SAVED_PLACE_SLOTS, removeSavedPlaceSlot,
-  setSlotPlace, updateSavedPlaceSlotMeta
+  addSavedPlace, EMPTY_PLACE, MAX_SAVED_PLACES, removeSavedPlace, type SavedPlacesOutcome,
+  setPlace, updateSavedPlaceMeta
 } from "../api/placeStorage";
-import type { SavedPlaceSlot } from "../types/place";
+import type { SavedPlace } from "../types/place";
 import { notify } from "../../common/lib/notify";
 import { PlaceResultMessages, SavePlaceResult, savedPlaceLimitMessage } from "../enums/place";
-import { SlotFormMode } from "../enums/savedPlaceForm";
-
-const DEFAULT_FORM_ICON: string = "📍";
-
-export interface SlotFormState {
-  mode: SlotFormMode;
-  slotId: string;
-  icon: string;
-  label: string;
-}
-
-const CLOSED_FORM: SlotFormState = {
-  mode: SlotFormMode.CLOSED, slotId: "", icon: DEFAULT_FORM_ICON, label: ""
-};
+import { SavedPlaceFormMode } from "../enums/savedPlaceForm";
+import { useSavedPlaceList, type SavedPlaceList } from "./useSavedPlaceList";
+import { useSavedPlaceForm, type SavedPlaceForm, type SavedPlaceFormState } from "./useSavedPlaceForm";
 
 export interface SavedPlacesSectionState {
-  slots: SavedPlaceSlot[];
-  form: SlotFormState;
+  savedPlaces: SavedPlace[];
+  form: SavedPlaceFormState;
   canAdd: boolean;
   openAddForm: () => void;
-  openEditForm: (slot: SavedPlaceSlot) => void;
+  openEditForm: (savedPlace: SavedPlace) => void;
   cancelForm: () => void;
   changeFormIcon: (icon: string) => void;
   changeFormLabel: (label: string) => void;
   submitForm: () => Promise<void>;
-  removeSlot: (slot: SavedPlaceSlot) => Promise<void>;
-  clearPlace: (slot: SavedPlaceSlot) => Promise<void>;
+  removeSavedPlaceById: (savedPlace: SavedPlace) => Promise<void>;
+  clearPlace: (savedPlace: SavedPlace) => Promise<void>;
 }
 
 export function useSavedPlacesSection(): SavedPlacesSectionState {
-  const [slots, setSlots] = useState<SavedPlaceSlot[]>([]);
-  const [form, setForm] = useState<SlotFormState>(CLOSED_FORM);
+  const { savedPlaces, replaceSavedPlaces }: SavedPlaceList = useSavedPlaceList();
+  const form: SavedPlaceForm = useSavedPlaceForm();
 
-  useFocusEffect(
-    useCallback(() => {
-      let active: boolean = true;
-      void loadSavedPlaceSlots().then((loaded) => {
-        if (active) {
-          setSlots(loaded);
-        }
-      });
-      return () => {
-        active = false;
-      };
-    }, []),
-  );
+  const canAdd: boolean = savedPlaces.length < MAX_SAVED_PLACES;
 
   const openAddForm = (): void => {
-    if (slots.length >= MAX_SAVED_PLACE_SLOTS) {
-      notify.info(savedPlaceLimitMessage(MAX_SAVED_PLACE_SLOTS));
+    if (!canAdd) {
+      notify.info(savedPlaceLimitMessage(MAX_SAVED_PLACES));
       return;
     }
-    setForm({ ...CLOSED_FORM, mode: SlotFormMode.ADD });
+    form.openAddForm();
   };
 
-  const openEditForm = (slot: SavedPlaceSlot): void => {
-    setForm({ mode: SlotFormMode.EDIT, slotId: slot.id, icon: slot.icon, label: slot.label });
-  };
-
-  const cancelForm = (): void => {
-    setForm(CLOSED_FORM);
-  };
-
-  const changeFormIcon = (icon: string): void => {
-    setForm((prev) => ({ ...prev, icon }));
-  };
-
-  const changeFormLabel = (label: string): void => {
-    setForm((prev) => ({ ...prev, label }));
-  };
-
-  const notifyIfNotPersisted = (result: SavePlaceResult): void => {
-    if (result === SavePlaceResult.SAVED_NOT_PERSISTED) {
-      notify.info(PlaceResultMessages.SLOT_CHANGE_NOT_PERSISTED);
+  const notifyIfNotSaved = (result: SavePlaceResult): void => {
+    if (result === SavePlaceResult.CHANGED_NOT_SAVED) {
+      notify.info(PlaceResultMessages.CHANGE_NOT_SAVED);
     }
   };
 
   const submitForm = async (): Promise<void> => {
-    const label: string = form.label.trim();
+    const label: string = form.form.label.trim();
     if (label === "") {
-      notify.info(PlaceResultMessages.SLOT_LABEL_REQUIRED);
+      notify.info(PlaceResultMessages.LABEL_REQUIRED);
       return;
     }
-    let icon: string = form.icon.trim();
-    if (icon === "") {
-      icon = DEFAULT_FORM_ICON;
-    }
-    let outcome: { slots: SavedPlaceSlot[]; result: SavePlaceResult };
-    if (form.mode === SlotFormMode.EDIT) {
-      outcome = await updateSavedPlaceSlotMeta(form.slotId, icon, label);
+    const icon: string = form.trimmedIcon();
+    let outcome: SavedPlacesOutcome;
+    if (form.form.mode === SavedPlaceFormMode.EDIT) {
+      outcome = await updateSavedPlaceMeta(form.form.savedPlaceId, icon, label);
     } else {
-      outcome = await addSavedPlaceSlot(icon, label);
+      outcome = await addSavedPlace(icon, label);
     }
-    setSlots(outcome.slots);
-    notifyIfNotPersisted(outcome.result);
-    setForm(CLOSED_FORM);
+    replaceSavedPlaces(outcome.savedPlaces);
+    notifyIfNotSaved(outcome.result);
+    form.closeForm();
   };
 
-  const removeSlot = async (slot: SavedPlaceSlot): Promise<void> => {
-    const outcome = await removeSavedPlaceSlot(slot.id);
-    setSlots(outcome.slots);
-    notifyIfNotPersisted(outcome.result);
-    setForm(CLOSED_FORM);
+  const removeSavedPlaceById = async (savedPlace: SavedPlace): Promise<void> => {
+    const outcome: SavedPlacesOutcome = await removeSavedPlace(savedPlace.id);
+    replaceSavedPlaces(outcome.savedPlaces);
+    notifyIfNotSaved(outcome.result);
+    form.closeForm();
   };
 
-  const clearPlace = async (slot: SavedPlaceSlot): Promise<void> => {
-    const outcome = await setSlotPlace(slot.id);
-    setSlots(outcome.slots);
-    if (outcome.result === SavePlaceResult.SAVED_NOT_PERSISTED) {
-      notify.info(PlaceResultMessages.CLEAR_NOT_PERSISTED);
+  const clearPlace = async (savedPlace: SavedPlace): Promise<void> => {
+    const outcome: SavedPlacesOutcome = await setPlace(savedPlace.id, EMPTY_PLACE);
+    replaceSavedPlaces(outcome.savedPlaces);
+    if (outcome.result === SavePlaceResult.CHANGED_NOT_SAVED) {
+      notify.info(PlaceResultMessages.CLEAR_NOT_SAVED);
     }
   };
 
   return {
-    slots, form, canAdd: slots.length < MAX_SAVED_PLACE_SLOTS, openAddForm, openEditForm,
-    cancelForm, changeFormIcon, changeFormLabel, submitForm, removeSlot, clearPlace
+    savedPlaces, form: form.form, canAdd, openAddForm, openEditForm: form.openEditForm,
+    cancelForm: form.closeForm, changeFormIcon: form.changeFormIcon, changeFormLabel: form.changeFormLabel,
+    submitForm, removeSavedPlaceById, clearPlace
   };
 }

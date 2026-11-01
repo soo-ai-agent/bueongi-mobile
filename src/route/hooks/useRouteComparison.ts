@@ -3,31 +3,13 @@ import type { LayoutChangeEvent } from "react-native";
 import { useSheetInset } from "../../common/hooks/useSheetInset";
 import { useSelectedDestination, type SelectedDestination } from "../../place/hooks/useSelectedDestination";
 import type { MapMarker } from "../../common/types/map";
-import { getOriginErrorMessage } from "../../common/lib/location";
-import { getCurrentUserLocation } from "../../common/lib/locationStore";
 import { useUserLocation } from "../../common/hooks/useUserLocation";
 import { useSafeRoutes } from "./useSafeRoutes";
-import { type LatLng, type NativeDestination, type RouteMapPoi, type RouteOption } from "../../common/types/types";
-import { MapMarkerType } from "../../common/enums/map";
+import { useOriginRequest, type OriginRequest } from "./useOriginRequest";
+import { type LatLng, type NativeDestination, type RouteOption } from "../../common/types/types";
 import { RouteType } from "../../common/enums/route";
-
-const MAX_MAP_COORDINATE: number = 180;
-
-function hasValidCoordinates(dest: NativeDestination): boolean {
-  return (
-    Number.isFinite(dest.lat) &&
-    Number.isFinite(dest.lng) &&
-    Math.abs(dest.lat) <= 90 &&
-    Math.abs(dest.lng) <= MAX_MAP_COORDINATE
-  );
-}
-
-function poiToMapMarker(poi: RouteMapPoi): MapMarker {
-  return {
-    lat: poi.lat, lng: poi.lng, type: poi.type, name: poi.name, purpose: poi.purpose,
-    cameraCount: poi.cameraCount, address: poi.address, phone: poi.phone
-  };
-}
+import { hasValidCoordinates } from "../../common/utils/geo";
+import { buildComparisonMarkers } from "../lib/comparisonMarkers";
 
 interface RouteComparisonParams {
   destination?: NativeDestination;
@@ -37,11 +19,11 @@ interface RouteComparisonParams {
 interface RouteComparisonScreenState {
   destination: NativeDestination | undefined;
   origin: LatLng | undefined;
-  originLoading: boolean;
+  isOriginLoading: boolean;
   originError: string;
   requestOrigin: () => Promise<void>;
   routeOptions: RouteOption[];
-  routesLoading: boolean;
+  isRoutesLoading: boolean;
   routesError: string;
   reload: () => void;
   previewType: RouteType;
@@ -63,9 +45,9 @@ export function useRouteComparison(
 ): RouteComparisonScreenState {
   const { destination, commitRecent, clearSelected }: SelectedDestination =
     useSelectedDestination(params.destination);
-  const [origin, setOrigin] = useState<LatLng | undefined>(params.manualOrigin);
-  const [originLoading, setOriginLoading] = useState(false);
-  const [originError, setOriginError] = useState("");
+  const {
+    origin, isOriginLoading, originError, requestOrigin, applyManualOrigin
+  }: OriginRequest = useOriginRequest(params.manualOrigin);
   const [previewType, setPreviewType] = useState<RouteType>(RouteType.SAFE);
   const { sheetHeight, measureSheet } = useSheetInset();
 
@@ -73,45 +55,30 @@ export function useRouteComparison(
     setPreviewType(routeType);
   };
 
-  const paramManualOrigin = params.manualOrigin;
+  const paramManualOrigin: LatLng | undefined = params.manualOrigin;
   useEffect(() => {
     if (paramManualOrigin) {
-      setOrigin(paramManualOrigin);
-      setOriginError("");
+      applyManualOrigin(paramManualOrigin);
     }
   }, [paramManualOrigin]);
 
   const { position: currentPosition } = useUserLocation();
 
-  const originRequestedRef = useRef(false);
+  const hasRequestedOriginRef = useRef(false);
   useEffect(() => {
-    if (origin || originRequestedRef.current) {
+    if (origin || hasRequestedOriginRef.current) {
       return;
     }
-    originRequestedRef.current = true;
+    hasRequestedOriginRef.current = true;
     void requestOrigin();
   }, [origin]);
 
-  const canRequestRoute = destination !== undefined && hasValidCoordinates(destination);
-  const { routeOptions, routesLoading, routesError, reload } = useSafeRoutes(
+  const canRequestRoute: boolean = destination !== undefined && hasValidCoordinates(destination);
+  const { routeOptions, isRoutesLoading, routesError, reload } = useSafeRoutes(
     origin,
     destination,
     canRequestRoute,
   );
-
-  const requestOrigin = async () => {
-    setOriginLoading(true);
-    setOriginError("");
-    try {
-      setOrigin(await getCurrentUserLocation());
-    } catch (error) {
-      setOriginError(
-        getOriginErrorMessage(error instanceof Error ? error : new Error("현재 위치 확인 실패")),
-      );
-    } finally {
-      setOriginLoading(false);
-    }
-  };
 
   const selectRoute = async (option: RouteOption): Promise<void> => {
     if (!origin || !destination) {
@@ -130,7 +97,7 @@ export function useRouteComparison(
     if (routeOptions.length === 0) {
       return undefined;
     }
-    return routeOptions.find((r) => r.type === previewType) ?? routeOptions[0];
+    return routeOptions.find((option) => option.type === previewType) ?? routeOptions[0];
   }, [routeOptions, previewType]);
 
   let mapCenter: LatLng | undefined = origin;
@@ -141,27 +108,13 @@ export function useRouteComparison(
     mapCenter = { lat: destination.lat, lng: destination.lng };
   }
 
-  const mapMarkers: MapMarker[] = useMemo<MapMarker[]>(() => {
-    if (!destination) {
-      return [];
-    }
-    const markers: MapMarker[] = (previewRoute?.markers ?? []).map(poiToMapMarker);
-    if (markers.length === 0) {
-      if (origin) {
-        markers.push({ lat: origin.lat, lng: origin.lng, type: MapMarkerType.START });
-      }
-      markers.push({ lat: destination.lat, lng: destination.lng, type: MapMarkerType.END });
-    }
-    if (currentPosition) {
-      markers.push({
-        lat: currentPosition.lat, lng: currentPosition.lng, type: MapMarkerType.CURRENT_LOCATION
-      });
-    }
-    return markers;
-  }, [previewRoute, destination, origin, currentPosition]);
+  const mapMarkers: MapMarker[] = useMemo<MapMarker[]>(
+    () => buildComparisonMarkers(previewRoute, destination, origin, currentPosition),
+    [previewRoute, destination, origin, currentPosition],
+  );
 
   return {
-    destination, origin, originLoading, originError, requestOrigin, routeOptions, routesLoading,
+    destination, origin, isOriginLoading, originError, requestOrigin, routeOptions, isRoutesLoading,
     routesError, reload, previewType, selectPreviewType, previewRoute, mapCenter, currentPosition,
     sheetHeight, measureSheet, mapMarkers, selectRoute, searchDestination
   };

@@ -13,7 +13,7 @@ export const styles = StyleSheet.create({
     borderColor: colors.panelSoft, borderRadius: radius.full, alignItems: "center",
     justifyContent: "center", marginBottom: spacing(5)
   },
-  owl: { fontSize: 44 },
+  owl: { width: 56, height: 56 },
   checkBadge: {
     position: "absolute", bottom: -4, right: -4, width: 32, height: 32,
     backgroundColor: colors.primary, borderRadius: radius.full, alignItems: "center",

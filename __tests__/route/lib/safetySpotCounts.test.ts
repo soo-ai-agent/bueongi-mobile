@@ -1,8 +1,8 @@
 import { countSafetySpots, totalSafetySpots } from "../../../src/route/lib/safetySpotCounts";
 import { MapMarkerType } from "../../../src/common/enums/map";
-import type { RouteMapPoi } from "../../../src/common/types/types";
+import type { RouteMarker } from "../../../src/common/types/types";
 
-function marker(type: MapMarkerType): RouteMapPoi {
+function marker(type: MapMarkerType): RouteMarker {
   return {
     type, x: 0, y: 0, lat: 37.5, lng: 127.03, name: "", purpose: "", cameraCount: 0, address: "",
     phone: ""

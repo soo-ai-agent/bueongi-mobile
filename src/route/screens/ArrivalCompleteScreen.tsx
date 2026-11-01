@@ -1,4 +1,4 @@
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Image, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
@@ -7,12 +7,13 @@ import { NativeAdCard } from "../components/NativeAdCard";
 import { ADMOB_NATIVE_ID } from "../../common/lib/config";
 import { useArrivalComplete } from "../hooks/useArrivalComplete";
 import { styles } from "./ArrivalCompleteScreen.styles";
+import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Arrived">;
 
 export function ArrivalCompleteScreen({ navigation, route }: Props) {
   const destinationName: string = route.params.destinationName;
-  const { primaryContact, notifyArrival } = useArrivalComplete(destinationName);
+  const { primaryGuardian, notifyArrival } = useArrivalComplete(destinationName);
 
   const goHome = () => {
     showInterstitial();
@@ -24,25 +25,25 @@ export function ArrivalCompleteScreen({ navigation, route }: Props) {
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.hero}>
           <View style={styles.owlBadge}>
-            <Text style={styles.owl}>🦉</Text>
+            <Image source={{ uri: OWL_STATIC_DATA_URI }} style={styles.owl} />
             <View style={styles.checkBadge}>
               <Text style={styles.checkMark}>✓</Text>
             </View>
           </View>
           <Text style={styles.title}>안전하게 도착했어요!</Text>
           <Text style={styles.subtitle}>
-            {primaryContact
-              ? `${primaryContact.name} 보호자에게\n귀가 완료를 알려 보세요.`
-              : "귀가가 완료되었어요.\n오늘도 안전하게 도착했어요."}
+            {primaryGuardian.isRegistered
+              ? `${primaryGuardian.guardian.name} 보호자에게\n도착을 알려 보세요.`
+              : "길 안내를 마쳤어요.\n오늘도 안전하게 도착했어요."}
           </Text>
 
-          {primaryContact && (
+          {primaryGuardian.isRegistered && (
             <Pressable
               onPress={notifyArrival}
               accessibilityRole="button"
               style={({ pressed }) => [styles.cta, pressed && styles.pressed]}
             >
-              <Text style={styles.ctaText}>↗  보호자에게 귀가 알리기</Text>
+              <Text style={styles.ctaText}>↗  보호자에게 도착 알리기</Text>
             </Pressable>
           )}
         </View>

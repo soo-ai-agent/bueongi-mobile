@@ -1,7 +1,7 @@
 import { Linking } from "react-native";
 import { notify } from "../../common/lib/notify";
 import { EmergencyResultMessages } from "../enums/emergency";
-import { sanitizePhone } from "../lib/contactValidation";
+import { sanitizePhone } from "../lib/guardianValidation";
 
 export interface PhoneCall {
   callPhone: (phone: string) => Promise<void>;

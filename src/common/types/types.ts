@@ -1,5 +1,5 @@
 import { MapMarkerType } from "../enums/map";
-import { RouteTagVariant, RouteType } from "../enums/route";
+import { RouteType } from "../enums/route";
 export interface LatLng {
   lat: number;
   lng: number;
@@ -10,22 +10,18 @@ export interface NativeDestination {
   lat: number;
   lng: number;
 }
-export interface NavStep {
-  index: number;
+export interface NavigationStep {
   lat: number;
   lng: number;
   description: string;
-  turnType: number;
-  distanceM: number;
-  timeS: number;
-  pointType: string;
+  distanceMeters: number;
+  timeSeconds: number;
 }
 
-export interface RouteOptionTag {
+interface RouteOptionTag {
   text: string;
-  variant: RouteTagVariant;
 }
-export interface RouteMapPoi {
+export interface RouteMarker {
   type: MapMarkerType;
   x: number;
   y: number;
@@ -37,8 +33,8 @@ export interface RouteMapPoi {
   address: string;
   phone: string;
 }
-/** 안전 점수를 이루는 축. 백엔드 SafetyAxis 의 와이어 값과 동형. */
-export type SafetyAxisName =
+/** 안전 점수를 이루는 평가 항목. 백엔드 SafetyItem 의 와이어 값과 동형. */
+export type SafetyItemName =
   | 'cctv'
   | 'lamp'
   | 'bell'
@@ -46,21 +42,11 @@ export type SafetyAxisName =
   | 'police'
   | 'safePath';
 
-export interface RouteScoreBreakdown {
-  routeKm: number;
-  cctvDensity: number;
-  lampDensity: number;
-  bellDensity: number;
-  safehouseCount: number;
-  policeCount: number;
+interface RouteScoreDetail {
   safePathOverlap: number;
-  crimeProneAreaCount: number;
-  scoredAxes: SafetyAxisName[];
-  unscoredAxes: SafetyAxisName[];
-  axisCoverage: number;
+  unscoredItems: SafetyItemName[];
 }
-export interface RouteProvenance {
-  kind: string;
+interface RouteSource {
   /** 시설 데이터 기준일 "YYYY.MM". 미상은 빈 문자열(경계 정규화). */
   basedOn: string;
   origin: string;
@@ -70,14 +56,12 @@ export interface RouteOption {
   name: string;
   time: string;
   dist: string;
-  desc: string;
   tags: RouteOptionTag[];
   type: RouteType;
   path: LatLng[];
-  steps: NavStep[];
+  steps: NavigationStep[];
   score: number;
-  markers: RouteMapPoi[];
-  /** 점수 상세·데이터 출처는 폴백 경로엔 없다 — 유무로 화면 노출을 분기하므로 빈 값 대체 불가. */
-  breakdown?: RouteScoreBreakdown;
-  provenance?: RouteProvenance;
+  markers: RouteMarker[];
+  scoreDetail: RouteScoreDetail;
+  source: RouteSource;
 }

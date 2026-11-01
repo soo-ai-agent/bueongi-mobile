@@ -1,8 +1,10 @@
-import { act, create } from "react-test-renderer";
+import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import type { Animated } from "react-native";
-import { shouldDismissSheet, useDraggableSheet, type DraggableSheet } from "../../../src/route/hooks/useDraggableSheet";
+import { shouldDismissSheet } from "../../../src/route/lib/sheetDismiss";
+import { useDraggableSheet, type DraggableSheet } from "../../../src/route/hooks/useDraggableSheet";
 
 let sheet: DraggableSheet;
+let tree: ReactTestRenderer | undefined;
 
 /** Animated 는 계산된 값을 공개 타입으로 내주지 않는다 — 테스트에서만 내부 접근자를 쓴다. */
 function currentValue(animated: Animated.AnimatedInterpolation<number>): number {
@@ -15,9 +17,21 @@ function Host() {
 }
 
 describe("시트를 내릴 때 뒤 배경", () => {
-  it("시트만 내려가고 배경은 제자리에서 옅어진다", () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
     act(() => {
-      create(<Host />);
+      tree?.unmount();
+    });
+    tree = undefined;
+    jest.useRealTimers();
+  });
+
+  it("끌어내린 만큼 배경이 옅어지고 260px 을 넘기면 다 걷힌다", () => {
+    act(() => {
+      tree = create(<Host />);
     });
 
     sheet.translateY.setValue(0);

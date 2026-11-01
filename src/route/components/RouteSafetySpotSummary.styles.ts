@@ -20,7 +20,7 @@ export const styles = StyleSheet.create({
   label: { color: colors.textDim, fontSize: 11, fontWeight: "600" },
   note: { color: colors.textDim, fontSize: 12, lineHeight: 18 },
   overlap: { color: colors.textSoft, fontSize: 12, lineHeight: 18 },
-  provenance: {
+  source: {
     color: colors.textMuted, fontSize: 11, lineHeight: 16, borderTopWidth: 1,
     borderTopColor: colors.panelSoft, paddingTop: spacing(2)
   },

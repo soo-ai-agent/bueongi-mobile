@@ -1,5 +1,5 @@
 // node_modules 메타데이터에서 생성한 정적 데이터 — 의존성이 바뀌면 재생성해야 한다.
-export interface OssLicense {
+interface OssLicense {
   name: string;
   version: string;
   license: string;

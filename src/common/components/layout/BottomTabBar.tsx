@@ -9,19 +9,32 @@ import { AppTab } from "../../enums/navigation";
 
 interface TabMeta {
   key: AppTab;
-  screen: "Home" | "SavedPlaces" | "EmergencyContacts";
+  screen: "Home" | "SavedPlaces" | "Guardians";
   icon: string;
   label: string;
 }
 
 const TABS: TabMeta[] = [
   { key: AppTab.HOME, screen: "Home", icon: "⌂", label: "홈" },
-  { key: AppTab.PLACES, screen: "SavedPlaces", icon: "⭐", label: "자주 가는 곳" },
-  { key: AppTab.ME, screen: "EmergencyContacts", icon: "👥", label: "내 정보" },
+  { key: AppTab.PLACES, screen: "SavedPlaces", icon: "⭐", label: "저장한 장소" },
+  { key: AppTab.ME, screen: "Guardians", icon: "👥", label: "내 정보" },
 ];
 
 export function BottomTabBar({ active }: { active: AppTab }) {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+
+  const goToTab = (tab: TabMeta): void => {
+    if (tab.key === active) {
+      return;
+    }
+    if (tab.screen === "Home") {
+      navigation.popTo("Home");
+    } else if (active === AppTab.HOME) {
+      navigation.navigate(tab.screen);
+    } else {
+      navigation.replace(tab.screen);
+    }
+  };
 
   const tabButtons: ReactElement[] = [];
   for (const tab of TABS) {
@@ -29,18 +42,7 @@ export function BottomTabBar({ active }: { active: AppTab }) {
     tabButtons.push(
       <Pressable
         key={tab.key}
-        onPress={() => {
-          if (isActive) {
-            return;
-          }
-          if (tab.screen === "Home") {
-            navigation.popTo("Home");
-          } else if (active === AppTab.HOME) {
-            navigation.navigate(tab.screen);
-          } else {
-            navigation.replace(tab.screen);
-          }
-        }}
+        onPress={() => goToTab(tab)}
         accessibilityRole="button"
         accessibilityLabel={tab.label}
         accessibilityState={{ selected: isActive }}

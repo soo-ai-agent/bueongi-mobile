@@ -1,13 +1,13 @@
 import { useRef } from "react";
 import type { LatLng, NativeDestination, RouteOption } from "../../common/types/types";
-import { projectOntoPath } from "../../common/utils/geo";
+import { findClosestPointOnPath, type ClosestPointOnPath } from "../../common/utils/geo";
 import { pickRerouteRoute } from "../lib/routeProgress";
 import { fetchSafeRoutes } from "../api/routes";
 import { RouteType } from "../../common/enums/route";
-import type { UserLocationFix } from "../../common/lib/locationStore";
+import type { LocationInfo } from "../../common/lib/userLocationManager";
 
 const OFF_ROUTE_METERS: number = 40;
-const OFF_ROUTE_STREAK: number = 2;
+const OFF_ROUTE_CONFIRM_SAMPLES: number = 2;
 const REROUTE_COOLDOWN_MS: number = 20_000;
 
 interface OffRouteRerouteParams {
@@ -18,17 +18,19 @@ interface OffRouteRerouteParams {
   onRerouteFailed: () => void;
 }
 
-export function useOffRouteReroute(params: OffRouteRerouteParams): (current: LatLng, fix: UserLocationFix) => void {
+export function useOffRouteReroute(
+  params: OffRouteRerouteParams,
+): (current: LatLng, fix: LocationInfo) => void {
   const { destination, routePath, currentType, onRerouted, onRerouteFailed } = params;
-  const offRouteStreakRef = useRef(0);
-  const requestingRef = useRef(false);
+  const offRouteSampleCountRef = useRef(0);
+  const isRequestingRef = useRef(false);
   const lastRequestAtRef = useRef(0);
 
   const requestNewRoute = async (current: LatLng): Promise<void> => {
-    requestingRef.current = true;
+    isRequestingRef.current = true;
     try {
       const routes: RouteOption[] = await fetchSafeRoutes(current, destination, { reroute: true });
-      const next = pickRerouteRoute(routes, currentType);
+      const next: RouteOption | undefined = pickRerouteRoute(routes, currentType);
       if (next) {
         onRerouted(next, current);
       } else {
@@ -37,34 +39,34 @@ export function useOffRouteReroute(params: OffRouteRerouteParams): (current: Lat
     } catch {
       onRerouteFailed();
     } finally {
-      offRouteStreakRef.current = 0;
+      offRouteSampleCountRef.current = 0;
       lastRequestAtRef.current = Date.now();
-      requestingRef.current = false;
+      isRequestingRef.current = false;
     }
   };
 
-  return (current: LatLng, fix: UserLocationFix) => {
+  return (current: LatLng, fix: LocationInfo) => {
     if (routePath.length < 2) {
-      offRouteStreakRef.current = 0;
+      offRouteSampleCountRef.current = 0;
       return;
     }
 
-    const onPath = projectOntoPath(routePath, current);
-    if (!onPath) {
+    const closestPoint: ClosestPointOnPath | undefined = findClosestPointOnPath(routePath, current);
+    if (!closestPoint) {
       return;
     }
 
-    const allowedM = Math.max(OFF_ROUTE_METERS, fix.accuracyM ?? 0);
-    if (onPath.distanceM <= allowedM) {
-      offRouteStreakRef.current = 0;
+    const allowedMeters: number = Math.max(OFF_ROUTE_METERS, fix.accuracy);
+    if (closestPoint.distanceMeters <= allowedMeters) {
+      offRouteSampleCountRef.current = 0;
       return;
     }
 
-    offRouteStreakRef.current += 1;
-    if (offRouteStreakRef.current < OFF_ROUTE_STREAK) {
+    offRouteSampleCountRef.current += 1;
+    if (offRouteSampleCountRef.current < OFF_ROUTE_CONFIRM_SAMPLES) {
       return;
     }
-    if (requestingRef.current) {
+    if (isRequestingRef.current) {
       return;
     }
     if (Date.now() - lastRequestAtRef.current < REROUTE_COOLDOWN_MS) {

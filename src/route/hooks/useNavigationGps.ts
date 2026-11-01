@@ -1,27 +1,25 @@
 import { useEffect, useRef, useState } from "react";
-import * as Location from "expo-location";
 import { notify } from "../../common/lib/notify";
 import { LocationResultMessages } from "../../common/enums/messages";
 import { OriginFailureCode } from "../../common/enums/location";
 import { CurrentOriginError, getOriginErrorMessage } from "../../common/lib/location";
 import {
-  getLastKnownUserLocation, refreshUserLocation, subscribeUserLocation, type UserLocationFix
-} from "../../common/lib/locationStore";
-import { haversineMeters } from "../../common/utils/geo";
-import type { LatLng, NavStep } from "../../common/types/types";
+  getLastLocation, measureAndCacheLocation, watchLocation, type LocationInfo
+} from "../../common/lib/userLocationManager";
+import { metersBetween } from "../../common/utils/geo";
+import type { LatLng, NavigationStep } from "../../common/types/types";
 
 const STEP_ADVANCE_METERS: number = 15;
 
 interface NavigationGpsParams {
   initialPosition: LatLng;
-  steps: NavStep[];
-  onGeoFix: (current: LatLng, meta: UserLocationFix) => void;
+  steps: NavigationStep[];
+  onGeoFix: (current: LatLng, meta: LocationInfo) => void;
 }
 
 interface NavigationGpsState {
   livePosition: LatLng;
-  heading: number;
-  currentStepIdx: number;
+  currentStepIndex: number;
   resetStepIndex: () => void;
 }
 
@@ -29,10 +27,9 @@ export function useNavigationGps({
   initialPosition, steps, onGeoFix
 }: NavigationGpsParams): NavigationGpsState {
   const [livePosition, setLivePosition] = useState<LatLng>(
-    () => getLastKnownUserLocation() ?? initialPosition,
+    () => getLastLocation() ?? initialPosition,
   );
-  const [heading, setHeading] = useState(0);
-  const [currentStepIdx, setCurrentStepIdx] = useState(0);
+  const [currentStepIndex, setCurrentStepIndex] = useState(0);
 
   const stepsRef = useRef(steps);
   useEffect(() => {
@@ -40,73 +37,59 @@ export function useNavigationGps({
   }, [steps]);
   const onGeoFixRef = useRef(onGeoFix);
   onGeoFixRef.current = onGeoFix;
-  const gpsWarnedRef = useRef(false);
+  const hasWarnedGpsRef = useRef(false);
 
   useEffect(() => {
     const notifyOnce = (error: Error): void => {
-      if (gpsWarnedRef.current) {
+      if (hasWarnedGpsRef.current) {
         return;
       }
-      gpsWarnedRef.current = true;
-      const permissionDenied: boolean =
+      hasWarnedGpsRef.current = true;
+      const isPermissionDenied: boolean =
         error instanceof CurrentOriginError && error.code === OriginFailureCode.PERMISSION_DENIED;
-      if (permissionDenied) {
+      if (isPermissionDenied) {
         notify.locationPermission(LocationResultMessages.PERMISSION_REQUIRED);
         return;
       }
       notify.locationError(getOriginErrorMessage(error));
     };
 
-    void refreshUserLocation();
+    void measureAndCacheLocation();
 
-    const unsubscribe = subscribeUserLocation({
+    const unsubscribe: () => void = watchLocation({
       onFix: (current, meta) => {
-        setLivePosition((prev) =>
-          prev.lat === current.lat && prev.lng === current.lng ? prev : current,
-        );
+        setLivePosition((previous) => {
+          const isSamePosition: boolean = previous.lat === current.lat && previous.lng === current.lng;
+          if (isSamePosition) {
+            return previous;
+          }
+          return current;
+        });
         onGeoFixRef.current(current, meta);
-        setCurrentStepIdx((prev) => {
-          const stepList = stepsRef.current;
-          if (stepList.length === 0 || prev >= stepList.length - 1) {
-            return prev;
+        setCurrentStepIndex((previous) => {
+          const stepList: NavigationStep[] = stepsRef.current;
+          if (stepList.length === 0 || previous >= stepList.length - 1) {
+            return previous;
           }
-          const nextStep = stepList[prev + 1];
-          const distance: number = haversineMeters(current, nextStep);
+          const nextStep: NavigationStep = stepList[previous + 1];
+          const distance: number = metersBetween(current, nextStep);
           if (distance < STEP_ADVANCE_METERS) {
-            return prev + 1;
+            return previous + 1;
           }
-          return prev;
+          return previous;
         });
       },
       onError: notifyOnce,
     });
 
-    let headingSubscription: Location.LocationSubscription | undefined;
-    let cancelled: boolean = false;
-    void Location.watchHeadingAsync((result) => {
-      const nextHeading = result.trueHeading >= 0 ? result.trueHeading : result.magHeading;
-      setHeading(nextHeading);
-    })
-      .then((subscription) => {
-        if (cancelled) {
-          subscription.remove();
-          return;
-        }
-        headingSubscription = subscription;
-      })
-      .catch(() => notifyOnce(new Error(LocationResultMessages.TRACKING_FAILED)));
     return () => {
-      cancelled = true;
       unsubscribe();
-      if (headingSubscription) {
-        headingSubscription.remove();
-      }
     };
   }, []);
 
   const resetStepIndex = (): void => {
-    setCurrentStepIdx(0);
+    setCurrentStepIndex(0);
   };
 
-  return { livePosition, heading, currentStepIdx, resetStepIndex };
+  return { livePosition, currentStepIndex, resetStepIndex };
 }

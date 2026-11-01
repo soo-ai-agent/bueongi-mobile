@@ -1,12 +1,12 @@
-export interface SavedPlace {
+export interface Place {
   name: string;
   address: string;
   lat: number;
   lng: number;
 }
-export interface SavedPlaceSlot {
+export interface SavedPlace {
   id: string;
   icon: string;
   label: string;
-  place: SavedPlace;
+  place: Place;
 }

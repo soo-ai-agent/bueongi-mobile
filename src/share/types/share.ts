@@ -1,4 +1,4 @@
-import type { LatLng, NativeDestination, RouteMapPoi } from "../../common/types/types";
+import type { LatLng, NativeDestination, RouteMarker } from "../../common/types/types";
 import type { RouteType } from "../../common/enums/route";
 
 export interface CreateShareResponse {
@@ -8,14 +8,14 @@ export interface CreateShareResponse {
   expiresAt: string;
 }
 export interface ShareRemaining {
-  remainingM: number;
-  remainingS: number;
+  remainingMeters: number;
+  remainingSeconds: number;
 }
 export interface ShareRoute {
   destination: NativeDestination;
   path: LatLng[];
-  safetySpotMarkers: RouteMapPoi[];
+  safetySpotMarkers: RouteMarker[];
   type: RouteType;
-  totalDistanceM: number;
-  totalTimeS: number;
+  totalDistanceMeters: number;
+  totalTimeSeconds: number;
 }

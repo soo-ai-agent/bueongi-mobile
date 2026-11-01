@@ -5,7 +5,5 @@ export enum RouteSearchMessages {
 }
 
 export enum SafetyPreference {
-  BALANCED = "balanced",
   SAFE = "safe",
-  SAFEST = "safest",
 }

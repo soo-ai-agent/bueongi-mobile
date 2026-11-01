@@ -1,15 +1,13 @@
 import { Pressable, Text } from "react-native";
 import { styles } from "./PrimaryButton.styles";
 
-export function PrimaryButton({
-  label,
-  onPress,
-  disabled,
-}: {
+interface Props {
   label: string;
   onPress: () => void;
   disabled?: boolean;
-}) {
+}
+
+export function PrimaryButton({ label, onPress, disabled }: Props) {
   return (
     <Pressable
       onPress={onPress}

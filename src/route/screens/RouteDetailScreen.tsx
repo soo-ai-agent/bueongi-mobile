@@ -1,54 +1,22 @@
-import { useMemo } from "react";
 import { spacing } from "../../common/lib/theme";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import { SafeAreaView, useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-context";
+import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { KakaoMapView } from "../../common/components/map/KakaoMapView";
-import type { MapMarker } from "../../common/types/map";
+import { KakaoMapView } from "../../map/components/KakaoMapView";
 import { MapBackButton } from "../components/MapBackButton";
 import { RouteSafetySpotSummary } from "../components/RouteSafetySpotSummary";
 import { styles } from "./RouteDetailScreen.styles";
-import { useSheetInset } from "../../common/hooks/useSheetInset";
-import { useMapPoiCard, type MapPoiCard } from "../hooks/useMapPoiCard";
+import { useRouteDetail } from "../hooks/useRouteDetail";
 
-import { type RouteMapPoi } from "../../common/types/types";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
-import { MapMarkerType } from "../../common/enums/map";
-function poiToMapMarker(poi: RouteMapPoi): MapMarker {
-  return {
-    lat: poi.lat, lng: poi.lng, type: poi.type, name: poi.name, purpose: poi.purpose,
-    cameraCount: poi.cameraCount, address: poi.address, phone: poi.phone
-  };
-}
 
 type Props = NativeStackScreenProps<RootStackParamList, "RouteDetail">;
 
 export function RouteDetailScreen({ navigation, route }: Props) {
-  const insets: EdgeInsets = useSafeAreaInsets();
-  const { sheetHeight, measureSheet } = useSheetInset();
-  const poiCard: MapPoiCard = useMapPoiCard();
-  const { route: option, origin, destination } = route.params;
-
-  const mapMarkers: MapMarker[] = useMemo<MapMarker[]>(() => {
-    const fromRoute = option.markers.map(poiToMapMarker);
-    if (fromRoute.length > 0) {
-      return fromRoute;
-    }
-    return [
-      { lat: origin.lat, lng: origin.lng, type: MapMarkerType.START },
-      { lat: destination.lat, lng: destination.lng, type: MapMarkerType.END },
-    ];
-  }, [option.markers, origin, destination]);
-
-  const provenance = option.provenance;
-  const overlapPercent: number =
-    option.breakdown && option.breakdown.safePathOverlap > 0
-      ? Math.round(option.breakdown.safePathOverlap * 100)
-      : 0;
-
-  const startNavigation = () => {
-    navigation.navigate("Navigation", { route: option, origin, destination });
-  };
+  const {
+    insets, sheetHeight, measureSheet, markerCard, option, origin, destination, mapMarkers,
+    safetySpotSummary, startNavigation
+  } = useRouteDetail(route.params, (selected) => navigation.navigate("Navigation", selected));
 
   return (
     <View style={styles.root}>
@@ -57,14 +25,14 @@ export function RouteDetailScreen({ navigation, route }: Props) {
         level={3}
         markers={mapMarkers}
         path={option.path}
-        poiCardTopInset={insets.top + spacing(3)}
-        onPoiCardHeightChange={poiCard.changeHeight}
+        markerCardTopInset={insets.top + spacing(3)}
+        onMarkerCardHeightChange={markerCard.changeHeight}
         fitPathBottomInset={sheetHeight}
         style={styles.map}
       />
 
       <SafeAreaView pointerEvents="box-none" style={styles.headerSafe} edges={["top"]}>
-        {!poiCard.open && (
+        {!markerCard.isOpen && (
           <View style={styles.header}>
             <MapBackButton onPress={navigation.goBack} />
             <Pressable
@@ -108,11 +76,11 @@ export function RouteDetailScreen({ navigation, route }: Props) {
             )}
 
             <RouteSafetySpotSummary
-              markers={option.markers}
-              overlapPercent={overlapPercent}
-              provenanceOrigin={provenance?.origin ?? ""}
-              provenanceBasedOn={provenance?.basedOn ?? ""}
-              unscoredAxes={option.breakdown?.unscoredAxes ?? []}
+              markers={safetySpotSummary.markers}
+              overlapPercent={safetySpotSummary.overlapPercent}
+              sourceOrigin={safetySpotSummary.sourceOrigin}
+              sourceBasedOn={safetySpotSummary.sourceBasedOn}
+              unscoredItems={safetySpotSummary.unscoredItems}
             />
 
             <Pressable

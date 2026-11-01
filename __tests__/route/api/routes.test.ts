@@ -2,18 +2,22 @@ import type { AxiosAdapter, InternalAxiosRequestConfig } from "axios";
 import { httpClient } from "../../../src/common/api/httpClient";
 import { fetchSafeRoutes } from "../../../src/route/api/routes";
 import { MapMarkerType } from "../../../src/common/enums/map";
+import { SafetyPreference } from "../../../src/route/enums/routeSearch";
 
 const realAdapter = httpClient.defaults.adapter;
+const sentBodies: unknown[] = [];
 
 function stubRoutes(data: unknown): void {
-  const adapter: AxiosAdapter = async (config: InternalAxiosRequestConfig) => ({
-    status: 200, statusText: "", data, headers: {}, config
-  });
+  const adapter: AxiosAdapter = async (config: InternalAxiosRequestConfig) => {
+    sentBodies.push(JSON.parse(String(config.data)));
+    return { status: 200, statusText: "", data, headers: {}, config };
+  };
   httpClient.defaults.adapter = adapter;
 }
 
 afterEach(() => {
   httpClient.defaults.adapter = realAdapter;
+  sentBodies.length = 0;
 });
 
 function markerDto(type: string, cameraCount: number | null = null): Record<string, unknown> {
@@ -43,5 +47,28 @@ describe("경로 마커 좁히기", () => {
     const routes = await fetchSafeRoutes(HERE, THERE);
 
     expect(routes[0].markers[0].cameraCount).toBe(0);
+  });
+});
+
+describe("경로 요청 본문", () => {
+  it("목적지 이름·안전 성향·재탐색 여부를 주면 함께 보낸다", async () => {
+    stubRoutes([]);
+
+    await fetchSafeRoutes(HERE, THERE, {
+      safetyPreference: SafetyPreference.SAFE, reroute: true
+    });
+
+    expect(sentBodies).toEqual([{
+      origin: HERE, destination: { lat: THERE.lat, lng: THERE.lng, name: "목적지" },
+      safetyPreference: "safe", reroute: true
+    }]);
+  });
+
+  it("목적지 이름이 비고 성향·재탐색을 정하지 않으면 그 키를 아예 보내지 않는다", async () => {
+    stubRoutes([]);
+
+    await fetchSafeRoutes(HERE, { ...THERE, name: "" });
+
+    expect(sentBodies).toEqual([{ origin: HERE, destination: { lat: THERE.lat, lng: THERE.lng } }]);
   });
 });

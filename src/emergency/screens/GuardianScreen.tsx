@@ -1,0 +1,131 @@
+import type { ReactElement } from "react";
+import { colors } from "../../common/lib/theme";
+import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { styles } from "./GuardianScreen.styles";
+import { BottomTabBar } from "../../common/components/layout/BottomTabBar";
+import { AppTab } from "../../common/enums/navigation";
+import type { RootStackParamList } from "../../common/types/navigationTypes";
+import { useGuardians } from "../hooks/useGuardians";
+import { FormModal } from "../../common/components/modal/FormModal";
+import { AdBanner } from "../../common/components/ads/AdBanner";
+
+type Props = NativeStackScreenProps<RootStackParamList, "Guardians">;
+
+export function GuardianScreen({ navigation }: Props) {
+  const {
+    guardians, maxGuardians, canAddGuardian, isAddFormOpen, name, phone, changeName, changePhone, openAddForm,
+    cancelAddForm, submitGuardian, removeGuardianById
+  } = useGuardians();
+
+  const guardianCards: ReactElement[] = [];
+  for (const guardian of guardians) {
+    guardianCards.push(
+      <View key={guardian.id} style={styles.guardianCard}>
+        <View style={styles.guardianAccent} />
+        <View style={styles.avatar}>
+          <Text style={styles.avatarText}>👤</Text>
+        </View>
+        <View style={styles.guardianBody}>
+          <Text style={styles.guardianName}>{guardian.name}</Text>
+          <Text style={styles.guardianPhone}>☎ {guardian.phone}</Text>
+        </View>
+        <Pressable
+          onPress={() => void removeGuardianById(guardian)}
+          accessibilityRole="button"
+          accessibilityLabel={`${guardian.name} 삭제`}
+          style={styles.removeButton}
+        >
+          <Text style={styles.removeButtonText}>✕</Text>
+        </Pressable>
+      </View>,
+    );
+  }
+
+  return (
+    <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
+      <View style={styles.header}>
+        <Pressable
+          onPress={() => navigation.goBack()}
+          accessibilityRole="button"
+          accessibilityLabel="뒤로 가기"
+          style={styles.headerButton}
+        >
+          <Text style={styles.headerButtonText}>‹</Text>
+        </Pressable>
+        <Text style={styles.headerTitle}>내 정보</Text>
+        <View style={styles.headerButton} />
+      </View>
+
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        <Text style={styles.sectionTitle}>보호자</Text>
+        <View style={styles.notice}>
+          <Text style={styles.noticeIcon}>ⓘ</Text>
+          <Text style={styles.noticeText}>
+            위급 상황에서 길안내 화면의 '긴급 도움'을 누르면 112 전화, 보호자에게 바로 전화, 위치
+            링크가 담긴 긴급 메시지 공유를 한 번에 할 수 있어요. 여기에 보호자를 등록해 두세요.
+            (최대 {maxGuardians}명)
+          </Text>
+        </View>
+
+        {guardians.length === 0 && <Text style={styles.emptyText}>등록된 보호자가 없어요.</Text>}
+
+        {guardianCards}
+
+        {canAddGuardian && (
+          <Pressable
+            onPress={openAddForm}
+            accessibilityRole="button"
+            style={styles.addButton}
+          >
+            <View style={styles.addButtonIcon}>
+              <Text style={styles.addButtonPlus}>＋</Text>
+            </View>
+            <Text style={styles.addButtonLabel}>보호자 추가</Text>
+          </Pressable>
+        )}
+
+        <Pressable
+          onPress={() => navigation.navigate("AppLegal")}
+          accessibilityRole="button"
+          style={styles.legalLink}
+        >
+          <Text style={styles.legalLinkText}>권한·오픈소스 라이선스 안내 ›</Text>
+        </Pressable>
+      </ScrollView>
+
+      <FormModal
+        visible={isAddFormOpen}
+        title="보호자 추가"
+        submitText="등록"
+        cancelText="취소"
+        onCancel={cancelAddForm}
+        onSubmit={submitGuardian}
+      >
+        <TextInput
+          autoFocus
+          placeholder="이름 (예: 엄마)"
+          placeholderTextColor={colors.textMuted}
+          value={name}
+          onChangeText={changeName}
+          maxLength={20}
+          style={styles.input}
+        />
+        <TextInput
+          placeholder="전화번호 (예: 010-1234-5678)"
+          placeholderTextColor={colors.textMuted}
+          value={phone}
+          onChangeText={changePhone}
+          keyboardType="phone-pad"
+          style={styles.input}
+        />
+      </FormModal>
+
+      <View style={styles.adSlot}>
+        <AdBanner />
+      </View>
+      <BottomTabBar active={AppTab.ME} />
+    </SafeAreaView>
+  );
+}

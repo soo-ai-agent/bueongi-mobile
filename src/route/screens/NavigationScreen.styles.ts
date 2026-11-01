@@ -17,32 +17,36 @@ export const styles = StyleSheet.create({
     alignItems: "center", justifyContent: "center",
   },
   backButtonText: { color: colors.textLight, fontSize: 30, lineHeight: 30, fontWeight: "600" },
-  watchingBanner: { ...banner, backgroundColor: colors.primaryDeep, borderColor: colors.primary },
-  watchingText: { ...bannerText, color: colors.primarySoft },
+  watchingBanner: {
+    ...banner, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing(2),
+    backgroundColor: colors.primaryDeep, borderColor: colors.primary
+  },
+  watchingOwl: { width: 20, height: 20 },
+  watchingText: { ...bannerText, flexShrink: 1, color: colors.primarySoft },
   shareExpiredBanner: { ...banner, backgroundColor: colors.dangerDeep, borderColor: colors.dangerBorder },
   shareExpiredText: { ...bannerText, color: colors.dangerSoft },
   shareDelayedBanner: { ...banner, backgroundColor: colors.amberDeep, borderColor: colors.amber },
   shareDelayedText: { ...bannerText, color: colors.amberSoft },
-  checkInCard: {
+  lateArrivalCard: {
     marginTop: spacing(3), marginHorizontal: spacing(4), backgroundColor: colors.bgElevated,
     borderWidth: 1, borderColor: "rgba(245,158,11,0.5)", borderRadius: radius.lg,
     paddingHorizontal: spacing(4), paddingVertical: spacing(4),
   },
-  checkInTitle: { color: colors.text, fontSize: 15, fontWeight: "800" },
-  checkInDesc: { color: colors.textSoft, fontSize: 13, marginTop: spacing(1), lineHeight: 18 },
-  checkInActions: { flexDirection: "row", gap: spacing(2), marginTop: spacing(3) },
-  checkInNotify: {
+  lateArrivalTitle: { color: colors.text, fontSize: 15, fontWeight: "800" },
+  lateArrivalDesc: { color: colors.textSoft, fontSize: 13, marginTop: spacing(1), lineHeight: 18 },
+  lateArrivalActions: { flexDirection: "row", gap: spacing(2), marginTop: spacing(3) },
+  lateArrivalNotify: {
     flex: 1, height: 44, borderRadius: radius.md, backgroundColor: colors.amber,
     alignItems: "center", justifyContent: "center",
   },
-  checkInNotifyText: { color: colors.amberInk, fontSize: 14, fontWeight: "800" },
-  checkInClose: {
+  lateArrivalNotifyText: { color: colors.amberInk, fontSize: 14, fontWeight: "800" },
+  lateArrivalClose: {
     height: 44, paddingHorizontal: spacing(4), borderRadius: radius.md, borderWidth: 1,
     borderColor: colors.panelSoft, alignItems: "center", justifyContent: "center",
   },
-  checkInCloseText: { color: colors.textMuted, fontSize: 14, fontWeight: "700" },
-  checkInPressed: { opacity: 0.85 },
-  bottomSafe: { ...StyleSheet.absoluteFillObject, justifyContent: "flex-end" },
+  lateArrivalCloseText: { color: colors.textMuted, fontSize: 14, fontWeight: "700" },
+  lateArrivalPressed: { opacity: 0.85 },
+  bottomSafe: { position: "absolute", left: 0, right: 0, bottom: 0 },
   emergencyButton: {
     alignSelf: "flex-end", width: 64, height: 64, borderRadius: radius.full,
     backgroundColor: colors.danger, alignItems: "center", justifyContent: "center",

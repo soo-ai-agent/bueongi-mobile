@@ -6,9 +6,9 @@ export enum NavigationExitMessages {
 }
 
 export enum ArrivalConfirmMessages {
-  TITLE = "귀가를 완료할까요?",
+  TITLE = "목적지에 도착했나요?",
   BODY = "완료하면 안내와 위치 공유가 끝나요.",
-  CONFIRM = "귀가 완료",
+  CONFIRM = "도착 완료",
   CANCEL = "아직이에요",
 }
 

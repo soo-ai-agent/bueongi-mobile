@@ -61,14 +61,14 @@ function shareRoute(type: RouteType): ShareRoute {
   return {
     destination: { name: "집", address: "", lat: 37.56, lng: 126.97 },
     path: [{ lat: 37.5, lng: 127.03 }, { lat: 37.56, lng: 126.97 }],
-    safetySpotMarkers: [], type, totalDistanceM: 1200, totalTimeS: 900
+    safetySpotMarkers: [], type, totalDistanceMeters: 1200, totalTimeSeconds: 900
   };
 }
 
 const SAFE_ROUTE: ShareRoute = shareRoute(RouteType.SAFE);
 
 function Host({ route }: { route: ShareRoute }) {
-  session = useShareSession({ lat: 37.5, lng: 127.03 }, { remainingM: 500, remainingS: 400 }, 20, route);
+  session = useShareSession({ lat: 37.5, lng: 127.03 }, { remainingMeters: 500, remainingSeconds: 400 }, 20, route);
   return null;
 }
 

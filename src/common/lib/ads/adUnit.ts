@@ -1,4 +1,4 @@
-export function resolveAdUnitId(configuredId: string, testId: string): string {
+export function pickAdUnitId(configuredId: string, testId: string): string {
   if (__DEV__) {
     return testId;
   }

@@ -1,28 +1,31 @@
 import { notify } from "../../common/lib/notify";
-import { addContact, MAX_CONTACTS } from "../api/contactStorage";
-import { AddContactResult, ContactResultMessages, guardianLimitMessage } from "../enums/emergency";
-import { validateContactInput } from "../lib/contactValidation";
+import { addGuardian, MAX_GUARDIANS, type AddGuardianOutcome } from "../api/guardianStorage";
+import { AddGuardianResult, GuardianResultMessages, guardianLimitMessage } from "../enums/emergency";
+import { validateGuardianInput, type GuardianValidationResult } from "../lib/guardianValidation";
+import type { Guardian } from "../types/emergency";
 
 export interface GuardianRegistration {
   registerGuardian: (name: string, phone: string) => Promise<void>;
 }
 
-export function useGuardianRegistration(onRegistered: () => void): GuardianRegistration {
+export function useGuardianRegistration(
+  onRegistered: (guardians: Guardian[]) => void,
+): GuardianRegistration {
   const registerGuardian = async (name: string, phone: string): Promise<void> => {
-    const valid = validateContactInput(name, phone);
-    if (!valid.ok) {
-      notify.info(valid.error);
+    const validation: GuardianValidationResult = validateGuardianInput(name, phone);
+    if (!validation.isValid) {
+      notify.info(validation.error);
       return;
     }
-    const result = await addContact(valid.name, valid.phone);
-    if (result.result === AddContactResult.LIMIT_EXCEEDED) {
-      notify.info(guardianLimitMessage(MAX_CONTACTS));
+    const outcome: AddGuardianOutcome = await addGuardian(validation.name, validation.phone);
+    if (outcome.result === AddGuardianResult.LIMIT_EXCEEDED) {
+      notify.info(guardianLimitMessage(MAX_GUARDIANS));
       return;
     }
-    if (result.result === AddContactResult.ADDED_NOT_PERSISTED) {
-      notify.info(ContactResultMessages.GUARDIAN_ADD_NOT_PERSISTED);
+    if (outcome.result === AddGuardianResult.ADDED_NOT_SAVED) {
+      notify.info(GuardianResultMessages.REGISTER_NOT_SAVED);
     }
-    onRegistered();
+    onRegistered(outcome.guardians);
   };
 
   return { registerGuardian };

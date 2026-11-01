@@ -8,15 +8,15 @@ interface Props {
 }
 
 export function MapBackButton({ onPress, size = MapBackButtonSize.REGULAR }: Props) {
-  const large = size === MapBackButtonSize.LARGE;
+  const isLarge: boolean = size === MapBackButtonSize.LARGE;
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel="뒤로 가기"
-      style={[styles.button, large && styles.largeButton]}
+      style={[styles.button, isLarge && styles.largeButton]}
     >
-      <Text style={[styles.text, large && styles.largeText]}>‹</Text>
+      <Text style={[styles.text, isLarge && styles.largeText]}>‹</Text>
     </Pressable>
   );
 }

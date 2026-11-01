@@ -1,4 +1,4 @@
-import type { MapMarkerType, MapWebViewMessageType } from "../enums/map";
+import type { MapMarkerType } from "../enums/map";
 import type { LatLng } from "./types";
 
 export interface MapMarker extends LatLng {
@@ -9,23 +9,3 @@ export interface MapMarker extends LatLng {
   address?: string; // 출발·도착·현위치 마커이거나 원천에 소재지가 없으면 없음
   phone?: string; // 전화로 도움을 청할 수 있는 시설(지구대·파출소 등)이 아니면 없음
 }
-
-/** RN → 지도 문서 갱신 payload(경계 계약) — 문서의 `__update` 가 이 모양을 읽는다. */
-export interface MapRenderPayload {
-  center: LatLng;
-  level: number;
-  markers: MapMarker[];
-  path: LatLng[];
-  poiCardTop: number;
-  fitBottom: number;
-  fitTop: number;
-  moving: boolean;
-  showHeading: boolean;
-  bubbleTitle: string;
-  bubbleText: string;
-}
-
-export type MapWebViewMessage =
-  | { type: MapWebViewMessageType.POI_CARD_HEIGHT; height: number }
-  | { type: MapWebViewMessageType.MAP_LOAD_FAILED }
-  | { type: MapWebViewMessageType.OPEN_LINK; url: string };

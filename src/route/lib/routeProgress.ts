@@ -1,43 +1,63 @@
-import { type RouteOption } from "../../common/types/types";
+import { type RouteOption, type NavigationStep } from "../../common/types/types";
 import { RouteType } from "../../common/enums/route";
-export function formatDistanceKo(distanceM: number): string {
-  if (distanceM < 1000) {
-    return `${Math.round(distanceM)}m`;
+
+export function formatDistanceKo(distanceMeters: number): string {
+  if (distanceMeters < 1000) {
+    return `${Math.round(distanceMeters)}m`;
   }
-  return `${(distanceM / 1000).toFixed(1)}km`;
+  return `${(distanceMeters / 1000).toFixed(1)}km`;
 }
+
 export function parseEtaMinutes(time: string, fallback = 0): number {
-  const matched = time.match(/\d+/);
-  return matched ? parseInt(matched[0], 10) : fallback;
+  const matched: RegExpMatchArray | null = time.match(/\d+/);
+  if (matched === null) {
+    return fallback;
+  }
+  return parseInt(matched[0], 10);
 }
+
 export function pickRerouteRoute(
   routes: RouteOption[],
   currentType: RouteType,
 ): RouteOption | undefined {
   const hasPath = (route: RouteOption) => route.path.length >= 2;
-  const sameType = routes.find((route) => route.type === currentType && hasPath(route));
+  const sameType: RouteOption | undefined =
+    routes.find((route) => route.type === currentType && hasPath(route));
   if (sameType) {
     return sameType;
   }
   return routes.find(hasPath);
 }
 
-const DEFAULT_PACE_S_PER_M: number = 0.83;
+const DEFAULT_PACE_SECONDS_PER_METER: number = 0.83;
 
 export interface RouteRemaining {
-  distanceM: number;
-  timeS: number;
+  distanceMeters: number;
+  timeSeconds: number;
+}
+
+export function sumSteps(steps: NavigationStep[]): RouteRemaining {
+  let distanceMeters: number = 0;
+  let timeSeconds: number = 0;
+  for (const step of steps) {
+    distanceMeters += step.distanceMeters;
+    timeSeconds += step.timeSeconds;
+  }
+  return { distanceMeters, timeSeconds };
 }
 
 export function computeRouteRemaining(
-  pathRemainingM: number,
+  pathRemainingMeters: number,
   stepRemaining: RouteRemaining,
   routeTotal: RouteRemaining,
 ): RouteRemaining {
-  const distanceM: number = pathRemainingM > 0 ? pathRemainingM : stepRemaining.distanceM;
-  const paceSecPerM: number =
-    routeTotal.distanceM > 0 && routeTotal.timeS > 0
-      ? routeTotal.timeS / routeTotal.distanceM
-      : DEFAULT_PACE_S_PER_M;
-  return { distanceM, timeS: Math.round(distanceM * paceSecPerM) };
+  let distanceMeters: number = stepRemaining.distanceMeters;
+  if (pathRemainingMeters > 0) {
+    distanceMeters = pathRemainingMeters;
+  }
+  let paceSecondsPerMeter: number = DEFAULT_PACE_SECONDS_PER_METER;
+  if (routeTotal.distanceMeters > 0 && routeTotal.timeSeconds > 0) {
+    paceSecondsPerMeter = routeTotal.timeSeconds / routeTotal.distanceMeters;
+  }
+  return { distanceMeters, timeSeconds: Math.round(distanceMeters * paceSecondsPerMeter) };
 }

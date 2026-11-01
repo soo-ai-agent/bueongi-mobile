@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import { colors } from "../../common/lib/theme";
 import { Image, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -10,10 +11,37 @@ import { TOTAL_STEPS, PERMISSION_STEP, GUARDIAN_STEP } from "../lib/onboardingSl
 
 export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
   const {
-    step, header, isInfoStep, permStatus, isPermissionAnswered, guardianName, guardianPhone, changeGuardianName,
-    changeGuardianPhone, goNextInfo, goBack, goToGuardianStep, requestPermission, registerGuardian,
-    completeOnboarding
+    step, header, isIntroStep, permissionStatus, isPermissionAnswered, guardianName,
+    guardianPhone, changeGuardianName, changeGuardianPhone, goNextIntro, goBack, goToGuardianStep,
+    requestPermission, registerGuardian, completeOnboarding
   } = useOnboarding(onComplete);
+
+  const pointCards: ReactElement[] = [];
+  for (const point of header.points) {
+    pointCards.push(
+      <View key={point.title} style={styles.pointCard}>
+        <View style={styles.pointIconWrap}>
+          <Text style={[styles.pointEmoji, { color: point.color }]}>{point.emoji}</Text>
+        </View>
+        <View style={styles.pointTextWrap}>
+          <Text style={styles.pointTitle}>{point.title}</Text>
+          <Text style={styles.pointText}>{point.text}</Text>
+        </View>
+      </View>,
+    );
+  }
+
+  const dots: ReactElement[] = [];
+  for (let index: number = 0; index < TOTAL_STEPS; index += 1) {
+    const isActive: boolean = index === step;
+    const isPast: boolean = index < step;
+    dots.push(
+      <View
+        key={index}
+        style={[styles.dot, isActive && styles.dotActive, isPast && styles.dotPast]}
+      />,
+    );
+  }
 
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
@@ -37,7 +65,7 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
       </Pressable>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        <View style={[styles.heroCircle, header.points && styles.heroCircleCompact]}>
+        <View style={[styles.heroCircle, header.points.length > 0 && styles.heroCircleCompact]}>
           {header.emoji === "🦉" ? (
             <Image source={{ uri: OWL_STATIC_DATA_URI }} style={styles.heroOwl} />
           ) : (
@@ -45,30 +73,16 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
           )}
         </View>
         <Text style={styles.title}>{header.title}</Text>
-        <Text style={styles.desc}>{header.desc}</Text>
+        <Text style={styles.description}>{header.description}</Text>
 
-        {header.points && (
-          <View style={styles.pointsWrap}>
-            {header.points.map((point) => (
-              <View key={point.title} style={styles.pointCard}>
-                <View style={styles.pointIconWrap}>
-                  <Text style={[styles.pointEmoji, { color: point.color }]}>{point.emoji}</Text>
-                </View>
-                <View style={styles.pointTextWrap}>
-                  <Text style={styles.pointTitle}>{point.title}</Text>
-                  <Text style={styles.pointText}>{point.text}</Text>
-                </View>
-              </View>
-            ))}
-          </View>
-        )}
+        {header.points.length > 0 && <View style={styles.pointsWrap}>{pointCards}</View>}
 
-        {step === PERMISSION_STEP && permStatus === PermissionStatus.GRANTED && (
+        {step === PERMISSION_STEP && permissionStatus === PermissionStatus.GRANTED && (
           <View style={styles.permGranted}>
             <Text style={styles.permGrantedText}>✓ 위치 권한이 켜졌어요</Text>
           </View>
         )}
-        {step === PERMISSION_STEP && permStatus === PermissionStatus.DENIED && (
+        {step === PERMISSION_STEP && permissionStatus === PermissionStatus.DENIED && (
           <View style={styles.permDenied}>
             <Text style={styles.permDeniedText}>
               권한이 꺼져 있어요. 나중에 기기 설정에서 위치를 켤 수 있어요.
@@ -99,16 +113,9 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
       </ScrollView>
 
       <View style={styles.footer}>
-        <View style={styles.dots}>
-          {Array.from({ length: TOTAL_STEPS }).map((_, index) => (
-            <View
-              key={index}
-              style={[styles.dot, index === step && styles.dotActive, index < step && styles.dotPast]}
-            />
-          ))}
-        </View>
+        <View style={styles.dots}>{dots}</View>
 
-        {isInfoStep && <PrimaryButton label="다음  ›" onPress={goNextInfo} />}
+        {isIntroStep && <PrimaryButton label="다음  ›" onPress={goNextIntro} />}
 
         {step === PERMISSION_STEP && (
           <View style={styles.footerActions}>
@@ -117,10 +124,10 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
             ) : (
               <PrimaryButton
                 label={
-                  permStatus === PermissionStatus.REQUESTING ? "권한 확인 중…" : "위치 권한 허용"
+                  permissionStatus === PermissionStatus.REQUESTING ? "권한 확인 중…" : "위치 권한 허용"
                 }
                 onPress={requestPermission}
-                disabled={permStatus === PermissionStatus.REQUESTING}
+                disabled={permissionStatus === PermissionStatus.REQUESTING}
               />
             )}
             {!isPermissionAnswered && (

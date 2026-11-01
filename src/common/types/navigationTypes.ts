@@ -6,33 +6,43 @@ export interface SelectedRouteParams {
   destination: NativeDestination;
 }
 
-export interface ArrivedParams {
+interface ArrivedParams {
   destinationName: string;
 }
 
-export interface ConfirmLocationParams {
+interface ConfirmLocationParams {
   destination: NativeDestination;
   manualOrigin?: LatLng;
 }
 
-export interface PlaceSearchParams {
-  saveAs?: { slotId: string; label: string };
-  asOrigin?: boolean;
+interface PlaceSearchParams {
+  saveAs?: { savedPlaceId: string; label: string };
+  isOriginSearch?: boolean;
   currentOrigin?: LatLng;
   keyword?: string;
 }
 
 export interface RouteComparisonParams {
-  destination?: NativeDestination; // merge navigate(출발지만 갱신해 복귀)가 있어 부분 갱신을 허용해야 한다
+  destination?: NativeDestination;
   manualOrigin?: LatLng;
 }
 
+/**
+ * [Root Stack 화면 및 Params 타입 정의]
+ * - 공식문서: https://reactnavigation.org/docs/typescript/?config=static
+ *
+ * - 화면 이름과 Params 타입을 매핑
+ *    - undefined: 전달할 Params 없음
+ *    - Params | undefined: Params 선택 사항
+ *    - Params 타입을 createNativeStackNavigator에 전달하여 타입 검사
+ */
 export type RootStackParamList = {
   Onboarding: undefined;
   Home: undefined;
-  EmergencyContacts: undefined;
+  Guardians: undefined;
   AppLegal: undefined;
   SavedPlaces: undefined;
+
   Navigation: SelectedRouteParams;
   RouteDetail: SelectedRouteParams;
   Arrived: ArrivedParams;

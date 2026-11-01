@@ -48,7 +48,18 @@ describe("공유 세션 API", () => {
     expect(created).toEqual({
       token: "t1", ownerSecret: "s1", shareUrl: "https://x/share/t1", expiresAt: "2026-08-17T12:00:00Z"
     });
+  });
+
+  it("생성 요청은 만료 시간과 예상 도착 시간을 서버 이름으로 보낸다", async () => {
+    stubStatus(200);
+    await createShare(ShareExpiresHours.ONE, 1800);
     expect(sent[0].body).toEqual({ expires_in_hours: 1, eta_seconds: 1800 });
+  });
+
+  it("예상 도착 시간이 없으면 그 키를 아예 보내지 않는다", async () => {
+    stubStatus(200);
+    await createShare(ShareExpiresHours.ONE, 0);
+    expect(sent[0].body).toEqual({ expires_in_hours: 1 });
   });
 
   it("위치 갱신 404 는 만료로 읽는다 — 백그라운드 작업이 이걸 보고 공유를 정리한다", async () => {
@@ -67,14 +78,16 @@ describe("공유 세션 API", () => {
   it("잔여 값을 주면 함께 보낸다", async () => {
     stubStatus(200);
     await updateShareLocation("t1", { lat: 37.5, lng: 127.03 }, "s1", {
-      remainingM: 800, remainingS: 700
+      remainingMeters: 800, remainingSeconds: 700
     });
-    expect(sent[0].body).toMatchObject({ remaining_m: 800, remaining_s: 700 });
+    expect(sent[0].body).toEqual({
+      lat: 37.5, lng: 127.03, owner_secret: "s1", remaining_meters: 800, remaining_seconds: 700
+    });
   });
 
   it("좌표가 범위를 벗어나면 요청조차 보내지 않는다", async () => {
     stubStatus(200);
-    await expect(updateShareLocation("t1", { lat: 991, lng: 127.03 }, "s1")).rejects.toThrow();
+    await expect(updateShareLocation("t1", { lat: 91, lng: 127.03 }, "s1")).rejects.toThrow();
     expect(sent).toHaveLength(0);
   });
 
@@ -92,7 +105,7 @@ describe("공유 세션 API", () => {
         type: MapMarkerType.CCTV, x: 1, y: 2, lat: 37.51, lng: 127.02, name: "CCTV", purpose: "생활방범",
         cameraCount: 2, address: "서울시", phone: ""
       }],
-      type: RouteType.SAFE, totalDistanceM: 1200, totalTimeS: 900
+      type: RouteType.SAFE, totalDistanceMeters: 1200, totalTimeSeconds: 900
     };
 
     await saveShareRoute("t1", "s1", route);
@@ -116,7 +129,7 @@ describe("공유 세션 API", () => {
     stubStatus(404);
     const route: ShareRoute = {
       destination: { name: "집", address: "", lat: 37.56, lng: 126.97 }, path: [], safetySpotMarkers: [],
-      type: RouteType.SAFE, totalDistanceM: 0, totalTimeS: 0
+      type: RouteType.SAFE, totalDistanceMeters: 0, totalTimeSeconds: 0
     };
 
     await expect(saveShareRoute("t1", "s1", route)).rejects.toBeInstanceOf(ShareExpiredError);

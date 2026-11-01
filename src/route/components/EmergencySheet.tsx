@@ -3,32 +3,30 @@ import { useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-conte
 import { spacing } from "../../common/lib/theme";
 import { styles } from "./EmergencySheet.styles";
 import { useDraggableSheet, type DraggableSheet } from "../hooks/useDraggableSheet";
-import type { EmergencyContact } from "../../emergency/types/emergency";
+import type { PrimaryGuardian } from "../../emergency/types/emergency";
 
 interface Props {
-  open: boolean;
+  visible: boolean;
   onClose: () => void;
-  primaryContact: EmergencyContact;
-  hasPrimaryContact: boolean;
+  primaryGuardian: PrimaryGuardian;
   onCall112: () => void;
   onCallGuardian: () => void;
-  onRegisterContact: () => void;
+  onRegisterGuardian: () => void;
 }
 
 export function EmergencySheet({
-  open,
+  visible,
   onClose,
-  primaryContact,
-  hasPrimaryContact,
+  primaryGuardian,
   onCall112,
   onCallGuardian,
-  onRegisterContact,
+  onRegisterGuardian,
 }: Props) {
   const insets: EdgeInsets = useSafeAreaInsets();
-  const sheet: DraggableSheet = useDraggableSheet(open, onClose);
+  const sheet: DraggableSheet = useDraggableSheet(visible, onClose);
 
   return (
-    <Modal visible={open} transparent animationType="none" onRequestClose={sheet.closeWithAnimation}>
+    <Modal visible={visible} transparent animationType="none" onRequestClose={sheet.closeWithAnimation}>
       <Animated.View style={[styles.backdrop, { opacity: sheet.backdropOpacity }]}>
         <Pressable
           style={styles.backdropTouch}
@@ -63,7 +61,7 @@ export function EmergencySheet({
             </View>
           </Pressable>
 
-          {hasPrimaryContact ? (
+          {primaryGuardian.isRegistered ? (
             <Pressable
               onPress={onCallGuardian}
               accessibilityRole="button"
@@ -76,13 +74,13 @@ export function EmergencySheet({
               <View style={styles.guardianBody}>
                 <Text style={styles.guardianTitle}>보호자에게 연락</Text>
                 <Text style={styles.guardianDesc} numberOfLines={1}>
-                  {primaryContact.name}
+                  {primaryGuardian.guardian.name}
                 </Text>
               </View>
             </Pressable>
           ) : (
             <Pressable
-              onPress={onRegisterContact}
+              onPress={onRegisterGuardian}
               accessibilityRole="button"
               accessibilityLabel="보호자 등록하기"
               style={({ pressed }) => [styles.guardianButton, pressed && styles.pressed]}
@@ -92,7 +90,7 @@ export function EmergencySheet({
               </View>
               <View style={styles.guardianBody}>
                 <Text style={styles.guardianTitle}>보호자 등록하기</Text>
-                <Text style={styles.guardianDesc}>긴급 연락처가 없어요</Text>
+                <Text style={styles.guardianDesc}>등록된 보호자가 없어요</Text>
               </View>
             </Pressable>
           )}

@@ -2,7 +2,8 @@ import type { AxiosResponse } from "axios";
 import type { LatLng } from "../../common/types/types";
 import { httpClient } from "../../common/api/httpClient";
 import type {
-  CreateShareResponseDto, SaveShareRouteRequestDto, ShareRouteMarkerRequestDto, ShareWatchingResponseDto
+  CreateShareRequestDto, CreateShareResponseDto, SaveShareRouteRequestDto,
+  ShareRouteMarkerRequestDto, ShareWatchingResponseDto, UpdateShareLocationRequestDto
 } from "../types/dto";
 import { ShareExpiresHours } from "../enums/share";
 import type { CreateShareResponse, ShareRemaining, ShareRoute } from "../types/share";
@@ -24,7 +25,7 @@ export function isShareExpired(share: { expiresAt?: string }, nowMs: number = Da
 }
 
 function isOkStatus(status: number): boolean {
-  return status >= 200 && status < 300;
+  return 200 <= status && status < 300;
 }
 
 /** 공유 API 는 404 를 "만료"라는 값으로 읽어야 해서, 비2xx 도 응답으로 받아 직접 분기한다. */
@@ -44,14 +45,12 @@ export async function createShare(
   expiresInHours: ShareExpiresHours,
   etaSeconds: number,
 ): Promise<CreateShareResponse> {
-  if (expiresInHours !== 1 && expiresInHours !== 2 && expiresInHours !== 3) {
-    throw new Error("공유 만료는 1, 2, 3시간만 허용됩니다");
+  const body: CreateShareRequestDto = { expires_in_hours: expiresInHours };
+  const eta: number = Math.round(etaSeconds);
+  if (eta > 0) {
+    body.eta_seconds = eta;
   }
-  const eta = etaSeconds > 0 ? Math.round(etaSeconds) : 0;
-  const response = await postShare("/share/create", {
-    expires_in_hours: expiresInHours,
-    ...(eta > 0 ? { eta_seconds: eta } : {}),
-  });
+  const response = await postShare("/share/create", body);
   if (!isOkStatus(response.status)) {
     throw new Error(`공유 생성 실패: ${response.status}`);
   }
@@ -71,15 +70,18 @@ export async function updateShareLocation(
   if (Math.abs(location.lat) > 90 || Math.abs(location.lng) > 180) {
     throw new Error("위치 갱신에 유효한 좌표가 필요합니다");
   }
-  const remainingM = remaining?.remainingM ?? 0;
-  const remainingS = remaining?.remainingS ?? 0;
-  const response = await postShare(`/share/${encodeURIComponent(shareToken)}/location`, {
-    lat: location.lat,
-    lng: location.lng,
-    owner_secret: ownerSecret,
-    ...(remainingM > 0 ? { remaining_m: remainingM } : {}),
-    ...(remainingS > 0 ? { remaining_s: remainingS } : {}),
-  });
+  const body: UpdateShareLocationRequestDto = {
+    lat: location.lat, lng: location.lng, owner_secret: ownerSecret
+  };
+  const remainingMeters: number = remaining?.remainingMeters ?? 0;
+  if (remainingMeters > 0) {
+    body.remaining_meters = remainingMeters;
+  }
+  const remainingSeconds: number = remaining?.remainingSeconds ?? 0;
+  if (remainingSeconds > 0) {
+    body.remaining_seconds = remainingSeconds;
+  }
+  const response = await postShare(`/share/${encodeURIComponent(shareToken)}/location`, body);
   if (response.status === 404) {
     throw new ShareExpiredError();
   }
@@ -101,8 +103,8 @@ export async function saveShareRoute(token: string, ownerSecret: string, route: 
     destination: { name: route.destination.name, lat: route.destination.lat, lng: route.destination.lng },
     path: route.path,
     markers,
-    total_distance_m: route.totalDistanceM,
-    total_time_s: route.totalTimeS,
+    total_distance_m: route.totalDistanceMeters,
+    total_time_s: route.totalTimeSeconds,
     type: route.type,
   };
   const response = await postShare(`/share/${encodeURIComponent(shareToken)}/route`, body);

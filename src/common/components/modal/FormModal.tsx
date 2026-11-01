@@ -3,7 +3,7 @@ import { Modal, Pressable, Text, View } from "react-native";
 import { styles } from "./FormModal.styles";
 
 interface Props {
-  open: boolean;
+  visible: boolean;
   title: string;
   submitText: string;
   cancelText: string;
@@ -13,7 +13,7 @@ interface Props {
 }
 
 export function FormModal({
-  open,
+  visible,
   title,
   submitText,
   cancelText,
@@ -22,7 +22,7 @@ export function FormModal({
   children,
 }: Props) {
   return (
-    <Modal visible={open} transparent animationType="fade" onRequestClose={onCancel}>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
       <Pressable style={styles.backdrop} onPress={onCancel} accessibilityLabel={cancelText}>
         <Pressable style={styles.dialog} onPress={() => {}} accessibilityLabel={title}>
           <Text style={styles.title}>{title}</Text>

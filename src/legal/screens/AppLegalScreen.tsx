@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -8,6 +9,16 @@ import { styles } from "./AppLegalScreen.styles";
 type Props = NativeStackScreenProps<RootStackParamList, "AppLegal">;
 
 export function AppLegalScreen({ navigation }: Props) {
+  const licenseRows: ReactElement[] = [];
+  for (const row of OSS_LICENSES) {
+    licenseRows.push(
+      <View key={row.name} style={styles.itemRow}>
+        <Text style={styles.itemName}>{row.name} {row.version}</Text>
+        <Text style={styles.itemLicense}>{row.license}</Text>
+      </View>,
+    );
+  }
+
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
@@ -38,7 +49,7 @@ export function AppLegalScreen({ navigation }: Props) {
             (공공누리 출처표시){"\n"}
             • 아동안전지킴이집: 안전Dream 안전지도 [자료 출처: 경찰청]{"\n"}
             • 광고: Google AdMob — 광고 식별자가 광고 제공에 사용될 수 있어요.{"\n"}
-            • 지도의 부엉이 애니메이션: Google Noto Animated Emoji (CC BY 4.0){"\n"}
+            • 부엉이 그림: Google Noto Animated Emoji (CC BY 4.0){"\n"}
             • 위치 공유 시 현재 위치가 부엉이 서버로 전송되며, 공유 만료 후 조회할 수 없어요.
           </Text>
         </View>
@@ -48,12 +59,7 @@ export function AppLegalScreen({ navigation }: Props) {
           <Text style={styles.body}>
             이 앱은 아래 오픈소스 소프트웨어를 사용하며, 각 라이선스 조건을 따릅니다.
           </Text>
-          {OSS_LICENSES.map((row) => (
-            <View key={row.name} style={styles.itemRow}>
-              <Text style={styles.itemName}>{row.name} {row.version}</Text>
-              <Text style={styles.itemLicense}>{row.license}</Text>
-            </View>
-          ))}
+          {licenseRows}
         </View>
       </ScrollView>
     </SafeAreaView>

@@ -7,13 +7,13 @@ import { AppTab } from "../../common/enums/navigation";
 import { SavedPlacesSection } from "../components/SavedPlacesSection";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { styles } from "./SavedPlacesScreen.styles";
-import type { SavedPlaceSlot } from "../types/place";
+import type { SavedPlace } from "../types/place";
 
 type Props = NativeStackScreenProps<RootStackParamList, "SavedPlaces">;
 
 export function SavedPlacesScreen({ navigation }: Props) {
-  const registerPlace = (slot: SavedPlaceSlot): void => {
-    navigation.navigate("PlaceSearch", { saveAs: { slotId: slot.id, label: slot.label } });
+  const registerPlace = (savedPlace: SavedPlace): void => {
+    navigation.navigate("PlaceSearch", { saveAs: { savedPlaceId: savedPlace.id, label: savedPlace.label } });
   };
 
   return (
@@ -27,7 +27,7 @@ export function SavedPlacesScreen({ navigation }: Props) {
         >
           <Text style={styles.headerButtonText}>‹</Text>
         </Pressable>
-        <Text style={styles.headerTitle}>자주 가는 장소</Text>
+        <Text style={styles.headerTitle}>저장한 장소</Text>
         <View style={styles.headerButton} />
       </View>
 

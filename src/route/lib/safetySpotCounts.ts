@@ -1,5 +1,5 @@
 import { MapMarkerType } from "../../common/enums/map";
-import type { RouteMapPoi } from "../../common/types/types";
+import type { RouteMarker } from "../../common/types/types";
 
 export interface SafetySpotCount {
   type: MapMarkerType;
@@ -16,7 +16,7 @@ const COUNTED: { type: MapMarkerType; label: string }[] = [
   { type: MapMarkerType.SECURITY_LAMP, label: "보안등" },
 ];
 
-export function countSafetySpots(markers: RouteMapPoi[]): SafetySpotCount[] {
+export function countSafetySpots(markers: RouteMarker[]): SafetySpotCount[] {
   const counts: SafetySpotCount[] = [];
   for (const spot of COUNTED) {
     let count: number = 0;

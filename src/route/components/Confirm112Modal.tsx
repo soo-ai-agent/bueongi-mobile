@@ -2,14 +2,14 @@ import { Modal, Pressable, Text, View } from "react-native";
 import { styles } from "./Confirm112Modal.styles";
 
 interface Props {
-  open: boolean;
+  visible: boolean;
   onCancel: () => void;
   onCall: () => void;
 }
 
-export function Confirm112Modal({ open, onCancel, onCall }: Props) {
+export function Confirm112Modal({ visible, onCancel, onCall }: Props) {
   return (
-    <Modal visible={open} transparent animationType="fade" onRequestClose={onCancel}>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
       <Pressable style={styles.backdrop} onPress={onCancel}>
         <Pressable
           style={styles.dialog}

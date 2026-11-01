@@ -16,10 +16,6 @@ export const styles = StyleSheet.create({
     color: colors.textSoft, fontSize: 32, lineHeight: 32, fontWeight: "600"
   },
   headerTitle: { color: colors.text, fontSize: 18, fontWeight: "700" },
-  adSlot: {
-    position: "absolute", left: 0, right: 0, bottom: TAB_BAR_HEIGHT
-  },
-  scrollContent: {
-    paddingHorizontal: spacing(6), paddingVertical: spacing(8), paddingBottom: spacing(36)
-  },
+  adSlot: { marginBottom: TAB_BAR_HEIGHT },
+  scrollContent: { paddingHorizontal: spacing(6), paddingVertical: spacing(8) },
 });

@@ -4,7 +4,7 @@ import type { LatLng, NativeDestination, RouteOption } from "../../common/types/
 import { SafetyPreference, RouteSearchMessages } from "../enums/routeSearch";
 interface SafeRoutesState {
   routeOptions: RouteOption[];
-  routesLoading: boolean;
+  isRoutesLoading: boolean;
   routesError: string;
   reload: () => void;
 }
@@ -13,14 +13,14 @@ export function useSafeRoutes(
   destination: NativeDestination | undefined,
   canRequestRoute: boolean,
 ): SafeRoutesState {
-  const enabled: boolean = Boolean(origin && destination && canRequestRoute);
+  const isQueryEnabled: boolean = Boolean(origin && destination && canRequestRoute);
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["safe-routes", origin, destination],
     queryFn: ({ signal }) =>
       fetchSafeRoutes(origin as LatLng, destination as NativeDestination, {
         safetyPreference: SafetyPreference.SAFE, signal
       }),
-    enabled,
+    enabled: isQueryEnabled,
   });
 
   const routeOptions: RouteOption[] = data ?? [];
@@ -29,13 +29,13 @@ export function useSafeRoutes(
     routesError = RouteSearchMessages.UNAVAILABLE;
   } else if (isError) {
     routesError = RouteSearchMessages.LOAD_FAILED;
-  } else if (enabled && !isLoading && routeOptions.length === 0) {
+  } else if (isQueryEnabled && !isLoading && routeOptions.length === 0) {
     routesError = RouteSearchMessages.NOT_FOUND;
   }
 
   return {
     routeOptions,
-    routesLoading: enabled && isLoading,
+    isRoutesLoading: isQueryEnabled && isLoading,
     routesError,
     reload: () => void refetch(),
   };

@@ -1,82 +1,55 @@
-import { NavigationContainer } from "@react-navigation/native";
-import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import { SafeAreaProvider, initialWindowMetrics } from "react-native-safe-area-context";
-import { StatusBar } from "expo-status-bar";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { OnboardingScreen } from "./src/onboarding/screens/OnboardingScreen";
-import { HomeScreen } from "./src/home/screens/HomeScreen";
-import { EmergencyContactScreen } from "./src/emergency/screens/EmergencyContactScreen";
-import { SavedPlacesScreen } from "./src/place/screens/SavedPlacesScreen";
-import { ArrivalCompleteScreen } from "./src/route/screens/ArrivalCompleteScreen";
-import { ConfirmLocationScreen } from "./src/route/screens/ConfirmLocationScreen";
-import { PlaceSearchScreen } from "./src/place/screens/PlaceSearchScreen";
-import { RouteComparisonScreen } from "./src/route/screens/RouteComparisonScreen";
-import { RouteDetailScreen } from "./src/route/screens/RouteDetailScreen";
-import { NavigationScreen } from "./src/route/screens/NavigationScreen";
-import { SplashScreen } from "./src/app/components/SplashScreen";
-import { colors } from "./src/common/lib/theme";
-import type { RootStackParamList } from "./src/common/types/navigationTypes";
+import { JSX, useEffect } from "react";
+import * as ExpoSplashScreen from "expo-splash-screen";
+import { Providers } from "./src/app/Providers";
+import { Router } from "./src/app/Router";
+import { SplashScreen } from "./src/splash/components/SplashScreen";
+import { useLoadAppInfo } from "./src/splash/hooks/useLoadAppInfo";
+import { useOnboardingStatus } from "./src/onboarding/hooks/useOnboardingStatus";
+import { useSplashDelay } from "./src/splash/hooks/useSplashDelay";
+import { AppInfoStatus } from "./src/splash/enums/appInfo";
+import { getVersionLine } from "./src/splash/services/versionLine";
+import "./src/app/lib/prepareApp";
 import "./src/share/api/backgroundShareLocation";
-import { AppLegalScreen } from "./src/legal/screens/AppLegalScreen";
-import { ConfirmDialogHost } from "./src/app/components/ConfirmDialogHost";
-import { useAppStartup, type AppStartup } from "./src/app/hooks/useAppStartup";
 
-const Stack = createNativeStackNavigator<RootStackParamList>();
+/**
+ * 공식문서: 리소스를 가져오는 동안 스플래시 화면을 표시 상태로 유지하세요
+ * https://docs.expo.dev/versions/v54.0.0/sdk/splash-screen/#splashscreenpreventautohideasync
+ */
+void ExpoSplashScreen.preventAutoHideAsync();
 
-const queryClient = new QueryClient({
-  defaultOptions: { queries: { retry: false } },
-});
+export default function App(): JSX.Element {
+  // 화면이 단일책임 훅들을 직접 조립한다.
+  const { appInfo, loadAppInfo } = useLoadAppInfo();
+  const { isComplete, loadOnboardingStatus, completeOnboarding } = useOnboardingStatus();
+  const isSplashDelayDone: boolean = useSplashDelay();
 
-export default function App() {
-  const startup: AppStartup = useAppStartup();
+  useEffect(() => {
+    void loadAppInfo();
+    void loadOnboardingStatus();
+  }, [loadAppInfo, loadOnboardingStatus]);
 
-  if (!startup.initialRoute) {
+  // 준비 = 서버 확인 성공 + 스플래시 최소 노출(3초, 제품 결정)
+  const isReady: boolean = appInfo.status === AppInfoStatus.SUCCESS && isSplashDelayDone;
+
+  if (!isReady) {
+    const retry = (): void => {
+      void loadAppInfo();
+      void loadOnboardingStatus();
+    };
     return (
-      <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-        <StatusBar style="light" />
+      <Providers>
         <SplashScreen
-          infoLine={startup.infoLine}
-          serverUnreachable={startup.serverUnreachable}
-          onRetry={startup.retry}
+          versionLine={getVersionLine(appInfo)}
+          isUnreachable={appInfo.status === AppInfoStatus.FAILED}
+          onRetry={retry}
         />
-      </SafeAreaProvider>
+      </Providers>
     );
   }
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-        <StatusBar style="light" />
-        <NavigationContainer>
-          <Stack.Navigator
-            initialRouteName={startup.initialRoute}
-            screenOptions={{
-              headerShown: false,
-              contentStyle: { backgroundColor: colors.bg },
-              animation: "none",
-            }}
-          >
-            <Stack.Screen name="Onboarding">
-              {({ navigation }) => (
-                <OnboardingScreen
-                  onComplete={() => navigation.reset({ index: 0, routes: [{ name: "Home" }] })}
-                />
-              )}
-            </Stack.Screen>
-            <Stack.Screen name="Home" component={HomeScreen} />
-            <Stack.Screen name="Navigation" component={NavigationScreen} />
-            <Stack.Screen name="EmergencyContacts" component={EmergencyContactScreen} />
-            <Stack.Screen name="SavedPlaces" component={SavedPlacesScreen} />
-            <Stack.Screen name="AppLegal" component={AppLegalScreen} />
-            <Stack.Screen name="Arrived" component={ArrivalCompleteScreen} />
-            <Stack.Screen name="ConfirmLocation" component={ConfirmLocationScreen} />
-            <Stack.Screen name="PlaceSearch" component={PlaceSearchScreen} />
-            <Stack.Screen name="RouteComparison" component={RouteComparisonScreen} />
-            <Stack.Screen name="RouteDetail" component={RouteDetailScreen} />
-          </Stack.Navigator>
-        </NavigationContainer>
-        <ConfirmDialogHost />
-      </SafeAreaProvider>
-    </QueryClientProvider>
+    <Providers>
+      <Router isOnboarded={isComplete} onComplete={completeOnboarding} />
+    </Providers>
   );
 }

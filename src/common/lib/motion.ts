@@ -1,22 +1,22 @@
 import type { LatLng } from "../types/types";
-import { haversineMeters } from "../utils/geo";
+import { metersBetween } from "../utils/geo";
 
-const MAX_GAP_S: number = 30;
+const MAX_GAP_SECONDS: number = 30;
 
-export interface SpeedInput {
+interface SpeedInput {
   /** Android 는 속도를 모르면 0 을 주므로 0 은 모름으로 다룬다. */
-  reportedMps: number | undefined;
+  reportedMetersPerSecond: number;
   previous: LatLng | undefined;
   current: LatLng;
-  elapsedS: number;
+  elapsedSeconds: number;
 }
 
-export function resolveSpeedMps(input: SpeedInput): number {
-  if (input.reportedMps !== undefined && input.reportedMps > 0) {
-    return input.reportedMps;
+export function pickSpeedMetersPerSecond(input: SpeedInput): number {
+  if (input.reportedMetersPerSecond > 0) {
+    return input.reportedMetersPerSecond;
   }
-  if (!input.previous || input.elapsedS <= 0 || input.elapsedS > MAX_GAP_S) {
+  if (!input.previous || input.elapsedSeconds <= 0 || input.elapsedSeconds > MAX_GAP_SECONDS) {
     return 0;
   }
-  return haversineMeters(input.previous, input.current) / input.elapsedS;
+  return metersBetween(input.previous, input.current) / input.elapsedSeconds;
 }

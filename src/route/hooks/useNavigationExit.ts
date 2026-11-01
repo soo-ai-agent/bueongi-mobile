@@ -1,20 +1,19 @@
 import { useCallback } from "react";
 import { BackHandler } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
-import { showConfirm } from "../../common/lib/confirmDialog";
+import { notify } from "../../common/lib/notify";
 import { NavigationExitMessages } from "../enums/navigation";
 
 export function useNavigationExit(exit: () => void): { confirmExit: () => void } {
   const confirmExit = useCallback((): void => {
-    void showConfirm({
-      icon: "🚪",
+    void notify.confirm({
       title: NavigationExitMessages.TITLE,
       body: NavigationExitMessages.BODY,
       confirmText: NavigationExitMessages.LEAVE,
       cancelText: NavigationExitMessages.STAY,
-      destructive: true,
-    }).then((confirmed) => {
-      if (confirmed) {
+      isDestructive: true,
+    }).then((isConfirmed) => {
+      if (isConfirmed) {
         exit();
       }
     });

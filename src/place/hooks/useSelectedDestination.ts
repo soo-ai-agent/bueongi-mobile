@@ -17,14 +17,14 @@ export function useSelectedDestination(paramDestination: NativeDestination | und
       setDestination(paramDestination);
       return;
     }
-    let active: boolean = true;
-    loadSelectedDestination().then((loaded) => {
-      if (active && loaded) {
+    let isActive: boolean = true;
+    void loadSelectedDestination().then((loaded) => {
+      if (isActive && loaded) {
         setDestination(loaded);
       }
     });
     return () => {
-      active = false;
+      isActive = false;
     };
   }, [paramDestination]);
 

@@ -1,4 +1,4 @@
-/** 위 부엉이(🦉 Noto, CC BY 4.0)의 첫 프레임 정지 webp. */
+/** 앱의 부엉이 한 장(🦉 Noto, CC BY 4.0) — 지도 WebView 는 RN 자산 경로를 못 읽어 data URI 로 둔다. */
 export const OWL_STATIC_DATA_URI: string =
   "data:image/webp;base64," +
   "UklGRs4OAABXRUJQVlA4WAoAAAAQAAAAfwAAfwAAQUxQSPkDAAABoIVt+zk3+npF9WQa26xtzSS1bevI9tq2k65txUlt20Ym" +

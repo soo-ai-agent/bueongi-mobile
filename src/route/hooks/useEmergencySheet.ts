@@ -1,0 +1,67 @@
+import { useState } from "react";
+import type { PrimaryGuardian } from "../../emergency/types/emergency";
+
+const EMERGENCY_NUMBER: string = "112";
+
+interface EmergencySheetParams {
+  primaryGuardian: PrimaryGuardian;
+  callPhone: (phone: string) => Promise<void>;
+  goToGuardians: () => void;
+}
+
+export interface EmergencySheetState {
+  isEmergencyOpen: boolean;
+  openEmergency: () => void;
+  closeEmergency: () => void;
+  is112ConfirmOpen: boolean;
+  open112Confirm: () => void;
+  close112Confirm: () => void;
+  handleCall112: () => Promise<void>;
+  handleCallGuardian: () => Promise<void>;
+  handleRegisterGuardian: () => void;
+}
+
+export function useEmergencySheet({
+  primaryGuardian, callPhone, goToGuardians
+}: EmergencySheetParams): EmergencySheetState {
+  const [isEmergencyOpen, setIsEmergencyOpen] = useState(false);
+  const [is112ConfirmOpen, setIs112ConfirmOpen] = useState(false);
+
+  const openEmergency = (): void => {
+    setIs112ConfirmOpen(false);
+    setIsEmergencyOpen(true);
+  };
+
+  const closeEmergency = (): void => {
+    setIsEmergencyOpen(false);
+    setIs112ConfirmOpen(false);
+  };
+
+  const open112Confirm = (): void => {
+    setIs112ConfirmOpen(true);
+  };
+
+  const close112Confirm = (): void => {
+    setIs112ConfirmOpen(false);
+  };
+
+  const handleCall112 = async (): Promise<void> => {
+    setIs112ConfirmOpen(false);
+    await callPhone(EMERGENCY_NUMBER);
+  };
+  const handleCallGuardian = async (): Promise<void> => {
+    if (!primaryGuardian.isRegistered) {
+      return;
+    }
+    await callPhone(primaryGuardian.guardian.phone);
+  };
+  const handleRegisterGuardian = (): void => {
+    setIsEmergencyOpen(false);
+    goToGuardians();
+  };
+
+  return {
+    isEmergencyOpen, openEmergency, closeEmergency, is112ConfirmOpen, open112Confirm,
+    close112Confirm, handleCall112, handleCallGuardian, handleRegisterGuardian
+  };
+}

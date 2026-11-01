@@ -17,7 +17,9 @@ Kakao 지도만 `KakaoMapView` 내부의 제한된 WebView를 사용한다.
 
 ## 구조
 
-- `App.tsx` — 네이티브 화면 스택(`<Stack.Screen>`)을 구성한다.
+- `App.tsx` — 시작 처리(`useAppStartup`) 결과에 따라 스플래시와 화면 스택 중 하나를 띄운다.
+- `src/app/Providers.tsx` — 앱 전체를 감싸는 provider(React Query·안전 영역)와 상태 표시줄.
+- `src/app/Router.tsx` — 네이티브 화면 스택(`<Stack.Screen>`)을 구성한다.
 - `src/app` — 앱 시작 처리(`useAppStartup`)·스플래시·확인 대화상자 호스트·앱 정보 조회. 어떤 도메인도 아니다.
 - `src/<도메인>` — `home`·`place`·`route`·`share`·`emergency`·`onboarding`·`legal`. 도메인마다 `screens`·`components`·`hooks`·`services`·`api`·`lib`·`types`·`enums` 를 필요한 만큼 갖는다. 기기 저장(AsyncStorage)도 그 도메인의 `api/*Storage.ts` 에 있다.
 - `src/common` — 여러 도메인이 쓰는 것만(Kakao 지도·위치·HTTP 클라이언트·알림·테마·광고).

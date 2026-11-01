@@ -30,7 +30,7 @@ export const styles = StyleSheet.create({
     color: colors.text, fontSize: 24, fontWeight: "800", textAlign: "center", lineHeight: 30,
     marginBottom: spacing(4)
   },
-  desc: { color: colors.textSoft, fontSize: 17, textAlign: "center", lineHeight: 26 },
+  description: { color: colors.textSoft, fontSize: 17, textAlign: "center", lineHeight: 26 },
   pointsWrap: {
     marginTop: spacing(5), width: "100%", maxWidth: 340, gap: spacing(3)
   },

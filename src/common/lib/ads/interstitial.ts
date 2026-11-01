@@ -1,20 +1,20 @@
 import type { InterstitialAd } from "react-native-google-mobile-ads";
-import { getAdMob } from "./admob";
-import { resolveAdUnitId } from "./adUnit";
+import { getAdMob, type AdMobModule } from "./admob";
+import { pickAdUnitId } from "./adUnit";
 import { ADMOB_INTERSTITIAL_ID } from "../config";
 
 let ad: InterstitialAd | undefined;
-let loaded: boolean = false;
-let showing: boolean = false;
+let isLoaded: boolean = false;
+let isShowing: boolean = false;
 function ensureAd(): InterstitialAd | undefined {
   if (ad) {
     return ad;
   }
-  const admob = getAdMob();
+  const admob: AdMobModule | undefined = getAdMob();
   if (!admob) {
     return undefined;
   }
-  const adUnitId: string = resolveAdUnitId(ADMOB_INTERSTITIAL_ID, admob.TestIds.INTERSTITIAL);
+  const adUnitId: string = pickAdUnitId(ADMOB_INTERSTITIAL_ID, admob.TestIds.INTERSTITIAL);
   if (!adUnitId) {
     return undefined;
   }
@@ -22,11 +22,11 @@ function ensureAd(): InterstitialAd | undefined {
     requestNonPersonalizedAdsOnly: true,
   });
   created.addAdEventListener(admob.AdEventType.LOADED, () => {
-    loaded = true;
+    isLoaded = true;
   });
   created.addAdEventListener(admob.AdEventType.CLOSED, () => {
-    loaded = false;
-    showing = false;
+    isLoaded = false;
+    isShowing = false;
     try {
       created.load();
     } catch {
@@ -34,15 +34,15 @@ function ensureAd(): InterstitialAd | undefined {
     }
   });
   created.addAdEventListener(admob.AdEventType.ERROR, () => {
-    loaded = false;
+    isLoaded = false;
   });
   ad = created;
   return created;
 }
 export function preloadInterstitial(): void {
   try {
-    const instance = ensureAd();
-    if (instance && !loaded) {
+    const instance: InterstitialAd | undefined = ensureAd();
+    if (instance && !isLoaded) {
       instance.load();
     }
   } catch {
@@ -51,11 +51,11 @@ export function preloadInterstitial(): void {
 }
 export function showInterstitial(): void {
   try {
-    if (loaded && ad && !showing) {
-      showing = true;
+    if (isLoaded && ad && !isShowing) {
+      isShowing = true;
       ad.show();
     }
   } catch {
-    showing = false;
+    isShowing = false;
   }
 }

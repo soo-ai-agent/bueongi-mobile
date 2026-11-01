@@ -2,21 +2,22 @@ import { Pressable, Text, View } from "react-native";
 import { spacing } from "../../common/lib/theme";
 import { SafeAreaView, useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { KakaoMapView } from "../../common/components/map/KakaoMapView";
+import { KakaoMapView } from "../../map/components/KakaoMapView";
 import { MapBackButton } from "../components/MapBackButton";
 import { styles } from "./ConfirmLocationScreen.styles";
 
 import type { RootStackParamList } from "../../common/types/navigationTypes";
+import type { LatLng, NativeDestination } from "../../common/types/types";
 import { MapMarkerType } from "../../common/enums/map";
 import { MapBackButtonSize } from "../enums/mapBackButton";
 type Props = NativeStackScreenProps<RootStackParamList, "ConfirmLocation">;
 
 export function ConfirmLocationScreen({ navigation, route }: Props) {
   const insets: EdgeInsets = useSafeAreaInsets();
-  const destination = route.params.destination;
-  const manualOrigin = route.params.manualOrigin;
+  const destination: NativeDestination = route.params.destination;
+  const manualOrigin: LatLng | undefined = route.params.manualOrigin;
 
-  const center = { lat: destination.lat, lng: destination.lng };
+  const center: LatLng = { lat: destination.lat, lng: destination.lng };
 
   return (
     <View style={styles.root}>
@@ -51,12 +52,13 @@ export function ConfirmLocationScreen({ navigation, route }: Props) {
             </View>
           </View>
           <Pressable
-            onPress={() =>
-              navigation.navigate("RouteComparison", {
-                destination,
-                ...(manualOrigin ? { manualOrigin } : {}),
-              })
-            }
+            onPress={() => {
+              if (manualOrigin) {
+                navigation.navigate("RouteComparison", { destination, manualOrigin });
+              } else {
+                navigation.navigate("RouteComparison", { destination });
+              }
+            }}
             accessibilityRole="button"
             style={({ pressed }) => [styles.cta, pressed && styles.pressed]}
           >

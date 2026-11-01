@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { colors } from "../../common/lib/theme";
 import type { NativeDestination } from "../../common/types/types";
@@ -7,24 +8,24 @@ import { styles } from "./PlaceResults.styles";
 export function PlaceResults({
   keyword,
   results,
-  searching,
-  problem,
-  unavailable,
+  isSearching,
+  hasSearchFailed,
+  isSearchUnavailable,
   onRetry,
   onSelect,
 }: {
   keyword: string;
   results: NativeDestination[];
-  searching: boolean;
-  problem: boolean;
-  unavailable: boolean;
+  isSearching: boolean;
+  hasSearchFailed: boolean;
+  isSearchUnavailable: boolean;
   onRetry: () => void;
   onSelect: (place: NativeDestination) => void;
 }) {
-  if ((unavailable || problem) && results.length === 0) {
+  if ((isSearchUnavailable || hasSearchFailed) && results.length === 0) {
     let title: string;
     let description: string;
-    if (unavailable) {
+    if (isSearchUnavailable) {
       title = "지금은 장소 검색을 쓸 수 없어요";
       description = "서버가 장소 검색을 제공하지 못하는 상태예요. 잠시 후에도 계속되면 관리자에게 문의해 주세요.";
     } else {
@@ -46,7 +47,7 @@ export function PlaceResults({
       </View>
     );
   }
-  if (searching && results.length === 0) {
+  if (isSearching && results.length === 0) {
     return (
       <View style={styles.stateBox}>
         <ActivityIndicator size="small" color={colors.blue} />
@@ -55,15 +56,19 @@ export function PlaceResults({
     );
   }
   if (results.length > 0) {
+    const rows: ReactElement[] = [];
+    for (const place of results) {
+      rows.push(
+        <PlaceResultRow
+          key={`${place.name}|${place.lat},${place.lng}`}
+          place={place}
+          onPress={() => onSelect(place)}
+        />
+      );
+    }
     return (
       <View style={styles.resultList}>
-        {results.map((place) => (
-          <PlaceResultRow
-            key={`${place.name}|${place.lat},${place.lng}`}
-            place={place}
-            onPress={() => onSelect(place)}
-          />
-        ))}
+        {rows}
       </View>
     );
   }
