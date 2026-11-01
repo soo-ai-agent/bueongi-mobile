@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { act, create } from "react-test-renderer";
-import { AppInfoStatus } from "../../src/splash/enums/appInfo";
+import { AppInfoStatus, AppUpdateRequirement } from "../../src/splash/enums/appInfo";
 import type { AppInfoResult } from "../../src/splash/types/appInfo";
 import App from "../../App";
 
@@ -8,6 +8,7 @@ import App from "../../App";
 let mockResult: AppInfoResult = { status: AppInfoStatus.FAILED };
 let mockRouterProps: { isOnboarded: boolean } | undefined;
 let mockSplashProps: { isUnreachable: boolean; onRetry: () => void } | undefined;
+let mockUpdateRequiredProps: { onOpenStore: () => void } | undefined;
 
 jest.mock("../../src/splash/services/appInfo", () => ({
   getAppInfo: () => Promise.resolve(mockResult),
@@ -33,6 +34,12 @@ jest.mock("../../src/splash/components/SplashScreen", () => ({
     return null;
   },
 }));
+jest.mock("../../src/splash/components/UpdateRequiredScreen", () => ({
+  UpdateRequiredScreen: (props: { onOpenStore: () => void }) => {
+    mockUpdateRequiredProps = props;
+    return null;
+  },
+}));
 jest.mock("../../src/app/lib/prepareApp", () => ({}));
 jest.mock("../../src/share/api/backgroundShareLocation", () => ({}));
 jest.mock("expo-splash-screen", () => ({
@@ -53,6 +60,7 @@ beforeEach(() => {
   jest.useFakeTimers();
   mockRouterProps = undefined;
   mockSplashProps = undefined;
+  mockUpdateRequiredProps = undefined;
 });
 
 afterEach(() => {
@@ -61,7 +69,7 @@ afterEach(() => {
 
 describe("앱 진입 관문", () => {
   it("서버 정보를 받으면 첫 화면으로 들어간다", async () => {
-    mockResult = { status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3" };
+    mockResult = { status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3", updateRequirement: AppUpdateRequirement.NONE };
 
     await bootApp();
 
@@ -93,12 +101,24 @@ describe("앱 진입 관문", () => {
     if (!mockSplashProps) {
       throw new Error("스플래시가 그려지지 않았다");
     }
-    mockResult = { status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3" };
+    mockResult = { status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3", updateRequirement: AppUpdateRequirement.NONE };
     const onRetry: () => void = mockSplashProps.onRetry;
     await act(async () => {
       onRetry();
     });
 
     expect(mockRouterProps).toBeDefined();
+  });
+
+  it("지원이 끝난 버전이면 첫 화면 대신 업데이트 화면을 막아 세운다", async () => {
+    mockResult = {
+      status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3",
+      updateRequirement: AppUpdateRequirement.FORCE
+    };
+
+    await bootApp();
+
+    expect(mockRouterProps).toBeUndefined();
+    expect(mockUpdateRequiredProps).toBeDefined();
   });
 });

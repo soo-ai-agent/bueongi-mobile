@@ -3,10 +3,13 @@ import * as ExpoSplashScreen from "expo-splash-screen";
 import { Providers } from "./src/app/Providers";
 import { Router } from "./src/app/Router";
 import { SplashScreen } from "./src/splash/components/SplashScreen";
+import { UpdateRequiredScreen } from "./src/splash/components/UpdateRequiredScreen";
 import { useLoadAppInfo } from "./src/splash/hooks/useLoadAppInfo";
+import { useOpenStore } from "./src/splash/hooks/useOpenStore";
+import { useUpdateNotice } from "./src/splash/hooks/useUpdateNotice";
 import { useOnboardingStatus } from "./src/onboarding/hooks/useOnboardingStatus";
 import { useSplashDelay } from "./src/splash/hooks/useSplashDelay";
-import { AppInfoStatus } from "./src/splash/enums/appInfo";
+import { AppInfoStatus, AppUpdateRequirement } from "./src/splash/enums/appInfo";
 import { getVersionLine } from "./src/splash/services/versionLine";
 import "./src/app/lib/prepareApp";
 import "./src/share/api/backgroundShareLocation";
@@ -22,6 +25,8 @@ export default function App(): JSX.Element {
   const { appInfo, loadAppInfo } = useLoadAppInfo();
   const { isComplete, loadOnboardingStatus, completeOnboarding } = useOnboardingStatus();
   const isSplashDelayDone: boolean = useSplashDelay();
+  const { openStore } = useOpenStore();
+  useUpdateNotice(appInfo, openStore);
 
   useEffect(() => {
     void loadAppInfo();
@@ -43,6 +48,15 @@ export default function App(): JSX.Element {
           isUnreachable={appInfo.status === AppInfoStatus.FAILED}
           onRetry={retry}
         />
+      </Providers>
+    );
+  }
+
+  // isReady 가 SUCCESS 를 보장하지만, 판별 union 좁히기는 다시 status 로 한다.
+  if (appInfo.status === AppInfoStatus.SUCCESS && appInfo.updateRequirement === AppUpdateRequirement.FORCE) {
+    return (
+      <Providers>
+        <UpdateRequiredScreen onOpenStore={() => void openStore()} />
       </Providers>
     );
   }

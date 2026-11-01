@@ -4,6 +4,12 @@ export enum AppInfoStatus {
   FAILED = "FAILED",
 }
 
+export enum AppUpdateRequirement {
+  FORCE = "FORCE",
+  RECOMMEND = "RECOMMEND",
+  NONE = "NONE",
+}
+
 export enum AppInfoLabel {
   APP = "App",
   SERVER = "Server",

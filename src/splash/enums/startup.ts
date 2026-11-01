@@ -4,3 +4,13 @@ export enum StartupMessages {
   RETRY = "다시 시도",
 }
 
+export enum UpdateMessages {
+  FORCE_TITLE = "새 버전 업데이트가 필요해요",
+  FORCE_BODY = "지금 버전은 더 이상 지원되지 않아요. 스토어에서 업데이트한 뒤 다시 열어 주세요.",
+  GO_TO_STORE = "스토어로 이동",
+  RECOMMEND_TITLE = "새 버전이 나왔어요",
+  RECOMMEND_BODY = "더 안정적인 새 버전으로 업데이트할 수 있어요.",
+  RECOMMEND_CONFIRM = "업데이트",
+  RECOMMEND_LATER = "나중에",
+  STORE_OPEN_FAILED = "스토어를 열지 못했어요. 스토어에서 '부엉이'를 검색해 주세요.",
+}
