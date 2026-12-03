@@ -18,10 +18,10 @@ export async function getAppInfo(): Promise<AppInfoResult> {
 }
 
 function judgeUpdateRequirement(info: ServerInfo): AppUpdateRequirement {
-  if (isVersionBefore(APP_VERSION, info.minSupportedAppVersion ?? "")) {
+  if (isVersionBefore(APP_VERSION, info.minVersion ?? "")) {
     return AppUpdateRequirement.FORCE;
   }
-  if (isVersionBefore(APP_VERSION, info.latestAppVersion ?? "")) {
+  if (isVersionBefore(APP_VERSION, info.latestVersion ?? "")) {
     return AppUpdateRequirement.RECOMMEND;
   }
   return AppUpdateRequirement.NONE;

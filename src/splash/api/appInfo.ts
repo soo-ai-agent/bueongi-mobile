@@ -5,8 +5,8 @@ const APP_INFO_PATH: string = "/api/app-info";
 
 export interface ServerInfo {
   serverVersion?: string;
-  minSupportedAppVersion?: string;
-  latestAppVersion?: string;
+  minVersion?: string;
+  latestVersion?: string;
   ipCountryCode?: string;
 }
 
