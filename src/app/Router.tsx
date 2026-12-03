@@ -23,12 +23,7 @@ import type { RootStackParamList } from "../common/types/navigationTypes";
  **/
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
-interface Props {
-  isOnboarded: boolean;
-  onComplete: () => void;
-}
-
-export function Router({ isOnboarded, onComplete }: Props) {
+export function Router({ isOnboarded, onComplete }: { isOnboarded: boolean; onComplete: () => void }) {
   return (
     <NavigationContainer>
       <Stack.Navigator
