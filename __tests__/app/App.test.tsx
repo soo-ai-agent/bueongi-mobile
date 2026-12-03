@@ -10,6 +10,7 @@ let mockResult: AppInfoResult = { status: AppInfoStatus.FAILED };
 const SEOUL = { lat: 37.5665, lng: 126.978 };
 const TOKYO = { lat: 35.6762, lng: 139.6503 };
 let mockLocation: Promise<{ lat: number; lng: number }> = Promise.resolve(SEOUL);
+let mockHasLocationPermission: boolean = true;
 let mockOnboardingRead: Promise<boolean> = Promise.resolve(true);
 let mockRouterProps: { isOnboarded: boolean } | undefined;
 let mockUpdateRequiredProps: { onOpenStore: () => void } | undefined;
@@ -22,6 +23,7 @@ jest.mock("../../src/splash/services/versionLine", () => ({
 }));
 jest.mock("../../src/common/lib/userLocationManager", () => ({
   getFreshLocation: () => mockLocation,
+  hasLocationPermission: () => Promise.resolve(mockHasLocationPermission),
   warmUpLocation: () => undefined,
 }));
 jest.mock("../../src/common/lib/ads/admob", () => ({
@@ -82,6 +84,7 @@ beforeEach(() => {
   jest.useFakeTimers();
   mockOnboardingRead = Promise.resolve(true);
   mockLocation = Promise.resolve(SEOUL);
+  mockHasLocationPermission = true;
   mockRouterProps = undefined;
   mockUpdateRequiredProps = undefined;
 });
@@ -170,7 +173,7 @@ describe("앱 진입 관문", () => {
 
   it("위치를 확인하지 못하면 막지 않는다", async () => {
     mockResult = { status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3", updateRequirement: AppUpdateRequirement.NONE, ipCountryCode: "KR" };
-    mockLocation = Promise.reject(new Error("권한 거부"));
+    mockLocation = Promise.reject(new Error("측정 실패"));
 
     await bootApp();
 
@@ -179,7 +182,7 @@ describe("앱 진입 관문", () => {
 
   it("위치 권한이 없으면 서버가 본 접속 국가로 막는다", async () => {
     mockResult = { status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3", updateRequirement: AppUpdateRequirement.NONE, ipCountryCode: "JP" };
-    mockLocation = Promise.reject(new Error("권한 거부"));
+    mockHasLocationPermission = false;
 
     const renderer = await bootApp();
 

@@ -46,9 +46,18 @@ export async function getFreshLocation(): Promise<LatLng> {
   return location;
 }
 
-/** 앱 시작 시 권한을 받고 캐시를 미리 데운다. */
+export async function hasLocationPermission(): Promise<boolean> {
+  const permission: Location.LocationPermissionResponse | null =
+    await Location.getForegroundPermissionsAsync().catch(() => null);
+  return permission?.status === Location.PermissionStatus.GRANTED;
+}
+
 export function warmUpLocation(): void {
-  void requestPermission().then(loadInitialLocation).catch(() => {});
+  void hasLocationPermission().then((isGranted) => {
+    if (isGranted) {
+      loadInitialLocation();
+    }
+  });
 }
 
 /** 고정밀로 한 번 측정해 캐시를 갱신한다. 실패는 조용히 넘긴다. */
