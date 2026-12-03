@@ -27,7 +27,7 @@ Expo와 React Native로 구현한 네이티브 앱입니다. 사용자 화면은
   띄웁니다.
 - `src/app/Providers.tsx`: 앱 전체를 감싸는 provider(React Query, 안전 영역)와 상태 표시줄입니다.
 - `src/app/Router.tsx`: 네이티브 화면 스택(`<Stack.Screen>`)을 구성합니다.
-- `src/app/lib/prepareApp.ts`: 위치 예열, 광고 초기화, 클라이언트 ID 준비처럼 앱 시작 시 1회 실행할 일을 둡니다.
+- `src/app/prepareApp.ts`: 위치 예열, 광고 초기화, 클라이언트 ID 준비처럼 앱 시작 시 1회 실행할 일을 둡니다.
   `src/app`은 어떤 도메인에도 속하지 않습니다.
 - `src/splash`: 시작 준비를 맡습니다. `SplashScreen`이 `useStartup`으로 서버 앱 정보, 현재 위치의 국가, 온보딩
   여부, 최소 노출 시간을 모두 기다린 뒤 결과를 `App.tsx`에 넘깁니다. 현재 위치가 한국 밖이면 들어가지 않습니다. GPS로

@@ -7,7 +7,7 @@ import { useOpenStore } from "./src/splash/hooks/useOpenStore";
 import { useUpdateNotice } from "./src/splash/hooks/useUpdateNotice";
 import { AppUpdateRequirement } from "./src/splash/enums/appInfo";
 import type { StartupResult } from "./src/splash/types/startup";
-import "./src/app/lib/prepareApp";
+import "./src/app/prepareApp";
 import "./src/share/api/backgroundShareLocation";
 
 export default function App(): JSX.Element {
