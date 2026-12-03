@@ -44,7 +44,7 @@ export function defineBackgroundShareLocationTask(): void {
 export async function requestBackgroundShareLocationPermission(): Promise<boolean> {
   try {
     const isForegroundGranted: boolean =
-      (await Location.requestForegroundPermissionsAsync()).status ===
+      (await Location.getForegroundPermissionsAsync()).status ===
       Location.PermissionStatus.GRANTED;
     if (!isForegroundGranted) {
       return false;

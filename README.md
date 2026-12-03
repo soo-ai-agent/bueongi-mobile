@@ -106,4 +106,6 @@ npx expo run:android   # 또는  npx expo run:ios   (Android Studio / Xcode 필�
 
 - Kakao 지도는 컴포넌트 내부 WebView에서 동작하며 Kakao 콘솔 도메인 등록이 필요합니다.
 - 위치 기능은 iOS와 Android의 위치 권한이 필요합니다.
+- 위치 권한은 온보딩과 홈 화면에서만 묻습니다. 다른 화면은 권한 상태만 확인합니다. 홈 화면에서 더 물을 수 없으면
+  설정으로 안내합니다. 백그라운드 위치 권한만 공유를 켤 때 따로 묻습니다.
 - 광고와 백그라운드 위치는 Expo Go가 아닌 dev/EAS 빌드에서 검증해야 합니다.

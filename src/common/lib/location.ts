@@ -15,7 +15,7 @@ export class CurrentOriginError extends Error {
 export async function getCurrentOrigin(): Promise<LatLng> {
   let permission: Location.LocationPermissionResponse;
   try {
-    permission = await Location.requestForegroundPermissionsAsync();
+    permission = await Location.getForegroundPermissionsAsync();
   } catch {
     throw new CurrentOriginError(OriginFailureCode.UNAVAILABLE, LocationResultMessages.PERMISSION_CHECK_FAILED);
   }

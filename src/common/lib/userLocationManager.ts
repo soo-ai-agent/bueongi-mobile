@@ -63,7 +63,7 @@ export function warmUpLocation(): void {
 /** 고정밀로 한 번 측정해 캐시를 갱신한다. 실패는 조용히 넘긴다. */
 export async function measureAndCacheLocation(): Promise<void> {
   try {
-    await requestPermission();
+    await assertPermission();
 
     const position: Location.LocationObject = await Location.getCurrentPositionAsync({
       accuracy: Location.Accuracy.High,
@@ -113,11 +113,8 @@ function applyLocationFix(
   }
 }
 
-async function requestPermission(): Promise<void> {
-  const permission: Location.LocationPermissionResponse =
-    await Location.requestForegroundPermissionsAsync();
-
-  if (permission.status !== Location.PermissionStatus.GRANTED) {
+async function assertPermission(): Promise<void> {
+  if (!(await hasLocationPermission())) {
     throw new CurrentOriginError(
       OriginFailureCode.PERMISSION_DENIED,
       LocationResultMessages.PERMISSION_DENIED,
@@ -154,7 +151,7 @@ async function startWatch(): Promise<void> {
   isStarting = true;
 
   try {
-    await requestPermission();
+    await assertPermission();
     loadInitialLocation();
 
     const subscription: Location.LocationSubscription = await Location.watchPositionAsync(

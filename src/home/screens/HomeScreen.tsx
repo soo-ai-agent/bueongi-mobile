@@ -22,6 +22,7 @@ import { HomeSavedPlaces } from "../components/HomeSavedPlaces";
 import { useDoubleBackExit } from "../hooks/useDoubleBackExit";
 import { useDeviceDirection } from "../../common/hooks/useDeviceDirection";
 import { useLocationFailureNotice } from "../hooks/useLocationFailureNotice";
+import { useLocationPermissionOnHome } from "../hooks/useLocationPermissionOnHome";
 import { HomeIntro } from "../enums/homeIntro";
 import { styles } from "./HomeScreen.styles";
 
@@ -32,8 +33,9 @@ type Props = NativeStackScreenProps<RootStackParamList, "Home">;
 export function HomeScreen({ navigation }: Props) {
   useDoubleBackExit();
 
-  const { position, isMoving, error } = useUserLocation();
-  useLocationFailureNotice(position, error);
+  const isLocationGranted: boolean = useLocationPermissionOnHome();
+  const { position, isMoving, error } = useUserLocation(isLocationGranted);
+  useLocationFailureNotice(position, error, isLocationGranted);
   const deviceDirection: number = useDeviceDirection();
   const { savedPlaces, selectSavedPlace }: SavedPlaces = useSavedPlaces((place) => {
     if (position) {
