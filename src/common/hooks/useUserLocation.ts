@@ -12,16 +12,13 @@ interface UserLocationState {
   error: Error | undefined;
 }
 
-export function useUserLocation(isEnabled: boolean = true): UserLocationState {
+export function useUserLocation(): UserLocationState {
   const [position, setPosition] = useState<LatLng | undefined>(getLastLocation());
   const [error, setError] = useState<Error | undefined>(undefined);
   const [isMoving, setIsMoving] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
-      if (!isEnabled) {
-        return undefined;
-      }
       return watchLocation({
         onFix: (fix, meta) => {
           setPosition(fix);
@@ -35,7 +32,7 @@ export function useUserLocation(isEnabled: boolean = true): UserLocationState {
         },
         onError: setError,
       });
-    }, [isEnabled]),
+    }, []),
   );
 
   return { position, isMoving, error };

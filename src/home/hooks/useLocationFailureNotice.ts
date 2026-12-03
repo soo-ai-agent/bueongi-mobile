@@ -10,20 +10,16 @@ const NO_FIX_TIMEOUT_MS: number = 12_000;
 let hasNotifiedHomeLocationFailure: boolean = false;
 
 /** 위치를 못 잡으면(오류 또는 12초 무응답) 앱 실행당 한 번만 알립니다. */
-export function useLocationFailureNotice(
-  position: LatLng | undefined,
-  error: Error | undefined,
-  isPermissionGranted: boolean,
-): void {
+export function useLocationFailureNotice(position: LatLng | undefined, error: Error | undefined): void {
   useEffect(() => {
-    if (isPermissionGranted && error && !hasNotifiedHomeLocationFailure) {
+    if (error && !hasNotifiedHomeLocationFailure) {
       hasNotifiedHomeLocationFailure = true;
       notify.locationError(getOriginErrorMessage(error));
     }
-  }, [isPermissionGranted, error]);
+  }, [error]);
 
   useEffect(() => {
-    if (!isPermissionGranted || position || hasNotifiedHomeLocationFailure) {
+    if (position || hasNotifiedHomeLocationFailure) {
       return;
     }
     const watchdog: NodeJS.Timeout = setTimeout(() => {
@@ -33,5 +29,5 @@ export function useLocationFailureNotice(
       }
     }, NO_FIX_TIMEOUT_MS);
     return () => clearTimeout(watchdog);
-  }, [isPermissionGranted, position]);
+  }, [position]);
 }

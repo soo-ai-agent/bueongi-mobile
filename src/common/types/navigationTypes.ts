@@ -37,6 +37,7 @@ export interface RouteComparisonParams {
  *    - Params 타입을 createNativeStackNavigator에 전달하여 타입 검사
  */
 export type RootStackParamList = {
+  LocationPermission: undefined;
   Onboarding: undefined;
   Home: undefined;
   Guardians: undefined;

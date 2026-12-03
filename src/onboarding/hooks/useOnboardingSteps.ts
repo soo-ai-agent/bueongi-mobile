@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { GUARDIAN_STEP, INTRO_SLIDES, headerFor, type IntroSlide } from "../lib/onboardingSlides";
+import { INTRO_SLIDES, headerFor, type IntroSlide } from "../lib/onboardingSlides";
 
 export interface OnboardingSteps {
   step: number;
@@ -7,7 +7,6 @@ export interface OnboardingSteps {
   isIntroStep: boolean;
   goNextIntro: () => void;
   goBack: () => void;
-  goToGuardianStep: () => void;
 }
 
 export function useOnboardingSteps(): OnboardingSteps {
@@ -26,9 +25,5 @@ export function useOnboardingSteps(): OnboardingSteps {
     }
   };
 
-  const goToGuardianStep = (): void => {
-    setStep(GUARDIAN_STEP);
-  };
-
-  return { step, header, isIntroStep, goNextIntro, goBack, goToGuardianStep };
+  return { step, header, isIntroStep, goNextIntro, goBack };
 }

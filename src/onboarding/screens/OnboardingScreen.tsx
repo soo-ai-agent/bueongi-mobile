@@ -5,15 +5,13 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 import { styles } from "./OnboardingScreen.styles";
 import { PrimaryButton } from "../components/PrimaryButton";
-import { PermissionStatus } from "../enums/onboarding";
 import { useOnboarding } from "../hooks/useOnboarding";
-import { TOTAL_STEPS, PERMISSION_STEP, GUARDIAN_STEP } from "../lib/onboardingSlides";
+import { TOTAL_STEPS, GUARDIAN_STEP } from "../lib/onboardingSlides";
 
 export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
   const {
-    step, header, isIntroStep, permissionStatus, isPermissionAnswered, guardianName,
-    guardianPhone, changeGuardianName, changeGuardianPhone, goNextIntro, goBack, goToGuardianStep,
-    requestPermission, registerGuardian, completeOnboarding
+    step, header, isIntroStep, guardianName, guardianPhone, changeGuardianName, changeGuardianPhone,
+    goNextIntro, goBack, registerGuardian, completeOnboarding
   } = useOnboarding(onComplete);
 
   const pointCards: ReactElement[] = [];
@@ -77,19 +75,6 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
 
         {header.points.length > 0 && <View style={styles.pointsWrap}>{pointCards}</View>}
 
-        {step === PERMISSION_STEP && permissionStatus === PermissionStatus.GRANTED && (
-          <View style={styles.permGranted}>
-            <Text style={styles.permGrantedText}>✓ 위치 권한이 켜졌어요</Text>
-          </View>
-        )}
-        {step === PERMISSION_STEP && permissionStatus === PermissionStatus.DENIED && (
-          <View style={styles.permDenied}>
-            <Text style={styles.permDeniedText}>
-              권한이 꺼져 있어요. 나중에 기기 설정에서 위치를 켤 수 있어요.
-            </Text>
-          </View>
-        )}
-
         {step === GUARDIAN_STEP && (
           <View style={styles.form}>
             <TextInput
@@ -116,27 +101,6 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
         <View style={styles.dots}>{dots}</View>
 
         {isIntroStep && <PrimaryButton label="다음  ›" onPress={goNextIntro} />}
-
-        {step === PERMISSION_STEP && (
-          <View style={styles.footerActions}>
-            {isPermissionAnswered ? (
-              <PrimaryButton label="다음  ›" onPress={goToGuardianStep} />
-            ) : (
-              <PrimaryButton
-                label={
-                  permissionStatus === PermissionStatus.REQUESTING ? "권한 확인 중…" : "위치 권한 허용"
-                }
-                onPress={requestPermission}
-                disabled={permissionStatus === PermissionStatus.REQUESTING}
-              />
-            )}
-            {!isPermissionAnswered && (
-              <Pressable onPress={goToGuardianStep} accessibilityRole="button">
-                <Text style={styles.textLink}>나중에 할게요</Text>
-              </Pressable>
-            )}
-          </View>
-        )}
 
         {step === GUARDIAN_STEP && (
           <View style={styles.footerActions}>

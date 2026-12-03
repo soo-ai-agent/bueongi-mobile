@@ -38,11 +38,17 @@ export default function App(): JSX.Element {
     );
   }
 
+  const finishLocationStep = (): void => setStartup({ ...startup, shouldAskLocation: false });
   const completeOnboarding = (): void => setStartup({ ...startup, isOnboarded: true });
 
   return (
     <Providers>
-      <Router isOnboarded={startup.isOnboarded} onComplete={completeOnboarding} />
+      <Router
+        shouldAskLocation={startup.shouldAskLocation}
+        isOnboarded={startup.isOnboarded}
+        onLocationDone={finishLocationStep}
+        onComplete={completeOnboarding}
+      />
     </Providers>
   );
 }

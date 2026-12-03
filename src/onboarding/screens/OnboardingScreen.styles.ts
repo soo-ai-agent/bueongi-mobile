@@ -48,20 +48,6 @@ export const styles = StyleSheet.create({
     color: colors.text, fontWeight: "700", fontSize: 14, marginBottom: 4
   },
   pointText: { color: colors.textSoft, fontSize: 14, lineHeight: 20 },
-  permGranted: {
-    marginTop: spacing(6), flexDirection: "row", alignItems: "center", borderRadius: radius.full,
-    backgroundColor: "rgba(16,185,129,0.15)", borderWidth: 1, borderColor: "rgba(52,211,153,0.3)",
-    paddingHorizontal: spacing(4), paddingVertical: spacing(2)
-  },
-  permGrantedText: { color: colors.primaryLight, fontWeight: "700", fontSize: 15 },
-  permDenied: {
-    marginTop: spacing(6), borderRadius: radius.md, backgroundColor: colors.panel, borderWidth: 1,
-    borderColor: colors.panelSoft, paddingHorizontal: spacing(4), paddingVertical: spacing(3),
-    maxWidth: 320
-  },
-  permDeniedText: {
-    color: colors.textSoft, fontSize: 14, lineHeight: 20, textAlign: "center"
-  },
   form: {
     marginTop: spacing(7), width: "100%", maxWidth: 340, gap: spacing(3)
   },

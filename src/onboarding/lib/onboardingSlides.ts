@@ -45,11 +45,10 @@ export const INTRO_SLIDES: IntroSlide[] = [
     points: []
   },
 ];
-export const PERMISSION_STEP: number = INTRO_SLIDES.length;
-export const GUARDIAN_STEP: number = INTRO_SLIDES.length + 1;
-export const TOTAL_STEPS: number = INTRO_SLIDES.length + 2;
+export const GUARDIAN_STEP: number = INTRO_SLIDES.length;
+export const TOTAL_STEPS: number = INTRO_SLIDES.length + 1;
 
-const permissionSlide: IntroSlide = {
+export const LOCATION_PERMISSION_SLIDE: IntroSlide = {
   emoji: "🎯", title: "위치 권한을 켜 주세요", description: "지금 있는 곳부터 길 안내를 시작하고,\n가까운 파출소도 찾아드려요.",
   points: []
 };
@@ -62,9 +61,6 @@ const guardianSlide: IntroSlide = {
 export function headerFor(step: number): IntroSlide {
   if (step < INTRO_SLIDES.length) {
     return INTRO_SLIDES[step];
-  }
-  if (step === PERMISSION_STEP) {
-    return permissionSlide;
   }
   return guardianSlide;
 }

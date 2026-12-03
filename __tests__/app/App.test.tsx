@@ -12,7 +12,7 @@ const TOKYO = { lat: 35.6762, lng: 139.6503 };
 let mockLocation: Promise<{ lat: number; lng: number }> = Promise.resolve(SEOUL);
 let mockHasLocationPermission: boolean = true;
 let mockOnboardingRead: Promise<boolean> = Promise.resolve(true);
-let mockRouterProps: { isOnboarded: boolean } | undefined;
+let mockRouterProps: { isOnboarded: boolean; shouldAskLocation: boolean } | undefined;
 let mockUpdateRequiredProps: { onOpenStore: () => void } | undefined;
 
 jest.mock("../../src/splash/services/appInfo", () => ({
@@ -39,7 +39,7 @@ jest.mock("../../src/app/Providers", () => ({
   Providers: ({ children }: { children: ReactNode }) => children,
 }));
 jest.mock("../../src/app/Router", () => ({
-  Router: (props: { isOnboarded: boolean }) => {
+  Router: (props: { isOnboarded: boolean; shouldAskLocation: boolean }) => {
     mockRouterProps = props;
     return null;
   },
@@ -190,5 +190,22 @@ describe("앱 진입 관문", () => {
 
     expect(mockRouterProps).toBeUndefined();
     expect(findRetryButton(renderer)).toBeDefined();
+  });
+
+  it("위치 권한이 없으면 위치 권한 화면부터 보여 준다", async () => {
+    mockResult = { status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3", updateRequirement: AppUpdateRequirement.NONE, ipCountryCode: "KR" };
+    mockHasLocationPermission = false;
+
+    await bootApp();
+
+    expect(mockRouterProps?.shouldAskLocation).toBe(true);
+  });
+
+  it("위치 권한이 있으면 위치 권한 화면을 건너뛴다", async () => {
+    mockResult = { status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3", updateRequirement: AppUpdateRequirement.NONE, ipCountryCode: "KR" };
+
+    await bootApp();
+
+    expect(mockRouterProps?.shouldAskLocation).toBe(false);
   });
 });

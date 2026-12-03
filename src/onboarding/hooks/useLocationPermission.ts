@@ -1,33 +1,34 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { AppState, Linking } from "react-native";
 import * as Location from "expo-location";
-import { PermissionStatus } from "../enums/onboarding";
+import { hasLocationPermission } from "../../common/lib/userLocationManager";
 
-export interface LocationPermission {
-  permissionStatus: PermissionStatus;
-  isPermissionAnswered: boolean;
-  requestPermission: () => Promise<void>;
-}
+export function useLocationPermission(onDone: () => void) {
+  const [canAskAgain, setCanAskAgain] = useState(true);
 
-export function useLocationPermission(): LocationPermission {
-  const [permissionStatus, setPermissionStatus] = useState<PermissionStatus>(PermissionStatus.IDLE);
+  useEffect(() => {
+    void Location.getForegroundPermissionsAsync().then((permission) => setCanAskAgain(permission.canAskAgain));
 
-  const isPermissionAnswered: boolean =
-    permissionStatus === PermissionStatus.GRANTED || permissionStatus === PermissionStatus.DENIED;
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") {
+        void hasLocationPermission().then((isGranted) => {
+          if (isGranted) {
+            onDone();
+          }
+        });
+      }
+    });
+    return () => subscription.remove();
+  }, [onDone]);
 
   const requestPermission = async (): Promise<void> => {
-    setPermissionStatus(PermissionStatus.REQUESTING);
-    try {
-      const result: Location.LocationPermissionResponse =
-        await Location.requestForegroundPermissionsAsync();
-      if (result.status === Location.PermissionStatus.GRANTED) {
-        setPermissionStatus(PermissionStatus.GRANTED);
-      } else {
-        setPermissionStatus(PermissionStatus.DENIED);
-      }
-    } catch {
-      setPermissionStatus(PermissionStatus.DENIED);
-    }
+    await Location.requestForegroundPermissionsAsync().catch(() => null);
+    onDone();
   };
 
-  return { permissionStatus, isPermissionAnswered, requestPermission };
+  const openSettings = (): void => {
+    void Linking.openSettings();
+  };
+
+  return { canAskAgain, requestPermission, openSettings };
 }

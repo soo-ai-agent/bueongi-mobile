@@ -1,6 +1,7 @@
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
+import { LocationPermissionScreen } from "../onboarding/screens/LocationPermissionScreen";
 import { OnboardingScreen } from "../onboarding/screens/OnboardingScreen";
 import { HomeScreen } from "../home/screens/HomeScreen";
 import { GuardianScreen } from "../emergency/screens/GuardianScreen";
@@ -23,7 +24,17 @@ import type { RootStackParamList } from "../common/types/navigationTypes";
  **/
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
-export function Router({ isOnboarded, onComplete }: { isOnboarded: boolean; onComplete: () => void }) {
+export function Router({
+  shouldAskLocation,
+  isOnboarded,
+  onLocationDone,
+  onComplete,
+}: {
+  shouldAskLocation: boolean;
+  isOnboarded: boolean;
+  onLocationDone: () => void;
+  onComplete: () => void;
+}) {
   return (
     <NavigationContainer>
       <Stack.Navigator
@@ -33,7 +44,11 @@ export function Router({ isOnboarded, onComplete }: { isOnboarded: boolean; onCo
           animation: "none",
         }}
       >
-        {!isOnboarded ? (
+        {shouldAskLocation ? (
+          <Stack.Screen name="LocationPermission">
+            {() => <LocationPermissionScreen onDone={onLocationDone} />}
+          </Stack.Screen>
+        ) : !isOnboarded ? (
           <Stack.Screen name="Onboarding">{() => <OnboardingScreen onComplete={onComplete} />}</Stack.Screen>
         ) : (
           <>
