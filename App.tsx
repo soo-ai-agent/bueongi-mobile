@@ -2,6 +2,7 @@ import { JSX, useState } from "react";
 import { initializeAds } from "./src/common/lib/ads/admob";
 import { loadClientId } from "./src/common/lib/clientId";
 import { warmUpLocation } from "./src/common/lib/userLocationManager";
+import { defineBackgroundShareLocationTask } from "./src/share/api/backgroundShareLocation";
 import { Providers } from "./src/app/Providers";
 import { Router } from "./src/app/Router";
 import { SplashScreen } from "./src/splash/screens/SplashScreen";
@@ -10,8 +11,8 @@ import { useOpenStore } from "./src/splash/hooks/useOpenStore";
 import { useUpdateNotice } from "./src/splash/hooks/useUpdateNotice";
 import { AppUpdateRequirement } from "./src/splash/enums/appInfo";
 import type { StartupResult } from "./src/splash/types/startup";
-import "./src/share/api/backgroundShareLocation";
 
+defineBackgroundShareLocationTask();
 warmUpLocation();
 initializeAds();
 void loadClientId();

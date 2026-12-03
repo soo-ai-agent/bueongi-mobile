@@ -9,36 +9,38 @@ interface LocationTaskData {
   /** expo-task-manager 위치 이벤트 규격 — 위치 배열이 없는 이벤트가 올 수 있다. */
   locations?: Location.LocationObject[];
 }
-TaskManager.defineTask<LocationTaskData>(
-  BACKGROUND_SHARE_LOCATION_TASK,
-  async ({ data, error }) => {
-    if (error) {
-      return;
-    }
-    const locations: Location.LocationObject[] = data?.locations ?? [];
-    if (locations.length === 0) {
-      return;
-    }
-    const latest: Location.LocationObject = locations[locations.length - 1];
-    const share: CreateShareResponse | undefined = await loadActiveShare();
-    if (!share) {
-      await stopBackgroundShareLocation();
-      return;
-    }
-    try {
-      await updateShareLocation(
-        share.token,
-        { lat: latest.coords.latitude, lng: latest.coords.longitude },
-        share.ownerSecret,
-      );
-    } catch (taskError) {
-      if (taskError instanceof ShareExpiredError) {
-        await clearActiveShare();
-        await stopBackgroundShareLocation();
+export function defineBackgroundShareLocationTask(): void {
+  TaskManager.defineTask<LocationTaskData>(
+    BACKGROUND_SHARE_LOCATION_TASK,
+    async ({ data, error }) => {
+      if (error) {
+        return;
       }
-    }
-  },
-);
+      const locations: Location.LocationObject[] = data?.locations ?? [];
+      if (locations.length === 0) {
+        return;
+      }
+      const latest: Location.LocationObject = locations[locations.length - 1];
+      const share: CreateShareResponse | undefined = await loadActiveShare();
+      if (!share) {
+        await stopBackgroundShareLocation();
+        return;
+      }
+      try {
+        await updateShareLocation(
+          share.token,
+          { lat: latest.coords.latitude, lng: latest.coords.longitude },
+          share.ownerSecret,
+        );
+      } catch (taskError) {
+        if (taskError instanceof ShareExpiredError) {
+          await clearActiveShare();
+          await stopBackgroundShareLocation();
+        }
+      }
+    },
+  );
+}
 export async function requestBackgroundShareLocationPermission(): Promise<boolean> {
   try {
     const isForegroundGranted: boolean =

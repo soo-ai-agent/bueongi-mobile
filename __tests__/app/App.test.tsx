@@ -50,7 +50,9 @@ jest.mock("../../src/splash/components/UpdateRequiredScreen", () => ({
     return null;
   },
 }));
-jest.mock("../../src/share/api/backgroundShareLocation", () => ({}));
+jest.mock("../../src/share/api/backgroundShareLocation", () => ({
+  defineBackgroundShareLocationTask: () => undefined,
+}));
 jest.mock("expo-splash-screen", () => ({
   preventAutoHideAsync: () => Promise.resolve(),
   hideAsync: () => Promise.resolve(),
