@@ -4,17 +4,28 @@ import { useFonts } from "expo-font";
 import * as ExpoSplashScreen from "expo-splash-screen";
 import { Jua_400Regular } from "@expo-google-fonts/jua";
 import { GowunDodum_400Regular } from "@expo-google-fonts/gowun-dodum";
+import { AppInfoStatus } from "../enums/appInfo";
 import { StartupMessages } from "../enums/startup";
+import { useStartup } from "../hooks/useStartup";
+import { getVersionLine } from "../services/versionLine";
+import type { StartupResult } from "../types/startup";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 import { styles } from "./SplashScreen.styles";
 
+/**
+ * 공식문서: 리소스를 가져오는 동안 스플래시 화면을 표시 상태로 유지하세요
+ * https://docs.expo.dev/versions/v54.0.0/sdk/splash-screen/#splashscreenpreventautohideasync
+ */
+void ExpoSplashScreen.preventAutoHideAsync();
+
 interface Props {
-  versionLine: string;
-  isUnreachable: boolean;
-  onRetry: () => void;
+  onReady: (startup: StartupResult) => void;
 }
 
-export function SplashScreen({ versionLine, isUnreachable, onRetry }: Props) {
+/** 시작 준비(서버 확인, 온보딩 여부, 최소 노출)를 마칠 때까지 보이고, 끝나면 결과를 onReady 로 넘깁니다. */
+export function SplashScreen({ onReady }: Props) {
+  const { appInfo, retry } = useStartup(onReady);
+  const versionLine: string = getVersionLine(appInfo);
   const [hasLoadedFonts, fontLoadError] = useFonts({ Jua_400Regular, GowunDodum_400Regular });
   const isFontSettled: boolean = hasLoadedFonts || fontLoadError !== null;
 
@@ -38,12 +49,12 @@ export function SplashScreen({ versionLine, isUnreachable, onRetry }: Props) {
         늦은 밤에도 안심할 수 있도록{"\n"}밝고 안전한 귀갓길을 안내해요
       </Text>
 
-      {isUnreachable && (
+      {appInfo.status === AppInfoStatus.FAILED && (
         <View style={styles.offline}>
           <Text style={styles.offlineTitle}>{StartupMessages.SERVER_UNREACHABLE_TITLE}</Text>
           <Text style={styles.offlineBody}>{StartupMessages.SERVER_UNREACHABLE_BODY}</Text>
           <Pressable
-            onPress={onRetry}
+            onPress={() => void retry()}
             accessibilityRole="button"
             accessibilityLabel={StartupMessages.RETRY}
             style={({ pressed }) => [styles.retryButton, pressed && styles.retryPressed]}

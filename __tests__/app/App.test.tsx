@@ -1,13 +1,14 @@
 import type { ReactNode } from "react";
-import { act, create } from "react-test-renderer";
+import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { AppInfoStatus, AppUpdateRequirement } from "../../src/splash/enums/appInfo";
+import { StartupMessages } from "../../src/splash/enums/startup";
 import type { AppInfoResult } from "../../src/splash/types/appInfo";
 import App from "../../App";
 
 // jest.mock 팩토리는 mock 접두 변수만 참조할 수 있다 — 케이스마다 결과를 갈아 끼우려 여기 둔다.
 let mockResult: AppInfoResult = { status: AppInfoStatus.FAILED };
+let mockOnboardingRead: Promise<boolean> = Promise.resolve(true);
 let mockRouterProps: { isOnboarded: boolean } | undefined;
-let mockSplashProps: { isUnreachable: boolean; onRetry: () => void } | undefined;
 let mockUpdateRequiredProps: { onOpenStore: () => void } | undefined;
 
 jest.mock("../../src/splash/services/appInfo", () => ({
@@ -17,7 +18,7 @@ jest.mock("../../src/splash/services/versionLine", () => ({
   getVersionLine: () => "앱 v1.0.0",
 }));
 jest.mock("../../src/onboarding/api/onboardingStorage", () => ({
-  hasSeenOnboarding: () => Promise.resolve(true),
+  hasSeenOnboarding: () => mockOnboardingRead,
 }));
 jest.mock("../../src/app/Providers", () => ({
   Providers: ({ children }: { children: ReactNode }) => children,
@@ -25,12 +26,6 @@ jest.mock("../../src/app/Providers", () => ({
 jest.mock("../../src/app/Router", () => ({
   Router: (props: { isOnboarded: boolean }) => {
     mockRouterProps = props;
-    return null;
-  },
-}));
-jest.mock("../../src/splash/components/SplashScreen", () => ({
-  SplashScreen: (props: { isUnreachable: boolean; onRetry: () => void }) => {
-    mockSplashProps = props;
     return null;
   },
 }));
@@ -44,22 +39,37 @@ jest.mock("../../src/app/lib/prepareApp", () => ({}));
 jest.mock("../../src/share/api/backgroundShareLocation", () => ({}));
 jest.mock("expo-splash-screen", () => ({
   preventAutoHideAsync: () => Promise.resolve(),
+  hideAsync: () => Promise.resolve(),
 }));
+jest.mock("expo-font", () => ({
+  useFonts: () => [true, null],
+}));
+jest.mock("@expo-google-fonts/jua", () => ({}));
+jest.mock("@expo-google-fonts/gowun-dodum", () => ({}));
 
 /** 스플래시 최소 노출 시간을 기다리지 않고 흘려보낸다. */
-async function bootApp(): Promise<void> {
+async function bootApp(): Promise<ReactTestRenderer> {
+  let renderer: ReactTestRenderer | undefined;
   await act(async () => {
-    create(<App />);
+    renderer = create(<App />);
   });
   await act(async () => {
     jest.runOnlyPendingTimers();
   });
+  if (!renderer) {
+    throw new Error("앱이 그려지지 않았다");
+  }
+  return renderer;
+}
+
+function findRetryButton(renderer: ReactTestRenderer) {
+  return renderer.root.findByProps({ accessibilityLabel: StartupMessages.RETRY });
 }
 
 beforeEach(() => {
   jest.useFakeTimers();
+  mockOnboardingRead = Promise.resolve(true);
   mockRouterProps = undefined;
-  mockSplashProps = undefined;
   mockUpdateRequiredProps = undefined;
 });
 
@@ -82,29 +92,22 @@ describe("앱 진입 관문", () => {
   it("서버에 못 닿으면 들어가지 않고 접속 불량으로 남는다", async () => {
     mockResult = { status: AppInfoStatus.FAILED };
 
-    await bootApp();
+    const renderer = await bootApp();
 
     expect(mockRouterProps).toBeUndefined();
-    if (!mockSplashProps) {
-      throw new Error("스플래시가 그려지지 않았다");
-    }
-    expect(mockSplashProps.isUnreachable).toBe(true);
+    expect(findRetryButton(renderer)).toBeDefined();
   });
 
   it("다시 시도해서 연결되면 그때 들어간다", async () => {
     mockResult = { status: AppInfoStatus.FAILED };
-    await bootApp();
+    const renderer = await bootApp();
 
     if (mockRouterProps) {
       throw new Error("재시도 전에 이미 준비 상태가 되었다");
     }
-    if (!mockSplashProps) {
-      throw new Error("스플래시가 그려지지 않았다");
-    }
     mockResult = { status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3", updateRequirement: AppUpdateRequirement.NONE };
-    const onRetry: () => void = mockSplashProps.onRetry;
     await act(async () => {
-      onRetry();
+      findRetryButton(renderer).props.onPress();
     });
 
     expect(mockRouterProps).toBeDefined();
@@ -120,5 +123,21 @@ describe("앱 진입 관문", () => {
 
     expect(mockRouterProps).toBeUndefined();
     expect(mockUpdateRequiredProps).toBeDefined();
+  });
+
+  it("온보딩 여부를 다 읽기 전에는 들어가지 않는다", async () => {
+    mockResult = { status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3", updateRequirement: AppUpdateRequirement.NONE };
+    let finishRead: (isSeen: boolean) => void = () => undefined;
+    mockOnboardingRead = new Promise((resolve) => {
+      finishRead = resolve;
+    });
+
+    await bootApp();
+    expect(mockRouterProps).toBeUndefined();
+
+    await act(async () => {
+      finishRead(true);
+    });
+    expect(mockRouterProps?.isOnboarded).toBe(true);
   });
 });

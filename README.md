@@ -22,12 +22,15 @@ Expo와 React Native로 구현한 네이티브 앱입니다. 사용자 화면은
 
 ## 구조
 
-- `App.tsx`: 시작 처리(`useAppStartup`) 결과에 따라 스플래시와 화면 스택 중 하나를 띄웁니다.
+- `App.tsx`: 스플래시가 넘겨준 시작 결과(`StartupResult`)에 따라 스플래시, 강제 업데이트 화면, 화면 스택 중 하나를
+  띄웁니다.
 - `src/app/Providers.tsx`: 앱 전체를 감싸는 provider(React Query, 안전 영역)와 상태 표시줄입니다.
 - `src/app/Router.tsx`: 네이티브 화면 스택(`<Stack.Screen>`)을 구성합니다.
-- `src/app`: 앱 시작 처리(`useAppStartup`), 스플래시, 확인 대화상자 호스트, 앱 정보 조회를 둡니다. 어떤 도메인에도
-  속하지 않습니다.
-- `src/<도메인>`: `home`, `place`, `route`, `share`, `emergency`, `onboarding`, `legal`입니다. 도메인마다
+- `src/app/lib/prepareApp.ts`: 위치 예열, 광고 초기화, 클라이언트 ID 준비처럼 앱 시작 시 1회 실행할 일을 둡니다.
+  `src/app`은 어떤 도메인에도 속하지 않습니다.
+- `src/splash`: 시작 준비를 맡습니다. `SplashScreen`이 `useStartup`으로 서버 앱 정보, 온보딩 여부, 최소 노출
+  시간을 모두 기다린 뒤 결과를 `App.tsx`에 넘깁니다. 버전 판정과 업데이트 안내도 여기에 있습니다.
+- `src/<도메인>`: `home`, `place`, `route`, `map`, `share`, `emergency`, `onboarding`, `legal`, `splash`입니다. 도메인마다
   `screens`, `components`, `hooks`, `services`, `api`, `lib`, `types`, `enums`를 필요한 만큼 갖습니다. 기기
   저장(AsyncStorage)도 그 도메인의 `api/*Storage.ts`에 있습니다.
 - `src/common`: 여러 도메인이 쓰는 것만 둡니다(Kakao 지도, 위치, HTTP 클라이언트, 알림, 테마, 광고).

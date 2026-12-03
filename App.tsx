@@ -1,59 +1,30 @@
-import { JSX, useEffect } from "react";
-import * as ExpoSplashScreen from "expo-splash-screen";
+import { JSX, useState } from "react";
 import { Providers } from "./src/app/Providers";
 import { Router } from "./src/app/Router";
-import { SplashScreen } from "./src/splash/components/SplashScreen";
+import { SplashScreen } from "./src/splash/screens/SplashScreen";
 import { UpdateRequiredScreen } from "./src/splash/components/UpdateRequiredScreen";
-import { useLoadAppInfo } from "./src/splash/hooks/useLoadAppInfo";
 import { useOpenStore } from "./src/splash/hooks/useOpenStore";
 import { useUpdateNotice } from "./src/splash/hooks/useUpdateNotice";
-import { useOnboardingStatus } from "./src/onboarding/hooks/useOnboardingStatus";
-import { useSplashDelay } from "./src/splash/hooks/useSplashDelay";
-import { AppInfoStatus, AppUpdateRequirement } from "./src/splash/enums/appInfo";
-import { getVersionLine } from "./src/splash/services/versionLine";
+import { AppUpdateRequirement } from "./src/splash/enums/appInfo";
+import type { StartupResult } from "./src/splash/types/startup";
 import "./src/app/lib/prepareApp";
 import "./src/share/api/backgroundShareLocation";
 
-/**
- * 공식문서: 리소스를 가져오는 동안 스플래시 화면을 표시 상태로 유지하세요
- * https://docs.expo.dev/versions/v54.0.0/sdk/splash-screen/#splashscreenpreventautohideasync
- */
-void ExpoSplashScreen.preventAutoHideAsync();
-
 export default function App(): JSX.Element {
-  // 화면이 단일책임 훅들을 직접 조립한다.
-  const { appInfo, loadAppInfo } = useLoadAppInfo();
-  const { isComplete, loadOnboardingStatus, completeOnboarding } = useOnboardingStatus();
-  const isSplashDelayDone: boolean = useSplashDelay();
+  // 스플래시가 시작 준비를 마치면 결과를 넘겨준다. 그전까지는 null.
+  const [startup, setStartup] = useState<StartupResult | null>(null);
   const { openStore } = useOpenStore();
-  useUpdateNotice(appInfo, openStore);
+  useUpdateNotice(startup?.updateRequirement, openStore);
 
-  useEffect(() => {
-    void loadAppInfo();
-    void loadOnboardingStatus();
-  }, [loadAppInfo, loadOnboardingStatus]);
-
-  // 준비 = 서버 확인 성공 + 스플래시 최소 노출(3초, 제품 결정)
-  const isReady: boolean = appInfo.status === AppInfoStatus.SUCCESS && isSplashDelayDone;
-
-  if (!isReady) {
-    const retry = (): void => {
-      void loadAppInfo();
-      void loadOnboardingStatus();
-    };
+  if (startup === null) {
     return (
       <Providers>
-        <SplashScreen
-          versionLine={getVersionLine(appInfo)}
-          isUnreachable={appInfo.status === AppInfoStatus.FAILED}
-          onRetry={retry}
-        />
+        <SplashScreen onReady={setStartup} />
       </Providers>
     );
   }
 
-  // isReady 가 SUCCESS 를 보장하지만, 판별 union 좁히기는 다시 status 로 한다.
-  if (appInfo.status === AppInfoStatus.SUCCESS && appInfo.updateRequirement === AppUpdateRequirement.FORCE) {
+  if (startup.updateRequirement === AppUpdateRequirement.FORCE) {
     return (
       <Providers>
         <UpdateRequiredScreen onOpenStore={() => void openStore()} />
@@ -61,9 +32,12 @@ export default function App(): JSX.Element {
     );
   }
 
+  // 온보딩 화면이 저장(markOnboardingSeen)을 마친 뒤 부른다. 상태가 뒤집히면 화면이 자동 전환된다.
+  const completeOnboarding = (): void => setStartup({ ...startup, isOnboarded: true });
+
   return (
     <Providers>
-      <Router isOnboarded={isComplete} onComplete={completeOnboarding} />
+      <Router isOnboarded={startup.isOnboarded} onComplete={completeOnboarding} />
     </Providers>
   );
 }

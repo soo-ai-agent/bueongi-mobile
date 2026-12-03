@@ -1,17 +1,17 @@
 import { useEffect } from "react";
 import { notify } from "../../common/lib/notify";
-import { AppInfoStatus, AppUpdateRequirement } from "../enums/appInfo";
+import { AppUpdateRequirement } from "../enums/appInfo";
 import { UpdateMessages } from "../enums/startup";
-import type { AppInfoResult } from "../types/appInfo";
 
 // 화면을 오가며 다시 렌더돼도 앱 실행당 한 번만 묻는다.
 let hasAskedUpdate: boolean = false;
 
 /** 권장 업데이트면 스토어로 갈지 1회 묻는다. */
-export function useUpdateNotice(appInfo: AppInfoResult, openStore: () => Promise<void>): void {
-  const isRecommended: boolean =
-    appInfo.status === AppInfoStatus.SUCCESS &&
-    appInfo.updateRequirement === AppUpdateRequirement.RECOMMEND;
+export function useUpdateNotice(
+  updateRequirement: AppUpdateRequirement | undefined,
+  openStore: () => Promise<void>,
+): void {
+  const isRecommended: boolean = updateRequirement === AppUpdateRequirement.RECOMMEND;
 
   useEffect(() => {
     if (!isRecommended || hasAskedUpdate) {
