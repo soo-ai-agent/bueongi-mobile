@@ -11,7 +11,6 @@ import "./src/app/lib/prepareApp";
 import "./src/share/api/backgroundShareLocation";
 
 export default function App(): JSX.Element {
-  // 스플래시가 시작 준비를 마치면 결과를 넘겨준다. 그전까지는 null.
   const [startup, setStartup] = useState<StartupResult | null>(null);
   const { openStore } = useOpenStore();
   useUpdateNotice(startup?.updateRequirement, openStore);
@@ -32,7 +31,6 @@ export default function App(): JSX.Element {
     );
   }
 
-  // 온보딩 화면이 저장(markOnboardingSeen)을 마친 뒤 부른다. 상태가 뒤집히면 화면이 자동 전환된다.
   const completeOnboarding = (): void => setStartup({ ...startup, isOnboarded: true });
 
   return (

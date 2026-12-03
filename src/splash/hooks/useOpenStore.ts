@@ -7,7 +7,6 @@ export interface OpenStore {
   openStore: () => Promise<void>;
 }
 
-/** 스토어 상세 페이지 열기 하나만 책임진다 — 못 열면 검색 안내. */
 export function useOpenStore(): OpenStore {
   const openStore = async (): Promise<void> => {
     try {

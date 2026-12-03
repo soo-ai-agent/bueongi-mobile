@@ -3,10 +3,8 @@ import { notify } from "../../common/lib/notify";
 import { AppUpdateRequirement } from "../enums/appInfo";
 import { UpdateMessages } from "../enums/startup";
 
-// 화면을 오가며 다시 렌더돼도 앱 실행당 한 번만 묻는다.
-let hasAskedUpdate: boolean = false;
+let hasAskedUpdateThisLaunch: boolean = false;
 
-/** 권장 업데이트면 스토어로 갈지 1회 묻는다. */
 export function useUpdateNotice(
   updateRequirement: AppUpdateRequirement | undefined,
   openStore: () => Promise<void>,
@@ -14,10 +12,10 @@ export function useUpdateNotice(
   const isRecommended: boolean = updateRequirement === AppUpdateRequirement.RECOMMEND;
 
   useEffect(() => {
-    if (!isRecommended || hasAskedUpdate) {
+    if (!isRecommended || hasAskedUpdateThisLaunch) {
       return;
     }
-    hasAskedUpdate = true;
+    hasAskedUpdateThisLaunch = true;
     void notify.confirm({
       title: UpdateMessages.RECOMMEND_TITLE,
       body: UpdateMessages.RECOMMEND_BODY,

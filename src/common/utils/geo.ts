@@ -13,16 +13,14 @@ export function hasValidCoordinates(point: LatLng): boolean {
   );
 }
 
-// ponytail: 남한을 감싸는 사각형(마라도~DMZ, 백령도~독도). 대마도와 휴전선 북쪽 일부도 들어간다.
-// 국경 정밀도가 문제되면 행정 경계 폴리곤이나 역지오코딩 국가 코드로 바꾼다.
-const KOREA_BOUNDS = { minLat: 33.0, maxLat: 38.7, minLng: 124.5, maxLng: 132.0 };
+const SOUTH_KOREA_BOUNDING_BOX = { minLat: 33.0, maxLat: 38.7, minLng: 124.5, maxLng: 132.0 };
 
 export function isInKorea(point: LatLng): boolean {
   return (
-    point.lat >= KOREA_BOUNDS.minLat &&
-    point.lat <= KOREA_BOUNDS.maxLat &&
-    point.lng >= KOREA_BOUNDS.minLng &&
-    point.lng <= KOREA_BOUNDS.maxLng
+    point.lat >= SOUTH_KOREA_BOUNDING_BOX.minLat &&
+    point.lat <= SOUTH_KOREA_BOUNDING_BOX.maxLat &&
+    point.lng >= SOUTH_KOREA_BOUNDING_BOX.minLng &&
+    point.lng <= SOUTH_KOREA_BOUNDING_BOX.maxLng
   );
 }
 

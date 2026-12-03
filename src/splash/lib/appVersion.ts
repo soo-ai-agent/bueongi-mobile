@@ -1,9 +1,7 @@
 import Constants from "expo-constants";
 
-// expoConfig 는 임베드 설정이 없는 실행 형태에서 null 이 가능해 빈 문자열로 수렴한다.
 export const APP_VERSION: string = Constants.expoConfig?.version ?? "";
 
-/** "1.2.3" 이 "1.4.0" 보다 낮은가 — 버전 마디를 앞에서부터 숫자로 비교한다. 비교할 수 없으면(빈 값·숫자 아님) false. */
 export function isVersionBefore(version: string, target: string): boolean {
   const versionParts: number[] = toVersionNumbers(version);
   const targetParts: number[] = toVersionNumbers(target);

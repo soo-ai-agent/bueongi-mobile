@@ -8,7 +8,6 @@ interface Props {
   onOpenStore: () => void;
 }
 
-/** 지원이 끝난 버전에서 보이는 차단 화면 — 스토어로 가는 길만 연다. */
 export function UpdateRequiredScreen({ onOpenStore }: Props): ReactElement {
   return (
     <View style={styles.root}>
