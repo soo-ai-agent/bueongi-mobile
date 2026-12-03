@@ -7,6 +7,9 @@ import App from "../../App";
 
 // jest.mock 팩토리는 mock 접두 변수만 참조할 수 있다 — 케이스마다 결과를 갈아 끼우려 여기 둔다.
 let mockResult: AppInfoResult = { status: AppInfoStatus.FAILED };
+const SEOUL = { lat: 37.5665, lng: 126.978 };
+const TOKYO = { lat: 35.6762, lng: 139.6503 };
+let mockLocation: Promise<{ lat: number; lng: number }> = Promise.resolve(SEOUL);
 let mockOnboardingRead: Promise<boolean> = Promise.resolve(true);
 let mockRouterProps: { isOnboarded: boolean } | undefined;
 let mockUpdateRequiredProps: { onOpenStore: () => void } | undefined;
@@ -16,6 +19,9 @@ jest.mock("../../src/splash/services/appInfo", () => ({
 }));
 jest.mock("../../src/splash/services/versionLine", () => ({
   getVersionLine: () => "앱 v1.0.0",
+}));
+jest.mock("../../src/common/lib/userLocationManager", () => ({
+  getFreshLocation: () => mockLocation,
 }));
 jest.mock("../../src/onboarding/api/onboardingStorage", () => ({
   hasSeenOnboarding: () => mockOnboardingRead,
@@ -69,6 +75,7 @@ function findRetryButton(renderer: ReactTestRenderer) {
 beforeEach(() => {
   jest.useFakeTimers();
   mockOnboardingRead = Promise.resolve(true);
+  mockLocation = Promise.resolve(SEOUL);
   mockRouterProps = undefined;
   mockUpdateRequiredProps = undefined;
 });
@@ -139,5 +146,28 @@ describe("앱 진입 관문", () => {
       finishRead(true);
     });
     expect(mockRouterProps?.isOnboarded).toBe(true);
+  });
+
+  it("현재 위치가 한국 밖이면 들어가지 않는다", async () => {
+    mockResult = { status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3", updateRequirement: AppUpdateRequirement.NONE };
+    mockLocation = Promise.resolve(TOKYO);
+
+    const renderer = await bootApp();
+    expect(mockRouterProps).toBeUndefined();
+
+    mockLocation = Promise.resolve(SEOUL);
+    await act(async () => {
+      findRetryButton(renderer).props.onPress();
+    });
+    expect(mockRouterProps).toBeDefined();
+  });
+
+  it("위치를 확인하지 못하면 막지 않는다", async () => {
+    mockResult = { status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3", updateRequirement: AppUpdateRequirement.NONE };
+    mockLocation = Promise.reject(new Error("권한 거부"));
+
+    await bootApp();
+
+    expect(mockRouterProps).toBeDefined();
   });
 });
