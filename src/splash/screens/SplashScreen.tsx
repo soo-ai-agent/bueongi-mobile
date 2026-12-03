@@ -5,7 +5,7 @@ import * as ExpoSplashScreen from "expo-splash-screen";
 import { Jua_400Regular } from "@expo-google-fonts/jua";
 import { GowunDodum_400Regular } from "@expo-google-fonts/gowun-dodum";
 import { AppInfoStatus } from "../enums/appInfo";
-import { RegionStatus, StartupMessages } from "../enums/startup";
+import { StartupMessages } from "../enums/startup";
 import { useStartup } from "../hooks/useStartup";
 import { getVersionLine } from "../services/versionLine";
 import type { StartupResult } from "../types/startup";
@@ -24,10 +24,10 @@ interface Props {
 
 /** 시작 준비(서버 확인, 온보딩 여부, 최소 노출)를 마칠 때까지 보이고, 끝나면 결과를 onReady 로 넘깁니다. */
 export function SplashScreen({ onReady }: Props) {
-  const { appInfo, region, retry } = useStartup(onReady);
+  const { appInfo, isOutsideKorea, retry } = useStartup(onReady);
   const versionLine: string = getVersionLine(appInfo);
   const blocker: { title: string; body: string } | null =
-    region === RegionStatus.OUTSIDE_KOREA
+    isOutsideKorea
       ? { title: StartupMessages.OUTSIDE_KOREA_TITLE, body: StartupMessages.OUTSIDE_KOREA_BODY }
       : appInfo.status === AppInfoStatus.FAILED
         ? { title: StartupMessages.SERVER_UNREACHABLE_TITLE, body: StartupMessages.SERVER_UNREACHABLE_BODY }

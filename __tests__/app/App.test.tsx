@@ -86,7 +86,7 @@ afterEach(() => {
 
 describe("앱 진입 관문", () => {
   it("서버 정보를 받으면 첫 화면으로 들어간다", async () => {
-    mockResult = { status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3", updateRequirement: AppUpdateRequirement.NONE };
+    mockResult = { status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3", updateRequirement: AppUpdateRequirement.NONE, countryCode: "KR" };
 
     await bootApp();
 
@@ -112,7 +112,7 @@ describe("앱 진입 관문", () => {
     if (mockRouterProps) {
       throw new Error("재시도 전에 이미 준비 상태가 되었다");
     }
-    mockResult = { status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3", updateRequirement: AppUpdateRequirement.NONE };
+    mockResult = { status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3", updateRequirement: AppUpdateRequirement.NONE, countryCode: "KR" };
     await act(async () => {
       findRetryButton(renderer).props.onPress();
     });
@@ -123,7 +123,7 @@ describe("앱 진입 관문", () => {
   it("지원이 끝난 버전이면 첫 화면 대신 업데이트 화면을 막아 세운다", async () => {
     mockResult = {
       status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3",
-      updateRequirement: AppUpdateRequirement.FORCE
+      updateRequirement: AppUpdateRequirement.FORCE, countryCode: "KR",
     };
 
     await bootApp();
@@ -133,7 +133,7 @@ describe("앱 진입 관문", () => {
   });
 
   it("온보딩 여부를 다 읽기 전에는 들어가지 않는다", async () => {
-    mockResult = { status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3", updateRequirement: AppUpdateRequirement.NONE };
+    mockResult = { status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3", updateRequirement: AppUpdateRequirement.NONE, countryCode: "KR" };
     let finishRead: (isSeen: boolean) => void = () => undefined;
     mockOnboardingRead = new Promise((resolve) => {
       finishRead = resolve;
@@ -149,7 +149,7 @@ describe("앱 진입 관문", () => {
   });
 
   it("현재 위치가 한국 밖이면 들어가지 않는다", async () => {
-    mockResult = { status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3", updateRequirement: AppUpdateRequirement.NONE };
+    mockResult = { status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3", updateRequirement: AppUpdateRequirement.NONE, countryCode: "KR" };
     mockLocation = Promise.resolve(TOKYO);
 
     const renderer = await bootApp();
@@ -163,11 +163,21 @@ describe("앱 진입 관문", () => {
   });
 
   it("위치를 확인하지 못하면 막지 않는다", async () => {
-    mockResult = { status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3", updateRequirement: AppUpdateRequirement.NONE };
+    mockResult = { status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3", updateRequirement: AppUpdateRequirement.NONE, countryCode: "KR" };
     mockLocation = Promise.reject(new Error("권한 거부"));
 
     await bootApp();
 
     expect(mockRouterProps).toBeDefined();
+  });
+
+  it("위치 권한이 없으면 서버가 본 접속 국가로 막는다", async () => {
+    mockResult = { status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3", updateRequirement: AppUpdateRequirement.NONE, countryCode: "JP" };
+    mockLocation = Promise.reject(new Error("권한 거부"));
+
+    const renderer = await bootApp();
+
+    expect(mockRouterProps).toBeUndefined();
+    expect(findRetryButton(renderer)).toBeDefined();
   });
 });

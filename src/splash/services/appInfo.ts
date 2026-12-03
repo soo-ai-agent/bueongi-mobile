@@ -11,6 +11,7 @@ export async function getAppInfo(): Promise<AppInfoResult> {
       status: AppInfoStatus.SUCCESS,
       serverVersion: data.serverVersion ?? "",
       updateRequirement: judgeUpdateRequirement(data),
+      countryCode: data.countryCode ?? "",
     };
   } catch {
     return { status: AppInfoStatus.FAILED };
