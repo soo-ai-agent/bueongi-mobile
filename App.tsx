@@ -15,27 +15,16 @@ export default function App(): JSX.Element {
   const { openStore } = useOpenStore();
   useUpdateNotice(startup?.updateRequirement, openStore);
 
-  if (startup === null) {
-    return (
-      <Providers>
-        <SplashScreen onReady={setStartup} />
-      </Providers>
-    );
-  }
+  const renderScreen = (): JSX.Element => {
+    if (startup === null) {
+      return <SplashScreen onReady={setStartup} />;
+    }
+    if (startup.updateRequirement === AppUpdateRequirement.FORCE) {
+      return <UpdateRequiredScreen onOpenStore={() => void openStore()} />;
+    }
+    const completeOnboarding = (): void => setStartup({ ...startup, isOnboarded: true });
+    return <Router isOnboarded={startup.isOnboarded} onComplete={completeOnboarding} />;
+  };
 
-  if (startup.updateRequirement === AppUpdateRequirement.FORCE) {
-    return (
-      <Providers>
-        <UpdateRequiredScreen onOpenStore={() => void openStore()} />
-      </Providers>
-    );
-  }
-
-  const completeOnboarding = (): void => setStartup({ ...startup, isOnboarded: true });
-
-  return (
-    <Providers>
-      <Router isOnboarded={startup.isOnboarded} onComplete={completeOnboarding} />
-    </Providers>
-  );
+  return <Providers>{renderScreen()}</Providers>;
 }
