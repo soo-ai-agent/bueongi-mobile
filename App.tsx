@@ -15,20 +15,27 @@ export default function App(): JSX.Element {
   const { openStore } = useOpenStore();
   useUpdateNotice(startup?.updateRequirement, openStore);
 
-  const isPreparing = startup === null;
-  const isForceUpdate = startup?.updateRequirement === AppUpdateRequirement.FORCE;
-  const isReady = startup !== null && !isForceUpdate;
+  if (startup === null) {
+    return (
+      <Providers>
+        <SplashScreen onReady={setStartup} />
+      </Providers>
+    );
+  }
+
+  if (startup.updateRequirement === AppUpdateRequirement.FORCE) {
+    return (
+      <Providers>
+        <UpdateRequiredScreen onOpenStore={() => void openStore()} />
+      </Providers>
+    );
+  }
+
+  const completeOnboarding = (): void => setStartup({ ...startup, isOnboarded: true });
 
   return (
     <Providers>
-      {isPreparing && <SplashScreen onReady={setStartup} />}
-      {isForceUpdate && <UpdateRequiredScreen onOpenStore={() => void openStore()} />}
-      {isReady && (
-        <Router
-          isOnboarded={startup.isOnboarded}
-          onComplete={() => setStartup({ ...startup, isOnboarded: true })}
-        />
-      )}
+      <Router isOnboarded={startup.isOnboarded} onComplete={completeOnboarding} />
     </Providers>
   );
 }
