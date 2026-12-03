@@ -1,4 +1,7 @@
 import { JSX, useState } from "react";
+import { initializeAds } from "./src/common/lib/ads/admob";
+import { loadClientId } from "./src/common/lib/clientId";
+import { warmUpLocation } from "./src/common/lib/userLocationManager";
 import { Providers } from "./src/app/Providers";
 import { Router } from "./src/app/Router";
 import { SplashScreen } from "./src/splash/screens/SplashScreen";
@@ -7,8 +10,11 @@ import { useOpenStore } from "./src/splash/hooks/useOpenStore";
 import { useUpdateNotice } from "./src/splash/hooks/useUpdateNotice";
 import { AppUpdateRequirement } from "./src/splash/enums/appInfo";
 import type { StartupResult } from "./src/splash/types/startup";
-import "./src/app/prepareApp";
 import "./src/share/api/backgroundShareLocation";
+
+warmUpLocation();
+initializeAds();
+void loadClientId();
 
 export default function App(): JSX.Element {
   const [startup, setStartup] = useState<StartupResult | null>(null);

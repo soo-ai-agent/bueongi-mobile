@@ -23,12 +23,11 @@ Expo와 React Native로 구현한 네이티브 앱입니다. 사용자 화면은
 
 ## 구조
 
-- `App.tsx`: 스플래시가 넘겨준 시작 결과(`StartupResult`)에 따라 스플래시, 강제 업데이트 화면, 화면 스택 중 하나를
-  띄웁니다.
-- `src/app/Providers.tsx`: 앱 전체를 감싸는 provider(React Query, 안전 영역)와 상태 표시줄입니다.
-- `src/app/Router.tsx`: 네이티브 화면 스택(`<Stack.Screen>`)을 구성합니다.
-- `src/app/prepareApp.ts`: 위치 예열, 광고 초기화, 클라이언트 ID 준비처럼 앱 시작 시 1회 실행할 일을 둡니다.
-  `src/app`은 어떤 도메인에도 속하지 않습니다.
+- `App.tsx`: 앱이 켜질 때 위치 예열, 광고 초기화, 클라이언트 ID 준비를 한 번 실행합니다. 스플래시가 넘겨준 시작
+  결과(`StartupResult`)에 따라 스플래시, 강제 업데이트 화면, 화면 스택 중 하나를 띄웁니다.
+- `src/app`: 어떤 도메인에도 속하지 않는 앱 조립 파일을 둡니다.
+  - `Providers.tsx`: 앱 전체를 감싸는 provider(React Query, 안전 영역)와 상태 표시줄입니다.
+  - `Router.tsx`: 네이티브 화면 스택(`<Stack.Screen>`)을 구성합니다.
 - `src/splash`: 시작 준비를 맡습니다. `SplashScreen`이 `useStartup`으로 서버 앱 정보, 현재 위치의 국가, 온보딩
   여부, 최소 노출 시간을 모두 기다린 뒤 결과를 `App.tsx`에 넘깁니다. 현재 위치가 한국 밖이면 들어가지 않습니다. GPS로
   위치를 모르면 서버가 접속 IP로 본 국가(`/api/app-info`의 `ipCountryCode`)를 따르고, 둘 다 모르면 막지 않습니다. 버전 판정과 업데이트 안내도 여기에 있습니다.
