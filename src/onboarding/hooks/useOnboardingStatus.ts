@@ -7,9 +7,9 @@ export function useOnboardingStatus() {
   const [onboardingStatus, setOnboardingStatus] = useState(OnboardingStatus.CHECKING);
 
   useEffect(() => {
-    void hasSeenOnboarding()
-      .catch(() => false)
-      .then((hasSeen) => setOnboardingStatus(hasSeen ? OnboardingStatus.SEEN : OnboardingStatus.NOT_SEEN));
+    void hasSeenOnboarding().then((hasSeen) => {
+      setOnboardingStatus(hasSeen ? OnboardingStatus.SEEN : OnboardingStatus.NOT_SEEN);
+    });
   }, []);
 
   const finishOnboarding = () => setOnboardingStatus(OnboardingStatus.SEEN);
