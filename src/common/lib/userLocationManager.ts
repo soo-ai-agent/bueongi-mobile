@@ -7,7 +7,6 @@ import { CurrentOriginError, getCurrentOrigin } from "./location";
 import { pickSpeedMetersPerSecond } from "./motion";
 
 export interface LocationInfo {
-  /** 정확도를 모르면 0을 사용합니다. */
   accuracy: number;
   speed: number;
 }
@@ -22,10 +21,11 @@ const WARM_UP_MAX_AGE_MS: number = 600_000;
 const WATCH_INTERVAL_MS: number = 3_000;
 const WATCH_DISTANCE_METERS: number = 5;
 const MS_PER_SECOND: number = 1_000;
+const UNKNOWN_ACCURACY: number = 0;
 
 let lastLocation: LatLng | undefined;
 let lastLocationTime: number = 0;
-let lastLocationInfo: LocationInfo = { accuracy: 0, speed: 0 };
+let lastLocationInfo: LocationInfo = { accuracy: UNKNOWN_ACCURACY, speed: 0 };
 
 const listeners: Set<LocationHandler> = new Set<LocationHandler>();
 
@@ -92,7 +92,7 @@ export function watchLocation(handler: LocationHandler): () => void {
   };
 }
 
-function applyLocationFix(location: LatLng, reported: LocationInfo = { accuracy: 0, speed: 0 }): void {
+function applyLocationFix(location: LatLng, reported: LocationInfo = { accuracy: UNKNOWN_ACCURACY, speed: 0 }): void {
   const now: number = Date.now();
 
   lastLocationInfo = {
@@ -164,7 +164,7 @@ async function startWatch(): Promise<void> {
           { lat: position.coords.latitude, lng: position.coords.longitude },
           {
             speed: position.coords.speed ?? 0,
-            accuracy: position.coords.accuracy ?? 0,
+            accuracy: position.coords.accuracy ?? UNKNOWN_ACCURACY,
           },
         );
       },
@@ -177,7 +177,7 @@ async function startWatch(): Promise<void> {
 
     watch = subscription;
   } catch (error) {
-    const failure: Error = error instanceof Error ? error : new Error("현재 위치를 확인하지 못했어요.");
+    const failure: Error = error instanceof Error ? error : new Error(LocationResultMessages.LOCATION_UNAVAILABLE);
 
     for (const listener of listeners) {
       listener.onError(failure);

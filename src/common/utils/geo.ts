@@ -70,6 +70,10 @@ export function findClosestPointOnPath(
   if (path.length === 0) {
     return undefined;
   }
+  return findClosestPointOnNonEmptyPath(path, current, fromIndex);
+}
+
+function findClosestPointOnNonEmptyPath(path: LatLng[], current: LatLng, fromIndex: number): ClosestPointOnPath {
   const metersPerDegreeLng: number = METERS_PER_DEGREE_LAT * Math.cos(toRadians(current.lat));
   const toMetersFromCurrent = (point: LatLng): MetersOffset => ({
     x: (point.lng - current.lng) * metersPerDegreeLng,
@@ -126,10 +130,7 @@ export function remainingPath(path: LatLng[], current: LatLng, fromIndex: number
   if (path.length < 2) {
     return { points: path, segmentIndex: 0 };
   }
-  const closestPoint: ClosestPointOnPath | undefined = findClosestPointOnPath(path, current, fromIndex);
-  if (!closestPoint) {
-    return { points: path, segmentIndex: fromIndex };
-  }
+  const closestPoint: ClosestPointOnPath = findClosestPointOnNonEmptyPath(path, current, fromIndex);
   const rest: LatLng[] = path.slice(closestPoint.segmentIndex + 1);
   const points: LatLng[] = [closestPoint.point, ...rest];
   return { points, segmentIndex: closestPoint.segmentIndex };

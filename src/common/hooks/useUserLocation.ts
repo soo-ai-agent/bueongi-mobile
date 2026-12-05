@@ -1,10 +1,8 @@
 import { useCallback, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import type { LatLng } from "../types/types";
+import { pickIsMoving } from "../lib/motion";
 import { getLastLocation, watchLocation } from "../lib/userLocationManager";
-
-const MOVING_ON_METERS_PER_SECOND: number = 0.7;
-const MOVING_OFF_METERS_PER_SECOND: number = 0.3;
 
 export interface UserLocation {
   position: LatLng | undefined;
@@ -23,12 +21,7 @@ export function useUserLocation(): UserLocation {
       return watchLocation({
         onFix: (location, info) => {
           setPosition(location);
-          setIsMoving((wasMoving) => {
-            if (wasMoving) {
-              return info.speed > MOVING_OFF_METERS_PER_SECOND;
-            }
-            return info.speed > MOVING_ON_METERS_PER_SECOND;
-          });
+          setIsMoving((wasMoving) => pickIsMoving(wasMoving, info.speed));
           setError(undefined);
         },
         onError: setError,

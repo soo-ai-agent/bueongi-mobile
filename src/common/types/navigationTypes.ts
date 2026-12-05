@@ -27,15 +27,7 @@ export interface RouteComparisonParams {
   manualOrigin?: LatLng;
 }
 
-/**
- * [Root Stack 화면 및 Params 타입 정의]
- * - 공식문서: https://reactnavigation.org/docs/typescript/?config=static
- *
- * - 화면 이름과 Params 타입을 매핑
- *    - undefined: 전달할 Params 없음
- *    - Params | undefined: Params 선택 사항
- *    - Params 타입을 createNativeStackNavigator에 전달하여 타입 검사
- */
+// https://reactnavigation.org/docs/typescript/?config=static
 export type RootStackParamList = {
   LocationPermission: undefined;
   Home: undefined;

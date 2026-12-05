@@ -8,11 +8,9 @@ import {
 import type { LatLng } from "../../../src/common/types/types";
 
 const BASE: LatLng = { lat: 37.5665, lng: 126.978 };
-/** 위도 0.0005도 ≈ 55.7m — 10점이면 약 500m 짜리 직선 경로가 된다. */
-const STEP_DEGREES: number = 0.0005;
+const ABOUT_56_METERS_IN_LAT_DEGREES: number = 0.0005;
 
-/** 꼭짓점에 정확히 서면 앞뒤 두 구간의 거리가 같아 앞 구간이 이긴다 — 판정이 흔들리지 않게 중간점을 쓴다. */
-function midOfSegment(path: LatLng[], index: number): LatLng {
+function midOfSegmentAwayFromVertexTie(path: LatLng[], index: number): LatLng {
   return {
     lat: (path[index].lat + path[index + 1].lat) / 2,
     lng: (path[index].lng + path[index + 1].lng) / 2,
@@ -22,7 +20,7 @@ function midOfSegment(path: LatLng[], index: number): LatLng {
 function straightPath(points: number): LatLng[] {
   const path: LatLng[] = [];
   for (let i: number = 0; i < points; i += 1) {
-    path.push({ lat: BASE.lat + i * STEP_DEGREES, lng: BASE.lng });
+    path.push({ lat: BASE.lat + i * ABOUT_56_METERS_IN_LAT_DEGREES, lng: BASE.lng });
   }
   return path;
 }
@@ -48,7 +46,7 @@ describe("findClosestPointOnPath", () => {
 
   it("창 안에서는 가장 가까운 구간을 고른다", () => {
     const path: LatLng[] = straightPath(10);
-    const onThirdSegment: LatLng = midOfSegment(path, 3);
+    const onThirdSegment: LatLng = midOfSegmentAwayFromVertexTie(path, 3);
 
     const closestPoint: ClosestPointOnPath | undefined = findClosestPointOnPath(path, onThirdSegment, 2);
 
@@ -60,10 +58,10 @@ describe("remainingPath", () => {
   it("현재 위치를 내린 지점부터 도착지까지 남기고 그 구간 번호를 함께 돌려준다", () => {
     const path: LatLng[] = straightPath(6);
 
-    const remaining: RemainingPath = remainingPath(path, midOfSegment(path, 2), 0);
+    const remaining: RemainingPath = remainingPath(path, midOfSegmentAwayFromVertexTie(path, 2), 0);
 
     expect(remaining.segmentIndex).toBe(2);
-    expect(remaining.points[0].lat).toBeCloseTo(midOfSegment(path, 2).lat, 6);
+    expect(remaining.points[0].lat).toBeCloseTo(midOfSegmentAwayFromVertexTie(path, 2).lat, 6);
     expect(remaining.points[remaining.points.length - 1]).toEqual(path[5]);
   });
 

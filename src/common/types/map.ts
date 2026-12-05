@@ -3,9 +3,9 @@ import type { LatLng } from "./types";
 
 export interface MapMarker extends LatLng {
   type: MapMarkerType;
-  name?: string; // 출발·도착·현위치 마커이거나 원천에 관리기관 이름이 없으면 없음
-  purpose?: string; // 설치목적을 주는 원천이 CCTV 뿐이라 그 밖의 마커에는 없음
-  cameraCount?: number; // 카메라 대수를 주는 원천이 CCTV 뿐이라 그 밖의 마커에는 없음
-  address?: string; // 출발·도착·현위치 마커이거나 원천에 소재지가 없으면 없음
-  phone?: string; // 전화로 도움을 청할 수 있는 시설(지구대·파출소 등)이 아니면 없음
+  name?: string;
+  purpose?: string;
+  cameraCount?: number;
+  address?: string;
+  phone?: string;
 }

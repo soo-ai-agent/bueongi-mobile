@@ -1,5 +1,5 @@
-import { MapMarkerType } from "../enums/map";
-import { RouteType } from "../enums/route";
+import type { MapMarkerType } from "../enums/map";
+import type { RouteType } from "../enums/route";
 export interface LatLng {
   lat: number;
   lng: number;
@@ -33,7 +33,6 @@ export interface RouteMarker {
   address: string;
   phone: string;
 }
-/** 안전 점수를 이루는 평가 항목. 백엔드 SafetyItem 의 와이어 값과 동형. */
 export type SafetyItemName =
   | 'cctv'
   | 'lamp'
@@ -47,7 +46,6 @@ interface RouteScoreDetail {
   unscoredItems: SafetyItemName[];
 }
 interface RouteSource {
-  /** 시설 데이터 기준일 "YYYY.MM". 미상은 빈 문자열(경계 정규화). */
   basedOn: string;
   origin: string;
 }

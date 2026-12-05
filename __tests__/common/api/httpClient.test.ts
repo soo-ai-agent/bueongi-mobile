@@ -7,17 +7,13 @@ import {
 } from "axios";
 import { api, ApiError, createHttpClient, httpClient } from "../../../src/common/api/httpClient";
 
-/**
- * 서버가 준 응답을 흉내 내는 어댑터 — 실제 네트워크 없이 인터셉터 계약만 확인한다.
- * 실제 어댑터(XHR)처럼 validateStatus 를 스스로 판정해야 한다(통과하면 응답, 아니면 응답을 실은 오류).
- */
-function respondWith(status: number, data: unknown): AxiosAdapter {
+function respondLikeXhrAdapter(status: number, data: unknown): AxiosAdapter {
   return async (config) => {
     const response: AxiosResponse = {
       status, statusText: "", data, headers: {}, config
     };
-    const accepts: AxiosRequestConfig["validateStatus"] = config.validateStatus;
-    if (!accepts || accepts(status)) {
+    const isStatusAccepted: AxiosRequestConfig["validateStatus"] = config.validateStatus;
+    if (!isStatusAccepted || isStatusAccepted(status)) {
       return response;
     }
     throw new AxiosError(`Request failed with status code ${status}`, undefined, config, null, response);
@@ -26,7 +22,7 @@ function respondWith(status: number, data: unknown): AxiosAdapter {
 
 describe("중앙 axios 클라이언트", () => {
   it("서버가 응답한 비2xx 는 상태 코드를 담은 ApiError 로 바뀐다", async () => {
-    const client: AxiosInstance = createHttpClient({ adapter: respondWith(503, { message: "down" }) });
+    const client: AxiosInstance = createHttpClient({ adapter: respondLikeXhrAdapter(503, { message: "down" }) });
     await expect(client.get("/api/routes")).rejects.toBeInstanceOf(ApiError);
     await expect(client.get("/api/routes")).rejects.toMatchObject({ status: 503 });
   });

@@ -1,4 +1,4 @@
-// node_modules 메타데이터에서 생성한 정적 데이터 — 의존성이 바뀌면 재생성해야 한다.
+// TODO: 의존성이 바뀌면 node_modules 메타데이터에서 이 목록을 다시 생성한다.
 interface OssLicense {
   name: string;
   version: string;

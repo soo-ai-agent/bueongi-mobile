@@ -1,7 +1,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { NativeDestination } from "../../common/types/types";
 import type { Place, SavedPlace } from "../types/place";
-import { SavePlaceResult } from "../enums/place";
+import { LegacySavedPlaceId, SavePlaceResult } from "../enums/place";
+import { isRegistered } from "../lib/savedPlace";
 
 const SAVED_PLACES_V1_KEY: string = "bueongi-saved-places-v1";
 const SAVED_PLACES_KEY: string = "bueongi-saved-places-v2";
@@ -17,11 +18,33 @@ function defaultSavedPlaces(): SavedPlace[] {
   return [{ id: "home", icon: "🏠", label: "집", place: { ...EMPTY_PLACE } }];
 }
 
-const LEGACY_SAVED_PLACE_META: Record<string, { icon: string; label: string }> = {
-  school: { icon: "🎓", label: "학교" },
-  work: { icon: "💼", label: "회사" },
+const LEGACY_SAVED_PLACE_META: Record<LegacySavedPlaceId, { icon: string; label: string }> = {
+  [LegacySavedPlaceId.SCHOOL]: { icon: "🎓", label: "학교" },
+  [LegacySavedPlaceId.WORK]: { icon: "💼", label: "회사" },
 };
-const LEGACY_SAVED_PLACE_IDS: string[] = Object.keys(LEGACY_SAVED_PLACE_META);
+const LEGACY_SAVED_PLACE_IDS: LegacySavedPlaceId[] = Object.values(LegacySavedPlaceId);
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function isPlace(value: unknown): value is Place {
+  return isRecord(value) && typeof value.name === "string" && typeof value.address === "string"
+    && typeof value.lat === "number" && typeof value.lng === "number";
+}
+
+function isPlaceList(value: unknown): value is Place[] {
+  return Array.isArray(value) && value.every(isPlace);
+}
+
+function isSavedPlace(value: unknown): value is SavedPlace {
+  return isRecord(value) && typeof value.id === "string" && typeof value.icon === "string"
+    && typeof value.label === "string" && isPlace(value.place);
+}
+
+function isSavedPlaceList(value: unknown): value is SavedPlace[] {
+  return Array.isArray(value) && value.every(isSavedPlace);
+}
 
 async function setItem(key: string, value: object): Promise<boolean> {
   try {
@@ -32,6 +55,14 @@ async function setItem(key: string, value: object): Promise<boolean> {
   }
 }
 
+function withV1Place(savedPlace: SavedPlace, v1: Record<string, unknown>): SavedPlace {
+  const place: unknown = v1[savedPlace.id];
+  if (!isPlace(place)) {
+    return savedPlace;
+  }
+  return { ...savedPlace, place };
+}
+
 async function migrateFromV1(): Promise<SavedPlace[]> {
   const savedPlaces: SavedPlace[] = defaultSavedPlaces();
   try {
@@ -39,14 +70,18 @@ async function migrateFromV1(): Promise<SavedPlace[]> {
     if (!raw) {
       return savedPlaces;
     }
-    const v1: Partial<Record<string, Place>> = JSON.parse(raw);
-    if (v1.home && v1.home.address) {
-      savedPlaces[0].place = v1.home;
+    const v1: unknown = JSON.parse(raw);
+    if (!isRecord(v1)) {
+      return savedPlaces;
     }
-    for (const key of LEGACY_SAVED_PLACE_IDS) {
-      const place: Place | undefined = v1[key];
-      if (place && place.address) {
-        savedPlaces.push({ id: key, ...LEGACY_SAVED_PLACE_META[key], place });
+    const home: SavedPlace = withV1Place(savedPlaces[0], v1);
+    if (isRegistered(home)) {
+      savedPlaces[0] = home;
+    }
+    for (const id of LEGACY_SAVED_PLACE_IDS) {
+      const legacy: SavedPlace = withV1Place({ id, ...LEGACY_SAVED_PLACE_META[id], place: { ...EMPTY_PLACE } }, v1);
+      if (isRegistered(legacy)) {
+        savedPlaces.push(legacy);
       }
     }
     await setItem(SAVED_PLACES_KEY, savedPlaces);
@@ -60,9 +95,8 @@ async function migrateFromV1(): Promise<SavedPlace[]> {
 function dropEmptyLegacyDefaults(savedPlaces: SavedPlace[]): SavedPlace[] {
   const kept: SavedPlace[] = [];
   for (const savedPlace of savedPlaces) {
-    const isLegacyDefault: boolean = LEGACY_SAVED_PLACE_IDS.includes(savedPlace.id);
-    const isEmpty: boolean = savedPlace.place.address === "";
-    if (isLegacyDefault && isEmpty) {
+    const isLegacyDefault: boolean = LEGACY_SAVED_PLACE_IDS.some((legacyId) => legacyId === savedPlace.id);
+    if (isLegacyDefault && !isRegistered(savedPlace)) {
       continue;
     }
     kept.push(savedPlace);
@@ -76,7 +110,10 @@ export async function loadSavedPlaces(): Promise<SavedPlace[]> {
     if (!raw) {
       return migrateFromV1();
     }
-    const savedPlaces: SavedPlace[] = JSON.parse(raw);
+    const savedPlaces: unknown = JSON.parse(raw);
+    if (!isSavedPlaceList(savedPlaces)) {
+      return defaultSavedPlaces();
+    }
     return dropEmptyLegacyDefaults(savedPlaces);
   } catch {
     return defaultSavedPlaces();
@@ -144,7 +181,10 @@ export async function loadRecentDestinations(): Promise<NativeDestination[]> {
     if (!raw) {
       return [];
     }
-    const destinations: NativeDestination[] = JSON.parse(raw);
+    const destinations: unknown = JSON.parse(raw);
+    if (!isPlaceList(destinations)) {
+      return [];
+    }
     return destinations;
   } catch {
     return [];
@@ -164,7 +204,10 @@ export async function loadSelectedDestination(): Promise<NativeDestination | und
     if (!raw) {
       return undefined;
     }
-    const destination: NativeDestination = JSON.parse(raw);
+    const destination: unknown = JSON.parse(raw);
+    if (!isPlace(destination)) {
+      return undefined;
+    }
     return destination;
   } catch {
     return undefined;

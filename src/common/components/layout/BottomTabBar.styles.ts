@@ -1,9 +1,9 @@
 import { StyleSheet } from "react-native";
 import { colors, radius, spacing } from "../../lib/theme";
 
-const TAB_ITEM_HEIGHT = 54;
+const TAB_ITEM_HEIGHT: number = 54;
 
-export const TAB_BAR_HEIGHT = TAB_ITEM_HEIGHT + spacing(1) * 2;
+export const TAB_BAR_HEIGHT: number = TAB_ITEM_HEIGHT + spacing(1) * 2;
 
 export const styles = StyleSheet.create({
   safe: {

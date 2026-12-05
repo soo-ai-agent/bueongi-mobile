@@ -9,8 +9,7 @@ export interface ConfirmOptions {
   isDestructive: boolean;
 }
 
-/** iOS 는 토스트가 없어 Alert. */
-function brief(title: NotifyTitle, message: string): void {
+function toastOrAlertWhereNoToast(title: NotifyTitle, message: string): void {
   if (Platform.OS === "android") {
     ToastAndroid.show(message, ToastAndroid.LONG);
     return;
@@ -33,19 +32,19 @@ export interface Notify {
 
 export const notify: Notify = {
   info(message: string): void {
-    brief(NotifyTitle.INFO, message);
+    toastOrAlertWhereNoToast(NotifyTitle.INFO, message);
   },
 
   locationError(message: string): void {
-    brief(NotifyTitle.LOCATION_ERROR, message);
+    toastOrAlertWhereNoToast(NotifyTitle.LOCATION_ERROR, message);
   },
 
   locationPermission(message: string): void {
-    brief(NotifyTitle.LOCATION_PERMISSION, message);
+    toastOrAlertWhereNoToast(NotifyTitle.LOCATION_PERMISSION, message);
   },
 
   sharePreparing(message: string): void {
-    brief(NotifyTitle.SHARE_PREPARING, message);
+    toastOrAlertWhereNoToast(NotifyTitle.SHARE_PREPARING, message);
   },
 
   shareFailed(message: string): void {
@@ -57,7 +56,7 @@ export const notify: Notify = {
   },
 
   mapLoadFailed(message: string): void {
-    brief(NotifyTitle.MAP_LOAD_FAILED, message);
+    toastOrAlertWhereNoToast(NotifyTitle.MAP_LOAD_FAILED, message);
   },
 
   bottomHint(message: string): void {

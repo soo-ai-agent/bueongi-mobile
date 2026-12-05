@@ -1,6 +1,6 @@
 import axios, { AxiosError, type AxiosInstance, type AxiosRequestConfig, type AxiosResponse } from "axios";
 import { API_BASE_URL } from "../lib/config";
-import { loadClientId } from "../lib/clientId";
+import { loadClientId } from "./clientIdStorage";
 import { clientPlatform } from "../lib/clientPlatform";
 
 const REQUEST_TIMEOUT_MS: number = 10_000;

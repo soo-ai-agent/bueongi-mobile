@@ -10,7 +10,7 @@ function leaveAdsOff(): void {}
 function isExpoGo(): boolean {
   return Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
 }
-/** Google Mobile Ads 는 초기화 전에는 광고를 내려주지 않는다. */
+
 export function initializeAds(): void {
   if (isInitialized) {
     return;

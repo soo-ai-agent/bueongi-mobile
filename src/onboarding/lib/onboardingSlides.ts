@@ -48,7 +48,6 @@ export const INTRO_SLIDES: IntroSlide[] = [
   },
 ];
 
-export const GUARDIAN_STEP: number = INTRO_SLIDES.length;
 export const TOTAL_STEPS: number = INTRO_SLIDES.length + 1;
 
 export const LOCATION_PERMISSION_SLIDE: IntroSlide = {

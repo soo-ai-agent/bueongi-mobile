@@ -28,15 +28,12 @@ export async function getCurrentOrigin(): Promise<LatLng> {
     });
     return { lat: position.coords.latitude, lng: position.coords.longitude };
   } catch {
-    throw new CurrentOriginError(
-      OriginFailureCode.UNAVAILABLE,
-      "현재 위치를 확인하지 못했어요. 실내·지하는 신호가 약할 수 있어요. 출발지를 직접 선택할 수도 있어요.",
-    );
+    throw new CurrentOriginError(OriginFailureCode.UNAVAILABLE, LocationResultMessages.ORIGIN_UNAVAILABLE);
   }
 }
 export function getOriginErrorMessage(error: Error): string {
   if (error instanceof CurrentOriginError) {
     return error.message;
   }
-  return "현재 위치를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.";
+  return LocationResultMessages.ORIGIN_RETRY_LATER;
 }

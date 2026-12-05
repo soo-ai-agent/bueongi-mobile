@@ -1,4 +1,4 @@
-import { useState, type ReactElement } from "react";
+import { useCallback, useState, type ReactElement } from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
 import { LocationPermissionScreen } from "../onboarding/screens/LocationPermissionScreen";
@@ -26,6 +26,10 @@ const Stack: ReturnType<typeof createNativeStackNavigator<RootStackParamList>> =
 export function Router({ shouldAskLocation }: { shouldAskLocation: boolean }): ReactElement {
   const [isLocationStepDone, setIsLocationStepDone] = useState<boolean>(!shouldAskLocation);
 
+  const finishLocationStep: () => void = useCallback((): void => {
+    setIsLocationStepDone(true);
+  }, []);
+
   return (
     <Stack.Navigator
       screenOptions={{
@@ -35,7 +39,7 @@ export function Router({ shouldAskLocation }: { shouldAskLocation: boolean }): R
     >
       {!isLocationStepDone ? (
         <Stack.Screen name="LocationPermission">
-          {() => <LocationPermissionScreen onDone={() => setIsLocationStepDone(true)} />}
+          {() => <LocationPermissionScreen onDone={finishLocationStep} />}
         </Stack.Screen>
       ) : (
         <>

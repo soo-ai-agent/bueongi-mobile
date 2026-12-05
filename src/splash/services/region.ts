@@ -11,24 +11,30 @@ export async function checkGpsRegion(): Promise<GpsRegion> {
     return GpsRegion.NO_PERMISSION;
   }
 
-  const timeout: Promise<null> = new Promise<null>((resolve) => setTimeout(() => resolve(null), GPS_TIMEOUT_MS));
-  const location: LatLng | null = await Promise.race([getFreshLocation().catch(() => null), timeout]);
+  const timeout: Promise<GpsRegion> = new Promise<GpsRegion>((resolve) => {
+    setTimeout(() => resolve(GpsRegion.UNKNOWN), GPS_TIMEOUT_MS);
+  });
+  const located: Promise<GpsRegion> = getFreshLocation().then(
+    (location: LatLng): GpsRegion => (isInKorea(location) ? GpsRegion.KOREA : GpsRegion.ABROAD),
+    (): GpsRegion => GpsRegion.UNKNOWN,
+  );
 
-  if (location === null) {
-    return GpsRegion.UNKNOWN;
-  }
-  return isInKorea(location) ? GpsRegion.KOREA : GpsRegion.ABROAD;
+  return Promise.race([located, timeout]);
 }
 
 export function isAbroad(gpsRegion: GpsRegion, ipCountryCode: string): boolean {
-  if (gpsRegion === GpsRegion.KOREA) {
-    return false;
+  switch (gpsRegion) {
+    case GpsRegion.KOREA:
+    case GpsRegion.CHECKING:
+      return false;
+    case GpsRegion.ABROAD:
+      return true;
+    case GpsRegion.UNKNOWN:
+    case GpsRegion.NO_PERMISSION:
+      return ipCountryCode !== "" && ipCountryCode !== KOREA_COUNTRY_CODE;
+    default: {
+      const unhandled: never = gpsRegion;
+      return unhandled;
+    }
   }
-  if (gpsRegion === GpsRegion.ABROAD) {
-    return true;
-  }
-  if (gpsRegion === GpsRegion.CHECKING) {
-    return false;
-  }
-  return ipCountryCode !== "" && ipCountryCode !== KOREA_COUNTRY_CODE;
 }

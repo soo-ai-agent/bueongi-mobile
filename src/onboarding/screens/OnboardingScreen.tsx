@@ -6,11 +6,11 @@ import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 import { styles } from "./OnboardingScreen.styles";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { useOnboarding, type Onboarding } from "../hooks/useOnboarding";
-import { GUARDIAN_STEP, OWL_EMOJI, TOTAL_STEPS } from "../lib/onboardingSlides";
+import { TOTAL_STEPS } from "../lib/onboardingSlides";
 
 export function OnboardingScreen({ onComplete }: { onComplete: () => void }): ReactElement {
   const {
-    step, slide, isIntroStep, guardianName, guardianPhone, changeGuardianName, changeGuardianPhone,
+    step, slide, isIntroStep, shouldShowOwlImage, guardianName, guardianPhone, changeGuardianName, changeGuardianPhone,
     goNextIntro, goBack, registerGuardian, completeOnboarding
   }: Onboarding = useOnboarding(onComplete);
 
@@ -64,7 +64,7 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }): Re
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={[styles.heroCircle, slide.points.length > 0 && styles.heroCircleCompact]}>
-          {slide.emoji === OWL_EMOJI ? (
+          {shouldShowOwlImage ? (
             <Image source={{ uri: OWL_STATIC_DATA_URI }} style={styles.heroOwl} />
           ) : (
             <Text style={styles.heroEmoji}>{slide.emoji}</Text>
@@ -75,7 +75,7 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }): Re
 
         {slide.points.length > 0 && <View style={styles.pointsWrap}>{pointCards}</View>}
 
-        {step === GUARDIAN_STEP && (
+        {!isIntroStep && (
           <View style={styles.form}>
             <TextInput
               placeholder="이름 (예: 엄마)"
@@ -102,7 +102,7 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }): Re
 
         {isIntroStep && <PrimaryButton label="다음  ›" onPress={goNextIntro} />}
 
-        {step === GUARDIAN_STEP && (
+        {!isIntroStep && (
           <View style={styles.footerActions}>
             <PrimaryButton label="등록하고 시작하기" onPress={registerGuardian} />
             <Pressable onPress={completeOnboarding} accessibilityRole="button">

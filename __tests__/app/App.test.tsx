@@ -7,7 +7,6 @@ import { notify } from "../../src/common/lib/notify";
 import type { LatLng } from "../../src/common/types/types";
 import App from "../../App";
 
-// jest.mock 팩토리는 mock 접두 변수만 참조할 수 있다 — 케이스마다 결과를 갈아 끼우려 여기 둔다.
 let mockResult: AppInfoResult = { status: AppInfoStatus.FAILED };
 const SEOUL: LatLng = { lat: 37.5665, lng: 126.978 };
 const TOKYO: LatLng = { lat: 35.6762, lng: 139.6503 };
@@ -59,15 +58,18 @@ jest.mock("expo-font", () => ({
 jest.mock("@expo-google-fonts/jua", () => ({}));
 jest.mock("@expo-google-fonts/gowun-dodum", () => ({}));
 
-/** 스플래시 최소 노출 시간을 기다리지 않고 흘려보낸다. */
+async function skipSplashMinimumDelay(): Promise<void> {
+  await act(async () => {
+    jest.runOnlyPendingTimers();
+  });
+}
+
 async function bootApp(): Promise<ReactTestRenderer> {
   let renderer: ReactTestRenderer | undefined;
   await act(async () => {
     renderer = create(<App />);
   });
-  await act(async () => {
-    jest.runOnlyPendingTimers();
-  });
+  await skipSplashMinimumDelay();
   if (!renderer) {
     throw new Error("앱이 그려지지 않았다");
   }
@@ -139,14 +141,15 @@ describe("앱 진입 관문", () => {
       updateRequirement: AppUpdateRequirement.FORCE, ipCountryCode: "KR",
     };
 
-    const require: jest.SpiedFunction<typeof notify.require> = jest
+    const requireNotice: jest.SpiedFunction<typeof notify.require> = jest
       .spyOn(notify, "require")
       .mockReturnValue(new Promise(() => undefined));
 
     await bootApp();
 
     expect(mockRouterProps).toBeUndefined();
-    expect(require).toHaveBeenCalledTimes(1);
+    expect(requireNotice).toHaveBeenCalledTimes(1);
+    requireNotice.mockRestore();
   });
 
   it("권장 업데이트 안내에 답한 뒤에 들어간다", async () => {

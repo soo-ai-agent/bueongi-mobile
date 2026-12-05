@@ -13,3 +13,8 @@ export enum SavePlaceResult {
   SAVED = "SAVED",
   CHANGED_NOT_SAVED = "CHANGED_NOT_SAVED",
 }
+
+export enum LegacySavedPlaceId {
+  SCHOOL = "school",
+  WORK = "work",
+}

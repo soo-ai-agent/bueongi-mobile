@@ -3,11 +3,10 @@ import { Platform } from "react-native";
 
 const BACKEND_PORT: number = 8119;
 
-/** dev 는 번들을 내려준 hostUri 에서 파생(localhost 는 폰 자신을 가리킴), 프로덕션은 hostUri 가 없어 .env 값. */
 function pickApiBaseUrl(): string {
-  const hostUri: string | undefined = Constants.expoConfig?.hostUri;
-  if (hostUri) {
-    const host: string = hostUri.split(":")[0];
+  const devBundleHostUri: string | undefined = Constants.expoConfig?.hostUri;
+  if (devBundleHostUri) {
+    const host: string = devBundleHostUri.split(":")[0];
     return `http://${host}:${BACKEND_PORT}`;
   }
   const url: string | undefined = process.env.EXPO_PUBLIC_API_BASE_URL;
