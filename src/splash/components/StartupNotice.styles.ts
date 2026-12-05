@@ -12,10 +12,4 @@ export const styles = StyleSheet.create({
     marginTop: spacing(2), color: colors.textDim, fontSize: 13, lineHeight: 20,
     textAlign: "center"
   },
-  retryButton: {
-    marginTop: spacing(4), paddingVertical: spacing(2), paddingHorizontal: spacing(6),
-    borderRadius: radius.md, backgroundColor: colors.primary
-  },
-  retryPressed: { opacity: 0.85 },
-  retryText: { color: colors.primaryInk, fontSize: 14, fontWeight: "800" },
 });

@@ -7,7 +7,8 @@ import { GowunDodum_400Regular } from "@expo-google-fonts/gowun-dodum";
 import { initializeAds } from "../../common/lib/ads/admob";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 import { warmUpLocation } from "../../common/lib/userLocationManager";
-import { RetryNotice } from "../components/RetryNotice";
+import { RetryButton } from "../components/RetryButton";
+import { StartupNotice } from "../components/StartupNotice";
 import { AppInfoStatus, AppUpdateRequirement } from "../enums/appInfo";
 import { GpsRegion, StartupMessages } from "../enums/startup";
 import { useGpsRegion } from "../hooks/useGpsRegion";
@@ -89,15 +90,14 @@ export function SplashScreen({ onReady }: { onReady: (startup: StartupResult) =>
         늦은 밤에도 안심할 수 있도록{"\n"}밝고 안전한 귀갓길을 안내해요
       </Text>
 
-      {isUserAbroad && (
-        <RetryNotice title={StartupMessages.ABROAD_TITLE} body={StartupMessages.ABROAD_BODY} onRetry={retry} />
-      )}
+      {isUserAbroad && <StartupNotice title={StartupMessages.ABROAD_TITLE} body={StartupMessages.ABROAD_BODY} />}
       {!isUserAbroad && isServerUnreachable && (
-        <RetryNotice
+        <StartupNotice
           title={StartupMessages.SERVER_UNREACHABLE_TITLE}
           body={StartupMessages.SERVER_UNREACHABLE_BODY}
-          onRetry={retry}
-        />
+        >
+          <RetryButton onRetry={retry} />
+        </StartupNotice>
       )}
 
       {versionLine !== "" && <Text style={styles.version}>{versionLine}</Text>}

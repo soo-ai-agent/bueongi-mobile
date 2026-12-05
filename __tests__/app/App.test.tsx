@@ -182,18 +182,15 @@ describe("앱 진입 관문", () => {
     expect(mockRouterProps).toBeDefined();
   });
 
-  it("현재 위치가 한국 밖이면 들어가지 않는다", async () => {
+  it("현재 위치가 한국 밖이면 들어가지 않고 다시 시도도 주지 않는다", async () => {
     mockResult = { status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3", updateRequirement: AppUpdateRequirement.NONE, ipCountryCode: "KR" };
     mockLocation = Promise.resolve(TOKYO);
 
     const renderer = await bootApp();
-    expect(mockRouterProps).toBeUndefined();
 
-    mockLocation = Promise.resolve(SEOUL);
-    await act(async () => {
-      findRetryButton(renderer).props.onPress();
-    });
-    expect(mockRouterProps).toBeDefined();
+    expect(mockRouterProps).toBeUndefined();
+    expect(renderer.root.findAllByProps({ children: StartupMessages.ABROAD_TITLE }).length).toBeGreaterThan(0);
+    expect(renderer.root.findAllByProps({ accessibilityLabel: StartupMessages.RETRY })).toHaveLength(0);
   });
 
   it("위치를 확인하지 못하면 막지 않는다", async () => {
@@ -225,7 +222,7 @@ describe("앱 진입 관문", () => {
     const renderer = await bootApp();
 
     expect(mockRouterProps).toBeUndefined();
-    expect(findRetryButton(renderer)).toBeDefined();
+    expect(renderer.root.findAllByProps({ children: StartupMessages.ABROAD_TITLE }).length).toBeGreaterThan(0);
   });
 
   it("위치 권한이 없으면 위치 권한 화면부터 보여 준다", async () => {
