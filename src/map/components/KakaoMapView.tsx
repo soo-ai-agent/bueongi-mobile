@@ -1,8 +1,8 @@
-import type { ReactElement } from "react";
+import type { ReactNode } from "react";
 import { Pressable, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { WebView } from "react-native-webview";
 import { KAKAO_JS_KEY, WEB_APP_URL } from "../../common/lib/config";
-import { useKakaoMapView, type KakaoMapViewState } from "../hooks/useKakaoMapView";
+import { useKakaoMapView } from "../hooks/useKakaoMapView";
 import { styles } from "./KakaoMapView.styles";
 import type { MapMarker } from "../../common/types/map";
 import type { LatLng } from "../../common/types/types";
@@ -28,7 +28,7 @@ interface Props {
 
 const NO_PATH: LatLng[] = [];
 
-function ignoreMarkerCardHeight(): void {}
+function ignoreMarkerCardHeight() {}
 
 export function KakaoMapView({
   center,
@@ -47,8 +47,8 @@ export function KakaoMapView({
   fitPathBottomInset = 0,
   onMarkerCardHeightChange = ignoreMarkerCardHeight,
   style,
-}: Props): ReactElement {
-  const map: KakaoMapViewState = useKakaoMapView({
+}: Props) {
+  const map = useKakaoMapView({
     center, level, markers, path, currentLocation, isCurrentLocationMoving, shouldShowHeadingIndicator,
     currentLocationBubbleTitle, currentLocationBubbleText, deviceDirection, markerCardTopInset, fitPathBottomInset,
     onMarkerCardHeightChange
@@ -65,7 +65,7 @@ export function KakaoMapView({
     );
   }
 
-  const shouldShowLocationButtons: boolean = shouldShowLocationControls && Boolean(currentLocation);
+  const hasCurrentLocation = currentLocation !== undefined;
 
   return (
     <View style={[styles.container, style]}>
@@ -102,7 +102,7 @@ export function KakaoMapView({
               <Text style={styles.zoomText}>－</Text>
             </Pressable>
           </View>
-          {shouldShowLocationButtons && (
+          {hasCurrentLocation && (
             <>
               <MapControlButton label="현재 위치로 이동" onPress={map.moveToCurrentLocation}>
                 <View style={styles.crosshairWrap}>
@@ -137,10 +137,10 @@ interface MapControlButtonProps {
   label: string;
   onPress: () => void;
   isActive?: boolean;
-  children: ReactElement;
+  children: ReactNode;
 }
 
-function MapControlButton({ label, onPress, isActive = false, children }: MapControlButtonProps): ReactElement {
+function MapControlButton({ label, onPress, isActive = false, children }: MapControlButtonProps) {
   return (
     <Pressable
       onPress={onPress}

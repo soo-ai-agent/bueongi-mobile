@@ -9,22 +9,22 @@ export function parseMapMessage(raw: string): MapWebViewMessage | null {
   } catch {
     return null;
   }
-  if (typeof parsed !== "object" || parsed === null) {
+  if (typeof parsed !== "object" || parsed === null || !("type" in parsed)) {
     return null;
   }
-  const candidate = parsed as { type?: unknown; height?: unknown; url?: unknown };
-  if (candidate.type === MapWebViewMessageType.MAP_LOAD_FAILED) {
+  if (parsed.type === MapWebViewMessageType.MAP_LOAD_FAILED) {
     return { type: MapWebViewMessageType.MAP_LOAD_FAILED };
   }
-  if (candidate.type === MapWebViewMessageType.OPEN_LINK && typeof candidate.url === "string") {
-    return { type: MapWebViewMessageType.OPEN_LINK, url: candidate.url };
+  if (parsed.type === MapWebViewMessageType.OPEN_LINK && "url" in parsed && typeof parsed.url === "string") {
+    return { type: MapWebViewMessageType.OPEN_LINK, url: parsed.url };
   }
   if (
-    candidate.type === MapWebViewMessageType.MARKER_CARD_HEIGHT &&
-    typeof candidate.height === "number" &&
-    Number.isFinite(candidate.height)
+    parsed.type === MapWebViewMessageType.MARKER_CARD_HEIGHT &&
+    "height" in parsed &&
+    typeof parsed.height === "number" &&
+    Number.isFinite(parsed.height)
   ) {
-    return { type: MapWebViewMessageType.MARKER_CARD_HEIGHT, height: candidate.height };
+    return { type: MapWebViewMessageType.MARKER_CARD_HEIGHT, height: parsed.height };
   }
   return null;
 }
