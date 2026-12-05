@@ -107,6 +107,15 @@ describe("앱 진입 관문", () => {
     expect(mockRouterProps).toBeDefined();
   });
 
+  it("서버 응답을 기다리는 동안 연결 중이라고 알린다", async () => {
+    mockResult = { status: AppInfoStatus.LOADING };
+
+    const renderer = await bootApp();
+
+    expect(mockRouterProps).toBeUndefined();
+    expect(renderer.root.findAllByProps({ children: StartupMessages.CONNECTING_SERVER }).length).toBeGreaterThan(0);
+  });
+
   it("서버에 못 닿으면 들어가지 않고 접속 불량으로 남는다", async () => {
     mockResult = { status: AppInfoStatus.FAILED };
 

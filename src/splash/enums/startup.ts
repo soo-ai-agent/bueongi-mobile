@@ -4,6 +4,9 @@ export enum StartupMessages {
   ABROAD_TITLE = "한국에서만 이용할 수 있어요",
   ABROAD_BODY = "부엉이는 국내 귀갓길만 안내해요. 한국에서 다시 열어 주세요.",
   RETRY = "다시 시도",
+  CONNECTING_SERVER = "서버에 연결하고 있어요",
+  CHECKING_LOCATION = "현재 위치를 확인하고 있어요",
+  STARTING_SOON = "곧 시작할게요",
 }
 
 export enum GpsRegion {
