@@ -9,12 +9,10 @@ import { useStartup, type Startup } from "../hooks/useStartup";
 import type { StartupResult } from "../types/startup";
 import { styles } from "./SplashScreen.styles";
 
-interface StartupStatusProps {
+function StartupStatus({ startupState, onRetry }: {
   startupState: StartupState;
   onRetry: () => void;
-}
-
-function StartupStatus({ startupState, onRetry }: StartupStatusProps): ReactElement | null {
+}): ReactElement | null {
   switch (startupState) {
     case StartupState.CONNECTING_SERVER:
       return <Text style={styles.waiting}>{StartupMessages.CONNECTING_SERVER}</Text>;
