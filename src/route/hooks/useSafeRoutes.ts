@@ -1,18 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { fetchSafeRoutes, RouteSearchUnavailableError } from "../api/routes";
-import type { LatLng, NativeDestination, RouteOption } from "../../common/types/types";
+import type { LatLng, NativeDestination } from "../../common/types/types";
 import { SafetyPreference, RouteSearchMessages } from "../enums/routeSearch";
-interface SafeRoutesState {
-  routeOptions: RouteOption[];
-  isRoutesLoading: boolean;
-  routesError: string;
-  reload: () => void;
-}
+
 export function useSafeRoutes(
   origin: LatLng | undefined,
   destination: NativeDestination | undefined,
   canRequestRoute: boolean,
-): SafeRoutesState {
+) {
   const isQueryEnabled = Boolean(origin && destination && canRequestRoute);
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["safe-routes", origin, destination],
@@ -23,7 +18,7 @@ export function useSafeRoutes(
     enabled: isQueryEnabled,
   });
 
-  const routeOptions: RouteOption[] = data ?? [];
+  const routeOptions = data ?? [];
   let routesError = "";
   if (isError && error instanceof RouteSearchUnavailableError) {
     routesError = RouteSearchMessages.UNAVAILABLE;

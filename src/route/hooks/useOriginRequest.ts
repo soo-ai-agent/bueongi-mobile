@@ -3,17 +3,8 @@ import type { LatLng } from "../../common/types/types";
 import { getOriginErrorMessage } from "../../common/lib/location";
 import { getFreshLocation } from "../../common/lib/userLocationManager";
 
-export interface OriginRequest {
-  origin: LatLng | undefined;
-  isOriginLoading: boolean;
-  originError: string;
-  requestOrigin: () => Promise<void>;
-  applyManualOrigin: (manualOrigin: LatLng) => void;
-}
-
-/** 출발지 확보 하나만 책임진다 — 현재 위치 요청 또는 수동 지정. */
-export function useOriginRequest(initialOrigin: LatLng | undefined): OriginRequest {
-  const [origin, setOrigin] = useState<LatLng | undefined>(initialOrigin);
+export function useOriginRequest(initialOrigin: LatLng | undefined) {
+  const [origin, setOrigin] = useState(initialOrigin);
   const [isOriginLoading, setIsOriginLoading] = useState(false);
   const [originError, setOriginError] = useState("");
 

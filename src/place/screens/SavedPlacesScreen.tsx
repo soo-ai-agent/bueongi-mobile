@@ -12,7 +12,7 @@ import type { SavedPlace } from "../types/place";
 type Props = NativeStackScreenProps<RootStackParamList, "SavedPlaces">;
 
 export function SavedPlacesScreen({ navigation }: Props) {
-  const registerPlace = (savedPlace: SavedPlace): void => {
+  const registerPlace = (savedPlace: SavedPlace) => {
     navigation.navigate("PlaceSearch", { saveAs: { savedPlaceId: savedPlace.id, label: savedPlace.label } });
   };
 

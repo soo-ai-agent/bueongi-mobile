@@ -11,5 +11,5 @@ export function savedPlaceLimitMessage(maxSavedPlaces: number): string {
 
 export enum SavePlaceResult {
   SAVED = "SAVED",
-  CHANGED_NOT_SAVED = "SAVED_NOT_PERSISTED",
+  CHANGED_NOT_SAVED = "CHANGED_NOT_SAVED",
 }

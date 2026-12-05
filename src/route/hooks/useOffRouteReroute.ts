@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import type { LatLng, NativeDestination, RouteOption } from "../../common/types/types";
-import { findClosestPointOnPath, type ClosestPointOnPath } from "../../common/utils/geo";
+import { findClosestPointOnPath } from "../../common/utils/geo";
 import { pickRerouteRoute } from "../lib/routeProgress";
 import { fetchSafeRoutes } from "../api/routes";
 import { RouteType } from "../../common/enums/route";
@@ -18,8 +18,7 @@ interface OffRouteRerouteParams {
   onRerouteFailed: () => void;
 }
 
-export function useOffRouteReroute(params: OffRouteRerouteParams): (current: LatLng, fix: LocationInfo) => void {
-  const { destination, routePath, currentType, onRerouted, onRerouteFailed } = params;
+export function useOffRouteReroute({ destination, routePath, currentType, onRerouted, onRerouteFailed }: OffRouteRerouteParams) {
   const offRouteSampleCountRef = useRef(0);
   const isRequestingRef = useRef(false);
   const lastRequestAtRef = useRef(0);
@@ -27,8 +26,8 @@ export function useOffRouteReroute(params: OffRouteRerouteParams): (current: Lat
   const requestNewRoute = async (current: LatLng) => {
     isRequestingRef.current = true;
     try {
-      const routes: RouteOption[] = await fetchSafeRoutes(current, destination, { reroute: true });
-      const next: RouteOption | undefined = pickRerouteRoute(routes, currentType);
+      const routes = await fetchSafeRoutes(current, destination, { reroute: true });
+      const next = pickRerouteRoute(routes, currentType);
       if (next) {
         onRerouted(next, current);
       } else {
@@ -43,18 +42,18 @@ export function useOffRouteReroute(params: OffRouteRerouteParams): (current: Lat
     }
   };
 
-  return (current: LatLng, fix: LocationInfo) => {
+  return (current: LatLng, info: LocationInfo) => {
     if (routePath.length < 2) {
       offRouteSampleCountRef.current = 0;
       return;
     }
 
-    const closestPoint: ClosestPointOnPath | undefined = findClosestPointOnPath(routePath, current);
+    const closestPoint = findClosestPointOnPath(routePath, current);
     if (!closestPoint) {
       return;
     }
 
-    const allowedMeters = Math.max(OFF_ROUTE_METERS, fix.accuracy);
+    const allowedMeters = Math.max(OFF_ROUTE_METERS, info.accuracy);
     if (closestPoint.distanceMeters <= allowedMeters) {
       offRouteSampleCountRef.current = 0;
       return;

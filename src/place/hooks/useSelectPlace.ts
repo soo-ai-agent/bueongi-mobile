@@ -14,12 +14,8 @@ interface SelectPlaceNavigation {
   goBack: () => void;
 }
 
-/** 검색 화면에서 장소를 고르면 용도(출발지 지정·장소 저장·목적지 선택)에 따라 처리합니다. */
-export function useSelectPlace(
-  { saveAs, isOriginSearch }: SelectPlaceParams,
-  navigation: SelectPlaceNavigation,
-): (place: NativeDestination) => Promise<void> {
-  return async (place: NativeDestination): Promise<void> => {
+export function useSelectPlace({ saveAs, isOriginSearch }: SelectPlaceParams, navigation: SelectPlaceNavigation) {
+  return async (place: NativeDestination) => {
     if (isOriginSearch) {
       navigation.goToRouteComparisonWithOrigin({ lat: place.lat, lng: place.lng });
       return;

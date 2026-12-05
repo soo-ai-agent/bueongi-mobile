@@ -36,7 +36,7 @@ export function useDraggableSheet(isOpen: boolean, onClose: () => void): Draggab
     Animated.spring(translateY, { toValue: 0, useNativeDriver: true, bounciness: 0 }).start();
   }, [isOpen, translateY]);
 
-  const panResponder: PanResponderInstance = useMemo(
+  const panResponder = useMemo(
     () =>
       PanResponder.create({
         onStartShouldSetPanResponder: () => true,
@@ -63,7 +63,7 @@ export function useDraggableSheet(isOpen: boolean, onClose: () => void): Draggab
     sheetHeightRef.current = Math.round(event.nativeEvent.layout.height);
   };
 
-  const backdropOpacity: Animated.AnimatedInterpolation<number> = translateY.interpolate({
+  const backdropOpacity = translateY.interpolate({
     inputRange: [0, BACKDROP_FADE_DISTANCE], outputRange: [1, 0], extrapolate: "clamp"
   });
 

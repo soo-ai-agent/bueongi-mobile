@@ -1,24 +1,19 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { PlaceSearchUnavailableError, searchPlaces } from "../api/places";
-import type { NativeDestination } from "../../common/types/types";
-const SEARCH_DEBOUNCE_MS: number = 500;
+import { PlaceSearchStatus } from "../enums/placeSearch";
+import { judgePlaceSearchStatus } from "../services/placeSearch";
+
+const SEARCH_DEBOUNCE_MS = 500;
 
 /** 1자 검색은 결과가 너무 넓어 외부 API 호출만 낭비한다. */
-const SEARCH_MIN_LENGTH: number = 2;
+const SEARCH_MIN_LENGTH = 2;
 
-interface PlaceSearchState {
-  results: NativeDestination[];
-  isSearching: boolean;
-  hasSearchFailed: boolean;
-  isSearchUnavailable: boolean;
-  retry: () => void;
-}
-export function usePlaceSearch(keyword: string): PlaceSearchState {
-  const trimmed: string = keyword.trim();
+export function usePlaceSearch(keyword: string) {
+  const trimmed = keyword.trim();
   const [debounced, setDebounced] = useState(trimmed);
   useEffect(() => {
-    const timer: NodeJS.Timeout = setTimeout(() => setDebounced(trimmed), SEARCH_DEBOUNCE_MS);
+    const timer = setTimeout(() => setDebounced(trimmed), SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(timer);
   }, [trimmed]);
 
@@ -29,13 +24,14 @@ export function usePlaceSearch(keyword: string): PlaceSearchState {
   });
 
   if (trimmed.length < SEARCH_MIN_LENGTH) {
-    return { results: [], isSearching: false, hasSearchFailed: false, isSearchUnavailable: false, retry: () => {} };
+    return { results: [], searchStatus: PlaceSearchStatus.NOT_FOUND, retry: () => {} };
   }
-  return {
-    results: data ?? [],
+  const results = data ?? [];
+  const searchStatus = judgePlaceSearchStatus({
+    resultCount: results.length,
     isSearching: isFetching || debounced !== trimmed,
     hasSearchFailed: isError,
     isSearchUnavailable: error instanceof PlaceSearchUnavailableError,
-    retry: () => void refetch(),
-  };
+  });
+  return { results, searchStatus, retry: () => void refetch() };
 }

@@ -4,7 +4,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import { notify } from "../../common/lib/notify";
 import { NavigationExitMessages } from "../enums/navigation";
 
-export function useNavigationExit(exit: () => void): { confirmExit: () => void } {
+export function useNavigationExit(exit: () => void) {
   const confirmExit = useCallback(() => {
     void notify.confirm({
       title: NavigationExitMessages.TITLE,

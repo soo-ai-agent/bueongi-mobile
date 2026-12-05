@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { commitRecentDestination, loadSelectedDestination, setSelectedDestination } from "../api/placeStorage";
+import { clearSelectedDestination, commitRecentDestination, loadSelectedDestination } from "../api/placeStorage";
 import type { NativeDestination } from "../../common/types/types";
 
 export interface SelectedDestination {
@@ -8,16 +8,15 @@ export interface SelectedDestination {
   clearSelected: () => Promise<void>;
 }
 
-// 파라미터로 목적지가 오지 않으면 마지막으로 고른 목적지를 기기에서 읽는다.
 export function useSelectedDestination(paramDestination: NativeDestination | undefined): SelectedDestination {
-  const [destination, setDestination] = useState<NativeDestination | undefined>(paramDestination);
+  const [destination, setDestination] = useState(paramDestination);
 
   useEffect(() => {
     if (paramDestination) {
       setDestination(paramDestination);
       return;
     }
-    let isActive: boolean = true;
+    let isActive = true;
     void loadSelectedDestination().then((loaded) => {
       if (isActive && loaded) {
         setDestination(loaded);
@@ -28,8 +27,8 @@ export function useSelectedDestination(paramDestination: NativeDestination | und
     };
   }, [paramDestination]);
 
-  const clearSelected = async (): Promise<void> => {
-    await setSelectedDestination();
+  const clearSelected = async () => {
+    await clearSelectedDestination();
   };
 
   return { destination, commitRecent: commitRecentDestination, clearSelected };

@@ -5,24 +5,24 @@ import { SavedPlaceForm } from "./SavedPlaceForm";
 import { SavedPlaceFormFields } from "./SavedPlaceFormFields";
 import { styles } from "./SavedPlacesSection.styles";
 import { SavedPlaceFormMode } from "../enums/savedPlaceForm";
-import { useSavedPlacesSection, type SavedPlacesSectionState } from "../hooks/useSavedPlacesSection";
+import { useSavedPlacesSection } from "../hooks/useSavedPlacesSection";
 import { FormModal } from "../../common/components/modal/FormModal";
 
 export function SavedPlacesSection({ onRegister }: { onRegister: (savedPlace: SavedPlace) => void }) {
   const {
-    savedPlaces, form, canAdd, openAddForm, openEditForm, cancelForm, changeFormIcon, changeFormLabel,
+    savedPlaces, form, canAdd, openAddForm, openEditForm, closeForm, changeFormIcon, changeFormLabel,
     submitForm, removeSavedPlaceById, clearPlace
-  }: SavedPlacesSectionState = useSavedPlacesSection();
+  } = useSavedPlacesSection();
 
   const rows: ReactElement[] = [];
   for (const savedPlace of savedPlaces) {
-    const isSet: boolean = savedPlace.place.address !== "";
-    const isEditing: boolean = form.mode === SavedPlaceFormMode.EDIT && form.savedPlaceId === savedPlace.id;
+    const isSet = savedPlace.place.address !== "";
+    const isEditing = form.mode === SavedPlaceFormMode.EDIT && form.savedPlaceId === savedPlace.id;
     rows.push(
       <View key={savedPlace.id}>
         <View style={styles.row}>
           <Pressable
-            onPress={() => (isEditing ? cancelForm() : openEditForm(savedPlace))}
+            onPress={() => (isEditing ? closeForm() : openEditForm(savedPlace))}
             accessibilityRole="button"
             accessibilityLabel={`${savedPlace.label} 이름·이모지 수정`}
             style={({ pressed }) => [styles.iconButton, pressed && styles.rowPressed]}
@@ -59,9 +59,9 @@ export function SavedPlacesSection({ onRegister }: { onRegister: (savedPlace: Sa
             form={form}
             changeFormIcon={changeFormIcon}
             changeFormLabel={changeFormLabel}
-            cancelForm={cancelForm}
+            closeForm={closeForm}
             submitForm={submitForm}
-            onRemove={() => void removeSavedPlaceById(savedPlace)}
+            onRemove={() => void removeSavedPlaceById(savedPlace.id)}
           />
         )}
       </View>
@@ -98,7 +98,7 @@ export function SavedPlacesSection({ onRegister }: { onRegister: (savedPlace: Sa
         title="새 장소 추가"
         submitText="추가"
         cancelText="취소"
-        onCancel={cancelForm}
+        onCancel={closeForm}
         onSubmit={submitForm}
       >
         <SavedPlaceFormFields

@@ -17,9 +17,7 @@ export interface LateArrivalCardState {
   handleLateArrivalNotify: () => Promise<void>;
 }
 
-export function useLateArrivalCard({
-  initialEtaMinutes, destinationName, shareUrl
-}: LateArrivalCardParams): LateArrivalCardState {
+export function useLateArrivalCard({ initialEtaMinutes, destinationName, shareUrl }: LateArrivalCardParams): LateArrivalCardState {
   const [isLateArrivalCardOpen, setIsLateArrivalCardOpen] = useState(false);
   const navigationStartedAtRef = useRef(Date.now());
   const isClosedRef = useRef(false);
@@ -28,16 +26,18 @@ export function useLateArrivalCard({
     isClosedRef.current = true;
     setIsLateArrivalCardOpen(false);
   };
+
   useEffect(() => {
     const target = expectedArrivalAt(navigationStartedAtRef.current, initialEtaMinutes);
     const delay = Math.max(0, target - Date.now());
-    const timer: NodeJS.Timeout = setTimeout(() => {
+    const timer = setTimeout(() => {
       if (!isClosedRef.current) {
         setIsLateArrivalCardOpen(true);
       }
     }, delay);
     return () => clearTimeout(timer);
   }, [initialEtaMinutes]);
+
   const handleLateArrivalNotify = async () => {
     try {
       await Share.share({ message: composeLateArrivalMessage(destinationName, shareUrl) });

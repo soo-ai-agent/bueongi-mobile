@@ -1,0 +1,43 @@
+import { PlaceSearchStatus } from "../../../src/place/enums/placeSearch";
+import { judgePlaceSearchStatus, searchPlaceholderOf } from "../../../src/place/services/placeSearch";
+
+const IDLE = { resultCount: 0, isSearching: false, hasSearchFailed: false, isSearchUnavailable: false };
+
+describe("장소 검색 상태 판정", () => {
+  it("결과가 있으면 다시 찾는 중이거나 실패했어도 결과를 보여 준다", () => {
+    const status = judgePlaceSearchStatus({ ...IDLE, resultCount: 2, isSearching: true, hasSearchFailed: true });
+    expect(status).toBe(PlaceSearchStatus.FOUND);
+  });
+
+  it("서버가 장소 검색을 못 쓰는 상태는 일반 실패보다 먼저 알린다", () => {
+    const status = judgePlaceSearchStatus({ ...IDLE, hasSearchFailed: true, isSearchUnavailable: true });
+    expect(status).toBe(PlaceSearchStatus.UNAVAILABLE);
+  });
+
+  it("실패한 뒤 다시 시도하는 동안에도 실패 안내를 유지한다", () => {
+    const status = judgePlaceSearchStatus({ ...IDLE, hasSearchFailed: true, isSearching: true });
+    expect(status).toBe(PlaceSearchStatus.FAILED);
+  });
+
+  it("결과 없이 찾는 중이면 검색 중이다", () => {
+    expect(judgePlaceSearchStatus({ ...IDLE, isSearching: true })).toBe(PlaceSearchStatus.SEARCHING);
+  });
+
+  it("다 찾았는데 결과가 없으면 결과 없음이다", () => {
+    expect(judgePlaceSearchStatus(IDLE)).toBe(PlaceSearchStatus.NOT_FOUND);
+  });
+});
+
+describe("검색창 안내 문구", () => {
+  it("출발지 검색이 저장할 이름보다 앞선다", () => {
+    expect(searchPlaceholderOf(true, "집")).toBe("출발지로 지정할 장소 검색");
+  });
+
+  it("저장할 이름이 있으면 그 이름으로 안내한다", () => {
+    expect(searchPlaceholderOf(false, "집")).toBe("집(으)로 등록할 장소 검색");
+  });
+
+  it("둘 다 아니면 기본 문구다", () => {
+    expect(searchPlaceholderOf(false, "")).toBe("장소, 버스, 지하철역 검색");
+  });
+});

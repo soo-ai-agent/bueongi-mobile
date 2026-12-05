@@ -1,75 +1,59 @@
 import {
-  addSavedPlace, EMPTY_PLACE, MAX_SAVED_PLACES, removeSavedPlace, type SavedPlacesOutcome,
-  setPlace, updateSavedPlaceMeta
+  addSavedPlace, EMPTY_PLACE, MAX_SAVED_PLACES, removeSavedPlace, setPlace, updateSavedPlaceMeta
 } from "../api/placeStorage";
 import type { SavedPlace } from "../types/place";
 import { notify } from "../../common/lib/notify";
 import { PlaceResultMessages, SavePlaceResult, savedPlaceLimitMessage } from "../enums/place";
 import { SavedPlaceFormMode } from "../enums/savedPlaceForm";
-import { useSavedPlaceList, type SavedPlaceList } from "./useSavedPlaceList";
-import { useSavedPlaceForm, type SavedPlaceForm, type SavedPlaceFormState } from "./useSavedPlaceForm";
+import { useSavedPlaceList } from "./useSavedPlaceList";
+import { useSavedPlaceForm } from "./useSavedPlaceForm";
 
-export interface SavedPlacesSectionState {
-  savedPlaces: SavedPlace[];
-  form: SavedPlaceFormState;
-  canAdd: boolean;
-  openAddForm: () => void;
-  openEditForm: (savedPlace: SavedPlace) => void;
-  cancelForm: () => void;
-  changeFormIcon: (icon: string) => void;
-  changeFormLabel: (label: string) => void;
-  submitForm: () => Promise<void>;
-  removeSavedPlaceById: (savedPlace: SavedPlace) => Promise<void>;
-  clearPlace: (savedPlace: SavedPlace) => Promise<void>;
-}
+export function useSavedPlacesSection() {
+  const { savedPlaces, replaceSavedPlaces } = useSavedPlaceList();
+  const savedPlaceForm = useSavedPlaceForm();
+  const { form, openEditForm, closeForm, changeFormIcon, changeFormLabel } = savedPlaceForm;
 
-export function useSavedPlacesSection(): SavedPlacesSectionState {
-  const { savedPlaces, replaceSavedPlaces }: SavedPlaceList = useSavedPlaceList();
-  const form: SavedPlaceForm = useSavedPlaceForm();
+  const canAdd = savedPlaces.length < MAX_SAVED_PLACES;
 
-  const canAdd: boolean = savedPlaces.length < MAX_SAVED_PLACES;
-
-  const openAddForm = (): void => {
+  const openAddForm = () => {
     if (!canAdd) {
       notify.info(savedPlaceLimitMessage(MAX_SAVED_PLACES));
       return;
     }
-    form.openAddForm();
+    savedPlaceForm.openAddForm();
   };
 
-  const notifyIfNotSaved = (result: SavePlaceResult): void => {
+  const notifyIfNotSaved = (result: SavePlaceResult) => {
     if (result === SavePlaceResult.CHANGED_NOT_SAVED) {
       notify.info(PlaceResultMessages.CHANGE_NOT_SAVED);
     }
   };
 
-  const submitForm = async (): Promise<void> => {
-    const label: string = form.form.label.trim();
+  const submitForm = async () => {
+    const label = form.label.trim();
     if (label === "") {
       notify.info(PlaceResultMessages.LABEL_REQUIRED);
       return;
     }
-    const icon: string = form.trimmedIcon();
-    let outcome: SavedPlacesOutcome;
-    if (form.form.mode === SavedPlaceFormMode.EDIT) {
-      outcome = await updateSavedPlaceMeta(form.form.savedPlaceId, icon, label);
-    } else {
-      outcome = await addSavedPlace(icon, label);
-    }
+    const icon = savedPlaceForm.trimmedIcon();
+    const outcome =
+      form.mode === SavedPlaceFormMode.EDIT
+        ? await updateSavedPlaceMeta(form.savedPlaceId, icon, label)
+        : await addSavedPlace(icon, label);
     replaceSavedPlaces(outcome.savedPlaces);
     notifyIfNotSaved(outcome.result);
-    form.closeForm();
+    closeForm();
   };
 
-  const removeSavedPlaceById = async (savedPlace: SavedPlace): Promise<void> => {
-    const outcome: SavedPlacesOutcome = await removeSavedPlace(savedPlace.id);
+  const removeSavedPlaceById = async (savedPlaceId: string) => {
+    const outcome = await removeSavedPlace(savedPlaceId);
     replaceSavedPlaces(outcome.savedPlaces);
     notifyIfNotSaved(outcome.result);
-    form.closeForm();
+    closeForm();
   };
 
-  const clearPlace = async (savedPlace: SavedPlace): Promise<void> => {
-    const outcome: SavedPlacesOutcome = await setPlace(savedPlace.id, EMPTY_PLACE);
+  const clearPlace = async (savedPlace: SavedPlace) => {
+    const outcome = await setPlace(savedPlace.id, EMPTY_PLACE);
     replaceSavedPlaces(outcome.savedPlaces);
     if (outcome.result === SavePlaceResult.CHANGED_NOT_SAVED) {
       notify.info(PlaceResultMessages.CLEAR_NOT_SAVED);
@@ -77,8 +61,7 @@ export function useSavedPlacesSection(): SavedPlacesSectionState {
   };
 
   return {
-    savedPlaces, form: form.form, canAdd, openAddForm, openEditForm: form.openEditForm,
-    cancelForm: form.closeForm, changeFormIcon: form.changeFormIcon, changeFormLabel: form.changeFormLabel,
+    savedPlaces, form, canAdd, openAddForm, openEditForm, closeForm, changeFormIcon, changeFormLabel,
     submitForm, removeSavedPlaceById, clearPlace
   };
 }

@@ -4,6 +4,9 @@ import { colors } from "../../common/lib/theme";
 import { styles } from "./SavedPlaceFormFields.styles";
 import { SAVED_PLACE_ICON_PRESETS } from "../enums/savedPlaceForm";
 
+const ICON_MAX_LENGTH = 8;
+const LABEL_MAX_LENGTH = 12;
+
 export function SavedPlaceFormFields({ form, changeFormIcon, changeFormLabel }: {
   form: { icon: string; label: string };
   changeFormIcon: (icon: string) => void;
@@ -11,7 +14,7 @@ export function SavedPlaceFormFields({ form, changeFormIcon, changeFormLabel }: 
 }) {
   const presetButtons: ReactElement[] = [];
   for (const preset of SAVED_PLACE_ICON_PRESETS) {
-    const isSelected: boolean = form.icon === preset;
+    const isSelected = form.icon === preset;
     presetButtons.push(
       <Pressable
         key={preset}
@@ -36,7 +39,7 @@ export function SavedPlaceFormFields({ form, changeFormIcon, changeFormLabel }: 
           onChangeText={changeFormIcon}
           placeholder="이모지"
           placeholderTextColor={colors.textMuted}
-          maxLength={8}
+          maxLength={ICON_MAX_LENGTH}
           style={[styles.input, styles.iconInput]}
         />
         <TextInput
@@ -44,7 +47,7 @@ export function SavedPlaceFormFields({ form, changeFormIcon, changeFormLabel }: 
           onChangeText={changeFormLabel}
           placeholder="이름 (예: 헬스장)"
           placeholderTextColor={colors.textMuted}
-          maxLength={12}
+          maxLength={LABEL_MAX_LENGTH}
           style={[styles.input, styles.labelInput]}
         />
       </View>

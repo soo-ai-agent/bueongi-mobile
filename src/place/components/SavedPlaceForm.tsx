@@ -2,11 +2,11 @@ import { Pressable, Text, View } from "react-native";
 import { SavedPlaceFormFields } from "./SavedPlaceFormFields";
 import { styles } from "./SavedPlaceForm.styles";
 
-export function SavedPlaceForm({ form, changeFormIcon, changeFormLabel, cancelForm, submitForm, onRemove }: {
+export function SavedPlaceForm({ form, changeFormIcon, changeFormLabel, closeForm, submitForm, onRemove }: {
   form: { icon: string; label: string };
   changeFormIcon: (icon: string) => void;
   changeFormLabel: (label: string) => void;
-  cancelForm: () => void;
+  closeForm: () => void;
   submitForm: () => Promise<void>;
   onRemove: () => void;
 }) {
@@ -26,7 +26,7 @@ export function SavedPlaceForm({ form, changeFormIcon, changeFormLabel, cancelFo
           <Text style={styles.formButtonDangerText}>삭제</Text>
         </Pressable>
         <Pressable
-          onPress={cancelForm}
+          onPress={closeForm}
           accessibilityRole="button"
           style={[styles.formButton, styles.formButtonSecondary]}
         >

@@ -9,21 +9,7 @@ interface EmergencySheetParams {
   goToGuardians: () => void;
 }
 
-export interface EmergencySheetState {
-  isEmergencyOpen: boolean;
-  openEmergency: () => void;
-  closeEmergency: () => void;
-  is112ConfirmOpen: boolean;
-  open112Confirm: () => void;
-  close112Confirm: () => void;
-  handleCall112: () => Promise<void>;
-  handleCallGuardian: () => Promise<void>;
-  handleRegisterGuardian: () => void;
-}
-
-export function useEmergencySheet({
-  primaryGuardian, callPhone, goToGuardians
-}: EmergencySheetParams): EmergencySheetState {
+export function useEmergencySheet({ primaryGuardian, callPhone, goToGuardians }: EmergencySheetParams) {
   const [isEmergencyOpen, setIsEmergencyOpen] = useState(false);
   const [is112ConfirmOpen, setIs112ConfirmOpen] = useState(false);
 
@@ -49,12 +35,14 @@ export function useEmergencySheet({
     setIs112ConfirmOpen(false);
     await callPhone(EMERGENCY_NUMBER);
   };
+
   const handleCallGuardian = async () => {
     if (!primaryGuardian.isRegistered) {
       return;
     }
     await callPhone(primaryGuardian.guardian.phone);
   };
+
   const handleRegisterGuardian = () => {
     setIsEmergencyOpen(false);
     goToGuardians();

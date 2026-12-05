@@ -8,16 +8,16 @@ export interface SavedPlaces {
   selectSavedPlace: (savedPlace: SavedPlace) => Promise<void>;
 }
 
-// 장소를 등록해 둔 저장한 장소만 돌려준다. 화면에 돌아올 때마다 다시 읽는다.
 export function useSavedPlaces(onSelected: (place: Place) => void): SavedPlaces {
   const [savedPlaces, setSavedPlaces] = useState<SavedPlace[]>([]);
 
   useFocusEffect(
     useCallback(() => {
-      let isActive: boolean = true;
+      let isActive = true;
       void loadSavedPlaces().then((loaded) => {
+        const registeredPlaces = loaded.filter((savedPlace) => savedPlace.place.address !== "");
         if (isActive) {
-          setSavedPlaces(loaded.filter((savedPlace) => savedPlace.place.address !== ""));
+          setSavedPlaces(registeredPlaces);
         }
       });
       return () => {
@@ -26,7 +26,7 @@ export function useSavedPlaces(onSelected: (place: Place) => void): SavedPlaces 
     }, []),
   );
 
-  const selectSavedPlace = async (savedPlace: SavedPlace): Promise<void> => {
+  const selectSavedPlace = async (savedPlace: SavedPlace) => {
     await setSelectedDestination(savedPlace.place);
     onSelected(savedPlace.place);
   };

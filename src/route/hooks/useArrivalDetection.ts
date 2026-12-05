@@ -13,26 +13,19 @@ interface ArrivalDetectionParams {
   onArrived: () => void;
 }
 
-export interface ArrivalDetectionState {
-  confirmArrived: () => void;
-}
-
-export function useArrivalDetection({
-  livePosition, destination, onArrived
-}: ArrivalDetectionParams): ArrivalDetectionState {
+export function useArrivalDetection({ livePosition, destination, onArrived }: ArrivalDetectionParams) {
   const hasArrivedRef = useRef(false);
   const nearbySampleCountRef = useRef(0);
+  const onArrivedRef = useRef(onArrived);
+  onArrivedRef.current = onArrived;
 
   const handleArrived = useCallback(() => {
     if (hasArrivedRef.current) {
       return;
     }
     hasArrivedRef.current = true;
-    onArrived();
-  }, [onArrived]);
-  // 도착 판정은 렌더가 아니라 GPS 신호 횟수를 세야 해서, 아래 효과가 handleArrived 변경으로 다시 돌지 않게 ref 로 둔다.
-  const handleArrivedRef = useRef(handleArrived);
-  handleArrivedRef.current = handleArrived;
+    onArrivedRef.current();
+  }, []);
 
   const confirmArrived = useCallback(() => {
     void notify.confirm({
@@ -47,6 +40,7 @@ export function useArrivalDetection({
       }
     });
   }, [handleArrived]);
+
   useEffect(() => {
     if (hasArrivedRef.current) {
       return;
@@ -57,9 +51,9 @@ export function useArrivalDetection({
     }
     nearbySampleCountRef.current += 1;
     if (nearbySampleCountRef.current >= ARRIVAL_CONFIRM_SAMPLES) {
-      handleArrivedRef.current();
+      handleArrived();
     }
-  }, [livePosition, destination]);
+  }, [livePosition, destination, handleArrived]);
 
   return { confirmArrived };
 }

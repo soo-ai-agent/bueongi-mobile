@@ -1,0 +1,7 @@
+export enum PlaceSearchStatus {
+  SEARCHING = "SEARCHING",
+  FOUND = "FOUND",
+  NOT_FOUND = "NOT_FOUND",
+  FAILED = "FAILED",
+  UNAVAILABLE = "UNAVAILABLE",
+}

@@ -14,19 +14,11 @@ const STEP_ADVANCE_METERS = 15;
 interface NavigationGpsParams {
   initialPosition: LatLng;
   steps: NavigationStep[];
-  onGeoFix: (current: LatLng, meta: LocationInfo) => void;
+  onGeoFix: (current: LatLng, info: LocationInfo) => void;
 }
 
-interface NavigationGpsState {
-  livePosition: LatLng;
-  currentStepIndex: number;
-  resetStepIndex: () => void;
-}
-
-export function useNavigationGps({ initialPosition, steps, onGeoFix }: NavigationGpsParams): NavigationGpsState {
-  const [livePosition, setLivePosition] = useState<LatLng>(
-    () => getLastLocation() ?? initialPosition,
-  );
+export function useNavigationGps({ initialPosition, steps, onGeoFix }: NavigationGpsParams) {
+  const [livePosition, setLivePosition] = useState(() => getLastLocation() ?? initialPosition);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
 
   const stepsRef = useRef(steps);
@@ -43,7 +35,7 @@ export function useNavigationGps({ initialPosition, steps, onGeoFix }: Navigatio
         return;
       }
       hasWarnedGpsRef.current = true;
-      const isPermissionDenied: boolean =
+      const isPermissionDenied =
         error instanceof CurrentOriginError && error.code === OriginFailureCode.PERMISSION_DENIED;
       if (isPermissionDenied) {
         notify.locationPermission(LocationResultMessages.PERMISSION_REQUIRED);
@@ -54,8 +46,8 @@ export function useNavigationGps({ initialPosition, steps, onGeoFix }: Navigatio
 
     void measureAndCacheLocation();
 
-    const unsubscribe: () => void = watchLocation({
-      onFix: (current, meta) => {
+    const unsubscribe = watchLocation({
+      onFix: (current, info) => {
         setLivePosition((previous) => {
           const isSamePosition = previous.lat === current.lat && previous.lng === current.lng;
           if (isSamePosition) {
@@ -63,15 +55,13 @@ export function useNavigationGps({ initialPosition, steps, onGeoFix }: Navigatio
           }
           return current;
         });
-        onGeoFixRef.current(current, meta);
+        onGeoFixRef.current(current, info);
         setCurrentStepIndex((previous) => {
-          const stepList: NavigationStep[] = stepsRef.current;
-          if (stepList.length === 0 || previous >= stepList.length - 1) {
+          const stepList = stepsRef.current;
+          if (previous >= stepList.length - 1) {
             return previous;
           }
-          const nextStep: NavigationStep = stepList[previous + 1];
-          const distance = metersBetween(current, nextStep);
-          if (distance < STEP_ADVANCE_METERS) {
+          if (metersBetween(current, stepList[previous + 1]) < STEP_ADVANCE_METERS) {
             return previous + 1;
           }
           return previous;
@@ -80,9 +70,7 @@ export function useNavigationGps({ initialPosition, steps, onGeoFix }: Navigatio
       onError: notifyOnce,
     });
 
-    return () => {
-      unsubscribe();
-    };
+    return unsubscribe;
   }, []);
 
   const resetStepIndex = () => {
