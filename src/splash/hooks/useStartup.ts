@@ -1,9 +1,8 @@
 import { useCallback, useEffect } from "react";
 import { initializeAds } from "../../common/lib/ads/admob";
 import { warmUpLocation } from "../../common/lib/userLocationManager";
-import { AppInfoStatus, AppUpdateRequirement } from "../enums/appInfo";
-import { GpsRegion, StartupMessages } from "../enums/startup";
-import { isAbroad } from "../services/region";
+import { GpsRegion, StartupState } from "../enums/startup";
+import { judgeStartupState, updateRequirementOf } from "../services/startup";
 import { getVersionLine } from "../services/versionLine";
 import type { StartupResult } from "../types/startup";
 import { useGpsRegion } from "./useGpsRegion";
@@ -15,15 +14,8 @@ export function useStartup(onReady: (startup: StartupResult) => void) {
   const { appInfo, loadAppInfo } = useLoadAppInfo();
   const { gpsRegion, recheckGpsRegion } = useGpsRegion();
   const isSplashDelayDone = useSplashDelay();
-
-  const isAppInfoLoaded = appInfo.status === AppInfoStatus.SUCCESS;
-  const ipCountryCode = isAppInfoLoaded ? appInfo.ipCountryCode : "";
-  const updateRequirement = isAppInfoLoaded ? appInfo.updateRequirement : AppUpdateRequirement.NONE;
-
-  const isUserAbroad = isAbroad(gpsRegion, ipCountryCode);
-  const isUpdateRequired = updateRequirement === AppUpdateRequirement.FORCE;
-  const isUpdateCleared = useUpdateNotice(updateRequirement);
-  const isRegionAllowed = gpsRegion !== GpsRegion.CHECKING && !isUserAbroad;
+  const isUpdateCleared = useUpdateNotice(updateRequirementOf(appInfo));
+  const startupState = judgeStartupState(appInfo, gpsRegion);
 
   const retry = useCallback(() => {
     void loadAppInfo();
@@ -37,7 +29,7 @@ export function useStartup(onReady: (startup: StartupResult) => void) {
 
   useEffect(retry, [retry]);
 
-  const isReady = isAppInfoLoaded && isUpdateCleared && isRegionAllowed && isSplashDelayDone;
+  const isReady = startupState === StartupState.PASSED && isUpdateCleared && isSplashDelayDone;
   const shouldAskLocation = gpsRegion === GpsRegion.NO_PERMISSION;
 
   useEffect(() => {
@@ -46,16 +38,5 @@ export function useStartup(onReady: (startup: StartupResult) => void) {
     }
   }, [isReady, shouldAskLocation, onReady]);
 
-  const isServerUnreachable = appInfo.status === AppInfoStatus.FAILED;
-
-  let waitingMessage = StartupMessages.STARTING_SOON;
-  if (gpsRegion === GpsRegion.CHECKING) {
-    waitingMessage = StartupMessages.CHECKING_LOCATION;
-  }
-  if (appInfo.status === AppInfoStatus.LOADING) {
-    waitingMessage = StartupMessages.CONNECTING_SERVER;
-  }
-  const versionLine = getVersionLine(appInfo);
-
-  return { isUpdateRequired, isUserAbroad, isServerUnreachable, waitingMessage, versionLine, retry };
+  return { startupState, versionLine: getVersionLine(appInfo), retry };
 }

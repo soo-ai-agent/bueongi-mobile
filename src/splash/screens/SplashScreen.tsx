@@ -7,7 +7,7 @@ import { GowunDodum_400Regular } from "@expo-google-fonts/gowun-dodum";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 import { RetryButton } from "../components/RetryButton";
 import { StartupNotice } from "../components/StartupNotice";
-import { StartupMessages } from "../enums/startup";
+import { StartupMessages, StartupState } from "../enums/startup";
 import { useStartup } from "../hooks/useStartup";
 import type { StartupResult } from "../types/startup";
 import { styles } from "./SplashScreen.styles";
@@ -20,9 +20,7 @@ import { UpdateRequiredScreen } from "./UpdateRequiredScreen";
 void ExpoSplashScreen.preventAutoHideAsync();
 
 export function SplashScreen({ onReady }: { onReady: (startup: StartupResult) => void }) {
-  const { isUpdateRequired, isUserAbroad, isServerUnreachable, waitingMessage, versionLine, retry } =
-    useStartup(onReady);
-  const isBlocked = isUserAbroad || isServerUnreachable;
+  const { startupState, versionLine, retry } = useStartup(onReady);
 
   const [hasLoadedFonts, fontLoadError] = useFonts({ Jua_400Regular, GowunDodum_400Regular });
   const isFontSettled = hasLoadedFonts || fontLoadError !== null;
@@ -36,7 +34,7 @@ export function SplashScreen({ onReady }: { onReady: (startup: StartupResult) =>
     };
   }, [isFontSettled]);
 
-  if (isUpdateRequired) {
+  if (startupState === StartupState.UPDATE_REQUIRED) {
     return <UpdateRequiredScreen />;
   }
 
@@ -48,9 +46,17 @@ export function SplashScreen({ onReady }: { onReady: (startup: StartupResult) =>
         늦은 밤에도 안심할 수 있도록{"\n"}밝고 안전한 귀갓길을 안내해요
       </Text>
 
-      {!isBlocked && <Text style={styles.waiting}>{waitingMessage}</Text>}
-      {isUserAbroad && <StartupNotice title={StartupMessages.ABROAD_TITLE} body={StartupMessages.ABROAD_BODY} />}
-      {!isUserAbroad && isServerUnreachable && (
+      {startupState === StartupState.CONNECTING_SERVER && (
+        <Text style={styles.waiting}>{StartupMessages.CONNECTING_SERVER}</Text>
+      )}
+      {startupState === StartupState.CHECKING_LOCATION && (
+        <Text style={styles.waiting}>{StartupMessages.CHECKING_LOCATION}</Text>
+      )}
+      {startupState === StartupState.PASSED && <Text style={styles.waiting}>{StartupMessages.STARTING_SOON}</Text>}
+      {startupState === StartupState.ABROAD && (
+        <StartupNotice title={StartupMessages.ABROAD_TITLE} body={StartupMessages.ABROAD_BODY} />
+      )}
+      {startupState === StartupState.SERVER_UNREACHABLE && (
         <StartupNotice
           title={StartupMessages.SERVER_UNREACHABLE_TITLE}
           body={StartupMessages.SERVER_UNREACHABLE_BODY}

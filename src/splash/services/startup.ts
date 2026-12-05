@@ -1,0 +1,29 @@
+import { AppInfoStatus, AppUpdateRequirement } from "../enums/appInfo";
+import { GpsRegion, StartupState } from "../enums/startup";
+import type { AppInfoResult } from "../types/appInfo";
+import { isAbroad } from "./region";
+
+export function updateRequirementOf(appInfo: AppInfoResult): AppUpdateRequirement {
+  return appInfo.status === AppInfoStatus.SUCCESS ? appInfo.updateRequirement : AppUpdateRequirement.NONE;
+}
+
+export function judgeStartupState(appInfo: AppInfoResult, gpsRegion: GpsRegion): StartupState {
+  const ipCountryCode = appInfo.status === AppInfoStatus.SUCCESS ? appInfo.ipCountryCode : "";
+
+  if (updateRequirementOf(appInfo) === AppUpdateRequirement.FORCE) {
+    return StartupState.UPDATE_REQUIRED;
+  }
+  if (isAbroad(gpsRegion, ipCountryCode)) {
+    return StartupState.ABROAD;
+  }
+  if (appInfo.status === AppInfoStatus.FAILED) {
+    return StartupState.SERVER_UNREACHABLE;
+  }
+  if (appInfo.status === AppInfoStatus.LOADING) {
+    return StartupState.CONNECTING_SERVER;
+  }
+  if (gpsRegion === GpsRegion.CHECKING) {
+    return StartupState.CHECKING_LOCATION;
+  }
+  return StartupState.PASSED;
+}

@@ -9,6 +9,15 @@ export enum StartupMessages {
   STARTING_SOON = "곧 시작할게요",
 }
 
+export enum StartupState {
+  CONNECTING_SERVER = "CONNECTING_SERVER",
+  CHECKING_LOCATION = "CHECKING_LOCATION",
+  PASSED = "PASSED",
+  ABROAD = "ABROAD",
+  SERVER_UNREACHABLE = "SERVER_UNREACHABLE",
+  UPDATE_REQUIRED = "UPDATE_REQUIRED",
+}
+
 export enum GpsRegion {
   CHECKING = "CHECKING",
   KOREA = "KOREA",
