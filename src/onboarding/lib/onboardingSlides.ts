@@ -1,6 +1,6 @@
 import { colors } from "../../common/lib/theme";
 
-interface IntroPoint {
+export interface IntroPoint {
   emoji: string;
   color: string;
   title: string;

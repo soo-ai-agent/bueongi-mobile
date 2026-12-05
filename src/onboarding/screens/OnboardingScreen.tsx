@@ -1,45 +1,19 @@
 import type { ReactElement } from "react";
-import { colors } from "../../common/lib/theme";
-import { Image, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Image, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 import { styles } from "./OnboardingScreen.styles";
+import { IntroPoints } from "../components/IntroPoints";
+import { OnboardingGuardianForm } from "../components/OnboardingGuardianForm";
 import { PrimaryButton } from "../components/PrimaryButton";
+import { StepDots } from "../components/StepDots";
 import { useOnboarding, type Onboarding } from "../hooks/useOnboarding";
-import { TOTAL_STEPS } from "../lib/onboardingSlides";
 
 export function OnboardingScreen({ onComplete }: { onComplete: () => void }): ReactElement {
   const {
     step, slide, isIntroStep, shouldShowOwlImage, guardianName, guardianPhone, changeGuardianName, changeGuardianPhone,
     goNextIntro, goBack, registerGuardian, completeOnboarding
   }: Onboarding = useOnboarding(onComplete);
-
-  const pointCards: ReactElement[] = [];
-  for (const point of slide.points) {
-    pointCards.push(
-      <View key={point.title} style={styles.pointCard}>
-        <View style={styles.pointIconWrap}>
-          <Text style={[styles.pointEmoji, { color: point.color }]}>{point.emoji}</Text>
-        </View>
-        <View style={styles.pointTextWrap}>
-          <Text style={styles.pointTitle}>{point.title}</Text>
-          <Text style={styles.pointText}>{point.text}</Text>
-        </View>
-      </View>,
-    );
-  }
-
-  const dots: ReactElement[] = [];
-  for (let index: number = 0; index < TOTAL_STEPS; index += 1) {
-    const isActive: boolean = index === step;
-    const isPast: boolean = index < step;
-    dots.push(
-      <View
-        key={index}
-        style={[styles.dot, isActive && styles.dotActive, isPast && styles.dotPast]}
-      />,
-    );
-  }
 
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
@@ -73,32 +47,20 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }): Re
         <Text style={styles.title}>{slide.title}</Text>
         <Text style={styles.description}>{slide.description}</Text>
 
-        {slide.points.length > 0 && <View style={styles.pointsWrap}>{pointCards}</View>}
+        {slide.points.length > 0 && <IntroPoints points={slide.points} />}
 
         {!isIntroStep && (
-          <View style={styles.form}>
-            <TextInput
-              placeholder="이름 (예: 엄마)"
-              placeholderTextColor={colors.textMuted}
-              value={guardianName}
-              onChangeText={changeGuardianName}
-              maxLength={20}
-              style={styles.input}
-            />
-            <TextInput
-              placeholder="전화번호 (예: 010-1234-5678)"
-              placeholderTextColor={colors.textMuted}
-              value={guardianPhone}
-              onChangeText={changeGuardianPhone}
-              keyboardType="phone-pad"
-              style={styles.input}
-            />
-          </View>
+          <OnboardingGuardianForm
+            guardianName={guardianName}
+            guardianPhone={guardianPhone}
+            onChangeName={changeGuardianName}
+            onChangePhone={changeGuardianPhone}
+          />
         )}
       </ScrollView>
 
       <View style={styles.footer}>
-        <View style={styles.dots}>{dots}</View>
+        <StepDots step={step} />
 
         {isIntroStep && <PrimaryButton label="다음  ›" onPress={goNextIntro} />}
 
