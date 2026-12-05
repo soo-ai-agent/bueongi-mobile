@@ -1,7 +1,8 @@
 import type { ReactElement } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { SavedPlace } from "../../place/types/place";
-import { styles } from "./HomeSavedPlaces.styles";
+import { createStyles } from "./HomeSavedPlaces.styles";
+import { useStyles } from "../../common/lib/theme";
 
 interface Props {
   savedPlaces: SavedPlace[];
@@ -9,6 +10,7 @@ interface Props {
 }
 
 export function HomeSavedPlaces({ savedPlaces, onSelect }: Props) {
+  const styles = useStyles(createStyles);
   if (savedPlaces.length === 0) {
     return null;
   }

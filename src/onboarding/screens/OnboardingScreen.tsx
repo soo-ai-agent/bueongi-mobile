@@ -1,14 +1,16 @@
 import type { ReactElement } from "react";
-import { colors } from "../../common/lib/theme";
+import { useColors, useStyles } from "../../common/lib/theme";
 import { Image, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
-import { styles } from "./OnboardingScreen.styles";
+import { createStyles } from "./OnboardingScreen.styles";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { useOnboarding } from "../hooks/useOnboarding";
 import { TOTAL_STEPS, GUARDIAN_STEP } from "../lib/onboardingSlides";
 
 export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
+  const colors = useColors();
+  const styles = useStyles(createStyles);
   const {
     step, header, isIntroStep, guardianName, guardianPhone, changeGuardianName, changeGuardianPhone,
     goNextIntro, goBack, registerGuardian, completeOnboarding
@@ -19,7 +21,7 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
     pointCards.push(
       <View key={point.title} style={styles.pointCard}>
         <View style={styles.pointIconWrap}>
-          <Text style={[styles.pointEmoji, { color: point.color }]}>{point.emoji}</Text>
+          <Text style={[styles.pointEmoji, { color: colors[point.color] }]}>{point.emoji}</Text>
         </View>
         <View style={styles.pointTextWrap}>
           <Text style={styles.pointTitle}>{point.title}</Text>

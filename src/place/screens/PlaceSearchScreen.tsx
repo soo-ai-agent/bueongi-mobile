@@ -1,9 +1,9 @@
 import type { ReactElement } from "react";
-import { colors } from "../../common/lib/theme";
+import { useColors, useStyles } from "../../common/lib/theme";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { styles } from "./PlaceSearchScreen.styles";
+import { createStyles } from "./PlaceSearchScreen.styles";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import type { LatLng, NativeDestination } from "../../common/types/types";
 import { usePlaceSearch } from "../hooks/usePlaceSearch";
@@ -16,6 +16,8 @@ import { PlaceResults } from "../components/PlaceResults";
 type Props = NativeStackScreenProps<RootStackParamList, "PlaceSearch">;
 
 export function PlaceSearchScreen({ navigation, route }: Props) {
+  const colors = useColors();
+  const styles = useStyles(createStyles);
   const currentOrigin: LatLng | undefined = route.params?.currentOrigin;
   const saveAs: { savedPlaceId: string; label: string } | undefined = route.params?.saveAs;
   const isOriginSearch: boolean = Boolean(route.params?.isOriginSearch);

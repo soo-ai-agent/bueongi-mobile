@@ -6,12 +6,14 @@ import { AdBanner } from "../../common/components/ads/AdBanner";
 import { AppTab } from "../../common/enums/navigation";
 import { SavedPlacesSection } from "../components/SavedPlacesSection";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
-import { styles } from "./SavedPlacesScreen.styles";
+import { createStyles } from "./SavedPlacesScreen.styles";
+import { useStyles } from "../../common/lib/theme";
 import type { SavedPlace } from "../types/place";
 
 type Props = NativeStackScreenProps<RootStackParamList, "SavedPlaces">;
 
 export function SavedPlacesScreen({ navigation }: Props) {
+  const styles = useStyles(createStyles);
   const registerPlace = (savedPlace: SavedPlace): void => {
     navigation.navigate("PlaceSearch", { saveAs: { savedPlaceId: savedPlace.id, label: savedPlace.label } });
   };

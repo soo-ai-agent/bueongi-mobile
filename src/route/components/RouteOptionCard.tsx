@@ -2,7 +2,8 @@ import type { ReactElement } from "react";
 import { Pressable, Text, View } from "react-native";
 import { type RouteOption } from "../../common/types/types";
 import { countSafetySpots } from "../lib/safetySpotCounts";
-import { styles } from "./RouteOptionCard.styles";
+import { createStyles } from "./RouteOptionCard.styles";
+import { useStyles } from "../../common/lib/theme";
 
 interface Props {
   option: RouteOption;
@@ -12,6 +13,7 @@ interface Props {
 }
 
 export function RouteOptionCard({ option, isActive, onPreview, onOpenDetail }: Props) {
+  const styles = useStyles(createStyles);
   const tagChips: ReactElement[] = [];
   for (const tag of option.tags) {
     tagChips.push(

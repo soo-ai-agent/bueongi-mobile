@@ -7,7 +7,7 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { KakaoMapView } from "../../map/components/KakaoMapView";
 import { useSheetInset } from "../../common/hooks/useSheetInset";
 import { MapMarkerType } from "../../common/enums/map";
-import { spacing } from "../../common/lib/theme";
+import { spacing, useStyles } from "../../common/lib/theme";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 import { notify } from "../../common/lib/notify";
 import { preloadInterstitial, showInterstitial } from "../../common/lib/ads/interstitial";
@@ -36,13 +36,14 @@ import { useArrivalDetection, type ArrivalDetectionState } from "../hooks/useArr
 import { computeRouteRemaining, formatDistanceKo, parseEtaMinutes, sumSteps, type RouteRemaining } from "../lib/routeProgress";
 import { toMapMarker } from "../lib/toMapMarker";
 import { RouteBannerMessages } from "../enums/navigation";
-import { styles } from "./NavigationScreen.styles";
+import { createStyles } from "./NavigationScreen.styles";
 
 const DEFAULT_ETA_MINUTES: number = 24;
 
 type Props = NativeStackScreenProps<RootStackParamList, "Navigation">;
 
 export function NavigationScreen({ navigation, route }: Props) {
+  const styles = useStyles(createStyles);
   const { route: initialRoute, origin, destination } = route.params;
 
   // 1) 경로 — 재탐색(useOffRouteReroute)이 갱신하는 상태와 그 파생값

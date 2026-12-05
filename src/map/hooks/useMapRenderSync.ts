@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo } from "react";
 import type { RefObject } from "react";
 import type { WebView } from "react-native-webview";
 import { KAKAO_JS_KEY } from "../../common/lib/config";
+import { useColors } from "../../common/lib/theme";
 import { buildKakaoMapHtml } from "../lib/kakaoMapHtml";
 import { runInWebView } from "../../common/lib/runInWebView";
 import type { MapRenderPayload } from "../types/map";
@@ -38,7 +39,8 @@ export function useMapRenderSync(
     currentLocationBubbleTitle, currentLocationBubbleText, markerCardTopInset, fitPathBottomInset
   } = params;
 
-  const html: string = useMemo<string>(() => buildKakaoMapHtml(KAKAO_JS_KEY), []);
+  const colors = useColors();
+  const html: string = useMemo<string>(() => buildKakaoMapHtml(KAKAO_JS_KEY, colors), [colors]);
 
   const payload: string = useMemo<string>(() => {
     const renderPayload: MapRenderPayload = {

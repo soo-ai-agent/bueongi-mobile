@@ -1,11 +1,11 @@
 import { MapWebViewMessageType } from "../enums/map";
-import { colors } from "../../common/lib/theme";
+import type { Colors } from "../../common/lib/theme";
 import {
   MARKER_BORDER, MARKER_GLYPH, MARKER_HINT, MARKER_LABEL, MARKER_SEARCHABLE
 } from "./kakaoMapMarkers";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 
-export function buildKakaoMapHtml(jsKey: string): string {
+export function buildKakaoMapHtml(jsKey: string, colors: Colors): string {
   return `<!DOCTYPE html>
 <html>
 <head>

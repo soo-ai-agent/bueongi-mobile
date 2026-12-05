@@ -14,7 +14,7 @@ import { RouteDetailScreen } from "../route/screens/RouteDetailScreen";
 import { NavigationScreen } from "../route/screens/NavigationScreen";
 import { AppLegalScreen } from "../legal/screens/AppLegalScreen";
 
-import { colors } from "../common/lib/theme";
+import { useColors } from "../common/lib/theme";
 import type { RootStackParamList } from "../common/types/navigationTypes";
 
 /** [Native Stack Navigator]
@@ -35,6 +35,7 @@ export function Router({
   onLocationDone: () => void;
   onComplete: () => void;
 }) {
+  const colors = useColors();
   return (
     <NavigationContainer>
       <Stack.Navigator

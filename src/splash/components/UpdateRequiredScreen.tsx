@@ -2,13 +2,15 @@ import type { ReactElement } from "react";
 import { Image, Pressable, Text, View } from "react-native";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 import { UpdateMessages } from "../enums/startup";
-import { styles } from "./UpdateRequiredScreen.styles";
+import { createStyles } from "./UpdateRequiredScreen.styles";
+import { useStyles } from "../../common/lib/theme";
 
 interface Props {
   onOpenStore: () => void;
 }
 
 export function UpdateRequiredScreen({ onOpenStore }: Props): ReactElement {
+  const styles = useStyles(createStyles);
   return (
     <View style={styles.root}>
       <Image source={{ uri: OWL_STATIC_DATA_URI }} style={styles.owl} />

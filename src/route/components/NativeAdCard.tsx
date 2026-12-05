@@ -3,8 +3,10 @@ import { Image, Text, View } from "react-native";
 import type { NativeAd } from "react-native-google-mobile-ads";
 import { getAdMob, type AdMobModule } from "../../common/lib/ads/admob";
 import { pickAdUnitId } from "../../common/lib/ads/adUnit";
-import { styles } from "./NativeAdCard.styles";
+import { createStyles } from "./NativeAdCard.styles";
+import { useStyles } from "../../common/lib/theme";
 export function NativeAdCard({ admobNativeId }: { admobNativeId: string }) {
+  const styles = useStyles(createStyles);
   const admob: AdMobModule | undefined = getAdMob();
   let adUnitId: string = "";
   if (admob) {

@@ -4,9 +4,11 @@ import { PrimaryButton } from "../components/PrimaryButton";
 import { LocationPermissionLabel } from "../enums/locationPermission";
 import { useLocationPermission } from "../hooks/useLocationPermission";
 import { LOCATION_PERMISSION_SLIDE } from "../lib/onboardingSlides";
-import { styles } from "./LocationPermissionScreen.styles";
+import { createStyles } from "./LocationPermissionScreen.styles";
+import { useStyles } from "../../common/lib/theme";
 
 export function LocationPermissionScreen({ onDone }: { onDone: () => void }) {
+  const styles = useStyles(createStyles);
   const { canAskAgain, requestPermission, openSettings } = useLocationPermission(onDone);
 
   return (

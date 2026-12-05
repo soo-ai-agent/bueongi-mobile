@@ -1,7 +1,8 @@
 import type { ReactElement } from "react";
 import { Text, View } from "react-native";
 import { type RouteMarker, type SafetyItemName } from "../../common/types/types";
-import { styles } from "./RouteSafetySpotSummary.styles";
+import { createStyles } from "./RouteSafetySpotSummary.styles";
+import { useStyles } from "../../common/lib/theme";
 import { MapMarkerType } from "../../common/enums/map";
 import { countSafetySpots, totalSafetySpots, type SafetySpotCount } from "../lib/safetySpotCounts";
 import { buildUnscoredItemsNotice } from "../lib/unscoredItemsNotice";
@@ -21,6 +22,7 @@ export function RouteSafetySpotSummary({
   sourceBasedOn,
   unscoredItems,
 }: Props) {
+  const styles = useStyles(createStyles);
   const counts: SafetySpotCount[] = countSafetySpots(markers);
   const safehouse: SafetySpotCount | undefined =
     counts.find((spot) => spot.type === MapMarkerType.SAFEHOUSE);

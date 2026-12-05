@@ -1,6 +1,7 @@
 import { Pressable, Text, View } from "react-native";
 import { SavedPlaceFormFields } from "./SavedPlaceFormFields";
-import { styles } from "./SavedPlaceForm.styles";
+import { createStyles } from "./SavedPlaceForm.styles";
+import { useStyles } from "../../common/lib/theme";
 
 export function SavedPlaceForm({
   form,
@@ -17,6 +18,7 @@ export function SavedPlaceForm({
   submitForm: () => Promise<void>;
   onRemove: () => void;
 }) {
+  const styles = useStyles(createStyles);
   return (
     <View style={styles.form}>
       <SavedPlaceFormFields

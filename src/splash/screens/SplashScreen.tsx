@@ -11,7 +11,8 @@ import { useStartup } from "../hooks/useStartup";
 import { getVersionLine } from "../services/versionLine";
 import type { StartupResult } from "../types/startup";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
-import { styles } from "./SplashScreen.styles";
+import { createStyles } from "./SplashScreen.styles";
+import { useStyles } from "../../common/lib/theme";
 
 void ExpoSplashScreen.preventAutoHideAsync();
 
@@ -20,6 +21,7 @@ interface Props {
 }
 
 export function SplashScreen({ onReady }: Props) {
+  const styles = useStyles(createStyles);
   const { appInfo, isUserAbroad, retry } = useStartup(onReady);
   const isServerUnreachable: boolean = appInfo.status === AppInfoStatus.FAILED;
   const versionLine: string = getVersionLine(appInfo);

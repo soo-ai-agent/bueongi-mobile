@@ -3,7 +3,8 @@ import { Pressable, Text, View, type StyleProp, type ViewStyle } from "react-nat
 import { WebView } from "react-native-webview";
 import { KAKAO_JS_KEY, WEB_APP_URL } from "../../common/lib/config";
 import { useKakaoMapView, type KakaoMapViewState } from "../hooks/useKakaoMapView";
-import { styles } from "./KakaoMapView.styles";
+import { createStyles } from "./KakaoMapView.styles";
+import { useStyles } from "../../common/lib/theme";
 import type { MapMarker } from "../../common/types/map";
 import type { LatLng } from "../../common/types/types";
 
@@ -48,6 +49,7 @@ export function KakaoMapView({
   onMarkerCardHeightChange = ignoreMarkerCardHeight,
   style,
 }: Props): ReactElement {
+  const styles = useStyles(createStyles);
   const map: KakaoMapViewState = useKakaoMapView({
     center, level, markers, path, currentLocation, isCurrentLocationMoving, shouldShowHeadingIndicator,
     currentLocationBubbleTitle, currentLocationBubbleText, deviceDirection, markerCardTopInset, fitPathBottomInset,
@@ -146,6 +148,7 @@ function MapControlButton({
   isActive = false,
   children,
 }: MapControlButtonProps): ReactElement {
+  const styles = useStyles(createStyles);
   return (
     <Pressable
       onPress={onPress}

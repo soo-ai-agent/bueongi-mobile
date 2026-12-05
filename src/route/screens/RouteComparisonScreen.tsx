@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { colors, spacing } from "../../common/lib/theme";
+import { useColors, spacing, useStyles } from "../../common/lib/theme";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -7,7 +7,7 @@ import { KakaoMapView } from "../../map/components/KakaoMapView";
 import { MapBackButton } from "../components/MapBackButton";
 import { MissingDestination } from "../components/MissingDestination";
 import { RouteOptionCard } from "../components/RouteOptionCard";
-import { styles } from "./RouteComparisonScreen.styles";
+import { createStyles } from "./RouteComparisonScreen.styles";
 import { useRouteComparison } from "../hooks/useRouteComparison";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { RouteScoreNote } from "../components/RouteScoreNote";
@@ -16,6 +16,8 @@ import { useMarkerCard, type MarkerCard } from "../hooks/useMarkerCard";
 type Props = NativeStackScreenProps<RootStackParamList, "RouteComparison">;
 
 export function RouteComparisonScreen({ navigation, route }: Props) {
+  const colors = useColors();
+  const styles = useStyles(createStyles);
   const insets: EdgeInsets = useSafeAreaInsets();
   const markerCard: MarkerCard = useMarkerCard();
   const {
