@@ -2,7 +2,8 @@ import { AxiosError } from "axios";
 import type { AxiosAdapter, AxiosRequestConfig, AxiosResponse, InternalAxiosRequestConfig } from "axios";
 import { ApiError, httpClient } from "../../../src/common/api/httpClient";
 import {
-  createShare, endShare, getShareWatching, saveShareRoute, ShareExpiredError, updateShareLocation
+  createShare, endShare, getShareWatching, saveShareRoute, ShareExpiredError, ShareRejectedError,
+  updateShareLocation
 } from "../../../src/share/api/share";
 import type { CreateShareResponse, ShareRoute } from "../../../src/share/types/share";
 import { MapMarkerType } from "../../../src/common/enums/map";
@@ -66,6 +67,24 @@ describe("공유 세션 API", () => {
     await expect(
       updateShareLocation("t1", { lat: 37.5, lng: 127.03 }, "s1"),
     ).rejects.toBeInstanceOf(ShareExpiredError);
+  });
+
+  it("위치 갱신 403 은 거절로 읽는다 — 다시 보내도 같은 답이라 재연결로 보이면 안 된다", async () => {
+    answerWithoutNetwork(403);
+    await expect(
+      updateShareLocation("t1", { lat: 37.5, lng: 127.03 }, "s1"),
+    ).rejects.toBeInstanceOf(ShareRejectedError);
+  });
+
+  it("위치 갱신 5xx 와 429 는 거절이 아니다 — 잠시 뒤 다시 보내면 된다", async () => {
+    answerWithoutNetwork(503);
+    await expect(
+      updateShareLocation("t1", { lat: 37.5, lng: 127.03 }, "s1"),
+    ).rejects.not.toBeInstanceOf(ShareRejectedError);
+    answerWithoutNetwork(429);
+    await expect(
+      updateShareLocation("t1", { lat: 37.5, lng: 127.03 }, "s1"),
+    ).rejects.not.toBeInstanceOf(ShareRejectedError);
   });
 
   it("잔여 거리·시간이 없으면 그 키를 아예 보내지 않는다(백그라운드 전송 계약)", async () => {
