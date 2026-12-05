@@ -40,8 +40,8 @@ jest.mock("../../src/app/Providers", () => ({
   Providers: ({ children }: { children: ReactNode }) => children,
 }));
 jest.mock("../../src/app/Router", () => ({
-  Router: (props: { isOnboarded: boolean; shouldAskLocation: boolean }) => {
-    mockRouterProps = props;
+  Router: (props: { startup: { isOnboarded: boolean; shouldAskLocation: boolean } }) => {
+    mockRouterProps = props.startup;
     return null;
   },
 }));

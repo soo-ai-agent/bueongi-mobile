@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
 import { LocationPermissionScreen } from "../onboarding/screens/LocationPermissionScreen";
@@ -14,6 +15,7 @@ import { NavigationScreen } from "../route/screens/NavigationScreen";
 import { AppLegalScreen } from "../legal/screens/AppLegalScreen";
 
 import type { RootStackParamList } from "../common/types/navigationTypes";
+import type { StartupResult } from "../splash/types/startup";
 
 /** [Native Stack Navigator]
  *  - 공식 문서: https://reactnavigation.org/docs/native-stack-navigator/
@@ -22,12 +24,10 @@ import type { RootStackParamList } from "../common/types/navigationTypes";
  **/
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
-export function Router({ shouldAskLocation, isOnboarded, onLocationDone, onComplete }: {
-  shouldAskLocation: boolean;
-  isOnboarded: boolean;
-  onLocationDone: () => void;
-  onComplete: () => void;
-}) {
+export function Router({ startup }: { startup: StartupResult }) {
+  const [shouldAskLocation, setShouldAskLocation] = useState<boolean>(startup.shouldAskLocation);
+  const [isOnboarded, setIsOnboarded] = useState<boolean>(startup.isOnboarded);
+
   return (
     <Stack.Navigator
       screenOptions={{
@@ -37,10 +37,12 @@ export function Router({ shouldAskLocation, isOnboarded, onLocationDone, onCompl
     >
       {shouldAskLocation ? (
         <Stack.Screen name="LocationPermission">
-          {() => <LocationPermissionScreen onDone={onLocationDone} />}
+          {() => <LocationPermissionScreen onDone={() => setShouldAskLocation(false)} />}
         </Stack.Screen>
       ) : !isOnboarded ? (
-        <Stack.Screen name="Onboarding">{() => <OnboardingScreen onComplete={onComplete} />}</Stack.Screen>
+        <Stack.Screen name="Onboarding">
+          {() => <OnboardingScreen onComplete={() => setIsOnboarded(true)} />}
+        </Stack.Screen>
       ) : (
         <>
           <Stack.Screen name="Home" component={HomeScreen} />

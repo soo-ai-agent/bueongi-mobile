@@ -10,15 +10,5 @@ export function StartupFlow(): JSX.Element {
     return <SplashScreen onReady={setStartup} />;
   }
 
-  const finishLocationStep = (): void => setStartup({ ...startup, shouldAskLocation: false });
-  const completeOnboarding = (): void => setStartup({ ...startup, isOnboarded: true });
-
-  return (
-    <Router
-      shouldAskLocation={startup.shouldAskLocation}
-      isOnboarded={startup.isOnboarded}
-      onLocationDone={finishLocationStep}
-      onComplete={completeOnboarding}
-    />
-  );
+  return <Router startup={startup} />;
 }
