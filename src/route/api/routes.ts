@@ -4,7 +4,6 @@ import type { RouteMarkerResponseDto, RouteRequestDto, SafeRouteResponseDto } fr
 import { SafetyPreference } from "../enums/routeSearch";
 import { MapMarkerType } from "../../common/enums/map";
 
-const ROUTE_OPTIONS_PATH = "/api/routes";
 const SERVICE_UNAVAILABLE_STATUS = 503;
 const DRAWN_MARKER_TYPES = Object.values(MapMarkerType);
 
@@ -76,7 +75,7 @@ export async function fetchSafeRoutes(
   let dtos: SafeRouteResponseDto[];
   try {
     dtos = await api.post<SafeRouteResponseDto[]>(
-      ROUTE_OPTIONS_PATH,
+      "/api/routes",
       buildRequestBody(origin, destination, options),
       { signal: options.signal },
     );

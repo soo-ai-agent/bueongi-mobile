@@ -33,12 +33,13 @@ description: >-
   돌려주고, HTTP 오류는 `ApiError` 로 던진다.
 - 공통 설정(기본 주소, 제한 시간, 공통 헤더)은 `src/common/api/httpClient.ts` 한 곳에 있다. 요청마다 다시 적지
   않는다.
+- 경로는 상수로 빼지 않고 `api.get("/api/app-info")` 처럼 호출하는 자리에 문자열로 적는다.
 - 요청 함수의 반환 타입은 `Promise<응답 타입>` 으로 적고, `api.get<응답 타입>(...)` 처럼 제네릭으로 응답
   타입을 넘긴다. 응답을 `as` 로 단언하지 않는다.
 
 ```ts
 export function requestAppInfo(): Promise<ServerInfo> {
-  return api.get<ServerInfo>(APP_INFO_PATH);
+  return api.get<ServerInfo>("/api/app-info");
 }
 ```
 

@@ -3,7 +3,6 @@ import type { NativeDestination } from "../../common/types/types";
 import { placeKeyOf } from "../lib/placeKey";
 import type { PlaceResponseDto } from "../types/dto";
 
-const PLACE_SEARCH_PATH = "/api/places/search";
 const SERVICE_UNAVAILABLE_STATUS = 503;
 
 export class PlaceSearchUnavailableError extends Error {
@@ -16,7 +15,7 @@ export class PlaceSearchUnavailableError extends Error {
 export async function searchPlaces(keyword: string, signal: AbortSignal): Promise<NativeDestination[]> {
   let dtos: PlaceResponseDto[];
   try {
-    dtos = await api.get<PlaceResponseDto[]>(PLACE_SEARCH_PATH, { params: { keyword }, signal });
+    dtos = await api.get<PlaceResponseDto[]>("/api/places/search", { params: { keyword }, signal });
   } catch (error) {
     if (error instanceof ApiError && error.status === SERVICE_UNAVAILABLE_STATUS) {
       throw new PlaceSearchUnavailableError();
