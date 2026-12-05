@@ -59,6 +59,9 @@ Expo와 React Native로 구현한 네이티브 앱입니다. 사용자 화면은
 |------------------------------|------------------------------------------------------------------------|
 | `agentic-coding`             | 일하는 순서, 확인, 보고                                                |
 | `principle-simplicity`       | 쉬운 낱말, 한 개념 한 낱말, 불필요한 분기와 주석 줄이기                |
+| `principle-minimal-change`   | 요청이 지목한 범위만 고치기, 리팩터링과 동작 변경 분리                 |
+| `principle-change-points`    | 고칠 곳을 한 곳으로 모으기, enum 분기의 빠짐 검사                      |
+| `principle-data-flow`        | 경계 양쪽의 자료형 일치, 단일 원본과 파생값                            |
 | `frontend-fundamentals`      | 변경하기 쉬운 코드의 4가지 기준(가독성, 예측 가능성, 응집도, 결합도)   |
 | `ts-types`                   | 타입 선언: `unknown`, `type`/`interface`, enum, `Record`               |
 | `ts-narrowing`               | 분기에서 타입 좁히기, 판별 유니온, `never` 검사                        |

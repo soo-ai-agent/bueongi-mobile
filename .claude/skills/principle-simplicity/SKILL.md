@@ -14,7 +14,8 @@ description: >-
 # 제 1원칙: 단순함이 최우선
 
 > 출처: 부엉이 백엔드 저장소의 `kotlin-principle-simplicity` 스킬을 TypeScript/React Native 에 맞게 옮겼다.
-> 백엔드의 나머지 네 원칙 스킬은 이 저장소에 없다. 원본과 자동으로 동기화되지 않는다.<br>
+> 제 2, 3, 4원칙은 **principle-minimal-change**, **principle-change-points**, **principle-data-flow** 에 있고,
+> 제 5원칙은 이 저장소에 없다. 원본과 자동으로 동기화되지 않는다.<br>
 > 함께 보는 스킬: **ponytail** - 지금 필요 없는 것을 만들지 않는 규칙, **frontend-fundamentals** - 변경하기
 > 쉬운 코드의 4가지 기준, **ts-types**/**ts-narrowing** - 타입 선언과 분기
 >
