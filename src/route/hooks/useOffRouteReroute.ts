@@ -53,7 +53,7 @@ export function useOffRouteReroute(params: OffRouteRerouteParams): OffRouteRerou
       return;
     }
 
-    const closestPoint: ClosestPointOnPath | undefined = findClosestPointOnPath(routePath, current, pathProgressIndex);
+    const closestPoint: ClosestPointOnPath | undefined = findClosestPointOnPath(routePath, current);
     if (!closestPoint) {
       return;
     }

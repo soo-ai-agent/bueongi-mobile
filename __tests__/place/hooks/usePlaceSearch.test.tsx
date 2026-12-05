@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import { act, create } from "react-test-renderer";
+import type { ReactTestRenderer } from "react-test-renderer";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { PlaceSearchStatus } from "../../../src/place/enums/placeSearch";
 import { usePlaceSearch } from "../../../src/place/hooks/usePlaceSearch";
@@ -19,9 +20,11 @@ function Host({ keyword }: { keyword: string }): null {
   return null;
 }
 
+const queryClient: QueryClient = new QueryClient();
+
 function HostWithQueryClient({ keyword }: { keyword: string }): ReactElement {
   return (
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={queryClient}>
       <Host keyword={keyword} />
     </QueryClientProvider>
   );
@@ -29,11 +32,17 @@ function HostWithQueryClient({ keyword }: { keyword: string }): ReactElement {
 
 describe("장소 검색", () => {
   it("한 글자 검색어는 서버에 묻지 않고, 결과 없음으로 알리지도 않는다", async () => {
+    const renderers: ReactTestRenderer[] = [];
     await act(async () => {
-      create(<HostWithQueryClient keyword="강" />);
+      renderers.push(create(<HostWithQueryClient keyword="강" />));
     });
 
     expect(mockSearchPlaces).not.toHaveBeenCalled();
     expect(seen.searchStatus).toBe(PlaceSearchStatus.KEYWORD_TOO_SHORT);
+
+    await act(async () => {
+      renderers.forEach((renderer) => renderer.unmount());
+    });
+    queryClient.clear();
   });
 });

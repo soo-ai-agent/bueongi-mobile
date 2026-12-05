@@ -29,6 +29,14 @@ function HostWithQueryClient(): ReactElement {
   );
 }
 
+async function waitForQueryToSettle(): Promise<void> {
+  await act(async () => {
+    await new Promise<void>((resolve: () => void): void => {
+      setTimeout(resolve, 0);
+    });
+  });
+}
+
 describe("안심 경로 조회 상태", () => {
   beforeEach(() => {
     queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
@@ -45,16 +53,18 @@ describe("안심 경로 조회 상태", () => {
 
   it("조회에 실패한 뒤 다시 시도하는 동안에도 불러오는 중으로 표시한다", async () => {
     jest.mocked(searchSafeRoutes).mockRejectedValueOnce(new Error("network"));
-    await act(async () => {
+    act(() => {
       tree = create(<HostWithQueryClient />);
     });
+    await waitForQueryToSettle();
     expect(safeRoutes.isRoutesLoading).toBe(false);
     expect(safeRoutes.routesError).toBe(RouteSearchMessages.LOAD_FAILED);
 
     jest.mocked(searchSafeRoutes).mockReturnValue(new Promise<RouteOption[]>((): void => {}));
-    await act(async () => {
+    act(() => {
       safeRoutes.reload();
     });
+    await waitForQueryToSettle();
 
     expect(safeRoutes.isRoutesLoading).toBe(true);
   });

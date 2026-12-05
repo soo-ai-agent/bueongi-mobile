@@ -55,25 +55,20 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
-  jest.restoreAllMocks();
+  infoSpy.mockRestore();
 });
 
 describe("저장한 장소 추가", () => {
   it("추가 버튼을 연달아 눌러도 한 칸만 추가한다", async () => {
     await openAddFormWithLabel("헬스장");
-    const addedLabels: string[] = [];
-    const realSetItem: typeof AsyncStorage.setItem = AsyncStorage.setItem;
-    jest.spyOn(AsyncStorage, "setItem").mockImplementation((key: string, value: string) => {
-      addedLabels.push("헬스장");
-      return realSetItem(key, value);
-    });
+    jest.mocked(AsyncStorage.setItem).mockClear();
 
     await act(async () => {
       const doubleTapped: SavedPlacesSectionState = latest();
       await Promise.all([doubleTapped.submitForm(), doubleTapped.submitForm()]);
     });
 
-    expect(addedLabels).toEqual(["헬스장"]);
+    expect(AsyncStorage.setItem).toHaveBeenCalledTimes(1);
     expect(latest().savedPlaces.map((savedPlace) => savedPlace.label)).toEqual(["집", "헬스장"]);
   });
 
