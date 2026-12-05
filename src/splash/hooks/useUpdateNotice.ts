@@ -4,7 +4,7 @@ import { AppUpdateRequirement } from "../enums/appInfo";
 import { UpdateMessages } from "../enums/startup";
 import { openStore } from "../services/openStore";
 
-export function useUpdateNotice(updateRequirement: AppUpdateRequirement | undefined): boolean {
+export function useUpdateNotice(updateRequirement: AppUpdateRequirement): boolean {
   const [isAnswered, setIsAnswered] = useState<boolean>(false);
   const hasAsked = useRef<boolean>(false);
   const isRecommended: boolean = updateRequirement === AppUpdateRequirement.RECOMMEND;

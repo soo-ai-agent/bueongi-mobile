@@ -1,6 +1,7 @@
 import { useCallback, useEffect } from "react";
 import { initializeAds } from "../../common/lib/ads/admob";
 import { warmUpLocation } from "../../common/lib/userLocationManager";
+import { OnboardingStatus } from "../../onboarding/enums/onboardingStatus";
 import { useOnboardingStatus } from "../../onboarding/hooks/useOnboardingStatus";
 import { AppInfoStatus, AppUpdateRequirement } from "../enums/appInfo";
 import { GpsRegion } from "../enums/startup";
@@ -14,13 +15,16 @@ import { useUpdateNotice } from "./useUpdateNotice";
 export function useStartup(onReady: (startup: StartupResult) => void) {
   const { appInfo, loadAppInfo } = useLoadAppInfo();
   const { gpsRegion, recheckGpsRegion } = useGpsRegion();
-  const isOnboarded = useOnboardingStatus();
+  const onboardingStatus = useOnboardingStatus();
   const isSplashDelayDone = useSplashDelay();
 
-  const loadedAppInfo = appInfo.status === AppInfoStatus.SUCCESS ? appInfo : undefined;
-  const isUserAbroad = isAbroad(gpsRegion, loadedAppInfo?.ipCountryCode ?? "");
-  const isUpdateRequired = loadedAppInfo?.updateRequirement === AppUpdateRequirement.FORCE;
-  const isUpdateNoticeAnswered = useUpdateNotice(loadedAppInfo?.updateRequirement);
+  const isAppInfoLoaded = appInfo.status === AppInfoStatus.SUCCESS;
+  const ipCountryCode = isAppInfoLoaded ? appInfo.ipCountryCode : "";
+  const updateRequirement = isAppInfoLoaded ? appInfo.updateRequirement : AppUpdateRequirement.NONE;
+
+  const isUserAbroad = isAbroad(gpsRegion, ipCountryCode);
+  const isUpdateRequired = updateRequirement === AppUpdateRequirement.FORCE;
+  const isUpdateNoticeAnswered = useUpdateNotice(updateRequirement);
 
   const retry = useCallback(() => {
     void loadAppInfo();
@@ -35,17 +39,20 @@ export function useStartup(onReady: (startup: StartupResult) => void) {
   useEffect(retry, [retry]);
 
   useEffect(() => {
-    if (loadedAppInfo === undefined) return;
+    if (appInfo.status !== AppInfoStatus.SUCCESS) return;
     if (isUpdateRequired) return;
     if (!isUpdateNoticeAnswered) return;
     if (gpsRegion === GpsRegion.CHECKING) return;
     if (isUserAbroad) return;
-    if (isOnboarded === null) return;
+    if (onboardingStatus === OnboardingStatus.CHECKING) return;
     if (!isSplashDelayDone) return;
 
-    onReady({ isOnboarded, shouldAskLocation: gpsRegion === GpsRegion.NO_PERMISSION });
+    onReady({
+      isOnboarded: onboardingStatus === OnboardingStatus.SEEN,
+      shouldAskLocation: gpsRegion === GpsRegion.NO_PERMISSION,
+    });
   }, [
-    loadedAppInfo, isUpdateRequired, isUpdateNoticeAnswered, gpsRegion, isUserAbroad, isOnboarded,
+    appInfo.status, isUpdateRequired, isUpdateNoticeAnswered, gpsRegion, isUserAbroad, onboardingStatus,
     isSplashDelayDone, onReady,
   ]);
 

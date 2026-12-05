@@ -1,15 +1,16 @@
 import { useEffect, useState } from "react";
 
 import { hasSeenOnboarding } from "../api/onboardingStorage";
+import { OnboardingStatus } from "../enums/onboardingStatus";
 
-export function useOnboardingStatus(): boolean | null {
-  const [isComplete, setIsComplete] = useState<boolean | null>(null);
+export function useOnboardingStatus(): OnboardingStatus {
+  const [status, setStatus] = useState(OnboardingStatus.CHECKING);
 
   useEffect(() => {
     void hasSeenOnboarding()
-      .catch((): boolean => false)
-      .then(setIsComplete);
+      .catch(() => false)
+      .then((hasSeen) => setStatus(hasSeen ? OnboardingStatus.SEEN : OnboardingStatus.NOT_SEEN));
   }, []);
 
-  return isComplete;
+  return status;
 }
