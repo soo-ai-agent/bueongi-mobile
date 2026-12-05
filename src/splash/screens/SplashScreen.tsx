@@ -52,16 +52,20 @@ export function SplashScreen({ onReady }: { onReady: (startup: StartupResult) =>
 
   useEffect(retry, [retry]);
 
-  useEffect(() => {
-    if (appInfo.status !== AppInfoStatus.SUCCESS) return;
-    if (isUpdateRequired) return;
-    if (!isUpdateNoticeAnswered) return;
-    if (gpsRegion === GpsRegion.CHECKING) return;
-    if (isUserAbroad) return;
-    if (!isSplashDelayDone) return;
+  const isReady =
+    appInfo.status === AppInfoStatus.SUCCESS &&
+    !isUpdateRequired &&
+    isUpdateNoticeAnswered &&
+    gpsRegion !== GpsRegion.CHECKING &&
+    !isUserAbroad &&
+    isSplashDelayDone;
+  const shouldAskLocation = gpsRegion === GpsRegion.NO_PERMISSION;
 
-    onReady({ shouldAskLocation: gpsRegion === GpsRegion.NO_PERMISSION });
-  }, [appInfo.status, isUpdateRequired, isUpdateNoticeAnswered, gpsRegion, isUserAbroad, isSplashDelayDone, onReady]);
+  useEffect(() => {
+    if (isReady) {
+      onReady({ shouldAskLocation });
+    }
+  }, [isReady, shouldAskLocation, onReady]);
 
   const isServerUnreachable = appInfo.status === AppInfoStatus.FAILED;
   const isBlocked = isUserAbroad || isServerUnreachable;
