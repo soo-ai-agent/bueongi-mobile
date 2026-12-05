@@ -1,9 +1,9 @@
 import * as Location from "expo-location";
 import type { LatLng } from "../types/types";
 
-import { OriginFailureCode } from "../enums/location";
+import { LocationPermissionCheck } from "../enums/location";
 import { LocationResultMessages } from "../enums/messages";
-import { CurrentOriginError, getCurrentOrigin } from "./location";
+import { assertLocationPermission, checkLocationPermission, getCurrentOrigin } from "./location";
 import { pickSpeedMetersPerSecond } from "./motion";
 
 export interface LocationInfo {
@@ -32,6 +32,7 @@ const listeners: Set<LocationHandler> = new Set<LocationHandler>();
 let watch: Location.LocationSubscription | undefined;
 let isStarting: boolean = false;
 let isWarmedUp: boolean = false;
+let isHoldingOnlyLastKnown: boolean = false;
 
 function keepLastLocation(): void {}
 
@@ -51,9 +52,7 @@ export async function getFreshLocation(): Promise<LatLng> {
 }
 
 export async function hasLocationPermission(): Promise<boolean> {
-  const permission: Location.LocationPermissionResponse | undefined =
-    await Location.getForegroundPermissionsAsync().catch(() => undefined);
-  return permission?.status === Location.PermissionStatus.GRANTED;
+  return (await checkLocationPermission()) === LocationPermissionCheck.GRANTED;
 }
 
 export function warmUpLocation(): void {
@@ -66,7 +65,7 @@ export function warmUpLocation(): void {
 
 export async function measureAndCacheLocation(): Promise<void> {
   try {
-    await assertPermission();
+    await assertLocationPermission();
 
     const position: Location.LocationObject = await Location.getCurrentPositionAsync({
       accuracy: Location.Accuracy.High,
@@ -92,9 +91,9 @@ export function watchLocation(handler: LocationHandler): () => void {
   };
 }
 
-function applyLocationFix(location: LatLng, reported: LocationInfo = { accuracy: UNKNOWN_ACCURACY, speed: 0 }): void {
-  const now: number = Date.now();
+const UNREPORTED_INFO: LocationInfo = { accuracy: UNKNOWN_ACCURACY, speed: 0 };
 
+function applyLocationFix(location: LatLng, reported: LocationInfo = UNREPORTED_INFO, now: number = Date.now()): void {
   lastLocationInfo = {
     speed: pickSpeedMetersPerSecond({
       reportedMetersPerSecond: reported.speed,
@@ -107,19 +106,15 @@ function applyLocationFix(location: LatLng, reported: LocationInfo = { accuracy:
 
   lastLocation = location;
   lastLocationTime = now;
+  isHoldingOnlyLastKnown = false;
 
   for (const listener of listeners) {
     listener.onFix(location, lastLocationInfo);
   }
 }
 
-async function assertPermission(): Promise<void> {
-  if (!(await hasLocationPermission())) {
-    throw new CurrentOriginError(
-      OriginFailureCode.PERMISSION_DENIED,
-      LocationResultMessages.PERMISSION_DENIED,
-    );
-  }
+function toLatLng(position: Location.LocationObject): LatLng {
+  return { lat: position.coords.latitude, lng: position.coords.longitude };
 }
 
 function loadInitialLocation(): void {
@@ -131,14 +126,17 @@ function loadInitialLocation(): void {
   void Location.getLastKnownPositionAsync({ maxAge: WARM_UP_MAX_AGE_MS })
     .then((position) => {
       if (position && !lastLocation) {
-        applyLocationFix({ lat: position.coords.latitude, lng: position.coords.longitude });
+        applyLocationFix(toLatLng(position), UNREPORTED_INFO, position.timestamp);
+        isHoldingOnlyLastKnown = true;
       }
     })
     .catch(keepLastLocation);
 
   void Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low })
     .then((position) => {
-      applyLocationFix({ lat: position.coords.latitude, lng: position.coords.longitude });
+      if (!lastLocation || isHoldingOnlyLastKnown) {
+        applyLocationFix(toLatLng(position), UNREPORTED_INFO, position.timestamp);
+      }
     })
     .catch(keepLastLocation);
 }
@@ -150,7 +148,7 @@ async function startWatch(): Promise<void> {
   isStarting = true;
 
   try {
-    await assertPermission();
+    await assertLocationPermission();
     loadInitialLocation();
 
     const subscription: Location.LocationSubscription = await Location.watchPositionAsync(

@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
+import { useFocusEffect } from "@react-navigation/native";
 import type { LatLng } from "../../common/types/types";
 import { notify } from "../../common/lib/notify";
 import { LocationResultMessages } from "../../common/enums/messages";
@@ -16,16 +17,18 @@ export function useLocationFailureNotice(position: LatLng | undefined, error: Er
     }
   }, [error]);
 
-  useEffect(() => {
-    if (position || hasNotifiedLocationFailureThisAppRun) {
-      return;
-    }
-    const watchdog: ReturnType<typeof setTimeout> = setTimeout(() => {
-      if (!hasNotifiedLocationFailureThisAppRun) {
-        hasNotifiedLocationFailureThisAppRun = true;
-        notify.locationError(LocationResultMessages.TRACKING_FAILED);
+  useFocusEffect(
+    useCallback(() => {
+      if (position || hasNotifiedLocationFailureThisAppRun) {
+        return;
       }
-    }, NO_FIX_TIMEOUT_MS);
-    return () => clearTimeout(watchdog);
-  }, [position]);
+      const watchdog: ReturnType<typeof setTimeout> = setTimeout(() => {
+        if (!hasNotifiedLocationFailureThisAppRun) {
+          hasNotifiedLocationFailureThisAppRun = true;
+          notify.locationError(LocationResultMessages.TRACKING_FAILED);
+        }
+      }, NO_FIX_TIMEOUT_MS);
+      return () => clearTimeout(watchdog);
+    }, [position]),
+  );
 }

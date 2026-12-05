@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { loadGuardians } from "../api/guardianStorage";
+import { notify } from "../../common/lib/notify";
+import { GuardianLoadStatus, GuardianResultMessages } from "../enums/emergency";
 import type { Guardian } from "../types/emergency";
 
 export interface GuardianList {
@@ -13,9 +15,14 @@ export function useGuardianList(): GuardianList {
   useEffect(() => {
     let isActive: boolean = true;
     void loadGuardians().then((loaded) => {
-      if (isActive) {
-        setGuardians(loaded);
+      if (!isActive) {
+        return;
       }
+      if (loaded.status === GuardianLoadStatus.UNREADABLE) {
+        notify.info(GuardianResultMessages.LIST_UNREADABLE);
+        return;
+      }
+      setGuardians(loaded.guardians);
     });
     return () => {
       isActive = false;

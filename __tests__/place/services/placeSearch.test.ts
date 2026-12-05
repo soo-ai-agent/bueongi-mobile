@@ -3,10 +3,19 @@ import { judgePlaceSearchStatus, searchPlaceholderOf } from "../../../src/place/
 import type { PlaceSearchProgress } from "../../../src/place/services/placeSearch";
 
 const IDLE: PlaceSearchProgress = {
-  resultCount: 0, isSearching: false, hasSearchFailed: false, isSearchUnavailable: false
+  keywordLength: 2, resultCount: 0, isSearching: false, hasSearchFailed: false, isSearchUnavailable: false
 };
 
 describe("장소 검색 상태 판정", () => {
+  it("한 글자 검색어는 검색하지 않으므로 결과 없음이 아니라 검색어가 짧은 상태다", () => {
+    expect(judgePlaceSearchStatus({ ...IDLE, keywordLength: 1 })).toBe(PlaceSearchStatus.KEYWORD_TOO_SHORT);
+  });
+
+  it("검색어가 짧으면 앞선 검색의 결과가 남아 있어도 결과를 보여 주지 않는다", () => {
+    const status: PlaceSearchStatus = judgePlaceSearchStatus({ ...IDLE, keywordLength: 1, resultCount: 2 });
+    expect(status).toBe(PlaceSearchStatus.KEYWORD_TOO_SHORT);
+  });
+
   it("결과가 있으면 다시 찾는 중이거나 실패했어도 결과를 보여 준다", () => {
     const status: PlaceSearchStatus = judgePlaceSearchStatus({
       ...IDLE, resultCount: 2, isSearching: true, hasSearchFailed: true

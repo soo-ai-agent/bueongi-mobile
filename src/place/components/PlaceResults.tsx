@@ -32,7 +32,7 @@ function PlaceSearchFailure({ title, description, onRetry }: {
 export function PlaceResults({ keyword, results, searchStatus, onRetry, onSelect }: {
   keyword: string;
   results: NativeDestination[];
-  searchStatus: PlaceSearchStatus;
+  searchStatus: Exclude<PlaceSearchStatus, PlaceSearchStatus.KEYWORD_TOO_SHORT>;
   onRetry: () => void;
   onSelect: (place: NativeDestination) => void;
 }): ReactElement {

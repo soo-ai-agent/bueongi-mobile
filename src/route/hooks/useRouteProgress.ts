@@ -1,12 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import type { RefObject } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { LatLng, NativeDestination, RouteMarker, RouteOption } from "../../common/types/types";
 import type { MapMarker } from "../../common/types/map";
 import { pathLengthMeters, remainingPath } from "../../common/utils/geo";
-import type { RemainingPath } from "../../common/utils/geo";
 import { buildNavigationMarkers, pickSafetySpotMarkers } from "../lib/navigationMarkers";
 import {
-  computeRouteRemaining, guideToNextStep, parseEtaMinutes, remainingDistanceText, remainingMinutes, sumSteps
+  computeRouteRemaining, guideToNextStep, remainingDistanceText, remainingMinutes, routeEtaMinutes,
+  stepIndexAtProgress, stepPathIndexes, sumSteps
 } from "../services/routeProgress";
 import type { RouteRemaining, StepGuide } from "../services/routeProgress";
 import { useNavigationGps } from "./useNavigationGps";
@@ -39,10 +38,10 @@ export function useRouteProgress(
 ): RouteProgress {
   const [routeOption, setRouteOption] = useState<RouteOption>(initialRoute);
   const [routeOrigin, setRouteOrigin] = useState<LatLng>(origin);
-  const [initialEtaMinutes] = useState<number>(() => parseEtaMinutes(initialRoute.time, DEFAULT_ETA_MINUTES));
+  const [initialEtaMinutes] = useState<number>(() => routeEtaMinutes(initialRoute, DEFAULT_ETA_MINUTES));
   const [countdownMinutes, setCountdownMinutes] = useState<number>(initialEtaMinutes);
   const [hasRerouteFailed, setHasRerouteFailed] = useState<boolean>(false);
-  const pathProgressIndexRef: RefObject<number> = useRef<number>(0);
+  const [pathProgressIndex, setPathProgressIndex] = useState<number>(0);
   const { steps, path: routePath }: RouteOption = routeOption;
   const hasSteps: boolean = steps.length > 0;
 
@@ -54,19 +53,25 @@ export function useRouteProgress(
       setHasRerouteFailed(false);
       setRouteOption(next);
       setRouteOrigin(current);
-      pathProgressIndexRef.current = 0;
-      resetStepIndex();
-      setCountdownMinutes((previous) => parseEtaMinutes(next.time, previous));
+      setPathProgressIndex(0);
+      setCountdownMinutes((previous) => routeEtaMinutes(next, previous));
     },
     onRerouteFailed: () => {
       setHasRerouteFailed(true);
     },
   });
-  const { livePosition, currentStepIndex, resetStepIndex }: NavigationGps = useNavigationGps({
+  const { livePosition }: NavigationGps = useNavigationGps({
     initialPosition: origin,
-    steps,
-    onGeoFix: rerouteIfOffRoute,
+    onGeoFix: (current, info) => {
+      rerouteIfOffRoute(current, info, pathProgressIndex);
+      setPathProgressIndex((previous) => remainingPath(routePath, current, previous).segmentIndex);
+    },
   });
+  const stepIndexesOnPath: number[] = useMemo<number[]>(
+    (): number[] => stepPathIndexes(routePath, steps),
+    [routePath, steps],
+  );
+  const currentStepIndex: number = stepIndexAtProgress(stepIndexesOnPath, pathProgressIndex);
 
   useEffect(() => {
     if (hasSteps) {
@@ -78,11 +83,10 @@ export function useRouteProgress(
     return () => clearInterval(timer);
   }, [hasSteps]);
 
-  const displayPath: LatLng[] = useMemo<LatLng[]>((): LatLng[] => {
-    const remaining: RemainingPath = remainingPath(routePath, livePosition, pathProgressIndexRef.current);
-    pathProgressIndexRef.current = remaining.segmentIndex;
-    return remaining.points;
-  }, [routePath, livePosition]);
+  const displayPath: LatLng[] = useMemo<LatLng[]>(
+    (): LatLng[] => remainingPath(routePath, livePosition, pathProgressIndex).points,
+    [routePath, livePosition, pathProgressIndex],
+  );
   const stepRemaining: RouteRemaining = useMemo<RouteRemaining>(
     (): RouteRemaining => sumSteps(steps.slice(currentStepIndex)),
     [steps, currentStepIndex],

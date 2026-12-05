@@ -18,6 +18,20 @@ export enum ShareStatus {
   FAILED = "failed",
 }
 
+export enum ActiveShareStatus {
+  NONE = "NONE",
+  ACTIVE = "ACTIVE",
+  EXPIRED = "EXPIRED",
+  UNREADABLE = "UNREADABLE",
+}
+
+export enum ShareIssueStatus {
+  ISSUED = "ISSUED",
+  EXPIRED = "EXPIRED",
+  FAILED = "FAILED",
+  CANCELLED = "CANCELLED",
+}
+
 export enum ShareBannerMessages {
   EXPIRED = "위치 공유가 만료됐어요 · 안내를 끝내고 다시 시작해 주세요",
   FAILED = "공유 링크를 만들지 못했어요 · 보호자에게 위치가 공유되지 않아요",

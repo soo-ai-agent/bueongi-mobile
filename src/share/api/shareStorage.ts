@@ -1,29 +1,60 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import type { CreateShareResponse } from "../types/share";
+import { ActiveShareStatus } from "../enums/share";
+import type { ActiveShareLoad, CreateShareResponse } from "../types/share";
 import { isShareExpired } from "../lib/shareExpiry";
 
 const ACTIVE_SHARE_KEY: string = "bueongi-active-share-v1";
 const NEVER_EXPIRES: string = "";
 
-interface StoredShare extends Omit<CreateShareResponse, "expiresAt"> {
-  expiresAt?: string;
+type ShareStoredBeforeExpiresAt = Omit<CreateShareResponse, "expiresAt">;
+
+function isShareStoredBeforeExpiresAt(value: unknown): value is ShareStoredBeforeExpiresAt {
+  return (
+    typeof value === "object" && value !== null &&
+    "token" in value && typeof value.token === "string" &&
+    "ownerSecret" in value && typeof value.ownerSecret === "string" &&
+    "shareUrl" in value && typeof value.shareUrl === "string"
+  );
 }
 
-export async function loadActiveShare(): Promise<CreateShareResponse | undefined> {
-  try {
-    const raw: string | null = await AsyncStorage.getItem(ACTIVE_SHARE_KEY);
-    if (!raw) {
-      return undefined;
-    }
-    const stored: StoredShare = JSON.parse(raw);
-    const share: CreateShareResponse = { ...stored, expiresAt: stored.expiresAt ?? NEVER_EXPIRES };
-    if (isShareExpired(share)) {
-      return undefined;
-    }
-    return share;
-  } catch {
-    return undefined;
+function storedExpiresAt(stored: ShareStoredBeforeExpiresAt): string {
+  if ("expiresAt" in stored && typeof stored.expiresAt === "string") {
+    return stored.expiresAt;
   }
+  return NEVER_EXPIRES;
+}
+
+function readStoredShare(raw: string): ActiveShareLoad {
+  let stored: unknown;
+  try {
+    stored = JSON.parse(raw);
+  } catch {
+    return { status: ActiveShareStatus.UNREADABLE };
+  }
+  if (!isShareStoredBeforeExpiresAt(stored)) {
+    return { status: ActiveShareStatus.UNREADABLE };
+  }
+  const share: CreateShareResponse = {
+    token: stored.token, ownerSecret: stored.ownerSecret, shareUrl: stored.shareUrl,
+    expiresAt: storedExpiresAt(stored)
+  };
+  if (isShareExpired(share)) {
+    return { status: ActiveShareStatus.EXPIRED };
+  }
+  return { status: ActiveShareStatus.ACTIVE, share };
+}
+
+export async function loadActiveShare(): Promise<ActiveShareLoad> {
+  let raw: string | null;
+  try {
+    raw = await AsyncStorage.getItem(ACTIVE_SHARE_KEY);
+  } catch {
+    return { status: ActiveShareStatus.UNREADABLE };
+  }
+  if (!raw) {
+    return { status: ActiveShareStatus.NONE };
+  }
+  return readStoredShare(raw);
 }
 export async function saveActiveShare(share: CreateShareResponse): Promise<boolean> {
   try {

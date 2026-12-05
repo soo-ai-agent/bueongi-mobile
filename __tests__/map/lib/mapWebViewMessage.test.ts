@@ -8,9 +8,29 @@ describe("지도 문서가 올려보낸 메시지 읽기", () => {
     });
   });
 
-  it("링크 열기는 주소와 함께 읽는다", () => {
-    expect(parseMapMessage(JSON.stringify({ type: MapWebViewMessageType.OPEN_LINK, url: "tel:021234567" }))).toEqual({
-      type: MapWebViewMessageType.OPEN_LINK, url: "tel:021234567",
+  it.each<[string, string]>([
+    ["전화 걸기", "tel:021234567"],
+    ["국가 번호가 붙은 전화 걸기", "tel:+8221234567"],
+    ["카카오맵 검색", "https://map.kakao.com/?q=%EC%84%9C%EC%9A%B8%20GS25"],
+  ])("지도 문서가 보내는 링크는 주소와 함께 읽는다: %s", (_caseName: string, url: string) => {
+    expect(parseMapMessage(JSON.stringify({ type: MapWebViewMessageType.OPEN_LINK, url }))).toEqual({
+      type: MapWebViewMessageType.OPEN_LINK, url,
+    });
+  });
+
+  it.each<[string, string]>([
+    ["다른 사이트", "https://example.com/"],
+    ["카카오맵을 흉내 낸 호스트", "https://map.kakao.com.example.com/?q=a"],
+    ["카카오맵의 검색이 아닌 주소", "https://map.kakao.com/link/to/1"],
+    ["암호화되지 않은 카카오맵", "http://map.kakao.com/?q=a"],
+    ["다른 앱을 여는 주소", "intent://scan/#Intent;scheme=zxing;end"],
+    ["문자 보내기", "sms:01012345678"],
+    ["번호가 없는 전화 걸기", "tel:"],
+    ["숫자가 아닌 글자가 섞인 전화 걸기", "tel:021234567;ext=1"],
+    ["스크립트", "javascript:alert(1)"],
+  ])("지도 문서가 보내지 않는 링크는 열지 않는다: %s", (_caseName: string, url: string) => {
+    expect(parseMapMessage(JSON.stringify({ type: MapWebViewMessageType.OPEN_LINK, url }))).toEqual({
+      type: MapWebViewMessageType.UNRECOGNIZED,
     });
   });
 

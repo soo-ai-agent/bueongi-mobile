@@ -6,6 +6,11 @@ import { ADMOB_INTERSTITIAL_ID } from "../config";
 let ad: InterstitialAd | undefined;
 let isLoaded: boolean = false;
 let isShowing: boolean = false;
+
+function releaseShowing(): void {
+  isShowing = false;
+}
+
 function ensureAd(): InterstitialAd | undefined {
   if (ad) {
     return ad;
@@ -35,6 +40,7 @@ function ensureAd(): InterstitialAd | undefined {
   });
   created.addAdEventListener(admob.AdEventType.ERROR, () => {
     isLoaded = false;
+    isShowing = false;
   });
   ad = created;
   return created;
@@ -53,9 +59,9 @@ export function showInterstitial(): void {
   try {
     if (isLoaded && ad && !isShowing) {
       isShowing = true;
-      ad.show();
+      void ad.show().catch(releaseShowing);
     }
   } catch {
-    isShowing = false;
+    releaseShowing();
   }
 }

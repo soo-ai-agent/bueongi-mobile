@@ -14,6 +14,7 @@ export function NativeAdCard({ admobNativeId }: { admobNativeId: string }): Reac
     adUnitId = pickAdUnitId(admobNativeId, admob.TestIds.NATIVE);
   }
   const [nativeAd, setNativeAd] = useState<NativeAd | undefined>(undefined);
+  const [hasLoadFailed, setHasLoadFailed] = useState<boolean>(false);
 
   useEffect(() => {
     if (!admob || adUnitId === "") {
@@ -32,15 +33,20 @@ export function NativeAdCard({ admobNativeId }: { admobNativeId: string }): Reac
         loadedAd = ad;
         setNativeAd(ad);
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!isCancelled) {
+          setHasLoadFailed(true);
+        }
+      });
     return () => {
       isCancelled = true;
       loadedAd?.destroy();
       setNativeAd(undefined);
+      setHasLoadFailed(false);
     };
   }, [admob, adUnitId]);
 
-  if (!admob || adUnitId === "") {
+  if (!admob || adUnitId === "" || hasLoadFailed) {
     return <></>;
   }
   if (!nativeAd) {

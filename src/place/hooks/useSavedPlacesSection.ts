@@ -1,3 +1,5 @@
+import { useRef } from "react";
+import type { RefObject } from "react";
 import {
   addSavedPlace, EMPTY_PLACE, MAX_SAVED_PLACES, removeSavedPlace, setPlace, updateSavedPlaceMeta
 } from "../api/placeStorage";
@@ -31,6 +33,8 @@ export function useSavedPlacesSection(): SavedPlacesSectionState {
   const savedPlaceForm: SavedPlaceFormState = useSavedPlaceForm();
   const { form, openEditForm, closeForm, changeFormIcon, changeFormLabel }: SavedPlaceFormState = savedPlaceForm;
 
+  const isSubmittingRef: RefObject<boolean> = useRef<boolean>(false);
+
   const canAdd: boolean = savedPlaces.length < MAX_SAVED_PLACES;
 
   const openAddForm = (): void => {
@@ -47,20 +51,34 @@ export function useSavedPlacesSection(): SavedPlacesSectionState {
     }
   };
 
-  const submitForm = async (): Promise<void> => {
-    const label: string = savedPlaceLabelOf(form.label);
-    if (label === "") {
-      notify.info(PlaceResultMessages.LABEL_REQUIRED);
-      return;
-    }
-    const icon: string = savedPlaceIconOf(form.icon);
+  const saveForm = async (icon: string, label: string): Promise<void> => {
     const outcome: SavedPlacesOutcome =
       form.mode === SavedPlaceFormMode.EDIT
         ? await updateSavedPlaceMeta(form.savedPlaceId, icon, label)
         : await addSavedPlace(icon, label);
     replaceSavedPlaces(outcome.savedPlaces);
     notifyIfNotSaved(outcome.result);
+    if (outcome.result === SavePlaceResult.LIMIT_REACHED) {
+      notify.info(savedPlaceLimitMessage(MAX_SAVED_PLACES));
+    }
     closeForm();
+  };
+
+  const submitForm = async (): Promise<void> => {
+    if (isSubmittingRef.current) {
+      return;
+    }
+    const label: string = savedPlaceLabelOf(form.label);
+    if (label === "") {
+      notify.info(PlaceResultMessages.LABEL_REQUIRED);
+      return;
+    }
+    isSubmittingRef.current = true;
+    try {
+      await saveForm(savedPlaceIconOf(form.icon), label);
+    } finally {
+      isSubmittingRef.current = false;
+    }
   };
 
   const removeSavedPlaceById = async (savedPlaceId: string): Promise<void> => {

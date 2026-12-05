@@ -1,9 +1,10 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
-  addSavedPlace, EMPTY_PLACE, loadSavedPlaces, removeSavedPlace, setPlace,
-  updateSavedPlaceMeta
+  addSavedPlace, commitRecentDestination, EMPTY_PLACE, loadRecentDestinations, loadSavedPlaces, MAX_SAVED_PLACES,
+  removeSavedPlace, setPlace, updateSavedPlaceMeta
 } from "../../../src/place/api/placeStorage";
 import type { SavedPlacesOutcome } from "../../../src/place/api/placeStorage";
+import { SavePlaceResult } from "../../../src/place/enums/place";
 import type { Place, SavedPlace } from "../../../src/place/types/place";
 
 const V1_KEY: string = "bueongi-saved-places-v1";
@@ -12,6 +13,10 @@ const PLACE: Place = { name: "집", address: "서울 강남구 역삼로", lat: 
 
 beforeEach(async () => {
   await AsyncStorage.clear();
+});
+
+afterEach(() => {
+  jest.restoreAllMocks();
 });
 
 describe("저장한 장소", () => {
@@ -43,6 +48,17 @@ describe("저장한 장소", () => {
     expect(await AsyncStorage.getItem(V1_KEY)).toBeNull();
     const reloaded: SavedPlace[] = await loadSavedPlaces();
     expect(reloaded.map((savedPlace) => savedPlace.id)).toEqual(["home"]);
+  });
+
+  it("옮겨 담기에 실패하면 구버전 키를 지우지 않아 다음 실행에서 다시 옮길 수 있다", async () => {
+    await AsyncStorage.setItem(V1_KEY, JSON.stringify({ home: PLACE }));
+    jest.spyOn(AsyncStorage, "setItem").mockRejectedValueOnce(new Error("저장 공간 부족"));
+
+    await loadSavedPlaces();
+
+    expect(await AsyncStorage.getItem(V1_KEY)).not.toBeNull();
+    const reloaded: SavedPlace[] = await loadSavedPlaces();
+    expect(reloaded[0].place).toEqual(PLACE);
   });
 
   it("기본 3칸 시절 저장분의 빈 학교·회사 칸은 걷어낸다", async () => {
@@ -98,5 +114,37 @@ describe("저장한 장소", () => {
     const added: SavedPlacesOutcome = await addSavedPlace("☕", "카페");
     await removeSavedPlace(added.savedPlaces[1].id);
     expect((await loadSavedPlaces()).map((savedPlace) => savedPlace.label)).toEqual(["집"]);
+  });
+
+  it("최대 개수를 채운 뒤에는 추가하지 않고 한도에 닿았다고 알린다", async () => {
+    for (let count: number = (await loadSavedPlaces()).length; count < MAX_SAVED_PLACES; count += 1) {
+      await addSavedPlace("📍", `장소 ${count}`);
+    }
+
+    const outcome: SavedPlacesOutcome = await addSavedPlace("📍", "한도 밖");
+
+    expect(outcome.result).toBe(SavePlaceResult.LIMIT_REACHED);
+    expect(outcome.savedPlaces).toHaveLength(MAX_SAVED_PLACES);
+    expect(await loadSavedPlaces()).toHaveLength(MAX_SAVED_PLACES);
+  });
+});
+
+describe("최근 목적지", () => {
+  const GANGNAM_BRANCH: Place = { name: "스타벅스", address: "서울 강남구", lat: 37.5, lng: 127.03 };
+  const MAPO_BRANCH: Place = { name: "스타벅스", address: "서울 마포구", lat: 37.55, lng: 126.9 };
+
+  it("이름이 같아도 위치가 다른 장소는 따로 남긴다", async () => {
+    await commitRecentDestination(GANGNAM_BRANCH);
+    await commitRecentDestination(MAPO_BRANCH);
+
+    expect(await loadRecentDestinations()).toEqual([MAPO_BRANCH, GANGNAM_BRANCH]);
+  });
+
+  it("같은 장소를 다시 고르면 한 번만 남기고 맨 앞으로 올린다", async () => {
+    await commitRecentDestination(GANGNAM_BRANCH);
+    await commitRecentDestination(MAPO_BRANCH);
+    await commitRecentDestination(GANGNAM_BRANCH);
+
+    expect(await loadRecentDestinations()).toEqual([GANGNAM_BRANCH, MAPO_BRANCH]);
   });
 });

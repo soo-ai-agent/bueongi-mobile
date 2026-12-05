@@ -9,21 +9,17 @@ import { usePlaceSearchScreen } from "../hooks/usePlaceSearchScreen";
 import type { PlaceSearchScreenState } from "../hooks/usePlaceSearchScreen";
 import { PlaceResultRow } from "../components/PlaceResultRow";
 import { PlaceResults } from "../components/PlaceResults";
+import { PlaceSearchStatus } from "../enums/placeSearch";
 import { placeKeyOf } from "../lib/placeKey";
 
 type Props = NativeStackScreenProps<RootStackParamList, "PlaceSearch">;
 
 export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
   const {
-    keyword, changeKeyword, trimmedKeyword, isKeywordBlank, placeholder, saveLabel, recents, results, searchStatus,
-    retry, selectPlace
+    keyword, changeKeyword, trimmedKeyword, placeholder, saveLabel, recents, results, searchStatus, retry, selectPlace
   }: PlaceSearchScreenState = usePlaceSearchScreen(route.params, {
     goToRouteComparisonWithOrigin: (origin) =>
-      navigation.navigate({
-        name: "RouteComparison",
-        params: { manualOrigin: origin },
-        merge: true,
-      }),
+      navigation.navigate("RouteComparison", { manualOrigin: origin }, { merge: true, pop: true }),
     goToConfirmLocation: (destination) => navigation.navigate("ConfirmLocation", { destination }),
     goToConfirmLocationWithOrigin: (destination, origin) =>
       navigation.navigate("ConfirmLocation", { destination, manualOrigin: origin }),
@@ -74,7 +70,7 @@ export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
           </View>
         )}
 
-        {isKeywordBlank ? (
+        {searchStatus === PlaceSearchStatus.KEYWORD_TOO_SHORT ? (
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>🕘 최근 검색</Text>
             {recents.length === 0 && <Text style={styles.emptyText}>최근 검색한 목적지가 없어요.</Text>}

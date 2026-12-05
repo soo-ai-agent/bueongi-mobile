@@ -1,6 +1,9 @@
 import { PlaceSearchStatus } from "../enums/placeSearch";
 
+export const MIN_KEYWORD_LENGTH_WORTH_API_CALL: number = 2;
+
 export interface PlaceSearchProgress {
+  keywordLength: number;
   resultCount: number;
   isSearching: boolean;
   hasSearchFailed: boolean;
@@ -8,6 +11,9 @@ export interface PlaceSearchProgress {
 }
 
 export function judgePlaceSearchStatus(progress: PlaceSearchProgress): PlaceSearchStatus {
+  if (progress.keywordLength < MIN_KEYWORD_LENGTH_WORTH_API_CALL) {
+    return PlaceSearchStatus.KEYWORD_TOO_SHORT;
+  }
   if (progress.resultCount > 0) {
     return PlaceSearchStatus.FOUND;
   }

@@ -1,0 +1,61 @@
+import type { ReactElement } from "react";
+import { act, create, type ReactTestRenderer } from "react-test-renderer";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { LatLng, NativeDestination, RouteOption } from "../../../src/common/types/types";
+import { useSafeRoutes } from "../../../src/route/hooks/useSafeRoutes";
+import type { SafeRoutes } from "../../../src/route/hooks/useSafeRoutes";
+import { RouteSearchMessages } from "../../../src/route/enums/routeSearch";
+import { searchSafeRoutes } from "../../../src/route/services/safeRoutes";
+
+jest.mock("../../../src/route/services/safeRoutes");
+
+const ORIGIN: LatLng = { lat: 37.5, lng: 127.03 };
+const DESTINATION: NativeDestination = { name: "집", address: "", lat: 37.51, lng: 127.04 };
+
+let safeRoutes: SafeRoutes;
+let tree: ReactTestRenderer | undefined;
+let queryClient: QueryClient;
+
+function Host(): null {
+  safeRoutes = useSafeRoutes(ORIGIN, DESTINATION, true);
+  return null;
+}
+
+function HostWithQueryClient(): ReactElement {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <Host />
+    </QueryClientProvider>
+  );
+}
+
+describe("안심 경로 조회 상태", () => {
+  beforeEach(() => {
+    queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  });
+
+  afterEach(() => {
+    act(() => {
+      tree?.unmount();
+    });
+    tree = undefined;
+    queryClient.clear();
+    jest.clearAllMocks();
+  });
+
+  it("조회에 실패한 뒤 다시 시도하는 동안에도 불러오는 중으로 표시한다", async () => {
+    jest.mocked(searchSafeRoutes).mockRejectedValueOnce(new Error("network"));
+    await act(async () => {
+      tree = create(<HostWithQueryClient />);
+    });
+    expect(safeRoutes.isRoutesLoading).toBe(false);
+    expect(safeRoutes.routesError).toBe(RouteSearchMessages.LOAD_FAILED);
+
+    jest.mocked(searchSafeRoutes).mockReturnValue(new Promise<RouteOption[]>((): void => {}));
+    await act(async () => {
+      safeRoutes.reload();
+    });
+
+    expect(safeRoutes.isRoutesLoading).toBe(true);
+  });
+});

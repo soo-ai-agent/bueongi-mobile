@@ -111,6 +111,8 @@ export function buildKakaoMapHtml(jsKey: string): string {
     var LINK_MIN_M = 8;
     var PATH_ARROW_GAP_M = 55;
     var MAX_PATH_ARROWS = 90;
+    var MIN_MAP_LEVEL = 1;
+    var MAX_MAP_LEVEL = 14;
     var showsDirection = false;
     var pendingPayload = null;
     var BORDER = ${JSON.stringify(MARKER_BORDER)};
@@ -375,15 +377,43 @@ export function buildKakaoMapHtml(jsKey: string): string {
 
     var lastFitKey = '';
     var followsUser = true;
+    var appliedLevel = null;
+    var ignoresNextZoomStart = false;
+
+    function isFixedRoutePoint(marker) {
+      return marker.type === '${MapMarkerType.START}' || marker.type === '${MapMarkerType.END}';
+    }
+
+    function fitKey(payload) {
+      var fixed = (payload.path || []).concat((payload.markers || []).filter(isFixedRoutePoint));
+      var first = fixed[0];
+      var last = fixed[fixed.length - 1];
+      return fixed.length + ':' + (first ? first.lat + ',' + first.lng : '')
+        + ':' + (last ? last.lat + ',' + last.lng : '')
+        + ':' + payload.fitPathBottomInset;
+    }
+
+    function setLevelKeepingFollow(level, options) {
+      var reachable = Math.min(MAX_MAP_LEVEL, Math.max(MIN_MAP_LEVEL, level));
+      if (reachable === map.getLevel()) { return; }
+      ignoresNextZoomStart = true;
+      map.setLevel(reachable, options);
+    }
+
+    function stopFollowingOnUserZoom() {
+      if (ignoresNextZoomStart) {
+        ignoresNextZoomStart = false;
+        return;
+      }
+      followsUser = false;
+    }
 
     function fitToPath(payload) {
       var path = payload.path || [];
       var ends = (payload.markers || []).filter(function (m) { return !isSafetySpot(m); });
       var points = path.concat(ends);
       if (!payload.fitPathBottomInset || points.length < 2) { return false; }
-      var key = points.length + ':' + points[0].lat + ',' + points[0].lng
-        + ':' + points[points.length - 1].lat + ',' + points[points.length - 1].lng
-        + ':' + payload.fitPathBottomInset;
+      var key = fitKey(payload);
       if (key === lastFitKey) { return true; }
       lastFitKey = key;
       var bounds = new kakao.maps.LatLngBounds();
@@ -411,7 +441,10 @@ export function buildKakaoMapHtml(jsKey: string): string {
       if (!fitToPath(payload) && followsUser) {
         var c = payload.center;
         map.setCenter(new kakao.maps.LatLng(c.lat, c.lng));
-        map.setLevel(payload.level);
+        if (payload.level !== appliedLevel) {
+          appliedLevel = payload.level;
+          setLevelKeepingFollow(payload.level);
+        }
       }
 
       var selectedMarker = null;
@@ -465,8 +498,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
     };
     window.__zoomBy = function (zoomInSteps) {
       if (!map) { return; }
-      var closerLevel = map.getLevel() - zoomInSteps;
-      map.setLevel(closerLevel, { animate: true });
+      setLevelKeepingFollow(map.getLevel() - zoomInSteps, { animate: true });
     };
     window.__setOwlDirection = function (deg) {
       var next = Number.isFinite(deg) ? deg : 0;
@@ -496,7 +528,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
           center: new kakao.maps.LatLng(start.center.lat, start.center.lng), level: start.level || 4
         });
         kakao.maps.event.addListener(map, 'dragstart', function () { followsUser = false; });
-        kakao.maps.event.addListener(map, 'zoom_start', function () { followsUser = false; });
+        kakao.maps.event.addListener(map, 'zoom_start', stopFollowingOnUserZoom);
         render(start);
       });
     }

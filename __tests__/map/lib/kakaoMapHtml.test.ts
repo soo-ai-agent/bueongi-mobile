@@ -17,6 +17,7 @@ declare global {
     __setOwlDirection: (degrees: number) => void;
     __setHeading: (degrees: number) => void;
     __zoomBy: (zoomInSteps: number) => void;
+    __centerOn: (point: LatLng) => void;
   }
 }
 
@@ -33,7 +34,7 @@ interface FakePolyline {
 }
 
 interface FakeMapHandle {
-  setCenter: () => void;
+  setCenter: (center: LatLng) => void;
   setLevel: (level: number) => void;
   getLevel: () => number;
   setBounds: () => void;
@@ -51,8 +52,19 @@ interface FakePolylineHandle {
 const overlays: FakeOverlay[] = [];
 const polylines: FakePolyline[] = [];
 const posted: string[] = [];
-const currentLevel: number = 4;
+const centeredOn: LatLng[] = [];
+const mapListeners: Map<string, () => void> = new Map<string, () => void>();
+let currentLevel: number = 0;
 let lastSetLevel: number = 0;
+let fitCount: number = 0;
+
+function changeLevelLikeKakao(level: number): void {
+  if (level === currentLevel) {
+    return;
+  }
+  mapListeners.get("zoom_start")?.();
+  currentLevel = level;
+}
 
 function installFakeKakao(): void {
   overlays.length = 0;
@@ -61,14 +73,24 @@ function installFakeKakao(): void {
     this.lat = lat;
     this.lng = lng;
   }
-  function FakeMap(): FakeMapHandle {
+  centeredOn.length = 0;
+  mapListeners.clear();
+  fitCount = 0;
+  lastSetLevel = 0;
+  function FakeMap(_container: HTMLElement, options: { level: number }): FakeMapHandle {
+    currentLevel = options.level;
     return {
-      setCenter: () => {},
+      setCenter: (center: LatLng) => {
+        centeredOn.push(center);
+      },
       setLevel: (level: number) => {
         lastSetLevel = level;
+        changeLevelLikeKakao(level);
       },
       getLevel: () => currentLevel,
-      setBounds: () => {}
+      setBounds: () => {
+        fitCount += 1;
+      }
     };
   }
   function CustomOverlay(options: { position: FakeOverlay; content: HTMLElement }): FakeOverlayHandle {
@@ -102,7 +124,11 @@ function installFakeKakao(): void {
       LatLngBounds: function () {
         return { extend: () => {} };
       },
-      event: { addListener: () => {} },
+      event: {
+        addListener: (_target: FakeMapHandle, eventName: string, listener: () => void) => {
+          mapListeners.set(eventName, listener);
+        },
+      },
       load: (ready: () => void) => ready(),
     },
   };
@@ -352,6 +378,80 @@ describe("확대·축소", () => {
     window.__zoomBy(-1);
 
     expect(lastSetLevel).toBe(5);
+  });
+});
+
+describe("현재 위치 따라가기", () => {
+  const MOVED: LatLng = { lat: 37.4991, lng: 127.0286 };
+
+  function pinchZoomTo(level: number): void {
+    changeLevelLikeKakao(level);
+  }
+
+  it("확대 버튼을 눌러도 계속 따라간다 — 버튼 확대를 손 확대로 보면 지도가 현재 위치를 놓친다", () => {
+    window.__update(payloadWithMe());
+
+    window.__zoomBy(1);
+    window.__update(payloadWithMe({ center: MOVED }));
+
+    expect(centeredOn[centeredOn.length - 1]).toEqual(MOVED);
+  });
+
+  it("손으로 확대하면 따라가기를 멈춘다", () => {
+    window.__update(payloadWithMe());
+    const centeredCountBeforePinch: number = centeredOn.length;
+
+    pinchZoomTo(1);
+    window.__update(payloadWithMe({ center: MOVED }));
+
+    expect(centeredOn).toHaveLength(centeredCountBeforePinch);
+  });
+
+  it("손으로 맞춘 배율은 '현재 위치로' 를 눌러도 그대로다", () => {
+    window.__update(payloadWithMe({ level: 3 }));
+    pinchZoomTo(1);
+
+    window.__centerOn(HERE);
+    window.__update(payloadWithMe({ level: 3, center: MOVED }));
+
+    expect(currentLevel).toBe(1);
+    expect(centeredOn[centeredOn.length - 1]).toEqual(MOVED);
+  });
+
+  it("화면이 배율을 바꾸면 그 배율로 맞추고 계속 따라간다", () => {
+    window.__update(payloadWithMe({ level: 3 }));
+
+    window.__update(payloadWithMe({ level: 5 }));
+    window.__update(payloadWithMe({ level: 5, center: MOVED }));
+
+    expect(currentLevel).toBe(5);
+    expect(centeredOn[centeredOn.length - 1]).toEqual(MOVED);
+  });
+});
+
+describe("경로 전체 보기", () => {
+  const ROUTE: LatLng[] = [{ lat: 37.4990, lng: 127.0280 }, { lat: 37.5050, lng: 127.0295 }];
+  const SHEET_HEIGHT: number = 240;
+
+  it("현재 위치만 바뀌면 다시 맞추지 않는다 — 다시 맞추면 사용자가 옮기고 확대한 지도가 되돌아간다", () => {
+    window.__update(payloadWithMe({ path: ROUTE, fitPathBottomInset: SHEET_HEIGHT }));
+
+    window.__update(payloadWithMe({
+      path: ROUTE, fitPathBottomInset: SHEET_HEIGHT,
+      markers: [{ type: MapMarkerType.CURRENT_LOCATION, lat: 37.4995, lng: 127.0281 }],
+    }));
+
+    expect(fitCount).toBe(1);
+  });
+
+  it("경로가 바뀌면 다시 맞춘다", () => {
+    window.__update(payloadWithMe({ path: ROUTE, fitPathBottomInset: SHEET_HEIGHT }));
+
+    window.__update(payloadWithMe({
+      path: [ROUTE[0], { lat: 37.5080, lng: 127.0320 }], fitPathBottomInset: SHEET_HEIGHT,
+    }));
+
+    expect(fitCount).toBe(2);
   });
 });
 

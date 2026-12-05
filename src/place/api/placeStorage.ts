@@ -2,6 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { NativeDestination } from "../../common/types/types";
 import type { Place, SavedPlace } from "../types/place";
 import { LegacySavedPlaceId, SavePlaceResult } from "../enums/place";
+import { placeKeyOf } from "../lib/placeKey";
 import { isRegistered } from "../lib/savedPlace";
 
 const SAVED_PLACES_V1_KEY: string = "bueongi-saved-places-v1";
@@ -84,8 +85,10 @@ async function migrateFromV1(): Promise<SavedPlace[]> {
         savedPlaces.push(legacy);
       }
     }
-    await setItem(SAVED_PLACES_KEY, savedPlaces);
-    await AsyncStorage.removeItem(SAVED_PLACES_V1_KEY);
+    const isMigrated: boolean = await setItem(SAVED_PLACES_KEY, savedPlaces);
+    if (isMigrated) {
+      await AsyncStorage.removeItem(SAVED_PLACES_V1_KEY);
+    }
   } catch {
     return savedPlaces;
   }
@@ -149,6 +152,9 @@ export async function setPlace(savedPlaceId: string, place: NativeDestination): 
 
 export async function addSavedPlace(icon: string, label: string): Promise<SavedPlacesOutcome> {
   const current: SavedPlace[] = await loadSavedPlaces();
+  if (current.length >= MAX_SAVED_PLACES) {
+    return { result: SavePlaceResult.LIMIT_REACHED, savedPlaces: current };
+  }
   const id: string = `slot-${Date.now().toString(36)}-${Math.floor(Math.random() * SAVED_PLACE_ID_RANDOM_RANGE)}`;
   return saveSavedPlaces([...current, { id, icon, label, place: { ...EMPTY_PLACE } }]);
 }
@@ -193,7 +199,8 @@ export async function loadRecentDestinations(): Promise<NativeDestination[]> {
 
 export async function commitRecentDestination(destination: NativeDestination): Promise<void> {
   const current: NativeDestination[] = await loadRecentDestinations();
-  const others: NativeDestination[] = current.filter((recent) => recent.name !== destination.name);
+  const destinationKey: string = placeKeyOf(destination);
+  const others: NativeDestination[] = current.filter((recent) => placeKeyOf(recent) !== destinationKey);
   const next: NativeDestination[] = [destination, ...others].slice(0, MAX_RECENTS);
   await setItem(RECENTS_KEY, next);
 }

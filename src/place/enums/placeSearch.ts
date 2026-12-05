@@ -1,4 +1,5 @@
 export enum PlaceSearchStatus {
+  KEYWORD_TOO_SHORT = "KEYWORD_TOO_SHORT",
   SEARCHING = "SEARCHING",
   FOUND = "FOUND",
   NOT_FOUND = "NOT_FOUND",

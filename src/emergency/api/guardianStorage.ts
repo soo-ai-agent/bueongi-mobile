@@ -1,19 +1,43 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import type {Guardian} from "../types/emergency";
-import {RemoveGuardianResult} from "../enums/emergency";
+import { GuardianLoadStatus } from "../enums/emergency";
+import type { Guardian, GuardianLoad } from "../types/emergency";
 
 const GUARDIANS_KEY: string = "bueongi-contacts-v1";
 
-export async function loadGuardians(): Promise<Guardian[]> {
+function isGuardian(value: unknown): value is Guardian {
+  return (
+    typeof value === "object" && value !== null &&
+    "id" in value && typeof value.id === "number" &&
+    "name" in value && typeof value.name === "string" &&
+    "phone" in value && typeof value.phone === "string"
+  );
+}
+
+function isGuardianList(value: unknown): value is Guardian[] {
+  return Array.isArray(value) && value.every(isGuardian);
+}
+
+function guardiansOrEmptyWhenCorrupt(raw: string): Guardian[] {
+  let stored: unknown;
   try {
-    const raw: string | null = await AsyncStorage.getItem(GUARDIANS_KEY);
-    if (!raw) {
-      return [];
-    }
-    return JSON.parse(raw);
+    stored = JSON.parse(raw);
   } catch {
     return [];
   }
+  if (!isGuardianList(stored)) {
+    return [];
+  }
+  return stored;
+}
+
+export async function loadGuardians(): Promise<GuardianLoad> {
+  let raw: string | null;
+  try {
+    raw = await AsyncStorage.getItem(GUARDIANS_KEY);
+  } catch {
+    return { status: GuardianLoadStatus.UNREADABLE };
+  }
+  return { status: GuardianLoadStatus.LOADED, guardians: guardiansOrEmptyWhenCorrupt(raw ?? "") };
 }
 
 export async function saveGuardians(guardians: Guardian[]): Promise<boolean> {
@@ -23,19 +47,4 @@ export async function saveGuardians(guardians: Guardian[]): Promise<boolean> {
   } catch {
     return false;
   }
-}
-
-export interface RemoveGuardianOutcome {
-  result: RemoveGuardianResult;
-  guardians: Guardian[];
-}
-
-export async function removeGuardian(id: number): Promise<RemoveGuardianOutcome> {
-  const current: Guardian[] = await loadGuardians();
-  const next: Guardian[] = current.filter((guardian) => guardian.id !== id);
-  const isSaved: boolean = await saveGuardians(next);
-  if (isSaved) {
-    return { result: RemoveGuardianResult.REMOVED, guardians: next };
-  }
-  return { result: RemoveGuardianResult.REMOVED_NOT_SAVED, guardians: next };
 }

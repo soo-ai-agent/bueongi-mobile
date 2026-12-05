@@ -1,22 +1,24 @@
 // TODO: 의존성이 바뀌면 node_modules 메타데이터에서 이 목록을 다시 생성한다.
-interface OssLicense {
+export interface OssLicense {
   name: string;
   version: string;
   license: string;
 }
 
 export const OSS_LICENSES: OssLicense[] = [
-  { name: "axios", version: "^1.19.0", license: "MIT" },
+  { name: "@expo-google-fonts/gowun-dodum", version: "^0.4.1", license: "MIT AND OFL-1.1" },
+  { name: "@expo-google-fonts/jua", version: "^0.4.1", license: "MIT AND OFL-1.1" },
   { name: "@react-native-async-storage/async-storage", version: "2.2.0", license: "MIT" },
+  { name: "@tanstack/react-query", version: "^5.103.2", license: "MIT" },
   { name: "@react-navigation/native", version: "^7.0.14", license: "MIT" },
   { name: "@react-navigation/native-stack", version: "^7.2.0", license: "MIT" },
+  { name: "axios", version: "^1.19.0", license: "MIT" },
   { name: "expo", version: "^54.0.36", license: "MIT" },
   { name: "expo-asset", version: "~12.0.13", license: "MIT" },
   { name: "expo-constants", version: "~18.0.13", license: "MIT" },
-  { name: "expo-font", version: "14.0.12", license: "MIT" },
-  { name: "@expo-google-fonts/jua", version: "0.4.1", license: "MIT AND OFL-1.1" },
-  { name: "@expo-google-fonts/gowun-dodum", version: "0.4.1", license: "MIT AND OFL-1.1" },
   { name: "expo-dev-client", version: "~6.0.21", license: "MIT" },
+  { name: "expo-device", version: "~8.0.10", license: "MIT" },
+  { name: "expo-font", version: "~14.0.12", license: "MIT" },
   { name: "expo-keep-awake", version: "~15.0.8", license: "MIT" },
   { name: "expo-location", version: "~19.0.8", license: "MIT" },
   { name: "expo-splash-screen", version: "~31.0.13", license: "MIT" },

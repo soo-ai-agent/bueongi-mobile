@@ -4,11 +4,9 @@ import type { QueryFunctionContext, UseQueryResult } from "@tanstack/react-query
 import type { NativeDestination } from "../../common/types/types";
 import { PlaceSearchUnavailableError, searchPlaces } from "../api/places";
 import { PlaceSearchStatus } from "../enums/placeSearch";
-import { judgePlaceSearchStatus } from "../services/placeSearch";
+import { judgePlaceSearchStatus, MIN_KEYWORD_LENGTH_WORTH_API_CALL } from "../services/placeSearch";
 
 const SEARCH_DEBOUNCE_MS: number = 500;
-
-const MIN_KEYWORD_LENGTH_WORTH_API_CALL: number = 2;
 
 export interface PlaceSearch {
   results: NativeDestination[];
@@ -29,11 +27,9 @@ export function usePlaceSearch(trimmedKeyword: string): PlaceSearch {
     enabled: debounced.length >= MIN_KEYWORD_LENGTH_WORTH_API_CALL,
   });
 
-  if (trimmedKeyword.length < MIN_KEYWORD_LENGTH_WORTH_API_CALL) {
-    return { results: [], searchStatus: PlaceSearchStatus.NOT_FOUND, retry: () => {} };
-  }
   const results: NativeDestination[] = data ?? [];
   const searchStatus: PlaceSearchStatus = judgePlaceSearchStatus({
+    keywordLength: trimmedKeyword.length,
     resultCount: results.length,
     isSearching: isFetching || debounced !== trimmedKeyword,
     hasSearchFailed: isError,

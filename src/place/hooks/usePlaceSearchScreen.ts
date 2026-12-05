@@ -27,7 +27,6 @@ export interface PlaceSearchScreenState {
   keyword: string;
   changeKeyword: (keyword: string) => void;
   trimmedKeyword: string;
-  isKeywordBlank: boolean;
   placeholder: string;
   saveLabel: string;
   recents: NativeDestination[];
@@ -66,8 +65,7 @@ export function usePlaceSearchScreen(
   );
 
   return {
-    keyword, changeKeyword, trimmedKeyword, isKeywordBlank: trimmedKeyword === "",
-    placeholder: searchPlaceholderOf(isOriginSearch, saveLabel), saveLabel, recents, results, searchStatus, retry,
-    selectPlace
+    keyword, changeKeyword, trimmedKeyword, placeholder: searchPlaceholderOf(isOriginSearch, saveLabel), saveLabel,
+    recents, results, searchStatus, retry, selectPlace
   };
 }

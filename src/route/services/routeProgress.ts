@@ -4,6 +4,7 @@ import { metersBetween } from "../../common/utils/geo";
 
 const METERS_PER_KM: number = 1000;
 const SECONDS_PER_MINUTE: number = 60;
+const MINUTES_PER_HOUR: number = 60;
 const DEFAULT_PACE_SECONDS_PER_METER: number = 0.83;
 
 export function formatDistanceKo(distanceMeters: number): string {
@@ -14,11 +15,16 @@ export function formatDistanceKo(distanceMeters: number): string {
 }
 
 export function parseEtaMinutes(time: string, fallback: number): number {
-  const matched: RegExpMatchArray | null = time.match(/\d+/);
-  if (matched === null) {
+  const hours: RegExpMatchArray | null = time.match(/(\d+)\s*시간/);
+  const minutes: RegExpMatchArray | null = time.replace(/\d+\s*시간/, "").match(/\d+/);
+  if (hours === null && minutes === null) {
     return fallback;
   }
-  return parseInt(matched[0], 10);
+  return parseInt(hours?.[1] ?? "0", 10) * MINUTES_PER_HOUR + parseInt(minutes?.[0] ?? "0", 10);
+}
+
+export function routeEtaMinutes(route: RouteOption, fallback: number): number {
+  return remainingMinutes(sumSteps(route.steps).timeSeconds, parseEtaMinutes(route.time, fallback));
 }
 
 export function pickRerouteRoute(routes: RouteOption[], currentType: RouteType): RouteOption | undefined {
@@ -86,4 +92,33 @@ export function guideToNextStep(steps: NavigationStep[], currentStepIndex: numbe
     return { text: "", distanceText: "" };
   }
   return { text: nextStep.description.trim(), distanceText: formatDistanceKo(metersBetween(livePosition, nextStep)) };
+}
+
+export function stepPathIndexes(path: LatLng[], steps: NavigationStep[]): number[] {
+  if (path.length < 2) {
+    return [];
+  }
+  const indexes: number[] = [];
+  let searchFrom: number = 0;
+  for (const step of steps) {
+    let nearestIndex: number = searchFrom;
+    for (let i: number = searchFrom + 1; i < path.length; i += 1) {
+      if (metersBetween(step, path[i]) < metersBetween(step, path[nearestIndex])) {
+        nearestIndex = i;
+      }
+    }
+    indexes.push(nearestIndex);
+    searchFrom = nearestIndex;
+  }
+  return indexes;
+}
+
+export function stepIndexAtProgress(stepIndexesOnPath: number[], pathProgressIndex: number): number {
+  let stepIndex: number = 0;
+  for (let i: number = 0; i < stepIndexesOnPath.length; i += 1) {
+    if (stepIndexesOnPath[i] <= pathProgressIndex) {
+      stepIndex = i;
+    }
+  }
+  return stepIndex;
 }

@@ -1,5 +1,6 @@
 import type { LatLng, NativeDestination, RouteMarker } from "../../common/types/types";
 import type { RouteType } from "../../common/enums/route";
+import type { ActiveShareStatus } from "../enums/share";
 
 export interface CreateShareResponse {
   token: string;
@@ -19,3 +20,9 @@ export interface ShareRoute {
   totalDistanceMeters: number;
   totalTimeSeconds: number;
 }
+
+export type ActiveShareLoad =
+  | { status: ActiveShareStatus.NONE }
+  | { status: ActiveShareStatus.ACTIVE; share: CreateShareResponse }
+  | { status: ActiveShareStatus.EXPIRED }
+  | { status: ActiveShareStatus.UNREADABLE };

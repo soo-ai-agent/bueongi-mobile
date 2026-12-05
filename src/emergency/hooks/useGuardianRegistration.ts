@@ -17,6 +17,10 @@ export function useGuardianRegistration(onRegistered: (guardians: Guardian[]) =>
       return;
     }
     const outcome: AddGuardianOutcome = await addGuardian(validation.name, validation.phone);
+    if (outcome.result === AddGuardianResult.LIST_UNREADABLE) {
+      notify.info(GuardianResultMessages.LIST_UNREADABLE);
+      return;
+    }
     if (outcome.result === AddGuardianResult.LIMIT_EXCEEDED) {
       notify.info(guardianLimitMessage(MAX_GUARDIANS));
       return;

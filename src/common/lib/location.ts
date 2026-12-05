@@ -1,6 +1,6 @@
 import * as Location from "expo-location";
 import type { LatLng } from "../types/types";
-import { OriginFailureCode } from "../enums/location";
+import { LocationPermissionCheck, OriginFailureCode } from "../enums/location";
 import { LocationResultMessages } from "../enums/messages";
 
 export class CurrentOriginError extends Error {
@@ -12,16 +12,35 @@ export class CurrentOriginError extends Error {
     this.code = code;
   }
 }
-export async function getCurrentOrigin(): Promise<LatLng> {
-  let permission: Location.LocationPermissionResponse;
+export async function checkLocationPermission(): Promise<LocationPermissionCheck> {
   try {
-    permission = await Location.getForegroundPermissionsAsync();
+    const permission: Location.LocationPermissionResponse = await Location.getForegroundPermissionsAsync();
+    return permission.status === Location.PermissionStatus.GRANTED
+      ? LocationPermissionCheck.GRANTED
+      : LocationPermissionCheck.DENIED;
   } catch {
-    throw new CurrentOriginError(OriginFailureCode.UNAVAILABLE, LocationResultMessages.PERMISSION_CHECK_FAILED);
+    return LocationPermissionCheck.CHECK_FAILED;
   }
-  if (permission.status !== Location.PermissionStatus.GRANTED) {
-    throw new CurrentOriginError(OriginFailureCode.PERMISSION_DENIED, LocationResultMessages.PERMISSION_DENIED);
+}
+
+export async function assertLocationPermission(): Promise<void> {
+  const check: LocationPermissionCheck = await checkLocationPermission();
+  switch (check) {
+    case LocationPermissionCheck.GRANTED:
+      return;
+    case LocationPermissionCheck.DENIED:
+      throw new CurrentOriginError(OriginFailureCode.PERMISSION_DENIED, LocationResultMessages.PERMISSION_DENIED);
+    case LocationPermissionCheck.CHECK_FAILED:
+      throw new CurrentOriginError(OriginFailureCode.UNAVAILABLE, LocationResultMessages.PERMISSION_CHECK_FAILED);
+    default: {
+      const unhandled: never = check;
+      return unhandled;
+    }
   }
+}
+
+export async function getCurrentOrigin(): Promise<LatLng> {
+  await assertLocationPermission();
   try {
     const position: Location.LocationObject = await Location.getCurrentPositionAsync({
       accuracy: Location.Accuracy.Balanced,

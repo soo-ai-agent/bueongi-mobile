@@ -12,7 +12,8 @@ export interface OriginRequest {
 }
 
 export function useOriginRequest(manualOrigin: LatLng | undefined): OriginRequest {
-  const [origin, setOrigin] = useState<LatLng | undefined>(manualOrigin);
+  const [gpsOrigin, setGpsOrigin] = useState<LatLng | undefined>(undefined);
+  const origin: LatLng | undefined = manualOrigin ?? gpsOrigin;
   const [isOriginLoading, setIsOriginLoading] = useState<boolean>(false);
   const [originError, setOriginError] = useState<string>("");
 
@@ -20,7 +21,7 @@ export function useOriginRequest(manualOrigin: LatLng | undefined): OriginReques
     setIsOriginLoading(true);
     setOriginError("");
     try {
-      setOrigin(await getFreshLocation());
+      setGpsOrigin(await getFreshLocation());
     } catch (error) {
       let failure: Error;
       if (error instanceof Error) {
@@ -34,13 +35,6 @@ export function useOriginRequest(manualOrigin: LatLng | undefined): OriginReques
     }
   }, []);
 
-  useEffect(() => {
-    if (manualOrigin) {
-      setOrigin(manualOrigin);
-      setOriginError("");
-    }
-  }, [manualOrigin]);
-
   const hasRequestedOriginRef: RefObject<boolean> = useRef<boolean>(false);
   useEffect(() => {
     if (origin || hasRequestedOriginRef.current) {
@@ -50,5 +44,10 @@ export function useOriginRequest(manualOrigin: LatLng | undefined): OriginReques
     void requestOrigin();
   }, [origin, requestOrigin]);
 
-  return { origin, isOriginLoading, originError, requestOrigin };
+  let visibleOriginError: string = originError;
+  if (manualOrigin) {
+    visibleOriginError = "";
+  }
+
+  return { origin, isOriginLoading, originError: visibleOriginError, requestOrigin };
 }

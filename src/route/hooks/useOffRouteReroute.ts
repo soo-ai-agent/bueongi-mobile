@@ -20,7 +20,7 @@ interface OffRouteRerouteParams {
   onRerouteFailed: () => void;
 }
 
-export type OffRouteReroute = (current: LatLng, info: LocationInfo) => void;
+export type OffRouteReroute = (current: LatLng, info: LocationInfo, pathProgressIndex: number) => void;
 
 export function useOffRouteReroute(params: OffRouteRerouteParams): OffRouteReroute {
   const { destination, routePath, currentType, onRerouted, onRerouteFailed }: OffRouteRerouteParams = params;
@@ -47,13 +47,13 @@ export function useOffRouteReroute(params: OffRouteRerouteParams): OffRouteRerou
     }
   };
 
-  return (current: LatLng, info: LocationInfo): void => {
+  return (current: LatLng, info: LocationInfo, pathProgressIndex: number): void => {
     if (routePath.length < 2) {
       offRouteSampleCountRef.current = 0;
       return;
     }
 
-    const closestPoint: ClosestPointOnPath | undefined = findClosestPointOnPath(routePath, current);
+    const closestPoint: ClosestPointOnPath | undefined = findClosestPointOnPath(routePath, current, pathProgressIndex);
     if (!closestPoint) {
       return;
     }
