@@ -15,19 +15,16 @@ import { useUpdateNotice } from "./useUpdateNotice";
 export function useStartup(onReady: (startup: StartupResult) => void) {
   const { appInfo, loadAppInfo } = useLoadAppInfo();
   const { gpsRegion, recheckGpsRegion } = useGpsRegion();
-  const isOnboarded: boolean | null = useOnboardingStatus();
-  const isLocationGranted: boolean | null = useLocationGranted();
-  const isSplashDelayDone: boolean = useSplashDelay();
+  const isOnboarded = useOnboardingStatus();
+  const isLocationGranted = useLocationGranted();
+  const isSplashDelayDone = useSplashDelay();
 
-  const ipCountryCode: string = appInfo.status === AppInfoStatus.SUCCESS ? appInfo.ipCountryCode : "";
-  const isUserAbroad: boolean = isAbroad(gpsRegion, ipCountryCode);
+  const loadedAppInfo = appInfo.status === AppInfoStatus.SUCCESS ? appInfo : undefined;
+  const isUserAbroad = isAbroad(gpsRegion, loadedAppInfo?.ipCountryCode ?? "");
+  const isUpdateRequired = loadedAppInfo?.updateRequirement === AppUpdateRequirement.FORCE;
+  const isUpdateNoticeAnswered = useUpdateNotice(loadedAppInfo?.updateRequirement);
 
-  const updateRequirement: AppUpdateRequirement | undefined =
-    appInfo.status === AppInfoStatus.SUCCESS ? appInfo.updateRequirement : undefined;
-  const isUpdateRequired: boolean = updateRequirement === AppUpdateRequirement.FORCE;
-  const isUpdateNoticeAnswered: boolean = useUpdateNotice(updateRequirement);
-
-  const retry = useCallback((): void => {
+  const retry = useCallback(() => {
     void loadAppInfo();
     void recheckGpsRegion();
   }, [loadAppInfo, recheckGpsRegion]);
@@ -40,7 +37,7 @@ export function useStartup(onReady: (startup: StartupResult) => void) {
   useEffect(retry, [retry]);
 
   useEffect(() => {
-    if (appInfo.status !== AppInfoStatus.SUCCESS) return;
+    if (loadedAppInfo === undefined) return;
     if (isUpdateRequired) return;
     if (!isUpdateNoticeAnswered) return;
     if (gpsRegion === GpsRegion.CHECKING) return;
@@ -51,8 +48,8 @@ export function useStartup(onReady: (startup: StartupResult) => void) {
 
     onReady({ isOnboarded, shouldAskLocation: !isLocationGranted });
   }, [
-    appInfo, isUpdateRequired, isUpdateNoticeAnswered, gpsRegion, isUserAbroad, isOnboarded, isLocationGranted,
-    isSplashDelayDone, onReady,
+    loadedAppInfo, isUpdateRequired, isUpdateNoticeAnswered, gpsRegion, isUserAbroad, isOnboarded,
+    isLocationGranted, isSplashDelayDone, onReady,
   ]);
 
   return { appInfo, isUserAbroad, isUpdateRequired, retry };
