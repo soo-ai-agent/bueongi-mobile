@@ -11,6 +11,7 @@ export enum GpsRegion {
   KOREA = "KOREA",
   ABROAD = "ABROAD",
   UNKNOWN = "UNKNOWN",
+  NO_PERMISSION = "NO_PERMISSION",
 }
 
 export enum UpdateMessages {

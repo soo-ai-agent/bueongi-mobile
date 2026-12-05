@@ -8,7 +8,7 @@ const KOREA_COUNTRY_CODE: string = "KR";
 
 export async function checkGpsRegion(): Promise<GpsRegion> {
   if (!(await hasLocationPermission())) {
-    return GpsRegion.UNKNOWN;
+    return GpsRegion.NO_PERMISSION;
   }
 
   const timeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), GPS_TIMEOUT_MS));

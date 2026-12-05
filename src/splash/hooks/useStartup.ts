@@ -8,7 +8,6 @@ import { isAbroad } from "../services/region";
 import type { StartupResult } from "../types/startup";
 import { useGpsRegion } from "./useGpsRegion";
 import { useLoadAppInfo } from "./useLoadAppInfo";
-import { useLocationGranted } from "./useLocationGranted";
 import { useSplashDelay } from "./useSplashDelay";
 import { useUpdateNotice } from "./useUpdateNotice";
 
@@ -16,7 +15,6 @@ export function useStartup(onReady: (startup: StartupResult) => void) {
   const { appInfo, loadAppInfo } = useLoadAppInfo();
   const { gpsRegion, recheckGpsRegion } = useGpsRegion();
   const isOnboarded = useOnboardingStatus();
-  const isLocationGranted = useLocationGranted();
   const isSplashDelayDone = useSplashDelay();
 
   const loadedAppInfo = appInfo.status === AppInfoStatus.SUCCESS ? appInfo : undefined;
@@ -43,13 +41,12 @@ export function useStartup(onReady: (startup: StartupResult) => void) {
     if (gpsRegion === GpsRegion.CHECKING) return;
     if (isUserAbroad) return;
     if (isOnboarded === null) return;
-    if (isLocationGranted === null) return;
     if (!isSplashDelayDone) return;
 
-    onReady({ isOnboarded, shouldAskLocation: !isLocationGranted });
+    onReady({ isOnboarded, shouldAskLocation: gpsRegion === GpsRegion.NO_PERMISSION });
   }, [
     loadedAppInfo, isUpdateRequired, isUpdateNoticeAnswered, gpsRegion, isUserAbroad, isOnboarded,
-    isLocationGranted, isSplashDelayDone, onReady,
+    isSplashDelayDone, onReady,
   ]);
 
   return { appInfo, isUserAbroad, isUpdateRequired, retry };
