@@ -26,7 +26,7 @@ export enum ActiveShareStatus {
 }
 
 export enum ShareIssueStatus {
-  ISSUED = "ISSUED",
+  READY = "READY",
   EXPIRED = "EXPIRED",
   FAILED = "FAILED",
   CANCELLED = "CANCELLED",

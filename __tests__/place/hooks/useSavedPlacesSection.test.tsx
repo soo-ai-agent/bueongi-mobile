@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import { act, create } from "react-test-renderer";
+import type { ReactTestRenderer } from "react-test-renderer";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
@@ -36,7 +37,7 @@ function latest(): SavedPlacesSectionState {
 
 async function openAddFormWithLabel(label: string): Promise<void> {
   await act(async () => {
-    create(<SavedPlacesScreenHost />);
+    mounted.push(create(<SavedPlacesScreenHost />));
   });
   await act(async () => {
     latest().openAddForm();
@@ -56,6 +57,14 @@ beforeEach(async () => {
 
 afterEach(() => {
   infoSpy.mockRestore();
+});
+
+const mounted: ReactTestRenderer[] = [];
+
+afterEach(async () => {
+  await act(async () => {
+    mounted.splice(0).forEach((renderer) => renderer.unmount());
+  });
 });
 
 describe("저장한 장소 추가", () => {

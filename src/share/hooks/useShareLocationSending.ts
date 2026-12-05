@@ -14,6 +14,7 @@ export function useShareLocationSending(
   livePosition: LatLng,
   remaining: ShareRemaining,
   onExpired: ShareExpiredHandler,
+  onRejected: () => void,
 ): boolean {
   const [isSendingDelayed, setIsSendingDelayed] = useState<boolean>(false);
   const livePositionRef: RefObject<LatLng> = useRef<LatLng>(livePosition);
@@ -22,6 +23,8 @@ export function useShareLocationSending(
   remainingRef.current = remaining;
   const onExpiredRef: RefObject<ShareExpiredHandler> = useRef<ShareExpiredHandler>(onExpired);
   onExpiredRef.current = onExpired;
+  const onRejectedRef: RefObject<() => void> = useRef<() => void>(onRejected);
+  onRejectedRef.current = onRejected;
 
   useEffect(() => {
     if (!activeShare) {
@@ -42,6 +45,10 @@ export function useShareLocationSending(
       onExpired: () => {
         cancelDelayedClear();
         onExpiredRef.current(activeShare);
+      },
+      onRejected: () => {
+        cancelDelayedClear();
+        onRejectedRef.current();
       },
       onError: () => {
         setIsSendingDelayed(true);

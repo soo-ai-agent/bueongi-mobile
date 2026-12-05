@@ -23,7 +23,7 @@ export function useSafeRoutes(
       searchSafeRoutes(origin, destination, { safetyPreference: SafetyPreference.SAFE, signal });
   }
   const isQueryEnabled: boolean = queryFn !== skipToken;
-  const { data, isFetching, isError, error, refetch }: UseQueryResult<RouteOption[]> = useQuery<RouteOption[]>({
+  const { data, isLoading, isError, error, refetch }: UseQueryResult<RouteOption[]> = useQuery<RouteOption[]>({
     queryKey: ["safe-routes", origin, destination],
     queryFn,
   });
@@ -34,13 +34,13 @@ export function useSafeRoutes(
     routesError = RouteSearchMessages.UNAVAILABLE;
   } else if (isError) {
     routesError = RouteSearchMessages.LOAD_FAILED;
-  } else if (isQueryEnabled && !isFetching && routeOptions.length === 0) {
+  } else if (isQueryEnabled && !isLoading && routeOptions.length === 0) {
     routesError = RouteSearchMessages.NOT_FOUND;
   }
 
   return {
     routeOptions,
-    isRoutesLoading: isQueryEnabled && isFetching,
+    isRoutesLoading: isQueryEnabled && isLoading,
     routesError,
     reload: (): void => void refetch(),
   };

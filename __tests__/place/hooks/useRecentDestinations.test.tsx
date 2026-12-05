@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import { act, create } from "react-test-renderer";
+import type { ReactTestRenderer } from "react-test-renderer";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createNavigationContainerRef, NavigationContainer } from "@react-navigation/native";
 import type { NavigationContainerRefWithCurrent } from "@react-navigation/native";
@@ -42,12 +43,20 @@ beforeEach(async () => {
   await AsyncStorage.clear();
 });
 
+const mounted: ReactTestRenderer[] = [];
+
+afterEach(async () => {
+  await act(async () => {
+    mounted.splice(0).forEach((renderer) => renderer.unmount());
+  });
+});
+
 describe("최근 목적지 목록", () => {
   it("다른 화면에서 목적지를 고르고 돌아오면 새 목적지가 보인다", async () => {
     const navigationRef: NavigationContainerRefWithCurrent<RootStackParamList> =
       createNavigationContainerRef<RootStackParamList>();
     await act(async () => {
-      create(<SearchScreenUnderAnotherScreen navigationRef={navigationRef} />);
+      mounted.push(create(<SearchScreenUnderAnotherScreen navigationRef={navigationRef} />));
     });
     expect(seen).toEqual([]);
 

@@ -23,17 +23,26 @@ export function useBackgroundSharing(isShareActive: boolean): BackgroundSharing 
     if (!isShareActive) {
       return;
     }
+    let lastTransition: Promise<void> = Promise.resolve();
+    const startAfterLastTransition = (): void => {
+      lastTransition = lastTransition.then(async (): Promise<void> => {
+        await startBackgroundShareLocation();
+      });
+    };
+    const stopAfterLastTransition = (): void => {
+      lastTransition = lastTransition.then(stopBackgroundShareLocation);
+    };
     const syncBackgroundTracking = (state: AppStateStatus): void => {
-      if (state === "active") {
-        void stopBackgroundShareLocation();
-      } else {
-        void startBackgroundShareLocation();
+      if (state === "background") {
+        startAfterLastTransition();
+      } else if (state === "active") {
+        stopAfterLastTransition();
       }
     };
     const subscription: NativeEventSubscription = AppState.addEventListener("change", syncBackgroundTracking);
     return () => {
       subscription.remove();
-      void stopBackgroundShareLocation();
+      stopAfterLastTransition();
     };
   }, [isShareActive]);
 

@@ -29,12 +29,19 @@ function HostWithQueryClient(): ReactElement {
   );
 }
 
-async function waitForQueryToSettle(): Promise<void> {
+async function flushQueryNotifications(): Promise<void> {
   await act(async () => {
     await new Promise<void>((resolve: () => void): void => {
       setTimeout(resolve, 0);
     });
   });
+}
+
+async function waitForFetchToFinish(): Promise<void> {
+  while (queryClient.isFetching() > 0) {
+    await flushQueryNotifications();
+  }
+  await flushQueryNotifications();
 }
 
 describe("안심 경로 조회 상태", () => {
@@ -56,7 +63,7 @@ describe("안심 경로 조회 상태", () => {
     act(() => {
       tree = create(<HostWithQueryClient />);
     });
-    await waitForQueryToSettle();
+    await waitForFetchToFinish();
     expect(safeRoutes.isRoutesLoading).toBe(false);
     expect(safeRoutes.routesError).toBe(RouteSearchMessages.LOAD_FAILED);
 
@@ -64,7 +71,7 @@ describe("안심 경로 조회 상태", () => {
     act(() => {
       safeRoutes.reload();
     });
-    await waitForQueryToSettle();
+    await flushQueryNotifications();
 
     expect(safeRoutes.isRoutesLoading).toBe(true);
   });
