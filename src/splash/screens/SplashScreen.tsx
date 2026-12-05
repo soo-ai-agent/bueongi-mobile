@@ -21,11 +21,7 @@ import { useStyles } from "../../common/lib/theme";
  */
 void ExpoSplashScreen.preventAutoHideAsync();
 
-interface Props {
-  onReady: (startup: StartupResult) => void;
-}
-
-export function SplashScreen({ onReady }: Props) {
+export function SplashScreen({ onReady }: { onReady: (startup: StartupResult) => void }) {
   const styles = useStyles(createStyles);
   const { appInfo, isUserAbroad, isUpdateRequired, retry } = useStartup(onReady);
   const isServerUnreachable: boolean = appInfo.status === AppInfoStatus.FAILED;
