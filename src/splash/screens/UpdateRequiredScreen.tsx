@@ -2,14 +2,11 @@ import type { ReactElement } from "react";
 import { Image, Pressable, Text, View } from "react-native";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 import { UpdateMessages } from "../enums/startup";
+import { openStore } from "../services/openStore";
 import { createStyles } from "./UpdateRequiredScreen.styles";
 import { useStyles } from "../../common/lib/theme";
 
-interface Props {
-  onOpenStore: () => void;
-}
-
-export function UpdateRequiredScreen({ onOpenStore }: Props): ReactElement {
+export function UpdateRequiredScreen(): ReactElement {
   const styles = useStyles(createStyles);
   return (
     <View style={styles.root}>
@@ -17,7 +14,7 @@ export function UpdateRequiredScreen({ onOpenStore }: Props): ReactElement {
       <Text style={styles.title}>{UpdateMessages.FORCE_TITLE}</Text>
       <Text style={styles.body}>{UpdateMessages.FORCE_BODY}</Text>
       <Pressable
-        onPress={onOpenStore}
+        onPress={() => void openStore()}
         accessibilityRole="button"
         accessibilityLabel={UpdateMessages.GO_TO_STORE}
         style={({ pressed }) => [styles.storeButton, pressed && styles.pressed]}

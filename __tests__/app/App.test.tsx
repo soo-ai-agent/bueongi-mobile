@@ -3,6 +3,7 @@ import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { AppInfoStatus, AppUpdateRequirement } from "../../src/splash/enums/appInfo";
 import { StartupMessages } from "../../src/splash/enums/startup";
 import type { AppInfoResult } from "../../src/splash/types/appInfo";
+import { notify } from "../../src/common/lib/notify";
 import App from "../../App";
 
 // jest.mock 팩토리는 mock 접두 변수만 참조할 수 있다 — 케이스마다 결과를 갈아 끼우려 여기 둔다.
@@ -13,7 +14,7 @@ let mockLocation: Promise<{ lat: number; lng: number }> = Promise.resolve(SEOUL)
 let mockHasLocationPermission: boolean = true;
 let mockOnboardingRead: Promise<boolean> = Promise.resolve(true);
 let mockRouterProps: { isOnboarded: boolean; shouldAskLocation: boolean } | undefined;
-let mockUpdateRequiredProps: { onOpenStore: () => void } | undefined;
+let mockIsUpdateRequiredShown: boolean = false;
 
 jest.mock("../../src/splash/services/appInfo", () => ({
   getAppInfo: () => Promise.resolve(mockResult),
@@ -45,8 +46,8 @@ jest.mock("../../src/app/Router", () => ({
   },
 }));
 jest.mock("../../src/splash/screens/UpdateRequiredScreen", () => ({
-  UpdateRequiredScreen: (props: { onOpenStore: () => void }) => {
-    mockUpdateRequiredProps = props;
+  UpdateRequiredScreen: () => {
+    mockIsUpdateRequiredShown = true;
     return null;
   },
 }));
@@ -88,7 +89,7 @@ beforeEach(() => {
   mockLocation = Promise.resolve(SEOUL);
   mockHasLocationPermission = true;
   mockRouterProps = undefined;
-  mockUpdateRequiredProps = undefined;
+  mockIsUpdateRequiredShown = false;
 });
 
 afterEach(() => {
@@ -140,7 +141,30 @@ describe("앱 진입 관문", () => {
     await bootApp();
 
     expect(mockRouterProps).toBeUndefined();
-    expect(mockUpdateRequiredProps).toBeDefined();
+    expect(mockIsUpdateRequiredShown).toBe(true);
+  });
+
+  it("권장 업데이트 안내에 답한 뒤에 들어간다", async () => {
+    mockResult = {
+      status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3",
+      updateRequirement: AppUpdateRequirement.RECOMMEND, ipCountryCode: "KR",
+    };
+    let answer: (isConfirmed: boolean) => void = () => undefined;
+    const confirm = jest.spyOn(notify, "confirm").mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+    );
+
+    await bootApp();
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(mockRouterProps).toBeUndefined();
+
+    await act(async () => {
+      answer(false);
+    });
+    expect(mockRouterProps).toBeDefined();
+    confirm.mockRestore();
   });
 
   it("온보딩 여부를 다 읽기 전에는 들어가지 않는다", async () => {

@@ -12,6 +12,7 @@ import { getVersionLine } from "../services/versionLine";
 import type { StartupResult } from "../types/startup";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 import { createStyles } from "./SplashScreen.styles";
+import { UpdateRequiredScreen } from "./UpdateRequiredScreen";
 import { useStyles } from "../../common/lib/theme";
 
 void ExpoSplashScreen.preventAutoHideAsync();
@@ -22,7 +23,7 @@ interface Props {
 
 export function SplashScreen({ onReady }: Props) {
   const styles = useStyles(createStyles);
-  const { appInfo, isUserAbroad, retry } = useStartup(onReady);
+  const { appInfo, isUserAbroad, isUpdateRequired, retry } = useStartup(onReady);
   const isServerUnreachable: boolean = appInfo.status === AppInfoStatus.FAILED;
   const versionLine: string = getVersionLine(appInfo);
 
@@ -37,6 +38,10 @@ export function SplashScreen({ onReady }: Props) {
       void ExpoSplashScreen.hideAsync();
     };
   }, [isFontSettled]);
+
+  if (isUpdateRequired) {
+    return <UpdateRequiredScreen />;
+  }
 
   return (
     <View style={styles.container}>

@@ -29,13 +29,14 @@ Expo와 React Native로 구현한 네이티브 앱입니다. 사용자 화면은
   실행하고, `Providers` 안에 `StartupFlow`를 띄웁니다.
 - `src/app`: 어떤 도메인에도 속하지 않는 앱 조립 파일을 둡니다.
   - `Providers.tsx`: 앱 전체를 감싸는 provider(React Query, 안전 영역, 색)와 상태 표시줄입니다.
-  - `StartupFlow.tsx`: 스플래시가 넘겨준 시작 결과(`StartupResult`)에 따라 스플래시, 강제 업데이트 화면, 화면
-    스택 중 하나를 띄웁니다.
+  - `StartupFlow.tsx`: 스플래시가 시작 결과(`StartupResult`)를 넘겨주기 전에는 스플래시를, 그 뒤에는 화면 스택을
+    띄웁니다.
   - `Router.tsx`: 네이티브 화면 스택(`<Stack.Screen>`)을 구성합니다. 위치 권한 화면(권한이 없을 때),
     온보딩(처음일 때), 홈 순서로 시작합니다.
 - `src/splash`: 시작 준비를 맡습니다. `SplashScreen`이 `useStartup`으로 서버 앱 정보, 현재 위치의 국가, 온보딩
-  여부, 최소 노출 시간을 모두 기다린 뒤 결과를 `App.tsx`에 넘깁니다. 현재 위치가 한국 밖이면 들어가지 않습니다. GPS로
-  위치를 모르면 서버가 접속 IP로 본 국가(`/api/app-info`의 `ipCountryCode`)를 따르고, 둘 다 모르면 막지 않습니다. 버전 판정과 업데이트 안내도 여기에 있습니다.
+  여부, 최소 노출 시간을 모두 기다린 뒤 결과를 `StartupFlow`에 넘깁니다. 현재 위치가 한국 밖이면 들어가지 않습니다. GPS로
+  위치를 모르면 서버가 접속 IP로 본 국가(`/api/app-info`의 `ipCountryCode`)를 따르고, 둘 다 모르면 막지 않습니다. 버전 판정과 업데이트 안내도
+  여기에서 끝냅니다. 지원이 끝난 버전이면 업데이트 화면에서 멈추고, 권장 업데이트는 안내 창에 답한 뒤에 넘어갑니다.
 - `src/<도메인>`: `home`, `place`, `route`, `map`, `share`, `emergency`, `onboarding`, `legal`, `splash`입니다. 도메인마다
   `screens`, `components`, `hooks`, `services`, `api`, `lib`, `types`, `enums`를 필요한 만큼 갖습니다. 기기
   저장(AsyncStorage)도 그 도메인의 `api/*Storage.ts`에 있습니다.
