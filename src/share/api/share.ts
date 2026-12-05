@@ -4,7 +4,6 @@ import type {
   CreateShareRequestDto, CreateShareResponseDto, SaveShareRouteRequestDto,
   ShareRouteMarkerRequestDto, ShareWatchingResponseDto, UpdateShareLocationRequestDto
 } from "../types/dto";
-import { ShareExpiresHours } from "../enums/share";
 import type { CreateShareResponse, ShareRemaining, ShareRoute } from "../types/share";
 export const SHARE_LOCATION_INTERVAL_MS: number = 5000;
 const NOT_FOUND_STATUS: number = 404;
@@ -17,18 +16,10 @@ export class ShareExpiredError extends Error {
     this.name = "ShareExpiredError";
   }
 }
-// expiresAt 은 AsyncStorage 구버전 저장분에 없을 수 있다(하위호환) — 없으면 만료로 보지 않는다.
-export function isShareExpired(share: { expiresAt?: string }, nowMs: number = Date.now()): boolean {
-  if (!share.expiresAt) {
-    return false;
-  }
-  const parsed: number = Date.parse(share.expiresAt);
-  return Number.isFinite(parsed) && parsed <= nowMs;
-}
 
-async function postToShare<ResponseDto = unknown>(path: string, body: object): Promise<ResponseDto> {
+async function postToShare(path: string, body: object): Promise<void> {
   try {
-    return await api.post<ResponseDto>(path, body);
+    await api.post<unknown>(path, body);
   } catch (error) {
     if (error instanceof ApiError && error.status === NOT_FOUND_STATUS) {
       throw new ShareExpiredError();
@@ -45,7 +36,7 @@ function resolveToken(token: string): string {
   return trimmed;
 }
 
-export async function createShare(expiresInHours: ShareExpiresHours, etaSeconds: number): Promise<CreateShareResponse> {
+export async function createShare(expiresInHours: number, etaSeconds: number): Promise<CreateShareResponse> {
   const body: CreateShareRequestDto = { expires_in_hours: expiresInHours };
   const eta: number = Math.round(etaSeconds);
   if (eta > 0) {
@@ -114,16 +105,9 @@ export async function endShare(token: string, ownerSecret: string): Promise<void
 
 export async function getShareWatching(token: string, ownerSecret: string): Promise<boolean> {
   const shareToken: string = resolveToken(token);
-  try {
-    const dto: ShareWatchingResponseDto = await api.post<ShareWatchingResponseDto>(
-      `/share/${encodeURIComponent(shareToken)}/watching`,
-      { owner_secret: ownerSecret },
-    );
-    return dto.watching;
-  } catch (error) {
-    if (error instanceof ApiError) {
-      return false;
-    }
-    throw error;
-  }
+  const dto: ShareWatchingResponseDto = await api.post<ShareWatchingResponseDto>(
+    `/share/${encodeURIComponent(shareToken)}/watching`,
+    { owner_secret: ownerSecret },
+  );
+  return dto.watching;
 }

@@ -3,8 +3,9 @@ export enum GuardianResultMessages {
   REMOVE_NOT_SAVED = "저장 공간 문제로 삭제가 저장되지 않았어요. 앱을 다시 켜면 다시 보일 수 있어요.",
 }
 
-export function guardianLimitMessage(maxGuardians: number): string {
-  return `보호자는 최대 ${maxGuardians}명까지 등록할 수 있어요.`;
+export enum GuardianValidationMessages {
+  NAME_AND_PHONE_REQUIRED = "이름과 전화번호를 모두 입력해 주세요.",
+  PHONE_INVALID = "올바른 전화번호를 입력해 주세요. (예: 010-1234-5678)",
 }
 
 export enum EmergencyResultMessages {
@@ -13,11 +14,11 @@ export enum EmergencyResultMessages {
 
 export enum AddGuardianResult {
   ADDED = "ADDED",
-  ADDED_NOT_SAVED = "ADDED_NOT_PERSISTED",
+  ADDED_NOT_SAVED = "ADDED_NOT_SAVED",
   LIMIT_EXCEEDED = "LIMIT_EXCEEDED",
 }
 
 export enum RemoveGuardianResult {
   REMOVED = "REMOVED",
-  REMOVED_NOT_SAVED = "REMOVED_NOT_PERSISTED",
+  REMOVED_NOT_SAVED = "REMOVED_NOT_SAVED",
 }

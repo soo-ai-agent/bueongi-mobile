@@ -8,8 +8,7 @@ import { judgePlaceSearchStatus } from "../services/placeSearch";
 
 const SEARCH_DEBOUNCE_MS: number = 500;
 
-/** 1자 검색은 결과가 너무 넓어 외부 API 호출만 낭비한다. */
-const SEARCH_MIN_LENGTH: number = 2;
+const MIN_KEYWORD_LENGTH_WORTH_API_CALL: number = 2;
 
 export interface PlaceSearch {
   results: NativeDestination[];
@@ -17,27 +16,26 @@ export interface PlaceSearch {
   retry: () => void;
 }
 
-export function usePlaceSearch(keyword: string): PlaceSearch {
-  const trimmed: string = keyword.trim();
-  const [debounced, setDebounced] = useState<string>(trimmed);
+export function usePlaceSearch(trimmedKeyword: string): PlaceSearch {
+  const [debounced, setDebounced] = useState<string>(trimmedKeyword);
   useEffect(() => {
-    const timer: ReturnType<typeof setTimeout> = setTimeout(() => setDebounced(trimmed), SEARCH_DEBOUNCE_MS);
+    const timer: ReturnType<typeof setTimeout> = setTimeout(() => setDebounced(trimmedKeyword), SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(timer);
-  }, [trimmed]);
+  }, [trimmedKeyword]);
 
   const { data, isFetching, isError, error, refetch }: UseQueryResult<NativeDestination[], Error> = useQuery({
     queryKey: ["places", debounced],
     queryFn: ({ signal }: QueryFunctionContext) => searchPlaces(debounced, signal),
-    enabled: debounced.length >= SEARCH_MIN_LENGTH,
+    enabled: debounced.length >= MIN_KEYWORD_LENGTH_WORTH_API_CALL,
   });
 
-  if (trimmed.length < SEARCH_MIN_LENGTH) {
+  if (trimmedKeyword.length < MIN_KEYWORD_LENGTH_WORTH_API_CALL) {
     return { results: [], searchStatus: PlaceSearchStatus.NOT_FOUND, retry: () => {} };
   }
   const results: NativeDestination[] = data ?? [];
   const searchStatus: PlaceSearchStatus = judgePlaceSearchStatus({
     resultCount: results.length,
-    isSearching: isFetching || debounced !== trimmed,
+    isSearching: isFetching || debounced !== trimmedKeyword,
     hasSearchFailed: isError,
     isSearchUnavailable: error instanceof PlaceSearchUnavailableError,
   });

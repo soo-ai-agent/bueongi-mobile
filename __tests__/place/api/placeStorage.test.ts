@@ -33,10 +33,16 @@ describe("저장한 장소", () => {
     const savedPlaces: SavedPlace[] = await loadSavedPlaces();
     expect(savedPlaces.map((savedPlace) => savedPlace.id)).toEqual(["home", "school"]);
     expect(savedPlaces[0].place).toEqual(PLACE);
-    // 옮겨 담은 뒤에는 구버전 키를 남기지 않는다(다음 실행에서 되살아나지 않게).
+  });
+
+  it("옮겨 담은 뒤에는 구버전 키를 남기지 않아 다음 실행에서 되살아나지 않는다", async () => {
+    await AsyncStorage.setItem(V1_KEY, JSON.stringify({ home: PLACE }));
+
+    await loadSavedPlaces();
+
     expect(await AsyncStorage.getItem(V1_KEY)).toBeNull();
     const reloaded: SavedPlace[] = await loadSavedPlaces();
-    expect(reloaded.map((savedPlace) => savedPlace.id)).toEqual(["home", "school"]);
+    expect(reloaded.map((savedPlace) => savedPlace.id)).toEqual(["home"]);
   });
 
   it("기본 3칸 시절 저장분의 빈 학교·회사 칸은 걷어낸다", async () => {

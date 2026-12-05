@@ -1,7 +1,3 @@
-export enum ShareExpiresHours {
-  ONE = 1,
-}
-
 export enum ShareDisclosureMessages {
   TITLE = "화면이 꺼져도 위치를 보낼까요?",
   BODY = "부엉이는 안심귀가 공유 중에 앱이 화면에 없거나 화면이 꺼져 있어도 보호자에게 위치를 보내기 위해 위치 데이터를 수집해요.\n\n" +

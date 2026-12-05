@@ -5,51 +5,30 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { styles } from "./PlaceSearchScreen.styles";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
-import type { LatLng, NativeDestination } from "../../common/types/types";
-import { usePlaceSearch } from "../hooks/usePlaceSearch";
-import type { PlaceSearch } from "../hooks/usePlaceSearch";
-import { useSearchKeyword } from "../hooks/useSearchKeyword";
-import type { SearchKeyword } from "../hooks/useSearchKeyword";
-import { useRecentDestinations } from "../hooks/useRecentDestinations";
-import { useSelectPlace } from "../hooks/useSelectPlace";
-import type { SaveAsTarget } from "../hooks/useSelectPlace";
+import { usePlaceSearchScreen } from "../hooks/usePlaceSearchScreen";
+import type { PlaceSearchScreenState } from "../hooks/usePlaceSearchScreen";
 import { PlaceResultRow } from "../components/PlaceResultRow";
 import { PlaceResults } from "../components/PlaceResults";
 import { placeKeyOf } from "../lib/placeKey";
-import { searchPlaceholderOf } from "../services/placeSearch";
 
 type Props = NativeStackScreenProps<RootStackParamList, "PlaceSearch">;
 
 export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
-  const currentOrigin: LatLng | undefined = route.params?.currentOrigin;
-  const saveAs: SaveAsTarget | undefined = route.params?.saveAs;
-  const isOriginSearch: boolean = Boolean(route.params?.isOriginSearch);
-
-  const { keyword, changeKeyword }: SearchKeyword = useSearchKeyword(route.params?.keyword ?? "");
-  const { results, searchStatus, retry }: PlaceSearch = usePlaceSearch(keyword);
-  const recents: NativeDestination[] = useRecentDestinations();
-  const selectPlace: (place: NativeDestination) => Promise<void> = useSelectPlace(
-    { saveAs, isOriginSearch },
-    {
-      goToRouteComparisonWithOrigin: (origin) =>
-        navigation.navigate({
-          name: "RouteComparison",
-          params: { manualOrigin: origin },
-          merge: true,
-        }),
-      goToConfirmLocation: (destination) => {
-        if (currentOrigin) {
-          navigation.navigate("ConfirmLocation", { destination, manualOrigin: currentOrigin });
-        } else {
-          navigation.navigate("ConfirmLocation", { destination });
-        }
-      },
-      goBack: () => navigation.goBack(),
-    },
-  );
-
-  const trimmed: string = keyword.trim();
-  const saveLabel: string = saveAs?.label ?? "";
+  const {
+    keyword, changeKeyword, trimmedKeyword, isKeywordBlank, placeholder, saveLabel, recents, results, searchStatus,
+    retry, selectPlace
+  }: PlaceSearchScreenState = usePlaceSearchScreen(route.params, {
+    goToRouteComparisonWithOrigin: (origin) =>
+      navigation.navigate({
+        name: "RouteComparison",
+        params: { manualOrigin: origin },
+        merge: true,
+      }),
+    goToConfirmLocation: (destination) => navigation.navigate("ConfirmLocation", { destination }),
+    goToConfirmLocationWithOrigin: (destination, origin) =>
+      navigation.navigate("ConfirmLocation", { destination, manualOrigin: origin }),
+    goBack: () => navigation.goBack(),
+  });
 
   const recentRows: ReactElement[] = [];
   for (const place of recents) {
@@ -70,7 +49,7 @@ export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
         <View style={styles.searchBar}>
           <TextInput
             autoFocus
-            placeholder={searchPlaceholderOf(isOriginSearch, saveLabel)}
+            placeholder={placeholder}
             placeholderTextColor={colors.textDim}
             value={keyword}
             onChangeText={changeKeyword}
@@ -95,7 +74,7 @@ export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
           </View>
         )}
 
-        {trimmed === "" ? (
+        {isKeywordBlank ? (
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>🕘 최근 검색</Text>
             {recents.length === 0 && <Text style={styles.emptyText}>최근 검색한 목적지가 없어요.</Text>}
@@ -103,7 +82,7 @@ export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
           </View>
         ) : (
           <PlaceResults
-            keyword={trimmed}
+            keyword={trimmedKeyword}
             results={results}
             searchStatus={searchStatus}
             onRetry={retry}

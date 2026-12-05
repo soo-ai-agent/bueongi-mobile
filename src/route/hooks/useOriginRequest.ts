@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { RefObject } from "react";
 import type { LatLng } from "../../common/types/types";
 import { getOriginErrorMessage } from "../../common/lib/location";
 import { getFreshLocation } from "../../common/lib/userLocationManager";
@@ -8,15 +9,14 @@ export interface OriginRequest {
   isOriginLoading: boolean;
   originError: string;
   requestOrigin: () => Promise<void>;
-  applyManualOrigin: (manualOrigin: LatLng) => void;
 }
 
-export function useOriginRequest(initialOrigin: LatLng | undefined): OriginRequest {
-  const [origin, setOrigin] = useState<LatLng | undefined>(initialOrigin);
+export function useOriginRequest(manualOrigin: LatLng | undefined): OriginRequest {
+  const [origin, setOrigin] = useState<LatLng | undefined>(manualOrigin);
   const [isOriginLoading, setIsOriginLoading] = useState<boolean>(false);
   const [originError, setOriginError] = useState<string>("");
 
-  const requestOrigin = async (): Promise<void> => {
+  const requestOrigin: () => Promise<void> = useCallback(async (): Promise<void> => {
     setIsOriginLoading(true);
     setOriginError("");
     try {
@@ -32,12 +32,23 @@ export function useOriginRequest(initialOrigin: LatLng | undefined): OriginReque
     } finally {
       setIsOriginLoading(false);
     }
-  };
+  }, []);
 
-  const applyManualOrigin = (manualOrigin: LatLng): void => {
-    setOrigin(manualOrigin);
-    setOriginError("");
-  };
+  useEffect(() => {
+    if (manualOrigin) {
+      setOrigin(manualOrigin);
+      setOriginError("");
+    }
+  }, [manualOrigin]);
 
-  return { origin, isOriginLoading, originError, requestOrigin, applyManualOrigin };
+  const hasRequestedOriginRef: RefObject<boolean> = useRef<boolean>(false);
+  useEffect(() => {
+    if (origin || hasRequestedOriginRef.current) {
+      return;
+    }
+    hasRequestedOriginRef.current = true;
+    void requestOrigin();
+  }, [origin, requestOrigin]);
+
+  return { origin, isOriginLoading, originError, requestOrigin };
 }

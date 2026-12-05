@@ -1,23 +1,7 @@
 import { api, ApiError } from "../../common/api/httpClient";
-import type { LatLng, NativeDestination, RouteMarker, RouteOption } from "../../common/types/types";
-import type { RouteMarkerResponseDto, RouteRequestDto, SafeRouteResponseDto } from "../types/dto";
-import { SafetyPreference } from "../enums/routeSearch";
-import { MapMarkerType } from "../../common/enums/map";
+import type { RouteRequestDto, SafeRouteResponseDto } from "../types/dto";
 
 const SERVICE_UNAVAILABLE_STATUS: number = 503;
-const DRAWN_MARKER_TYPES: MapMarkerType[] = Object.values(MapMarkerType);
-
-function toRouteMarkers(markers: RouteMarkerResponseDto[]): RouteMarker[] {
-  const routeMarkers: RouteMarker[] = [];
-  for (const marker of markers) {
-    const type: MapMarkerType | undefined = DRAWN_MARKER_TYPES.find((drawnType) => drawnType === marker.type);
-    if (!type) {
-      continue;
-    }
-    routeMarkers.push({ ...marker, type, cameraCount: marker.cameraCount ?? 0 });
-  }
-  return routeMarkers;
-}
 
 export class RouteSearchUnavailableError extends Error {
   constructor() {
@@ -26,64 +10,13 @@ export class RouteSearchUnavailableError extends Error {
   }
 }
 
-interface FetchSafeRoutesOptions {
-  safetyPreference?: SafetyPreference;
-  signal?: AbortSignal;
-  /** 경로 이탈 재탐색이면 true — 백엔드가 외부 호출 예산을 달리 쓴다. */
-  reroute?: boolean;
-}
-
-function buildRequestBody(
-  origin: LatLng,
-  destination: NativeDestination,
-  options: FetchSafeRoutesOptions,
-): RouteRequestDto {
-  const body: RouteRequestDto = {
-    origin,
-    destination: { lat: destination.lat, lng: destination.lng },
-  };
-  const destinationName: string = destination.name.trim();
-  if (destinationName) {
-    body.destination.name = destinationName;
-  }
-  if (options.safetyPreference) {
-    body.safetyPreference = options.safetyPreference;
-  }
-  if (options.reroute) {
-    body.reroute = true;
-  }
-  return body;
-}
-
-function toRouteOption(dto: SafeRouteResponseDto): RouteOption {
-  return {
-    ...dto,
-    path: dto.path ?? [],
-    steps: dto.steps ?? [],
-    score: dto.score ?? 0,
-    markers: toRouteMarkers(dto.markers ?? []),
-    scoreDetail: dto.scoreDetail ?? { safePathOverlap: 0, unscoredItems: [] },
-    source: dto.source ?? { basedOn: "", origin: "" },
-  };
-}
-
-export async function fetchSafeRoutes(
-  origin: LatLng,
-  destination: NativeDestination,
-  options: FetchSafeRoutesOptions = {},
-): Promise<RouteOption[]> {
-  let dtos: SafeRouteResponseDto[];
+export async function fetchSafeRoutes(body: RouteRequestDto, signal?: AbortSignal): Promise<SafeRouteResponseDto[]> {
   try {
-    dtos = await api.post<SafeRouteResponseDto[]>(
-      "/api/routes",
-      buildRequestBody(origin, destination, options),
-      { signal: options.signal },
-    );
+    return await api.post<SafeRouteResponseDto[]>("/api/routes", body, { signal });
   } catch (error) {
     if (error instanceof ApiError && error.status === SERVICE_UNAVAILABLE_STATUS) {
       throw new RouteSearchUnavailableError();
     }
     throw error;
   }
-  return dtos.map(toRouteOption);
 }

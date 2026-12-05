@@ -1,4 +1,5 @@
-import { MapWebViewMessageType } from "../enums/map";
+import { DEFAULT_MAP_CENTER, MapWebViewMessageType } from "../enums/map";
+import { MapMarkerType } from "../../common/enums/map";
 import { colors } from "../../common/lib/theme";
 import {
   MARKER_BORDER, MARKER_GLYPH, MARKER_HINT, MARKER_LABEL, MARKER_SEARCHABLE
@@ -143,7 +144,8 @@ export function buildKakaoMapHtml(jsKey: string): string {
     }
 
     function isSafetySpot(marker) {
-      return marker.type !== 'start' && marker.type !== 'end' && marker.type !== 'me';
+      return marker.type !== '${MapMarkerType.START}' && marker.type !== '${MapMarkerType.END}'
+        && marker.type !== '${MapMarkerType.CURRENT_LOCATION}';
     }
 
     function labelPin(text, bg) {
@@ -155,7 +157,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
     }
 
     function markerHtml(type) {
-      if (type === 'me') {
+      if (type === '${MapMarkerType.CURRENT_LOCATION}') {
         return '<div class="owl-wrap" style="transform:translate(-50%,-72%)">'
           + '<div class="owl-dir"><div class="owl-dir-arrow"></div></div>'
           + '<div class="owl-body">'
@@ -164,10 +166,10 @@ export function buildKakaoMapHtml(jsKey: string): string {
           + '<img class="owl-fly" src="${OWL_STATIC_DATA_URI}" alt="현재 위치"/>'
           + '</div></div>';
       }
-      if (type === 'start') {
+      if (type === '${MapMarkerType.START}') {
         return labelPin('출발', '#10b981');
       }
-      if (type === 'end') {
+      if (type === '${MapMarkerType.END}') {
         return labelPin('도착', '#3b82f6');
       }
       var color = BORDER[type] || '#475569';
@@ -181,7 +183,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
     function syncMeMarker(marker, payload) {
       if (!meEl) {
         meEl = document.createElement('div');
-        meEl.innerHTML = markerHtml('me');
+        meEl.innerHTML = markerHtml('${MapMarkerType.CURRENT_LOCATION}');
         meOverlay = new kakao.maps.CustomOverlay({
           position: new kakao.maps.LatLng(marker.lat, marker.lng), content: meEl,
           yAnchor: 0.5, xAnchor: 0.5, clickable: false
@@ -195,20 +197,20 @@ export function buildKakaoMapHtml(jsKey: string): string {
 
     function updateMeMarker(payload) {
       var wrap = meEl.querySelector('.owl-wrap');
-      if (payload.moving) {
+      if (payload.isCurrentLocationMoving) {
         wrap.classList.add('moving');
       } else {
         wrap.classList.remove('moving');
       }
-      showsDirection = !!payload.showHeading;
+      showsDirection = !!payload.shouldShowHeadingIndicator;
       applyOwlDirection();
       keepOwlUpright();
       var bubble = wrap.querySelector('.owl-bubble');
-      bubble.style.display = payload.bubbleTitle ? 'block' : 'none';
-      if (payload.bubbleTitle) {
+      bubble.style.display = payload.currentLocationBubbleTitle ? 'block' : 'none';
+      if (payload.currentLocationBubbleTitle) {
         var title = document.createElement('b');
-        title.textContent = payload.bubbleTitle;
-        bubble.replaceChildren(title, document.createTextNode(payload.bubbleText || ''));
+        title.textContent = payload.currentLocationBubbleTitle;
+        bubble.replaceChildren(title, document.createTextNode(payload.currentLocationBubbleText || ''));
       }
     }
 
@@ -339,9 +341,10 @@ export function buildKakaoMapHtml(jsKey: string): string {
       var path = payload.path || [];
       if (path.length === 0) { return; }
       var markers = payload.markers || [];
-      var start = findMarker(markers, 'me') || findMarker(markers, 'start');
+      var start = findMarker(markers, '${MapMarkerType.CURRENT_LOCATION}')
+        || findMarker(markers, '${MapMarkerType.START}');
       drawDashedLink(start, path[0]);
-      drawDashedLink(path[path.length - 1], findMarker(markers, 'end'));
+      drawDashedLink(path[path.length - 1], findMarker(markers, '${MapMarkerType.END}'));
     }
 
     function drawPathArrows(path) {
@@ -375,14 +378,12 @@ export function buildKakaoMapHtml(jsKey: string): string {
 
     function fitToPath(payload) {
       var path = payload.path || [];
-      var ends = (payload.markers || []).filter(function (m) {
-        return m.type === 'start' || m.type === 'end' || m.type === 'me';
-      });
+      var ends = (payload.markers || []).filter(function (m) { return !isSafetySpot(m); });
       var points = path.concat(ends);
-      if (!payload.fitBottom || points.length < 2) { return false; }
+      if (!payload.fitPathBottomInset || points.length < 2) { return false; }
       var key = points.length + ':' + points[0].lat + ',' + points[0].lng
         + ':' + points[points.length - 1].lat + ',' + points[points.length - 1].lng
-        + ':' + payload.fitBottom;
+        + ':' + payload.fitPathBottomInset;
       if (key === lastFitKey) { return true; }
       lastFitKey = key;
       var bounds = new kakao.maps.LatLngBounds();
@@ -392,9 +393,9 @@ export function buildKakaoMapHtml(jsKey: string): string {
       var overflow = mapOverflow();
       map.setBounds(
         bounds,
-        Math.round(overflow.y + (payload.fitTop || 0) + 28),
+        Math.round(overflow.y + (payload.markerCardTopInset || 0) + 28),
         Math.round(overflow.x + 28),
-        Math.round(overflow.y + payload.fitBottom + 16),
+        Math.round(overflow.y + payload.fitPathBottomInset + 16),
         Math.round(overflow.x + 28)
       );
       return true;
@@ -402,8 +403,8 @@ export function buildKakaoMapHtml(jsKey: string): string {
 
     function render(payload) {
       pendingPayload = payload;
-      if (payload.poiCardTop) {
-        document.getElementById('poi-card').style.top = payload.poiCardTop + 'px';
+      if (payload.markerCardTopInset) {
+        document.getElementById('poi-card').style.top = payload.markerCardTopInset + 'px';
       }
       if (!map) { return; }
       clear();
@@ -416,7 +417,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
       var selectedMarker = null;
       var hasMe = false;
       (payload.markers || []).forEach(function (m) {
-        if (m.type === 'me') {
+        if (m.type === '${MapMarkerType.CURRENT_LOCATION}') {
           hasMe = true;
           syncMeMarker(m, payload);
           return;
@@ -462,10 +463,10 @@ export function buildKakaoMapHtml(jsKey: string): string {
       followsUser = true;
       if (map) { map.setCenter(new kakao.maps.LatLng(point.lat, point.lng)); }
     };
-    window.__zoomBy = function (step) {
+    window.__zoomBy = function (zoomInSteps) {
       if (!map) { return; }
-      // 카카오 레벨은 숫자가 작을수록 확대.
-      map.setLevel(map.getLevel() - step, { animate: true });
+      var closerLevel = map.getLevel() - zoomInSteps;
+      map.setLevel(closerLevel, { animate: true });
     };
     window.__setOwlDirection = function (deg) {
       var next = Number.isFinite(deg) ? deg : 0;
@@ -489,7 +490,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
         sizeMapLayer();
         var start = pendingPayload || window.__INITIAL__;
         if (!start) {
-          start = { center: { lat: 37.5665, lng: 126.978 }, level: 4 };
+          start = { center: ${JSON.stringify(DEFAULT_MAP_CENTER)}, level: 4 };
         }
         map = new kakao.maps.Map(document.getElementById('map'), {
           center: new kakao.maps.LatLng(start.center.lat, start.center.lng), level: start.level || 4

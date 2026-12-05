@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
-import { createShare, isShareExpired } from "../api/share";
-import { loadActiveShare, saveActiveShare, clearActiveShare } from "../api/shareStorage";
-import { ShareExpiresHours, ShareStatus } from "../enums/share";
+import { loadActiveShare, saveActiveShare } from "../api/shareStorage";
+import { ShareStatus } from "../enums/share";
+import { issueShare, reissueLostShare, type ShareReissue } from "../services/shareIssue";
 import type { CreateShareResponse } from "../types/share";
-
-const SECONDS_PER_MINUTE: number = 60;
 
 export interface ShareLink {
   activeShare: CreateShareResponse | undefined;
@@ -30,10 +28,7 @@ export function useShareLink(etaMinutes: number): ShareLink {
         return;
       }
       try {
-        const created: CreateShareResponse = await createShare(
-          ShareExpiresHours.ONE,
-          initialEtaMinutesRef.current * SECONDS_PER_MINUTE,
-        );
+        const created: CreateShareResponse = await issueShare(initialEtaMinutesRef.current);
         if (isCancelled) {
           return;
         }
@@ -51,23 +46,14 @@ export function useShareLink(etaMinutes: number): ShareLink {
     };
   }, []);
 
-  /** 세션은 서버 메모리에만 있어 재시작하면 지워진다 — 만료 전 404 면 새 링크로 이어 간다. */
   const renewAfterExpiry: ShareLink["renewAfterExpiry"] = useCallback(async (dead: CreateShareResponse) => {
-    if (isShareExpired(dead)) {
-      setLinkStatus(ShareStatus.EXPIRED);
+    const reissue: ShareReissue = await reissueLostShare(dead, initialEtaMinutesRef.current);
+    if (reissue.status !== ShareStatus.OK) {
+      setLinkStatus(reissue.status);
       return;
     }
-    await clearActiveShare();
-    try {
-      const created: CreateShareResponse = await createShare(
-        ShareExpiresHours.ONE,
-        initialEtaMinutesRef.current * SECONDS_PER_MINUTE,
-      );
-      setActiveShare(created);
-      await saveActiveShare(created);
-    } catch {
-      setLinkStatus(ShareStatus.FAILED);
-    }
+    setActiveShare(reissue.share);
+    await saveActiveShare(reissue.share);
   }, []);
 
   return { activeShare, linkStatus, renewAfterExpiry };

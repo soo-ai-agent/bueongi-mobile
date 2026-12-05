@@ -1,5 +1,5 @@
-import { countSafetySpots, totalSafetySpots } from "../../../src/route/lib/safetySpotCounts";
-import type { SafetySpotCount } from "../../../src/route/lib/safetySpotCounts";
+import { countSafetySpots, totalSafetySpots } from "../../../src/route/services/safetySpotCounts";
+import type { SafetySpotCount } from "../../../src/route/services/safetySpotCounts";
 import { MapMarkerType } from "../../../src/common/enums/map";
 import type { RouteMarker } from "../../../src/common/types/types";
 

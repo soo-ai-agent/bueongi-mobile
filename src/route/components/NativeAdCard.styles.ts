@@ -3,7 +3,7 @@ import { colors } from "../../common/lib/theme";
 
 export const styles = StyleSheet.create({
   reserved: { minHeight: 300 },
-  card: {
+  cardInsideAdView: {
     backgroundColor: colors.panel, borderRadius: 24, borderWidth: 1, borderColor: colors.panelSoft,
     padding: 16, gap: 12
   },

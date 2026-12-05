@@ -6,6 +6,7 @@ import type { SavedPlace } from "../types/place";
 import { notify } from "../../common/lib/notify";
 import { PlaceResultMessages, SavePlaceResult, savedPlaceLimitMessage } from "../enums/place";
 import { SavedPlaceFormMode } from "../enums/savedPlaceForm";
+import { savedPlaceIconOf, savedPlaceLabelOf } from "../services/savedPlaceForm";
 import { useSavedPlaceList } from "./useSavedPlaceList";
 import type { SavedPlaceList } from "./useSavedPlaceList";
 import { useSavedPlaceForm } from "./useSavedPlaceForm";
@@ -47,12 +48,12 @@ export function useSavedPlacesSection(): SavedPlacesSectionState {
   };
 
   const submitForm = async (): Promise<void> => {
-    const label: string = form.label.trim();
+    const label: string = savedPlaceLabelOf(form.label);
     if (label === "") {
       notify.info(PlaceResultMessages.LABEL_REQUIRED);
       return;
     }
-    const icon: string = savedPlaceForm.trimmedIcon();
+    const icon: string = savedPlaceIconOf(form.icon);
     const outcome: SavedPlacesOutcome =
       form.mode === SavedPlaceFormMode.EDIT
         ? await updateSavedPlaceMeta(form.savedPlaceId, icon, label)

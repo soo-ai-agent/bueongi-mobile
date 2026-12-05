@@ -1,24 +1,26 @@
+import { GuardianValidationMessages } from "../enums/emergency";
+
 export type GuardianValidationResult =
   | { isValid: true; name: string; phone: string }
-  | { isValid: false; error: string };
+  | { isValid: false; error: GuardianValidationMessages };
 
 const PHONE_MIN_DIGITS: number = 9;
 const PHONE_MAX_DIGITS: number = 11;
+const CHARACTERS_TEL_SCHEME_REJECTS: RegExp = /[^0-9+]/g;
 
-/** tel: 스킴은 숫자와 +만 허용한다 — 하이픈·공백이 섞이면 기기에 따라 발신이 실패한다. */
 export function sanitizePhone(phone: string): string {
-  return phone.replace(/[^0-9+]/g, "");
+  return phone.replace(CHARACTERS_TEL_SCHEME_REJECTS, "");
 }
 
 export function validateGuardianInput(nameRaw: string, phoneRaw: string): GuardianValidationResult {
   const name: string = nameRaw.trim();
   const phone: string = phoneRaw.trim();
   if (!name || !phone) {
-    return { isValid: false, error: "이름과 전화번호를 모두 입력해 주세요." };
+    return { isValid: false, error: GuardianValidationMessages.NAME_AND_PHONE_REQUIRED };
   }
   const digits: string = phone.replace(/[^0-9]/g, "");
   if (digits.length < PHONE_MIN_DIGITS || digits.length > PHONE_MAX_DIGITS) {
-    return { isValid: false, error: "올바른 전화번호를 입력해 주세요. (예: 010-1234-5678)" };
+    return { isValid: false, error: GuardianValidationMessages.PHONE_INVALID };
   }
   return { isValid: true, name, phone };
 }

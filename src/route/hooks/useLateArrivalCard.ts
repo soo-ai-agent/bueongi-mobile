@@ -4,7 +4,7 @@ import { Share } from "react-native";
 import { ShareResultMessages } from "../../share/enums/share";
 import { notify } from "../../common/lib/notify";
 import { composeLateArrivalMessage } from "../lib/shareMessages";
-import { expectedArrivalAt } from "../lib/lateArrival";
+import { expectedArrivalAt } from "../services/lateArrival";
 
 interface LateArrivalCardParams {
   initialEtaMinutes: number;

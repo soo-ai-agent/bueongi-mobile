@@ -1,8 +1,7 @@
 import { useState } from "react";
 import type { SavedPlace } from "../types/place";
 import { SavedPlaceFormMode } from "../enums/savedPlaceForm";
-
-const DEFAULT_FORM_ICON: string = "📍";
+import { DEFAULT_SAVED_PLACE_ICON } from "../services/savedPlaceForm";
 
 export interface SavedPlaceFormValue {
   mode: SavedPlaceFormMode;
@@ -12,7 +11,7 @@ export interface SavedPlaceFormValue {
 }
 
 const CLOSED_FORM: SavedPlaceFormValue = {
-  mode: SavedPlaceFormMode.CLOSED, savedPlaceId: "", icon: DEFAULT_FORM_ICON, label: ""
+  mode: SavedPlaceFormMode.CLOSED, savedPlaceId: "", icon: DEFAULT_SAVED_PLACE_ICON, label: ""
 };
 
 export interface SavedPlaceFormState {
@@ -22,7 +21,6 @@ export interface SavedPlaceFormState {
   closeForm: () => void;
   changeFormIcon: (icon: string) => void;
   changeFormLabel: (label: string) => void;
-  trimmedIcon: () => string;
 }
 
 export function useSavedPlaceForm(): SavedPlaceFormState {
@@ -51,13 +49,5 @@ export function useSavedPlaceForm(): SavedPlaceFormState {
     setForm((previous) => ({ ...previous, label }));
   };
 
-  const trimmedIcon = (): string => {
-    const icon: string = form.icon.trim();
-    if (icon === "") {
-      return DEFAULT_FORM_ICON;
-    }
-    return icon;
-  };
-
-  return { form, openAddForm, openEditForm, closeForm, changeFormIcon, changeFormLabel, trimmedIcon };
+  return { form, openAddForm, openEditForm, closeForm, changeFormIcon, changeFormLabel };
 }

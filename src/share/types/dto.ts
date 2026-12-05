@@ -1,7 +1,6 @@
 import type { MapMarkerType } from "../../common/enums/map";
 import type { RouteType } from "../../common/enums/route";
 import type { LatLng } from "../../common/types/types";
-import type { ShareExpiresHours } from "../enums/share";
 
 export interface CreateShareResponseDto {
   token: string;
@@ -24,7 +23,7 @@ export interface ShareRouteMarkerRequestDto {
 }
 
 export interface CreateShareRequestDto {
-  expires_in_hours: ShareExpiresHours;
+  expires_in_hours: number;
   eta_seconds?: number;
 }
 

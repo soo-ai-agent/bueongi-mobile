@@ -1,4 +1,4 @@
-import type { ReactElement } from "react";
+import { useMemo, type ReactElement } from "react";
 import { Image, Pressable, Text, View, type PressableStateCallbackType } from "react-native";
 import { SafeAreaView, useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -13,20 +13,19 @@ import { AppTab } from "../../common/enums/navigation";
 import { MapMarkerType } from "../../common/enums/map";
 import { spacing } from "../../common/lib/theme";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
-import type { LatLng } from "../../common/types/types";
 import type { MapMarker } from "../../common/types/map";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 
-import { useSavedPlaces, type SavedPlaces } from "../../place/hooks/useSavedPlaces";
+import { DEFAULT_MAP_CENTER } from "../../map/enums/map";
 
 import { HomeSavedPlaces } from "../components/HomeSavedPlaces";
 import { useDoubleBackExit } from "../hooks/useDoubleBackExit";
+import { useHomeDestinations, type HomeDestinations } from "../hooks/useHomeDestinations";
 import { useDeviceDirection } from "../../common/hooks/useDeviceDirection";
 import { useLocationFailureNotice } from "../hooks/useLocationFailureNotice";
 import { HomeIntro } from "../enums/homeIntro";
 import { styles } from "./HomeScreen.styles";
 
-const DEFAULT_MAP_CENTER: LatLng = { lat: 37.5665, lng: 126.978 };
 const HOME_MAP_LEVEL: number = 2;
 
 type Props = NativeStackScreenProps<RootStackParamList, "Home">;
@@ -37,18 +36,17 @@ export function HomeScreen({ navigation }: Props): ReactElement {
   const { position, isMoving, error }: UserLocation = useUserLocation();
   useLocationFailureNotice(position, error);
   const deviceDirection: number = useDeviceDirection();
-  const { savedPlaces, selectSavedPlace }: SavedPlaces = useSavedPlaces((place) => {
-    if (position) {
-      navigation.navigate("RouteComparison", { destination: place, manualOrigin: position });
-    } else {
-      navigation.navigate("RouteComparison", { destination: place });
-    }
-  });
+  const { savedPlaces, selectSavedPlace, openPlaceSearch }: HomeDestinations = useHomeDestinations(
+    navigation, position,
+  );
   const insets: EdgeInsets = useSafeAreaInsets();
   const { sheetHeight: adHeight, measureSheet: measureAd }: SheetInset = useSheetInset();
 
   const hasCurrentLocation: boolean = position !== undefined;
-  const markers: MapMarker[] = position ? [{ ...position, type: MapMarkerType.CURRENT_LOCATION }] : [];
+  const markers: MapMarker[] = useMemo<MapMarker[]>(
+    () => (position ? [{ ...position, type: MapMarkerType.CURRENT_LOCATION }] : []),
+    [position],
+  );
 
   return (
     <View style={styles.root}>
@@ -69,7 +67,7 @@ export function HomeScreen({ navigation }: Props): ReactElement {
       <SafeAreaView style={styles.topOverlay} edges={["top"]} pointerEvents="box-none">
         <View style={styles.topRow}>
           <Pressable
-            onPress={() => navigation.navigate("PlaceSearch", position ? { currentOrigin: position } : {})}
+            onPress={openPlaceSearch}
             accessibilityRole="button"
             accessibilityLabel="장소 검색"
             style={({ pressed }: PressableStateCallbackType) => [styles.searchTrigger, pressed && styles.pressed]}

@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { PressableStateCallbackType } from "react-native";
 import type { RouteOption } from "../../common/types/types";
-import { countSafetySpots } from "../lib/safetySpotCounts";
+import { countSafetySpots } from "../services/safetySpotCounts";
 import { styles } from "./RouteOptionCard.styles";
 
 interface Props {

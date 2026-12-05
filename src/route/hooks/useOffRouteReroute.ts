@@ -3,8 +3,8 @@ import type { RefObject } from "react";
 import type { LatLng, NativeDestination, RouteOption } from "../../common/types/types";
 import { findClosestPointOnPath } from "../../common/utils/geo";
 import type { ClosestPointOnPath } from "../../common/utils/geo";
-import { pickRerouteRoute } from "../lib/routeProgress";
-import { fetchSafeRoutes } from "../api/routes";
+import { pickRerouteRoute } from "../services/routeProgress";
+import { searchSafeRoutes } from "../services/safeRoutes";
 import { RouteType } from "../../common/enums/route";
 import type { LocationInfo } from "../../common/lib/userLocationManager";
 
@@ -31,7 +31,7 @@ export function useOffRouteReroute(params: OffRouteRerouteParams): OffRouteRerou
   const requestNewRoute = async (current: LatLng): Promise<void> => {
     isRequestingRef.current = true;
     try {
-      const routes: RouteOption[] = await fetchSafeRoutes(current, destination, { reroute: true });
+      const routes: RouteOption[] = await searchSafeRoutes(current, destination, { reroute: true });
       const next: RouteOption | undefined = pickRerouteRoute(routes, currentType);
       if (next) {
         onRerouted(next, current);

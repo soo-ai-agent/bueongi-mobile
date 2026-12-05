@@ -1,11 +1,9 @@
-import { useCallback, useEffect } from "react";
 import type { ReactElement } from "react";
 import { Image, Pressable, Text, View } from "react-native";
 import type { PressableStateCallbackType } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import type { EdgeInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 
 import { KakaoMapView } from "../../map/components/KakaoMapView";
 import { useSheetInset } from "../../common/hooks/useSheetInset";
@@ -13,17 +11,13 @@ import type { SheetInset } from "../../common/hooks/useSheetInset";
 import { useDeviceDirection } from "../../common/hooks/useDeviceDirection";
 import { spacing } from "../../common/lib/theme";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
-import { preloadInterstitial, showInterstitial } from "../../common/lib/ads/interstitial";
 import type { RootStackParamList, SelectedRouteParams } from "../../common/types/navigationTypes";
 
-import { usePrimaryGuardian } from "../../emergency/hooks/usePrimaryGuardian";
-import { usePhoneCall } from "../../emergency/hooks/usePhoneCall";
-import type { PhoneCall } from "../../emergency/hooks/usePhoneCall";
-import type { PrimaryGuardian } from "../../emergency/types/emergency";
 import { ShareBannerMessages, ShareStatus } from "../../share/enums/share";
 
 import { EmergencySheet } from "../components/EmergencySheet";
 import { Confirm112Modal } from "../components/Confirm112Modal";
+import { useKeepScreenAwake } from "../hooks/useKeepScreenAwake";
 import { useNavigationExit } from "../hooks/useNavigationExit";
 import type { NavigationExit } from "../hooks/useNavigationExit";
 import { useRouteProgress } from "../hooks/useRouteProgress";
@@ -76,30 +70,16 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
     },
   });
 
-  const primaryGuardian: PrimaryGuardian = usePrimaryGuardian();
-  const { callPhone }: PhoneCall = usePhoneCall();
   const {
-    isEmergencyOpen, openEmergency, closeEmergency, is112ConfirmOpen, open112Confirm, close112Confirm, handleCall112,
-    handleCallGuardian, handleRegisterGuardian
-  }: EmergencySheetState = useEmergencySheet({
-    primaryGuardian, callPhone, goToGuardians: () => navigation.navigate("Guardians")
-  });
+    primaryGuardian, isEmergencyOpen, openEmergency, closeEmergency, is112ConfirmOpen, open112Confirm,
+    close112Confirm, handleCall112, handleCallGuardian, handleRegisterGuardian
+  }: EmergencySheetState = useEmergencySheet(() => navigation.navigate("Guardians"));
 
-  useEffect(() => {
-    void activateKeepAwakeAsync();
-    return () => {
-      void deactivateKeepAwake();
-    };
-  }, []);
-  useEffect(() => {
-    preloadInterstitial();
-  }, []);
-  const handleExit: () => void = useCallback((): void => {
-    endShareSession();
-    showInterstitial();
-    navigation.reset({ index: 0, routes: [{ name: "Home" }] });
-  }, [endShareSession, navigation]);
-  const { confirmExit }: NavigationExit = useNavigationExit(handleExit);
+  useKeepScreenAwake();
+  const { confirmExit }: NavigationExit = useNavigationExit(
+    endShareSession,
+    () => navigation.reset({ index: 0, routes: [{ name: "Home" }] }),
+  );
 
   return (
     <View style={styles.root}>

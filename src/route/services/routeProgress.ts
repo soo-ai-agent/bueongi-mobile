@@ -13,7 +13,7 @@ export function formatDistanceKo(distanceMeters: number): string {
   return `${(distanceMeters / METERS_PER_KM).toFixed(1)}km`;
 }
 
-export function parseEtaMinutes(time: string, fallback: number = 0): number {
+export function parseEtaMinutes(time: string, fallback: number): number {
   const matched: RegExpMatchArray | null = time.match(/\d+/);
   if (matched === null) {
     return fallback;

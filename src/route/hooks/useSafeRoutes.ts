@@ -1,6 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
-import type { QueryFunctionContext, UseQueryResult } from "@tanstack/react-query";
-import { fetchSafeRoutes, RouteSearchUnavailableError } from "../api/routes";
+import { skipToken, useQuery } from "@tanstack/react-query";
+import type { QueryFunction, QueryFunctionContext, SkipToken, UseQueryResult } from "@tanstack/react-query";
+import { RouteSearchUnavailableError } from "../api/routes";
+import { searchSafeRoutes } from "../services/safeRoutes";
 import type { LatLng, NativeDestination, RouteOption } from "../../common/types/types";
 import { SafetyPreference, RouteSearchMessages } from "../enums/routeSearch";
 
@@ -16,14 +17,15 @@ export function useSafeRoutes(
   destination: NativeDestination | undefined,
   canRequestRoute: boolean,
 ): SafeRoutes {
-  const isQueryEnabled: boolean = Boolean(origin && destination && canRequestRoute);
+  let queryFn: QueryFunction<RouteOption[]> | SkipToken = skipToken;
+  if (origin && destination && canRequestRoute) {
+    queryFn = ({ signal }: QueryFunctionContext): Promise<RouteOption[]> =>
+      searchSafeRoutes(origin, destination, { safetyPreference: SafetyPreference.SAFE, signal });
+  }
+  const isQueryEnabled: boolean = queryFn !== skipToken;
   const { data, isLoading, isError, error, refetch }: UseQueryResult<RouteOption[]> = useQuery<RouteOption[]>({
     queryKey: ["safe-routes", origin, destination],
-    queryFn: ({ signal }: QueryFunctionContext): Promise<RouteOption[]> =>
-      fetchSafeRoutes(origin as LatLng, destination as NativeDestination, {
-        safetyPreference: SafetyPreference.SAFE, signal
-      }),
-    enabled: isQueryEnabled,
+    queryFn,
   });
 
   const routeOptions: RouteOption[] = data ?? [];

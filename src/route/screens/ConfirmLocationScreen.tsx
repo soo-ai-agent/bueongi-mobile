@@ -54,13 +54,7 @@ export function ConfirmLocationScreen({ navigation, route }: Props): ReactElemen
             </View>
           </View>
           <Pressable
-            onPress={() => {
-              if (manualOrigin) {
-                navigation.navigate("RouteComparison", { destination, manualOrigin });
-              } else {
-                navigation.navigate("RouteComparison", { destination });
-              }
-            }}
+            onPress={() => navigation.navigate("RouteComparison", { destination, manualOrigin })}
             accessibilityRole="button"
             style={({ pressed }: PressableStateCallbackType) => [styles.cta, pressed && styles.pressed]}
           >

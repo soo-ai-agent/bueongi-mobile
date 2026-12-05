@@ -7,7 +7,6 @@ const BACKGROUND_SHARE_LOCATION_TASK: string = "bueongi-share-location";
 const SHARE_DISTANCE_INTERVAL_METERS: number = 5;
 
 interface LocationTaskData {
-  /** expo-task-manager 위치 이벤트 규격 — 위치 배열이 없는 이벤트가 올 수 있다. */
   locations?: Location.LocationObject[];
 }
 export function defineBackgroundShareLocationTask(): void {

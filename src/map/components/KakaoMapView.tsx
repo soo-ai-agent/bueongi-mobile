@@ -2,7 +2,7 @@ import type { ReactElement, ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { PressableStateCallbackType, StyleProp, ViewStyle } from "react-native";
 import { WebView } from "react-native-webview";
-import { KAKAO_JS_KEY, WEB_APP_URL } from "../../common/lib/config";
+import { WEB_APP_URL } from "../../common/lib/config";
 import { useKakaoMapView, type KakaoMapViewState } from "../hooks/useKakaoMapView";
 import { styles } from "./KakaoMapView.styles";
 import type { MapMarker } from "../../common/types/map";
@@ -55,7 +55,7 @@ export function KakaoMapView({
     onMarkerCardHeightChange
   });
 
-  if (!KAKAO_JS_KEY) {
+  if (!map.hasKakaoJsKey) {
     return (
       <View style={[styles.fallback, style]}>
         <Text style={styles.fallbackText}>지도 키(kakaoJsKey)가 설정되지 않았습니다.</Text>

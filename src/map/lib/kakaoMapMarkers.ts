@@ -13,8 +13,9 @@ export const MARKER_BORDER: Record<MapMarkerType, string> = {
   [MapMarkerType.CURRENT_LOCATION]: "#34d399",
 };
 
-/** 아래 세 표는 안심시설 종류만 채운다 — 출발·도착·현위치는 팝업이 없다. */
-export const MARKER_GLYPH: Partial<Record<MapMarkerType, string>> = {
+type SafetySpotPopupTable = Partial<Record<MapMarkerType, string>>;
+
+export const MARKER_GLYPH: SafetySpotPopupTable = {
   [MapMarkerType.CCTV]:
     '<path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2"/>',
   [MapMarkerType.BELL]:
@@ -31,7 +32,7 @@ export const MARKER_GLYPH: Partial<Record<MapMarkerType, string>> = {
     '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>',
 };
 
-export const MARKER_LABEL: Partial<Record<MapMarkerType, string>> = {
+export const MARKER_LABEL: SafetySpotPopupTable = {
   [MapMarkerType.CCTV]: "CCTV",
   [MapMarkerType.BELL]: "안전 비상벨",
   [MapMarkerType.STORE]: "편의점",
@@ -41,7 +42,7 @@ export const MARKER_LABEL: Partial<Record<MapMarkerType, string>> = {
   [MapMarkerType.SECURITY_LAMP]: "보안등",
 };
 
-export const MARKER_HINT: Partial<Record<MapMarkerType, string>> = {
+export const MARKER_HINT: SafetySpotPopupTable = {
   [MapMarkerType.CCTV]: "방범용 CCTV로 사각지대를 줄여 줘요.",
   [MapMarkerType.BELL]: "누르면 인근 관제센터·경찰로 바로 연결돼요.",
   [MapMarkerType.STORE]: "야간에도 도움을 청할 수 있는 거점이에요.",

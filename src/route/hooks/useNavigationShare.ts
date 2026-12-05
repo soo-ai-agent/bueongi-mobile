@@ -6,7 +6,7 @@ import { ShareResultMessages, ShareStatus } from "../../share/enums/share";
 import { useShareSession } from "../../share/hooks/useShareSession";
 import type { ShareSession } from "../../share/hooks/useShareSession";
 import type { ShareRoute } from "../../share/types/share";
-import type { RouteRemaining } from "../lib/routeProgress";
+import type { RouteRemaining } from "../services/routeProgress";
 
 interface NavigationShareParams {
   livePosition: LatLng;

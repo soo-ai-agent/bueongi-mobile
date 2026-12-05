@@ -20,6 +20,7 @@ export function NativeAdCard({ admobNativeId }: { admobNativeId: string }): Reac
       return;
     }
     let isCancelled: boolean = false;
+    let loadedAd: NativeAd | undefined = undefined;
     admob.NativeAd.createForAdRequest(adUnitId, {
       requestNonPersonalizedAdsOnly: true,
     })
@@ -28,15 +29,14 @@ export function NativeAdCard({ admobNativeId }: { admobNativeId: string }): Reac
           ad.destroy();
           return;
         }
+        loadedAd = ad;
         setNativeAd(ad);
       })
       .catch(() => {});
     return () => {
       isCancelled = true;
-      setNativeAd((current) => {
-        current?.destroy();
-        return undefined;
-      });
+      loadedAd?.destroy();
+      setNativeAd(undefined);
     };
   }, [admob, adUnitId]);
 
@@ -49,20 +49,21 @@ export function NativeAdCard({ admobNativeId }: { admobNativeId: string }): Reac
 
   const { NativeAdView, NativeAsset, NativeAssetType, NativeMediaView }: AdMobModule = admob;
 
-  // 여백·테두리를 NativeAdView 에 주면 iOS 가 내용을 한 번 더 밀어 광고 영역 밖으로 나간다.
   return (
     <NativeAdView nativeAd={nativeAd}>
-      <View style={styles.card}>
+      <View style={styles.cardInsideAdView}>
         <View style={styles.header}>
           <Text style={styles.badge}>광고</Text>
-          {nativeAd.advertiser && <Text style={styles.advertiser}>{nativeAd.advertiser}</Text>}
+          {nativeAd.advertiser ? <Text style={styles.advertiser}>{nativeAd.advertiser}</Text> : <></>}
         </View>
 
         <View style={styles.row}>
-          {nativeAd.icon?.url && (
+          {nativeAd.icon?.url ? (
             <NativeAsset assetType={NativeAssetType.ICON}>
               <Image source={{ uri: nativeAd.icon.url }} style={styles.icon} />
             </NativeAsset>
+          ) : (
+            <></>
           )}
           <View style={styles.textCol}>
             <NativeAsset assetType={NativeAssetType.HEADLINE}>
@@ -70,24 +71,28 @@ export function NativeAdCard({ admobNativeId }: { admobNativeId: string }): Reac
                 {nativeAd.headline}
               </Text>
             </NativeAsset>
-            {nativeAd.body && (
+            {nativeAd.body ? (
               <NativeAsset assetType={NativeAssetType.BODY}>
                 <Text style={styles.body} numberOfLines={2}>
                   {nativeAd.body}
                 </Text>
               </NativeAsset>
+            ) : (
+              <></>
             )}
           </View>
         </View>
 
         <NativeMediaView style={styles.media} />
 
-        {nativeAd.callToAction && (
+        {nativeAd.callToAction ? (
           <NativeAsset assetType={NativeAssetType.CALL_TO_ACTION}>
             <View style={styles.cta}>
               <Text style={styles.ctaText}>{nativeAd.callToAction}</Text>
             </View>
           </NativeAsset>
+        ) : (
+          <></>
         )}
       </View>
     </NativeAdView>

@@ -9,15 +9,8 @@ import type { MarkerCard } from "./useMarkerCard";
 import { buildDetailMarkers } from "../lib/detailMarkers";
 import type { SelectedRouteParams } from "../../common/types/navigationTypes";
 import type { MapMarker } from "../../common/types/map";
-import type { LatLng, NativeDestination, RouteMarker, RouteOption, SafetyItemName } from "../../common/types/types";
-
-export interface SafetySpotSummary {
-  markers: RouteMarker[];
-  overlapPercent: number;
-  sourceOrigin: string;
-  sourceBasedOn: string;
-  unscoredItems: SafetyItemName[];
-}
+import type { LatLng, NativeDestination, RouteOption } from "../../common/types/types";
+import type { SafetySpotSummary } from "../types/safetySpotSummary";
 
 export interface RouteDetail {
   insets: EdgeInsets;
@@ -46,13 +39,10 @@ export function useRouteDetail(
     [option.markers, origin, destination],
   );
 
-  let overlapPercent: number = 0;
-  if (option.scoreDetail.safePathOverlap > 0) {
-    overlapPercent = Math.round(option.scoreDetail.safePathOverlap * 100);
-  }
   const safetySpotSummary: SafetySpotSummary = {
-    markers: option.markers, overlapPercent, sourceOrigin: option.source.origin,
-    sourceBasedOn: option.source.basedOn, unscoredItems: option.scoreDetail.unscoredItems
+    markers: option.markers, overlapPercent: Math.round(option.scoreDetail.safePathOverlap * 100),
+    sourceOrigin: option.source.origin, sourceBasedOn: option.source.basedOn,
+    unscoredItems: option.scoreDetail.unscoredItems
   };
 
   const startNavigation = (): void => {

@@ -1,16 +1,17 @@
 import { MapWebViewMessageType } from "../enums/map";
 import type { MapWebViewMessage } from "../types/map";
 
-/** WebView 는 지도 밖 출처의 postMessage 도 실어 나른다 — 모양이 안 맞으면 없음으로 돌린다. */
-export function parseMapMessage(raw: string): MapWebViewMessage | null {
+const UNRECOGNIZED_MESSAGE: MapWebViewMessage = { type: MapWebViewMessageType.UNRECOGNIZED };
+
+export function parseMapMessage(raw: string): MapWebViewMessage {
   let parsed: unknown = null;
   try {
     parsed = JSON.parse(raw);
   } catch {
-    return null;
+    return UNRECOGNIZED_MESSAGE;
   }
   if (typeof parsed !== "object" || parsed === null || !("type" in parsed)) {
-    return null;
+    return UNRECOGNIZED_MESSAGE;
   }
   if (parsed.type === MapWebViewMessageType.MAP_LOAD_FAILED) {
     return { type: MapWebViewMessageType.MAP_LOAD_FAILED };
@@ -26,5 +27,5 @@ export function parseMapMessage(raw: string): MapWebViewMessage | null {
   ) {
     return { type: MapWebViewMessageType.MARKER_CARD_HEIGHT, height: parsed.height };
   }
-  return null;
+  return UNRECOGNIZED_MESSAGE;
 }

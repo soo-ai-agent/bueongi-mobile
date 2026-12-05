@@ -8,11 +8,10 @@ import { styles } from "./SavedPlacesSection.styles";
 import { SavedPlaceFormMode } from "../enums/savedPlaceForm";
 import { useSavedPlacesSection } from "../hooks/useSavedPlacesSection";
 import type { SavedPlacesSectionState } from "../hooks/useSavedPlacesSection";
+import { isRegistered } from "../lib/savedPlace";
 import { FormModal } from "../../common/components/modal/FormModal";
 
-export function SavedPlacesSection(
-  { onRegister }: { onRegister: (savedPlace: SavedPlace) => void },
-): ReactElement {
+export function SavedPlacesSection({ onRegister }: { onRegister: (savedPlace: SavedPlace) => void }): ReactElement {
   const {
     savedPlaces, form, canAdd, openAddForm, openEditForm, closeForm, changeFormIcon, changeFormLabel,
     submitForm, removeSavedPlaceById, clearPlace
@@ -20,7 +19,7 @@ export function SavedPlacesSection(
 
   const rows: ReactElement[] = [];
   for (const savedPlace of savedPlaces) {
-    const isSet: boolean = savedPlace.place.address !== "";
+    const isSet: boolean = isRegistered(savedPlace);
     const isEditing: boolean = form.mode === SavedPlaceFormMode.EDIT && form.savedPlaceId === savedPlace.id;
     rows.push(
       <View key={savedPlace.id}>
@@ -61,10 +60,10 @@ export function SavedPlacesSection(
         {isEditing && (
           <SavedPlaceForm
             form={form}
-            changeFormIcon={changeFormIcon}
-            changeFormLabel={changeFormLabel}
-            closeForm={closeForm}
-            submitForm={submitForm}
+            onChangeIcon={changeFormIcon}
+            onChangeLabel={changeFormLabel}
+            onCancel={closeForm}
+            onSubmit={submitForm}
             onRemove={() => void removeSavedPlaceById(savedPlace.id)}
           />
         )}
@@ -107,8 +106,8 @@ export function SavedPlacesSection(
       >
         <SavedPlaceFormFields
           form={form}
-          changeFormIcon={changeFormIcon}
-          changeFormLabel={changeFormLabel}
+          onChangeIcon={changeFormIcon}
+          onChangeLabel={changeFormLabel}
         />
       </FormModal>
     </View>

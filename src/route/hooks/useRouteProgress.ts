@@ -7,8 +7,8 @@ import type { RemainingPath } from "../../common/utils/geo";
 import { buildNavigationMarkers, pickSafetySpotMarkers } from "../lib/navigationMarkers";
 import {
   computeRouteRemaining, guideToNextStep, parseEtaMinutes, remainingDistanceText, remainingMinutes, sumSteps
-} from "../lib/routeProgress";
-import type { RouteRemaining, StepGuide } from "../lib/routeProgress";
+} from "../services/routeProgress";
+import type { RouteRemaining, StepGuide } from "../services/routeProgress";
 import { useNavigationGps } from "./useNavigationGps";
 import type { NavigationGps } from "./useNavigationGps";
 import { useOffRouteReroute } from "./useOffRouteReroute";

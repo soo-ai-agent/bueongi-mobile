@@ -7,10 +7,10 @@ import { SAVED_PLACE_ICON_PRESETS } from "../enums/savedPlaceForm";
 const ICON_MAX_LENGTH: number = 8;
 const LABEL_MAX_LENGTH: number = 12;
 
-export function SavedPlaceFormFields({ form, changeFormIcon, changeFormLabel }: {
+export function SavedPlaceFormFields({ form, onChangeIcon, onChangeLabel }: {
   form: { icon: string; label: string };
-  changeFormIcon: (icon: string) => void;
-  changeFormLabel: (label: string) => void;
+  onChangeIcon: (icon: string) => void;
+  onChangeLabel: (label: string) => void;
 }): ReactElement {
   const presetButtons: ReactElement[] = [];
   for (const preset of SAVED_PLACE_ICON_PRESETS) {
@@ -18,7 +18,7 @@ export function SavedPlaceFormFields({ form, changeFormIcon, changeFormLabel }: 
     presetButtons.push(
       <Pressable
         key={preset}
-        onPress={() => changeFormIcon(preset)}
+        onPress={() => onChangeIcon(preset)}
         accessibilityRole="button"
         accessibilityLabel={`이모지 ${preset} 선택`}
         style={[styles.iconPreset, isSelected && styles.iconPresetSelected]}
@@ -36,7 +36,7 @@ export function SavedPlaceFormFields({ form, changeFormIcon, changeFormLabel }: 
       <View style={styles.formInputs}>
         <TextInput
           value={form.icon}
-          onChangeText={changeFormIcon}
+          onChangeText={onChangeIcon}
           placeholder="이모지"
           placeholderTextColor={colors.textMuted}
           maxLength={ICON_MAX_LENGTH}
@@ -44,7 +44,7 @@ export function SavedPlaceFormFields({ form, changeFormIcon, changeFormLabel }: 
         />
         <TextInput
           value={form.label}
-          onChangeText={changeFormLabel}
+          onChangeText={onChangeLabel}
           placeholder="이름 (예: 헬스장)"
           placeholderTextColor={colors.textMuted}
           maxLength={LABEL_MAX_LENGTH}

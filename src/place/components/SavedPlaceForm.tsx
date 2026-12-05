@@ -3,20 +3,20 @@ import { Pressable, Text, View } from "react-native";
 import { SavedPlaceFormFields } from "./SavedPlaceFormFields";
 import { styles } from "./SavedPlaceForm.styles";
 
-export function SavedPlaceForm({ form, changeFormIcon, changeFormLabel, closeForm, submitForm, onRemove }: {
+export function SavedPlaceForm({ form, onChangeIcon, onChangeLabel, onCancel, onSubmit, onRemove }: {
   form: { icon: string; label: string };
-  changeFormIcon: (icon: string) => void;
-  changeFormLabel: (label: string) => void;
-  closeForm: () => void;
-  submitForm: () => Promise<void>;
+  onChangeIcon: (icon: string) => void;
+  onChangeLabel: (label: string) => void;
+  onCancel: () => void;
+  onSubmit: () => Promise<void>;
   onRemove: () => void;
 }): ReactElement {
   return (
     <View style={styles.form}>
       <SavedPlaceFormFields
         form={form}
-        changeFormIcon={changeFormIcon}
-        changeFormLabel={changeFormLabel}
+        onChangeIcon={onChangeIcon}
+        onChangeLabel={onChangeLabel}
       />
       <View style={styles.formActions}>
         <Pressable
@@ -27,14 +27,14 @@ export function SavedPlaceForm({ form, changeFormIcon, changeFormLabel, closeFor
           <Text style={styles.formButtonDangerText}>삭제</Text>
         </Pressable>
         <Pressable
-          onPress={closeForm}
+          onPress={onCancel}
           accessibilityRole="button"
           style={[styles.formButton, styles.formButtonSecondary]}
         >
           <Text style={styles.formButtonSecondaryText}>취소</Text>
         </Pressable>
         <Pressable
-          onPress={() => void submitForm()}
+          onPress={() => void onSubmit()}
           accessibilityRole="button"
           style={[styles.formButton, styles.formButtonPrimary]}
         >

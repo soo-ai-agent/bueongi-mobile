@@ -12,15 +12,15 @@ export interface MapRotation {
 
 export function useMapRotation(webViewRef: RefObject<WebView | null>, deviceDirection: number): MapRotation {
   const [isHeadingEnabled, setIsHeadingEnabled] = useState<boolean>(false);
+  const mapHeading: number = isHeadingEnabled ? deviceDirection : NORTH_UP_HEADING;
 
   useEffect(() => {
     runInWebView(webViewRef, `window.__setOwlDirection && window.__setOwlDirection(${deviceDirection});`);
   }, [webViewRef, deviceDirection]);
 
   useEffect(() => {
-    const mapHeading: number = isHeadingEnabled ? deviceDirection : NORTH_UP_HEADING;
     runInWebView(webViewRef, `window.__setHeading && window.__setHeading(${mapHeading});`);
-  }, [webViewRef, deviceDirection, isHeadingEnabled]);
+  }, [webViewRef, mapHeading]);
 
   const toggleHeading: () => void = useCallback(() => {
     setIsHeadingEnabled((previous) => !previous);

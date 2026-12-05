@@ -1,8 +1,13 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { CreateShareResponse } from "../types/share";
-import { isShareExpired } from "./share";
+import { isShareExpired } from "../lib/shareExpiry";
 
 const ACTIVE_SHARE_KEY: string = "bueongi-active-share-v1";
+const NEVER_EXPIRES: string = "";
+
+interface StoredShare extends Omit<CreateShareResponse, "expiresAt"> {
+  expiresAt?: string;
+}
 
 export async function loadActiveShare(): Promise<CreateShareResponse | undefined> {
   try {
@@ -10,7 +15,8 @@ export async function loadActiveShare(): Promise<CreateShareResponse | undefined
     if (!raw) {
       return undefined;
     }
-    const share: CreateShareResponse = JSON.parse(raw);
+    const stored: StoredShare = JSON.parse(raw);
+    const share: CreateShareResponse = { ...stored, expiresAt: stored.expiresAt ?? NEVER_EXPIRES };
     if (isShareExpired(share)) {
       return undefined;
     }

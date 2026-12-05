@@ -1,0 +1,52 @@
+import { useState } from "react";
+import { AdBannerStatus } from "../enums/ads";
+import { getAdMob, type AdMobModule } from "../lib/ads/admob";
+import { pickAdUnitId } from "../lib/ads/adUnit";
+import { ADMOB_BANNER_ID } from "../lib/config";
+
+interface AdBannerHidden {
+  status: AdBannerStatus.HIDDEN;
+}
+
+interface AdBannerPlaceholder {
+  status: AdBannerStatus.PLACEHOLDER;
+}
+
+interface AdBannerAd {
+  status: AdBannerStatus.AD;
+  admob: AdMobModule;
+  adUnitId: string;
+  isLoaded: boolean;
+  markLoaded: () => void;
+  markLoadFailed: (error: Error) => void;
+}
+
+export type AdBannerState = AdBannerHidden | AdBannerPlaceholder | AdBannerAd;
+
+export function useAdBanner(): AdBannerState {
+  const admob: AdMobModule | undefined = getAdMob();
+  const [isLoaded, setIsLoaded] = useState<boolean>(false);
+
+  if (!admob) {
+    if (__DEV__) {
+      return { status: AdBannerStatus.PLACEHOLDER };
+    }
+    return { status: AdBannerStatus.HIDDEN };
+  }
+  const adUnitId: string = pickAdUnitId(ADMOB_BANNER_ID, admob.TestIds.BANNER);
+  if (!adUnitId) {
+    return { status: AdBannerStatus.HIDDEN };
+  }
+
+  const markLoaded = (): void => {
+    setIsLoaded(true);
+  };
+  const markLoadFailed = (error: Error): void => {
+    setIsLoaded(false);
+    if (__DEV__) {
+      console.warn("[배너 광고] 로드 실패", error);
+    }
+  };
+
+  return { status: AdBannerStatus.AD, admob, adUnitId, isLoaded, markLoaded, markLoadFailed };
+}

@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import type { RefObject } from "react";
+import { useMemo, useState } from "react";
 import type { LayoutChangeEvent } from "react-native";
 import { useSheetInset } from "../../common/hooks/useSheetInset";
 import type { SheetInset } from "../../common/hooks/useSheetInset";
@@ -12,15 +11,11 @@ import type { SafeRoutes } from "./useSafeRoutes";
 import { useOriginRequest } from "./useOriginRequest";
 import type { OriginRequest } from "./useOriginRequest";
 import type { LatLng, NativeDestination, RouteOption } from "../../common/types/types";
+import type { RouteComparisonParams } from "../../common/types/navigationTypes";
 import type { MapMarker } from "../../common/types/map";
 import { RouteType } from "../../common/enums/route";
 import { hasValidCoordinates } from "../../common/utils/geo";
 import { buildComparisonMarkers } from "../lib/comparisonMarkers";
-
-interface RouteComparisonParams {
-  destination?: NativeDestination;
-  manualOrigin?: LatLng;
-}
 
 export interface RouteComparison {
   destination: NativeDestination | undefined;
@@ -52,29 +47,11 @@ export function useRouteComparison(
   const {
     destination, commitRecent, clearSelected
   }: SelectedDestination = useSelectedDestination(params.destination);
-  const {
-    origin, isOriginLoading, originError, requestOrigin, applyManualOrigin
-  }: OriginRequest = useOriginRequest(params.manualOrigin);
+  const { origin, isOriginLoading, originError, requestOrigin }: OriginRequest = useOriginRequest(params.manualOrigin);
   const [previewType, setPreviewType] = useState<RouteType>(RouteType.SAFE);
   const { sheetHeight, measureSheet }: SheetInset = useSheetInset();
 
-  const paramManualOrigin: LatLng | undefined = params.manualOrigin;
-  useEffect(() => {
-    if (paramManualOrigin) {
-      applyManualOrigin(paramManualOrigin);
-    }
-  }, [paramManualOrigin]);
-
   const { position: currentPosition }: UserLocation = useUserLocation();
-
-  const hasRequestedOriginRef: RefObject<boolean> = useRef<boolean>(false);
-  useEffect(() => {
-    if (origin || hasRequestedOriginRef.current) {
-      return;
-    }
-    hasRequestedOriginRef.current = true;
-    void requestOrigin();
-  }, [origin]);
 
   const canRequestRoute: boolean = destination !== undefined && hasValidCoordinates(destination);
   const { routeOptions, isRoutesLoading, routesError, reload }: SafeRoutes = useSafeRoutes(

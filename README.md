@@ -113,11 +113,14 @@ npx expo run:android   # 또는  npx expo run:ios   (Android Studio / Xcode 필�
 - `EXPO_PUBLIC_WEB_APP_URL`: Kakao 지도 WebView의 base URL입니다. Kakao 콘솔에 등록된 HTTPS origin을 사용합니다.
 - `EXPO_PUBLIC_KAKAO_JS_KEY`: Kakao 지도 JavaScript 키입니다.
 - `EXPO_PUBLIC_ADMOB_INTERSTITIAL_ID_ANDROID` / `EXPO_PUBLIC_ADMOB_INTERSTITIAL_ID_IOS`: 전면광고 단위
-  ID(플랫폼별)입니다. 비우면 Google **테스트 전면광고**(`TestIds.INTERSTITIAL`)가 뜹니다(계정/수익화 불요).
-- `EXPO_PUBLIC_ADMOB_NATIVE_ID`: 네이티브 고급형 광고 단위 ID(홈 하단 `NativeAdCard`)입니다. 비우면 Google
-  **테스트 네이티브 광고**(`TestIds.NATIVE`)가 뜹니다.
+  ID(플랫폼별)입니다. 개발 빌드는 이 값과 상관없이 Google **테스트 전면광고**(`TestIds.INTERSTITIAL`)를 쓰고, 배포
+  빌드는 이 값을 쓰며 비우면 광고를 띄우지 않습니다.
+- `EXPO_PUBLIC_ADMOB_NATIVE_ID`: 네이티브 고급형 광고 단위 ID(홈 하단 `NativeAdCard`)입니다. 개발 빌드는 이 값과
+  상관없이 Google **테스트 네이티브 광고**(`TestIds.NATIVE`)를 쓰고, 배포 빌드는 이 값을 쓰며 비우면 광고를 띄우지
+  않습니다.
 - `EXPO_PUBLIC_ADMOB_BANNER_ID_ANDROID` / `EXPO_PUBLIC_ADMOB_BANNER_ID_IOS`: 배너 광고 단위 ID(플랫폼별)입니다.
-  비우면 Google **테스트 배너**(`TestIds.BANNER`)가 뜹니다.
+  개발 빌드는 이 값과 상관없이 Google **테스트 배너**(`TestIds.BANNER`)를 쓰고, 배포 빌드는 이 값을 쓰며 비우면 광고를
+  띄우지 않습니다.
 - `react-native-google-mobile-ads.android_app_id` / `ios_app_id`: `app.json` 플러그인 설정에 남습니다. 둘 다
   실서비스 App ID입니다.
 

@@ -1,6 +1,7 @@
 import { notify } from "../../common/lib/notify";
-import { addGuardian, MAX_GUARDIANS, type AddGuardianOutcome } from "../api/guardianStorage";
-import { AddGuardianResult, GuardianResultMessages, guardianLimitMessage } from "../enums/emergency";
+import { AddGuardianResult, GuardianResultMessages } from "../enums/emergency";
+import { guardianLimitMessage } from "../lib/guardianLimitMessage";
+import { addGuardian, MAX_GUARDIANS, type AddGuardianOutcome } from "../services/guardianRegistration";
 import { validateGuardianInput, type GuardianValidationResult } from "../lib/guardianValidation";
 import type { Guardian } from "../types/emergency";
 

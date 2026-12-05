@@ -1,15 +1,11 @@
 import type { ReactElement } from "react";
 import { Pressable, Text, View, type PressableStateCallbackType } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useNavigation } from "@react-navigation/native";
-import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import type { RootStackParamList } from "../../types/navigationTypes";
+import { useTabNavigation, type TabNavigation, type TabTarget } from "../../hooks/useTabNavigation";
 import { styles } from "./BottomTabBar.styles";
 import { AppTab } from "../../enums/navigation";
 
-interface TabMeta {
-  key: AppTab;
-  screen: "Home" | "SavedPlaces" | "Guardians";
+interface TabMeta extends TabTarget {
   icon: string;
   label: string;
 }
@@ -21,21 +17,7 @@ const TABS: TabMeta[] = [
 ];
 
 export function BottomTabBar({ active }: { active: AppTab }): ReactElement {
-  const navigation: NativeStackNavigationProp<RootStackParamList> =
-    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-
-  const goToTab = (tab: TabMeta): void => {
-    if (tab.key === active) {
-      return;
-    }
-    if (tab.screen === "Home") {
-      navigation.popTo("Home");
-    } else if (active === AppTab.HOME) {
-      navigation.navigate(tab.screen);
-    } else {
-      navigation.replace(tab.screen);
-    }
-  };
+  const { goToTab }: TabNavigation = useTabNavigation(active);
 
   const tabButtons: ReactElement[] = [];
   for (const tab of TABS) {

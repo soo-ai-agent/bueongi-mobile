@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { MAX_GUARDIANS } from "../api/guardianStorage";
+import { MAX_GUARDIANS } from "../services/guardianRegistration";
 import { useGuardianList, type GuardianList } from "./useGuardianList";
 import { useGuardianForm, type GuardianForm } from "./useGuardianForm";
 import { useGuardianRegistration, type GuardianRegistration } from "./useGuardianRegistration";

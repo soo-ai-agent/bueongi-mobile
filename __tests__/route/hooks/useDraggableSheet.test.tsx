@@ -6,9 +6,15 @@ import { useDraggableSheet, type DraggableSheet } from "../../../src/route/hooks
 let sheet: DraggableSheet;
 let tree: ReactTestRenderer | undefined;
 
-/** Animated 는 계산된 값을 공개 타입으로 내주지 않는다 — 테스트에서만 내부 접근자를 쓴다. */
-function currentValue(animated: Animated.AnimatedInterpolation<number>): number {
-  return (animated as unknown as { __getValue: () => number }).__getValue();
+function readValueThroughInternalGetter(animated: Animated.AnimatedInterpolation<number>): number {
+  if (!("__getValue" in animated) || typeof animated.__getValue !== "function") {
+    throw new Error("Animated 내부 접근자 __getValue 가 없다");
+  }
+  const value: unknown = animated.__getValue();
+  if (typeof value !== "number") {
+    throw new Error("Animated 값이 숫자가 아니다");
+  }
+  return value;
 }
 
 function Host(): null {
@@ -35,13 +41,13 @@ describe("시트를 내릴 때 뒤 배경", () => {
     });
 
     sheet.translateY.setValue(0);
-    expect(currentValue(sheet.backdropOpacity)).toBe(1);
+    expect(readValueThroughInternalGetter(sheet.backdropOpacity)).toBe(1);
 
     sheet.translateY.setValue(130);
-    expect(currentValue(sheet.backdropOpacity)).toBeCloseTo(0.5, 1);
+    expect(readValueThroughInternalGetter(sheet.backdropOpacity)).toBeCloseTo(0.5, 1);
 
     sheet.translateY.setValue(400);
-    expect(currentValue(sheet.backdropOpacity)).toBe(0);
+    expect(readValueThroughInternalGetter(sheet.backdropOpacity)).toBe(0);
   });
 });
 

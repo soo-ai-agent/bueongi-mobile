@@ -1,4 +1,3 @@
-/** 숫자는 백엔드 계산(SafetyScorer·RouteCandidateCollector·RouteCandidateMerger)과 같아야 한다. */
 export enum RouteScoreMessages {
   TOGGLE_OPEN = "점수는 어떻게 매겨지나요?",
   TOGGLE_CLOSE = "설명 접기",

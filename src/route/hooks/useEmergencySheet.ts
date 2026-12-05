@@ -1,15 +1,13 @@
 import { useState } from "react";
+import { usePrimaryGuardian } from "../../emergency/hooks/usePrimaryGuardian";
+import { usePhoneCall } from "../../emergency/hooks/usePhoneCall";
+import type { PhoneCall } from "../../emergency/hooks/usePhoneCall";
 import type { PrimaryGuardian } from "../../emergency/types/emergency";
 
 const EMERGENCY_NUMBER: string = "112";
 
-interface EmergencySheetParams {
-  primaryGuardian: PrimaryGuardian;
-  callPhone: (phone: string) => Promise<void>;
-  goToGuardians: () => void;
-}
-
 export interface EmergencySheetState {
+  primaryGuardian: PrimaryGuardian;
   isEmergencyOpen: boolean;
   openEmergency: () => void;
   closeEmergency: () => void;
@@ -21,9 +19,9 @@ export interface EmergencySheetState {
   handleRegisterGuardian: () => void;
 }
 
-export function useEmergencySheet({
-  primaryGuardian, callPhone, goToGuardians
-}: EmergencySheetParams): EmergencySheetState {
+export function useEmergencySheet(goToGuardians: () => void): EmergencySheetState {
+  const primaryGuardian: PrimaryGuardian = usePrimaryGuardian();
+  const { callPhone }: PhoneCall = usePhoneCall();
   const [isEmergencyOpen, setIsEmergencyOpen] = useState<boolean>(false);
   const [is112ConfirmOpen, setIs112ConfirmOpen] = useState<boolean>(false);
 
@@ -63,7 +61,7 @@ export function useEmergencySheet({
   };
 
   return {
-    isEmergencyOpen, openEmergency, closeEmergency, is112ConfirmOpen, open112Confirm,
+    primaryGuardian, isEmergencyOpen, openEmergency, closeEmergency, is112ConfirmOpen, open112Confirm,
     close112Confirm, handleCall112, handleCallGuardian, handleRegisterGuardian
   };
 }

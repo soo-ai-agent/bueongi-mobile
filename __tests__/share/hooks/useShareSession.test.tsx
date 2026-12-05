@@ -1,16 +1,18 @@
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { RouteType } from "../../../src/common/enums/route";
-import type { ShareRoute } from "../../../src/share/types/share";
+import type { CreateShareResponse, ShareRoute } from "../../../src/share/types/share";
 import { ShareStatus } from "../../../src/share/enums/share";
 import { useShareSession, type ShareSession } from "../../../src/share/hooks/useShareSession";
 import type { ShareLocationLoopOptions } from "../../../src/share/services/shareLocationLoop";
 
 const HOUR_MS: number = 60 * 60 * 1000;
-let mockStored: { token: string; ownerSecret: string; shareUrl: string; expiresAt: string } | undefined;
+const WATCHING_CHECK_INTERVAL_MS: number = 5000;
+let mockStored: CreateShareResponse | undefined;
 let mockCreateCalls: number = 0;
 let mockLoopOptions: ShareLocationLoopOptions | undefined;
 let mockDisclosureAsked: number = 0;
 let mockSavedRoutes: { token: string; route: ShareRoute }[] = [];
+let mockWatchingAnswers: (() => Promise<boolean>)[] = [];
 
 jest.mock("../../../src/share/api/share", () => {
   const actual: typeof import("../../../src/share/api/share") =
@@ -25,7 +27,7 @@ jest.mock("../../../src/share/api/share", () => {
       });
     },
     endShare: () => Promise.resolve(),
-    getShareWatching: () => Promise.resolve(false),
+    getShareWatching: () => mockWatchingAnswers.shift()?.() ?? Promise.resolve(false),
     saveShareRoute: (token: string, _ownerSecret: string, route: ShareRoute) => {
       mockSavedRoutes.push({ token, route });
       return Promise.resolve();
@@ -44,7 +46,7 @@ jest.mock("../../../src/share/api/shareStorage", () => ({
   clearActiveShare: () => Promise.resolve(true),
 }));
 jest.mock("../../../src/share/api/backgroundShareLocation", () => ({
-  startBackgroundShareLocation: () => Promise.resolve(),
+  startBackgroundShareLocation: () => Promise.resolve(true),
   stopBackgroundShareLocation: () => Promise.resolve(),
 }));
 jest.mock("../../../src/share/services/backgroundShareDisclosure", () => ({
@@ -55,7 +57,6 @@ jest.mock("../../../src/share/services/backgroundShareDisclosure", () => ({
 }));
 
 let session: ShareSession;
-// 마운트한 채 끝내면 보호자 확인 폴링(setInterval)이 남아 테스트 실행이 끝나지 않는다.
 let tree: ReactTestRenderer | undefined;
 
 function shareRoute(type: RouteType): ShareRoute {
@@ -79,8 +80,7 @@ async function startSharing(): Promise<void> {
   });
 }
 
-/** 서버가 세션을 모른다고 답하는 순간(404 → onExpired). */
-async function serverForgetsSession(): Promise<void> {
+async function serverAnswersSessionNotFound(): Promise<void> {
   await act(async () => {
     mockLoopOptions?.onExpired();
   });
@@ -92,14 +92,17 @@ beforeEach(() => {
   mockStored = undefined;
   mockDisclosureAsked = 0;
   mockSavedRoutes = [];
+  mockWatchingAnswers = [];
 });
 
-afterEach(() => {
+function unmountSoGuardianPollingTimerDoesNotKeepJestRunning(): void {
   act(() => {
     tree?.unmount();
   });
   tree = undefined;
-});
+}
+
+afterEach(unmountSoGuardianPollingTimerDoesNotKeepJestRunning);
 
 describe("화면 꺼짐 뒤 전송 고지", () => {
   it("공유 세션이 생겼다고 바로 묻지 않는다 — 사용자가 링크를 보낸 뒤에 묻는다", async () => {
@@ -128,7 +131,7 @@ describe("공유 세션이 서버에서 사라졌을 때", () => {
     };
     await startSharing();
 
-    await serverForgetsSession();
+    await serverAnswersSessionNotFound();
 
     expect(mockCreateCalls).toBe(1);
     expect(session.shareUrl).toBe("https://x/share/t1");
@@ -142,7 +145,7 @@ describe("공유 세션이 서버에서 사라졌을 때", () => {
     };
     await startSharing();
 
-    await serverForgetsSession();
+    await serverAnswersSessionNotFound();
 
     expect(session.shareStatus).toBe(ShareStatus.EXPIRED);
   });
@@ -164,5 +167,24 @@ describe("보호자 지도용 경로 등록", () => {
     });
 
     expect(mockSavedRoutes.map((saved) => saved.route)).toEqual([SAFE_ROUTE, rerouted]);
+  });
+});
+
+describe("보호자가 보고 있는지 확인", () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it("확인에 실패하면 '보고 있지 않음'으로 되돌린다(거짓 안심 금지)", async () => {
+    jest.useFakeTimers();
+    mockWatchingAnswers = [() => Promise.resolve(true), () => Promise.reject(new Error("network"))];
+    await startSharing();
+    expect(session.isGuardianWatching).toBe(true);
+
+    await act(async () => {
+      jest.advanceTimersByTime(WATCHING_CHECK_INTERVAL_MS);
+    });
+
+    expect(session.isGuardianWatching).toBe(false);
   });
 });
