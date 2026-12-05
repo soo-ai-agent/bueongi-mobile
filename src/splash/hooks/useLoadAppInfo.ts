@@ -7,7 +7,7 @@ import type { AppInfoResult } from "../types/appInfo";
 export function useLoadAppInfo() {
   const [appInfo, setAppInfo] = useState<AppInfoResult>({ status: AppInfoStatus.LOADING });
 
-  const loadAppInfo = useCallback(async (): Promise<void> => {
+  const loadAppInfo = useCallback(async () => {
     setAppInfo({ status: AppInfoStatus.LOADING });
     setAppInfo(await getAppInfo());
   }, []);

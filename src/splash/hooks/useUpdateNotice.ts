@@ -5,9 +5,9 @@ import { UpdateMessages } from "../enums/startup";
 import { openStore } from "../services/openStore";
 
 export function useUpdateNotice(updateRequirement: AppUpdateRequirement): boolean {
-  const [isAnswered, setIsAnswered] = useState<boolean>(false);
-  const hasAsked = useRef<boolean>(false);
-  const isRecommended: boolean = updateRequirement === AppUpdateRequirement.RECOMMEND;
+  const [isAnswered, setIsAnswered] = useState(false);
+  const hasAsked = useRef(false);
+  const isRecommended = updateRequirement === AppUpdateRequirement.RECOMMEND;
 
   useEffect(() => {
     if (!isRecommended || hasAsked.current) {

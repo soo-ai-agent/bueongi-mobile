@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 
-const SPLASH_MINIMUM_MS: number = 3_000;
+const SPLASH_MINIMUM_MS = 3_000;
 
-export function useSplashDelay(): boolean {
+export function useSplashDelay() {
   const [isDone, setIsDone] = useState(false);
 
   useEffect(() => {
