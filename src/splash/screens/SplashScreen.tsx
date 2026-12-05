@@ -1,19 +1,27 @@
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { Image, Text, View } from "react-native";
 import { useFonts } from "expo-font";
 import * as ExpoSplashScreen from "expo-splash-screen";
 import { Jua_400Regular } from "@expo-google-fonts/jua";
 import { GowunDodum_400Regular } from "@expo-google-fonts/gowun-dodum";
+import { initializeAds } from "../../common/lib/ads/admob";
+import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
+import { useStyles } from "../../common/lib/theme";
+import { warmUpLocation } from "../../common/lib/userLocationManager";
+import { OnboardingStatus } from "../../onboarding/enums/onboardingStatus";
+import { useOnboardingStatus } from "../../onboarding/hooks/useOnboardingStatus";
 import { RetryNotice } from "../components/RetryNotice";
-import { AppInfoStatus } from "../enums/appInfo";
-import { StartupMessages } from "../enums/startup";
-import { useStartup } from "../hooks/useStartup";
+import { AppInfoStatus, AppUpdateRequirement } from "../enums/appInfo";
+import { GpsRegion, StartupMessages } from "../enums/startup";
+import { useGpsRegion } from "../hooks/useGpsRegion";
+import { useLoadAppInfo } from "../hooks/useLoadAppInfo";
+import { useSplashDelay } from "../hooks/useSplashDelay";
+import { useUpdateNotice } from "../hooks/useUpdateNotice";
+import { isAbroad } from "../services/region";
 import { getVersionLine } from "../services/versionLine";
 import type { StartupResult } from "../types/startup";
-import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 import { createStyles } from "./SplashScreen.styles";
 import { UpdateRequiredScreen } from "./UpdateRequiredScreen";
-import { useStyles } from "../../common/lib/theme";
 
 /**
  * 공식문서: 리소스를 가져오는 동안 스플래시 화면을 표시 상태로 유지하세요
@@ -23,12 +31,54 @@ void ExpoSplashScreen.preventAutoHideAsync();
 
 export function SplashScreen({ onReady }: { onReady: (startup: StartupResult) => void }) {
   const styles = useStyles(createStyles);
-  const { appInfo, isUserAbroad, isUpdateRequired, retry } = useStartup(onReady);
-  const isServerUnreachable: boolean = appInfo.status === AppInfoStatus.FAILED;
-  const versionLine: string = getVersionLine(appInfo);
+  const { appInfo, loadAppInfo } = useLoadAppInfo();
+  const { gpsRegion, recheckGpsRegion } = useGpsRegion();
+  const onboardingStatus = useOnboardingStatus();
+  const isSplashDelayDone = useSplashDelay();
+
+  const isAppInfoLoaded = appInfo.status === AppInfoStatus.SUCCESS;
+  const ipCountryCode = isAppInfoLoaded ? appInfo.ipCountryCode : "";
+  const updateRequirement = isAppInfoLoaded ? appInfo.updateRequirement : AppUpdateRequirement.NONE;
+
+  const isUserAbroad = isAbroad(gpsRegion, ipCountryCode);
+  const isUpdateRequired = updateRequirement === AppUpdateRequirement.FORCE;
+  const isUpdateNoticeAnswered = useUpdateNotice(updateRequirement);
+
+  const retry = useCallback(() => {
+    void loadAppInfo();
+    void recheckGpsRegion();
+  }, [loadAppInfo, recheckGpsRegion]);
+
+  useEffect(() => {
+    warmUpLocation();
+    initializeAds();
+  }, []);
+
+  useEffect(retry, [retry]);
+
+  useEffect(() => {
+    if (appInfo.status !== AppInfoStatus.SUCCESS) return;
+    if (isUpdateRequired) return;
+    if (!isUpdateNoticeAnswered) return;
+    if (gpsRegion === GpsRegion.CHECKING) return;
+    if (isUserAbroad) return;
+    if (onboardingStatus === OnboardingStatus.CHECKING) return;
+    if (!isSplashDelayDone) return;
+
+    onReady({
+      isOnboarded: onboardingStatus === OnboardingStatus.SEEN,
+      shouldAskLocation: gpsRegion === GpsRegion.NO_PERMISSION,
+    });
+  }, [
+    appInfo.status, isUpdateRequired, isUpdateNoticeAnswered, gpsRegion, isUserAbroad, onboardingStatus,
+    isSplashDelayDone, onReady,
+  ]);
+
+  const isServerUnreachable = appInfo.status === AppInfoStatus.FAILED;
+  const versionLine = getVersionLine(appInfo);
 
   const [hasLoadedFonts, fontLoadError] = useFonts({ Jua_400Regular, GowunDodum_400Regular });
-  const isFontSettled: boolean = hasLoadedFonts || fontLoadError !== null;
+  const isFontSettled = hasLoadedFonts || fontLoadError !== null;
 
   useEffect(() => {
     if (isFontSettled) {
