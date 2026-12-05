@@ -20,10 +20,26 @@ export default tseslint.config(
     rules: {
       ...reactHooks.configs.recommended.rules,
       "@typescript-eslint/no-require-imports": "off",
+      "@typescript-eslint/typedef": [
+        "error",
+        {
+          variableDeclaration: true,
+          variableDeclarationIgnoreFunction: true,
+          objectDestructuring: true,
+          memberVariableDeclaration: true,
+          parameter: true,
+          propertyDeclaration: true,
+        },
+      ],
+      "@typescript-eslint/explicit-function-return-type": ["error", { allowExpressions: true }],
       "react-refresh/only-export-components": [
         "warn",
         { allowConstantExport: true },
       ],
     },
+  },
+  {
+    files: ["**/*.styles.ts"],
+    rules: { "@typescript-eslint/typedef": "off" },
   },
 );

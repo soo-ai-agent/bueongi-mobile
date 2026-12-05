@@ -126,12 +126,17 @@ export const colors = { bg: "#0f172a", text: "#f8fafc" } as const;
 type ColorName = keyof typeof colors;
 ```
 
-## 추론에 맡긴다
+## 자료형 선언은 필수다
 
-- 초기값이나 함수 반환값으로 분명한 타입은 다시 적지 않는다. (`README.md` 규칙)
-- 직접 적는 곳은 함수의 매개변수와, 빈 배열처럼 초기값만으로는 타입을 알 수 없는 상태다.
+- 변수, 상수, 구조 분해, 함수의 매개변수와 반환 타입을 모두 적는다. 추론에 맡기지 않는다. (`README.md` 규칙,
+  `eslint` 의 `typedef`/`explicit-function-return-type` 이 검사한다)
+- 리터럴 타입이 아니라 일반 타입을 적는다(`3000` 이 아니라 `number`). enum 멤버는 그 enum 타입을 적는다.
+- 예외는 두 가지다: `StyleSheet.create` 로 만드는 `*.styles.ts` 의 `styles`, 그리고 콜백의 매개변수
+  (`items.map((item) => ...)`).
 
 ```ts
-const isReady = isAppInfoLoaded && isUpdateCleared;
+const SPLASH_MINIMUM_MS: number = 3_000;
+const isReady: boolean = isAppInfoLoaded && isUpdateCleared;
+const { steps, path }: RouteOption = routeOption;
 const [places, setPlaces] = useState<SavedPlace[]>([]);
 ```

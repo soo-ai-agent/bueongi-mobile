@@ -35,10 +35,16 @@ description: >-
 - 컴포넌트는 `function` 선언으로 쓴다. `React.FC` 는 쓰지 않는다.
 - props 는 매개변수 자리에서 구조 분해하고 타입을 그 자리에 적는다. 한 줄이 120자를 넘거나 다른 파일에서도
   쓰는 props 만 `interface` 로 뺀다.
-- 반환 타입은 추론에 맡긴다.
+- 반환 타입은 `ReactElement` 로 적는다.
 
 ```tsx
-export function StartupNotice({ title, body, children }: { title: string; body: string; children?: ReactNode }) {
+interface Props {
+  title: string;
+  body: string;
+  children?: ReactNode;
+}
+
+export function StartupNotice({ title, body, children }: Props): ReactElement {
   return (
     <View style={styles.notice}>
       <Text style={styles.title}>{title}</Text>
@@ -68,7 +74,9 @@ export function StartupNotice({ title, body, children }: { title: string; body: 
 ```tsx
 type PressableProps = ComponentProps<typeof Pressable>;
 
-export function RetryButton({ onRetry, ...rest }: Omit<PressableProps, "onPress"> & { onRetry: () => void }) {
+type Props = Omit<PressableProps, "onPress"> & { onRetry: () => void };
+
+export function RetryButton({ onRetry, ...rest }: Props): ReactElement {
   return <Pressable onPress={onRetry} {...rest} />;
 }
 ```
@@ -82,18 +90,18 @@ export function RetryButton({ onRetry, ...rest }: Omit<PressableProps, "onPress"
 
 ## 훅의 타입
 
-- **`useState`**: 초기값으로 타입이 정해지면 적지 않는다. 빈 배열처럼 초기값만으로 알 수 없을 때만 적는다.
+- **`useState`**: 타입 인자를 항상 적는다(`useState<boolean>(false)`).
   "아직 없음"은 `null` 대신 상태 enum 이나 판별 유니온으로 표현한다.
-- **`useRef`**: 뷰를 가리킬 때는 `useRef<View>(null)`, 렌더와 무관한 값을 들고 있을 때는 초기값을 준다
-  (`useRef(false)`).
-- **`useCallback`/`useMemo`**: 타입 인자를 적지 않는다. 함수의 매개변수 타입만 적는다.
+- **`useRef`**: 뷰를 가리킬 때는 `useRef<View>(null)`, 렌더와 무관한 값을 들고 있을 때도 타입 인자를 적는다
+  (`useRef<boolean>(false)`).
+- **`useCallback`/`useMemo`**: 넘기는 함수의 매개변수와 반환 타입을 적는다. `useMemo` 는 타입 인자도 적는다.
 - **`useEffect`**: 정리 함수만 반환한다. `async` 함수를 바로 넘기지 않고, 안에서 부르고 `void` 를 붙인다.
 - **의존성 배열은 속이지 않는다.** `exhaustive-deps` 경고를 주석으로 끄지 않는다. 값이 매번 새로 만들어져
   문제라면 그 값을 만드는 쪽을 고친다.
 
 ```ts
 const [places, setPlaces] = useState<SavedPlace[]>([]);
-const hasShownDialog = useRef(false);
+const hasShownDialog = useRef<boolean>(false);
 
 useEffect(() => {
   void loadAppInfo();
@@ -105,15 +113,21 @@ useEffect(() => {
 - 반환값은 **이름 붙은 객체**로 돌려준다. 받는 쪽에서 필요한 것만 꺼내 쓰고, 순서를 외울 필요가 없다.
 - 값 하나만 돌려주면 그 값을 그대로 돌려준다. 객체로 감싸지 않는다.
 - 튜플로 돌려줄 때는 `as const` 를 붙인다. 없으면 유니온 배열로 추론된다.
-- 반환 타입은 추론에 맡긴다. 여러 훅이 같은 모양을 돌려줘야 할 때만 타입에 이름을 붙인다.
+- 객체를 돌려주는 훅은 훅 파일에 `export interface` 로 반환 타입을 선언하고 반환 타입으로 적는다. 이름은 훅
+  이름에서 `use` 를 뗀 것이고, 이미 있는 이름과 겹치면 `State` 를 붙인다. 받는 쪽은 구조 분해에 그 타입을 적는다.
 - **훅에는 최소한만 담는다.** 훅은 상태와 부수 효과를 잇는 곳이다. React 없이 쓸 수 있는 판단과 계산은
   `services` 의 순수 함수로 뺀다. 순수 함수는 훅 없이 테스트된다.
 
 ```ts
-export function useOnboardingStatus() {
-  const [onboardingStatus, setOnboardingStatus] = useState(OnboardingStatus.CHECKING);
-  const markOnboardingSeen = useCallback(() => setOnboardingStatus(OnboardingStatus.SEEN), []);
-  return { onboardingStatus, markOnboardingSeen };
+export interface OnboardingStatusState {
+  onboardingStatus: OnboardingStatus;
+  finishOnboarding: () => void;
+}
+
+export function useOnboardingStatus(): OnboardingStatusState {
+  const [onboardingStatus, setOnboardingStatus] = useState<OnboardingStatus>(OnboardingStatus.CHECKING);
+  const finishOnboarding = (): void => setOnboardingStatus(OnboardingStatus.SEEN);
+  return { onboardingStatus, finishOnboarding };
 }
 ```
 

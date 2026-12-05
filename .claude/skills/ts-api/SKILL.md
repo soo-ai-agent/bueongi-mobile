@@ -109,19 +109,19 @@ try {
 
 ## react-query 훅의 타입
 
-- `queryFn` 의 반환 타입에서 `data` 타입이 추론된다. `useQuery<...>` 에 타입 인자를 직접 적지 않는다.
+- `useQuery` 결과를 구조 분해할 때는 `UseQueryResult<데이터 타입, Error>` 를 적는다.
 - `data` 는 응답이 오기 전에 `undefined` 다. 훅 안에서 빈 배열 같은 기본값으로 바꿔서 내보내고, 화면이
   `undefined` 를 검사하게 두지 않는다.
 - `error` 의 타입은 `Error` 다. 종류별로 다르게 보여줄 때는 `instanceof` 로 좁힌다.
 - 쿼리 키는 요청을 결정하는 값을 모두 담는다. 키에 빠진 값이 바뀌면 옛 결과가 그대로 보인다.
 
 ```ts
-const { data, isError, error } = useQuery({
+const { data, isError, error }: UseQueryResult<NativeDestination[], Error> = useQuery({
   queryKey: ["places", keyword],
   queryFn: () => searchPlaces(keyword),
 });
-const places = data ?? [];
-const isUnavailable = isError && error instanceof PlaceSearchUnavailableError;
+const places: NativeDestination[] = data ?? [];
+const isUnavailable: boolean = isError && error instanceof PlaceSearchUnavailableError;
 ```
 
 ## 테스트에서 API 를 대신하는 법
