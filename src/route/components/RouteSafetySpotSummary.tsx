@@ -1,9 +1,9 @@
 import type { ReactElement } from "react";
 import { Text, View } from "react-native";
-import { type RouteMarker, type SafetyItemName } from "../../common/types/types";
+import type { RouteMarker, SafetyItemName } from "../../common/types/types";
 import { styles } from "./RouteSafetySpotSummary.styles";
 import { MapMarkerType } from "../../common/enums/map";
-import { countSafetySpots, totalSafetySpots, type SafetySpotCount } from "../lib/safetySpotCounts";
+import { countSafetySpots, totalSafetySpots } from "../lib/safetySpotCounts";
 import { buildUnscoredItemsNotice } from "../lib/unscoredItemsNotice";
 
 interface Props {
@@ -15,9 +15,8 @@ interface Props {
 }
 
 export function RouteSafetySpotSummary({ markers, overlapPercent, sourceOrigin, sourceBasedOn, unscoredItems }: Props) {
-  const counts: SafetySpotCount[] = countSafetySpots(markers);
-  const safehouse: SafetySpotCount | undefined =
-    counts.find((spot) => spot.type === MapMarkerType.SAFEHOUSE);
+  const counts = countSafetySpots(markers);
+  const safehouse = counts.find((spot) => spot.type === MapMarkerType.SAFEHOUSE);
   const unscoredNotice = buildUnscoredItemsNotice(unscoredItems);
 
   const countCells: ReactElement[] = [];

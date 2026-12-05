@@ -1,23 +1,21 @@
 import { Pressable, Text, View } from "react-native";
 import { spacing } from "../../common/lib/theme";
-import { SafeAreaView, useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { KakaoMapView } from "../../map/components/KakaoMapView";
 import { MapBackButton } from "../components/MapBackButton";
 import { styles } from "./ConfirmLocationScreen.styles";
-
 import type { RootStackParamList } from "../../common/types/navigationTypes";
-import type { LatLng, NativeDestination } from "../../common/types/types";
 import { MapMarkerType } from "../../common/enums/map";
 import { MapBackButtonSize } from "../enums/mapBackButton";
+
 type Props = NativeStackScreenProps<RootStackParamList, "ConfirmLocation">;
 
 export function ConfirmLocationScreen({ navigation, route }: Props) {
-  const insets: EdgeInsets = useSafeAreaInsets();
-  const destination: NativeDestination = route.params.destination;
-  const manualOrigin: LatLng | undefined = route.params.manualOrigin;
+  const insets = useSafeAreaInsets();
+  const { destination, manualOrigin } = route.params;
 
-  const center: LatLng = { lat: destination.lat, lng: destination.lng };
+  const center = { lat: destination.lat, lng: destination.lng };
 
   return (
     <View style={styles.root}>

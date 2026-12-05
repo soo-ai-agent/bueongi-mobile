@@ -18,7 +18,8 @@ interface OffRouteRerouteParams {
   onRerouteFailed: () => void;
 }
 
-export function useOffRouteReroute({ destination, routePath, currentType, onRerouted, onRerouteFailed }: OffRouteRerouteParams) {
+export function useOffRouteReroute(params: OffRouteRerouteParams) {
+  const { destination, routePath, currentType, onRerouted, onRerouteFailed } = params;
   const offRouteSampleCountRef = useRef(0);
   const isRequestingRef = useRef(false);
   const lastRequestAtRef = useRef(0);

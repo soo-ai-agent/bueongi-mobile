@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { Image, Text, View } from "react-native";
 import type { NativeAd } from "react-native-google-mobile-ads";
-import { getAdMob, type AdMobModule } from "../../common/lib/ads/admob";
+import { getAdMob } from "../../common/lib/ads/admob";
 import { pickAdUnitId } from "../../common/lib/ads/adUnit";
 import { styles } from "./NativeAdCard.styles";
+
 export function NativeAdCard({ admobNativeId }: { admobNativeId: string }) {
-  const admob: AdMobModule | undefined = getAdMob();
+  const admob = getAdMob();
   let adUnitId = "";
   if (admob) {
     adUnitId = pickAdUnitId(admobNativeId, admob.TestIds.NATIVE);
@@ -13,7 +14,7 @@ export function NativeAdCard({ admobNativeId }: { admobNativeId: string }) {
   const [nativeAd, setNativeAd] = useState<NativeAd>();
 
   useEffect(() => {
-    if (!admob || adUnitId.length === 0) {
+    if (!admob || adUnitId === "") {
       return;
     }
     let isCancelled = false;
@@ -37,8 +38,7 @@ export function NativeAdCard({ admobNativeId }: { admobNativeId: string }) {
     };
   }, [admob, adUnitId]);
 
-  // AdMob 모듈이 없는 빌드(Expo Go)나 광고 단위 미설정(배포)에서는 빈 지면도 잡지 않는다.
-  if (!admob || !adUnitId) {
+  if (!admob || adUnitId === "") {
     return <></>;
   }
   if (!nativeAd) {

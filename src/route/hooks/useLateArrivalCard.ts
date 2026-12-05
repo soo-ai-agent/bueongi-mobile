@@ -17,7 +17,9 @@ export interface LateArrivalCardState {
   handleLateArrivalNotify: () => Promise<void>;
 }
 
-export function useLateArrivalCard({ initialEtaMinutes, destinationName, shareUrl }: LateArrivalCardParams): LateArrivalCardState {
+export function useLateArrivalCard({
+  initialEtaMinutes, destinationName, shareUrl
+}: LateArrivalCardParams): LateArrivalCardState {
   const [isLateArrivalCardOpen, setIsLateArrivalCardOpen] = useState(false);
   const navigationStartedAtRef = useRef(Date.now());
   const isClosedRef = useRef(false);

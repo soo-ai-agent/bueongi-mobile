@@ -20,7 +20,9 @@ export function useRouteComparison(
   goToPlaceSearch: () => void,
 ) {
   const { destination, commitRecent, clearSelected } = useSelectedDestination(params.destination);
-  const { origin, isOriginLoading, originError, requestOrigin, applyManualOrigin } = useOriginRequest(params.manualOrigin);
+  const {
+    origin, isOriginLoading, originError, requestOrigin, applyManualOrigin
+  } = useOriginRequest(params.manualOrigin);
   const [previewType, setPreviewType] = useState(RouteType.SAFE);
   const { sheetHeight, measureSheet } = useSheetInset();
 

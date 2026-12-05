@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { Pressable, Text, View } from "react-native";
-import { type RouteOption } from "../../common/types/types";
+import type { RouteOption } from "../../common/types/types";
 import { countSafetySpots } from "../lib/safetySpotCounts";
 import { styles } from "./RouteOptionCard.styles";
 

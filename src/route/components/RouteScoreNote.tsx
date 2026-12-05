@@ -1,10 +1,10 @@
 import type { ReactElement } from "react";
 import { Pressable, Text, View } from "react-native";
 import { RouteScoreMessages } from "../enums/routeScore";
-import { useExpanded, type Expanded } from "../hooks/useExpanded";
+import { useExpanded } from "../hooks/useExpanded";
 import { styles } from "./RouteScoreNote.styles";
 
-const RULES: RouteScoreMessages[] = [
+const RULES = [
   RouteScoreMessages.DENSITY,
   RouteScoreMessages.SATURATION,
   RouteScoreMessages.DETOUR_BUDGET,
@@ -12,7 +12,7 @@ const RULES: RouteScoreMessages[] = [
 ];
 
 export function RouteScoreNote() {
-  const note: Expanded = useExpanded();
+  const note = useExpanded();
 
   const ruleBullets: ReactElement[] = [];
   for (const rule of RULES) {

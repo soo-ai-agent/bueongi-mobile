@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { colors, spacing } from "../../common/lib/theme";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
-import { SafeAreaView, useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { KakaoMapView } from "../../map/components/KakaoMapView";
 import { MapBackButton } from "../components/MapBackButton";
@@ -11,13 +11,13 @@ import { styles } from "./RouteComparisonScreen.styles";
 import { useRouteComparison } from "../hooks/useRouteComparison";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { RouteScoreNote } from "../components/RouteScoreNote";
-import { useMarkerCard, type MarkerCard } from "../hooks/useMarkerCard";
+import { useMarkerCard } from "../hooks/useMarkerCard";
 
 type Props = NativeStackScreenProps<RootStackParamList, "RouteComparison">;
 
 export function RouteComparisonScreen({ navigation, route }: Props) {
-  const insets: EdgeInsets = useSafeAreaInsets();
-  const markerCard: MarkerCard = useMarkerCard();
+  const insets = useSafeAreaInsets();
+  const markerCard = useMarkerCard();
   const {
     destination, origin, isOriginLoading, originError, requestOrigin, routeOptions, isRoutesLoading,
     routesError, reload, previewType, selectPreviewType, previewRoute, mapCenter, currentPosition,

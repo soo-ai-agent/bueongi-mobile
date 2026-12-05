@@ -3,11 +3,7 @@ import { Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { styles } from "./MissingDestination.styles";
 
-interface Props {
-  action: ReactNode;
-}
-
-export function MissingDestination({ action }: Props) {
+export function MissingDestination({ action }: { action: ReactNode }) {
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
       <Text style={styles.emoji}>📍</Text>
