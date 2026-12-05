@@ -50,6 +50,30 @@ Expo와 React Native로 구현한 네이티브 앱입니다. 사용자 화면은
   `types`, `enums`로만 가져옵니다.
 - 아이콘/스플래시: `assets/`(부엉이 브랜드, `app.json`에 배선)에 있습니다.
 
+## 에이전트 스킬
+
+에이전트가 이 저장소에서 코드를 쓰거나 고치거나 리뷰할 때 `.claude/skills` 의 스킬을 함께 적용합니다. 스킬과 이
+문서가 어긋나면 이 문서를 따릅니다.
+
+| 스킬                         | 맡는 일                                                                |
+|------------------------------|------------------------------------------------------------------------|
+| `agentic-coding`             | 일하는 순서, 확인, 보고                                                |
+| `principle-simplicity`       | 쉬운 낱말, 한 개념 한 낱말, 불필요한 분기와 주석 줄이기                |
+| `frontend-fundamentals`      | 변경하기 쉬운 코드의 4가지 기준(가독성, 예측 가능성, 응집도, 결합도)   |
+| `ts-types`                   | 타입 선언: `unknown`, `type`/`interface`, enum, `Record`               |
+| `ts-narrowing`               | 분기에서 타입 좁히기, 판별 유니온, `never` 검사                        |
+| `ts-generics`                | 제네릭, 유틸리티 타입, 조건부 타입                                     |
+| `ts-api`                     | 서버 통신: `api.get`/`post`/`put`/`delete`, DTO, 오류 클래스           |
+| `ts-react`                   | 컴포넌트와 훅의 타입, 상태 위치                                        |
+| `ts-project`                 | 타입 검사, tsconfig, 타입 파일 위치                                    |
+| `vercel-react-native-skills` | React Native/Expo 성능과 UI 패턴: 목록, 애니메이션, 내비게이션, 렌더링 |
+
+- `vercel-react-native-skills` 는 `npx skills add https://github.com/vercel-labs/agent-skills --skill
+  vercel-react-native-skills` 로 설치했습니다. 원본은 `.agents/skills` 에 있고 `.claude/skills` 에는 링크가 있으며,
+  설치한 버전은 `skills-lock.json` 에 기록됩니다.
+- 이 스킬이 권하는 라이브러리(FlashList, expo-image, Reanimated 등)는 설치되어 있지 않으면 바로 도입하지 않습니다.
+  의존성 추가는 먼저 사용자에게 묻습니다.
+
 ## EAS 빌드(클라우드)
 
 - CI: `.github/workflows/mobile-build.yml`(수동 실행)입니다. 사전에 Expo 계정, `npx eas init`, 저장소 Secret

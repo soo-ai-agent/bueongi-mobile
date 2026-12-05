@@ -3,7 +3,8 @@ name: ts-react
 description: >-
   React/React Native 컴포넌트와 훅의 타입 규칙 - props 와 children, 스타일과 이벤트 핸들러, useState/useRef/
   useCallback/useEffect 의 타입, 커스텀 훅의 반환 모양, 상태를 어디에 둘지. 화면, 컴포넌트, 훅을 만들거나 고칠
-  때 사용한다. 서버 통신은 ts-api, 제네릭 컴포넌트의 타입 연산은 ts-generics 가 맡는다.
+  때 사용한다. 서버 통신은 ts-api, 제네릭 컴포넌트의 타입 연산은 ts-generics, React Native 성능과 UI 패턴은
+  vercel-react-native-skills 가 맡는다.
 ---
 
 # React: 컴포넌트와 훅의 타입
