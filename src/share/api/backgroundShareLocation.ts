@@ -2,8 +2,8 @@ import * as Location from "expo-location";
 import * as TaskManager from "expo-task-manager";
 import { loadActiveShare, clearActiveShare } from "./shareStorage";
 import { updateShareLocation, ShareExpiredError, SHARE_LOCATION_INTERVAL_MS } from "./share";
-import type { CreateShareResponse } from "../types/share";
-const BACKGROUND_SHARE_LOCATION_TASK: string = "bueongi-share-location";
+const BACKGROUND_SHARE_LOCATION_TASK = "bueongi-share-location";
+const SHARE_DISTANCE_INTERVAL_METERS = 5;
 
 interface LocationTaskData {
   /** expo-task-manager 위치 이벤트 규격 — 위치 배열이 없는 이벤트가 올 수 있다. */
@@ -16,12 +16,12 @@ export function defineBackgroundShareLocationTask(): void {
       if (error) {
         return;
       }
-      const locations: Location.LocationObject[] = data?.locations ?? [];
+      const locations = data?.locations ?? [];
       if (locations.length === 0) {
         return;
       }
-      const latest: Location.LocationObject = locations[locations.length - 1];
-      const share: CreateShareResponse | undefined = await loadActiveShare();
+      const latest = locations[locations.length - 1];
+      const share = await loadActiveShare();
       if (!share) {
         await stopBackgroundShareLocation();
         return;
@@ -43,13 +43,13 @@ export function defineBackgroundShareLocationTask(): void {
 }
 export async function requestBackgroundShareLocationPermission(): Promise<boolean> {
   try {
-    const isForegroundGranted: boolean =
+    const isForegroundGranted =
       (await Location.getForegroundPermissionsAsync()).status ===
       Location.PermissionStatus.GRANTED;
     if (!isForegroundGranted) {
       return false;
     }
-    const isBackgroundGranted: boolean =
+    const isBackgroundGranted =
       (await Location.requestBackgroundPermissionsAsync()).status ===
       Location.PermissionStatus.GRANTED;
     return isBackgroundGranted;
@@ -59,12 +59,12 @@ export async function requestBackgroundShareLocationPermission(): Promise<boolea
 }
 export async function startBackgroundShareLocation(): Promise<boolean> {
   try {
-    const isBackgroundGranted: boolean =
+    const isBackgroundGranted =
       (await Location.getBackgroundPermissionsAsync()).status === Location.PermissionStatus.GRANTED;
     if (!isBackgroundGranted) {
       return false;
     }
-    const hasAlreadyStarted: boolean = await Location.hasStartedLocationUpdatesAsync(
+    const hasAlreadyStarted = await Location.hasStartedLocationUpdatesAsync(
       BACKGROUND_SHARE_LOCATION_TASK,
     );
     if (hasAlreadyStarted) {
@@ -73,7 +73,7 @@ export async function startBackgroundShareLocation(): Promise<boolean> {
     await Location.startLocationUpdatesAsync(BACKGROUND_SHARE_LOCATION_TASK, {
       accuracy: Location.Accuracy.Balanced,
       timeInterval: SHARE_LOCATION_INTERVAL_MS,
-      distanceInterval: 5,
+      distanceInterval: SHARE_DISTANCE_INTERVAL_METERS,
       pausesUpdatesAutomatically: false,
       showsBackgroundLocationIndicator: true,
       foregroundService: {
@@ -88,7 +88,7 @@ export async function startBackgroundShareLocation(): Promise<boolean> {
 }
 export async function stopBackgroundShareLocation(): Promise<void> {
   try {
-    const hasStarted: boolean = await Location.hasStartedLocationUpdatesAsync(
+    const hasStarted = await Location.hasStartedLocationUpdatesAsync(
       BACKGROUND_SHARE_LOCATION_TASK,
     );
     if (hasStarted) {

@@ -2,10 +2,8 @@ import type { LatLng } from "../../common/types/types";
 import { SHARE_LOCATION_INTERVAL_MS, ShareExpiredError, updateShareLocation } from "../api/share";
 import type { ShareRemaining } from "../types/share";
 
-type LocationProvider = () => LatLng;
-
 export interface ShareLocationLoopOptions {
-  getLocation: LocationProvider;
+  getLocation: () => LatLng;
   ownerSecret: string;
   getRemaining: () => ShareRemaining;
   onExpired: () => void;
@@ -16,8 +14,8 @@ export interface ShareLocationLoopHandle {
   stop: () => void;
 }
 export function startShareLocationLoop(token: string, options: ShareLocationLoopOptions): ShareLocationLoopHandle {
-  let isStopped: boolean = false;
-  let timer: NodeJS.Timeout | undefined;
+  let isStopped = false;
+  let timer: ReturnType<typeof setInterval> | undefined;
 
   const stop = () => {
     if (isStopped) {
@@ -34,20 +32,8 @@ export function startShareLocationLoop(token: string, options: ShareLocationLoop
     if (isStopped) {
       return;
     }
-    let location: LatLng;
     try {
-      location = options.getLocation();
-    } catch {
-      return;
-    }
-    let remaining: ShareRemaining | undefined;
-    try {
-      remaining = options.getRemaining();
-    } catch {
-      remaining = undefined;
-    }
-    try {
-      await updateShareLocation(token, location, options.ownerSecret, remaining);
+      await updateShareLocation(token, options.getLocation(), options.ownerSecret, options.getRemaining());
     } catch (error) {
       if (isStopped) {
         return;

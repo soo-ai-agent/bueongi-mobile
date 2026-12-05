@@ -7,7 +7,10 @@ import type {
 } from "../types/dto";
 import { ShareExpiresHours } from "../enums/share";
 import type { CreateShareResponse, ShareRemaining, ShareRoute } from "../types/share";
-export const SHARE_LOCATION_INTERVAL_MS: number = 5000;
+export const SHARE_LOCATION_INTERVAL_MS = 5000;
+const NOT_FOUND_STATUS = 404;
+const MAX_LATITUDE = 90;
+const MAX_LONGITUDE = 180;
 
 export class ShareExpiredError extends Error {
   constructor(message = "공유가 만료되었거나 토큰이 없습니다") {
@@ -20,7 +23,7 @@ export function isShareExpired(share: { expiresAt?: string }, nowMs: number = Da
   if (!share.expiresAt) {
     return false;
   }
-  const parsed: number = Date.parse(share.expiresAt);
+  const parsed = Date.parse(share.expiresAt);
   return Number.isFinite(parsed) && parsed <= nowMs;
 }
 
@@ -29,12 +32,12 @@ function isOkStatus(status: number): boolean {
 }
 
 /** 공유 API 는 404 를 "만료"라는 값으로 읽어야 해서, 비2xx 도 응답으로 받아 직접 분기한다. */
-function postShare(path: string, body: object): Promise<AxiosResponse<unknown>> {
-  return httpClient.post<unknown>(path, body, { validateStatus: () => true });
+function postShare<ResponseDto = unknown>(path: string, body: object): Promise<AxiosResponse<ResponseDto>> {
+  return httpClient.post<ResponseDto>(path, body, { validateStatus: () => true });
 }
 
 function resolveToken(token: string): string {
-  const trimmed: string = token.trim();
+  const trimmed = token.trim();
   if (!trimmed) {
     throw new Error("위치 공유 토큰이 없습니다");
   }
@@ -43,15 +46,15 @@ function resolveToken(token: string): string {
 
 export async function createShare(expiresInHours: ShareExpiresHours, etaSeconds: number): Promise<CreateShareResponse> {
   const body: CreateShareRequestDto = { expires_in_hours: expiresInHours };
-  const eta: number = Math.round(etaSeconds);
+  const eta = Math.round(etaSeconds);
   if (eta > 0) {
     body.eta_seconds = eta;
   }
-  const response = await postShare("/share/create", body);
+  const response = await postShare<CreateShareResponseDto>("/share/create", body);
   if (!isOkStatus(response.status)) {
     throw new Error(`공유 생성 실패: ${response.status}`);
   }
-  const dto = response.data as CreateShareResponseDto;
+  const dto = response.data;
   return {
     token: dto.token, ownerSecret: dto.owner_secret, shareUrl: dto.share_url,
     expiresAt: dto.expires_at
@@ -63,23 +66,23 @@ export async function updateShareLocation(
   ownerSecret: string,
   remaining?: ShareRemaining,
 ): Promise<void> {
-  const shareToken: string = resolveToken(token);
-  if (Math.abs(location.lat) > 90 || Math.abs(location.lng) > 180) {
+  const shareToken = resolveToken(token);
+  if (Math.abs(location.lat) > MAX_LATITUDE || Math.abs(location.lng) > MAX_LONGITUDE) {
     throw new Error("위치 갱신에 유효한 좌표가 필요합니다");
   }
   const body: UpdateShareLocationRequestDto = {
     lat: location.lat, lng: location.lng, owner_secret: ownerSecret
   };
-  const remainingMeters: number = remaining?.remainingMeters ?? 0;
+  const remainingMeters = remaining?.remainingMeters ?? 0;
   if (remainingMeters > 0) {
     body.remaining_meters = remainingMeters;
   }
-  const remainingSeconds: number = remaining?.remainingSeconds ?? 0;
+  const remainingSeconds = remaining?.remainingSeconds ?? 0;
   if (remainingSeconds > 0) {
     body.remaining_seconds = remainingSeconds;
   }
   const response = await postShare(`/share/${encodeURIComponent(shareToken)}/location`, body);
-  if (response.status === 404) {
+  if (response.status === NOT_FOUND_STATUS) {
     throw new ShareExpiredError();
   }
   if (!isOkStatus(response.status)) {
@@ -87,7 +90,7 @@ export async function updateShareLocation(
   }
 }
 export async function saveShareRoute(token: string, ownerSecret: string, route: ShareRoute): Promise<void> {
-  const shareToken: string = resolveToken(token);
+  const shareToken = resolveToken(token);
   const markers: ShareRouteMarkerRequestDto[] = [];
   for (const marker of route.safetySpotMarkers) {
     markers.push({
@@ -105,7 +108,7 @@ export async function saveShareRoute(token: string, ownerSecret: string, route: 
     type: route.type,
   };
   const response = await postShare(`/share/${encodeURIComponent(shareToken)}/route`, body);
-  if (response.status === 404) {
+  if (response.status === NOT_FOUND_STATUS) {
     throw new ShareExpiredError();
   }
   if (!isOkStatus(response.status)) {
@@ -113,23 +116,22 @@ export async function saveShareRoute(token: string, ownerSecret: string, route: 
   }
 }
 export async function endShare(token: string, ownerSecret: string): Promise<void> {
-  const shareToken: string = resolveToken(token);
+  const shareToken = resolveToken(token);
   const response = await postShare(`/share/${encodeURIComponent(shareToken)}/end`, {
     owner_secret: ownerSecret,
   });
-  if (!isOkStatus(response.status) && response.status !== 404) {
+  if (!isOkStatus(response.status) && response.status !== NOT_FOUND_STATUS) {
     throw new Error(`공유 종료 실패: ${response.status}`);
   }
 }
 
 export async function getShareWatching(token: string, ownerSecret: string): Promise<boolean> {
-  const shareToken: string = resolveToken(token);
-  const response = await postShare(`/share/${encodeURIComponent(shareToken)}/watching`, {
+  const shareToken = resolveToken(token);
+  const response = await postShare<ShareWatchingResponseDto>(`/share/${encodeURIComponent(shareToken)}/watching`, {
     owner_secret: ownerSecret,
   });
   if (!isOkStatus(response.status)) {
     return false;
   }
-  const dto = response.data as ShareWatchingResponseDto;
-  return dto.watching;
+  return response.data.watching;
 }

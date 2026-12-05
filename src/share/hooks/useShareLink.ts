@@ -4,23 +4,17 @@ import { loadActiveShare, saveActiveShare, clearActiveShare } from "../api/share
 import { ShareExpiresHours, ShareStatus } from "../enums/share";
 import type { CreateShareResponse } from "../types/share";
 
-export interface ShareLink {
-  activeShare: CreateShareResponse | undefined;
-  /** OK · FAILED · EXPIRED 만 낸다 — 전송 지연(DELAYED)은 조립 훅이 얹는다. */
-  linkStatus: ShareStatus;
-  renewAfterExpiry: (dead: CreateShareResponse) => Promise<void>;
-}
+const SECONDS_PER_MINUTE = 60;
 
-/** 공유 링크 확보 하나만 책임진다 — 저장분 복구, 새로 생성, 만료 전 404 승계. */
-export function useShareLink(etaMinutes: number): ShareLink {
+export function useShareLink(etaMinutes: number) {
   const [activeShare, setActiveShare] = useState<CreateShareResponse>();
-  const [linkStatus, setLinkStatus] = useState<ShareStatus>(ShareStatus.OK);
+  const [linkStatus, setLinkStatus] = useState(ShareStatus.OK);
   const initialEtaMinutesRef = useRef(etaMinutes);
 
   useEffect(() => {
-    let isCancelled: boolean = false;
+    let isCancelled = false;
     const ensureShare = async () => {
-      const existing: CreateShareResponse | undefined = await loadActiveShare();
+      const existing = await loadActiveShare();
       if (isCancelled) {
         return;
       }
@@ -29,10 +23,7 @@ export function useShareLink(etaMinutes: number): ShareLink {
         return;
       }
       try {
-        const created: CreateShareResponse = await createShare(
-          ShareExpiresHours.ONE,
-          initialEtaMinutesRef.current * 60,
-        );
+        const created = await createShare(ShareExpiresHours.ONE, initialEtaMinutesRef.current * SECONDS_PER_MINUTE);
         if (isCancelled) {
           return;
         }
@@ -51,17 +42,14 @@ export function useShareLink(etaMinutes: number): ShareLink {
   }, []);
 
   /** 세션은 서버 메모리에만 있어 재시작하면 지워진다 — 만료 전 404 면 새 링크로 이어 간다. */
-  const renewAfterExpiry = useCallback(async (dead: CreateShareResponse): Promise<void> => {
+  const renewAfterExpiry = useCallback(async (dead: CreateShareResponse) => {
     if (isShareExpired(dead)) {
       setLinkStatus(ShareStatus.EXPIRED);
       return;
     }
     await clearActiveShare();
     try {
-      const created: CreateShareResponse = await createShare(
-        ShareExpiresHours.ONE,
-        initialEtaMinutesRef.current * 60,
-      );
+      const created = await createShare(ShareExpiresHours.ONE, initialEtaMinutesRef.current * SECONDS_PER_MINUTE);
       setActiveShare(created);
       await saveActiveShare(created);
     } catch {

@@ -25,7 +25,6 @@ export interface ShareRouteMarkerRequestDto {
 
 export interface CreateShareRequestDto {
   expires_in_hours: ShareExpiresHours;
-  /** 0 이하면 키 생략 — 요청 와이어 규격. */
   eta_seconds?: number;
 }
 
@@ -33,9 +32,7 @@ export interface UpdateShareLocationRequestDto {
   lat: number;
   lng: number;
   owner_secret: string;
-  /** 0 이하면 키 생략 — 요청 와이어 규격. */
   remaining_meters?: number;
-  /** 0 이하면 키 생략 — 요청 와이어 규격. */
   remaining_seconds?: number;
 }
 
