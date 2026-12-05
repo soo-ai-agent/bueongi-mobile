@@ -1,22 +1,14 @@
-import { useCallback, useEffect } from "react";
+import { useEffect } from "react";
 import { Image, Text, View } from "react-native";
 import { useFonts } from "expo-font";
 import * as ExpoSplashScreen from "expo-splash-screen";
 import { Jua_400Regular } from "@expo-google-fonts/jua";
 import { GowunDodum_400Regular } from "@expo-google-fonts/gowun-dodum";
-import { initializeAds } from "../../common/lib/ads/admob";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
-import { warmUpLocation } from "../../common/lib/userLocationManager";
 import { RetryButton } from "../components/RetryButton";
 import { StartupNotice } from "../components/StartupNotice";
-import { AppInfoStatus, AppUpdateRequirement } from "../enums/appInfo";
-import { GpsRegion, StartupMessages } from "../enums/startup";
-import { useGpsRegion } from "../hooks/useGpsRegion";
-import { useLoadAppInfo } from "../hooks/useLoadAppInfo";
-import { useSplashDelay } from "../hooks/useSplashDelay";
-import { useUpdateNotice } from "../hooks/useUpdateNotice";
-import { isAbroad } from "../services/region";
-import { getVersionLine } from "../services/versionLine";
+import { StartupMessages } from "../enums/startup";
+import { useStartup } from "../hooks/useStartup";
 import type { StartupResult } from "../types/startup";
 import { styles } from "./SplashScreen.styles";
 import { UpdateRequiredScreen } from "./UpdateRequiredScreen";
@@ -28,51 +20,9 @@ import { UpdateRequiredScreen } from "./UpdateRequiredScreen";
 void ExpoSplashScreen.preventAutoHideAsync();
 
 export function SplashScreen({ onReady }: { onReady: (startup: StartupResult) => void }) {
-  const { appInfo, loadAppInfo } = useLoadAppInfo();
-  const { gpsRegion, recheckGpsRegion } = useGpsRegion();
-  const isSplashDelayDone = useSplashDelay();
-
-  const isAppInfoLoaded = appInfo.status === AppInfoStatus.SUCCESS;
-  const ipCountryCode = isAppInfoLoaded ? appInfo.ipCountryCode : "";
-  const updateRequirement = isAppInfoLoaded ? appInfo.updateRequirement : AppUpdateRequirement.NONE;
-
-  const isUserAbroad = isAbroad(gpsRegion, ipCountryCode);
-  const isUpdateRequired = updateRequirement === AppUpdateRequirement.FORCE;
-  const isUpdateCleared = useUpdateNotice(updateRequirement);
-  const isRegionAllowed = gpsRegion !== GpsRegion.CHECKING && !isUserAbroad;
-
-  const retry = useCallback(() => {
-    void loadAppInfo();
-    void recheckGpsRegion();
-  }, [loadAppInfo, recheckGpsRegion]);
-
-  useEffect(() => {
-    warmUpLocation();
-    initializeAds();
-  }, []);
-
-  useEffect(retry, [retry]);
-
-  const isReady = isAppInfoLoaded && isUpdateCleared && isRegionAllowed && isSplashDelayDone;
-  const shouldAskLocation = gpsRegion === GpsRegion.NO_PERMISSION;
-
-  useEffect(() => {
-    if (isReady) {
-      onReady({ shouldAskLocation });
-    }
-  }, [isReady, shouldAskLocation, onReady]);
-
-  const isServerUnreachable = appInfo.status === AppInfoStatus.FAILED;
+  const { isUpdateRequired, isUserAbroad, isServerUnreachable, waitingMessage, versionLine, retry } =
+    useStartup(onReady);
   const isBlocked = isUserAbroad || isServerUnreachable;
-
-  let waitingMessage = StartupMessages.STARTING_SOON;
-  if (gpsRegion === GpsRegion.CHECKING) {
-    waitingMessage = StartupMessages.CHECKING_LOCATION;
-  }
-  if (appInfo.status === AppInfoStatus.LOADING) {
-    waitingMessage = StartupMessages.CONNECTING_SERVER;
-  }
-  const versionLine = getVersionLine(appInfo);
 
   const [hasLoadedFonts, fontLoadError] = useFonts({ Jua_400Regular, GowunDodum_400Regular });
   const isFontSettled = hasLoadedFonts || fontLoadError !== null;
