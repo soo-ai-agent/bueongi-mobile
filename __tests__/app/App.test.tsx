@@ -30,9 +30,6 @@ jest.mock("../../src/common/lib/userLocationManager", () => ({
 jest.mock("../../src/common/lib/ads/admob", () => ({
   initializeAds: () => undefined,
 }));
-jest.mock("../../src/common/lib/clientId", () => ({
-  loadClientId: () => Promise.resolve("test-client-id"),
-}));
 jest.mock("../../src/onboarding/api/onboardingStorage", () => ({
   hasSeenOnboarding: () => mockOnboardingRead,
 }));
@@ -50,9 +47,6 @@ jest.mock("../../src/splash/screens/UpdateRequiredScreen", () => ({
     mockIsUpdateRequiredShown = true;
     return null;
   },
-}));
-jest.mock("../../src/share/api/backgroundShareLocation", () => ({
-  defineBackgroundShareLocationTask: () => undefined,
 }));
 jest.mock("expo-splash-screen", () => ({
   preventAutoHideAsync: () => Promise.resolve(),

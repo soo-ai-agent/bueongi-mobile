@@ -1,4 +1,6 @@
 import { useCallback, useEffect } from "react";
+import { initializeAds } from "../../common/lib/ads/admob";
+import { warmUpLocation } from "../../common/lib/userLocationManager";
 import { useOnboardingStatus } from "../../onboarding/hooks/useOnboardingStatus";
 import { AppInfoStatus, AppUpdateRequirement } from "../enums/appInfo";
 import { GpsRegion } from "../enums/startup";
@@ -29,6 +31,11 @@ export function useStartup(onReady: (startup: StartupResult) => void) {
     void loadAppInfo();
     void recheckGpsRegion();
   }, [loadAppInfo, recheckGpsRegion]);
+
+  useEffect(() => {
+    warmUpLocation();
+    initializeAds();
+  }, []);
 
   useEffect(retry, [retry]);
 
