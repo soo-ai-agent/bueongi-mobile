@@ -15,6 +15,10 @@ import { createStyles } from "./SplashScreen.styles";
 import { UpdateRequiredScreen } from "./UpdateRequiredScreen";
 import { useStyles } from "../../common/lib/theme";
 
+/**
+ * 공식문서: 리소스를 가져오는 동안 스플래시 화면을 표시 상태로 유지하세요
+ * https://docs.expo.dev/versions/v54.0.0/sdk/splash-screen/#splashscreenpreventautohideasync
+ */
 void ExpoSplashScreen.preventAutoHideAsync();
 
 interface Props {
