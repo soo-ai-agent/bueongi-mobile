@@ -44,7 +44,7 @@ jest.mock("../../src/app/Router", () => ({
     return null;
   },
 }));
-jest.mock("../../src/splash/components/UpdateRequiredScreen", () => ({
+jest.mock("../../src/splash/screens/UpdateRequiredScreen", () => ({
   UpdateRequiredScreen: (props: { onOpenStore: () => void }) => {
     mockUpdateRequiredProps = props;
     return null;
