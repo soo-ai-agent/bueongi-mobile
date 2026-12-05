@@ -29,9 +29,6 @@ export function SplashScreen({ onReady }: { onReady: (startup: StartupResult) =>
     if (isFontSettled) {
       void ExpoSplashScreen.hideAsync();
     }
-    return () => {
-      void ExpoSplashScreen.hideAsync();
-    };
   }, [isFontSettled]);
 
   if (startupState === StartupState.UPDATE_REQUIRED) {
