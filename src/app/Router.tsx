@@ -1,4 +1,3 @@
-import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
 import { LocationPermissionScreen } from "../onboarding/screens/LocationPermissionScreen";
@@ -14,7 +13,6 @@ import { RouteDetailScreen } from "../route/screens/RouteDetailScreen";
 import { NavigationScreen } from "../route/screens/NavigationScreen";
 import { AppLegalScreen } from "../legal/screens/AppLegalScreen";
 
-import { useColors } from "../common/lib/theme";
 import type { RootStackParamList } from "../common/types/navigationTypes";
 
 /** [Native Stack Navigator]
@@ -35,37 +33,33 @@ export function Router({
   onLocationDone: () => void;
   onComplete: () => void;
 }) {
-  const colors = useColors();
   return (
-    <NavigationContainer>
-      <Stack.Navigator
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: colors.bg },
-          animation: "none",
-        }}
-      >
-        {shouldAskLocation ? (
-          <Stack.Screen name="LocationPermission">
-            {() => <LocationPermissionScreen onDone={onLocationDone} />}
-          </Stack.Screen>
-        ) : !isOnboarded ? (
-          <Stack.Screen name="Onboarding">{() => <OnboardingScreen onComplete={onComplete} />}</Stack.Screen>
-        ) : (
-          <>
-            <Stack.Screen name="Home" component={HomeScreen} />
-            <Stack.Screen name="Navigation" component={NavigationScreen} />
-            <Stack.Screen name="Guardians" component={GuardianScreen} />
-            <Stack.Screen name="SavedPlaces" component={SavedPlacesScreen} />
-            <Stack.Screen name="AppLegal" component={AppLegalScreen} />
-            <Stack.Screen name="Arrived" component={ArrivalCompleteScreen} />
-            <Stack.Screen name="ConfirmLocation" component={ConfirmLocationScreen} />
-            <Stack.Screen name="PlaceSearch" component={PlaceSearchScreen} />
-            <Stack.Screen name="RouteComparison" component={RouteComparisonScreen} />
-            <Stack.Screen name="RouteDetail" component={RouteDetailScreen} />
-          </>
-        )}
-      </Stack.Navigator>
-    </NavigationContainer>
+    <Stack.Navigator
+      screenOptions={{
+        headerShown: false,
+        animation: "none",
+      }}
+    >
+      {shouldAskLocation ? (
+        <Stack.Screen name="LocationPermission">
+          {() => <LocationPermissionScreen onDone={onLocationDone} />}
+        </Stack.Screen>
+      ) : !isOnboarded ? (
+        <Stack.Screen name="Onboarding">{() => <OnboardingScreen onComplete={onComplete} />}</Stack.Screen>
+      ) : (
+        <>
+          <Stack.Screen name="Home" component={HomeScreen} />
+          <Stack.Screen name="Navigation" component={NavigationScreen} />
+          <Stack.Screen name="Guardians" component={GuardianScreen} />
+          <Stack.Screen name="SavedPlaces" component={SavedPlacesScreen} />
+          <Stack.Screen name="AppLegal" component={AppLegalScreen} />
+          <Stack.Screen name="Arrived" component={ArrivalCompleteScreen} />
+          <Stack.Screen name="ConfirmLocation" component={ConfirmLocationScreen} />
+          <Stack.Screen name="PlaceSearch" component={PlaceSearchScreen} />
+          <Stack.Screen name="RouteComparison" component={RouteComparisonScreen} />
+          <Stack.Screen name="RouteDetail" component={RouteDetailScreen} />
+        </>
+      )}
+    </Stack.Navigator>
   );
 }

@@ -28,7 +28,7 @@ Expo와 React Native로 구현한 네이티브 앱입니다. 사용자 화면은
 - `App.tsx`: 앱이 켜질 때 백그라운드 위치 작업 등록, 위치 예열, 광고 초기화, 클라이언트 ID 준비를 한 번
   실행하고, `Providers` 안에 `StartupFlow`를 띄웁니다.
 - `src/app`: 어떤 도메인에도 속하지 않는 앱 조립 파일을 둡니다.
-  - `Providers.tsx`: 앱 전체를 감싸는 provider(React Query, 안전 영역, 색)와 상태 표시줄입니다.
+  - `Providers.tsx`: 앱 전체를 감싸는 provider(React Query, 안전 영역, 색, 내비게이션)와 상태 표시줄입니다.
   - `StartupFlow.tsx`: 스플래시가 시작 결과(`StartupResult`)를 넘겨주기 전에는 스플래시를, 그 뒤에는 화면 스택을
     띄웁니다.
   - `Router.tsx`: 네이티브 화면 스택(`<Stack.Screen>`)을 구성합니다. 위치 권한 화면(권한이 없을 때),
