@@ -7,17 +7,17 @@ import { styles } from "./GuardianScreen.styles";
 import { BottomTabBar } from "../../common/components/layout/BottomTabBar";
 import { AppTab } from "../../common/enums/navigation";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
-import { useGuardians } from "../hooks/useGuardians";
+import { useGuardians, type Guardians } from "../hooks/useGuardians";
 import { FormModal } from "../../common/components/modal/FormModal";
 import { AdBanner } from "../../common/components/ads/AdBanner";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Guardians">;
 
-export function GuardianScreen({ navigation }: Props) {
+export function GuardianScreen({ navigation }: Props): ReactElement {
   const {
     guardians, maxGuardians, canAddGuardian, isAddFormOpen, guardianName, guardianPhone, changeGuardianName,
     changeGuardianPhone, openAddForm, closeAddForm, submitGuardian, removeGuardianById
-  } = useGuardians();
+  }: Guardians = useGuardians();
 
   const guardianCards: ReactElement[] = [];
   for (const guardian of guardians) {

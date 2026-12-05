@@ -11,7 +11,7 @@ export async function checkGpsRegion(): Promise<GpsRegion> {
     return GpsRegion.NO_PERMISSION;
   }
 
-  const timeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), GPS_TIMEOUT_MS));
+  const timeout: Promise<null> = new Promise<null>((resolve) => setTimeout(() => resolve(null), GPS_TIMEOUT_MS));
   const location: LatLng | null = await Promise.race([getFreshLocation().catch(() => null), timeout]);
 
   if (location === null) {

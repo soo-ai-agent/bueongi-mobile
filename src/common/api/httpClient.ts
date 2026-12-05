@@ -1,9 +1,9 @@
-import axios, { AxiosError, type AxiosInstance, type AxiosRequestConfig } from "axios";
+import axios, { AxiosError, type AxiosInstance, type AxiosRequestConfig, type AxiosResponse } from "axios";
 import { API_BASE_URL } from "../lib/config";
 import { loadClientId } from "../lib/clientId";
 import { clientPlatform } from "../lib/clientPlatform";
 
-const REQUEST_TIMEOUT_MS = 10_000;
+const REQUEST_TIMEOUT_MS: number = 10_000;
 
 export class ApiError extends Error {
   readonly status: number;
@@ -16,7 +16,7 @@ export class ApiError extends Error {
 }
 
 export function createHttpClient(config: AxiosRequestConfig = {}): AxiosInstance {
-  const instance = axios.create({
+  const instance: AxiosInstance = axios.create({
     baseURL: API_BASE_URL,
     timeout: REQUEST_TIMEOUT_MS,
     headers: { Accept: "application/json" },
@@ -30,10 +30,10 @@ export function createHttpClient(config: AxiosRequestConfig = {}): AxiosInstance
   instance.interceptors.response.use(
     (response) => response,
     (error: AxiosError) => {
-      const serverResponse = error.response;
+      const serverResponse: AxiosResponse | undefined = error.response;
       if (serverResponse) {
-        const url = error.config?.url ?? "";
-        const status = serverResponse.status;
+        const url: string = error.config?.url ?? "";
+        const status: number = serverResponse.status;
         return Promise.reject(new ApiError(status, `${url} (${status})`));
       }
       return Promise.reject(error);
@@ -42,9 +42,16 @@ export function createHttpClient(config: AxiosRequestConfig = {}): AxiosInstance
   return instance;
 }
 
-export const httpClient = createHttpClient();
+export const httpClient: AxiosInstance = createHttpClient();
 
-export const api = {
+export interface Api {
+  get<Response>(path: string, config?: AxiosRequestConfig): Promise<Response>;
+  post<Response>(path: string, body: object, config?: AxiosRequestConfig): Promise<Response>;
+  put<Response>(path: string, body: object, config?: AxiosRequestConfig): Promise<Response>;
+  delete<Response>(path: string, config?: AxiosRequestConfig): Promise<Response>;
+}
+
+export const api: Api = {
   async get<Response>(path: string, config: AxiosRequestConfig = {}): Promise<Response> {
     return (await httpClient.get<Response>(path, config)).data;
   },

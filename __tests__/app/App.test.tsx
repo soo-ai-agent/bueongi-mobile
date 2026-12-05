@@ -1,15 +1,16 @@
 import type { ReactNode } from "react";
-import { act, create, type ReactTestRenderer } from "react-test-renderer";
+import { act, create, type ReactTestInstance, type ReactTestRenderer } from "react-test-renderer";
 import { AppInfoStatus, AppUpdateRequirement } from "../../src/splash/enums/appInfo";
 import { StartupMessages } from "../../src/splash/enums/startup";
 import type { AppInfoResult } from "../../src/splash/types/appInfo";
 import { notify } from "../../src/common/lib/notify";
+import type { LatLng } from "../../src/common/types/types";
 import App from "../../App";
 
 // jest.mock 팩토리는 mock 접두 변수만 참조할 수 있다 — 케이스마다 결과를 갈아 끼우려 여기 둔다.
 let mockResult: AppInfoResult = { status: AppInfoStatus.FAILED };
-const SEOUL = { lat: 37.5665, lng: 126.978 };
-const TOKYO = { lat: 35.6762, lng: 139.6503 };
+const SEOUL: LatLng = { lat: 37.5665, lng: 126.978 };
+const TOKYO: LatLng = { lat: 35.6762, lng: 139.6503 };
 let mockLocation: Promise<{ lat: number; lng: number }> = Promise.resolve(SEOUL);
 let mockHasLocationPermission: boolean = true;
 let mockOnboardingRead: Promise<boolean> = Promise.resolve(true);
@@ -73,7 +74,7 @@ async function bootApp(): Promise<ReactTestRenderer> {
   return renderer;
 }
 
-function findRetryButton(renderer: ReactTestRenderer) {
+function findRetryButton(renderer: ReactTestRenderer): ReactTestInstance {
   return renderer.root.findByProps({ accessibilityLabel: StartupMessages.RETRY });
 }
 
@@ -102,7 +103,7 @@ describe("앱 진입 관문", () => {
   it("서버 응답을 기다리는 동안 연결 중이라고 알린다", async () => {
     mockResult = { status: AppInfoStatus.LOADING };
 
-    const renderer = await bootApp();
+    const renderer: ReactTestRenderer = await bootApp();
 
     expect(mockRouterProps).toBeUndefined();
     expect(renderer.root.findAllByProps({ children: StartupMessages.CONNECTING_SERVER }).length).toBeGreaterThan(0);
@@ -111,7 +112,7 @@ describe("앱 진입 관문", () => {
   it("서버에 못 닿으면 들어가지 않고 접속 불량으로 남는다", async () => {
     mockResult = { status: AppInfoStatus.FAILED };
 
-    const renderer = await bootApp();
+    const renderer: ReactTestRenderer = await bootApp();
 
     expect(mockRouterProps).toBeUndefined();
     expect(findRetryButton(renderer)).toBeDefined();
@@ -119,7 +120,7 @@ describe("앱 진입 관문", () => {
 
   it("다시 시도해서 연결되면 그때 들어간다", async () => {
     mockResult = { status: AppInfoStatus.FAILED };
-    const renderer = await bootApp();
+    const renderer: ReactTestRenderer = await bootApp();
 
     if (mockRouterProps) {
       throw new Error("재시도 전에 이미 준비 상태가 되었다");
@@ -138,7 +139,7 @@ describe("앱 진입 관문", () => {
       updateRequirement: AppUpdateRequirement.FORCE, ipCountryCode: "KR",
     };
 
-    const require = jest.spyOn(notify, "require").mockReturnValue(new Promise(() => undefined));
+    const require: jest.SpiedFunction<typeof notify.require> = jest.spyOn(notify, "require").mockReturnValue(new Promise(() => undefined));
 
     await bootApp();
 
@@ -152,7 +153,7 @@ describe("앱 진입 관문", () => {
       updateRequirement: AppUpdateRequirement.RECOMMEND, ipCountryCode: "KR",
     };
     let answer: (isConfirmed: boolean) => void = () => undefined;
-    const confirm = jest.spyOn(notify, "confirm").mockReturnValue(
+    const confirm: jest.SpiedFunction<typeof notify.confirm> = jest.spyOn(notify, "confirm").mockReturnValue(
       new Promise((resolve) => {
         answer = resolve;
       }),
@@ -189,7 +190,7 @@ describe("앱 진입 관문", () => {
     mockResult = { status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3", updateRequirement: AppUpdateRequirement.NONE, ipCountryCode: "KR" };
     mockLocation = Promise.resolve(TOKYO);
 
-    const renderer = await bootApp();
+    const renderer: ReactTestRenderer = await bootApp();
 
     expect(mockRouterProps).toBeUndefined();
     expect(renderer.root.findAllByProps({ children: StartupMessages.ABROAD_TITLE }).length).toBeGreaterThan(0);
@@ -222,7 +223,7 @@ describe("앱 진입 관문", () => {
     mockResult = { status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3", updateRequirement: AppUpdateRequirement.NONE, ipCountryCode: "JP" };
     mockHasLocationPermission = false;
 
-    const renderer = await bootApp();
+    const renderer: ReactTestRenderer = await bootApp();
 
     expect(mockRouterProps).toBeUndefined();
     expect(renderer.root.findAllByProps({ children: StartupMessages.ABROAD_TITLE }).length).toBeGreaterThan(0);

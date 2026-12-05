@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import { Pressable, Text, View } from "react-native";
 import { SavedPlaceFormFields } from "./SavedPlaceFormFields";
 import { styles } from "./SavedPlaceForm.styles";
@@ -9,7 +10,7 @@ export function SavedPlaceForm({ form, changeFormIcon, changeFormLabel, closeFor
   closeForm: () => void;
   submitForm: () => Promise<void>;
   onRemove: () => void;
-}) {
+}): ReactElement {
   return (
     <View style={styles.form}>
       <SavedPlaceFormFields

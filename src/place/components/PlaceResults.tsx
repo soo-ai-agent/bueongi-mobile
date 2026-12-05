@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import type { PressableStateCallbackType } from "react-native";
 import { colors } from "../../common/lib/theme";
 import type { NativeDestination } from "../../common/types/types";
 import { PlaceSearchStatus } from "../enums/placeSearch";
@@ -13,10 +14,10 @@ export function PlaceResults({ keyword, results, searchStatus, onRetry, onSelect
   searchStatus: PlaceSearchStatus;
   onRetry: () => void;
   onSelect: (place: NativeDestination) => void;
-}) {
+}): ReactElement {
   if (searchStatus === PlaceSearchStatus.UNAVAILABLE || searchStatus === PlaceSearchStatus.FAILED) {
-    let title = "검색 결과를 불러올 수 없어요";
-    let description = "잠시 후 다시 시도하거나, 다른 검색어로 검색해 보세요.";
+    let title: string = "검색 결과를 불러올 수 없어요";
+    let description: string = "잠시 후 다시 시도하거나, 다른 검색어로 검색해 보세요.";
     if (searchStatus === PlaceSearchStatus.UNAVAILABLE) {
       title = "지금은 장소 검색을 쓸 수 없어요";
       description = "서버가 장소 검색을 제공하지 못하는 상태예요. 잠시 후에도 계속되면 관리자에게 문의해 주세요.";
@@ -29,7 +30,7 @@ export function PlaceResults({ keyword, results, searchStatus, onRetry, onSelect
         <Pressable
           onPress={onRetry}
           accessibilityRole="button"
-          style={({ pressed }) => [styles.retryButton, pressed && styles.pressed]}
+          style={({ pressed }: PressableStateCallbackType) => [styles.retryButton, pressed && styles.pressed]}
         >
           <Text style={styles.retryButtonText}>↻ 다시 시도</Text>
         </Pressable>

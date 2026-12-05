@@ -10,7 +10,7 @@ export function isVersionBefore(version: string, target: string): boolean {
   }
 
   const partCount: number = Math.max(versionParts.length, targetParts.length);
-  for (let i = 0; i < partCount; i += 1) {
+  for (let i: number = 0; i < partCount; i += 1) {
     const versionPart: number = versionParts[i] ?? 0;
     const targetPart: number = targetParts[i] ?? 0;
     if (versionPart < targetPart) {

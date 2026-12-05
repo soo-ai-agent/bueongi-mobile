@@ -2,22 +2,22 @@ import { useCallback, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import * as Location from "expo-location";
 
-function keepInitialDirection() {}
+function keepInitialDirection(): void {}
 
 export function useDeviceDirection(): number {
-  const [directionDegrees, setDirectionDegrees] = useState(0);
+  const [directionDegrees, setDirectionDegrees] = useState<number>(0);
 
   useFocusEffect(
     useCallback(() => {
-      let isScreenVisible = true;
+      let isScreenVisible: boolean = true;
       let subscription: Location.LocationSubscription | undefined;
 
-      const applyDirection = (heading: Location.LocationHeadingObject) => {
-        const isTrueNorthCalibrated = heading.trueHeading >= 0;
+      const applyDirection = (heading: Location.LocationHeadingObject): void => {
+        const isTrueNorthCalibrated: boolean = heading.trueHeading >= 0;
         setDirectionDegrees(isTrueNorthCalibrated ? heading.trueHeading : heading.magHeading);
       };
 
-      const keepSubscriptionWhileVisible = (created: Location.LocationSubscription) => {
+      const keepSubscriptionWhileVisible = (created: Location.LocationSubscription): void => {
         if (isScreenVisible) {
           subscription = created;
         } else {

@@ -1,7 +1,7 @@
 import { Alert, Platform, ToastAndroid, type AlertButton } from "react-native";
 import { NotifyTitle } from "../enums/notify";
 
-interface ConfirmOptions {
+export interface ConfirmOptions {
   title: string;
   body: string;
   confirmText: string;
@@ -18,7 +18,20 @@ function brief(title: NotifyTitle, message: string): void {
   Alert.alert(title, message);
 }
 
-export const notify = {
+export interface Notify {
+  info(message: string): void;
+  locationError(message: string): void;
+  locationPermission(message: string): void;
+  sharePreparing(message: string): void;
+  shareFailed(message: string): void;
+  callFailed(message: string): void;
+  mapLoadFailed(message: string): void;
+  bottomHint(message: string): void;
+  require(title: string, body: string, confirmText: string): Promise<void>;
+  confirm(options: ConfirmOptions): Promise<boolean>;
+}
+
+export const notify: Notify = {
   info(message: string): void {
     brief(NotifyTitle.INFO, message);
   },

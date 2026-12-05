@@ -3,7 +3,7 @@ import type { NativeDestination } from "../../common/types/types";
 import { placeKeyOf } from "../lib/placeKey";
 import type { PlaceResponseDto } from "../types/dto";
 
-const SERVICE_UNAVAILABLE_STATUS = 503;
+const SERVICE_UNAVAILABLE_STATUS: number = 503;
 
 export class PlaceSearchUnavailableError extends Error {
   constructor() {
@@ -23,10 +23,10 @@ export async function searchPlaces(keyword: string, signal: AbortSignal): Promis
     throw error;
   }
 
-  const seen = new Set<string>();
+  const seen: Set<string> = new Set<string>();
   const places: NativeDestination[] = [];
   for (const dto of dtos) {
-    const key = placeKeyOf(dto);
+    const key: string = placeKeyOf(dto);
     if (seen.has(key)) {
       continue;
     }

@@ -13,9 +13,9 @@ export function useSavedPlaces(onSelected: (place: Place) => void): SavedPlaces 
 
   useFocusEffect(
     useCallback(() => {
-      let isActive = true;
+      let isActive: boolean = true;
       void loadSavedPlaces().then((loaded) => {
-        const registeredPlaces = loaded.filter((savedPlace) => savedPlace.place.address !== "");
+        const registeredPlaces: SavedPlace[] = loaded.filter((savedPlace) => savedPlace.place.address !== "");
         if (isActive) {
           setSavedPlaces(registeredPlaces);
         }
@@ -26,7 +26,7 @@ export function useSavedPlaces(onSelected: (place: Place) => void): SavedPlaces 
     }, []),
   );
 
-  const selectSavedPlace = async (savedPlace: SavedPlace) => {
+  const selectSavedPlace = async (savedPlace: SavedPlace): Promise<void> => {
     await setSelectedDestination(savedPlace.place);
     onSelected(savedPlace.place);
   };

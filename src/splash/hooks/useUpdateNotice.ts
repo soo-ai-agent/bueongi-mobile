@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { notify } from "../../common/lib/notify";
 import { AppUpdateRequirement } from "../enums/appInfo";
 import { UpdateMessages } from "../enums/startup";
 import { openStore, requireUpdate } from "../services/openStore";
 
 export function useUpdateNotice(updateRequirement: AppUpdateRequirement): boolean {
-  const [isAnswered, setIsAnswered] = useState(false);
-  const hasAsked = useRef(false);
+  const [isAnswered, setIsAnswered] = useState<boolean>(false);
+  const hasAsked: RefObject<boolean> = useRef<boolean>(false);
 
   useEffect(() => {
     if (updateRequirement === AppUpdateRequirement.NONE || hasAsked.current) {

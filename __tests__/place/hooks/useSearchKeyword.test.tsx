@@ -3,7 +3,7 @@ import { useSearchKeyword } from "../../../src/place/hooks/useSearchKeyword";
 
 let seenKeyword: string = "";
 
-function Host({ initialKeyword }: { initialKeyword: string }) {
+function Host({ initialKeyword }: { initialKeyword: string }): null {
   seenKeyword = useSearchKeyword(initialKeyword).keyword;
   return null;
 }

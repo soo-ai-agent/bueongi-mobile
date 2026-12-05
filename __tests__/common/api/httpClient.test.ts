@@ -1,4 +1,10 @@
-import { AxiosError, type AxiosAdapter } from "axios";
+import {
+  AxiosError,
+  type AxiosAdapter,
+  type AxiosInstance,
+  type AxiosRequestConfig,
+  type AxiosResponse,
+} from "axios";
 import { api, ApiError, createHttpClient, httpClient } from "../../../src/common/api/httpClient";
 
 /**
@@ -7,10 +13,10 @@ import { api, ApiError, createHttpClient, httpClient } from "../../../src/common
  */
 function respondWith(status: number, data: unknown): AxiosAdapter {
   return async (config) => {
-    const response = {
+    const response: AxiosResponse = {
       status, statusText: "", data, headers: {}, config
     };
-    const accepts = config.validateStatus;
+    const accepts: AxiosRequestConfig["validateStatus"] = config.validateStatus;
     if (!accepts || accepts(status)) {
       return response;
     }
@@ -20,23 +26,23 @@ function respondWith(status: number, data: unknown): AxiosAdapter {
 
 describe("중앙 axios 클라이언트", () => {
   it("서버가 응답한 비2xx 는 상태 코드를 담은 ApiError 로 바뀐다", async () => {
-    const client = createHttpClient({ adapter: respondWith(503, { message: "down" }) });
+    const client: AxiosInstance = createHttpClient({ adapter: respondWith(503, { message: "down" }) });
     await expect(client.get("/api/routes")).rejects.toBeInstanceOf(ApiError);
     await expect(client.get("/api/routes")).rejects.toMatchObject({ status: 503 });
   });
 
   it("네트워크 오류는 원본을 그대로 둔다 — 호출부가 서버 실패와 구분해야 한다", async () => {
-    const networkError = new Error("Network Error");
+    const networkError: Error = new Error("Network Error");
     const offline: AxiosAdapter = async () => {
       throw networkError;
     };
-    const client = createHttpClient({ adapter: offline });
+    const client: AxiosInstance = createHttpClient({ adapter: offline });
     await expect(client.get("/api/app-info")).rejects.toBe(networkError);
   });
 });
 
 describe("api (get/post/put/delete)", () => {
-  const realAdapter = httpClient.defaults.adapter;
+  const realAdapter: AxiosRequestConfig["adapter"] = httpClient.defaults.adapter;
   const sentMethods: string[] = [];
 
   beforeEach(() => {
@@ -51,7 +57,7 @@ describe("api (get/post/put/delete)", () => {
   });
 
   it("메서드마다 맞는 요청을 보내고 응답 본문만 돌려준다", async () => {
-    const bodies = [
+    const bodies: unknown[] = [
       await api.get("/x"), await api.post("/x", {}), await api.put("/x", {}), await api.delete("/x"),
     ];
 

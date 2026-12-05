@@ -1,7 +1,7 @@
 import type { LatLng } from "../types/types";
 import { metersBetween } from "../utils/geo";
 
-const MAX_GAP_SECONDS = 30;
+const MAX_GAP_SECONDS: number = 30;
 
 interface SpeedInput {
   /** Android 는 속도를 모르면 0 을 주므로 0 은 모름으로 다룬다. */

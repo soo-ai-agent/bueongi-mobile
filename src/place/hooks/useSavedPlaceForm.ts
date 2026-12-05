@@ -2,47 +2,57 @@ import { useState } from "react";
 import type { SavedPlace } from "../types/place";
 import { SavedPlaceFormMode } from "../enums/savedPlaceForm";
 
-const DEFAULT_FORM_ICON = "📍";
+const DEFAULT_FORM_ICON: string = "📍";
 
-interface SavedPlaceFormState {
+export interface SavedPlaceFormValue {
   mode: SavedPlaceFormMode;
   savedPlaceId: string;
   icon: string;
   label: string;
 }
 
-const CLOSED_FORM: SavedPlaceFormState = {
+const CLOSED_FORM: SavedPlaceFormValue = {
   mode: SavedPlaceFormMode.CLOSED, savedPlaceId: "", icon: DEFAULT_FORM_ICON, label: ""
 };
 
-export function useSavedPlaceForm() {
-  const [form, setForm] = useState(CLOSED_FORM);
+export interface SavedPlaceFormState {
+  form: SavedPlaceFormValue;
+  openAddForm: () => void;
+  openEditForm: (savedPlace: SavedPlace) => void;
+  closeForm: () => void;
+  changeFormIcon: (icon: string) => void;
+  changeFormLabel: (label: string) => void;
+  trimmedIcon: () => string;
+}
 
-  const openAddForm = () => {
+export function useSavedPlaceForm(): SavedPlaceFormState {
+  const [form, setForm] = useState<SavedPlaceFormValue>(CLOSED_FORM);
+
+  const openAddForm = (): void => {
     setForm({ ...CLOSED_FORM, mode: SavedPlaceFormMode.ADD });
   };
 
-  const openEditForm = (savedPlace: SavedPlace) => {
+  const openEditForm = (savedPlace: SavedPlace): void => {
     setForm({
       mode: SavedPlaceFormMode.EDIT, savedPlaceId: savedPlace.id, icon: savedPlace.icon,
       label: savedPlace.label
     });
   };
 
-  const closeForm = () => {
+  const closeForm = (): void => {
     setForm(CLOSED_FORM);
   };
 
-  const changeFormIcon = (icon: string) => {
+  const changeFormIcon = (icon: string): void => {
     setForm((previous) => ({ ...previous, icon }));
   };
 
-  const changeFormLabel = (label: string) => {
+  const changeFormLabel = (label: string): void => {
     setForm((previous) => ({ ...previous, label }));
   };
 
-  const trimmedIcon = () => {
-    const icon = form.icon.trim();
+  const trimmedIcon = (): string => {
+    const icon: string = form.icon.trim();
     if (icon === "") {
       return DEFAULT_FORM_ICON;
     }

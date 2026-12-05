@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -11,8 +12,8 @@ import type { SavedPlace } from "../types/place";
 
 type Props = NativeStackScreenProps<RootStackParamList, "SavedPlaces">;
 
-export function SavedPlacesScreen({ navigation }: Props) {
-  const registerPlace = (savedPlace: SavedPlace) => {
+export function SavedPlacesScreen({ navigation }: Props): ReactElement {
+  const registerPlace = (savedPlace: SavedPlace): void => {
     navigation.navigate("PlaceSearch", { saveAs: { savedPlaceId: savedPlace.id, label: savedPlace.label } });
   };
 

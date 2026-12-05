@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import { Modal, Pressable, Text, View } from "react-native";
+import type { ReactElement, ReactNode } from "react";
+import { Modal, Pressable, Text, View, type PressableStateCallbackType } from "react-native";
 import { styles } from "./FormModal.styles";
 
 interface Props {
@@ -12,9 +12,17 @@ interface Props {
   children: ReactNode;
 }
 
-function keepOpenOnDialogPress() {}
+function keepOpenOnDialogPress(): void {}
 
-export function FormModal({ visible, title, submitText, cancelText, onCancel, onSubmit, children }: Props) {
+export function FormModal({
+  visible,
+  title,
+  submitText,
+  cancelText,
+  onCancel,
+  onSubmit,
+  children,
+}: Props): ReactElement {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
       <Pressable style={styles.backdrop} onPress={onCancel} accessibilityLabel={cancelText}>
@@ -26,7 +34,7 @@ export function FormModal({ visible, title, submitText, cancelText, onCancel, on
               onPress={onCancel}
               accessibilityRole="button"
               accessibilityLabel={cancelText}
-              style={({ pressed }) => [styles.cancelButton, pressed && styles.pressed]}
+              style={({ pressed }: PressableStateCallbackType) => [styles.cancelButton, pressed && styles.pressed]}
             >
               <Text style={styles.cancelText}>{cancelText}</Text>
             </Pressable>
@@ -34,7 +42,7 @@ export function FormModal({ visible, title, submitText, cancelText, onCancel, on
               onPress={onSubmit}
               accessibilityRole="button"
               accessibilityLabel={submitText}
-              style={({ pressed }) => [styles.submitButton, pressed && styles.pressed]}
+              style={({ pressed }: PressableStateCallbackType) => [styles.submitButton, pressed && styles.pressed]}
             >
               <Text style={styles.submitText}>{submitText}</Text>
             </Pressable>

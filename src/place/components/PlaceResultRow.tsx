@@ -1,13 +1,17 @@
+import type { ReactElement } from "react";
 import { Pressable, Text, View } from "react-native";
+import type { PressableStateCallbackType } from "react-native";
 import type { NativeDestination } from "../../common/types/types";
 import { styles } from "./PlaceResultRow.styles";
 
-export function PlaceResultRow({ place, onPress }: { place: NativeDestination; onPress: () => void }) {
+export function PlaceResultRow(
+  { place, onPress }: { place: NativeDestination; onPress: () => void },
+): ReactElement {
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      style={({ pressed }) => [styles.resultRow, pressed && styles.resultRowPressed]}
+      style={({ pressed }: PressableStateCallbackType) => [styles.resultRow, pressed && styles.resultRowPressed]}
     >
       <View style={styles.resultIcon}>
         <Text style={styles.resultIconText}>📍</Text>

@@ -3,11 +3,12 @@ import {
   addSavedPlace, EMPTY_PLACE, loadSavedPlaces, removeSavedPlace, setPlace,
   updateSavedPlaceMeta
 } from "../../../src/place/api/placeStorage";
-import type { SavedPlace } from "../../../src/place/types/place";
+import type { SavedPlacesOutcome } from "../../../src/place/api/placeStorage";
+import type { Place, SavedPlace } from "../../../src/place/types/place";
 
-const V1_KEY = "bueongi-saved-places-v1";
-const V2_KEY = "bueongi-saved-places-v2";
-const PLACE = { name: "집", address: "서울 강남구 역삼로", lat: 37.5, lng: 127.03 };
+const V1_KEY: string = "bueongi-saved-places-v1";
+const V2_KEY: string = "bueongi-saved-places-v2";
+const PLACE: Place = { name: "집", address: "서울 강남구 역삼로", lat: 37.5, lng: 127.03 };
 
 beforeEach(async () => {
   await AsyncStorage.clear();
@@ -15,7 +16,7 @@ beforeEach(async () => {
 
 describe("저장한 장소", () => {
   it("첫 실행은 집 한 칸만 준다 — 학교·회사는 기본 제공하지 않는다", async () => {
-    const savedPlaces = await loadSavedPlaces();
+    const savedPlaces: SavedPlace[] = await loadSavedPlaces();
     expect(savedPlaces.map((savedPlace) => savedPlace.id)).toEqual(["home"]);
     expect(savedPlaces[0].place.address).toBe("");
   });
@@ -29,7 +30,7 @@ describe("저장한 장소", () => {
         work: { name: "", address: "", lat: 0, lng: 0 },
       }),
     );
-    const savedPlaces = await loadSavedPlaces();
+    const savedPlaces: SavedPlace[] = await loadSavedPlaces();
     expect(savedPlaces.map((savedPlace) => savedPlace.id)).toEqual(["home", "school"]);
     expect(savedPlaces[0].place).toEqual(PLACE);
     // 옮겨 담은 뒤에는 구버전 키를 남기지 않는다(다음 실행에서 되살아나지 않게).
@@ -47,14 +48,14 @@ describe("저장한 장소", () => {
         { id: "work", icon: "💼", label: "회사", place: { name: "", address: "", lat: 0, lng: 0 } },
       ]),
     );
-    const savedPlaces = await loadSavedPlaces();
+    const savedPlaces: SavedPlace[] = await loadSavedPlaces();
     expect(savedPlaces.map((savedPlace) => savedPlace.id)).toEqual(["home"]);
   });
 
   it("사용자가 직접 추가한 칸은 비어 있어도 지우지 않는다", async () => {
-    const added = await addSavedPlace("🏋️", "헬스장");
+    const added: SavedPlacesOutcome = await addSavedPlace("🏋️", "헬스장");
     expect(added.savedPlaces.map((savedPlace) => savedPlace.label)).toEqual(["집", "헬스장"]);
-    const reloaded = await loadSavedPlaces();
+    const reloaded: SavedPlace[] = await loadSavedPlaces();
     expect(reloaded.map((savedPlace) => savedPlace.label)).toEqual(["집", "헬스장"]);
   });
 
@@ -88,7 +89,7 @@ describe("저장한 장소", () => {
   });
 
   it("칸을 삭제하면 목록에서 사라진다", async () => {
-    const added = await addSavedPlace("☕", "카페");
+    const added: SavedPlacesOutcome = await addSavedPlace("☕", "카페");
     await removeSavedPlace(added.savedPlaces[1].id);
     expect((await loadSavedPlaces()).map((savedPlace) => savedPlace.label)).toEqual(["집"]);
   });

@@ -1,6 +1,6 @@
 import { PlaceSearchStatus } from "../enums/placeSearch";
 
-interface PlaceSearchProgress {
+export interface PlaceSearchProgress {
   resultCount: number;
   isSearching: boolean;
   hasSearchFailed: boolean;

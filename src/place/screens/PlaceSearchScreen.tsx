@@ -5,10 +5,14 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { styles } from "./PlaceSearchScreen.styles";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
+import type { LatLng, NativeDestination } from "../../common/types/types";
 import { usePlaceSearch } from "../hooks/usePlaceSearch";
+import type { PlaceSearch } from "../hooks/usePlaceSearch";
 import { useSearchKeyword } from "../hooks/useSearchKeyword";
+import type { SearchKeyword } from "../hooks/useSearchKeyword";
 import { useRecentDestinations } from "../hooks/useRecentDestinations";
 import { useSelectPlace } from "../hooks/useSelectPlace";
+import type { SaveAsTarget } from "../hooks/useSelectPlace";
 import { PlaceResultRow } from "../components/PlaceResultRow";
 import { PlaceResults } from "../components/PlaceResults";
 import { placeKeyOf } from "../lib/placeKey";
@@ -16,15 +20,15 @@ import { searchPlaceholderOf } from "../services/placeSearch";
 
 type Props = NativeStackScreenProps<RootStackParamList, "PlaceSearch">;
 
-export function PlaceSearchScreen({ navigation, route }: Props) {
-  const currentOrigin = route.params?.currentOrigin;
-  const saveAs = route.params?.saveAs;
-  const isOriginSearch = Boolean(route.params?.isOriginSearch);
+export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
+  const currentOrigin: LatLng | undefined = route.params?.currentOrigin;
+  const saveAs: SaveAsTarget | undefined = route.params?.saveAs;
+  const isOriginSearch: boolean = Boolean(route.params?.isOriginSearch);
 
-  const { keyword, changeKeyword } = useSearchKeyword(route.params?.keyword ?? "");
-  const { results, searchStatus, retry } = usePlaceSearch(keyword);
-  const recents = useRecentDestinations();
-  const selectPlace = useSelectPlace(
+  const { keyword, changeKeyword }: SearchKeyword = useSearchKeyword(route.params?.keyword ?? "");
+  const { results, searchStatus, retry }: PlaceSearch = usePlaceSearch(keyword);
+  const recents: NativeDestination[] = useRecentDestinations();
+  const selectPlace: (place: NativeDestination) => Promise<void> = useSelectPlace(
     { saveAs, isOriginSearch },
     {
       goToRouteComparisonWithOrigin: (origin) =>
@@ -44,8 +48,8 @@ export function PlaceSearchScreen({ navigation, route }: Props) {
     },
   );
 
-  const trimmed = keyword.trim();
-  const saveLabel = saveAs?.label ?? "";
+  const trimmed: string = keyword.trim();
+  const saveLabel: string = saveAs?.label ?? "";
 
   const recentRows: ReactElement[] = [];
   for (const place of recents) {

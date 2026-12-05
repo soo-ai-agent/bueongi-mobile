@@ -23,7 +23,7 @@ export async function getCurrentOrigin(): Promise<LatLng> {
     throw new CurrentOriginError(OriginFailureCode.PERMISSION_DENIED, LocationResultMessages.PERMISSION_DENIED);
   }
   try {
-    const position = await Location.getCurrentPositionAsync({
+    const position: Location.LocationObject = await Location.getCurrentPositionAsync({
       accuracy: Location.Accuracy.Balanced,
     });
     return { lat: position.coords.latitude, lng: position.coords.longitude };

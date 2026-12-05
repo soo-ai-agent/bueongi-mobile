@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-const ONBOARDED_KEY = "bueongi-onboarded-v1";
-const ONBOARDED_VALUE = "1";
+const ONBOARDED_KEY: string = "bueongi-onboarded-v1";
+const ONBOARDED_VALUE: string = "1";
 
 export async function hasSeenOnboarding(): Promise<boolean> {
   try {

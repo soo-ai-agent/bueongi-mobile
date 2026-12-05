@@ -1,8 +1,15 @@
 import { useState } from "react";
 
-export function useGuardianForm() {
-  const [guardianName, setGuardianName] = useState("");
-  const [guardianPhone, setGuardianPhone] = useState("");
+export interface GuardianForm {
+  guardianName: string;
+  guardianPhone: string;
+  changeGuardianName: (value: string) => void;
+  changeGuardianPhone: (value: string) => void;
+}
+
+export function useGuardianForm(): GuardianForm {
+  const [guardianName, setGuardianName] = useState<string>("");
+  const [guardianPhone, setGuardianPhone] = useState<string>("");
 
   return { guardianName, guardianPhone, changeGuardianName: setGuardianName, changeGuardianPhone: setGuardianPhone };
 }

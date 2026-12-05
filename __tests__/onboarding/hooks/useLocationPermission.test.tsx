@@ -1,9 +1,12 @@
 import { Linking } from "react-native";
 import { act, create } from "react-test-renderer";
-import { useLocationPermission } from "../../../src/onboarding/hooks/useLocationPermission";
+import {
+  useLocationPermission,
+  type LocationPermission,
+} from "../../../src/onboarding/hooks/useLocationPermission";
 
-let mockCanAskAgain = true;
-const mockRequest = jest.fn();
+let mockCanAskAgain: boolean = true;
+const mockRequest: jest.Mock = jest.fn();
 
 jest.mock("expo-location", () => ({
   getForegroundPermissionsAsync: () => Promise.resolve({ canAskAgain: mockCanAskAgain }),
@@ -16,10 +19,10 @@ jest.mock("../../../src/common/lib/userLocationManager", () => ({
   hasLocationPermission: () => Promise.resolve(false),
 }));
 
-let permission: ReturnType<typeof useLocationPermission>;
-const onDone = jest.fn();
+let permission: LocationPermission;
+const onDone: jest.Mock = jest.fn();
 
-function Host() {
+function Host(): null {
   permission = useLocationPermission(onDone);
   return null;
 }

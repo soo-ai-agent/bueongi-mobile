@@ -8,7 +8,7 @@ export function updateRequirementOf(appInfo: AppInfoResult): AppUpdateRequiremen
 }
 
 export function judgeStartupState(appInfo: AppInfoResult, gpsRegion: GpsRegion): StartupState {
-  const ipCountryCode = appInfo.status === AppInfoStatus.SUCCESS ? appInfo.ipCountryCode : "";
+  const ipCountryCode: string = appInfo.status === AppInfoStatus.SUCCESS ? appInfo.ipCountryCode : "";
 
   if (updateRequirementOf(appInfo) === AppUpdateRequirement.FORCE) {
     return StartupState.UPDATE_REQUIRED;

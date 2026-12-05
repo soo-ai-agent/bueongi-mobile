@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactElement } from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
 import { LocationPermissionScreen } from "../onboarding/screens/LocationPermissionScreen";
@@ -20,10 +20,11 @@ import type { RootStackParamList } from "../common/types/navigationTypes";
  *  - 위치 권한 분기는 조건부 화면 등록 — 조건이 바뀌면 자동 전환되므로 수동 navigate 하지 않는다.
  *    https://reactnavigation.org/docs/auth-flow/
  **/
-const Stack = createNativeStackNavigator<RootStackParamList>();
+const Stack: ReturnType<typeof createNativeStackNavigator<RootStackParamList>> =
+  createNativeStackNavigator<RootStackParamList>();
 
-export function Router({ shouldAskLocation }: { shouldAskLocation: boolean }) {
-  const [isLocationStepDone, setIsLocationStepDone] = useState(!shouldAskLocation);
+export function Router({ shouldAskLocation }: { shouldAskLocation: boolean }): ReactElement {
+  const [isLocationStepDone, setIsLocationStepDone] = useState<boolean>(!shouldAskLocation);
 
   return (
     <Stack.Navigator

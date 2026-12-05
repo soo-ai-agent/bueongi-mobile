@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, type ReactElement } from "react";
 import { Image, Text, View } from "react-native";
 import { useFonts } from "expo-font";
 import * as ExpoSplashScreen from "expo-splash-screen";
@@ -8,7 +8,7 @@ import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 import { RetryButton } from "../components/RetryButton";
 import { StartupNotice } from "../components/StartupNotice";
 import { StartupMessages, StartupState } from "../enums/startup";
-import { useStartup } from "../hooks/useStartup";
+import { useStartup, type Startup } from "../hooks/useStartup";
 import type { StartupResult } from "../types/startup";
 import { styles } from "./SplashScreen.styles";
 
@@ -18,11 +18,11 @@ import { styles } from "./SplashScreen.styles";
  */
 void ExpoSplashScreen.preventAutoHideAsync();
 
-export function SplashScreen({ onReady }: { onReady: (startup: StartupResult) => void }) {
-  const { startupState, versionLine, retry } = useStartup(onReady);
+export function SplashScreen({ onReady }: { onReady: (startup: StartupResult) => void }): ReactElement {
+  const { startupState, versionLine, retry }: Startup = useStartup(onReady);
 
-  const [hasLoadedFonts, fontLoadError] = useFonts({ Jua_400Regular, GowunDodum_400Regular });
-  const isFontSettled = hasLoadedFonts || fontLoadError !== null;
+  const [hasLoadedFonts, fontLoadError]: [boolean, Error | null] = useFonts({ Jua_400Regular, GowunDodum_400Regular });
+  const isFontSettled: boolean = hasLoadedFonts || fontLoadError !== null;
 
   useEffect(() => {
     if (isFontSettled) {

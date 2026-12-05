@@ -1,24 +1,24 @@
 import type { InterstitialAd } from "react-native-google-mobile-ads";
-import { getAdMob } from "./admob";
+import { getAdMob, type AdMobModule } from "./admob";
 import { pickAdUnitId } from "./adUnit";
 import { ADMOB_INTERSTITIAL_ID } from "../config";
 
 let ad: InterstitialAd | undefined;
-let isLoaded = false;
-let isShowing = false;
+let isLoaded: boolean = false;
+let isShowing: boolean = false;
 function ensureAd(): InterstitialAd | undefined {
   if (ad) {
     return ad;
   }
-  const admob = getAdMob();
+  const admob: AdMobModule | undefined = getAdMob();
   if (!admob) {
     return undefined;
   }
-  const adUnitId = pickAdUnitId(ADMOB_INTERSTITIAL_ID, admob.TestIds.INTERSTITIAL);
+  const adUnitId: string = pickAdUnitId(ADMOB_INTERSTITIAL_ID, admob.TestIds.INTERSTITIAL);
   if (!adUnitId) {
     return undefined;
   }
-  const created = admob.InterstitialAd.createForAdRequest(adUnitId, {
+  const created: InterstitialAd = admob.InterstitialAd.createForAdRequest(adUnitId, {
     requestNonPersonalizedAdsOnly: true,
   });
   created.addAdEventListener(admob.AdEventType.LOADED, () => {
@@ -41,7 +41,7 @@ function ensureAd(): InterstitialAd | undefined {
 }
 export function preloadInterstitial(): void {
   try {
-    const instance = ensureAd();
+    const instance: InterstitialAd | undefined = ensureAd();
     if (instance && !isLoaded) {
       instance.load();
     }

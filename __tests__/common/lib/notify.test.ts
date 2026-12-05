@@ -1,7 +1,7 @@
 import { Alert, type AlertButton, type AlertOptions } from "react-native";
-import { notify } from "../../../src/common/lib/notify";
+import { notify, type ConfirmOptions } from "../../../src/common/lib/notify";
 
-const OPTIONS = {
+const OPTIONS: ConfirmOptions = {
   title: "길 안내를 종료할까요?", body: "본문", confirmText: "종료", cancelText: "계속", isDestructive: true
 };
 
@@ -21,7 +21,7 @@ afterEach(() => {
 
 describe("notify.confirm (네이티브 확인창)", () => {
   it("확인 버튼을 누르면 참으로 끝난다", async () => {
-    const answer = notify.confirm(OPTIONS);
+    const answer: Promise<boolean> = notify.confirm(OPTIONS);
 
     shownButtons.find((button) => button.text === OPTIONS.confirmText)?.onPress?.();
 
@@ -29,10 +29,10 @@ describe("notify.confirm (네이티브 확인창)", () => {
   });
 
   it("취소 버튼이나 바깥을 눌러 닫으면 거짓으로 끝난다", async () => {
-    const cancelled = notify.confirm(OPTIONS);
+    const cancelled: Promise<boolean> = notify.confirm(OPTIONS);
     shownButtons.find((button) => button.text === OPTIONS.cancelText)?.onPress?.();
 
-    const dismissed = notify.confirm(OPTIONS);
+    const dismissed: Promise<boolean> = notify.confirm(OPTIONS);
     shownOptions.onDismiss?.();
 
     await expect(cancelled).resolves.toBe(false);

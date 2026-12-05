@@ -5,14 +5,14 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 import { styles } from "./OnboardingScreen.styles";
 import { PrimaryButton } from "../components/PrimaryButton";
-import { useOnboarding } from "../hooks/useOnboarding";
+import { useOnboarding, type Onboarding } from "../hooks/useOnboarding";
 import { GUARDIAN_STEP, OWL_EMOJI, TOTAL_STEPS } from "../lib/onboardingSlides";
 
-export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
+export function OnboardingScreen({ onComplete }: { onComplete: () => void }): ReactElement {
   const {
     step, slide, isIntroStep, guardianName, guardianPhone, changeGuardianName, changeGuardianPhone,
     goNextIntro, goBack, registerGuardian, completeOnboarding
-  } = useOnboarding(onComplete);
+  }: Onboarding = useOnboarding(onComplete);
 
   const pointCards: ReactElement[] = [];
   for (const point of slide.points) {
@@ -30,9 +30,9 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
   }
 
   const dots: ReactElement[] = [];
-  for (let index = 0; index < TOTAL_STEPS; index += 1) {
-    const isActive = index === step;
-    const isPast = index < step;
+  for (let index: number = 0; index < TOTAL_STEPS; index += 1) {
+    const isActive: boolean = index === step;
+    const isPast: boolean = index < step;
     dots.push(
       <View
         key={index}

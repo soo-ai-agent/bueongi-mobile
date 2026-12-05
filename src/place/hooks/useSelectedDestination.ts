@@ -9,14 +9,14 @@ export interface SelectedDestination {
 }
 
 export function useSelectedDestination(paramDestination: NativeDestination | undefined): SelectedDestination {
-  const [destination, setDestination] = useState(paramDestination);
+  const [destination, setDestination] = useState<NativeDestination | undefined>(paramDestination);
 
   useEffect(() => {
     if (paramDestination) {
       setDestination(paramDestination);
       return;
     }
-    let isActive = true;
+    let isActive: boolean = true;
     void loadSelectedDestination().then((loaded) => {
       if (isActive && loaded) {
         setDestination(loaded);
@@ -27,7 +27,7 @@ export function useSelectedDestination(paramDestination: NativeDestination | und
     };
   }, [paramDestination]);
 
-  const clearSelected = async () => {
+  const clearSelected = async (): Promise<void> => {
     await clearSelectedDestination();
   };
 

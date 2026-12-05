@@ -1,13 +1,14 @@
+import type { ReactElement } from "react";
 import { Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { LocationPermissionLabel } from "../enums/locationPermission";
-import { useLocationPermission } from "../hooks/useLocationPermission";
+import { useLocationPermission, type LocationPermission } from "../hooks/useLocationPermission";
 import { LOCATION_PERMISSION_SLIDE } from "../lib/onboardingSlides";
 import { styles } from "./LocationPermissionScreen.styles";
 
-export function LocationPermissionScreen({ onDone }: { onDone: () => void }) {
-  const { canAskAgain, requestPermission, openSettings } = useLocationPermission(onDone);
+export function LocationPermissionScreen({ onDone }: { onDone: () => void }): ReactElement {
+  const { canAskAgain, requestPermission, openSettings }: LocationPermission = useLocationPermission(onDone);
 
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>

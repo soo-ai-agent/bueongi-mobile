@@ -3,10 +3,15 @@ import { useCallback, useState } from "react";
 import { GpsRegion } from "../enums/startup";
 import { checkGpsRegion } from "../services/region";
 
-export function useGpsRegion() {
-  const [gpsRegion, setGpsRegion] = useState(GpsRegion.CHECKING);
+export interface GpsRegionCheck {
+  gpsRegion: GpsRegion;
+  recheckGpsRegion: () => Promise<void>;
+}
 
-  const recheckGpsRegion = useCallback(async () => {
+export function useGpsRegion(): GpsRegionCheck {
+  const [gpsRegion, setGpsRegion] = useState<GpsRegion>(GpsRegion.CHECKING);
+
+  const recheckGpsRegion: () => Promise<void> = useCallback(async (): Promise<void> => {
     setGpsRegion(GpsRegion.CHECKING);
     setGpsRegion(await checkGpsRegion());
   }, []);

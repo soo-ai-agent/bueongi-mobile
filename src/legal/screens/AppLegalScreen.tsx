@@ -8,7 +8,7 @@ import { styles } from "./AppLegalScreen.styles";
 
 type Props = NativeStackScreenProps<RootStackParamList, "AppLegal">;
 
-export function AppLegalScreen({ navigation }: Props) {
+export function AppLegalScreen({ navigation }: Props): ReactElement {
   const licenseRows: ReactElement[] = [];
   for (const row of OSS_LICENSES) {
     licenseRows.push(

@@ -1,21 +1,28 @@
 import { PlaceSearchStatus } from "../../../src/place/enums/placeSearch";
 import { judgePlaceSearchStatus, searchPlaceholderOf } from "../../../src/place/services/placeSearch";
+import type { PlaceSearchProgress } from "../../../src/place/services/placeSearch";
 
-const IDLE = { resultCount: 0, isSearching: false, hasSearchFailed: false, isSearchUnavailable: false };
+const IDLE: PlaceSearchProgress = {
+  resultCount: 0, isSearching: false, hasSearchFailed: false, isSearchUnavailable: false
+};
 
 describe("장소 검색 상태 판정", () => {
   it("결과가 있으면 다시 찾는 중이거나 실패했어도 결과를 보여 준다", () => {
-    const status = judgePlaceSearchStatus({ ...IDLE, resultCount: 2, isSearching: true, hasSearchFailed: true });
+    const status: PlaceSearchStatus = judgePlaceSearchStatus({
+      ...IDLE, resultCount: 2, isSearching: true, hasSearchFailed: true
+    });
     expect(status).toBe(PlaceSearchStatus.FOUND);
   });
 
   it("서버가 장소 검색을 못 쓰는 상태는 일반 실패보다 먼저 알린다", () => {
-    const status = judgePlaceSearchStatus({ ...IDLE, hasSearchFailed: true, isSearchUnavailable: true });
+    const status: PlaceSearchStatus = judgePlaceSearchStatus({
+      ...IDLE, hasSearchFailed: true, isSearchUnavailable: true
+    });
     expect(status).toBe(PlaceSearchStatus.UNAVAILABLE);
   });
 
   it("실패한 뒤 다시 시도하는 동안에도 실패 안내를 유지한다", () => {
-    const status = judgePlaceSearchStatus({ ...IDLE, hasSearchFailed: true, isSearching: true });
+    const status: PlaceSearchStatus = judgePlaceSearchStatus({ ...IDLE, hasSearchFailed: true, isSearching: true });
     expect(status).toBe(PlaceSearchStatus.FAILED);
   });
 

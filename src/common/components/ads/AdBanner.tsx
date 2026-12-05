@@ -1,13 +1,13 @@
-import { useState } from "react";
+import { useState, type ReactElement } from "react";
 import { Text, View } from "react-native";
-import { getAdMob } from "../../lib/ads/admob";
+import { getAdMob, type AdMobModule } from "../../lib/ads/admob";
 import { pickAdUnitId } from "../../lib/ads/adUnit";
 import { ADMOB_BANNER_ID } from "../../lib/config";
 import { styles } from "./AdBanner.styles";
 
-export function AdBanner() {
-  const admob = getAdMob();
-  const [isLoaded, setIsLoaded] = useState(false);
+export function AdBanner(): ReactElement | null {
+  const admob: AdMobModule | undefined = getAdMob();
+  const [isLoaded, setIsLoaded] = useState<boolean>(false);
 
   if (!admob) {
     if (!__DEV__) {
@@ -21,11 +21,11 @@ export function AdBanner() {
       </View>
     );
   }
-  const adUnitId = pickAdUnitId(ADMOB_BANNER_ID, admob.TestIds.BANNER);
+  const adUnitId: string = pickAdUnitId(ADMOB_BANNER_ID, admob.TestIds.BANNER);
   if (!adUnitId) {
     return null;
   }
-  const { BannerAd, BannerAdSize } = admob;
+  const { BannerAd, BannerAdSize }: AdMobModule = admob;
 
   return (
     <View style={isLoaded ? styles.band : undefined}>

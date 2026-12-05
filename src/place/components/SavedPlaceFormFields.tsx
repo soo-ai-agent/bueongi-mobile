@@ -4,17 +4,17 @@ import { colors } from "../../common/lib/theme";
 import { styles } from "./SavedPlaceFormFields.styles";
 import { SAVED_PLACE_ICON_PRESETS } from "../enums/savedPlaceForm";
 
-const ICON_MAX_LENGTH = 8;
-const LABEL_MAX_LENGTH = 12;
+const ICON_MAX_LENGTH: number = 8;
+const LABEL_MAX_LENGTH: number = 12;
 
 export function SavedPlaceFormFields({ form, changeFormIcon, changeFormLabel }: {
   form: { icon: string; label: string };
   changeFormIcon: (icon: string) => void;
   changeFormLabel: (label: string) => void;
-}) {
+}): ReactElement {
   const presetButtons: ReactElement[] = [];
   for (const preset of SAVED_PLACE_ICON_PRESETS) {
-    const isSelected = form.icon === preset;
+    const isSelected: boolean = form.icon === preset;
     presetButtons.push(
       <Pressable
         key={preset}

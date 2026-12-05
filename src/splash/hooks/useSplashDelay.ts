@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 
-const SPLASH_MINIMUM_MS = 3_000;
+const SPLASH_MINIMUM_MS: number = 3_000;
 
-export function useSplashDelay() {
-  const [isDone, setIsDone] = useState(false);
+export function useSplashDelay(): boolean {
+  const [isDone, setIsDone] = useState<boolean>(false);
 
   useEffect(() => {
-    const timeout = setTimeout(() => {
+    const timeout: ReturnType<typeof setTimeout> = setTimeout(() => {
       setIsDone(true);
     }, SPLASH_MINIMUM_MS);
 

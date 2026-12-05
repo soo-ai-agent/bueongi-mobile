@@ -1,13 +1,13 @@
 import { useCallback, useRef } from "react";
-import { BackHandler, Platform } from "react-native";
+import { BackHandler, Platform, type NativeEventSubscription } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { notify } from "../../common/lib/notify";
 import { AppExitMessages } from "../enums/appExit";
 
-const EXIT_WINDOW_MS = 2_000;
+const EXIT_WINDOW_MS: number = 2_000;
 
-export function useDoubleBackExit() {
-  const lastPressAtRef = useRef(0);
+export function useDoubleBackExit(): void {
+  const lastPressAtRef = useRef<number>(0);
   useFocusEffect(
     useCallback(() => {
       if (Platform.OS !== "android") {
@@ -17,9 +17,9 @@ export function useDoubleBackExit() {
        * 공식문서: true 를 돌려주면 뒤로가기를 막고, false 를 돌려주면 기본 동작(홈에서는 앱 종료)에 맡깁니다
        * https://reactnavigation.org/docs/custom-android-back-button-handling/
        */
-      const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
-        const now = Date.now();
-        const isPressedAgainInTime = now - lastPressAtRef.current < EXIT_WINDOW_MS;
+      const subscription: NativeEventSubscription = BackHandler.addEventListener("hardwareBackPress", () => {
+        const now: number = Date.now();
+        const isPressedAgainInTime: boolean = now - lastPressAtRef.current < EXIT_WINDOW_MS;
         if (isPressedAgainInTime) {
           return false;
         }

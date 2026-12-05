@@ -3,12 +3,17 @@ import { useFocusEffect } from "@react-navigation/native";
 import { loadSavedPlaces } from "../api/placeStorage";
 import type { SavedPlace } from "../types/place";
 
-export function useSavedPlaceList() {
+export interface SavedPlaceList {
+  savedPlaces: SavedPlace[];
+  replaceSavedPlaces: (savedPlaces: SavedPlace[]) => void;
+}
+
+export function useSavedPlaceList(): SavedPlaceList {
   const [savedPlaces, setSavedPlaces] = useState<SavedPlace[]>([]);
 
   useFocusEffect(
     useCallback(() => {
-      let isActive = true;
+      let isActive: boolean = true;
       void loadSavedPlaces().then((loaded) => {
         if (isActive) {
           setSavedPlaces(loaded);

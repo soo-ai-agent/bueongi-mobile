@@ -17,23 +17,23 @@ export interface LocationHandler {
   onError: (error: Error) => void;
 }
 
-const FRESH_AGE_MS = 30_000;
-const WARM_UP_MAX_AGE_MS = 600_000;
-const WATCH_INTERVAL_MS = 3_000;
-const WATCH_DISTANCE_METERS = 5;
-const MS_PER_SECOND = 1_000;
+const FRESH_AGE_MS: number = 30_000;
+const WARM_UP_MAX_AGE_MS: number = 600_000;
+const WATCH_INTERVAL_MS: number = 3_000;
+const WATCH_DISTANCE_METERS: number = 5;
+const MS_PER_SECOND: number = 1_000;
 
 let lastLocation: LatLng | undefined;
-let lastLocationTime = 0;
+let lastLocationTime: number = 0;
 let lastLocationInfo: LocationInfo = { accuracy: 0, speed: 0 };
 
-const listeners = new Set<LocationHandler>();
+const listeners: Set<LocationHandler> = new Set<LocationHandler>();
 
 let watch: Location.LocationSubscription | undefined;
-let isStarting = false;
-let isWarmedUp = false;
+let isStarting: boolean = false;
+let isWarmedUp: boolean = false;
 
-function keepLastLocation() {}
+function keepLastLocation(): void {}
 
 export function getLastLocation(): LatLng | undefined {
   return lastLocation;
@@ -44,14 +44,15 @@ export async function getFreshLocation(): Promise<LatLng> {
     return lastLocation;
   }
 
-  const location = await getCurrentOrigin();
+  const location: LatLng = await getCurrentOrigin();
   applyLocationFix(location);
 
   return location;
 }
 
 export async function hasLocationPermission(): Promise<boolean> {
-  const permission = await Location.getForegroundPermissionsAsync().catch(() => undefined);
+  const permission: Location.LocationPermissionResponse | undefined =
+    await Location.getForegroundPermissionsAsync().catch(() => undefined);
   return permission?.status === Location.PermissionStatus.GRANTED;
 }
 
@@ -67,7 +68,7 @@ export async function measureAndCacheLocation(): Promise<void> {
   try {
     await assertPermission();
 
-    const position = await Location.getCurrentPositionAsync({
+    const position: Location.LocationObject = await Location.getCurrentPositionAsync({
       accuracy: Location.Accuracy.High,
     });
 
@@ -92,7 +93,7 @@ export function watchLocation(handler: LocationHandler): () => void {
 }
 
 function applyLocationFix(location: LatLng, reported: LocationInfo = { accuracy: 0, speed: 0 }): void {
-  const now = Date.now();
+  const now: number = Date.now();
 
   lastLocationInfo = {
     speed: pickSpeedMetersPerSecond({
@@ -152,7 +153,7 @@ async function startWatch(): Promise<void> {
     await assertPermission();
     loadInitialLocation();
 
-    const subscription = await Location.watchPositionAsync(
+    const subscription: Location.LocationSubscription = await Location.watchPositionAsync(
       {
         accuracy: Location.Accuracy.Balanced,
         timeInterval: WATCH_INTERVAL_MS,
@@ -176,7 +177,7 @@ async function startWatch(): Promise<void> {
 
     watch = subscription;
   } catch (error) {
-    const failure = error instanceof Error ? error : new Error("현재 위치를 확인하지 못했어요.");
+    const failure: Error = error instanceof Error ? error : new Error("현재 위치를 확인하지 못했어요.");
 
     for (const listener of listeners) {
       listener.onError(failure);

@@ -8,7 +8,7 @@ function loaded(updateRequirement: AppUpdateRequirement, ipCountryCode: string):
 }
 const LOADING: AppInfoResult = { status: AppInfoStatus.LOADING };
 const FAILED: AppInfoResult = { status: AppInfoStatus.FAILED };
-const NONE = AppUpdateRequirement.NONE;
+const NONE: AppUpdateRequirement = AppUpdateRequirement.NONE;
 
 describe("시작 상태 판정", () => {
   it.each<[string, AppInfoResult, GpsRegion, StartupState]>([

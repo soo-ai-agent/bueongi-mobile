@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, Text, View, type PressableStateCallbackType } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -20,10 +20,11 @@ const TABS: TabMeta[] = [
   { key: AppTab.ME, screen: "Guardians", icon: "👥", label: "내 정보" },
 ];
 
-export function BottomTabBar({ active }: { active: AppTab }) {
-  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+export function BottomTabBar({ active }: { active: AppTab }): ReactElement {
+  const navigation: NativeStackNavigationProp<RootStackParamList> =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const goToTab = (tab: TabMeta) => {
+  const goToTab = (tab: TabMeta): void => {
     if (tab.key === active) {
       return;
     }
@@ -38,7 +39,7 @@ export function BottomTabBar({ active }: { active: AppTab }) {
 
   const tabButtons: ReactElement[] = [];
   for (const tab of TABS) {
-    const isActive = tab.key === active;
+    const isActive: boolean = tab.key === active;
     tabButtons.push(
       <Pressable
         key={tab.key}
@@ -46,7 +47,9 @@ export function BottomTabBar({ active }: { active: AppTab }) {
         accessibilityRole="button"
         accessibilityLabel={tab.label}
         accessibilityState={{ selected: isActive }}
-        style={({ pressed }) => [styles.item, isActive && styles.itemActive, pressed && styles.pressed]}
+        style={({ pressed }: PressableStateCallbackType) => [
+          styles.item, isActive && styles.itemActive, pressed && styles.pressed,
+        ]}
       >
         <Text style={isActive ? styles.iconActive : styles.icon}>{tab.icon}</Text>
         <Text style={isActive ? styles.labelActive : styles.label}>{tab.label}</Text>

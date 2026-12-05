@@ -1,23 +1,27 @@
 import type { ReactElement } from "react";
 import { Pressable, Text, View } from "react-native";
+import type { PressableStateCallbackType } from "react-native";
 import type { SavedPlace } from "../types/place";
 import { SavedPlaceForm } from "./SavedPlaceForm";
 import { SavedPlaceFormFields } from "./SavedPlaceFormFields";
 import { styles } from "./SavedPlacesSection.styles";
 import { SavedPlaceFormMode } from "../enums/savedPlaceForm";
 import { useSavedPlacesSection } from "../hooks/useSavedPlacesSection";
+import type { SavedPlacesSectionState } from "../hooks/useSavedPlacesSection";
 import { FormModal } from "../../common/components/modal/FormModal";
 
-export function SavedPlacesSection({ onRegister }: { onRegister: (savedPlace: SavedPlace) => void }) {
+export function SavedPlacesSection(
+  { onRegister }: { onRegister: (savedPlace: SavedPlace) => void },
+): ReactElement {
   const {
     savedPlaces, form, canAdd, openAddForm, openEditForm, closeForm, changeFormIcon, changeFormLabel,
     submitForm, removeSavedPlaceById, clearPlace
-  } = useSavedPlacesSection();
+  }: SavedPlacesSectionState = useSavedPlacesSection();
 
   const rows: ReactElement[] = [];
   for (const savedPlace of savedPlaces) {
-    const isSet = savedPlace.place.address !== "";
-    const isEditing = form.mode === SavedPlaceFormMode.EDIT && form.savedPlaceId === savedPlace.id;
+    const isSet: boolean = savedPlace.place.address !== "";
+    const isEditing: boolean = form.mode === SavedPlaceFormMode.EDIT && form.savedPlaceId === savedPlace.id;
     rows.push(
       <View key={savedPlace.id}>
         <View style={styles.row}>
@@ -25,7 +29,7 @@ export function SavedPlacesSection({ onRegister }: { onRegister: (savedPlace: Sa
             onPress={() => (isEditing ? closeForm() : openEditForm(savedPlace))}
             accessibilityRole="button"
             accessibilityLabel={`${savedPlace.label} 이름·이모지 수정`}
-            style={({ pressed }) => [styles.iconButton, pressed && styles.rowPressed]}
+            style={({ pressed }: PressableStateCallbackType) => [styles.iconButton, pressed && styles.rowPressed]}
           >
             <Text style={styles.icon}>{savedPlace.icon}</Text>
           </Pressable>
@@ -33,7 +37,7 @@ export function SavedPlacesSection({ onRegister }: { onRegister: (savedPlace: Sa
             onPress={() => onRegister(savedPlace)}
             accessibilityRole="button"
             accessibilityLabel={isSet ? `${savedPlace.label} 변경` : `${savedPlace.label} 등록하기`}
-            style={({ pressed }) => [styles.body, pressed && styles.rowPressed]}
+            style={({ pressed }: PressableStateCallbackType) => [styles.body, pressed && styles.rowPressed]}
           >
             <Text style={styles.label}>{savedPlace.label}</Text>
             <Text style={styles.value} numberOfLines={1}>
@@ -45,7 +49,7 @@ export function SavedPlacesSection({ onRegister }: { onRegister: (savedPlace: Sa
               onPress={() => void clearPlace(savedPlace)}
               accessibilityRole="button"
               accessibilityLabel={`${savedPlace.label} 등록 해제`}
-              style={({ pressed }) => [styles.clearButton, pressed && styles.rowPressed]}
+              style={({ pressed }: PressableStateCallbackType) => [styles.clearButton, pressed && styles.rowPressed]}
             >
               <Text style={styles.clearIcon}>🗑</Text>
             </Pressable>
@@ -87,7 +91,7 @@ export function SavedPlacesSection({ onRegister }: { onRegister: (savedPlace: Sa
           onPress={openAddForm}
           accessibilityRole="button"
           accessibilityLabel="저장한 장소 추가"
-          style={({ pressed }) => [styles.addButton, pressed && styles.rowPressed]}
+          style={({ pressed }: PressableStateCallbackType) => [styles.addButton, pressed && styles.rowPressed]}
         >
           <Text style={styles.addButtonText}>＋ 새 장소 추가</Text>
         </Pressable>
