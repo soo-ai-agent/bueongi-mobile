@@ -12,7 +12,7 @@ export function useOnboardingStatus() {
       .then((hasSeen) => setOnboardingStatus(hasSeen ? OnboardingStatus.SEEN : OnboardingStatus.NOT_SEEN));
   }, []);
 
-  const markOnboardingSeen = () => setOnboardingStatus(OnboardingStatus.SEEN);
+  const finishOnboarding = () => setOnboardingStatus(OnboardingStatus.SEEN);
 
-  return { onboardingStatus, markOnboardingSeen };
+  return { onboardingStatus, finishOnboarding };
 }

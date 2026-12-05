@@ -1,11 +1,10 @@
-import type { ReactElement } from "react";
 import { Image, Pressable, Text, View } from "react-native";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 import { UpdateMessages } from "../enums/startup";
 import { openStore } from "../services/openStore";
 import { styles } from "./UpdateRequiredScreen.styles";
 
-export function UpdateRequiredScreen(): ReactElement {
+export function UpdateRequiredScreen() {
   return (
     <View style={styles.root}>
       <Image source={{ uri: OWL_STATIC_DATA_URI }} style={styles.owl} />

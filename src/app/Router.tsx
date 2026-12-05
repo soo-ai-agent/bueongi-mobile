@@ -23,7 +23,7 @@ import type { RootStackParamList } from "../common/types/navigationTypes";
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export function Router({ shouldAskLocation }: { shouldAskLocation: boolean }) {
-  const [isLocationStepDone, setIsLocationStepDone] = useState<boolean>(!shouldAskLocation);
+  const [isLocationStepDone, setIsLocationStepDone] = useState(!shouldAskLocation);
 
   return (
     <Stack.Navigator

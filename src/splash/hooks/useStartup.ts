@@ -34,7 +34,7 @@ export function useStartup(onReady: (startup: StartupResult) => void) {
 
   useEffect(() => {
     if (isReady) {
-      onReady({ shouldAskLocation });
+      onReady({ isReady: true, shouldAskLocation });
     }
   }, [isReady, shouldAskLocation, onReady]);
 
