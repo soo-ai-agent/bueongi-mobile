@@ -1,6 +1,7 @@
 import type { LatLng, RouteOption, UserLocation } from "../../common/types/types";
 import type { MapMarker } from "../../common/types/map";
 import { MapMarkerType } from "../../common/enums/map";
+import { positionMarker } from "../../common/lib/mapMarker";
 import { UserLocationStatus } from "../../common/enums/location";
 import type { DestinationSelection } from "../../place/types/place";
 import { DEFAULT_MAP_CENTER } from "../../map/enums/map";
@@ -20,15 +21,12 @@ export function buildComparisonMarkers(
   const markers: MapMarker[] = (previewRoute?.markers ?? []).map(toMapMarker);
   if (markers.length === 0) {
     if (originState.status === OriginStatus.READY) {
-      const origin: LatLng = originState.origin.position;
-      markers.push({ lat: origin.lat, lng: origin.lng, type: MapMarkerType.START });
+      markers.push(positionMarker(MapMarkerType.START, originState.origin.position));
     }
-    markers.push({ lat: destination.destination.lat, lng: destination.destination.lng, type: MapMarkerType.END });
+    markers.push(positionMarker(MapMarkerType.END, destination.destination));
   }
   if (userLocation.status === UserLocationStatus.LOCATED) {
-    markers.push({
-      lat: userLocation.position.lat, lng: userLocation.position.lng, type: MapMarkerType.CURRENT_LOCATION
-    });
+    markers.push(positionMarker(MapMarkerType.CURRENT_LOCATION, userLocation.position));
   }
   return markers;
 }

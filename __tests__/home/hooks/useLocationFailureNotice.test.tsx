@@ -8,7 +8,7 @@ import type { UserLocation } from "../../../src/common/types/types";
 const NO_FIX_TIMEOUT_MS: number = 12_000;
 const WAITING: UserLocation = { status: UserLocationStatus.WAITING };
 const LOCATED: UserLocation = {
-  status: UserLocationStatus.LOCATED, position: { lat: 37.4981, lng: 127.0276 }, isMoving: false
+  status: UserLocationStatus.LOCATED, position: { lat: 37.4981, lng: 127.0276 }, isMoving: false, failureMessage: ""
 };
 
 const mockLocationError: jest.Mock<void, [string]> = jest.fn();

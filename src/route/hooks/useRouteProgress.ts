@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { LatLng, NativeDestination, RouteMarker, RouteOption } from "../../common/types/types";
 import type { MapMarker } from "../../common/types/map";
-import { pathLengthMeters, remainingPath } from "../../common/utils/geo";
+import { pathLengthMeters, remainingPath } from "../lib/pathGeometry";
 import { buildNavigationMarkers, pickSafetySpotMarkers } from "../lib/navigationMarkers";
 import {
   computeRouteRemaining, guideToNextStep, remainingDistanceText, remainingMinutes, routeEtaMinutes,

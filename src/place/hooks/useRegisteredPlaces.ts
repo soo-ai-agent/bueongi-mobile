@@ -1,15 +1,16 @@
 import { setSelectedDestination } from "../api/placeStorage";
 import { isRegistered } from "../lib/savedPlace";
-import type { Place, SavedPlace } from "../types/place";
+import type { NativeDestination } from "../../common/types/types";
+import type { SavedPlace } from "../types/place";
 import { useSavedPlaceList } from "./useSavedPlaceList";
 import type { SavedPlaceList } from "./useSavedPlaceList";
 
-export interface SavedPlaces {
-  savedPlaces: SavedPlace[];
+export interface RegisteredPlaces {
+  registeredPlaces: SavedPlace[];
   selectSavedPlace: (savedPlace: SavedPlace) => Promise<void>;
 }
 
-export function useSavedPlaces(onSelected: (place: Place) => void): SavedPlaces {
+export function useRegisteredPlaces(onSelected: (place: NativeDestination) => void): RegisteredPlaces {
   const { savedPlaces }: SavedPlaceList = useSavedPlaceList();
   const registeredPlaces: SavedPlace[] = savedPlaces.filter(isRegistered);
 
@@ -18,5 +19,5 @@ export function useSavedPlaces(onSelected: (place: Place) => void): SavedPlaces 
     onSelected(savedPlace.place);
   };
 
-  return { savedPlaces: registeredPlaces, selectSavedPlace };
+  return { registeredPlaces, selectSavedPlace };
 }

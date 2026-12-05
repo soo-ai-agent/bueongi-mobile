@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { PressableStateCallbackType } from "react-native";
+import { positionMarker } from "../../common/lib/mapMarker";
 import { spacing } from "../../common/lib/theme";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import type { EdgeInsets } from "react-native-safe-area-context";
@@ -26,7 +27,7 @@ export function ConfirmLocationScreen({ navigation, route }: Props): ReactElemen
       <KakaoMapView
         center={center}
         level={2}
-        markers={[{ lat: destination.lat, lng: destination.lng, type: MapMarkerType.END }]}
+        markers={[positionMarker(MapMarkerType.END, destination)]}
         style={styles.map}
       />
       <View pointerEvents="none" style={styles.crosshairWrap}>

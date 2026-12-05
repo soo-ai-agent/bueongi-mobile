@@ -6,11 +6,12 @@ import {
 } from "../../../src/place/api/placeStorage";
 import type { SavedPlacesOutcome } from "../../../src/place/api/placeStorage";
 import { SavePlaceResult } from "../../../src/place/enums/place";
-import type { Place, SavedPlace } from "../../../src/place/types/place";
+import type { SavedPlace } from "../../../src/place/types/place";
+import type { NativeDestination } from "../../../src/common/types/types";
 
 const V1_KEY: string = "bueongi-saved-places-v1";
 const V2_KEY: string = "bueongi-saved-places-v2";
-const PLACE: Place = { name: "집", address: "서울 강남구 역삼로", lat: 37.5, lng: 127.03 };
+const PLACE: NativeDestination = { name: "집", address: "서울 강남구 역삼로", lat: 37.5, lng: 127.03 };
 
 beforeEach(async () => {
   await AsyncStorage.clear();
@@ -131,8 +132,8 @@ describe("저장한 장소", () => {
 });
 
 describe("최근 목적지", () => {
-  const GANGNAM_BRANCH: Place = { name: "스타벅스", address: "서울 강남구", lat: 37.5, lng: 127.03 };
-  const MAPO_BRANCH: Place = { name: "스타벅스", address: "서울 마포구", lat: 37.55, lng: 126.9 };
+  const GANGNAM_BRANCH: NativeDestination = { name: "스타벅스", address: "서울 강남구", lat: 37.5, lng: 127.03 };
+  const MAPO_BRANCH: NativeDestination = { name: "스타벅스", address: "서울 마포구", lat: 37.55, lng: 126.9 };
 
   it("이름이 같아도 위치가 다른 장소는 따로 남긴다", async () => {
     await commitRecentDestination(GANGNAM_BRANCH);

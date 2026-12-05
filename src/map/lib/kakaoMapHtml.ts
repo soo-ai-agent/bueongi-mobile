@@ -238,9 +238,9 @@ export function buildKakaoMapHtml(jsKey: string): string {
 
     function placeQuery(marker) {
       if (SEARCHABLE.indexOf(marker.type) < 0) { return ''; }
-      var name = (marker.name || '').trim();
+      var name = marker.name.trim();
       if (!name) { return ''; }
-      var address = (marker.address || '').trim();
+      var address = marker.address.trim();
       var region = address ? address.split(' ').slice(0, 2).join(' ') : '';
       return region ? region + ' ' + name : name;
     }
@@ -265,13 +265,13 @@ export function buildKakaoMapHtml(jsKey: string): string {
       var label = document.getElementById('poi-label');
       label.textContent = LABEL[marker.type] || marker.type;
       label.style.color = color;
-      var poiName = (marker.name || '').trim();
+      var poiName = marker.name.trim();
       document.getElementById('poi-name').textContent = poiName || '관리기관 정보 없음';
       var address = document.getElementById('poi-address');
-      address.textContent = marker.address || '';
+      address.textContent = marker.address;
       address.style.display = marker.address ? 'block' : 'none';
       var purpose = document.getElementById('poi-purpose');
-      purpose.textContent = marker.purpose || '';
+      purpose.textContent = marker.purpose;
       purpose.style.display = marker.purpose ? 'block' : 'none';
       var meta = document.getElementById('poi-meta');
       meta.replaceChildren();
@@ -285,7 +285,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
       var hint = document.getElementById('poi-hint');
       hint.textContent = HINT[marker.type] || '';
       hint.style.display = hint.textContent ? 'block' : 'none';
-      var phoneNumber = (marker.phone || '').trim();
+      var phoneNumber = marker.phone.trim();
       var phone = document.getElementById('poi-phone');
       phone.textContent = phoneNumber ? '전화 ' + phoneNumber : '';
       phone.style.display = phoneNumber ? 'inline-flex' : 'none';

@@ -1,8 +1,8 @@
 import { useRef } from "react";
 import type { RefObject } from "react";
 import type { LatLng, NativeDestination, RouteOption } from "../../common/types/types";
-import { findClosestPointOnPath } from "../../common/utils/geo";
-import type { ClosestPointOnPath } from "../../common/utils/geo";
+import { findClosestPointOnPath } from "../lib/pathGeometry";
+import type { ClosestPointOnPath } from "../lib/pathGeometry";
 import { pickRerouteRoute } from "../services/routeProgress";
 import { searchSafeRoutes } from "../services/safeRoutes";
 import { RouteType } from "../../common/enums/route";

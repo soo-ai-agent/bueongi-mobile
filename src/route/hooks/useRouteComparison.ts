@@ -15,7 +15,7 @@ import type { RouteComparisonParams, SelectedRouteParams } from "../../common/ty
 import type { DestinationSelection } from "../../place/types/place";
 import type { MapMarker } from "../../common/types/map";
 import { RouteType } from "../../common/enums/route";
-import { hasValidCoordinates } from "../../common/utils/geo";
+import { hasValidCoordinates } from "../lib/pathGeometry";
 import { OriginStatus } from "../enums/origin";
 import { buildComparisonMarkers, pickComparisonMapCenter } from "../lib/comparisonMarkers";
 import { originLabelOf, originNameOf, toCarriedOrigin } from "../lib/origin";
@@ -34,7 +34,6 @@ export interface RouteComparison {
   selectPreviewType: (routeType: RouteType) => void;
   previewRoute: RouteOption | undefined;
   mapCenter: LatLng;
-  userLocation: UserLocation;
   sheetHeight: number;
   measureSheet: (event: LayoutChangeEvent) => void;
   mapMarkers: MapMarker[];
@@ -96,7 +95,7 @@ export function useRouteComparison(
   return {
     destination, originState, originLabel: originLabelOf(originState), originToCarry: toCarriedOrigin(originState),
     requestOrigin, routeOptions, isRoutesLoading,
-    routesError, reload, previewType, selectPreviewType: setPreviewType, previewRoute, mapCenter, userLocation,
+    routesError, reload, previewType, selectPreviewType: setPreviewType, previewRoute, mapCenter,
     sheetHeight, measureSheet, mapMarkers, selectRoute, searchDestination
   };
 }

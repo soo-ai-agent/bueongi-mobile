@@ -1,7 +1,7 @@
 import type { InterstitialAd } from "react-native-google-mobile-ads";
-import { getAdMob, type AdMobModule } from "./admob";
-import { pickAdUnitId } from "./adUnit";
-import { ADMOB_INTERSTITIAL_ID } from "../config";
+import { getAdMob, type AdMobModule } from "../../common/lib/ads/admob";
+import { pickAdUnitId } from "../../common/lib/ads/adUnit";
+import { ADMOB_INTERSTITIAL_ID } from "../../common/lib/config";
 
 let ad: InterstitialAd | undefined;
 let isLoaded: boolean = false;

@@ -14,7 +14,6 @@ import { useRouteComparison } from "../hooks/useRouteComparison";
 import type { RouteComparison } from "../hooks/useRouteComparison";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import type { NativeDestination } from "../../common/types/types";
-import { UserLocationStatus } from "../../common/enums/location";
 import { PlaceSearchMode } from "../../common/enums/navigation";
 import { OriginSource } from "../../common/enums/route";
 import { OriginStatus } from "../enums/origin";
@@ -29,7 +28,7 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
   const markerCard: MarkerCard = useMarkerCard();
   const {
     destination: destinationSelection, originState, originLabel, originToCarry, requestOrigin, routeOptions,
-    isRoutesLoading, routesError, reload, previewType, selectPreviewType, previewRoute, mapCenter, userLocation,
+    isRoutesLoading, routesError, reload, previewType, selectPreviewType, previewRoute, mapCenter,
     sheetHeight, measureSheet, mapMarkers, selectRoute, searchDestination
   }: RouteComparison = useRouteComparison(
     route.params,
@@ -79,7 +78,6 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
         level={4}
         markers={mapMarkers}
         path={previewRoute?.path}
-        currentLocation={userLocation.status === UserLocationStatus.LOCATED ? userLocation.position : undefined}
         markerCardTopInset={insets.top + spacing(3)}
         onMarkerCardHeightChange={markerCard.changeHeight}
         fitPathBottomInset={sheetHeight}

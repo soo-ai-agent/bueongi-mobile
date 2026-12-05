@@ -3,6 +3,7 @@
  */
 import { buildKakaoMapHtml } from "../../../src/map/lib/kakaoMapHtml";
 import { MapMarkerType } from "../../../src/common/enums/map";
+import { positionMarker } from "../../../src/common/lib/mapMarker";
 import { parseMapMessage } from "../../../src/map/lib/mapWebViewMessage";
 import { MapWebViewMessageType } from "../../../src/map/enums/map";
 import type { MapRenderPayload, MapWebViewMessage } from "../../../src/map/types/map";
@@ -154,7 +155,7 @@ function payloadWithMe(overrides: Partial<MapRenderPayload> = {}): MapRenderPayl
   return {
     center: HERE, level: 3, isCurrentLocationMoving: true, shouldShowHeadingIndicator: true, path: [],
     markerCardTopInset: 0, fitPathBottomInset: 0, currentLocationBubbleTitle: "", currentLocationBubbleText: "",
-    markers: [{ type: MapMarkerType.CURRENT_LOCATION, ...HERE }],
+    markers: [positionMarker(MapMarkerType.CURRENT_LOCATION, HERE)],
     ...overrides,
   };
 }
@@ -266,8 +267,8 @@ describe("경로 선", () => {
       payloadWithMe({
         path: PATH,
         markers: [
-          { type: MapMarkerType.CURRENT_LOCATION, ...HERE },
-          { type: MapMarkerType.END, lat: 37.5070, lng: 127.0310 }
+          positionMarker(MapMarkerType.CURRENT_LOCATION, HERE),
+          positionMarker(MapMarkerType.END, { lat: 37.5070, lng: 127.0310 })
         ]
       }),
     );
@@ -278,7 +279,7 @@ describe("경로 선", () => {
   it("붙어 있으면 점선을 그리지 않는다 — 선이 겹쳐 지저분해진다", () => {
     window.__update(
       payloadWithMe({ path: [HERE, { lat: 37.5050, lng: 127.0295 }], markers: [
-        { type: MapMarkerType.CURRENT_LOCATION, ...HERE }
+        positionMarker(MapMarkerType.CURRENT_LOCATION, HERE)
       ] }),
     );
 
@@ -438,7 +439,7 @@ describe("경로 전체 보기", () => {
 
     window.__update(payloadWithMe({
       path: ROUTE, fitPathBottomInset: SHEET_HEIGHT,
-      markers: [{ type: MapMarkerType.CURRENT_LOCATION, lat: 37.4995, lng: 127.0281 }],
+      markers: [positionMarker(MapMarkerType.CURRENT_LOCATION, { lat: 37.4995, lng: 127.0281 })],
     }));
 
     expect(fitCount).toBe(1);
@@ -457,7 +458,7 @@ describe("경로 전체 보기", () => {
 
 describe("안심시설 팝업", () => {
   const SAFEHOUSE: MapMarker = {
-    type: MapMarkerType.SAFEHOUSE, lat: 37.4982, lng: 127.0277, name: "GS25 강남점",
+    type: MapMarkerType.SAFEHOUSE, lat: 37.4982, lng: 127.0277, name: "GS25 강남점", purpose: "", cameraCount: 0,
     address: "서울특별시 강남구 테헤란로 1", phone: "02-123-4567",
   };
 
@@ -511,7 +512,7 @@ describe("안심시설 팝업", () => {
   it("찾아갈 곳이 아닌 시설(CCTV)에는 지도 링크를 주지 않는다", () => {
     window.__update(
       payloadWithMe({
-        markers: [{ type: MapMarkerType.CCTV, lat: 37.4982, lng: 127.0277, name: "강남구청" }],
+        markers: [{ ...positionMarker(MapMarkerType.CCTV, { lat: 37.4982, lng: 127.0277 }), name: "강남구청" }],
       }),
     );
     overlays[overlays.length - 1].content.dispatchEvent(

@@ -1,14 +1,14 @@
 import type { UserLocationStatus } from "../enums/location";
 import type { MapMarkerType } from "../enums/map";
-import type { OriginSource, RouteType } from "../enums/route";
+import type { OriginSource, RouteType, SafetyItemName } from "../enums/route";
 export interface LatLng {
   lat: number;
   lng: number;
 }
 export type UserLocation =
   | { status: UserLocationStatus.WAITING }
-  | { status: UserLocationStatus.LOCATED; position: LatLng; isMoving: boolean }
-  | { status: UserLocationStatus.FAILED; error: Error };
+  | { status: UserLocationStatus.LOCATED; position: LatLng; isMoving: boolean; failureMessage: string }
+  | { status: UserLocationStatus.FAILED; failureMessage: string };
 export type CarriedOrigin =
   | { source: OriginSource.NONE }
   | { source: OriginSource.GPS; position: LatLng }
@@ -43,13 +43,6 @@ export interface RouteMarker {
   address: string;
   phone: string;
 }
-export type SafetyItemName =
-  | 'cctv'
-  | 'lamp'
-  | 'bell'
-  | 'safehouse'
-  | 'police'
-  | 'safePath';
 
 interface RouteScoreDetail {
   safePathOverlap: number;

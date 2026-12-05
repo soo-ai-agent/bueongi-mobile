@@ -13,6 +13,7 @@ import type { UserLocation } from "../../common/types/types";
 import { AppTab } from "../../common/enums/navigation";
 import { MapMarkerType } from "../../common/enums/map";
 import { UserLocationStatus } from "../../common/enums/location";
+import { positionMarker } from "../../common/lib/mapMarker";
 import { spacing } from "../../common/lib/theme";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 import type { MapMarker } from "../../common/types/map";
@@ -38,7 +39,7 @@ export function HomeScreen({ navigation }: Props): ReactElement {
   const userLocation: UserLocation = useUserLocation();
   useLocationFailureNotice(userLocation);
   const deviceDirection: number = useDeviceDirection();
-  const { savedPlaces, selectSavedPlace, openPlaceSearch }: HomeDestinations = useHomeDestinations(
+  const { registeredPlaces, selectSavedPlace, openPlaceSearch }: HomeDestinations = useHomeDestinations(
     navigation, userLocation,
   );
   const insets: EdgeInsets = useSafeAreaInsets();
@@ -48,7 +49,7 @@ export function HomeScreen({ navigation }: Props): ReactElement {
   const markers: MapMarker[] = useMemo<MapMarker[]>(
     () =>
       userLocation.status === UserLocationStatus.LOCATED
-        ? [{ ...userLocation.position, type: MapMarkerType.CURRENT_LOCATION }]
+        ? [positionMarker(MapMarkerType.CURRENT_LOCATION, userLocation.position)]
         : [],
     [userLocation],
   );
@@ -59,7 +60,6 @@ export function HomeScreen({ navigation }: Props): ReactElement {
         center={userLocation.status === UserLocationStatus.LOCATED ? userLocation.position : DEFAULT_MAP_CENTER}
         level={HOME_MAP_LEVEL}
         markers={markers}
-        currentLocation={userLocation.status === UserLocationStatus.LOCATED ? userLocation.position : undefined}
         isCurrentLocationMoving={userLocation.status === UserLocationStatus.LOCATED && userLocation.isMoving}
         currentLocationBubbleTitle={HomeIntro.TITLE}
         currentLocationBubbleText={HomeIntro.TEXT}
@@ -84,7 +84,7 @@ export function HomeScreen({ navigation }: Props): ReactElement {
             </View>
           </Pressable>
         </View>
-        <HomeSavedPlaces savedPlaces={savedPlaces} onSelect={selectSavedPlace} />
+        <HomeSavedPlaces savedPlaces={registeredPlaces} onSelect={selectSavedPlace} />
       </SafeAreaView>
 
       <View style={[styles.adSlot, { bottom: insets.bottom + TAB_BAR_HEIGHT }]} onLayout={measureAd}>

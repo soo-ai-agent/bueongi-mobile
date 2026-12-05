@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { RefObject } from "react";
 import type { WebView } from "react-native-webview";
-import { runInWebView } from "../../common/lib/runInWebView";
+import { runInWebView } from "../lib/runInWebView";
 
 const NORTH_UP_HEADING: number = 0;
 

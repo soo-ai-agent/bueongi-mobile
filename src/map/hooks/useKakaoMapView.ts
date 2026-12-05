@@ -6,11 +6,10 @@ import { useMapRenderSync, type MapRenderSync } from "./useMapRenderSync";
 import { useMapRotation, type MapRotation } from "./useMapRotation";
 import { useMapCommands, type MapCommands } from "./useMapCommands";
 import { useMapMessages } from "./useMapMessages";
+import { isCurrentLocation } from "../lib/currentLocationMarker";
 import type { MapRenderPayload } from "../types/map";
-import type { LatLng } from "../../common/types/types";
 
 interface KakaoMapViewParams extends MapRenderPayload {
-  currentLocation: LatLng | undefined;
   deviceDirection: number;
   onMarkerCardHeightChange: (height: number) => void;
 }
@@ -21,6 +20,7 @@ export interface KakaoMapViewState {
   html: string;
   payload: string;
   handleWebViewLoadEnd: () => void;
+  hasCurrentLocation: boolean;
   isHeadingEnabled: boolean;
   toggleHeading: () => void;
   zoomIn: () => void;
@@ -34,13 +34,14 @@ export function useKakaoMapView(params: KakaoMapViewParams): KakaoMapViewState {
 
   const renderSync: MapRenderSync = useMapRenderSync(webViewRef, params);
   const rotation: MapRotation = useMapRotation(webViewRef, params.deviceDirection);
-  const commands: MapCommands = useMapCommands(webViewRef, params.currentLocation);
+  const commands: MapCommands = useMapCommands(webViewRef, params.markers);
   const handleWebViewMessage: (event: WebViewMessageEvent) => void = useMapMessages(params.onMarkerCardHeightChange);
 
   return {
     hasKakaoJsKey: KAKAO_JS_KEY !== "",
     webViewRef, html: renderSync.html, payload: renderSync.payload,
     handleWebViewLoadEnd: renderSync.handleWebViewLoadEnd,
+    hasCurrentLocation: params.markers.some(isCurrentLocation),
     isHeadingEnabled: rotation.isHeadingEnabled, toggleHeading: rotation.toggleHeading,
     zoomIn: commands.zoomIn, zoomOut: commands.zoomOut,
     moveToCurrentLocation: commands.moveToCurrentLocation, handleWebViewMessage

@@ -1,4 +1,5 @@
-import type { RouteMarker, SafetyItemName } from "../../common/types/types";
+import type { RouteMarker } from "../../common/types/types";
+import type { SafetyItemName } from "../../common/enums/route";
 
 export interface SafetySpotSummary {
   markers: RouteMarker[];

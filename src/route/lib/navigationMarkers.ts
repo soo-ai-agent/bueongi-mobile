@@ -1,4 +1,5 @@
 import { MapMarkerType } from "../../common/enums/map";
+import { positionMarker } from "../../common/lib/mapMarker";
 import type { MapMarker } from "../../common/types/map";
 import type { LatLng, RouteMarker } from "../../common/types/types";
 import { toMapMarker } from "./toMapMarker";
@@ -14,9 +15,9 @@ export function buildNavigationMarkers(
   safetySpotMarkers: RouteMarker[],
 ): MapMarker[] {
   return [
-    { lat: routeOrigin.lat, lng: routeOrigin.lng, type: MapMarkerType.START },
-    { lat: destination.lat, lng: destination.lng, type: MapMarkerType.END },
-    { lat: livePosition.lat, lng: livePosition.lng, type: MapMarkerType.CURRENT_LOCATION },
+    positionMarker(MapMarkerType.START, routeOrigin),
+    positionMarker(MapMarkerType.END, destination),
+    positionMarker(MapMarkerType.CURRENT_LOCATION, livePosition),
     ...safetySpotMarkers.map(toMapMarker),
   ];
 }

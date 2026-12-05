@@ -1,14 +1,10 @@
-export interface Place {
-  name: string;
-  address: string;
-  lat: number;
-  lng: number;
-}
+import type { NativeDestination } from "../../common/types/types";
+
 export interface SavedPlace {
   id: string;
   icon: string;
   label: string;
-  place: Place;
+  place: NativeDestination;
 }
 
-export type DestinationSelection = { isSelected: false } | { isSelected: true; destination: Place };
+export type DestinationSelection = { isSelected: false } | { isSelected: true; destination: NativeDestination };

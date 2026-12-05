@@ -1,4 +1,5 @@
 import { UserLocationStatus } from "../../../src/common/enums/location";
+import { positionMarker } from "../../../src/common/lib/mapMarker";
 import { MapMarkerType } from "../../../src/common/enums/map";
 import { OriginSource } from "../../../src/common/enums/route";
 import type { UserLocation } from "../../../src/common/types/types";
@@ -14,7 +15,9 @@ const HERE: LatLng = { lat: 37.49, lng: 127.02 };
 const HOME: LatLng = { lat: 37.56, lng: 126.97 };
 const READY: OriginState = { status: OriginStatus.READY, origin: { source: OriginSource.GPS, position: ORIGIN } };
 const LOCATING: OriginState = { status: OriginStatus.LOCATING };
-const LOCATED: UserLocation = { status: UserLocationStatus.LOCATED, position: HERE, isMoving: false };
+const LOCATED: UserLocation = {
+  status: UserLocationStatus.LOCATED, position: HERE, isMoving: false, failureMessage: ""
+};
 const WAITING: UserLocation = { status: UserLocationStatus.WAITING };
 const SELECTED: DestinationSelection = { isSelected: true, destination: { name: "집", address: "", ...HOME } };
 const NOT_SELECTED: DestinationSelection = { isSelected: false };
@@ -44,15 +47,15 @@ describe("경로 비교 지도의 마커", () => {
 
   it("경로가 아직 없으면 출발지, 목적지, 현재 위치를 그린다", () => {
     expect(buildComparisonMarkers(undefined, SELECTED, READY, LOCATED)).toEqual([
-      { ...ORIGIN, type: MapMarkerType.START },
-      { ...HOME, type: MapMarkerType.END },
-      { ...HERE, type: MapMarkerType.CURRENT_LOCATION },
+      positionMarker(MapMarkerType.START, ORIGIN),
+      positionMarker(MapMarkerType.END, HOME),
+      positionMarker(MapMarkerType.CURRENT_LOCATION, HERE),
     ]);
   });
 
   it("출발지와 현재 위치를 모르면 목적지만 그린다", () => {
     expect(buildComparisonMarkers(undefined, SELECTED, LOCATING, WAITING)).toEqual([
-      { ...HOME, type: MapMarkerType.END },
+      positionMarker(MapMarkerType.END, HOME),
     ]);
   });
 });

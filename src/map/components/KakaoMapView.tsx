@@ -13,7 +13,6 @@ interface Props {
   level: number;
   markers: MapMarker[];
   path?: LatLng[];
-  currentLocation?: LatLng;
   isCurrentLocationMoving?: boolean;
   shouldShowHeadingIndicator?: boolean;
   currentLocationBubbleTitle?: string;
@@ -36,7 +35,6 @@ export function KakaoMapView({
   level,
   markers,
   path = NO_PATH,
-  currentLocation,
   isCurrentLocationMoving = false,
   shouldShowHeadingIndicator = false,
   currentLocationBubbleTitle = "",
@@ -50,7 +48,7 @@ export function KakaoMapView({
   style,
 }: Props): ReactElement {
   const map: KakaoMapViewState = useKakaoMapView({
-    center, level, markers, path, currentLocation, isCurrentLocationMoving, shouldShowHeadingIndicator,
+    center, level, markers, path, isCurrentLocationMoving, shouldShowHeadingIndicator,
     currentLocationBubbleTitle, currentLocationBubbleText, deviceDirection, markerCardTopInset, fitPathBottomInset,
     onMarkerCardHeightChange
   });
@@ -65,8 +63,6 @@ export function KakaoMapView({
       </View>
     );
   }
-
-  const hasCurrentLocation: boolean = currentLocation !== undefined;
 
   return (
     <View style={[styles.container, style]}>
@@ -109,7 +105,7 @@ export function KakaoMapView({
               <Text style={styles.zoomText}>－</Text>
             </Pressable>
           </View>
-          {hasCurrentLocation && (
+          {map.hasCurrentLocation && (
             <>
               <MapControlButton label="현재 위치로 이동" onPress={map.moveToCurrentLocation}>
                 <View style={styles.crosshairWrap}>

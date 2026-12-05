@@ -9,3 +9,12 @@ export enum OriginSource {
   GPS = "GPS",
   CHOSEN = "CHOSEN",
 }
+
+export enum SafetyItemName {
+  CCTV = "cctv",
+  LAMP = "lamp",
+  BELL = "bell",
+  SAFEHOUSE = "safehouse",
+  POLICE = "police",
+  SAFE_PATH = "safePath",
+}

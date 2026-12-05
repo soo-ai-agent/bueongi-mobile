@@ -1,12 +1,12 @@
-import type { SafetyItemName } from "../../common/types/types";
+import { SafetyItemName } from "../../common/enums/route";
 
 const ITEM_LABELS: Record<SafetyItemName, string> = {
-  cctv: "CCTV",
-  lamp: "조명",
-  bell: "비상벨",
-  safehouse: "안심지킴이집",
-  police: "치안시설",
-  safePath: "안심귀갓길",
+  [SafetyItemName.CCTV]: "CCTV",
+  [SafetyItemName.LAMP]: "조명",
+  [SafetyItemName.BELL]: "비상벨",
+  [SafetyItemName.SAFEHOUSE]: "안심지킴이집",
+  [SafetyItemName.POLICE]: "치안시설",
+  [SafetyItemName.SAFE_PATH]: "안심귀갓길",
 };
 
 export function buildUnscoredItemsNotice(unscoredItems: SafetyItemName[]): string {

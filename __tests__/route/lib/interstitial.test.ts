@@ -1,9 +1,9 @@
-type InterstitialModule = typeof import("../../../../src/common/lib/ads/interstitial");
+type InterstitialModule = typeof import("../../../src/route/lib/interstitial");
 
 const mockAdListeners: Map<string, () => void> = new Map<string, () => void>();
 const mockShow: jest.Mock<Promise<void>, []> = jest.fn<Promise<void>, []>();
 
-jest.mock("../../../../src/common/lib/ads/admob", () => ({
+jest.mock("../../../src/common/lib/ads/admob", () => ({
   getAdMob: () => ({
     TestIds: { INTERSTITIAL: "test-interstitial" },
     AdEventType: { LOADED: "loaded", CLOSED: "closed", ERROR: "error" },
@@ -22,7 +22,7 @@ jest.mock("../../../../src/common/lib/ads/admob", () => ({
 function loadInterstitialWithLoadedAd(): InterstitialModule {
   let interstitial: InterstitialModule | undefined;
   jest.isolateModules(() => {
-    interstitial = require("../../../../src/common/lib/ads/interstitial");
+    interstitial = require("../../../src/route/lib/interstitial");
   });
   if (!interstitial) {
     throw new Error("interstitial module did not load");

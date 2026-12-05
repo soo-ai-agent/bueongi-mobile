@@ -1,6 +1,6 @@
 import { getFreshLocation, hasLocationPermission } from "../../common/lib/userLocationManager";
 import type { LatLng } from "../../common/types/types";
-import { isInKorea } from "../../common/utils/geo";
+import { isInKorea } from "../lib/koreaRegion";
 import { GpsRegion } from "../enums/startup";
 
 const GPS_TIMEOUT_MS: number = 5_000;

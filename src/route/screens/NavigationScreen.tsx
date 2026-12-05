@@ -88,7 +88,6 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
         level={1}
         markers={mapMarkers}
         path={displayPath}
-        currentLocation={livePosition}
         isCurrentLocationMoving
         shouldShowHeadingIndicator
         deviceDirection={deviceDirection}

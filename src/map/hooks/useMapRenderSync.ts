@@ -3,7 +3,7 @@ import type { RefObject } from "react";
 import type { WebView } from "react-native-webview";
 import { KAKAO_JS_KEY } from "../../common/lib/config";
 import { buildKakaoMapHtml } from "../lib/kakaoMapHtml";
-import { runInWebView } from "../../common/lib/runInWebView";
+import { runInWebView } from "../lib/runInWebView";
 import type { MapRenderPayload } from "../types/map";
 
 export interface MapRenderSync {

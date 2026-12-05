@@ -115,7 +115,7 @@ npx expo run:android   # 또는  npx expo run:ios   (Android Studio / Xcode 필�
 - `EXPO_PUBLIC_ADMOB_INTERSTITIAL_ID_ANDROID` / `EXPO_PUBLIC_ADMOB_INTERSTITIAL_ID_IOS`: 전면광고 단위
   ID(플랫폼별)입니다. 개발 빌드는 이 값과 상관없이 Google **테스트 전면광고**(`TestIds.INTERSTITIAL`)를 쓰고, 배포
   빌드는 이 값을 쓰며 비우면 광고를 띄우지 않습니다.
-- `EXPO_PUBLIC_ADMOB_NATIVE_ID`: 네이티브 고급형 광고 단위 ID(홈 하단 `NativeAdCard`)입니다. 개발 빌드는 이 값과
+- `EXPO_PUBLIC_ADMOB_NATIVE_ID`: 네이티브 고급형 광고 단위 ID(도착 완료 화면의 `NativeAdCard`)입니다. 개발 빌드는 이 값과
   상관없이 Google **테스트 네이티브 광고**(`TestIds.NATIVE`)를 쓰고, 배포 빌드는 이 값을 쓰며 비우면 광고를 띄우지
   않습니다.
 - `EXPO_PUBLIC_ADMOB_BANNER_ID_ANDROID` / `EXPO_PUBLIC_ADMOB_BANNER_ID_IOS`: 배너 광고 단위 ID(플랫폼별)입니다.

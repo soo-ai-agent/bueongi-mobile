@@ -4,7 +4,7 @@ import { BackHandler } from "react-native";
 import type { NativeEventSubscription } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { notify } from "../../common/lib/notify";
-import { preloadInterstitial, showInterstitial } from "../../common/lib/ads/interstitial";
+import { preloadInterstitial, showInterstitial } from "../lib/interstitial";
 import { NavigationExitMessages } from "../enums/navigation";
 
 export interface NavigationExit {

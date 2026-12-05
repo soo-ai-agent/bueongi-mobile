@@ -3,7 +3,7 @@ import { MAX_GUARDIANS } from "../services/guardianRegistration";
 import { useGuardianList, type GuardianList } from "./useGuardianList";
 import { useGuardianForm, type GuardianForm } from "./useGuardianForm";
 import { useGuardianRegistration, type GuardianRegistration } from "./useGuardianRegistration";
-import { useGuardianRemoval, type GuardianRemoval } from "./useGuardianRemoval";
+import { removeGuardianWithNotice } from "../services/guardianRemoval";
 import type { Guardian } from "../types/emergency";
 
 export interface Guardians extends GuardianForm {
@@ -39,7 +39,8 @@ export function useGuardians(): Guardians {
 
   const submitGuardian = (): Promise<void> => registration.registerGuardian(form.guardianName, form.guardianPhone);
 
-  const { removeGuardianById }: GuardianRemoval = useGuardianRemoval(replaceGuardians);
+  const removeGuardianById = (guardianId: number): Promise<void> =>
+    removeGuardianWithNotice(guardianId, replaceGuardians);
 
   return {
     ...form,

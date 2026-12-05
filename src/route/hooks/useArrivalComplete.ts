@@ -4,7 +4,7 @@ import { ShareResultMessages } from "../../share/enums/share";
 import { notify } from "../../common/lib/notify";
 import { usePrimaryGuardian } from "../../emergency/hooks/usePrimaryGuardian";
 import type { PrimaryGuardian } from "../../emergency/types/emergency";
-import { preloadInterstitial } from "../../common/lib/ads/interstitial";
+import { preloadInterstitial } from "../lib/interstitial";
 import { composeArrivalMessage } from "../lib/shareMessages";
 
 export interface ArrivalComplete {

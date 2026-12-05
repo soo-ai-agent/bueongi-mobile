@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import type { LatLng, UserLocation } from "../types/types";
 import { UserLocationStatus } from "../enums/location";
+import { getOriginErrorMessage } from "../lib/location";
 import { pickIsMoving } from "../lib/motion";
 import { getLastLocation, watchLocation } from "../lib/userLocationManager";
 
@@ -10,7 +11,7 @@ function lastUserLocation(): UserLocation {
   if (!lastLocation) {
     return { status: UserLocationStatus.WAITING };
   }
-  return { status: UserLocationStatus.LOCATED, position: lastLocation, isMoving: false };
+  return { status: UserLocationStatus.LOCATED, position: lastLocation, isMoving: false, failureMessage: "" };
 }
 
 export function useUserLocation(): UserLocation {
@@ -23,11 +24,22 @@ export function useUserLocation(): UserLocation {
           setUserLocation((previous) => {
             const wasMoving: boolean = previous.status === UserLocationStatus.LOCATED && previous.isMoving;
             return {
-              status: UserLocationStatus.LOCATED, position: location, isMoving: pickIsMoving(wasMoving, info.speed)
+              status: UserLocationStatus.LOCATED,
+              position: location,
+              isMoving: pickIsMoving(wasMoving, info.speed),
+              failureMessage: "",
             };
           });
         },
-        onError: (error) => setUserLocation({ status: UserLocationStatus.FAILED, error }),
+        onError: (error) => {
+          const failureMessage: string = getOriginErrorMessage(error);
+          setUserLocation((previous) => {
+            if (previous.status === UserLocationStatus.LOCATED) {
+              return { ...previous, failureMessage };
+            }
+            return { status: UserLocationStatus.FAILED, failureMessage };
+          });
+        },
       });
     }, []),
   );

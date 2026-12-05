@@ -4,19 +4,20 @@ import type { UserLocation } from "../../common/types/types";
 import { UserLocationStatus } from "../../common/enums/location";
 import { notify } from "../../common/lib/notify";
 import { LocationResultMessages } from "../../common/enums/messages";
-import { getOriginErrorMessage } from "../../common/lib/location";
 
 const NO_FIX_TIMEOUT_MS: number = 12_000;
 
 let hasNotifiedLocationFailureThisAppRun: boolean = false;
 
 export function useLocationFailureNotice(userLocation: UserLocation): void {
+  const failureMessage: string = userLocation.status === UserLocationStatus.WAITING ? "" : userLocation.failureMessage;
+
   useEffect(() => {
-    if (userLocation.status === UserLocationStatus.FAILED && !hasNotifiedLocationFailureThisAppRun) {
+    if (failureMessage !== "" && !hasNotifiedLocationFailureThisAppRun) {
       hasNotifiedLocationFailureThisAppRun = true;
-      notify.locationError(getOriginErrorMessage(userLocation.error));
+      notify.locationError(failureMessage);
     }
-  }, [userLocation]);
+  }, [failureMessage]);
 
   const isLocated: boolean = userLocation.status === UserLocationStatus.LOCATED;
 

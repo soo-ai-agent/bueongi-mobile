@@ -3,6 +3,7 @@ import type { ForwardedRef, ForwardRefExoticComponent, RefAttributes } from "rea
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { KakaoMapView } from "../../../src/map/components/KakaoMapView";
 import { MapMarkerType } from "../../../src/common/enums/map";
+import { positionMarker } from "../../../src/common/lib/mapMarker";
 import type { MapMarker } from "../../../src/common/types/map";
 import type { LatLng } from "../../../src/common/types/types";
 
@@ -45,7 +46,7 @@ function renderMap(extraProps: Record<string, unknown> = {}): ReactTestRenderer 
       createElement(KakaoMapView, {
         center: DESTINATION,
         level: 2,
-        markers: [{ ...DESTINATION, type: MapMarkerType.END }],
+        markers: [positionMarker(MapMarkerType.END, DESTINATION)],
         style: {},
         ...extraProps,
       }),
@@ -92,7 +93,7 @@ describe("KakaoMapView (지도 payload 전달)", () => {
   });
 
   it("휴대폰 방향은 갱신 payload 가 아니라 전용 창구로 보낸다 — 매번 다시 그리면 날갯짓이 끊긴다", () => {
-    const markers: MapMarker[] = [{ ...DESTINATION, type: MapMarkerType.END }];
+    const markers: MapMarker[] = [positionMarker(MapMarkerType.END, DESTINATION)];
     const tree: ReactTestRenderer = renderMap({ markers, deviceDirection: 45 });
     injected.length = 0;
 
@@ -107,7 +108,7 @@ describe("KakaoMapView (지도 payload 전달)", () => {
   });
 
   it("지도 회전을 켜지 않았으면 휴대폰 방향이 바뀌어도 북쪽 고정을 다시 보내지 않는다", () => {
-    const markers: MapMarker[] = [{ ...DESTINATION, type: MapMarkerType.END }];
+    const markers: MapMarker[] = [positionMarker(MapMarkerType.END, DESTINATION)];
     const tree: ReactTestRenderer = renderMap({ markers, deviceDirection: 45 });
     expect(injected).toContainEqual(expect.stringContaining("__setHeading(0)"));
     injected.length = 0;
@@ -124,5 +125,27 @@ describe("KakaoMapView (지도 payload 전달)", () => {
   it("콘텐츠 로드 전 주입에도 같은 payload 를 실어 빠른 경로를 유지한다", () => {
     renderMap();
     expect(webViewProps.injectedJavaScriptBeforeContentLoaded).toContain('"lat":37.5045');
+  });
+});
+
+describe("KakaoMapView (현재 위치로 이동 버튼)", () => {
+  const HERE: LatLng = { lat: 37.4981, lng: 127.0276 };
+
+  it("현재 위치 마커가 있으면 버튼을 보여 주고, 누르면 그 마커의 좌표로 지도를 옮긴다", () => {
+    const markers: MapMarker[] = [positionMarker(MapMarkerType.CURRENT_LOCATION, HERE)];
+    const tree: ReactTestRenderer = renderMap({ markers, shouldShowLocationControls: true });
+    injected.length = 0;
+
+    act(() => {
+      tree.root.findByProps({ accessibilityLabel: "현재 위치로 이동" }).props.onPress();
+    });
+
+    expect(injected).toEqual([`window.__centerOn && window.__centerOn(${JSON.stringify(HERE)}); true;`]);
+  });
+
+  it("현재 위치 마커가 없으면 버튼을 보여 주지 않는다", () => {
+    const tree: ReactTestRenderer = renderMap({ shouldShowLocationControls: true });
+
+    expect(tree.root.findAllByProps({ accessibilityLabel: "현재 위치로 이동" })).toHaveLength(0);
   });
 });

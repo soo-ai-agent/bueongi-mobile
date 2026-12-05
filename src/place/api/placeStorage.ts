@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { NativeDestination } from "../../common/types/types";
-import type { DestinationSelection, Place, SavedPlace } from "../types/place";
+import type { DestinationSelection, SavedPlace } from "../types/place";
 import { LegacySavedPlaceId, SavePlaceResult } from "../enums/place";
 import { NO_DESTINATION } from "../lib/destinationSelection";
 import { placeKeyOf } from "../lib/placeKey";
@@ -14,7 +14,7 @@ const MAX_RECENTS: number = 10;
 const SAVED_PLACE_ID_RANDOM_RANGE: number = 1_000_000;
 export const MAX_SAVED_PLACES: number = 6;
 
-export const EMPTY_PLACE: Place = { name: "", address: "", lat: 0, lng: 0 };
+export const EMPTY_PLACE: NativeDestination = { name: "", address: "", lat: 0, lng: 0 };
 
 function defaultSavedPlaces(): SavedPlace[] {
   return [{ id: "home", icon: "🏠", label: "집", place: { ...EMPTY_PLACE } }];
@@ -30,12 +30,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-function isPlace(value: unknown): value is Place {
+function isPlace(value: unknown): value is NativeDestination {
   return isRecord(value) && typeof value.name === "string" && typeof value.address === "string"
     && typeof value.lat === "number" && typeof value.lng === "number";
 }
 
-function isPlaceList(value: unknown): value is Place[] {
+function isPlaceList(value: unknown): value is NativeDestination[] {
   return Array.isArray(value) && value.every(isPlace);
 }
 
@@ -139,11 +139,10 @@ async function saveSavedPlaces(savedPlaces: SavedPlace[]): Promise<SavedPlacesOu
 
 export async function setPlace(savedPlaceId: string, place: NativeDestination): Promise<SavedPlacesOutcome> {
   const current: SavedPlace[] = await loadSavedPlaces();
-  const saved: Place = { name: place.name, address: place.address, lat: place.lat, lng: place.lng };
   const next: SavedPlace[] = [];
   for (const savedPlace of current) {
     if (savedPlace.id === savedPlaceId) {
-      next.push({ ...savedPlace, place: saved });
+      next.push({ ...savedPlace, place });
     } else {
       next.push(savedPlace);
     }
