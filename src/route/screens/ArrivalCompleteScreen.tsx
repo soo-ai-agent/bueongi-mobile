@@ -6,14 +6,12 @@ import { showInterstitial } from "../../common/lib/ads/interstitial";
 import { NativeAdCard } from "../components/NativeAdCard";
 import { ADMOB_NATIVE_ID } from "../../common/lib/config";
 import { useArrivalComplete } from "../hooks/useArrivalComplete";
-import { createStyles } from "./ArrivalCompleteScreen.styles";
-import { useStyles } from "../../common/lib/theme";
+import { styles } from "./ArrivalCompleteScreen.styles";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Arrived">;
 
 export function ArrivalCompleteScreen({ navigation, route }: Props) {
-  const styles = useStyles(createStyles);
   const destinationName: string = route.params.destinationName;
   const { primaryGuardian, notifyArrival } = useArrivalComplete(destinationName);
 

@@ -1,13 +1,11 @@
 import { Pressable, Text, View } from "react-native";
 import type { NativeDestination } from "../../common/types/types";
-import { createStyles } from "./PlaceResultRow.styles";
-import { useStyles } from "../../common/lib/theme";
+import { styles } from "./PlaceResultRow.styles";
 
 export function PlaceResultRow({ place, onPress }: {
   place: NativeDestination;
   onPress: () => void;
 }) {
-  const styles = useStyles(createStyles);
   return (
     <Pressable
       onPress={onPress}

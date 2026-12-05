@@ -2,8 +2,7 @@ import type { ReactElement } from "react";
 import { Pressable, Text, View } from "react-native";
 import { RouteScoreMessages } from "../enums/routeScore";
 import { useExpanded, type Expanded } from "../hooks/useExpanded";
-import { createStyles } from "./RouteScoreNote.styles";
-import { useStyles } from "../../common/lib/theme";
+import { styles } from "./RouteScoreNote.styles";
 
 const RULES: RouteScoreMessages[] = [
   RouteScoreMessages.DENSITY,
@@ -13,7 +12,6 @@ const RULES: RouteScoreMessages[] = [
 ];
 
 export function RouteScoreNote() {
-  const styles = useStyles(createStyles);
   const note: Expanded = useExpanded();
 
   const ruleBullets: ReactElement[] = [];

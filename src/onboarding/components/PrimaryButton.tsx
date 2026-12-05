@@ -1,6 +1,5 @@
 import { Pressable, Text } from "react-native";
-import { createStyles } from "./PrimaryButton.styles";
-import { useStyles } from "../../common/lib/theme";
+import { styles } from "./PrimaryButton.styles";
 
 interface Props {
   label: string;
@@ -9,7 +8,6 @@ interface Props {
 }
 
 export function PrimaryButton({ label, onPress, disabled }: Props) {
-  const styles = useStyles(createStyles);
   return (
     <Pressable
       onPress={onPress}

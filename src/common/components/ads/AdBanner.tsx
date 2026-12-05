@@ -3,11 +3,9 @@ import { Text, View } from "react-native";
 import { getAdMob, type AdMobModule } from "../../lib/ads/admob";
 import { pickAdUnitId } from "../../lib/ads/adUnit";
 import { ADMOB_BANNER_ID } from "../../lib/config";
-import { createStyles } from "./AdBanner.styles";
-import { useStyles } from "../../lib/theme";
+import { styles } from "./AdBanner.styles";
 
 export function AdBanner() {
-  const styles = useStyles(createStyles);
   const admob: AdMobModule | undefined = getAdMob();
   const [isLoaded, setIsLoaded] = useState(false);
 

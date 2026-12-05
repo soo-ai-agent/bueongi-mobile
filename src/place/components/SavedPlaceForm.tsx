@@ -1,7 +1,6 @@
 import { Pressable, Text, View } from "react-native";
 import { SavedPlaceFormFields } from "./SavedPlaceFormFields";
-import { createStyles } from "./SavedPlaceForm.styles";
-import { useStyles } from "../../common/lib/theme";
+import { styles } from "./SavedPlaceForm.styles";
 
 export function SavedPlaceForm({ form, changeFormIcon, changeFormLabel, cancelForm, submitForm, onRemove }: {
   form: { icon: string; label: string };
@@ -11,7 +10,6 @@ export function SavedPlaceForm({ form, changeFormIcon, changeFormLabel, cancelFo
   submitForm: () => Promise<void>;
   onRemove: () => void;
 }) {
-  const styles = useStyles(createStyles);
   return (
     <View style={styles.form}>
       <SavedPlaceFormFields

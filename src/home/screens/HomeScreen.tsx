@@ -10,7 +10,7 @@ import { useSheetInset } from "../../common/hooks/useSheetInset";
 import { useUserLocation } from "../../common/hooks/useUserLocation";
 import { AppTab } from "../../common/enums/navigation";
 import { MapMarkerType } from "../../common/enums/map";
-import { spacing, useStyles } from "../../common/lib/theme";
+import { spacing } from "../../common/lib/theme";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 import type { LatLng } from "../../common/types/types";
 import type { MapMarker } from "../../common/types/map";
@@ -23,14 +23,13 @@ import { useDoubleBackExit } from "../hooks/useDoubleBackExit";
 import { useDeviceDirection } from "../../common/hooks/useDeviceDirection";
 import { useLocationFailureNotice } from "../hooks/useLocationFailureNotice";
 import { HomeIntro } from "../enums/homeIntro";
-import { createStyles } from "./HomeScreen.styles";
+import { styles } from "./HomeScreen.styles";
 
 const DEFAULT_MAP_CENTER: LatLng = { lat: 37.5665, lng: 126.978 };
 
 type Props = NativeStackScreenProps<RootStackParamList, "Home">;
 
 export function HomeScreen({ navigation }: Props) {
-  const styles = useStyles(createStyles);
   useDoubleBackExit();
 
   const { position, isMoving, error } = useUserLocation();

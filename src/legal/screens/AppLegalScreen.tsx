@@ -4,13 +4,11 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { OSS_LICENSES } from "../lib/ossLicenses";
-import { createStyles } from "./AppLegalScreen.styles";
-import { useStyles } from "../../common/lib/theme";
+import { styles } from "./AppLegalScreen.styles";
 
 type Props = NativeStackScreenProps<RootStackParamList, "AppLegal">;
 
 export function AppLegalScreen({ navigation }: Props) {
-  const styles = useStyles(createStyles);
   const licenseRows: ReactElement[] = [];
   for (const row of OSS_LICENSES) {
     licenseRows.push(

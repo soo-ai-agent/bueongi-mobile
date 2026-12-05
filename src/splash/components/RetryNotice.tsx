@@ -1,7 +1,6 @@
 import { Pressable, Text, View } from "react-native";
 import { StartupMessages } from "../enums/startup";
-import { createStyles } from "./RetryNotice.styles";
-import { useStyles } from "../../common/lib/theme";
+import { styles } from "./RetryNotice.styles";
 
 interface Props {
   title: string;
@@ -10,7 +9,6 @@ interface Props {
 }
 
 export function RetryNotice({ title, body, onRetry }: Props) {
-  const styles = useStyles(createStyles);
   return (
     <View style={styles.container}>
       <Text style={styles.title}>{title}</Text>

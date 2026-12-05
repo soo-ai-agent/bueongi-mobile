@@ -1,9 +1,9 @@
 import type { ReactElement } from "react";
-import { useColors, useStyles } from "../../common/lib/theme";
+import { colors } from "../../common/lib/theme";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { createStyles } from "./GuardianScreen.styles";
+import { styles } from "./GuardianScreen.styles";
 import { BottomTabBar } from "../../common/components/layout/BottomTabBar";
 import { AppTab } from "../../common/enums/navigation";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
@@ -14,8 +14,6 @@ import { AdBanner } from "../../common/components/ads/AdBanner";
 type Props = NativeStackScreenProps<RootStackParamList, "Guardians">;
 
 export function GuardianScreen({ navigation }: Props) {
-  const colors = useColors();
-  const styles = useStyles(createStyles);
   const {
     guardians, maxGuardians, canAddGuardian, isAddFormOpen, name, phone, changeName, changePhone, openAddForm,
     cancelAddForm, submitGuardian, removeGuardianById

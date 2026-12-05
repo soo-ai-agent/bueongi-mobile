@@ -6,7 +6,6 @@ import { Jua_400Regular } from "@expo-google-fonts/jua";
 import { GowunDodum_400Regular } from "@expo-google-fonts/gowun-dodum";
 import { initializeAds } from "../../common/lib/ads/admob";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
-import { useStyles } from "../../common/lib/theme";
 import { warmUpLocation } from "../../common/lib/userLocationManager";
 import { OnboardingStatus } from "../../onboarding/enums/onboardingStatus";
 import { useOnboardingStatus } from "../../onboarding/hooks/useOnboardingStatus";
@@ -20,7 +19,7 @@ import { useUpdateNotice } from "../hooks/useUpdateNotice";
 import { isAbroad } from "../services/region";
 import { getVersionLine } from "../services/versionLine";
 import type { StartupResult } from "../types/startup";
-import { createStyles } from "./SplashScreen.styles";
+import { styles } from "./SplashScreen.styles";
 import { UpdateRequiredScreen } from "./UpdateRequiredScreen";
 
 /**
@@ -30,7 +29,6 @@ import { UpdateRequiredScreen } from "./UpdateRequiredScreen";
 void ExpoSplashScreen.preventAutoHideAsync();
 
 export function SplashScreen({ onReady }: { onReady: (startup: StartupResult) => void }) {
-  const styles = useStyles(createStyles);
   const { appInfo, loadAppInfo } = useLoadAppInfo();
   const { gpsRegion, recheckGpsRegion } = useGpsRegion();
   const onboardingStatus = useOnboardingStatus();

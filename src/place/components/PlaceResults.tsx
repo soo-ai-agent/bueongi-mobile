@@ -1,9 +1,9 @@
 import type { ReactElement } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
-import { useColors, useStyles } from "../../common/lib/theme";
+import { colors } from "../../common/lib/theme";
 import type { NativeDestination } from "../../common/types/types";
 import { PlaceResultRow } from "./PlaceResultRow";
-import { createStyles } from "./PlaceResults.styles";
+import { styles } from "./PlaceResults.styles";
 
 export function PlaceResults({
   keyword,
@@ -22,8 +22,6 @@ export function PlaceResults({
   onRetry: () => void;
   onSelect: (place: NativeDestination) => void;
 }) {
-  const colors = useColors();
-  const styles = useStyles(createStyles);
   if ((isSearchUnavailable || hasSearchFailed) && results.length === 0) {
     let title: string;
     let description: string;

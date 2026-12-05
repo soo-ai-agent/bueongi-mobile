@@ -2,7 +2,6 @@
  * @jest-environment jsdom
  */
 import { buildKakaoMapHtml } from "../../../src/map/lib/kakaoMapHtml";
-import { darkColors } from "../../../src/common/lib/theme";
 import { MapMarkerType } from "../../../src/common/enums/map";
 import { MapWebViewMessageType } from "../../../src/map/enums/map";
 import type { MapRenderPayload } from "../../../src/map/types/map";
@@ -96,7 +95,7 @@ function installFakeKakao(): void {
 }
 
 function runMapDocument(): void {
-  const html: string = buildKakaoMapHtml("test-key", darkColors);
+  const html: string = buildKakaoMapHtml("test-key");
   const body: string = html.slice(html.indexOf("<body>") + 6, html.indexOf("<script src="));
   const scriptStart: number = html.lastIndexOf("<script>") + "<script>".length;
   const source: string = html.slice(scriptStart, html.lastIndexOf("</script>"));
@@ -192,7 +191,7 @@ describe("휴대폰 방향으로 지도 돌리기", () => {
   });
 
   it("크기를 CSS 로도 보장한다 — JS 가 못 재는 순간에도 0 이 되면 안 된다", () => {
-    expect(buildKakaoMapHtml("test-key", darkColors)).toContain("width:150vmax;height:150vmax");
+    expect(buildKakaoMapHtml("test-key")).toContain("width:150vmax;height:150vmax");
   });
 
   it("돌려도 가운데 정렬을 잃지 않는다 — translate 를 지우면 지도가 화면 밖으로 밀린다", () => {
@@ -242,7 +241,7 @@ describe("경로 선", () => {
   });
 
   it("화살표가 선보다 좁다 — 선 밖으로 삐져나오면 안 된다", () => {
-    const html: string = buildKakaoMapHtml("test-key", darkColors);
+    const html: string = buildKakaoMapHtml("test-key");
     const halfWidth: number = Number(/\.path-arrow\{[^}]*border-left:(\d+)px/.exec(html)?.[1]);
     const strokes: number[] = [...html.matchAll(/strokeWeight: (\d+)/g)].map((m) => Number(m[1]));
 

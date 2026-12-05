@@ -1,11 +1,11 @@
-import { spacing, useStyles } from "../../common/lib/theme";
+import { spacing } from "../../common/lib/theme";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { KakaoMapView } from "../../map/components/KakaoMapView";
 import { MapBackButton } from "../components/MapBackButton";
 import { RouteSafetySpotSummary } from "../components/RouteSafetySpotSummary";
-import { createStyles } from "./RouteDetailScreen.styles";
+import { styles } from "./RouteDetailScreen.styles";
 import { useRouteDetail } from "../hooks/useRouteDetail";
 
 import type { RootStackParamList } from "../../common/types/navigationTypes";
@@ -13,7 +13,6 @@ import type { RootStackParamList } from "../../common/types/navigationTypes";
 type Props = NativeStackScreenProps<RootStackParamList, "RouteDetail">;
 
 export function RouteDetailScreen({ navigation, route }: Props) {
-  const styles = useStyles(createStyles);
   const {
     insets, sheetHeight, measureSheet, markerCard, option, origin, destination, mapMarkers,
     safetySpotSummary, startNavigation

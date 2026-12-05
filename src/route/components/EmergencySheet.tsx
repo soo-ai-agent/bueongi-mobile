@@ -1,7 +1,7 @@
 import { Animated, Modal, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-context";
-import { spacing, useStyles } from "../../common/lib/theme";
-import { createStyles } from "./EmergencySheet.styles";
+import { spacing } from "../../common/lib/theme";
+import { styles } from "./EmergencySheet.styles";
 import { useDraggableSheet, type DraggableSheet } from "../hooks/useDraggableSheet";
 import type { PrimaryGuardian } from "../../emergency/types/emergency";
 
@@ -22,7 +22,6 @@ export function EmergencySheet({
   onCallGuardian,
   onRegisterGuardian,
 }: Props) {
-  const styles = useStyles(createStyles);
   const insets: EdgeInsets = useSafeAreaInsets();
   const sheet: DraggableSheet = useDraggableSheet(visible, onClose);
 

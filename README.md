@@ -9,8 +9,6 @@ Expo와 React Native로 구현한 네이티브 앱입니다. 사용자 화면은
 - 상태, 종류, 구분 코드처럼 허용 값이 정해진 집합은 문자열 리터럴 `type` 대신 enum으로 선언합니다.
   enum 멤버는 `UPPER_SNAKE_CASE`로 작성하고 enum 멤버로 비교/할당합니다.
 - 컴포넌트 스타일은 같은 폴더의 `컴포넌트명.styles.ts`에서 관리하고 `.tsx`에는 렌더링과 동작만 둡니다.
-- 색은 `Providers`가 정해 내려 줍니다. 스타일 파일은 `createStyles(colors)` 함수를 내보내고, 컴포넌트는
-  `useStyles(createStyles)`로 스타일을, `useColors()`로 색을 받습니다. 색 값을 직접 import하지 않습니다.
 - 버튼, 카드, 빈 상태처럼 독립적인 UI는 컴포넌트로 분리하고 전용 스타일도 해당 컴포넌트와 함께 둡니다.
   의미 없는 단일 태그 분리는 피합니다.
 - 스타일 이름이나 일부 값이 우연히 같아도 역할이 다르면 컴포넌트별로 유지합니다. 의미와 전체 속성이 같고 함께
@@ -31,7 +29,7 @@ Expo와 React Native로 구현한 네이티브 앱입니다. 사용자 화면은
   앱이 깨어날 때도 등록돼 있어야 해서 컴포넌트 밖인 여기에 둡니다.
 - `App.tsx`: `Providers` 안에 `StartupFlow`를 띄웁니다.
 - `src/app`: 어떤 도메인에도 속하지 않는 앱 조립 파일을 둡니다.
-  - `Providers.tsx`: 앱 전체를 감싸는 provider(React Query, 안전 영역, 색, 내비게이션)와 상태 표시줄입니다.
+  - `Providers.tsx`: 앱 전체를 감싸는 provider(React Query, 안전 영역, 내비게이션)와 상태 표시줄입니다.
   - `StartupFlow.tsx`: 스플래시, 온보딩(처음일 때), 화면 스택 순서로 띄웁니다.
   - `Router.tsx`: 네이티브 화면 스택(`<Stack.Screen>`)을 구성합니다. 위치 권한 화면(권한이 없을 때), 홈 순서로
     시작합니다.

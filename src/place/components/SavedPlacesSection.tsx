@@ -3,14 +3,12 @@ import { Pressable, Text, View } from "react-native";
 import type { SavedPlace } from "../types/place";
 import { SavedPlaceForm } from "./SavedPlaceForm";
 import { SavedPlaceFormFields } from "./SavedPlaceFormFields";
-import { createStyles } from "./SavedPlacesSection.styles";
-import { useStyles } from "../../common/lib/theme";
+import { styles } from "./SavedPlacesSection.styles";
 import { SavedPlaceFormMode } from "../enums/savedPlaceForm";
 import { useSavedPlacesSection, type SavedPlacesSectionState } from "../hooks/useSavedPlacesSection";
 import { FormModal } from "../../common/components/modal/FormModal";
 
 export function SavedPlacesSection({ onRegister }: { onRegister: (savedPlace: SavedPlace) => void }) {
-  const styles = useStyles(createStyles);
   const {
     savedPlaces, form, canAdd, openAddForm, openEditForm, cancelForm, changeFormIcon, changeFormLabel,
     submitForm, removeSavedPlaceById, clearPlace

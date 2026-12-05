@@ -1,6 +1,5 @@
 import { Pressable, Text } from "react-native";
-import { createStyles } from "./MapBackButton.styles";
-import { useStyles } from "../../common/lib/theme";
+import { styles } from "./MapBackButton.styles";
 import { MapBackButtonSize } from "../enums/mapBackButton";
 
 interface Props {
@@ -9,7 +8,6 @@ interface Props {
 }
 
 export function MapBackButton({ onPress, size = MapBackButtonSize.REGULAR }: Props) {
-  const styles = useStyles(createStyles);
   const isLarge: boolean = size === MapBackButtonSize.LARGE;
   return (
     <Pressable

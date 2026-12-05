@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
-import { useColors, useStyles } from "../../common/lib/theme";
-import { createStyles } from "./SavedPlaceFormFields.styles";
+import { colors } from "../../common/lib/theme";
+import { styles } from "./SavedPlaceFormFields.styles";
 import { SAVED_PLACE_ICON_PRESETS } from "../enums/savedPlaceForm";
 
 export function SavedPlaceFormFields({ form, changeFormIcon, changeFormLabel }: {
@@ -9,8 +9,6 @@ export function SavedPlaceFormFields({ form, changeFormIcon, changeFormLabel }: 
   changeFormIcon: (icon: string) => void;
   changeFormLabel: (label: string) => void;
 }) {
-  const colors = useColors();
-  const styles = useStyles(createStyles);
   const presetButtons: ReactElement[] = [];
   for (const preset of SAVED_PLACE_ICON_PRESETS) {
     const isSelected: boolean = form.icon === preset;

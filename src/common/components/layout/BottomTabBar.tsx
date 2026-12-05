@@ -4,8 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../../types/navigationTypes";
-import { createStyles } from "./BottomTabBar.styles";
-import { useStyles } from "../../lib/theme";
+import { styles } from "./BottomTabBar.styles";
 import { AppTab } from "../../enums/navigation";
 
 interface TabMeta {
@@ -22,7 +21,6 @@ const TABS: TabMeta[] = [
 ];
 
 export function BottomTabBar({ active }: { active: AppTab }) {
-  const styles = useStyles(createStyles);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   const goToTab = (tab: TabMeta): void => {

@@ -1,8 +1,8 @@
-import type { Colors } from "../../common/lib/theme";
+import { colors } from "../../common/lib/theme";
 
 interface IntroPoint {
   emoji: string;
-  color: keyof Colors;
+  color: string;
   title: string;
   text: string;
 }
@@ -25,14 +25,14 @@ export const INTRO_SLIDES: IntroSlide[] = [
     description: "믿을 수 있는 공공데이터로\n꼼꼼하게 따져 봐요.",
     points: [
       {
-        emoji: "📹", color: "blue", title: "길 주변을 살펴요",
+        emoji: "📹", color: colors.blue, title: "길 주변을 살펴요",
         text: "CCTV, 가로등 같은 안전시설이 얼마나 있는지 세어 봐요."
       },
       {
-        emoji: "🚦", color: "amber", title: "여러 길을 비교해요", text: "같은 기준으로 점수를 매겨 더 안심되는 길을 골라요."
+        emoji: "🚦", color: colors.amber, title: "여러 길을 비교해요", text: "같은 기준으로 점수를 매겨 더 안심되는 길을 골라요."
       },
       {
-        emoji: "✅", color: "primary", title: "이유까지 알려드려요", text: "경로 카드에서 바로 확인할 수 있어요."
+        emoji: "✅", color: colors.primary, title: "이유까지 알려드려요", text: "경로 카드에서 바로 확인할 수 있어요."
       },
     ],
   },

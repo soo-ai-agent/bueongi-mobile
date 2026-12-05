@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { Modal, Pressable, Text, View } from "react-native";
-import { createStyles } from "./FormModal.styles";
-import { useStyles } from "../../lib/theme";
+import { styles } from "./FormModal.styles";
 
 interface Props {
   visible: boolean;
@@ -14,7 +13,6 @@ interface Props {
 }
 
 export function FormModal({ visible, title, submitText, cancelText, onCancel, onSubmit, children }: Props) {
-  const styles = useStyles(createStyles);
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
       <Pressable style={styles.backdrop} onPress={onCancel} accessibilityLabel={cancelText}>
