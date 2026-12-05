@@ -1,43 +1,69 @@
 import * as Location from "expo-location";
 import * as TaskManager from "expo-task-manager";
 import { loadActiveShare, clearActiveShare } from "./shareStorage";
-import type { CreateShareResponse } from "../types/share";
-import { updateShareLocation, ShareExpiredError, SHARE_LOCATION_INTERVAL_MS } from "./share";
+import { ActiveShareStatus } from "../enums/share";
+import { isShareExpired } from "../lib/shareExpiry";
+import type { ActiveShareLoad, CreateShareResponse } from "../types/share";
+import { updateShareLocation, ShareExpiredError, ShareRejectedError, SHARE_LOCATION_INTERVAL_MS } from "./share";
 const BACKGROUND_SHARE_LOCATION_TASK: string = "bueongi-share-location";
 const SHARE_DISTANCE_INTERVAL_METERS: number = 5;
 
 interface LocationTaskData {
   locations?: Location.LocationObject[];
 }
+
+function canShareNeverBeSentAgain(share: CreateShareResponse, sendError: unknown): boolean {
+  if (sendError instanceof ShareRejectedError) {
+    return true;
+  }
+  return sendError instanceof ShareExpiredError && isShareExpired(share);
+}
+
+async function forgetShareAndStopTracking(): Promise<void> {
+  await clearActiveShare();
+  await stopBackgroundShareLocation();
+}
+
+async function sendLatestLocationToActiveShare(latest: Location.LocationObject): Promise<void> {
+  const stored: ActiveShareLoad = await loadActiveShare();
+  switch (stored.status) {
+    case ActiveShareStatus.UNREADABLE:
+      return;
+    case ActiveShareStatus.NONE:
+      await stopBackgroundShareLocation();
+      return;
+    case ActiveShareStatus.EXPIRED:
+      await forgetShareAndStopTracking();
+      return;
+    case ActiveShareStatus.ACTIVE:
+      break;
+  }
+  try {
+    await updateShareLocation(
+      stored.share.token,
+      { lat: latest.coords.latitude, lng: latest.coords.longitude },
+      stored.share.ownerSecret,
+    );
+  } catch (sendError) {
+    if (canShareNeverBeSentAgain(stored.share, sendError)) {
+      await forgetShareAndStopTracking();
+    }
+    throw sendError;
+  }
+}
+
 export function defineBackgroundShareLocationTask(): void {
   TaskManager.defineTask<LocationTaskData>(
     BACKGROUND_SHARE_LOCATION_TASK,
     async ({ data, error }: TaskManager.TaskManagerTaskBody<LocationTaskData>) => {
       if (error) {
-        return;
+        throw new Error(`${BACKGROUND_SHARE_LOCATION_TASK} (${error.code}): ${error.message}`);
       }
       const locations: Location.LocationObject[] = data?.locations ?? [];
       if (locations.length === 0) {
         return;
       }
-      const latest: Location.LocationObject = locations[locations.length - 1];
-      const share: CreateShareResponse | undefined = await loadActiveShare();
-      if (!share) {
-        await stopBackgroundShareLocation();
-        return;
-      }
-      try {
-        await updateShareLocation(
-          share.token,
-          { lat: latest.coords.latitude, lng: latest.coords.longitude },
-          share.ownerSecret,
-        );
-      } catch (taskError) {
-        if (taskError instanceof ShareExpiredError) {
-          await clearActiveShare();
-          await stopBackgroundShareLocation();
-        }
-      }
+      await sendLatestLocationToActiveShare(locations[locations.length - 1]);
     },
   );
 }

@@ -1,5 +1,7 @@
 import type { LatLng } from "../../common/types/types";
-import { SHARE_LOCATION_INTERVAL_MS, ShareExpiredError, updateShareLocation } from "../api/share";
+import {
+  SHARE_LOCATION_INTERVAL_MS, ShareExpiredError, ShareRejectedError, updateShareLocation
+} from "../api/share";
 import type { ShareRemaining } from "../types/share";
 
 export interface ShareLocationLoopOptions {
@@ -7,6 +9,7 @@ export interface ShareLocationLoopOptions {
   ownerSecret: string;
   getRemaining: () => ShareRemaining;
   onExpired: () => void;
+  onRejected: () => void;
   onError: () => void;
 }
 
@@ -15,6 +18,7 @@ export interface ShareLocationLoopHandle {
 }
 export function startShareLocationLoop(token: string, options: ShareLocationLoopOptions): ShareLocationLoopHandle {
   let isStopped: boolean = false;
+  let isSending: boolean = false;
   let timer: ReturnType<typeof setInterval> | undefined;
 
   const stop = (): void => {
@@ -28,10 +32,7 @@ export function startShareLocationLoop(token: string, options: ShareLocationLoop
     }
   };
 
-  const tick = async (): Promise<void> => {
-    if (isStopped) {
-      return;
-    }
+  const send = async (): Promise<void> => {
     try {
       await updateShareLocation(token, options.getLocation(), options.ownerSecret, options.getRemaining());
     } catch (error) {
@@ -43,7 +44,24 @@ export function startShareLocationLoop(token: string, options: ShareLocationLoop
         stop();
         return;
       }
+      if (error instanceof ShareRejectedError) {
+        options.onRejected();
+        stop();
+        return;
+      }
       options.onError();
+    }
+  };
+
+  const tick = async (): Promise<void> => {
+    if (isStopped || isSending) {
+      return;
+    }
+    isSending = true;
+    try {
+      await send();
+    } finally {
+      isSending = false;
     }
   };
 

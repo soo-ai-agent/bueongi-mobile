@@ -7,6 +7,10 @@ import type {
 import type { CreateShareResponse, ShareRemaining, ShareRoute } from "../types/share";
 export const SHARE_LOCATION_INTERVAL_MS: number = 5000;
 const NOT_FOUND_STATUS: number = 404;
+const REQUEST_TIMEOUT_STATUS: number = 408;
+const TOO_MANY_REQUESTS_STATUS: number = 429;
+const CLIENT_ERROR_MIN_STATUS: number = 400;
+const SERVER_ERROR_MIN_STATUS: number = 500;
 const MAX_LATITUDE: number = 90;
 const MAX_LONGITUDE: number = 180;
 
@@ -17,12 +21,29 @@ export class ShareExpiredError extends Error {
   }
 }
 
+export class ShareRejectedError extends Error {
+  constructor(message: string = "서버가 공유 요청을 거절했습니다") {
+    super(message);
+    this.name = "ShareRejectedError";
+  }
+}
+
+function isSameRequestRejectedOnRetry(status: number): boolean {
+  if (status === REQUEST_TIMEOUT_STATUS || status === TOO_MANY_REQUESTS_STATUS) {
+    return false;
+  }
+  return status >= CLIENT_ERROR_MIN_STATUS && status < SERVER_ERROR_MIN_STATUS;
+}
+
 async function postToShare(path: string, body: object): Promise<void> {
   try {
     await api.post<unknown>(path, body);
   } catch (error) {
     if (error instanceof ApiError && error.status === NOT_FOUND_STATUS) {
       throw new ShareExpiredError();
+    }
+    if (error instanceof ApiError && isSameRequestRejectedOnRetry(error.status)) {
+      throw new ShareRejectedError(error.message);
     }
     throw error;
   }
@@ -31,7 +52,7 @@ async function postToShare(path: string, body: object): Promise<void> {
 function resolveToken(token: string): string {
   const trimmed: string = token.trim();
   if (!trimmed) {
-    throw new Error("위치 공유 토큰이 없습니다");
+    throw new ShareRejectedError("위치 공유 토큰이 없습니다");
   }
   return trimmed;
 }

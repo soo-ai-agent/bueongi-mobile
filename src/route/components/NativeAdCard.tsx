@@ -46,7 +46,7 @@ export function NativeAdCard({ admobNativeId }: { admobNativeId: string }): Reac
     };
   }, [admob, adUnitId]);
 
-  if (!admob || adUnitId === "" ) {
+  if (!admob || adUnitId === "" || hasLoadFailed) {
     return <></>;
   }
   if (!nativeAd) {

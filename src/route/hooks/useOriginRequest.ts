@@ -13,7 +13,7 @@ export interface OriginRequest {
 
 export function useOriginRequest(manualOrigin: LatLng | undefined): OriginRequest {
   const [gpsOrigin, setGpsOrigin] = useState<LatLng | undefined>(undefined);
-  const origin: LatLng | undefined = gpsOrigin ?? manualOrigin;
+  const origin: LatLng | undefined = manualOrigin ?? gpsOrigin;
   const [isOriginLoading, setIsOriginLoading] = useState<boolean>(false);
   const [originError, setOriginError] = useState<string>("");
 
