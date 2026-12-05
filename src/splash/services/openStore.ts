@@ -1,4 +1,4 @@
-import { Linking } from "react-native";
+import { BackHandler, Linking } from "react-native";
 import { notify } from "../../common/lib/notify";
 import { UpdateMessages } from "../enums/startup";
 import { storeUrl } from "../lib/storeUrl";
@@ -6,6 +6,12 @@ import { storeUrl } from "../lib/storeUrl";
 export async function requireUpdate(): Promise<void> {
   await notify.require(UpdateMessages.FORCE_TITLE, UpdateMessages.FORCE_BODY, UpdateMessages.GO_TO_STORE);
   await openStore();
+  /**
+   * 공식문서: exitApp 은 Android 에서만 앱을 끈다
+   * https://reactnative.dev/docs/backhandler
+   */
+  BackHandler.exitApp();
+  // TODO: iOS 는 앱을 끌 수 없어 알림을 다시 띄운다
   void requireUpdate();
 }
 
