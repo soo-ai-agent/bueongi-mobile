@@ -1,0 +1,36 @@
+import { parseMapMessage } from "../../../src/map/lib/mapWebViewMessage";
+import { MapWebViewMessageType } from "../../../src/map/enums/map";
+
+describe("지도 문서가 올려보낸 메시지 읽기", () => {
+  it("지도 로드 실패를 읽는다", () => {
+    expect(parseMapMessage(JSON.stringify({ type: MapWebViewMessageType.MAP_LOAD_FAILED }))).toEqual({
+      type: MapWebViewMessageType.MAP_LOAD_FAILED,
+    });
+  });
+
+  it("링크 열기는 주소와 함께 읽는다", () => {
+    expect(parseMapMessage(JSON.stringify({ type: MapWebViewMessageType.OPEN_LINK, url: "tel:021234567" }))).toEqual({
+      type: MapWebViewMessageType.OPEN_LINK, url: "tel:021234567",
+    });
+  });
+
+  it("시설 카드 높이는 숫자와 함께 읽는다", () => {
+    expect(parseMapMessage(JSON.stringify({ type: MapWebViewMessageType.MARKER_CARD_HEIGHT, height: 120 }))).toEqual({
+      type: MapWebViewMessageType.MARKER_CARD_HEIGHT, height: 120,
+    });
+  });
+
+  it.each<[string, string]>([
+    ["JSON 이 아닌 문자열", "not json"],
+    ["객체가 아닌 값", "3"],
+    ["null", "null"],
+    ["type 이 없는 객체", JSON.stringify({ url: "tel:021234567" })],
+    ["모르는 type", JSON.stringify({ type: "somethingElse" })],
+    ["주소가 문자열이 아닌 링크 열기", JSON.stringify({ type: MapWebViewMessageType.OPEN_LINK, url: 1 })],
+    ["주소가 없는 링크 열기", JSON.stringify({ type: MapWebViewMessageType.OPEN_LINK })],
+    ["높이가 숫자가 아닌 카드 높이", JSON.stringify({ type: MapWebViewMessageType.MARKER_CARD_HEIGHT, height: "120" })],
+    ["높이가 없는 카드 높이", JSON.stringify({ type: MapWebViewMessageType.MARKER_CARD_HEIGHT })],
+  ])("지도 문서 밖에서 온 것처럼 모양이 안 맞으면 모르는 메시지로 돌린다: %s", (_caseName: string, raw: string) => {
+    expect(parseMapMessage(raw)).toEqual({ type: MapWebViewMessageType.UNRECOGNIZED });
+  });
+});

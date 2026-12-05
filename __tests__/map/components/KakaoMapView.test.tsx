@@ -10,13 +10,16 @@ interface FakeWebViewHandle {
   injectJavaScript: (script: string) => void;
 }
 
-type FakeWebViewProps = Record<string, unknown>;
+interface FakeWebViewProps {
+  onLoadEnd: () => void;
+  injectedJavaScriptBeforeContentLoaded: string;
+}
 type FakeWebViewComponent = ForwardRefExoticComponent<FakeWebViewProps & RefAttributes<FakeWebViewHandle>>;
 
 const injected: string[] = [];
-let webViewProps: Record<string, unknown> = {};
+const NOT_RENDERED_PROPS: FakeWebViewProps = { onLoadEnd: () => {}, injectedJavaScriptBeforeContentLoaded: "" };
+let webViewProps: FakeWebViewProps = NOT_RENDERED_PROPS;
 
-// WebView 는 네이티브 뷰라 테스트에서 대역으로 바꾸고, 주입되는 스크립트를 모은다.
 jest.mock("react-native-webview", () => {
   const react: typeof import("react") = jest.requireActual<typeof import("react")>("react");
   const WebView: FakeWebViewComponent = react.forwardRef<FakeWebViewHandle, FakeWebViewProps>(
@@ -56,7 +59,7 @@ function renderMap(extraProps: Record<string, unknown> = {}): ReactTestRenderer 
 
 beforeEach(() => {
   injected.length = 0;
-  webViewProps = {};
+  webViewProps = NOT_RENDERED_PROPS;
 });
 
 describe("KakaoMapView (지도 payload 전달)", () => {
@@ -67,26 +70,25 @@ describe("KakaoMapView (지도 payload 전달)", () => {
     expect(update).toContain('"level":2');
   });
 
-  it("문서 로드가 끝나면 payload 를 한 번 더 보낸다 — 콘텐츠 로드 전 주입이 보장되지 않는 Android 대비", () => {
+  it("문서 로드가 끝나면 payload 를 한 번 더 보낸다 — 로드 전 주입이 빠진 Android 에서 지도가 기본 중심에 머물지 않게", () => {
     renderMap();
     const before: number = injected.filter((script) => script.includes("__update")).length;
     act(() => {
-      (webViewProps.onLoadEnd as () => void)();
+      webViewProps.onLoadEnd();
     });
     const after: number = injected.filter((script) => script.includes("__update")).length;
-    // 이 재전송이 없으면 정적 화면(목적지 확인)의 지도가 기본 중심(서울)에 머문다.
     expect(after).toBe(before + 1);
     expect(injected[injected.length - 1]).toContain('"lat":37.5045');
   });
 
   it("방향 삼각형은 켠 화면(길안내)만 payload 에 담는다 — 홈에서는 뜨지 않는다", () => {
     renderMap({ deviceDirection: 45 });
-    expect(injected.find((script) => script.includes("__update"))).toContain('"showHeading":false');
+    expect(injected.find((script) => script.includes("__update"))).toContain('"shouldShowHeadingIndicator":false');
 
     injected.length = 0;
     renderMap({ deviceDirection: 45, shouldShowHeadingIndicator: true });
     const update: string | undefined = injected.find((script) => script.includes("__update"));
-    expect(update).toContain('"showHeading":true');
+    expect(update).toContain('"shouldShowHeadingIndicator":true');
   });
 
   it("휴대폰 방향은 갱신 payload 가 아니라 전용 창구로 보낸다 — 매번 다시 그리면 날갯짓이 끊긴다", () => {
@@ -106,6 +108,6 @@ describe("KakaoMapView (지도 payload 전달)", () => {
 
   it("콘텐츠 로드 전 주입에도 같은 payload 를 실어 빠른 경로를 유지한다", () => {
     renderMap();
-    expect(String(webViewProps.injectedJavaScriptBeforeContentLoaded)).toContain('"lat":37.5045');
+    expect(webViewProps.injectedJavaScriptBeforeContentLoaded).toContain('"lat":37.5045');
   });
 });
