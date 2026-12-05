@@ -1,9 +1,14 @@
 import { useState } from "react";
 
-export function useExpanded() {
-  const [isExpanded, setIsExpanded] = useState(false);
+export interface Expanded {
+  isExpanded: boolean;
+  toggle: () => void;
+}
 
-  const toggle = () => {
+export function useExpanded(): Expanded {
+  const [isExpanded, setIsExpanded] = useState<boolean>(false);
+
+  const toggle = (): void => {
     setIsExpanded((previous) => !previous);
   };
 

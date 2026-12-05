@@ -1,5 +1,7 @@
 import { spacing } from "../../common/lib/theme";
+import type { ReactElement } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
+import type { PressableStateCallbackType } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { KakaoMapView } from "../../map/components/KakaoMapView";
@@ -7,16 +9,17 @@ import { MapBackButton } from "../components/MapBackButton";
 import { RouteSafetySpotSummary } from "../components/RouteSafetySpotSummary";
 import { styles } from "./RouteDetailScreen.styles";
 import { useRouteDetail } from "../hooks/useRouteDetail";
+import type { RouteDetail } from "../hooks/useRouteDetail";
 
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 
 type Props = NativeStackScreenProps<RootStackParamList, "RouteDetail">;
 
-export function RouteDetailScreen({ navigation, route }: Props) {
+export function RouteDetailScreen({ navigation, route }: Props): ReactElement {
   const {
     insets, sheetHeight, measureSheet, markerCard, option, origin, destination, mapMarkers,
     safetySpotSummary, startNavigation
-  } = useRouteDetail(route.params, (selected) => navigation.navigate("Navigation", selected));
+  }: RouteDetail = useRouteDetail(route.params, (selected) => navigation.navigate("Navigation", selected));
 
   return (
     <View style={styles.root}>
@@ -39,7 +42,7 @@ export function RouteDetailScreen({ navigation, route }: Props) {
               onPress={navigation.goBack}
               accessibilityRole="button"
               accessibilityLabel="경로 목록으로"
-              style={({ pressed }) => [styles.listButton, pressed && styles.pressed]}
+              style={({ pressed }: PressableStateCallbackType) => [styles.listButton, pressed && styles.pressed]}
             >
               <Text style={styles.listButtonText}>≡ 경로 목록</Text>
             </Pressable>
@@ -86,7 +89,7 @@ export function RouteDetailScreen({ navigation, route }: Props) {
             <Pressable
               onPress={startNavigation}
               accessibilityRole="button"
-              style={({ pressed }) => [styles.startButton, pressed && styles.pressed]}
+              style={({ pressed }: PressableStateCallbackType) => [styles.startButton, pressed && styles.pressed]}
             >
               <Text style={styles.startButtonText}>안심귀가 시작</Text>
             </Pressable>

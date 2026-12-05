@@ -4,6 +4,7 @@ import type { RouteMarker, SafetyItemName } from "../../common/types/types";
 import { styles } from "./RouteSafetySpotSummary.styles";
 import { MapMarkerType } from "../../common/enums/map";
 import { countSafetySpots, totalSafetySpots } from "../lib/safetySpotCounts";
+import type { SafetySpotCount } from "../lib/safetySpotCounts";
 import { buildUnscoredItemsNotice } from "../lib/unscoredItemsNotice";
 
 interface Props {
@@ -14,10 +15,12 @@ interface Props {
   unscoredItems: SafetyItemName[];
 }
 
-export function RouteSafetySpotSummary({ markers, overlapPercent, sourceOrigin, sourceBasedOn, unscoredItems }: Props) {
-  const counts = countSafetySpots(markers);
-  const safehouse = counts.find((spot) => spot.type === MapMarkerType.SAFEHOUSE);
-  const unscoredNotice = buildUnscoredItemsNotice(unscoredItems);
+export function RouteSafetySpotSummary({
+  markers, overlapPercent, sourceOrigin, sourceBasedOn, unscoredItems
+}: Props): ReactElement {
+  const counts: SafetySpotCount[] = countSafetySpots(markers);
+  const safehouse: SafetySpotCount | undefined = counts.find((spot) => spot.type === MapMarkerType.SAFEHOUSE);
+  const unscoredNotice: string = buildUnscoredItemsNotice(unscoredItems);
 
   const countCells: ReactElement[] = [];
   for (const safetySpot of counts) {

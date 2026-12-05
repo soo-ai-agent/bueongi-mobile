@@ -1,18 +1,20 @@
 import type { ReactElement } from "react";
 import { Pressable, Text, View } from "react-native";
+import type { PressableStateCallbackType } from "react-native";
 import { RouteScoreMessages } from "../enums/routeScore";
 import { useExpanded } from "../hooks/useExpanded";
+import type { Expanded } from "../hooks/useExpanded";
 import { styles } from "./RouteScoreNote.styles";
 
-const RULES = [
+const RULES: RouteScoreMessages[] = [
   RouteScoreMessages.DENSITY,
   RouteScoreMessages.SATURATION,
   RouteScoreMessages.DETOUR_BUDGET,
   RouteScoreMessages.MERGE,
 ];
 
-export function RouteScoreNote() {
-  const note = useExpanded();
+export function RouteScoreNote(): ReactElement {
+  const note: Expanded = useExpanded();
 
   const ruleBullets: ReactElement[] = [];
   for (const rule of RULES) {
@@ -30,7 +32,7 @@ export function RouteScoreNote() {
       accessibilityRole="button"
       accessibilityState={{ expanded: note.isExpanded }}
       accessibilityLabel={RouteScoreMessages.TOGGLE_OPEN}
-      style={({ pressed }) => [styles.note, pressed && styles.pressed]}
+      style={({ pressed }: PressableStateCallbackType) => [styles.note, pressed && styles.pressed]}
     >
       <View style={styles.toggleRow}>
         <Text style={styles.toggleText}>

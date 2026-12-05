@@ -19,7 +19,7 @@ const COUNTED: { type: MapMarkerType; label: string }[] = [
 export function countSafetySpots(markers: RouteMarker[]): SafetySpotCount[] {
   const counts: SafetySpotCount[] = [];
   for (const spot of COUNTED) {
-    let count = 0;
+    let count: number = 0;
     for (const marker of markers) {
       if (marker.type === spot.type) {
         count += 1;
@@ -31,7 +31,7 @@ export function countSafetySpots(markers: RouteMarker[]): SafetySpotCount[] {
 }
 
 export function totalSafetySpots(counts: SafetySpotCount[]): number {
-  let total = 0;
+  let total: number = 0;
   for (const spot of counts) {
     total += spot.count;
   }

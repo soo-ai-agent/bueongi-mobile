@@ -1,7 +1,9 @@
 import type { ReactElement } from "react";
 import { colors, spacing } from "../../common/lib/theme";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
+import type { PressableStateCallbackType } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import type { EdgeInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { KakaoMapView } from "../../map/components/KakaoMapView";
 import { MapBackButton } from "../components/MapBackButton";
@@ -9,20 +11,22 @@ import { MissingDestination } from "../components/MissingDestination";
 import { RouteOptionCard } from "../components/RouteOptionCard";
 import { styles } from "./RouteComparisonScreen.styles";
 import { useRouteComparison } from "../hooks/useRouteComparison";
+import type { RouteComparison } from "../hooks/useRouteComparison";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { RouteScoreNote } from "../components/RouteScoreNote";
 import { useMarkerCard } from "../hooks/useMarkerCard";
+import type { MarkerCard } from "../hooks/useMarkerCard";
 
 type Props = NativeStackScreenProps<RootStackParamList, "RouteComparison">;
 
-export function RouteComparisonScreen({ navigation, route }: Props) {
-  const insets = useSafeAreaInsets();
-  const markerCard = useMarkerCard();
+export function RouteComparisonScreen({ navigation, route }: Props): ReactElement {
+  const insets: EdgeInsets = useSafeAreaInsets();
+  const markerCard: MarkerCard = useMarkerCard();
   const {
     destination, origin, isOriginLoading, originError, requestOrigin, routeOptions, isRoutesLoading,
     routesError, reload, previewType, selectPreviewType, previewRoute, mapCenter, currentPosition,
     sheetHeight, measureSheet, mapMarkers, selectRoute, searchDestination
-  } = useRouteComparison(
+  }: RouteComparison = useRouteComparison(
     { destination: route.params.destination, manualOrigin: route.params.manualOrigin },
     (option, selectedOrigin, selectedDestination) =>
       navigation.navigate("RouteDetail", {
@@ -38,7 +42,7 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
           <Pressable
             onPress={searchDestination}
             accessibilityRole="button"
-            style={({ pressed }) => [styles.cta, pressed && styles.pressed]}
+            style={({ pressed }: PressableStateCallbackType) => [styles.cta, pressed && styles.pressed]}
           >
             <Text style={styles.ctaText}>목적지 검색하기</Text>
           </Pressable>
@@ -49,7 +53,7 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
 
   const routeOptionCards: ReactElement[] = [];
   for (const option of routeOptions) {
-    const isActive = option.type === previewType;
+    const isActive: boolean = option.type === previewType;
     routeOptionCards.push(
       <RouteOptionCard
         key={option.id}
@@ -122,7 +126,7 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
                   onPress={requestOrigin}
                   disabled={isOriginLoading}
                   accessibilityRole="button"
-                  style={({ pressed }) => [
+                  style={({ pressed }: PressableStateCallbackType) => [
                     styles.cta,
                     pressed && styles.pressed,
                     isOriginLoading && styles.ctaDisabled,
@@ -157,7 +161,9 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
                     <Pressable
                       onPress={reload}
                       accessibilityRole="button"
-                      style={({ pressed }) => [styles.retryButton, pressed && styles.pressed]}
+                      style={({ pressed }: PressableStateCallbackType) => [
+                        styles.retryButton, pressed && styles.pressed
+                      ]}
                     >
                       <Text style={styles.retryButtonText}>다시 시도</Text>
                     </Pressable>

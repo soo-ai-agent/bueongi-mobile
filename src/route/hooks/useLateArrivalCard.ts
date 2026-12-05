@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import type { RefObject } from "react";
 import { Share } from "react-native";
 import { ShareResultMessages } from "../../share/enums/share";
 import { notify } from "../../common/lib/notify";
@@ -20,19 +21,19 @@ export interface LateArrivalCardState {
 export function useLateArrivalCard({
   initialEtaMinutes, destinationName, shareUrl
 }: LateArrivalCardParams): LateArrivalCardState {
-  const [isLateArrivalCardOpen, setIsLateArrivalCardOpen] = useState(false);
-  const navigationStartedAtRef = useRef(Date.now());
-  const isClosedRef = useRef(false);
+  const [isLateArrivalCardOpen, setIsLateArrivalCardOpen] = useState<boolean>(false);
+  const navigationStartedAtRef: RefObject<number> = useRef<number>(Date.now());
+  const isClosedRef: RefObject<boolean> = useRef<boolean>(false);
 
-  const closeLateArrivalCard = () => {
+  const closeLateArrivalCard = (): void => {
     isClosedRef.current = true;
     setIsLateArrivalCardOpen(false);
   };
 
   useEffect(() => {
-    const target = expectedArrivalAt(navigationStartedAtRef.current, initialEtaMinutes);
-    const delay = Math.max(0, target - Date.now());
-    const timer = setTimeout(() => {
+    const target: number = expectedArrivalAt(navigationStartedAtRef.current, initialEtaMinutes);
+    const delay: number = Math.max(0, target - Date.now());
+    const timer: ReturnType<typeof setTimeout> = setTimeout(() => {
       if (!isClosedRef.current) {
         setIsLateArrivalCardOpen(true);
       }
@@ -40,7 +41,7 @@ export function useLateArrivalCard({
     return () => clearTimeout(timer);
   }, [initialEtaMinutes]);
 
-  const handleLateArrivalNotify = async () => {
+  const handleLateArrivalNotify = async (): Promise<void> => {
     try {
       await Share.share({ message: composeLateArrivalMessage(destinationName, shareUrl) });
     } catch {

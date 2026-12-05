@@ -1,10 +1,13 @@
-import { AxiosError, type AxiosAdapter, type InternalAxiosRequestConfig } from "axios";
+import {
+  AxiosError, type AxiosAdapter, type AxiosRequestConfig, type AxiosResponse, type InternalAxiosRequestConfig
+} from "axios";
 import { httpClient } from "../../../src/common/api/httpClient";
 import { fetchSafeRoutes, RouteSearchUnavailableError } from "../../../src/route/api/routes";
 import { MapMarkerType } from "../../../src/common/enums/map";
 import { SafetyPreference } from "../../../src/route/enums/routeSearch";
+import type { LatLng, NativeDestination, RouteOption } from "../../../src/common/types/types";
 
-const realAdapter = httpClient.defaults.adapter;
+const realAdapter: AxiosRequestConfig["adapter"] = httpClient.defaults.adapter;
 const sentBodies: unknown[] = [];
 
 function stubRoutes(data: unknown): void {
@@ -27,8 +30,8 @@ function markerDto(type: string, cameraCount: number | null = null): Record<stri
   };
 }
 
-const HERE = { lat: 37.5, lng: 127.03 };
-const THERE = { lat: 37.51, lng: 127.04, name: "목적지", address: "서울시 어딘가" };
+const HERE: LatLng = { lat: 37.5, lng: 127.03 };
+const THERE: NativeDestination = { lat: 37.51, lng: 127.04, name: "목적지", address: "서울시 어딘가" };
 
 describe("경로 마커 좁히기", () => {
   it("앱이 그리는 종류만 남긴다 — 보행신호등은 앱에서 뺐다", async () => {
@@ -36,7 +39,7 @@ describe("경로 마커 좁히기", () => {
       { id: "safe", type: "safe", markers: [markerDto("cctv"), markerDto("pedestrian_signal")] }
     ]);
 
-    const routes = await fetchSafeRoutes(HERE, THERE);
+    const routes: RouteOption[] = await fetchSafeRoutes(HERE, THERE);
 
     expect(routes[0].markers.map((marker) => marker.type)).toEqual([MapMarkerType.CCTV]);
   });
@@ -44,7 +47,7 @@ describe("경로 마커 좁히기", () => {
   it("카메라 대수가 없는 시설은 0 으로 내려 배지를 숨긴다", async () => {
     stubRoutes([{ id: "safe", type: "safe", markers: [markerDto("bell")] }]);
 
-    const routes = await fetchSafeRoutes(HERE, THERE);
+    const routes: RouteOption[] = await fetchSafeRoutes(HERE, THERE);
 
     expect(routes[0].markers[0].cameraCount).toBe(0);
   });
@@ -76,7 +79,7 @@ describe("경로 요청 본문", () => {
 describe("경로 검색 실패", () => {
   it("서버가 503 을 주면 검색 불가 오류로 바꾼다", async () => {
     httpClient.defaults.adapter = async (config) => {
-      const response = { status: 503, statusText: "", data: {}, headers: {}, config };
+      const response: AxiosResponse = { status: 503, statusText: "", data: {}, headers: {}, config };
       throw new AxiosError("failed", undefined, config, null, response);
     };
 

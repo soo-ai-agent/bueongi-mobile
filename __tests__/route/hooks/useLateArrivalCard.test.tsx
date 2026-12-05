@@ -4,7 +4,7 @@ import { useLateArrivalCard, type LateArrivalCardState } from "../../../src/rout
 let lateArrivalCard: LateArrivalCardState;
 let tree: ReactTestRenderer | undefined;
 
-function Host() {
+function Host(): null {
   lateArrivalCard = useLateArrivalCard({ initialEtaMinutes: 1, destinationName: "집", shareUrl: "" });
   return null;
 }

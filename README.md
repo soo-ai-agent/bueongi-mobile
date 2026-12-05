@@ -16,7 +16,8 @@ Expo와 React Native로 구현한 네이티브 앱입니다. 사용자 화면은
 - 함수의 매개변수는 한 줄로 받습니다. 한 줄이 120자를 넘을 때만 매개변수마다 줄을 나눕니다.
 - 자료형 선언은 필수입니다. 변수, 상수, 구조 분해, 함수의 매개변수와 반환 타입, `useState`/`useRef` 의 타입 인자를
   모두 적고 추론에 맡기지 않습니다. `eslint` 의 `typedef`, `explicit-function-return-type` 규칙이 검사합니다.
-  `StyleSheet.create` 로 만드는 `*.styles.ts` 의 `styles` 와 콜백의 매개변수(`items.map((item) => ...)`)는 예외입니다.
+  객체를 돌려주는 훅은 훅 파일에 `export interface` 로 반환 타입을 선언합니다. 예외는 `StyleSheet.create` 로 만드는
+  `*.styles.ts` 의 `styles` 와, 구조 분해하지 않는 콜백 매개변수(`items.map((item) => ...)`)입니다.
 - 백엔드 JSON 응답은 필드별 자료형이 선언된 DTO로 바로 받고 앱 모델로 변환합니다. 백엔드가 보장하는 필드를
   `typeof`로 중복 검사하지 않습니다.
 - 선택 필드는 API 경계에서 빈 문자열, 빈 배열, 0으로 정규화합니다. 내부에서 `null`과 `undefined`를 같은 의미로

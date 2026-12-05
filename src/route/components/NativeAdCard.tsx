@@ -1,23 +1,25 @@
 import { useEffect, useState } from "react";
+import type { ReactElement } from "react";
 import { Image, Text, View } from "react-native";
 import type { NativeAd } from "react-native-google-mobile-ads";
 import { getAdMob } from "../../common/lib/ads/admob";
+import type { AdMobModule } from "../../common/lib/ads/admob";
 import { pickAdUnitId } from "../../common/lib/ads/adUnit";
 import { styles } from "./NativeAdCard.styles";
 
-export function NativeAdCard({ admobNativeId }: { admobNativeId: string }) {
-  const admob = getAdMob();
-  let adUnitId = "";
+export function NativeAdCard({ admobNativeId }: { admobNativeId: string }): ReactElement {
+  const admob: AdMobModule | undefined = getAdMob();
+  let adUnitId: string = "";
   if (admob) {
     adUnitId = pickAdUnitId(admobNativeId, admob.TestIds.NATIVE);
   }
-  const [nativeAd, setNativeAd] = useState<NativeAd>();
+  const [nativeAd, setNativeAd] = useState<NativeAd | undefined>(undefined);
 
   useEffect(() => {
     if (!admob || adUnitId === "") {
       return;
     }
-    let isCancelled = false;
+    let isCancelled: boolean = false;
     admob.NativeAd.createForAdRequest(adUnitId, {
       requestNonPersonalizedAdsOnly: true,
     })
@@ -45,7 +47,7 @@ export function NativeAdCard({ admobNativeId }: { admobNativeId: string }) {
     return <View style={styles.reserved} />;
   }
 
-  const { NativeAdView, NativeAsset, NativeAssetType, NativeMediaView } = admob;
+  const { NativeAdView, NativeAsset, NativeAssetType, NativeMediaView }: AdMobModule = admob;
 
   // 여백·테두리를 NativeAdView 에 주면 iOS 가 내용을 한 번 더 밀어 광고 영역 밖으로 나간다.
   return (

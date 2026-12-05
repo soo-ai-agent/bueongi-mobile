@@ -2,8 +2,10 @@ import { useMemo } from "react";
 import { Share } from "react-native";
 import { notify } from "../../common/lib/notify";
 import type { LatLng, NativeDestination, RouteMarker, RouteOption } from "../../common/types/types";
-import { ShareResultMessages } from "../../share/enums/share";
+import { ShareResultMessages, ShareStatus } from "../../share/enums/share";
 import { useShareSession } from "../../share/hooks/useShareSession";
+import type { ShareSession } from "../../share/hooks/useShareSession";
+import type { ShareRoute } from "../../share/types/share";
 import type { RouteRemaining } from "../lib/routeProgress";
 
 interface NavigationShareParams {
@@ -16,13 +18,21 @@ interface NavigationShareParams {
   initialEtaMinutes: number;
 }
 
-export function useNavigationShare(params: NavigationShareParams) {
+export interface NavigationShare {
+  shareUrl: string;
+  shareStatus: ShareStatus;
+  isGuardianWatching: boolean;
+  endShareSession: () => void;
+  shareLink: () => Promise<void>;
+}
+
+export function useNavigationShare(params: NavigationShareParams): NavigationShare {
   const {
     livePosition, destination, routeOption, safetySpotMarkers, routeTotal, remaining, initialEtaMinutes
-  } = params;
+  }: NavigationShareParams = params;
 
-  const shareRoute = useMemo(
-    () => ({
+  const shareRoute: ShareRoute = useMemo<ShareRoute>(
+    (): ShareRoute => ({
       destination,
       path: routeOption.path,
       safetySpotMarkers,
@@ -32,14 +42,16 @@ export function useNavigationShare(params: NavigationShareParams) {
     }),
     [destination, routeOption.path, safetySpotMarkers, routeOption.type, routeTotal],
   );
-  const { shareUrl, shareStatus, isGuardianWatching, confirmBackgroundSharing, endShareSession } = useShareSession(
+  const {
+    shareUrl, shareStatus, isGuardianWatching, confirmBackgroundSharing, endShareSession
+  }: ShareSession = useShareSession(
     livePosition,
     { remainingMeters: remaining.distanceMeters, remainingSeconds: remaining.timeSeconds },
     initialEtaMinutes,
     shareRoute,
   );
 
-  const shareLink = async () => {
+  const shareLink = async (): Promise<void> => {
     if (!shareUrl) {
       notify.sharePreparing(ShareResultMessages.LINK_PREPARING);
       return;

@@ -1,11 +1,16 @@
 import { useCallback } from "react";
 import { BackHandler } from "react-native";
+import type { NativeEventSubscription } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { notify } from "../../common/lib/notify";
 import { NavigationExitMessages } from "../enums/navigation";
 
-export function useNavigationExit(exit: () => void) {
-  const confirmExit = useCallback(() => {
+export interface NavigationExit {
+  confirmExit: () => void;
+}
+
+export function useNavigationExit(exit: () => void): NavigationExit {
+  const confirmExit: () => void = useCallback((): void => {
     void notify.confirm({
       title: NavigationExitMessages.TITLE,
       body: NavigationExitMessages.BODY,
@@ -21,7 +26,7 @@ export function useNavigationExit(exit: () => void) {
 
   useFocusEffect(
     useCallback(() => {
-      const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+      const subscription: NativeEventSubscription = BackHandler.addEventListener("hardwareBackPress", () => {
         confirmExit();
         return true;
       });

@@ -4,13 +4,13 @@ import type { RouteMarkerResponseDto, RouteRequestDto, SafeRouteResponseDto } fr
 import { SafetyPreference } from "../enums/routeSearch";
 import { MapMarkerType } from "../../common/enums/map";
 
-const SERVICE_UNAVAILABLE_STATUS = 503;
-const DRAWN_MARKER_TYPES = Object.values(MapMarkerType);
+const SERVICE_UNAVAILABLE_STATUS: number = 503;
+const DRAWN_MARKER_TYPES: MapMarkerType[] = Object.values(MapMarkerType);
 
 function toRouteMarkers(markers: RouteMarkerResponseDto[]): RouteMarker[] {
   const routeMarkers: RouteMarker[] = [];
   for (const marker of markers) {
-    const type = DRAWN_MARKER_TYPES.find((drawnType) => drawnType === marker.type);
+    const type: MapMarkerType | undefined = DRAWN_MARKER_TYPES.find((drawnType) => drawnType === marker.type);
     if (!type) {
       continue;
     }
@@ -42,7 +42,7 @@ function buildRequestBody(
     origin,
     destination: { lat: destination.lat, lng: destination.lng },
   };
-  const destinationName = destination.name.trim();
+  const destinationName: string = destination.name.trim();
   if (destinationName) {
     body.destination.name = destinationName;
   }

@@ -1,4 +1,4 @@
-import { act, create, type ReactTestRenderer } from "react-test-renderer";
+import { act, create, type ReactTestInstance, type ReactTestRenderer } from "react-test-renderer";
 import { Text } from "react-native";
 import { RouteScoreNote } from "../../../src/route/components/RouteScoreNote";
 import { RouteScoreMessages } from "../../../src/route/enums/routeScore";
@@ -28,7 +28,7 @@ describe("안전 점수 안내", () => {
 
   it("카드 어디를 눌러도 펼쳐지고 다시 누르면 접힌다", () => {
     const tree: ReactTestRenderer = renderNote();
-    const card = tree.root.findByProps({ accessibilityRole: "button" });
+    const card: ReactTestInstance = tree.root.findByProps({ accessibilityRole: "button" });
 
     act(() => {
       card.props.onPress();

@@ -11,7 +11,7 @@ function currentValue(animated: Animated.AnimatedInterpolation<number>): number 
   return (animated as unknown as { __getValue: () => number }).__getValue();
 }
 
-function Host() {
+function Host(): null {
   sheet = useDraggableSheet(true, () => {});
   return null;
 }

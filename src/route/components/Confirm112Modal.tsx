@@ -1,4 +1,6 @@
+import type { ReactElement } from "react";
 import { Modal, Pressable, Text, View } from "react-native";
+import type { PressableStateCallbackType } from "react-native";
 import { styles } from "./Confirm112Modal.styles";
 
 interface Props {
@@ -7,7 +9,7 @@ interface Props {
   onCall: () => void;
 }
 
-export function Confirm112Modal({ visible, onCancel, onCall }: Props) {
+export function Confirm112Modal({ visible, onCancel, onCall }: Props): ReactElement {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
       <Pressable style={styles.backdrop} onPress={onCancel}>
@@ -26,7 +28,7 @@ export function Confirm112Modal({ visible, onCancel, onCall }: Props) {
               onPress={onCancel}
               accessibilityRole="button"
               accessibilityLabel="112 전화 취소"
-              style={({ pressed }) => [styles.cancelButton, pressed && styles.pressed]}
+              style={({ pressed }: PressableStateCallbackType) => [styles.cancelButton, pressed && styles.pressed]}
             >
               <Text style={styles.cancelText}>취소</Text>
             </Pressable>
@@ -34,7 +36,7 @@ export function Confirm112Modal({ visible, onCancel, onCall }: Props) {
               onPress={onCall}
               accessibilityRole="button"
               accessibilityLabel="112 전화 걸기"
-              style={({ pressed }) => [styles.callButton, pressed && styles.pressed]}
+              style={({ pressed }: PressableStateCallbackType) => [styles.callButton, pressed && styles.pressed]}
             >
               <Text style={styles.callText}>📞 전화 걸기</Text>
             </Pressable>

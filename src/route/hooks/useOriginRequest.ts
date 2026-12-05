@@ -3,12 +3,20 @@ import type { LatLng } from "../../common/types/types";
 import { getOriginErrorMessage } from "../../common/lib/location";
 import { getFreshLocation } from "../../common/lib/userLocationManager";
 
-export function useOriginRequest(initialOrigin: LatLng | undefined) {
-  const [origin, setOrigin] = useState(initialOrigin);
-  const [isOriginLoading, setIsOriginLoading] = useState(false);
-  const [originError, setOriginError] = useState("");
+export interface OriginRequest {
+  origin: LatLng | undefined;
+  isOriginLoading: boolean;
+  originError: string;
+  requestOrigin: () => Promise<void>;
+  applyManualOrigin: (manualOrigin: LatLng) => void;
+}
 
-  const requestOrigin = async () => {
+export function useOriginRequest(initialOrigin: LatLng | undefined): OriginRequest {
+  const [origin, setOrigin] = useState<LatLng | undefined>(initialOrigin);
+  const [isOriginLoading, setIsOriginLoading] = useState<boolean>(false);
+  const [originError, setOriginError] = useState<string>("");
+
+  const requestOrigin = async (): Promise<void> => {
     setIsOriginLoading(true);
     setOriginError("");
     try {
@@ -26,7 +34,7 @@ export function useOriginRequest(initialOrigin: LatLng | undefined) {
     }
   };
 
-  const applyManualOrigin = (manualOrigin: LatLng) => {
+  const applyManualOrigin = (manualOrigin: LatLng): void => {
     setOrigin(manualOrigin);
     setOriginError("");
   };

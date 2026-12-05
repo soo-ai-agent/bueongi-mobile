@@ -12,7 +12,7 @@ export function buildComparisonMarkers(
   if (!destination) {
     return [];
   }
-  const markers = (previewRoute?.markers ?? []).map(toMapMarker);
+  const markers: MapMarker[] = (previewRoute?.markers ?? []).map(toMapMarker);
   if (markers.length === 0) {
     if (origin) {
       markers.push({ lat: origin.lat, lng: origin.lng, type: MapMarkerType.START });

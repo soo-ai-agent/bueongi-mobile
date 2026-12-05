@@ -1,8 +1,12 @@
+import type { ReactElement } from "react";
 import { Animated, Modal, Pressable, Text, View } from "react-native";
+import type { PressableStateCallbackType } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import type { EdgeInsets } from "react-native-safe-area-context";
 import { spacing } from "../../common/lib/theme";
 import { styles } from "./EmergencySheet.styles";
 import { useDraggableSheet } from "../hooks/useDraggableSheet";
+import type { DraggableSheet } from "../hooks/useDraggableSheet";
 import type { PrimaryGuardian } from "../../emergency/types/emergency";
 
 interface Props {
@@ -21,9 +25,9 @@ export function EmergencySheet({
   onCall112,
   onCallGuardian,
   onRegisterGuardian,
-}: Props) {
-  const insets = useSafeAreaInsets();
-  const sheet = useDraggableSheet(visible, onClose);
+}: Props): ReactElement {
+  const insets: EdgeInsets = useSafeAreaInsets();
+  const sheet: DraggableSheet = useDraggableSheet(visible, onClose);
 
   return (
     <Modal visible={visible} transparent animationType="none" onRequestClose={sheet.closeWithAnimation}>
@@ -50,7 +54,7 @@ export function EmergencySheet({
             onPress={onCall112}
             accessibilityRole="button"
             accessibilityLabel="112 전화"
-            style={({ pressed }) => [styles.callButton, pressed && styles.pressed]}
+            style={({ pressed }: PressableStateCallbackType) => [styles.callButton, pressed && styles.pressed]}
           >
             <View style={styles.callIcon}>
               <Text style={styles.callIconText}>📞</Text>
@@ -66,7 +70,7 @@ export function EmergencySheet({
               onPress={onCallGuardian}
               accessibilityRole="button"
               accessibilityLabel="보호자에게 연락"
-              style={({ pressed }) => [styles.guardianButton, pressed && styles.pressed]}
+              style={({ pressed }: PressableStateCallbackType) => [styles.guardianButton, pressed && styles.pressed]}
             >
               <View style={styles.guardianIcon}>
                 <Text style={styles.guardianIconText}>☎</Text>
@@ -83,7 +87,7 @@ export function EmergencySheet({
               onPress={onRegisterGuardian}
               accessibilityRole="button"
               accessibilityLabel="보호자 등록하기"
-              style={({ pressed }) => [styles.guardianButton, pressed && styles.pressed]}
+              style={({ pressed }: PressableStateCallbackType) => [styles.guardianButton, pressed && styles.pressed]}
             >
               <View style={styles.guardianIcon}>
                 <Text style={styles.guardianIconText}>☎</Text>

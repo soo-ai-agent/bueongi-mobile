@@ -1,4 +1,6 @@
+import type { ReactElement } from "react";
 import { Image, Pressable, ScrollView, Text, View } from "react-native";
+import type { PressableStateCallbackType } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
@@ -6,16 +8,17 @@ import { showInterstitial } from "../../common/lib/ads/interstitial";
 import { NativeAdCard } from "../components/NativeAdCard";
 import { ADMOB_NATIVE_ID } from "../../common/lib/config";
 import { useArrivalComplete } from "../hooks/useArrivalComplete";
+import type { ArrivalComplete } from "../hooks/useArrivalComplete";
 import { styles } from "./ArrivalCompleteScreen.styles";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Arrived">;
 
-export function ArrivalCompleteScreen({ navigation, route }: Props) {
-  const destinationName = route.params.destinationName;
-  const { primaryGuardian, notifyArrival } = useArrivalComplete(destinationName);
+export function ArrivalCompleteScreen({ navigation, route }: Props): ReactElement {
+  const destinationName: string = route.params.destinationName;
+  const { primaryGuardian, notifyArrival }: ArrivalComplete = useArrivalComplete(destinationName);
 
-  const goHome = () => {
+  const goHome = (): void => {
     showInterstitial();
     navigation.reset({ index: 0, routes: [{ name: "Home" }] });
   };
@@ -41,7 +44,7 @@ export function ArrivalCompleteScreen({ navigation, route }: Props) {
             <Pressable
               onPress={notifyArrival}
               accessibilityRole="button"
-              style={({ pressed }) => [styles.cta, pressed && styles.pressed]}
+              style={({ pressed }: PressableStateCallbackType) => [styles.cta, pressed && styles.pressed]}
             >
               <Text style={styles.ctaText}>↗  보호자에게 도착 알리기</Text>
             </Pressable>
@@ -56,7 +59,7 @@ export function ArrivalCompleteScreen({ navigation, route }: Props) {
         <Pressable
           onPress={goHome}
           accessibilityRole="button"
-          style={({ pressed }) => [styles.homeButton, pressed && styles.pressed]}
+          style={({ pressed }: PressableStateCallbackType) => [styles.homeButton, pressed && styles.pressed]}
         >
           <Text style={styles.homeButtonText}>⌂ 홈으로 돌아가기</Text>
         </Pressable>

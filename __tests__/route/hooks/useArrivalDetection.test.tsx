@@ -7,7 +7,7 @@ const DESTINATION: LatLng = { lat: 37.4979, lng: 127.0276 };
 let tree: ReactTestRenderer | undefined;
 let arrivedCalls: number = 0;
 
-function Host({ livePosition }: { livePosition: LatLng }) {
+function Host({ livePosition }: { livePosition: LatLng }): null {
   useArrivalDetection({
     livePosition, destination: DESTINATION,
     onArrived: () => {

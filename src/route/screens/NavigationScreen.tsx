@@ -1,55 +1,72 @@
 import { useCallback, useEffect } from "react";
+import type { ReactElement } from "react";
 import { Image, Pressable, Text, View } from "react-native";
+import type { PressableStateCallbackType } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import type { EdgeInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 
 import { KakaoMapView } from "../../map/components/KakaoMapView";
 import { useSheetInset } from "../../common/hooks/useSheetInset";
+import type { SheetInset } from "../../common/hooks/useSheetInset";
 import { useDeviceDirection } from "../../common/hooks/useDeviceDirection";
 import { spacing } from "../../common/lib/theme";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 import { preloadInterstitial, showInterstitial } from "../../common/lib/ads/interstitial";
-import type { RootStackParamList } from "../../common/types/navigationTypes";
+import type { RootStackParamList, SelectedRouteParams } from "../../common/types/navigationTypes";
 
 import { usePrimaryGuardian } from "../../emergency/hooks/usePrimaryGuardian";
 import { usePhoneCall } from "../../emergency/hooks/usePhoneCall";
+import type { PhoneCall } from "../../emergency/hooks/usePhoneCall";
+import type { PrimaryGuardian } from "../../emergency/types/emergency";
 import { ShareBannerMessages, ShareStatus } from "../../share/enums/share";
 
 import { EmergencySheet } from "../components/EmergencySheet";
 import { Confirm112Modal } from "../components/Confirm112Modal";
 import { useNavigationExit } from "../hooks/useNavigationExit";
+import type { NavigationExit } from "../hooks/useNavigationExit";
 import { useRouteProgress } from "../hooks/useRouteProgress";
+import type { RouteProgress } from "../hooks/useRouteProgress";
 import { useNavigationShare } from "../hooks/useNavigationShare";
+import type { NavigationShare } from "../hooks/useNavigationShare";
 import { useMarkerCard } from "../hooks/useMarkerCard";
+import type { MarkerCard } from "../hooks/useMarkerCard";
 import { useEmergencySheet } from "../hooks/useEmergencySheet";
+import type { EmergencySheetState } from "../hooks/useEmergencySheet";
 import { useLateArrivalCard } from "../hooks/useLateArrivalCard";
+import type { LateArrivalCardState } from "../hooks/useLateArrivalCard";
 import { useArrivalDetection } from "../hooks/useArrivalDetection";
+import type { ArrivalDetection } from "../hooks/useArrivalDetection";
 import { RouteBannerMessages } from "../enums/navigation";
 import { styles } from "./NavigationScreen.styles";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Navigation">;
 
-export function NavigationScreen({ navigation, route }: Props) {
-  const { route: initialRoute, origin, destination } = route.params;
-  const insets = useSafeAreaInsets();
-  const { sheetHeight, measureSheet } = useSheetInset();
-  const markerCard = useMarkerCard();
-  const deviceDirection = useDeviceDirection();
+export function NavigationScreen({ navigation, route }: Props): ReactElement {
+  const { route: initialRoute, origin, destination }: SelectedRouteParams = route.params;
+  const insets: EdgeInsets = useSafeAreaInsets();
+  const { sheetHeight, measureSheet }: SheetInset = useSheetInset();
+  const markerCard: MarkerCard = useMarkerCard();
+  const deviceDirection: number = useDeviceDirection();
 
   const {
     routeOption, safetySpotMarkers, mapMarkers, hasRerouteFailed, livePosition, displayPath, routeTotal, remaining,
     initialEtaMinutes, minutesLeft, distanceText, guide
-  } = useRouteProgress(initialRoute, origin, destination);
+  }: RouteProgress = useRouteProgress(initialRoute, origin, destination);
 
-  const { shareUrl, shareStatus, isGuardianWatching, endShareSession, shareLink } = useNavigationShare({
+  const {
+    shareUrl, shareStatus, isGuardianWatching, endShareSession, shareLink
+  }: NavigationShare = useNavigationShare({
     livePosition, destination, routeOption, safetySpotMarkers, routeTotal, remaining, initialEtaMinutes
   });
 
-  const { isLateArrivalCardOpen, closeLateArrivalCard, handleLateArrivalNotify } = useLateArrivalCard({
+  const {
+    isLateArrivalCardOpen, closeLateArrivalCard, handleLateArrivalNotify
+  }: LateArrivalCardState = useLateArrivalCard({
     initialEtaMinutes, destinationName: destination.name, shareUrl
   });
-  const { confirmArrived } = useArrivalDetection({
+  const { confirmArrived }: ArrivalDetection = useArrivalDetection({
     livePosition,
     destination,
     onArrived: () => {
@@ -59,12 +76,14 @@ export function NavigationScreen({ navigation, route }: Props) {
     },
   });
 
-  const primaryGuardian = usePrimaryGuardian();
-  const { callPhone } = usePhoneCall();
+  const primaryGuardian: PrimaryGuardian = usePrimaryGuardian();
+  const { callPhone }: PhoneCall = usePhoneCall();
   const {
     isEmergencyOpen, openEmergency, closeEmergency, is112ConfirmOpen, open112Confirm, close112Confirm, handleCall112,
     handleCallGuardian, handleRegisterGuardian
-  } = useEmergencySheet({ primaryGuardian, callPhone, goToGuardians: () => navigation.navigate("Guardians") });
+  }: EmergencySheetState = useEmergencySheet({
+    primaryGuardian, callPhone, goToGuardians: () => navigation.navigate("Guardians")
+  });
 
   useEffect(() => {
     void activateKeepAwakeAsync();
@@ -75,12 +94,12 @@ export function NavigationScreen({ navigation, route }: Props) {
   useEffect(() => {
     preloadInterstitial();
   }, []);
-  const handleExit = useCallback(() => {
+  const handleExit: () => void = useCallback((): void => {
     endShareSession();
     showInterstitial();
     navigation.reset({ index: 0, routes: [{ name: "Home" }] });
   }, [endShareSession, navigation]);
-  const { confirmExit } = useNavigationExit(handleExit);
+  const { confirmExit }: NavigationExit = useNavigationExit(handleExit);
 
   return (
     <View style={styles.root}>
@@ -153,7 +172,9 @@ export function NavigationScreen({ navigation, route }: Props) {
                 <Pressable
                   onPress={handleLateArrivalNotify}
                   accessibilityRole="button"
-                  style={({ pressed }) => [styles.lateArrivalNotify, pressed && styles.lateArrivalPressed]}
+                  style={({ pressed }: PressableStateCallbackType) => [
+                    styles.lateArrivalNotify, pressed && styles.lateArrivalPressed
+                  ]}
                 >
                   <Text style={styles.lateArrivalNotifyText}>↗ 보호자에게 알리기</Text>
                 </Pressable>
@@ -161,7 +182,9 @@ export function NavigationScreen({ navigation, route }: Props) {
                   onPress={closeLateArrivalCard}
                   accessibilityRole="button"
                   accessibilityLabel="알림 닫기"
-                  style={({ pressed }) => [styles.lateArrivalClose, pressed && styles.lateArrivalPressed]}
+                  style={({ pressed }: PressableStateCallbackType) => [
+                    styles.lateArrivalClose, pressed && styles.lateArrivalPressed
+                  ]}
                 >
                   <Text style={styles.lateArrivalCloseText}>닫기</Text>
                 </Pressable>
@@ -175,7 +198,9 @@ export function NavigationScreen({ navigation, route }: Props) {
           onPress={openEmergency}
           accessibilityRole="button"
           accessibilityLabel="긴급 도움"
-          style={({ pressed }) => [styles.emergencyButton, pressed && styles.emergencyPressed]}
+          style={({ pressed }: PressableStateCallbackType) => [
+            styles.emergencyButton, pressed && styles.emergencyPressed
+          ]}
         >
           <Text style={styles.emergencyButtonText}>!</Text>
         </Pressable>
@@ -210,14 +235,14 @@ export function NavigationScreen({ navigation, route }: Props) {
               onPress={shareLink}
               accessibilityRole="button"
               accessibilityLabel="보호자에게 위치 링크 공유"
-              style={({ pressed }) => [styles.shareButton, pressed && styles.pressed]}
+              style={({ pressed }: PressableStateCallbackType) => [styles.shareButton, pressed && styles.pressed]}
             >
               <Text style={styles.shareButtonText}>↗ 공유</Text>
             </Pressable>
             <Pressable
               onPress={confirmArrived}
               accessibilityRole="button"
-              style={({ pressed }) => [styles.arriveButton, pressed && styles.pressed]}
+              style={({ pressed }: PressableStateCallbackType) => [styles.arriveButton, pressed && styles.pressed]}
             >
               <Text style={styles.arriveButtonText}>⌂ 도착 완료</Text>
             </Pressable>

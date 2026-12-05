@@ -1,9 +1,9 @@
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { styles } from "./MissingDestination.styles";
 
-export function MissingDestination({ action }: { action: ReactNode }) {
+export function MissingDestination({ action }: { action: ReactNode }): ReactElement {
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
       <Text style={styles.emoji}>📍</Text>

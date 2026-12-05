@@ -6,15 +6,14 @@ import { getLastLocation, watchLocation } from "../lib/userLocationManager";
 const MOVING_ON_METERS_PER_SECOND: number = 0.7;
 const MOVING_OFF_METERS_PER_SECOND: number = 0.3;
 
-export interface UserLocationState {
+export interface UserLocation {
   position: LatLng | undefined;
   isMoving: boolean;
   error: Error | undefined;
 }
 
-export type UserLocation = UserLocationState;
 
-export function useUserLocation(): UserLocationState {
+export function useUserLocation(): UserLocation {
   const [position, setPosition] = useState<LatLng | undefined>(getLastLocation());
   const [error, setError] = useState<Error | undefined>(undefined);
   const [isMoving, setIsMoving] = useState<boolean>(false);

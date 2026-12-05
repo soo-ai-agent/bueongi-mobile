@@ -1,14 +1,16 @@
 import { useRef } from "react";
+import type { RefObject } from "react";
 import type { LatLng, NativeDestination, RouteOption } from "../../common/types/types";
 import { findClosestPointOnPath } from "../../common/utils/geo";
+import type { ClosestPointOnPath } from "../../common/utils/geo";
 import { pickRerouteRoute } from "../lib/routeProgress";
 import { fetchSafeRoutes } from "../api/routes";
 import { RouteType } from "../../common/enums/route";
 import type { LocationInfo } from "../../common/lib/userLocationManager";
 
-const OFF_ROUTE_METERS = 40;
-const OFF_ROUTE_CONFIRM_SAMPLES = 2;
-const REROUTE_COOLDOWN_MS = 20_000;
+const OFF_ROUTE_METERS: number = 40;
+const OFF_ROUTE_CONFIRM_SAMPLES: number = 2;
+const REROUTE_COOLDOWN_MS: number = 20_000;
 
 interface OffRouteRerouteParams {
   destination: NativeDestination;
@@ -18,17 +20,19 @@ interface OffRouteRerouteParams {
   onRerouteFailed: () => void;
 }
 
-export function useOffRouteReroute(params: OffRouteRerouteParams) {
-  const { destination, routePath, currentType, onRerouted, onRerouteFailed } = params;
-  const offRouteSampleCountRef = useRef(0);
-  const isRequestingRef = useRef(false);
-  const lastRequestAtRef = useRef(0);
+export type OffRouteReroute = (current: LatLng, info: LocationInfo) => void;
 
-  const requestNewRoute = async (current: LatLng) => {
+export function useOffRouteReroute(params: OffRouteRerouteParams): OffRouteReroute {
+  const { destination, routePath, currentType, onRerouted, onRerouteFailed }: OffRouteRerouteParams = params;
+  const offRouteSampleCountRef: RefObject<number> = useRef<number>(0);
+  const isRequestingRef: RefObject<boolean> = useRef<boolean>(false);
+  const lastRequestAtRef: RefObject<number> = useRef<number>(0);
+
+  const requestNewRoute = async (current: LatLng): Promise<void> => {
     isRequestingRef.current = true;
     try {
-      const routes = await fetchSafeRoutes(current, destination, { reroute: true });
-      const next = pickRerouteRoute(routes, currentType);
+      const routes: RouteOption[] = await fetchSafeRoutes(current, destination, { reroute: true });
+      const next: RouteOption | undefined = pickRerouteRoute(routes, currentType);
       if (next) {
         onRerouted(next, current);
       } else {
@@ -43,18 +47,18 @@ export function useOffRouteReroute(params: OffRouteRerouteParams) {
     }
   };
 
-  return (current: LatLng, info: LocationInfo) => {
+  return (current: LatLng, info: LocationInfo): void => {
     if (routePath.length < 2) {
       offRouteSampleCountRef.current = 0;
       return;
     }
 
-    const closestPoint = findClosestPointOnPath(routePath, current);
+    const closestPoint: ClosestPointOnPath | undefined = findClosestPointOnPath(routePath, current);
     if (!closestPoint) {
       return;
     }
 
-    const allowedMeters = Math.max(OFF_ROUTE_METERS, info.accuracy);
+    const allowedMeters: number = Math.max(OFF_ROUTE_METERS, info.accuracy);
     if (closestPoint.distanceMeters <= allowedMeters) {
       offRouteSampleCountRef.current = 0;
       return;

@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import { Pressable, Text, View } from "react-native";
+import type { PressableStateCallbackType } from "react-native";
 import type { RouteOption } from "../../common/types/types";
 import { countSafetySpots } from "../lib/safetySpotCounts";
 import { styles } from "./RouteOptionCard.styles";
@@ -11,7 +12,7 @@ interface Props {
   onOpenDetail: () => void;
 }
 
-export function RouteOptionCard({ option, isActive, onPreview, onOpenDetail }: Props) {
+export function RouteOptionCard({ option, isActive, onPreview, onOpenDetail }: Props): ReactElement {
   const tagChips: ReactElement[] = [];
   for (const tag of option.tags) {
     tagChips.push(
@@ -49,7 +50,7 @@ export function RouteOptionCard({ option, isActive, onPreview, onOpenDetail }: P
           onPress={onOpenDetail}
           accessibilityRole="button"
           accessibilityLabel={`${option.name} 경로 보기`}
-          style={({ pressed }) => [styles.detailButton, pressed && styles.pressed]}
+          style={({ pressed }: PressableStateCallbackType) => [styles.detailButton, pressed && styles.pressed]}
         >
           <Text style={styles.detailButtonText}>경로 보기</Text>
         </Pressable>
