@@ -1,6 +1,6 @@
-import type { AxiosAdapter, InternalAxiosRequestConfig } from "axios";
+import { AxiosError, type AxiosAdapter, type InternalAxiosRequestConfig } from "axios";
 import { httpClient } from "../../../src/common/api/httpClient";
-import { fetchSafeRoutes } from "../../../src/route/api/routes";
+import { fetchSafeRoutes, RouteSearchUnavailableError } from "../../../src/route/api/routes";
 import { MapMarkerType } from "../../../src/common/enums/map";
 import { SafetyPreference } from "../../../src/route/enums/routeSearch";
 
@@ -70,5 +70,16 @@ describe("경로 요청 본문", () => {
     await fetchSafeRoutes(HERE, { ...THERE, name: "" });
 
     expect(sentBodies).toEqual([{ origin: HERE, destination: { lat: THERE.lat, lng: THERE.lng } }]);
+  });
+});
+
+describe("경로 검색 실패", () => {
+  it("서버가 503 을 주면 검색 불가 오류로 바꾼다", async () => {
+    httpClient.defaults.adapter = async (config) => {
+      const response = { status: 503, statusText: "", data: {}, headers: {}, config };
+      throw new AxiosError("failed", undefined, config, null, response);
+    };
+
+    await expect(fetchSafeRoutes(HERE, THERE)).rejects.toBeInstanceOf(RouteSearchUnavailableError);
   });
 });

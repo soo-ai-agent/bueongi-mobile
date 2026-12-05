@@ -1,5 +1,4 @@
-import axios, { type AxiosResponse } from "axios";
-import { httpClient } from "../../common/api/httpClient";
+import { api, ApiError } from "../../common/api/httpClient";
 import type { NativeDestination } from "../../common/types/types";
 import { placeKeyOf } from "../lib/placeKey";
 import type { PlaceResponseDto } from "../types/dto";
@@ -15,11 +14,11 @@ export class PlaceSearchUnavailableError extends Error {
 }
 
 export async function searchPlaces(keyword: string, signal: AbortSignal): Promise<NativeDestination[]> {
-  let response: AxiosResponse<PlaceResponseDto[]>;
+  let dtos: PlaceResponseDto[];
   try {
-    response = await httpClient.get<PlaceResponseDto[]>(PLACE_SEARCH_PATH, { params: { keyword }, signal });
+    dtos = await api.get<PlaceResponseDto[]>(PLACE_SEARCH_PATH, { params: { keyword }, signal });
   } catch (error) {
-    if (axios.isAxiosError(error) && error.response?.status === SERVICE_UNAVAILABLE_STATUS) {
+    if (error instanceof ApiError && error.status === SERVICE_UNAVAILABLE_STATUS) {
       throw new PlaceSearchUnavailableError();
     }
     throw error;
@@ -27,7 +26,7 @@ export async function searchPlaces(keyword: string, signal: AbortSignal): Promis
 
   const seen = new Set<string>();
   const places: NativeDestination[] = [];
-  for (const dto of response.data) {
+  for (const dto of dtos) {
     const key = placeKeyOf(dto);
     if (seen.has(key)) {
       continue;

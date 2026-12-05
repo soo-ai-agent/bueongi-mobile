@@ -28,16 +28,17 @@ description: >-
 
 ## 요청은 api 층에서만 한다
 
-- 화면과 훅에서 `httpClient` 나 `axios` 를 직접 부르지 않는다. 도메인의 `api` 파일에 함수로 둔다.
+- 화면과 훅에서 `axios` 를 직접 부르지 않는다. 도메인의 `api` 파일에 함수로 둔다.
+- 요청은 `src/common/api/httpClient.ts` 의 `api.get`/`api.post`/`api.put`/`api.delete` 로만 보낸다. 응답 본문만
+  돌려주고, HTTP 오류는 `ApiError` 로 던진다.
 - 공통 설정(기본 주소, 제한 시간, 공통 헤더)은 `src/common/api/httpClient.ts` 한 곳에 있다. 요청마다 다시 적지
   않는다.
-- 요청 함수의 반환 타입은 `Promise<응답 타입>` 으로 적고, `httpClient.get<응답 타입>(...)` 처럼 제네릭으로 응답
+- 요청 함수의 반환 타입은 `Promise<응답 타입>` 으로 적고, `api.get<응답 타입>(...)` 처럼 제네릭으로 응답
   타입을 넘긴다. 응답을 `as` 로 단언하지 않는다.
 
 ```ts
-export async function requestAppInfo(): Promise<ServerInfo> {
-  const response = await httpClient.get<ServerInfo>(APP_INFO_PATH);
-  return response.data;
+export function requestAppInfo(): Promise<ServerInfo> {
+  return api.get<ServerInfo>(APP_INFO_PATH);
 }
 ```
 

@@ -1,6 +1,5 @@
-import type { AxiosResponse } from "axios";
 import type { LatLng } from "../../common/types/types";
-import { httpClient } from "../../common/api/httpClient";
+import { api, ApiError } from "../../common/api/httpClient";
 import type {
   CreateShareRequestDto, CreateShareResponseDto, SaveShareRouteRequestDto,
   ShareRouteMarkerRequestDto, ShareWatchingResponseDto, UpdateShareLocationRequestDto
@@ -27,13 +26,15 @@ export function isShareExpired(share: { expiresAt?: string }, nowMs: number = Da
   return Number.isFinite(parsed) && parsed <= nowMs;
 }
 
-function isOkStatus(status: number): boolean {
-  return 200 <= status && status < 300;
-}
-
-/** 공유 API 는 404 를 "만료"라는 값으로 읽어야 해서, 비2xx 도 응답으로 받아 직접 분기한다. */
-function postShare<ResponseDto = unknown>(path: string, body: object): Promise<AxiosResponse<ResponseDto>> {
-  return httpClient.post<ResponseDto>(path, body, { validateStatus: () => true });
+async function postToShare<ResponseDto = unknown>(path: string, body: object): Promise<ResponseDto> {
+  try {
+    return await api.post<ResponseDto>(path, body);
+  } catch (error) {
+    if (error instanceof ApiError && error.status === NOT_FOUND_STATUS) {
+      throw new ShareExpiredError();
+    }
+    throw error;
+  }
 }
 
 function resolveToken(token: string): string {
@@ -50,11 +51,7 @@ export async function createShare(expiresInHours: ShareExpiresHours, etaSeconds:
   if (eta > 0) {
     body.eta_seconds = eta;
   }
-  const response = await postShare<CreateShareResponseDto>("/share/create", body);
-  if (!isOkStatus(response.status)) {
-    throw new Error(`공유 생성 실패: ${response.status}`);
-  }
-  const dto = response.data;
+  const dto = await api.post<CreateShareResponseDto>("/share/create", body);
   return {
     token: dto.token, ownerSecret: dto.owner_secret, shareUrl: dto.share_url,
     expiresAt: dto.expires_at
@@ -81,13 +78,7 @@ export async function updateShareLocation(
   if (remainingSeconds > 0) {
     body.remaining_seconds = remainingSeconds;
   }
-  const response = await postShare(`/share/${encodeURIComponent(shareToken)}/location`, body);
-  if (response.status === NOT_FOUND_STATUS) {
-    throw new ShareExpiredError();
-  }
-  if (!isOkStatus(response.status)) {
-    throw new Error(`위치 갱신 실패: ${response.status}`);
-  }
+  await postToShare(`/share/${encodeURIComponent(shareToken)}/location`, body);
 }
 export async function saveShareRoute(token: string, ownerSecret: string, route: ShareRoute): Promise<void> {
   const shareToken = resolveToken(token);
@@ -107,31 +98,31 @@ export async function saveShareRoute(token: string, ownerSecret: string, route: 
     total_time_s: route.totalTimeSeconds,
     type: route.type,
   };
-  const response = await postShare(`/share/${encodeURIComponent(shareToken)}/route`, body);
-  if (response.status === NOT_FOUND_STATUS) {
-    throw new ShareExpiredError();
-  }
-  if (!isOkStatus(response.status)) {
-    throw new Error(`경로 등록 실패: ${response.status}`);
-  }
+  await postToShare(`/share/${encodeURIComponent(shareToken)}/route`, body);
 }
 export async function endShare(token: string, ownerSecret: string): Promise<void> {
   const shareToken = resolveToken(token);
-  const response = await postShare(`/share/${encodeURIComponent(shareToken)}/end`, {
-    owner_secret: ownerSecret,
-  });
-  if (!isOkStatus(response.status) && response.status !== NOT_FOUND_STATUS) {
-    throw new Error(`공유 종료 실패: ${response.status}`);
+  try {
+    await postToShare(`/share/${encodeURIComponent(shareToken)}/end`, { owner_secret: ownerSecret });
+  } catch (error) {
+    if (error instanceof ShareExpiredError) {
+      return;
+    }
+    throw error;
   }
 }
 
 export async function getShareWatching(token: string, ownerSecret: string): Promise<boolean> {
   const shareToken = resolveToken(token);
-  const response = await postShare<ShareWatchingResponseDto>(`/share/${encodeURIComponent(shareToken)}/watching`, {
-    owner_secret: ownerSecret,
-  });
-  if (!isOkStatus(response.status)) {
-    return false;
+  try {
+    const dto = await api.post<ShareWatchingResponseDto>(`/share/${encodeURIComponent(shareToken)}/watching`, {
+      owner_secret: ownerSecret,
+    });
+    return dto.watching;
+  } catch (error) {
+    if (error instanceof ApiError) {
+      return false;
+    }
+    throw error;
   }
-  return response.data.watching;
 }

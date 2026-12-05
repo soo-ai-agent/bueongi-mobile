@@ -1,5 +1,5 @@
 import { AxiosError, type AxiosAdapter } from "axios";
-import { ApiError, createHttpClient } from "../../../src/common/api/httpClient";
+import { api, ApiError, createHttpClient, httpClient } from "../../../src/common/api/httpClient";
 
 /**
  * 서버가 준 응답을 흉내 내는 어댑터 — 실제 네트워크 없이 인터셉터 계약만 확인한다.
@@ -32,5 +32,30 @@ describe("중앙 axios 클라이언트", () => {
     };
     const client = createHttpClient({ adapter: offline });
     await expect(client.get("/api/app-info")).rejects.toBe(networkError);
+  });
+});
+
+describe("api (get/post/put/delete)", () => {
+  const realAdapter = httpClient.defaults.adapter;
+  const sentMethods: string[] = [];
+
+  beforeEach(() => {
+    httpClient.defaults.adapter = async (config) => {
+      sentMethods.push(config.method ?? "");
+      return { status: 200, statusText: "", data: { ok: true }, headers: {}, config };
+    };
+  });
+  afterEach(() => {
+    httpClient.defaults.adapter = realAdapter;
+    sentMethods.length = 0;
+  });
+
+  it("메서드마다 맞는 요청을 보내고 응답 본문만 돌려준다", async () => {
+    const bodies = [
+      await api.get("/x"), await api.post("/x", {}), await api.put("/x", {}), await api.delete("/x"),
+    ];
+
+    expect(sentMethods).toEqual(["get", "post", "put", "delete"]);
+    expect(bodies).toEqual([{ ok: true }, { ok: true }, { ok: true }, { ok: true }]);
   });
 });

@@ -43,3 +43,18 @@ export function createHttpClient(config: AxiosRequestConfig = {}): AxiosInstance
 }
 
 export const httpClient = createHttpClient();
+
+export const api = {
+  async get<Response>(path: string, config: AxiosRequestConfig = {}): Promise<Response> {
+    return (await httpClient.get<Response>(path, config)).data;
+  },
+  async post<Response>(path: string, body: object, config: AxiosRequestConfig = {}): Promise<Response> {
+    return (await httpClient.post<Response>(path, body, config)).data;
+  },
+  async put<Response>(path: string, body: object, config: AxiosRequestConfig = {}): Promise<Response> {
+    return (await httpClient.put<Response>(path, body, config)).data;
+  },
+  async delete<Response>(path: string, config: AxiosRequestConfig = {}): Promise<Response> {
+    return (await httpClient.delete<Response>(path, config)).data;
+  },
+};

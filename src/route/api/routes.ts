@@ -1,5 +1,4 @@
-import axios, { type AxiosResponse } from "axios";
-import { httpClient } from "../../common/api/httpClient";
+import { api, ApiError } from "../../common/api/httpClient";
 import type { LatLng, NativeDestination, RouteMarker, RouteOption } from "../../common/types/types";
 import type { RouteMarkerResponseDto, RouteRequestDto, SafeRouteResponseDto } from "../types/dto";
 import { SafetyPreference } from "../enums/routeSearch";
@@ -74,18 +73,18 @@ export async function fetchSafeRoutes(
   destination: NativeDestination,
   options: FetchSafeRoutesOptions = {},
 ): Promise<RouteOption[]> {
-  let response: AxiosResponse<SafeRouteResponseDto[]>;
+  let dtos: SafeRouteResponseDto[];
   try {
-    response = await httpClient.post<SafeRouteResponseDto[]>(
+    dtos = await api.post<SafeRouteResponseDto[]>(
       ROUTE_OPTIONS_PATH,
       buildRequestBody(origin, destination, options),
       { signal: options.signal },
     );
   } catch (error) {
-    if (axios.isAxiosError(error) && error.response?.status === SERVICE_UNAVAILABLE_STATUS) {
+    if (error instanceof ApiError && error.status === SERVICE_UNAVAILABLE_STATUS) {
       throw new RouteSearchUnavailableError();
     }
     throw error;
   }
-  return response.data.map(toRouteOption);
+  return dtos.map(toRouteOption);
 }
