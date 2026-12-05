@@ -28,5 +28,5 @@ export function useUpdateNotice(updateRequirement: AppUpdateRequirement): boolea
     });
   }, [isRecommended]);
 
-  return !isRecommended || isAnswered;
+  return updateRequirement === AppUpdateRequirement.NONE || isAnswered;
 }

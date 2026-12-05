@@ -38,7 +38,8 @@ export function SplashScreen({ onReady }: { onReady: (startup: StartupResult) =>
 
   const isUserAbroad = isAbroad(gpsRegion, ipCountryCode);
   const isUpdateRequired = updateRequirement === AppUpdateRequirement.FORCE;
-  const isUpdateNoticeAnswered = useUpdateNotice(updateRequirement);
+  const isUpdateCleared = useUpdateNotice(updateRequirement);
+  const isRegionAllowed = gpsRegion !== GpsRegion.CHECKING && !isUserAbroad;
 
   const retry = useCallback(() => {
     void loadAppInfo();
@@ -52,13 +53,7 @@ export function SplashScreen({ onReady }: { onReady: (startup: StartupResult) =>
 
   useEffect(retry, [retry]);
 
-  const isReady =
-    appInfo.status === AppInfoStatus.SUCCESS &&
-    !isUpdateRequired &&
-    isUpdateNoticeAnswered &&
-    gpsRegion !== GpsRegion.CHECKING &&
-    !isUserAbroad &&
-    isSplashDelayDone;
+  const isReady = isAppInfoLoaded && isUpdateCleared && isRegionAllowed && isSplashDelayDone;
   const shouldAskLocation = gpsRegion === GpsRegion.NO_PERMISSION;
 
   useEffect(() => {
