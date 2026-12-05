@@ -3,14 +3,7 @@ import { SavedPlaceFormFields } from "./SavedPlaceFormFields";
 import { createStyles } from "./SavedPlaceForm.styles";
 import { useStyles } from "../../common/lib/theme";
 
-export function SavedPlaceForm({
-  form,
-  changeFormIcon,
-  changeFormLabel,
-  cancelForm,
-  submitForm,
-  onRemove,
-}: {
+export function SavedPlaceForm({ form, changeFormIcon, changeFormLabel, cancelForm, submitForm, onRemove }: {
   form: { icon: string; label: string };
   changeFormIcon: (icon: string) => void;
   changeFormLabel: (label: string) => void;

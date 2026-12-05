@@ -23,9 +23,7 @@ interface NavigationGpsState {
   resetStepIndex: () => void;
 }
 
-export function useNavigationGps({
-  initialPosition, steps, onGeoFix
-}: NavigationGpsParams): NavigationGpsState {
+export function useNavigationGps({ initialPosition, steps, onGeoFix }: NavigationGpsParams): NavigationGpsState {
   const [livePosition, setLivePosition] = useState<LatLng>(
     () => getLastLocation() ?? initialPosition,
   );

@@ -142,12 +142,7 @@ interface MapControlButtonProps {
   children: ReactElement;
 }
 
-function MapControlButton({
-  label,
-  onPress,
-  isActive = false,
-  children,
-}: MapControlButtonProps): ReactElement {
+function MapControlButton({ label, onPress, isActive = false, children }: MapControlButtonProps): ReactElement {
   const styles = useStyles(createStyles);
   return (
     <Pressable

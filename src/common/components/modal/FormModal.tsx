@@ -13,15 +13,7 @@ interface Props {
   children: ReactNode;
 }
 
-export function FormModal({
-  visible,
-  title,
-  submitText,
-  cancelText,
-  onCancel,
-  onSubmit,
-  children,
-}: Props) {
+export function FormModal({ visible, title, submitText, cancelText, onCancel, onSubmit, children }: Props) {
   const styles = useStyles(createStyles);
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>

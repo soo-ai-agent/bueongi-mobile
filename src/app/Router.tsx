@@ -22,12 +22,7 @@ import type { RootStackParamList } from "../common/types/navigationTypes";
  **/
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
-export function Router({
-  shouldAskLocation,
-  isOnboarded,
-  onLocationDone,
-  onComplete,
-}: {
+export function Router({ shouldAskLocation, isOnboarded, onLocationDone, onComplete }: {
   shouldAskLocation: boolean;
   isOnboarded: boolean;
   onLocationDone: () => void;

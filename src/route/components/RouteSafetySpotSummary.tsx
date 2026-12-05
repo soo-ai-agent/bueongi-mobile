@@ -15,13 +15,7 @@ interface Props {
   unscoredItems: SafetyItemName[];
 }
 
-export function RouteSafetySpotSummary({
-  markers,
-  overlapPercent,
-  sourceOrigin,
-  sourceBasedOn,
-  unscoredItems,
-}: Props) {
+export function RouteSafetySpotSummary({ markers, overlapPercent, sourceOrigin, sourceBasedOn, unscoredItems }: Props) {
   const styles = useStyles(createStyles);
   const counts: SafetySpotCount[] = countSafetySpots(markers);
   const safehouse: SafetySpotCount | undefined =

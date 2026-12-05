@@ -4,11 +4,7 @@ import { useColors, useStyles } from "../../common/lib/theme";
 import { createStyles } from "./SavedPlaceFormFields.styles";
 import { SAVED_PLACE_ICON_PRESETS } from "../enums/savedPlaceForm";
 
-export function SavedPlaceFormFields({
-  form,
-  changeFormIcon,
-  changeFormLabel,
-}: {
+export function SavedPlaceFormFields({ form, changeFormIcon, changeFormLabel }: {
   form: { icon: string; label: string };
   changeFormIcon: (icon: string) => void;
   changeFormLabel: (label: string) => void;
