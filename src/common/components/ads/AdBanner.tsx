@@ -1,15 +1,14 @@
 import { useState } from "react";
 import { Text, View } from "react-native";
-import { getAdMob, type AdMobModule } from "../../lib/ads/admob";
+import { getAdMob } from "../../lib/ads/admob";
 import { pickAdUnitId } from "../../lib/ads/adUnit";
 import { ADMOB_BANNER_ID } from "../../lib/config";
 import { styles } from "./AdBanner.styles";
 
 export function AdBanner() {
-  const admob: AdMobModule | undefined = getAdMob();
+  const admob = getAdMob();
   const [isLoaded, setIsLoaded] = useState(false);
 
-  // Expo Go 에는 광고 네이티브 모듈이 없다 — 개발 빌드는 자리 표시만, 배포 빌드는 그리지 않는다.
   if (!admob) {
     if (!__DEV__) {
       return null;
@@ -22,7 +21,7 @@ export function AdBanner() {
       </View>
     );
   }
-  const adUnitId: string = pickAdUnitId(ADMOB_BANNER_ID, admob.TestIds.BANNER);
+  const adUnitId = pickAdUnitId(ADMOB_BANNER_ID, admob.TestIds.BANNER);
   if (!adUnitId) {
     return null;
   }
@@ -43,7 +42,7 @@ export function AdBanner() {
           onAdLoaded={() => {
             setIsLoaded(true);
           }}
-          onAdFailedToLoad={(error: Error) => {
+          onAdFailedToLoad={(error) => {
             setIsLoaded(false);
             if (__DEV__) {
               console.warn("[배너 광고] 로드 실패", error);

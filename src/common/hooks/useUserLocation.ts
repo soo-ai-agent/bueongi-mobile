@@ -3,8 +3,8 @@ import { useFocusEffect } from "@react-navigation/native";
 import type { LatLng } from "../types/types";
 import { getLastLocation, watchLocation } from "../lib/userLocationManager";
 
-const MOVING_ON_METERS_PER_SECOND: number = 0.7;
-const MOVING_OFF_METERS_PER_SECOND: number = 0.3;
+const MOVING_ON_METERS_PER_SECOND = 0.7;
+const MOVING_OFF_METERS_PER_SECOND = 0.3;
 
 interface UserLocationState {
   position: LatLng | undefined;
@@ -13,20 +13,20 @@ interface UserLocationState {
 }
 
 export function useUserLocation(): UserLocationState {
-  const [position, setPosition] = useState<LatLng | undefined>(getLastLocation());
+  const [position, setPosition] = useState(getLastLocation());
   const [error, setError] = useState<Error | undefined>(undefined);
   const [isMoving, setIsMoving] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
       return watchLocation({
-        onFix: (fix, meta) => {
-          setPosition(fix);
+        onFix: (location, info) => {
+          setPosition(location);
           setIsMoving((wasMoving) => {
             if (wasMoving) {
-              return meta.speed > MOVING_OFF_METERS_PER_SECOND;
+              return info.speed > MOVING_OFF_METERS_PER_SECOND;
             }
-            return meta.speed > MOVING_ON_METERS_PER_SECOND;
+            return info.speed > MOVING_ON_METERS_PER_SECOND;
           });
           setError(undefined);
         },

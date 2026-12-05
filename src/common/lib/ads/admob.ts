@@ -2,8 +2,11 @@ import Constants, { ExecutionEnvironment } from "expo-constants";
 
 export type AdMobModule = typeof import("react-native-google-mobile-ads");
 let cached: AdMobModule | undefined;
-let isLoaded: boolean = false;
-let isInitialized: boolean = false;
+let isLoaded = false;
+let isInitialized = false;
+
+function leaveAdsOff() {}
+
 function isExpoGo(): boolean {
   return Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
 }
@@ -13,14 +16,14 @@ export function initializeAds(): void {
     return;
   }
   isInitialized = true;
-  const admob: AdMobModule | undefined = getAdMob();
+  const admob = getAdMob();
   if (!admob) {
     return;
   }
   void admob
     .default()
     .initialize()
-    .catch(() => {});
+    .catch(leaveAdsOff);
 }
 
 export function getAdMob(): AdMobModule | undefined {

@@ -26,7 +26,7 @@ describe("중앙 axios 클라이언트", () => {
   });
 
   it("네트워크 오류는 원본을 그대로 둔다 — 호출부가 서버 실패와 구분해야 한다", async () => {
-    const networkError: Error = new Error("Network Error");
+    const networkError = new Error("Network Error");
     const offline: AxiosAdapter = async () => {
       throw networkError;
     };

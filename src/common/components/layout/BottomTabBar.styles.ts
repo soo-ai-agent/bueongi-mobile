@@ -1,7 +1,9 @@
 import { StyleSheet } from "react-native";
 import { colors, radius, spacing } from "../../lib/theme";
 
-export const TAB_BAR_HEIGHT: number = 54 + spacing(1) * 2;
+const TAB_ITEM_HEIGHT = 54;
+
+export const TAB_BAR_HEIGHT = TAB_ITEM_HEIGHT + spacing(1) * 2;
 
 export const styles = StyleSheet.create({
   safe: {
@@ -13,7 +15,7 @@ export const styles = StyleSheet.create({
     borderTopColor: colors.panelSoft
   },
   item: {
-    flex: 1, height: 54, alignItems: "center", justifyContent: "center", gap: spacing(1),
+    flex: 1, height: TAB_ITEM_HEIGHT, alignItems: "center", justifyContent: "center", gap: spacing(1),
     borderRadius: radius.md
   },
   itemActive: { backgroundColor: "rgba(16,185,129,0.14)" },

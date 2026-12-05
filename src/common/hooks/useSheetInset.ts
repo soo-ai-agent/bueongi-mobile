@@ -9,7 +9,7 @@ interface SheetInset {
 export function useSheetInset(): SheetInset {
   const [sheetHeight, setSheetHeight] = useState(0);
 
-  const measureSheet = (event: LayoutChangeEvent): void => {
+  const measureSheet = (event: LayoutChangeEvent) => {
     setSheetHeight(Math.round(event.nativeEvent.layout.height));
   };
 

@@ -23,7 +23,7 @@ const TABS: TabMeta[] = [
 export function BottomTabBar({ active }: { active: AppTab }) {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
-  const goToTab = (tab: TabMeta): void => {
+  const goToTab = (tab: TabMeta) => {
     if (tab.key === active) {
       return;
     }
@@ -38,7 +38,7 @@ export function BottomTabBar({ active }: { active: AppTab }) {
 
   const tabButtons: ReactElement[] = [];
   for (const tab of TABS) {
-    const isActive: boolean = tab.key === active;
+    const isActive = tab.key === active;
     tabButtons.push(
       <Pressable
         key={tab.key}

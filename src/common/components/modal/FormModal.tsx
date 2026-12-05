@@ -12,11 +12,13 @@ interface Props {
   children: ReactNode;
 }
 
+function keepOpenOnDialogPress() {}
+
 export function FormModal({ visible, title, submitText, cancelText, onCancel, onSubmit, children }: Props) {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
       <Pressable style={styles.backdrop} onPress={onCancel} accessibilityLabel={cancelText}>
-        <Pressable style={styles.dialog} onPress={() => {}} accessibilityLabel={title}>
+        <Pressable style={styles.dialog} onPress={keepOpenOnDialogPress} accessibilityLabel={title}>
           <Text style={styles.title}>{title}</Text>
           <View style={styles.body}>{children}</View>
           <View style={styles.actions}>

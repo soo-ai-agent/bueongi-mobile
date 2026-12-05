@@ -17,8 +17,11 @@ export interface LocationHandler {
   onError: (error: Error) => void;
 }
 
-const FRESH_AGE_MS: number = 30_000;
-const WARM_UP_MAX_AGE_MS: number = 600_000;
+const FRESH_AGE_MS = 30_000;
+const WARM_UP_MAX_AGE_MS = 600_000;
+const WATCH_INTERVAL_MS = 3_000;
+const WATCH_DISTANCE_METERS = 5;
+const MS_PER_SECOND = 1_000;
 
 let lastLocation: LatLng | undefined;
 let lastLocationTime = 0;
@@ -27,28 +30,28 @@ let lastLocationInfo: LocationInfo = { accuracy: 0, speed: 0 };
 const listeners = new Set<LocationHandler>();
 
 let watch: Location.LocationSubscription | undefined;
-let isStarting: boolean = false;
-let isWarmedUp: boolean = false;
+let isStarting = false;
+let isWarmedUp = false;
+
+function keepLastLocation() {}
 
 export function getLastLocation(): LatLng | undefined {
   return lastLocation;
 }
 
-/** 30초 이내 측정값을 보장한다 — 캐시가 그보다 묵었으면 새로 측정한다. */
 export async function getFreshLocation(): Promise<LatLng> {
   if (lastLocation && Date.now() - lastLocationTime <= FRESH_AGE_MS) {
     return lastLocation;
   }
 
-  const location: LatLng = await getCurrentOrigin();
+  const location = await getCurrentOrigin();
   applyLocationFix(location);
 
   return location;
 }
 
 export async function hasLocationPermission(): Promise<boolean> {
-  const permission: Location.LocationPermissionResponse | null =
-    await Location.getForegroundPermissionsAsync().catch(() => null);
+  const permission = await Location.getForegroundPermissionsAsync().catch(() => undefined);
   return permission?.status === Location.PermissionStatus.GRANTED;
 }
 
@@ -60,20 +63,20 @@ export function warmUpLocation(): void {
   });
 }
 
-/** 고정밀로 한 번 측정해 캐시를 갱신한다. 실패는 조용히 넘긴다. */
 export async function measureAndCacheLocation(): Promise<void> {
   try {
     await assertPermission();
 
-    const position: Location.LocationObject = await Location.getCurrentPositionAsync({
+    const position = await Location.getCurrentPositionAsync({
       accuracy: Location.Accuracy.High,
     });
 
     applyLocationFix({ lat: position.coords.latitude, lng: position.coords.longitude });
-  } catch {}
+  } catch {
+    return;
+  }
 }
 
-/** 구독을 등록하고 즉시 마지막 fix 를 되틀어 준다. 반환값은 해지 함수. */
 export function watchLocation(handler: LocationHandler): () => void {
   listeners.add(handler);
   if (lastLocation) {
@@ -82,17 +85,13 @@ export function watchLocation(handler: LocationHandler): () => void {
 
   void startWatch();
 
-  return () => {
+  return function unwatchLocation() {
     listeners.delete(handler);
     stopWatchIfIdle();
   };
 }
 
-/** 새 fix 를 캐시에 반영하고 속도를 파생한 뒤 구독자 전부에게 알린다. */
-function applyLocationFix(
-  location: LatLng,
-  reported: { speed: number; accuracy: number } = { speed: 0, accuracy: 0 },
-): void {
+function applyLocationFix(location: LatLng, reported: LocationInfo = { accuracy: 0, speed: 0 }): void {
   const now = Date.now();
 
   lastLocationInfo = {
@@ -100,7 +99,7 @@ function applyLocationFix(
       reportedMetersPerSecond: reported.speed,
       previous: lastLocation,
       current: location,
-      elapsedSeconds: (now - lastLocationTime) / 1000,
+      elapsedSeconds: (now - lastLocationTime) / MS_PER_SECOND,
     }),
     accuracy: reported.accuracy,
   };
@@ -122,7 +121,6 @@ async function assertPermission(): Promise<void> {
   }
 }
 
-/** 마지막 알려진 위치와 저정밀 1회 측정으로 캐시를 채운다. 앱 수명 동안 한 번만 돈다. */
 function loadInitialLocation(): void {
   if (isWarmedUp) {
     return;
@@ -135,13 +133,13 @@ function loadInitialLocation(): void {
         applyLocationFix({ lat: position.coords.latitude, lng: position.coords.longitude });
       }
     })
-    .catch(() => {});
+    .catch(keepLastLocation);
 
   void Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low })
     .then((position) => {
       applyLocationFix({ lat: position.coords.latitude, lng: position.coords.longitude });
     })
-    .catch(() => {});
+    .catch(keepLastLocation);
 }
 
 async function startWatch(): Promise<void> {
@@ -154,8 +152,12 @@ async function startWatch(): Promise<void> {
     await assertPermission();
     loadInitialLocation();
 
-    const subscription: Location.LocationSubscription = await Location.watchPositionAsync(
-      { accuracy: Location.Accuracy.Balanced, timeInterval: 3000, distanceInterval: 5 },
+    const subscription = await Location.watchPositionAsync(
+      {
+        accuracy: Location.Accuracy.Balanced,
+        timeInterval: WATCH_INTERVAL_MS,
+        distanceInterval: WATCH_DISTANCE_METERS,
+      },
       (position) => {
         applyLocationFix(
           { lat: position.coords.latitude, lng: position.coords.longitude },
@@ -174,8 +176,7 @@ async function startWatch(): Promise<void> {
 
     watch = subscription;
   } catch (error) {
-    const failure: Error =
-      error instanceof Error ? error : new Error("현재 위치를 확인하지 못했어요.");
+    const failure = error instanceof Error ? error : new Error("현재 위치를 확인하지 못했어요.");
 
     for (const listener of listeners) {
       listener.onError(failure);
@@ -185,7 +186,6 @@ async function startWatch(): Promise<void> {
   }
 }
 
-/** 구독자가 하나도 없으면 GPS 구독을 중단한다 — startWatch 의 짝. */
 function stopWatchIfIdle(): void {
   if (listeners.size === 0 && watch) {
     watch.remove();
