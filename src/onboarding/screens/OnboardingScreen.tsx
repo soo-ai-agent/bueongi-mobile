@@ -6,16 +6,16 @@ import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 import { styles } from "./OnboardingScreen.styles";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { useOnboarding } from "../hooks/useOnboarding";
-import { TOTAL_STEPS, GUARDIAN_STEP } from "../lib/onboardingSlides";
+import { GUARDIAN_STEP, OWL_EMOJI, TOTAL_STEPS } from "../lib/onboardingSlides";
 
 export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
   const {
-    step, header, isIntroStep, guardianName, guardianPhone, changeGuardianName, changeGuardianPhone,
+    step, slide, isIntroStep, guardianName, guardianPhone, changeGuardianName, changeGuardianPhone,
     goNextIntro, goBack, registerGuardian, completeOnboarding
   } = useOnboarding(onComplete);
 
   const pointCards: ReactElement[] = [];
-  for (const point of header.points) {
+  for (const point of slide.points) {
     pointCards.push(
       <View key={point.title} style={styles.pointCard}>
         <View style={styles.pointIconWrap}>
@@ -30,9 +30,9 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
   }
 
   const dots: ReactElement[] = [];
-  for (let index: number = 0; index < TOTAL_STEPS; index += 1) {
-    const isActive: boolean = index === step;
-    const isPast: boolean = index < step;
+  for (let index = 0; index < TOTAL_STEPS; index += 1) {
+    const isActive = index === step;
+    const isPast = index < step;
     dots.push(
       <View
         key={index}
@@ -63,17 +63,17 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
       </Pressable>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        <View style={[styles.heroCircle, header.points.length > 0 && styles.heroCircleCompact]}>
-          {header.emoji === "🦉" ? (
+        <View style={[styles.heroCircle, slide.points.length > 0 && styles.heroCircleCompact]}>
+          {slide.emoji === OWL_EMOJI ? (
             <Image source={{ uri: OWL_STATIC_DATA_URI }} style={styles.heroOwl} />
           ) : (
-            <Text style={styles.heroEmoji}>{header.emoji}</Text>
+            <Text style={styles.heroEmoji}>{slide.emoji}</Text>
           )}
         </View>
-        <Text style={styles.title}>{header.title}</Text>
-        <Text style={styles.description}>{header.description}</Text>
+        <Text style={styles.title}>{slide.title}</Text>
+        <Text style={styles.description}>{slide.description}</Text>
 
-        {header.points.length > 0 && <View style={styles.pointsWrap}>{pointCards}</View>}
+        {slide.points.length > 0 && <View style={styles.pointsWrap}>{pointCards}</View>}
 
         {step === GUARDIAN_STEP && (
           <View style={styles.form}>

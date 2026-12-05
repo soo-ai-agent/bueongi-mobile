@@ -21,12 +21,12 @@ export function useLocationPermission(onDone: () => void) {
     return () => subscription.remove();
   }, [onDone]);
 
-  const requestPermission = async (): Promise<void> => {
+  const requestPermission = async () => {
     await Location.requestForegroundPermissionsAsync().catch(() => null);
     onDone();
   };
 
-  const openSettings = (): void => {
+  const openSettings = () => {
     void Linking.openSettings();
   };
 

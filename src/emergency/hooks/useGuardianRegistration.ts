@@ -1,21 +1,17 @@
 import { notify } from "../../common/lib/notify";
-import { addGuardian, MAX_GUARDIANS, type AddGuardianOutcome } from "../api/guardianStorage";
+import { addGuardian, MAX_GUARDIANS } from "../api/guardianStorage";
 import { AddGuardianResult, GuardianResultMessages, guardianLimitMessage } from "../enums/emergency";
-import { validateGuardianInput, type GuardianValidationResult } from "../lib/guardianValidation";
+import { validateGuardianInput } from "../lib/guardianValidation";
 import type { Guardian } from "../types/emergency";
 
-export interface GuardianRegistration {
-  registerGuardian: (name: string, phone: string) => Promise<void>;
-}
-
-export function useGuardianRegistration(onRegistered: (guardians: Guardian[]) => void): GuardianRegistration {
-  const registerGuardian = async (name: string, phone: string): Promise<void> => {
-    const validation: GuardianValidationResult = validateGuardianInput(name, phone);
+export function useGuardianRegistration(onRegistered: (guardians: Guardian[]) => void) {
+  const registerGuardian = async (name: string, phone: string) => {
+    const validation = validateGuardianInput(name, phone);
     if (!validation.isValid) {
       notify.info(validation.error);
       return;
     }
-    const outcome: AddGuardianOutcome = await addGuardian(validation.name, validation.phone);
+    const outcome = await addGuardian(validation.name, validation.phone);
     if (outcome.result === AddGuardianResult.LIMIT_EXCEEDED) {
       notify.info(guardianLimitMessage(MAX_GUARDIANS));
       return;

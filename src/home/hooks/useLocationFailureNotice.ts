@@ -4,13 +4,12 @@ import { notify } from "../../common/lib/notify";
 import { LocationResultMessages } from "../../common/enums/messages";
 import { getOriginErrorMessage } from "../../common/lib/location";
 
-const NO_FIX_TIMEOUT_MS: number = 12_000;
+const NO_FIX_TIMEOUT_MS = 12_000;
 
 // 홈을 드나들어도 같은 알림을 반복하지 않도록 앱 실행당 1회만 알린다.
-let hasNotifiedHomeLocationFailure: boolean = false;
+let hasNotifiedHomeLocationFailure = false;
 
-/** 위치를 못 잡으면(오류 또는 12초 무응답) 앱 실행당 한 번만 알립니다. */
-export function useLocationFailureNotice(position: LatLng | undefined, error: Error | undefined): void {
+export function useLocationFailureNotice(position: LatLng | undefined, error: Error | undefined) {
   useEffect(() => {
     if (error && !hasNotifiedHomeLocationFailure) {
       hasNotifiedHomeLocationFailure = true;
@@ -22,7 +21,7 @@ export function useLocationFailureNotice(position: LatLng | undefined, error: Er
     if (position || hasNotifiedHomeLocationFailure) {
       return;
     }
-    const watchdog: NodeJS.Timeout = setTimeout(() => {
+    const watchdog = setTimeout(() => {
       if (!hasNotifiedHomeLocationFailure) {
         hasNotifiedHomeLocationFailure = true;
         notify.locationError(LocationResultMessages.TRACKING_FAILED);

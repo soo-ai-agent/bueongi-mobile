@@ -14,9 +14,11 @@ export interface IntroSlide {
   points: IntroPoint[];
 }
 
+export const OWL_EMOJI = "🦉";
+
 export const INTRO_SLIDES: IntroSlide[] = [
   {
-    emoji: "🦉", title: "늦은 밤 귀갓길,\n부엉이가 함께해요", description: "가장 빠른 길보다,\n밝고 안전한 길로 안내해요.",
+    emoji: OWL_EMOJI, title: "늦은 밤 귀갓길,\n부엉이가 함께해요", description: "가장 빠른 길보다,\n밝고 안전한 길로 안내해요.",
     points: []
   },
   {
@@ -45,22 +47,23 @@ export const INTRO_SLIDES: IntroSlide[] = [
     points: []
   },
 ];
-export const GUARDIAN_STEP: number = INTRO_SLIDES.length;
-export const TOTAL_STEPS: number = INTRO_SLIDES.length + 1;
+
+export const GUARDIAN_STEP = INTRO_SLIDES.length;
+export const TOTAL_STEPS = INTRO_SLIDES.length + 1;
 
 export const LOCATION_PERMISSION_SLIDE: IntroSlide = {
   emoji: "🎯", title: "위치 권한을 켜 주세요", description: "지금 있는 곳부터 길 안내를 시작하고,\n가까운 파출소도 찾아드려요.",
   points: []
 };
 
-const guardianSlide: IntroSlide = {
+const GUARDIAN_SLIDE: IntroSlide = {
   emoji: "🙋", title: "보호자 한 명을 등록해 주세요", description: "도착이 늦어질 때 번호를 찾을 필요 없이\n한 번에 알릴 수 있어요.",
   points: []
 };
 
-export function headerFor(step: number): IntroSlide {
+export function slideFor(step: number): IntroSlide {
   if (step < INTRO_SLIDES.length) {
     return INTRO_SLIDES[step];
   }
-  return guardianSlide;
+  return GUARDIAN_SLIDE;
 }

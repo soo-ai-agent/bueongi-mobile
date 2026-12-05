@@ -2,12 +2,12 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import type {Guardian} from "../types/emergency";
 import {AddGuardianResult, RemoveGuardianResult} from "../enums/emergency";
 
-const GUARDIANS_KEY: string = "bueongi-contacts-v1";
-export const MAX_GUARDIANS: number = 3;
+const GUARDIANS_KEY = "bueongi-contacts-v1";
+export const MAX_GUARDIANS = 3;
 
 export async function loadGuardians(): Promise<Guardian[]> {
   try {
-    const raw: string | null = await AsyncStorage.getItem(GUARDIANS_KEY);
+    const raw = await AsyncStorage.getItem(GUARDIANS_KEY);
     if (!raw) {
       return [];
     }
@@ -25,18 +25,19 @@ async function saveGuardians(guardians: Guardian[]): Promise<boolean> {
     return false;
   }
 }
+
 export interface AddGuardianOutcome {
   result: AddGuardianResult;
   guardians: Guardian[];
 }
 
 export async function addGuardian(name: string, phone: string): Promise<AddGuardianOutcome> {
-  const current: Guardian[] = await loadGuardians();
+  const current = await loadGuardians();
   if (current.length >= MAX_GUARDIANS) {
     return { result: AddGuardianResult.LIMIT_EXCEEDED, guardians: current };
   }
-  const next: Guardian[] = [...current, { id: Date.now(), name, phone }];
-  const isSaved: boolean = await saveGuardians(next);
+  const next = [...current, { id: Date.now(), name, phone }];
+  const isSaved = await saveGuardians(next);
   if (isSaved) {
     return { result: AddGuardianResult.ADDED, guardians: next };
   }
@@ -49,9 +50,9 @@ export interface RemoveGuardianOutcome {
 }
 
 export async function removeGuardian(id: number): Promise<RemoveGuardianOutcome> {
-  const current: Guardian[] = await loadGuardians();
-  const next: Guardian[] = current.filter((guardian) => guardian.id !== id);
-  const isSaved: boolean = await saveGuardians(next);
+  const current = await loadGuardians();
+  const next = current.filter((guardian) => guardian.id !== id);
+  const isSaved = await saveGuardians(next);
   if (isSaved) {
     return { result: RemoveGuardianResult.REMOVED, guardians: next };
   }

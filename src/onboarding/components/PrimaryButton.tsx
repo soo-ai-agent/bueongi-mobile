@@ -1,19 +1,12 @@
 import { Pressable, Text } from "react-native";
 import { styles } from "./PrimaryButton.styles";
 
-interface Props {
-  label: string;
-  onPress: () => void;
-  disabled?: boolean;
-}
-
-export function PrimaryButton({ label, onPress, disabled }: Props) {
+export function PrimaryButton({ label, onPress }: { label: string; onPress: () => void }) {
   return (
     <Pressable
       onPress={onPress}
-      disabled={disabled}
       accessibilityRole="button"
-      style={({ pressed }) => [styles.cta, pressed && styles.ctaPressed, disabled && styles.ctaDisabled]}
+      style={({ pressed }) => [styles.cta, pressed && styles.ctaPressed]}
     >
       <Text style={styles.ctaText}>{label}</Text>
     </Pressable>

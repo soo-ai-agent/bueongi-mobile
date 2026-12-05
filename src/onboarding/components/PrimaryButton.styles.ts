@@ -7,6 +7,5 @@ export const styles = StyleSheet.create({
     alignItems: "center"
   },
   ctaPressed: { opacity: 0.85 },
-  ctaDisabled: { opacity: 0.6 },
   ctaText: { color: colors.primaryInk, fontSize: 18, fontWeight: "800" },
 });

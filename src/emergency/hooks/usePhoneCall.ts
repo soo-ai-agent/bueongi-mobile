@@ -8,7 +8,7 @@ export interface PhoneCall {
 }
 
 export function usePhoneCall(): PhoneCall {
-  const callPhone = async (phone: string): Promise<void> => {
+  const callPhone = async (phone: string) => {
     try {
       await Linking.openURL(`tel:${sanitizePhone(phone)}`);
     } catch {

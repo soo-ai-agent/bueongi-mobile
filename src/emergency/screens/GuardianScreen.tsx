@@ -15,8 +15,8 @@ type Props = NativeStackScreenProps<RootStackParamList, "Guardians">;
 
 export function GuardianScreen({ navigation }: Props) {
   const {
-    guardians, maxGuardians, canAddGuardian, isAddFormOpen, name, phone, changeName, changePhone, openAddForm,
-    cancelAddForm, submitGuardian, removeGuardianById
+    guardians, maxGuardians, canAddGuardian, isAddFormOpen, guardianName, guardianPhone, changeGuardianName,
+    changeGuardianPhone, openAddForm, closeAddForm, submitGuardian, removeGuardianById
   } = useGuardians();
 
   const guardianCards: ReactElement[] = [];
@@ -32,7 +32,7 @@ export function GuardianScreen({ navigation }: Props) {
           <Text style={styles.guardianPhone}>☎ {guardian.phone}</Text>
         </View>
         <Pressable
-          onPress={() => void removeGuardianById(guardian)}
+          onPress={() => void removeGuardianById(guardian.id)}
           accessibilityRole="button"
           accessibilityLabel={`${guardian.name} 삭제`}
           style={styles.removeButton}
@@ -100,23 +100,23 @@ export function GuardianScreen({ navigation }: Props) {
         title="보호자 추가"
         submitText="등록"
         cancelText="취소"
-        onCancel={cancelAddForm}
+        onCancel={closeAddForm}
         onSubmit={submitGuardian}
       >
         <TextInput
           autoFocus
           placeholder="이름 (예: 엄마)"
           placeholderTextColor={colors.textMuted}
-          value={name}
-          onChangeText={changeName}
+          value={guardianName}
+          onChangeText={changeGuardianName}
           maxLength={20}
           style={styles.input}
         />
         <TextInput
           placeholder="전화번호 (예: 010-1234-5678)"
           placeholderTextColor={colors.textMuted}
-          value={phone}
-          onChangeText={changePhone}
+          value={guardianPhone}
+          onChangeText={changeGuardianPhone}
           keyboardType="phone-pad"
           style={styles.input}
         />

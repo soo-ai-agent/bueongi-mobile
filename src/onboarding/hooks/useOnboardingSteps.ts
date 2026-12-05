@@ -1,29 +1,21 @@
 import { useState } from "react";
-import { INTRO_SLIDES, headerFor, type IntroSlide } from "../lib/onboardingSlides";
+import { INTRO_SLIDES, slideFor } from "../lib/onboardingSlides";
 
-export interface OnboardingSteps {
-  step: number;
-  header: IntroSlide;
-  isIntroStep: boolean;
-  goNextIntro: () => void;
-  goBack: () => void;
-}
-
-export function useOnboardingSteps(): OnboardingSteps {
+export function useOnboardingSteps() {
   const [step, setStep] = useState(0);
 
-  const header: IntroSlide = headerFor(step);
-  const isIntroStep: boolean = step < INTRO_SLIDES.length;
+  const slide = slideFor(step);
+  const isIntroStep = step < INTRO_SLIDES.length;
 
-  const goNextIntro = (): void => {
+  const goNextIntro = () => {
     setStep(step + 1);
   };
 
-  const goBack = (): void => {
+  const goBack = () => {
     if (step > 0) {
       setStep(step - 1);
     }
   };
 
-  return { step, header, isIntroStep, goNextIntro, goBack };
+  return { step, slide, isIntroStep, goNextIntro, goBack };
 }
