@@ -7,8 +7,6 @@ import { GowunDodum_400Regular } from "@expo-google-fonts/gowun-dodum";
 import { initializeAds } from "../../common/lib/ads/admob";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 import { warmUpLocation } from "../../common/lib/userLocationManager";
-import { OnboardingStatus } from "../../onboarding/enums/onboardingStatus";
-import { useOnboardingStatus } from "../../onboarding/hooks/useOnboardingStatus";
 import { RetryNotice } from "../components/RetryNotice";
 import { AppInfoStatus, AppUpdateRequirement } from "../enums/appInfo";
 import { GpsRegion, StartupMessages } from "../enums/startup";
@@ -31,7 +29,6 @@ void ExpoSplashScreen.preventAutoHideAsync();
 export function SplashScreen({ onReady }: { onReady: (startup: StartupResult) => void }) {
   const { appInfo, loadAppInfo } = useLoadAppInfo();
   const { gpsRegion, recheckGpsRegion } = useGpsRegion();
-  const onboardingStatus = useOnboardingStatus();
   const isSplashDelayDone = useSplashDelay();
 
   const isAppInfoLoaded = appInfo.status === AppInfoStatus.SUCCESS;
@@ -60,17 +57,10 @@ export function SplashScreen({ onReady }: { onReady: (startup: StartupResult) =>
     if (!isUpdateNoticeAnswered) return;
     if (gpsRegion === GpsRegion.CHECKING) return;
     if (isUserAbroad) return;
-    if (onboardingStatus === OnboardingStatus.CHECKING) return;
     if (!isSplashDelayDone) return;
 
-    onReady({
-      isOnboarded: onboardingStatus === OnboardingStatus.SEEN,
-      shouldAskLocation: gpsRegion === GpsRegion.NO_PERMISSION,
-    });
-  }, [
-    appInfo.status, isUpdateRequired, isUpdateNoticeAnswered, gpsRegion, isUserAbroad, onboardingStatus,
-    isSplashDelayDone, onReady,
-  ]);
+    onReady({ shouldAskLocation: gpsRegion === GpsRegion.NO_PERMISSION });
+  }, [appInfo.status, isUpdateRequired, isUpdateNoticeAnswered, gpsRegion, isUserAbroad, isSplashDelayDone, onReady]);
 
   const isServerUnreachable = appInfo.status === AppInfoStatus.FAILED;
   const versionLine = getVersionLine(appInfo);
