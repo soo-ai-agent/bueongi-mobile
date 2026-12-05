@@ -5,6 +5,8 @@ import { buildKakaoMapHtml } from "../../../src/map/lib/kakaoMapHtml";
 import { MapMarkerType } from "../../../src/common/enums/map";
 import { MapWebViewMessageType } from "../../../src/map/enums/map";
 import type { MapRenderPayload } from "../../../src/map/types/map";
+import type { MapMarker } from "../../../src/common/types/map";
+import type { LatLng } from "../../../src/common/types/types";
 
 interface MapDocumentWindow {
   /** SDK 대역이라 실제 카카오 타입을 흉내 내지 않는다 — 문서가 쓰는 것만 채운다. */
@@ -33,6 +35,27 @@ interface FakePolyline {
   strokeStyle: string;
 }
 
+interface FakeMapHandle {
+  setCenter: () => void;
+  setLevel: (level: number) => void;
+  getLevel: () => number;
+  setBounds: () => void;
+}
+
+interface FakeOverlayHandle {
+  setMap: (map: unknown) => void;
+  setPosition: (position: FakeOverlay) => void;
+}
+
+interface FakePolylineHandle {
+  setMap: () => void;
+}
+
+interface OpenLinkMessage {
+  type: MapWebViewMessageType;
+  url: string;
+}
+
 const overlays: FakeOverlay[] = [];
 const polylines: FakePolyline[] = [];
 const posted: string[] = [];
@@ -43,11 +66,11 @@ let lastSetLevel: number = 0;
 function installFakeKakao(): void {
   overlays.length = 0;
   polylines.length = 0;
-  function LatLng(this: Record<string, number>, lat: number, lng: number) {
+  function LatLng(this: Record<string, number>, lat: number, lng: number): void {
     this.lat = lat;
     this.lng = lng;
   }
-  function FakeMap() {
+  function FakeMap(): FakeMapHandle {
     return {
       setCenter: () => {},
       setLevel: (level: number) => {
@@ -57,7 +80,7 @@ function installFakeKakao(): void {
       setBounds: () => {}
     };
   }
-  function CustomOverlay(options: { position: FakeOverlay; content: HTMLElement }) {
+  function CustomOverlay(options: { position: FakeOverlay; content: HTMLElement }): FakeOverlayHandle {
     const overlay: FakeOverlay = {
       content: options.content, lat: options.position.lat, lng: options.position.lng,
       isAttached: false
@@ -78,7 +101,7 @@ function installFakeKakao(): void {
       },
     };
   }
-  function Polyline(options: { path: FakeOverlay[]; strokeStyle?: string }) {
+  function Polyline(options: { path: FakeOverlay[]; strokeStyle?: string }): FakePolylineHandle {
     polylines.push({ points: options.path, strokeStyle: options.strokeStyle ?? "solid" });
     return { setMap: () => {} };
   }
@@ -108,7 +131,7 @@ function runMapDocument(): void {
   new Function(source)();
 }
 
-const HERE = { lat: 37.4981, lng: 127.0276 };
+const HERE: LatLng = { lat: 37.4981, lng: 127.0276 };
 
 function payloadWithMe(overrides: Partial<MapRenderPayload> = {}): MapRenderPayload {
   return {
@@ -137,7 +160,7 @@ afterEach(() => {
 describe("부엉이 마커", () => {
   it("갱신을 되풀이해도 같은 요소를 쓴다 — 다시 만들면 날갯짓이 0 프레임부터 다시 시작한다", () => {
     mapWindow().__update(payloadWithMe());
-    const first = document.querySelector(".owl-wrap");
+    const first: Element | null = document.querySelector(".owl-wrap");
 
     mapWindow().__update(payloadWithMe({ center: { lat: 37.4982, lng: 127.0277 } }));
 
@@ -147,7 +170,7 @@ describe("부엉이 마커", () => {
 
   it("방향 삼각형은 요소를 다시 만들지 않고 각도만 돌린다", () => {
     mapWindow().__update(payloadWithMe());
-    const wrap = document.querySelector(".owl-wrap");
+    const wrap: Element | null = document.querySelector(".owl-wrap");
 
     mapWindow().__setOwlDirection(90);
 
@@ -166,7 +189,7 @@ describe("부엉이 마커", () => {
 
 describe("휴대폰 방향으로 지도 돌리기", () => {
   function mapLayer(): HTMLElement {
-    const layer = document.getElementById("map");
+    const layer: HTMLElement | null = document.getElementById("map");
     if (!layer) {
       throw new Error("지도 레이어 없음");
     }
@@ -203,7 +226,7 @@ describe("휴대폰 방향으로 지도 돌리기", () => {
 });
 
 describe("경로 선", () => {
-  const PATH = [
+  const PATH: LatLng[] = [
     { lat: 37.4990, lng: 127.0280 }, { lat: 37.5010, lng: 127.0285 },
     { lat: 37.5030, lng: 127.0290 }, { lat: 37.5050, lng: 127.0295 }
   ];
@@ -211,7 +234,7 @@ describe("경로 선", () => {
   it("서 있는 자리와 경로 첫 점을 점선으로 잇는다", () => {
     mapWindow().__update(payloadWithMe({ path: PATH }));
 
-    const dashed = polylines.filter((line) => line.strokeStyle === "shortdash");
+    const dashed: FakePolyline[] = polylines.filter((line) => line.strokeStyle === "shortdash");
     expect(dashed).toHaveLength(1);
     expect(dashed[0].points).toHaveLength(2);
   });
@@ -251,13 +274,13 @@ describe("경로 선", () => {
   it("긴 경로에서도 끝까지 화살표가 간다 — 상한에 걸려 앞부분에만 몰리면 안 된다", () => {
     // 0.0009° ≈ 100m 씩 200점 = 약 20km.
     const long: { lat: number; lng: number }[] = [];
-    for (let i = 0; i < 200; i += 1) {
+    for (let i: number = 0; i < 200; i += 1) {
       long.push({ lat: 37.4000 + i * 0.0009, lng: 127.0280 });
     }
 
     mapWindow().__update(payloadWithMe({ path: long }));
 
-    const arrows = overlays.filter((overlay) => overlay.content.className === "path-arrow");
+    const arrows: FakeOverlay[] = overlays.filter((overlay) => overlay.content.className === "path-arrow");
     const lastArrowLat: number = arrows[arrows.length - 1].lat;
     const routeSpan: number = long[long.length - 1].lat - long[0].lat;
     expect(lastArrowLat).toBeGreaterThan(long[0].lat + routeSpan * 0.8);
@@ -266,19 +289,19 @@ describe("경로 선", () => {
   it("진행 방향 화살표를 촘촘히 놓는다", () => {
     // 30m 씩 21점 = 약 600m. 60m 보다 성기게 놓으면 10개를 못 채운다.
     const dense: { lat: number; lng: number }[] = [];
-    for (let i = 0; i < 21; i += 1) {
+    for (let i: number = 0; i < 21; i += 1) {
       dense.push({ lat: 37.4990 + i * 0.00027, lng: 127.0280 });
     }
 
     mapWindow().__update(payloadWithMe({ path: dense }));
 
-    const arrows = overlays.filter((overlay) => overlay.content.className === "path-arrow");
+    const arrows: FakeOverlay[] = overlays.filter((overlay) => overlay.content.className === "path-arrow");
     expect(arrows.length).toBeGreaterThanOrEqual(10);
   });
 
   it("화살표는 경로가 나아가는 쪽을 가리킨다", () => {
     const eastward: { lat: number; lng: number }[] = [];
-    for (let i = 0; i < 21; i += 1) {
+    for (let i: number = 0; i < 21; i += 1) {
       eastward.push({ lat: 37.4990, lng: 127.0280 + i * 0.00034 });
     }
 
@@ -293,7 +316,7 @@ describe("경로 선", () => {
 
 describe("부엉이 방향 삼각형", () => {
   function appliedAngle(): number {
-    const rotated = /rotate\((-?[\d.]+)deg\)/.exec(
+    const rotated: RegExpExecArray | null = /rotate\((-?[\d.]+)deg\)/.exec(
       document.querySelector<HTMLElement>(".owl-dir")?.style.transform ?? "",
     );
     return Number(rotated?.[1]);
@@ -339,14 +362,14 @@ describe("확대·축소", () => {
 });
 
 describe("안심시설 팝업", () => {
-  const SAFEHOUSE = {
+  const SAFEHOUSE: MapMarker = {
     type: MapMarkerType.SAFEHOUSE, lat: 37.4982, lng: 127.0277, name: "GS25 강남점",
     address: "서울특별시 강남구 테헤란로 1", phone: "02-123-4567",
   };
 
   function openSafehousePopup(): void {
     mapWindow().__update(payloadWithMe({ markers: [SAFEHOUSE] }));
-    const marker = overlays[overlays.length - 1].content;
+    const marker: HTMLElement = overlays[overlays.length - 1].content;
     marker.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   }
 
@@ -356,7 +379,7 @@ describe("안심시설 팝업", () => {
       new window.MouseEvent("click", { bubbles: true }),
     );
 
-    const purpose = document.querySelector<HTMLElement>("#poi-purpose");
+    const purpose: HTMLElement | null = document.querySelector<HTMLElement>("#poi-purpose");
     expect(purpose?.textContent).toBe("편의점");
     expect(purpose?.style.display).toBe("block");
     expect(document.querySelector<HTMLElement>("#poi-phone")?.textContent).toBe("전화 02-123-4567");
@@ -369,7 +392,7 @@ describe("안심시설 팝업", () => {
 
     document.querySelector<HTMLElement>("#poi-map-link")?.click();
 
-    const message = JSON.parse(posted[posted.length - 1]);
+    const message: OpenLinkMessage = JSON.parse(posted[posted.length - 1]);
     expect(message.type).toBe(MapWebViewMessageType.OPEN_LINK);
     expect(decodeURIComponent(message.url)).toBe(
       "https://map.kakao.com/?q=서울특별시 강남구 GS25 강남점",
@@ -382,7 +405,7 @@ describe("안심시설 팝업", () => {
 
     document.querySelector<HTMLElement>("#poi-phone")?.click();
 
-    const message = JSON.parse(posted[posted.length - 1]);
+    const message: OpenLinkMessage = JSON.parse(posted[posted.length - 1]);
     expect(message.type).toBe(MapWebViewMessageType.OPEN_LINK);
     expect(message.url).toBe("tel:021234567");
   });

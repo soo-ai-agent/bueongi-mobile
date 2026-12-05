@@ -1,4 +1,4 @@
-import { useCallback, useRef } from "react";
+import { useCallback, useRef, type RefObject } from "react";
 import { BackHandler, Platform, type NativeEventSubscription } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { notify } from "../../common/lib/notify";
@@ -7,7 +7,7 @@ import { AppExitMessages } from "../enums/appExit";
 const EXIT_WINDOW_MS: number = 2_000;
 
 export function useDoubleBackExit(): void {
-  const lastPressAtRef = useRef<number>(0);
+  const lastPressAtRef: RefObject<number> = useRef<number>(0);
   useFocusEffect(
     useCallback(() => {
       if (Platform.OS !== "android") {

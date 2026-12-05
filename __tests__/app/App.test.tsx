@@ -139,7 +139,9 @@ describe("앱 진입 관문", () => {
       updateRequirement: AppUpdateRequirement.FORCE, ipCountryCode: "KR",
     };
 
-    const require: jest.SpiedFunction<typeof notify.require> = jest.spyOn(notify, "require").mockReturnValue(new Promise(() => undefined));
+    const require: jest.SpiedFunction<typeof notify.require> = jest
+      .spyOn(notify, "require")
+      .mockReturnValue(new Promise(() => undefined));
 
     await bootApp();
 

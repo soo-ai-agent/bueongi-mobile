@@ -1,27 +1,36 @@
 import { useCallback, useEffect, useRef } from "react";
+import type { RefObject } from "react";
 import type { LatLng } from "../../common/types/types";
 import { endShare, saveShareRoute } from "../api/share";
 import { clearActiveShare } from "../api/shareStorage";
 import { ShareStatus } from "../enums/share";
-import type { ShareRemaining, ShareRoute } from "../types/share";
-import { useShareLink } from "./useShareLink";
+import type { CreateShareResponse, ShareRemaining, ShareRoute } from "../types/share";
+import { useShareLink, type ShareLink } from "./useShareLink";
 import { useShareLocationSending } from "./useShareLocationSending";
 import { useGuardianWatching } from "./useGuardianWatching";
-import { useBackgroundSharing } from "./useBackgroundSharing";
+import { useBackgroundSharing, type BackgroundSharing } from "./useBackgroundSharing";
+
+export interface ShareSession {
+  shareUrl: string;
+  shareStatus: ShareStatus;
+  isGuardianWatching: boolean;
+  confirmBackgroundSharing: () => Promise<void>;
+  endShareSession: () => void;
+}
 
 export function useShareSession(
   livePosition: LatLng,
   remaining: ShareRemaining,
   etaMinutes: number,
   route: ShareRoute,
-) {
-  const { activeShare, linkStatus, renewAfterExpiry } = useShareLink(etaMinutes);
-  const isSendingDelayed = useShareLocationSending(
+): ShareSession {
+  const { activeShare, linkStatus, renewAfterExpiry }: ShareLink = useShareLink(etaMinutes);
+  const isSendingDelayed: boolean = useShareLocationSending(
     activeShare, livePosition, remaining,
     (dead) => void renewAfterExpiry(dead),
   );
-  const isGuardianWatching = useGuardianWatching(activeShare);
-  const { confirmBackgroundSharing } = useBackgroundSharing(activeShare !== undefined);
+  const isGuardianWatching: boolean = useGuardianWatching(activeShare);
+  const { confirmBackgroundSharing }: BackgroundSharing = useBackgroundSharing(activeShare !== undefined);
 
   useEffect(() => {
     if (!activeShare) {
@@ -31,17 +40,18 @@ export function useShareSession(
     void saveShareRoute(activeShare.token, activeShare.ownerSecret, route).catch(() => undefined);
   }, [activeShare, route]);
 
-  const activeShareRef = useRef(activeShare);
+  const activeShareRef: RefObject<CreateShareResponse | undefined> =
+    useRef<CreateShareResponse | undefined>(activeShare);
   activeShareRef.current = activeShare;
-  const endShareSession = useCallback(() => {
-    const share = activeShareRef.current;
+  const endShareSession: () => void = useCallback(() => {
+    const share: CreateShareResponse | undefined = activeShareRef.current;
     if (share) {
       void endShare(share.token, share.ownerSecret).catch(() => undefined);
     }
     void clearActiveShare();
   }, []);
 
-  let shareStatus = linkStatus;
+  let shareStatus: ShareStatus = linkStatus;
   if (linkStatus === ShareStatus.OK && isSendingDelayed) {
     shareStatus = ShareStatus.DELAYED;
   }
@@ -51,5 +61,3 @@ export function useShareSession(
     confirmBackgroundSharing, endShareSession
   };
 }
-
-export type ShareSession = ReturnType<typeof useShareSession>;

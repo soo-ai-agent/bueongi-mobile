@@ -14,10 +14,10 @@ export interface ShareLocationLoopHandle {
   stop: () => void;
 }
 export function startShareLocationLoop(token: string, options: ShareLocationLoopOptions): ShareLocationLoopHandle {
-  let isStopped = false;
+  let isStopped: boolean = false;
   let timer: ReturnType<typeof setInterval> | undefined;
 
-  const stop = () => {
+  const stop = (): void => {
     if (isStopped) {
       return;
     }
@@ -28,7 +28,7 @@ export function startShareLocationLoop(token: string, options: ShareLocationLoop
     }
   };
 
-  const tick = async () => {
+  const tick = async (): Promise<void> => {
     if (isStopped) {
       return;
     }

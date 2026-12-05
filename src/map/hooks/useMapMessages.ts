@@ -3,14 +3,17 @@ import { Linking } from "react-native";
 import type { WebViewMessageEvent } from "react-native-webview";
 import { MapResultMessages, MapWebViewMessageType } from "../enums/map";
 import { parseMapMessage } from "../lib/mapWebViewMessage";
+import type { MapWebViewMessage } from "../types/map";
 import { notify } from "../../common/lib/notify";
 
 // 지도가 여러 화면에서 거듭 떠도 앱 실행당 한 번만 알린다.
-let hasNotifiedMapLoadFailure = false;
+let hasNotifiedMapLoadFailure: boolean = false;
 
-export function useMapMessages(onMarkerCardHeightChange: (height: number) => void) {
+export function useMapMessages(
+  onMarkerCardHeightChange: (height: number) => void,
+): (event: WebViewMessageEvent) => void {
   return useCallback((event: WebViewMessageEvent) => {
-    const message = parseMapMessage(event.nativeEvent.data);
+    const message: MapWebViewMessage | null = parseMapMessage(event.nativeEvent.data);
     if (!message) {
       return;
     }

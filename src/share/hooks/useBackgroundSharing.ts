@@ -1,12 +1,17 @@
 import { useCallback, useEffect, useRef } from "react";
-import { AppState, type AppStateStatus } from "react-native";
+import type { RefObject } from "react";
+import { AppState, type AppStateStatus, type NativeEventSubscription } from "react-native";
 import { startBackgroundShareLocation, stopBackgroundShareLocation } from "../api/backgroundShareLocation";
 import { ensureBackgroundShareLocationPermission } from "../services/backgroundShareDisclosure";
 
-export function useBackgroundSharing(isShareActive: boolean) {
-  const hasAskedBackgroundRef = useRef(false);
+export interface BackgroundSharing {
+  confirmBackgroundSharing: () => Promise<void>;
+}
 
-  const confirmBackgroundSharing = useCallback(async () => {
+export function useBackgroundSharing(isShareActive: boolean): BackgroundSharing {
+  const hasAskedBackgroundRef: RefObject<boolean> = useRef<boolean>(false);
+
+  const confirmBackgroundSharing: () => Promise<void> = useCallback(async (): Promise<void> => {
     if (hasAskedBackgroundRef.current) {
       return;
     }
@@ -18,14 +23,14 @@ export function useBackgroundSharing(isShareActive: boolean) {
     if (!isShareActive) {
       return;
     }
-    const syncBackgroundTracking = (state: AppStateStatus) => {
+    const syncBackgroundTracking = (state: AppStateStatus): void => {
       if (state === "active") {
         void stopBackgroundShareLocation();
       } else {
         void startBackgroundShareLocation();
       }
     };
-    const subscription = AppState.addEventListener("change", syncBackgroundTracking);
+    const subscription: NativeEventSubscription = AppState.addEventListener("change", syncBackgroundTracking);
     return () => {
       subscription.remove();
       void stopBackgroundShareLocation();

@@ -1,9 +1,10 @@
-import { AxiosError, type AxiosAdapter, type InternalAxiosRequestConfig } from "axios";
+import { AxiosError } from "axios";
+import type { AxiosAdapter, AxiosRequestConfig, AxiosResponse, InternalAxiosRequestConfig } from "axios";
 import { httpClient } from "../../../src/common/api/httpClient";
 import {
   createShare, endShare, getShareWatching, isShareExpired, saveShareRoute, ShareExpiredError, updateShareLocation
 } from "../../../src/share/api/share";
-import type { ShareRoute } from "../../../src/share/types/share";
+import type { CreateShareResponse, ShareRoute } from "../../../src/share/types/share";
 import { MapMarkerType } from "../../../src/common/enums/map";
 import { RouteType } from "../../../src/common/enums/route";
 import { ShareExpiresHours } from "../../../src/share/enums/share";
@@ -15,17 +16,15 @@ interface SentRequest {
 
 const sent: SentRequest[] = [];
 // 어댑터를 갈아 끼워 실제 네트워크 없이 요청 본문·상태 분기를 확인한다(끝나면 되돌린다).
-const realAdapter = httpClient.defaults.adapter;
+const realAdapter: AxiosRequestConfig["adapter"] = httpClient.defaults.adapter;
 
 function stubStatus(status: number, data: unknown = {}): void {
   const adapter: AxiosAdapter = async (config: InternalAxiosRequestConfig) => {
     sent.push({
       url: config.url ?? "", body: JSON.parse(String(config.data ?? "{}")) as Record<string, unknown>
     });
-    const response = {
-      status, statusText: "", data, headers: {}, config
-    };
-    const accepts = config.validateStatus;
+    const response: AxiosResponse<unknown> = { status, statusText: "", data, headers: {}, config };
+    const accepts: AxiosRequestConfig["validateStatus"] = config.validateStatus;
     if (!accepts || accepts(status)) {
       return response;
     }
@@ -44,7 +43,7 @@ describe("공유 세션 API", () => {
     stubStatus(200, {
       token: "t1", owner_secret: "s1", share_url: "https://x/share/t1", expires_at: "2026-08-17T12:00:00Z"
     });
-    const created = await createShare(ShareExpiresHours.ONE, 1800);
+    const created: CreateShareResponse = await createShare(ShareExpiresHours.ONE, 1800);
     expect(created).toEqual({
       token: "t1", ownerSecret: "s1", shareUrl: "https://x/share/t1", expiresAt: "2026-08-17T12:00:00Z"
     });
@@ -142,7 +141,7 @@ describe("공유 세션 API", () => {
 });
 
 describe("isShareExpired (저장된 공유의 만료 판정)", () => {
-  const nowMs = Date.parse("2026-08-17T10:00:00Z");
+  const nowMs: number = Date.parse("2026-08-17T10:00:00Z");
 
   it("만료 시각이 지났으면 만료", () => {
     expect(isShareExpired({ expiresAt: "2026-08-17T09:59:00Z" }, nowMs)).toBe(true);

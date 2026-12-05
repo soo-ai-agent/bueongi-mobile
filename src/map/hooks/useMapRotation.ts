@@ -3,21 +3,26 @@ import type { RefObject } from "react";
 import type { WebView } from "react-native-webview";
 import { runInWebView } from "../../common/lib/runInWebView";
 
-const NORTH_UP_HEADING = 0;
+const NORTH_UP_HEADING: number = 0;
 
-export function useMapRotation(webViewRef: RefObject<WebView | null>, deviceDirection: number) {
-  const [isHeadingEnabled, setIsHeadingEnabled] = useState(false);
+export interface MapRotation {
+  isHeadingEnabled: boolean;
+  toggleHeading: () => void;
+}
+
+export function useMapRotation(webViewRef: RefObject<WebView | null>, deviceDirection: number): MapRotation {
+  const [isHeadingEnabled, setIsHeadingEnabled] = useState<boolean>(false);
 
   useEffect(() => {
     runInWebView(webViewRef, `window.__setOwlDirection && window.__setOwlDirection(${deviceDirection});`);
   }, [webViewRef, deviceDirection]);
 
   useEffect(() => {
-    const mapHeading = isHeadingEnabled ? deviceDirection : NORTH_UP_HEADING;
+    const mapHeading: number = isHeadingEnabled ? deviceDirection : NORTH_UP_HEADING;
     runInWebView(webViewRef, `window.__setHeading && window.__setHeading(${mapHeading});`);
   }, [webViewRef, deviceDirection, isHeadingEnabled]);
 
-  const toggleHeading = useCallback(() => {
+  const toggleHeading: () => void = useCallback(() => {
     setIsHeadingEnabled((previous) => !previous);
   }, []);
 

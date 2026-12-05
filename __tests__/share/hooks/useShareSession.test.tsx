@@ -13,7 +13,8 @@ let mockDisclosureAsked: number = 0;
 let mockSavedRoutes: { token: string; route: ShareRoute }[] = [];
 
 jest.mock("../../../src/share/api/share", () => {
-  const actual = jest.requireActual("../../../src/share/api/share");
+  const actual: typeof import("../../../src/share/api/share") =
+    jest.requireActual<typeof import("../../../src/share/api/share")>("../../../src/share/api/share");
   return {
     ...actual,
     createShare: () => {
@@ -67,7 +68,7 @@ function shareRoute(type: RouteType): ShareRoute {
 
 const SAFE_ROUTE: ShareRoute = shareRoute(RouteType.SAFE);
 
-function Host({ route }: { route: ShareRoute }) {
+function Host({ route }: { route: ShareRoute }): null {
   session = useShareSession({ lat: 37.5, lng: 127.03 }, { remainingMeters: 500, remainingSeconds: 400 }, 20, route);
   return null;
 }

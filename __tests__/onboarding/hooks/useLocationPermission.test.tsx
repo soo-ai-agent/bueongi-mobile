@@ -6,7 +6,7 @@ import {
 } from "../../../src/onboarding/hooks/useLocationPermission";
 
 let mockCanAskAgain: boolean = true;
-const mockRequest: jest.Mock = jest.fn();
+const mockRequest: jest.Mock<void, []> = jest.fn();
 
 jest.mock("expo-location", () => ({
   getForegroundPermissionsAsync: () => Promise.resolve({ canAskAgain: mockCanAskAgain }),
@@ -20,7 +20,7 @@ jest.mock("../../../src/common/lib/userLocationManager", () => ({
 }));
 
 let permission: LocationPermission;
-const onDone: jest.Mock = jest.fn();
+const onDone: jest.Mock<void, []> = jest.fn();
 
 function Host(): null {
   permission = useLocationPermission(onDone);

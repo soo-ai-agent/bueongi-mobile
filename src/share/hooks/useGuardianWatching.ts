@@ -2,20 +2,20 @@ import { useEffect, useState } from "react";
 import { getShareWatching } from "../api/share";
 import type { CreateShareResponse } from "../types/share";
 
-const WATCHING_CHECK_INTERVAL_MS = 5000;
+const WATCHING_CHECK_INTERVAL_MS: number = 5000;
 
-export function useGuardianWatching(activeShare: CreateShareResponse | undefined) {
-  const [isGuardianWatching, setIsGuardianWatching] = useState(false);
+export function useGuardianWatching(activeShare: CreateShareResponse | undefined): boolean {
+  const [isGuardianWatching, setIsGuardianWatching] = useState<boolean>(false);
 
   useEffect(() => {
     if (!activeShare) {
       setIsGuardianWatching(false);
       return;
     }
-    let isStopped = false;
-    const check = async () => {
+    let isStopped: boolean = false;
+    const check = async (): Promise<void> => {
       try {
-        const isWatching = await getShareWatching(activeShare.token, activeShare.ownerSecret);
+        const isWatching: boolean = await getShareWatching(activeShare.token, activeShare.ownerSecret);
         if (!isStopped) {
           setIsGuardianWatching(isWatching);
         }
@@ -26,7 +26,7 @@ export function useGuardianWatching(activeShare: CreateShareResponse | undefined
       }
     };
     void check();
-    const timer = setInterval(() => void check(), WATCHING_CHECK_INTERVAL_MS);
+    const timer: ReturnType<typeof setInterval> = setInterval(() => void check(), WATCHING_CHECK_INTERVAL_MS);
     return () => {
       isStopped = true;
       clearInterval(timer);

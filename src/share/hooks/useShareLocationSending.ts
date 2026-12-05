@@ -1,23 +1,26 @@
 import { useEffect, useRef, useState } from "react";
+import type { RefObject } from "react";
 import type { LatLng } from "../../common/types/types";
 import { SHARE_LOCATION_INTERVAL_MS } from "../api/share";
-import { startShareLocationLoop } from "../services/shareLocationLoop";
+import { startShareLocationLoop, type ShareLocationLoopHandle } from "../services/shareLocationLoop";
 import type { CreateShareResponse, ShareRemaining } from "../types/share";
 
-const SENDING_DELAYED_CLEAR_MS = SHARE_LOCATION_INTERVAL_MS * 2;
+const SENDING_DELAYED_CLEAR_MS: number = SHARE_LOCATION_INTERVAL_MS * 2;
+
+type ShareExpiredHandler = (dead: CreateShareResponse) => void;
 
 export function useShareLocationSending(
   activeShare: CreateShareResponse | undefined,
   livePosition: LatLng,
   remaining: ShareRemaining,
-  onExpired: (dead: CreateShareResponse) => void,
-) {
-  const [isSendingDelayed, setIsSendingDelayed] = useState(false);
-  const livePositionRef = useRef(livePosition);
+  onExpired: ShareExpiredHandler,
+): boolean {
+  const [isSendingDelayed, setIsSendingDelayed] = useState<boolean>(false);
+  const livePositionRef: RefObject<LatLng> = useRef<LatLng>(livePosition);
   livePositionRef.current = livePosition;
-  const remainingRef = useRef(remaining);
+  const remainingRef: RefObject<ShareRemaining> = useRef<ShareRemaining>(remaining);
   remainingRef.current = remaining;
-  const onExpiredRef = useRef(onExpired);
+  const onExpiredRef: RefObject<ShareExpiredHandler> = useRef<ShareExpiredHandler>(onExpired);
   onExpiredRef.current = onExpired;
 
   useEffect(() => {
@@ -26,13 +29,13 @@ export function useShareLocationSending(
     }
     setIsSendingDelayed(false);
     let clearDelayedTimer: ReturnType<typeof setTimeout> | undefined;
-    const cancelDelayedClear = () => {
+    const cancelDelayedClear = (): void => {
       if (clearDelayedTimer !== undefined) {
         clearTimeout(clearDelayedTimer);
         clearDelayedTimer = undefined;
       }
     };
-    const handle = startShareLocationLoop(activeShare.token, {
+    const handle: ShareLocationLoopHandle = startShareLocationLoop(activeShare.token, {
       getLocation: () => livePositionRef.current,
       getRemaining: () => remainingRef.current,
       ownerSecret: activeShare.ownerSecret,

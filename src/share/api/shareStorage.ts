@@ -2,11 +2,11 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { CreateShareResponse } from "../types/share";
 import { isShareExpired } from "./share";
 
-const ACTIVE_SHARE_KEY = "bueongi-active-share-v1";
+const ACTIVE_SHARE_KEY: string = "bueongi-active-share-v1";
 
 export async function loadActiveShare(): Promise<CreateShareResponse | undefined> {
   try {
-    const raw = await AsyncStorage.getItem(ACTIVE_SHARE_KEY);
+    const raw: string | null = await AsyncStorage.getItem(ACTIVE_SHARE_KEY);
     if (!raw) {
       return undefined;
     }

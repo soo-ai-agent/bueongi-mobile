@@ -1,8 +1,9 @@
-import type { ReactNode } from "react";
-import { Pressable, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import type { ReactElement, ReactNode } from "react";
+import { Pressable, Text, View } from "react-native";
+import type { PressableStateCallbackType, StyleProp, ViewStyle } from "react-native";
 import { WebView } from "react-native-webview";
 import { KAKAO_JS_KEY, WEB_APP_URL } from "../../common/lib/config";
-import { useKakaoMapView } from "../hooks/useKakaoMapView";
+import { useKakaoMapView, type KakaoMapViewState } from "../hooks/useKakaoMapView";
 import { styles } from "./KakaoMapView.styles";
 import type { MapMarker } from "../../common/types/map";
 import type { LatLng } from "../../common/types/types";
@@ -28,7 +29,7 @@ interface Props {
 
 const NO_PATH: LatLng[] = [];
 
-function ignoreMarkerCardHeight() {}
+function ignoreMarkerCardHeight(): void {}
 
 export function KakaoMapView({
   center,
@@ -47,8 +48,8 @@ export function KakaoMapView({
   fitPathBottomInset = 0,
   onMarkerCardHeightChange = ignoreMarkerCardHeight,
   style,
-}: Props) {
-  const map = useKakaoMapView({
+}: Props): ReactElement {
+  const map: KakaoMapViewState = useKakaoMapView({
     center, level, markers, path, currentLocation, isCurrentLocationMoving, shouldShowHeadingIndicator,
     currentLocationBubbleTitle, currentLocationBubbleText, deviceDirection, markerCardTopInset, fitPathBottomInset,
     onMarkerCardHeightChange
@@ -65,7 +66,7 @@ export function KakaoMapView({
     );
   }
 
-  const hasCurrentLocation = currentLocation !== undefined;
+  const hasCurrentLocation: boolean = currentLocation !== undefined;
 
   return (
     <View style={[styles.container, style]}>
@@ -88,7 +89,10 @@ export function KakaoMapView({
               onPress={map.zoomIn}
               accessibilityRole="button"
               accessibilityLabel="지도 확대"
-              style={({ pressed }) => [styles.zoomButton, pressed && styles.controlButtonPressed]}
+              style={({ pressed }: PressableStateCallbackType) => [
+                styles.zoomButton,
+                pressed && styles.controlButtonPressed,
+              ]}
             >
               <Text style={styles.zoomText}>＋</Text>
             </Pressable>
@@ -97,7 +101,10 @@ export function KakaoMapView({
               onPress={map.zoomOut}
               accessibilityRole="button"
               accessibilityLabel="지도 축소"
-              style={({ pressed }) => [styles.zoomButton, pressed && styles.controlButtonPressed]}
+              style={({ pressed }: PressableStateCallbackType) => [
+                styles.zoomButton,
+                pressed && styles.controlButtonPressed,
+              ]}
             >
               <Text style={styles.zoomText}>－</Text>
             </Pressable>
@@ -140,14 +147,14 @@ interface MapControlButtonProps {
   children: ReactNode;
 }
 
-function MapControlButton({ label, onPress, isActive = false, children }: MapControlButtonProps) {
+function MapControlButton({ label, onPress, isActive = false, children }: MapControlButtonProps): ReactElement {
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected: isActive }}
-      style={({ pressed }) => [
+      style={({ pressed }: PressableStateCallbackType) => [
         styles.controlButton,
         isActive && styles.controlButtonActive,
         pressed && styles.controlButtonPressed,

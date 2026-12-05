@@ -5,11 +5,11 @@ import { ShareDisclosureMessages, ShareDisclosureResultMessages } from "../enums
 
 /** Google Play 정책 — OS 권한 팝업 전에 앱이 직접 용도를 고지하고 동의받아야 한다. */
 export async function ensureBackgroundShareLocationPermission(): Promise<boolean> {
-  const isAlreadyGranted = await isBackgroundGranted();
+  const isAlreadyGranted: boolean = await isBackgroundGranted();
   if (isAlreadyGranted) {
     return true;
   }
-  const hasConsented = await confirmDisclosure();
+  const hasConsented: boolean = await confirmDisclosure();
   if (!hasConsented) {
     notify.info(ShareDisclosureResultMessages.FOREGROUND_ONLY);
     return false;
@@ -19,7 +19,7 @@ export async function ensureBackgroundShareLocationPermission(): Promise<boolean
 
 async function isBackgroundGranted(): Promise<boolean> {
   try {
-    const permission = await Location.getBackgroundPermissionsAsync();
+    const permission: Location.PermissionResponse = await Location.getBackgroundPermissionsAsync();
     return permission.status === Location.PermissionStatus.GRANTED;
   } catch {
     return false;
