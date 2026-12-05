@@ -49,7 +49,7 @@ export function RouteComparisonScreen({ navigation, route }: Props) {
 
   const routeOptionCards: ReactElement[] = [];
   for (const option of routeOptions) {
-    const isActive: boolean = option.type === previewType;
+    const isActive = option.type === previewType;
     routeOptionCards.push(
       <RouteOptionCard
         key={option.id}

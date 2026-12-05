@@ -1,4 +1,4 @@
 export enum MapBackButtonSize {
-  REGULAR = "regular",
-  LARGE = "large",
+  REGULAR = "REGULAR",
+  LARGE = "LARGE",
 }

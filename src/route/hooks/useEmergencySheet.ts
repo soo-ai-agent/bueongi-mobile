@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { PrimaryGuardian } from "../../emergency/types/emergency";
 
-const EMERGENCY_NUMBER: string = "112";
+const EMERGENCY_NUMBER = "112";
 
 interface EmergencySheetParams {
   primaryGuardian: PrimaryGuardian;
@@ -27,35 +27,35 @@ export function useEmergencySheet({
   const [isEmergencyOpen, setIsEmergencyOpen] = useState(false);
   const [is112ConfirmOpen, setIs112ConfirmOpen] = useState(false);
 
-  const openEmergency = (): void => {
+  const openEmergency = () => {
     setIs112ConfirmOpen(false);
     setIsEmergencyOpen(true);
   };
 
-  const closeEmergency = (): void => {
+  const closeEmergency = () => {
     setIsEmergencyOpen(false);
     setIs112ConfirmOpen(false);
   };
 
-  const open112Confirm = (): void => {
+  const open112Confirm = () => {
     setIs112ConfirmOpen(true);
   };
 
-  const close112Confirm = (): void => {
+  const close112Confirm = () => {
     setIs112ConfirmOpen(false);
   };
 
-  const handleCall112 = async (): Promise<void> => {
+  const handleCall112 = async () => {
     setIs112ConfirmOpen(false);
     await callPhone(EMERGENCY_NUMBER);
   };
-  const handleCallGuardian = async (): Promise<void> => {
+  const handleCallGuardian = async () => {
     if (!primaryGuardian.isRegistered) {
       return;
     }
     await callPhone(primaryGuardian.guardian.phone);
   };
-  const handleRegisterGuardian = (): void => {
+  const handleRegisterGuardian = () => {
     setIsEmergencyOpen(false);
     goToGuardians();
   };

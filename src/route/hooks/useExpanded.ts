@@ -8,7 +8,7 @@ export interface Expanded {
 export function useExpanded(): Expanded {
   const [isExpanded, setIsExpanded] = useState(false);
 
-  const toggle = (): void => {
+  const toggle = () => {
     setIsExpanded((previous) => !previous);
   };
 

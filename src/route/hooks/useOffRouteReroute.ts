@@ -6,9 +6,9 @@ import { fetchSafeRoutes } from "../api/routes";
 import { RouteType } from "../../common/enums/route";
 import type { LocationInfo } from "../../common/lib/userLocationManager";
 
-const OFF_ROUTE_METERS: number = 40;
-const OFF_ROUTE_CONFIRM_SAMPLES: number = 2;
-const REROUTE_COOLDOWN_MS: number = 20_000;
+const OFF_ROUTE_METERS = 40;
+const OFF_ROUTE_CONFIRM_SAMPLES = 2;
+const REROUTE_COOLDOWN_MS = 20_000;
 
 interface OffRouteRerouteParams {
   destination: NativeDestination;
@@ -24,7 +24,7 @@ export function useOffRouteReroute(params: OffRouteRerouteParams): (current: Lat
   const isRequestingRef = useRef(false);
   const lastRequestAtRef = useRef(0);
 
-  const requestNewRoute = async (current: LatLng): Promise<void> => {
+  const requestNewRoute = async (current: LatLng) => {
     isRequestingRef.current = true;
     try {
       const routes: RouteOption[] = await fetchSafeRoutes(current, destination, { reroute: true });
@@ -54,7 +54,7 @@ export function useOffRouteReroute(params: OffRouteRerouteParams): (current: Lat
       return;
     }
 
-    const allowedMeters: number = Math.max(OFF_ROUTE_METERS, fix.accuracy);
+    const allowedMeters = Math.max(OFF_ROUTE_METERS, fix.accuracy);
     if (closestPoint.distanceMeters <= allowedMeters) {
       offRouteSampleCountRef.current = 0;
       return;

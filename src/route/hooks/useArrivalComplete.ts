@@ -20,7 +20,7 @@ export function useArrivalComplete(destinationName: string): ArrivalCompleteScre
     preloadInterstitial();
   }, []);
 
-  const notifyArrival = async (): Promise<void> => {
+  const notifyArrival = async () => {
     try {
       await Share.share({ message: composeArrivalMessage(destinationName) });
     } catch {

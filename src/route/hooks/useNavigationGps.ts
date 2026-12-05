@@ -9,7 +9,7 @@ import {
 import { metersBetween } from "../../common/utils/geo";
 import type { LatLng, NavigationStep } from "../../common/types/types";
 
-const STEP_ADVANCE_METERS: number = 15;
+const STEP_ADVANCE_METERS = 15;
 
 interface NavigationGpsParams {
   initialPosition: LatLng;
@@ -38,7 +38,7 @@ export function useNavigationGps({ initialPosition, steps, onGeoFix }: Navigatio
   const hasWarnedGpsRef = useRef(false);
 
   useEffect(() => {
-    const notifyOnce = (error: Error): void => {
+    const notifyOnce = (error: Error) => {
       if (hasWarnedGpsRef.current) {
         return;
       }
@@ -57,7 +57,7 @@ export function useNavigationGps({ initialPosition, steps, onGeoFix }: Navigatio
     const unsubscribe: () => void = watchLocation({
       onFix: (current, meta) => {
         setLivePosition((previous) => {
-          const isSamePosition: boolean = previous.lat === current.lat && previous.lng === current.lng;
+          const isSamePosition = previous.lat === current.lat && previous.lng === current.lng;
           if (isSamePosition) {
             return previous;
           }
@@ -70,7 +70,7 @@ export function useNavigationGps({ initialPosition, steps, onGeoFix }: Navigatio
             return previous;
           }
           const nextStep: NavigationStep = stepList[previous + 1];
-          const distance: number = metersBetween(current, nextStep);
+          const distance = metersBetween(current, nextStep);
           if (distance < STEP_ADVANCE_METERS) {
             return previous + 1;
           }
@@ -85,7 +85,7 @@ export function useNavigationGps({ initialPosition, steps, onGeoFix }: Navigatio
     };
   }, []);
 
-  const resetStepIndex = (): void => {
+  const resetStepIndex = () => {
     setCurrentStepIndex(0);
   };
 

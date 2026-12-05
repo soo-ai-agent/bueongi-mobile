@@ -13,7 +13,7 @@ export function useSafeRoutes(
   destination: NativeDestination | undefined,
   canRequestRoute: boolean,
 ): SafeRoutesState {
-  const isQueryEnabled: boolean = Boolean(origin && destination && canRequestRoute);
+  const isQueryEnabled = Boolean(origin && destination && canRequestRoute);
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["safe-routes", origin, destination],
     queryFn: ({ signal }) =>
@@ -24,7 +24,7 @@ export function useSafeRoutes(
   });
 
   const routeOptions: RouteOption[] = data ?? [];
-  let routesError: string = "";
+  let routesError = "";
   if (isError && error instanceof RouteSearchUnavailableError) {
     routesError = RouteSearchMessages.UNAVAILABLE;
   } else if (isError) {

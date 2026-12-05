@@ -5,14 +5,14 @@ import type { RouteMarkerResponseDto, RouteRequestDto, SafeRouteResponseDto } fr
 import { SafetyPreference } from "../enums/routeSearch";
 import { MapMarkerType } from "../../common/enums/map";
 
-const ROUTE_OPTIONS_PATH: string = "/api/routes";
-const DRAWN_MARKER_TYPES: MapMarkerType[] = Object.values(MapMarkerType);
+const ROUTE_OPTIONS_PATH = "/api/routes";
+const SERVICE_UNAVAILABLE_STATUS = 503;
+const DRAWN_MARKER_TYPES = Object.values(MapMarkerType);
 
 function toRouteMarkers(markers: RouteMarkerResponseDto[]): RouteMarker[] {
   const routeMarkers: RouteMarker[] = [];
   for (const marker of markers) {
-    const type: MapMarkerType | undefined =
-      DRAWN_MARKER_TYPES.find((drawnType) => drawnType === marker.type);
+    const type = DRAWN_MARKER_TYPES.find((drawnType) => drawnType === marker.type);
     if (!type) {
       continue;
     }
@@ -21,7 +21,6 @@ function toRouteMarkers(markers: RouteMarkerResponseDto[]): RouteMarker[] {
   return routeMarkers;
 }
 
-/** 서버가 경로 탐색을 제공하지 못하는 상태(외부 API 장애·한도 초과) — 503 전용. */
 export class RouteSearchUnavailableError extends Error {
   constructor() {
     super("route search unavailable");
@@ -30,9 +29,7 @@ export class RouteSearchUnavailableError extends Error {
 }
 
 interface FetchSafeRoutesOptions {
-  /** 미지정이면 백엔드 기본 안전 성향 — 재탐색 호출부는 생략한다. */
   safetyPreference?: SafetyPreference;
-  /** 요청 중단이 필요 없는 호출부(재탐색)는 생략한다. */
   signal?: AbortSignal;
   /** 경로 이탈 재탐색이면 true — 백엔드가 외부 호출 예산을 달리 쓴다. */
   reroute?: boolean;
@@ -47,7 +44,7 @@ function buildRequestBody(
     origin,
     destination: { lat: destination.lat, lng: destination.lng },
   };
-  const destinationName: string = destination.name.trim();
+  const destinationName = destination.name.trim();
   if (destinationName) {
     body.destination.name = destinationName;
   }
@@ -85,7 +82,7 @@ export async function fetchSafeRoutes(
       { signal: options.signal },
     );
   } catch (error) {
-    if (axios.isAxiosError(error) && error.response?.status === 503) {
+    if (axios.isAxiosError(error) && error.response?.status === SERVICE_UNAVAILABLE_STATUS) {
       throw new RouteSearchUnavailableError();
     }
     throw error;

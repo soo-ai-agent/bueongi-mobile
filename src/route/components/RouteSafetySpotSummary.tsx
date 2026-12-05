@@ -18,7 +18,7 @@ export function RouteSafetySpotSummary({ markers, overlapPercent, sourceOrigin, 
   const counts: SafetySpotCount[] = countSafetySpots(markers);
   const safehouse: SafetySpotCount | undefined =
     counts.find((spot) => spot.type === MapMarkerType.SAFEHOUSE);
-  const unscoredNotice: string = buildUnscoredItemsNotice(unscoredItems);
+  const unscoredNotice = buildUnscoredItemsNotice(unscoredItems);
 
   const countCells: ReactElement[] = [];
   for (const safetySpot of counts) {

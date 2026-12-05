@@ -4,8 +4,8 @@ import { notify } from "../../common/lib/notify";
 import type { LatLng } from "../../common/types/types";
 import { metersBetween } from "../../common/utils/geo";
 
-const ARRIVAL_METERS: number = 30;
-const ARRIVAL_CONFIRM_SAMPLES: number = 2;
+const ARRIVAL_METERS = 30;
+const ARRIVAL_CONFIRM_SAMPLES = 2;
 
 interface ArrivalDetectionParams {
   livePosition: LatLng;
@@ -23,7 +23,7 @@ export function useArrivalDetection({
   const hasArrivedRef = useRef(false);
   const nearbySampleCountRef = useRef(0);
 
-  const handleArrived = useCallback((): void => {
+  const handleArrived = useCallback(() => {
     if (hasArrivedRef.current) {
       return;
     }
@@ -34,7 +34,7 @@ export function useArrivalDetection({
   const handleArrivedRef = useRef(handleArrived);
   handleArrivedRef.current = handleArrived;
 
-  const confirmArrived = useCallback((): void => {
+  const confirmArrived = useCallback(() => {
     void notify.confirm({
       title: ArrivalConfirmMessages.TITLE,
       body: ArrivalConfirmMessages.BODY,

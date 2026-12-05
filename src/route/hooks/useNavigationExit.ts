@@ -5,7 +5,7 @@ import { notify } from "../../common/lib/notify";
 import { NavigationExitMessages } from "../enums/navigation";
 
 export function useNavigationExit(exit: () => void): { confirmExit: () => void } {
-  const confirmExit = useCallback((): void => {
+  const confirmExit = useCallback(() => {
     void notify.confirm({
       title: NavigationExitMessages.TITLE,
       body: NavigationExitMessages.BODY,

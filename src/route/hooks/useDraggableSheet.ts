@@ -2,10 +2,10 @@ import { useEffect, useMemo, useRef } from "react";
 import { Animated, PanResponder, type LayoutChangeEvent, type PanResponderInstance } from "react-native";
 import { shouldDismissSheet } from "../lib/sheetDismiss";
 
-const DRAG_START_DISTANCE: number = 6;
-const CLOSE_DURATION_MS: number = 180;
-const FALLBACK_SHEET_HEIGHT: number = 480;
-const BACKDROP_FADE_DISTANCE: number = 260;
+const DRAG_START_DISTANCE = 6;
+const CLOSE_DURATION_MS = 180;
+const FALLBACK_SHEET_HEIGHT = 480;
+const BACKDROP_FADE_DISTANCE = 260;
 
 export interface DraggableSheet {
   translateY: Animated.Value;
@@ -22,7 +22,7 @@ export function useDraggableSheet(isOpen: boolean, onClose: () => void): Draggab
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
-  const closeWithAnimation = useRef((): void => {
+  const closeWithAnimation = useRef(() => {
     Animated.timing(translateY, {
       toValue: sheetHeightRef.current, duration: CLOSE_DURATION_MS, useNativeDriver: true
     }).start(() => onCloseRef.current());
@@ -41,8 +41,8 @@ export function useDraggableSheet(isOpen: boolean, onClose: () => void): Draggab
       PanResponder.create({
         onStartShouldSetPanResponder: () => true,
         onMoveShouldSetPanResponder: (_event, gesture) => {
-          const isDraggingDown: boolean = gesture.dy > DRAG_START_DISTANCE;
-          const isMostlyVertical: boolean = Math.abs(gesture.dy) > Math.abs(gesture.dx);
+          const isDraggingDown = gesture.dy > DRAG_START_DISTANCE;
+          const isMostlyVertical = Math.abs(gesture.dy) > Math.abs(gesture.dx);
           return isDraggingDown && isMostlyVertical;
         },
         onPanResponderMove: (_event, gesture) => {
@@ -59,7 +59,7 @@ export function useDraggableSheet(isOpen: boolean, onClose: () => void): Draggab
     [translateY, closeWithAnimation],
   );
 
-  const measureSheet = (event: LayoutChangeEvent): void => {
+  const measureSheet = (event: LayoutChangeEvent) => {
     sheetHeightRef.current = Math.round(event.nativeEvent.layout.height);
   };
 

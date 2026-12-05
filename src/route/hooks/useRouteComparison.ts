@@ -51,7 +51,7 @@ export function useRouteComparison(
   const [previewType, setPreviewType] = useState<RouteType>(RouteType.SAFE);
   const { sheetHeight, measureSheet } = useSheetInset();
 
-  const selectPreviewType = (routeType: RouteType): void => {
+  const selectPreviewType = (routeType: RouteType) => {
     setPreviewType(routeType);
   };
 
@@ -73,14 +73,14 @@ export function useRouteComparison(
     void requestOrigin();
   }, [origin]);
 
-  const canRequestRoute: boolean = destination !== undefined && hasValidCoordinates(destination);
+  const canRequestRoute = destination !== undefined && hasValidCoordinates(destination);
   const { routeOptions, isRoutesLoading, routesError, reload } = useSafeRoutes(
     origin,
     destination,
     canRequestRoute,
   );
 
-  const selectRoute = async (option: RouteOption): Promise<void> => {
+  const selectRoute = async (option: RouteOption) => {
     if (!origin || !destination) {
       return;
     }
@@ -88,7 +88,7 @@ export function useRouteComparison(
     onRouteSelected(option, origin, destination);
   };
 
-  const searchDestination = async (): Promise<void> => {
+  const searchDestination = async () => {
     await clearSelected();
     goToPlaceSearch();
   };

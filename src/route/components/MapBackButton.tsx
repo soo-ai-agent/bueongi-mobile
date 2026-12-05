@@ -8,7 +8,7 @@ interface Props {
 }
 
 export function MapBackButton({ onPress, size = MapBackButtonSize.REGULAR }: Props) {
-  const isLarge: boolean = size === MapBackButtonSize.LARGE;
+  const isLarge = size === MapBackButtonSize.LARGE;
   return (
     <Pressable
       onPress={onPress}

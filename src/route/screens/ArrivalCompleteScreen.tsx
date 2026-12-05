@@ -12,7 +12,7 @@ import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 type Props = NativeStackScreenProps<RootStackParamList, "Arrived">;
 
 export function ArrivalCompleteScreen({ navigation, route }: Props) {
-  const destinationName: string = route.params.destinationName;
+  const destinationName = route.params.destinationName;
   const { primaryGuardian, notifyArrival } = useArrivalComplete(destinationName);
 
   const goHome = () => {

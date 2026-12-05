@@ -38,7 +38,7 @@ import { toMapMarker } from "../lib/toMapMarker";
 import { RouteBannerMessages } from "../enums/navigation";
 import { styles } from "./NavigationScreen.styles";
 
-const DEFAULT_ETA_MINUTES: number = 24;
+const DEFAULT_ETA_MINUTES = 24;
 
 type Props = NativeStackScreenProps<RootStackParamList, "Navigation">;
 
@@ -85,7 +85,7 @@ export function NavigationScreen({ navigation, route }: Props) {
     steps,
     onGeoFix: onOffRouteGeoFix,
   });
-  const deviceDirection: number = useDeviceDirection();
+  const deviceDirection = useDeviceDirection();
   resetStepIndexRef.current = resetStepIndex;
 
   // 3) 남은 거리·시간·안내 문구 (파생값)
@@ -98,24 +98,24 @@ export function NavigationScreen({ navigation, route }: Props) {
     progressIndexRef.current = remaining.segmentIndex;
     return remaining.points;
   }, [routePath, livePosition]);
-  const pathRemainingMeters: number = pathLengthMeters(displayPath);
+  const pathRemainingMeters = pathLengthMeters(displayPath);
   const routeTotal = useMemo<RouteRemaining>(() => sumSteps(steps), [steps]);
   const { distanceMeters: remainingDistanceMeters, timeSeconds: remainingTimeSeconds } = computeRouteRemaining(
     pathRemainingMeters,
     stepRemaining,
     routeTotal,
   );
-  let distanceText: string = routeOption.dist;
+  let distanceText = routeOption.dist;
   if (remainingDistanceMeters > 0) {
     distanceText = formatDistanceKo(remainingDistanceMeters);
   }
-  let minutesLeft: number = timeLeft;
+  let minutesLeft = timeLeft;
   if (remainingTimeSeconds > 0) {
     minutesLeft = Math.max(1, Math.round(remainingTimeSeconds / 60));
   }
   const nextStep: NavigationStep | undefined = steps[currentStepIndex + 1] ?? steps[currentStepIndex];
-  let guideText: string = "";
-  let guideDistanceText: string = "";
+  let guideText = "";
+  let guideDistanceText = "";
   if (nextStep) {
     guideText = nextStep.description.trim();
     guideDistanceText = formatDistanceKo(metersBetween(livePosition, nextStep));
@@ -167,7 +167,7 @@ export function NavigationScreen({ navigation, route }: Props) {
     initialEtaMinutes,
     shareRoute,
   );
-  const handleShareLink = async (): Promise<void> => {
+  const handleShareLink = async () => {
     if (!shareUrl) {
       notify.sharePreparing(ShareResultMessages.LINK_PREPARING);
       return;
@@ -223,7 +223,7 @@ export function NavigationScreen({ navigation, route }: Props) {
   useEffect(() => {
     preloadInterstitial();
   }, []);
-  const handleExit = useCallback((): void => {
+  const handleExit = useCallback(() => {
     endShareSession();
     showInterstitial();
     navigation.reset({ index: 0, routes: [{ name: "Home" }] });

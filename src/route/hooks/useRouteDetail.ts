@@ -50,7 +50,7 @@ export function useRouteDetail(
     ];
   }, [option.markers, origin, destination]);
 
-  let overlapPercent: number = 0;
+  let overlapPercent = 0;
   if (option.scoreDetail.safePathOverlap > 0) {
     overlapPercent = Math.round(option.scoreDetail.safePathOverlap * 100);
   }

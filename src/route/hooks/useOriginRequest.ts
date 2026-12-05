@@ -17,7 +17,7 @@ export function useOriginRequest(initialOrigin: LatLng | undefined): OriginReque
   const [isOriginLoading, setIsOriginLoading] = useState(false);
   const [originError, setOriginError] = useState("");
 
-  const requestOrigin = async (): Promise<void> => {
+  const requestOrigin = async () => {
     setIsOriginLoading(true);
     setOriginError("");
     try {
@@ -35,7 +35,7 @@ export function useOriginRequest(initialOrigin: LatLng | undefined): OriginReque
     }
   };
 
-  const applyManualOrigin = (manualOrigin: LatLng): void => {
+  const applyManualOrigin = (manualOrigin: LatLng) => {
     setOrigin(manualOrigin);
     setOriginError("");
   };

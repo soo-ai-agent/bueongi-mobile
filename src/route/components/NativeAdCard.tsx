@@ -6,7 +6,7 @@ import { pickAdUnitId } from "../../common/lib/ads/adUnit";
 import { styles } from "./NativeAdCard.styles";
 export function NativeAdCard({ admobNativeId }: { admobNativeId: string }) {
   const admob: AdMobModule | undefined = getAdMob();
-  let adUnitId: string = "";
+  let adUnitId = "";
   if (admob) {
     adUnitId = pickAdUnitId(admobNativeId, admob.TestIds.NATIVE);
   }
@@ -16,7 +16,7 @@ export function NativeAdCard({ admobNativeId }: { admobNativeId: string }) {
     if (!admob || adUnitId.length === 0) {
       return;
     }
-    let isCancelled: boolean = false;
+    let isCancelled = false;
     admob.NativeAd.createForAdRequest(adUnitId, {
       requestNonPersonalizedAdsOnly: true,
     })
