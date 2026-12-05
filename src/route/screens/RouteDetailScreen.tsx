@@ -17,7 +17,7 @@ type Props = NativeStackScreenProps<RootStackParamList, "RouteDetail">;
 
 export function RouteDetailScreen({ navigation, route }: Props): ReactElement {
   const {
-    insets, sheetHeight, measureSheet, markerCard, option, origin, destination, mapMarkers,
+    insets, sheetHeight, measureSheet, markerCard, option, origin, originName, destination, mapMarkers,
     safetySpotSummary, startNavigation
   }: RouteDetail = useRouteDetail(route.params, (selected) => navigation.navigate("Navigation", selected));
 
@@ -61,7 +61,7 @@ export function RouteDetailScreen({ navigation, route }: Props): ReactElement {
             showsVerticalScrollIndicator={false}
           >
             <Text style={styles.endpointText} numberOfLines={1}>
-              현재 위치 → {destination.name}
+              {originName} → {destination.name}
             </Text>
 
             <View style={styles.titleRow}>

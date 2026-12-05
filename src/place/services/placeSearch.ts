@@ -1,3 +1,5 @@
+import { PlaceSearchMode } from "../../common/enums/navigation";
+import type { PlaceSearchParams } from "../../common/types/navigationTypes";
 import { PlaceSearchStatus } from "../enums/placeSearch";
 
 export const MIN_KEYWORD_LENGTH_WORTH_API_CALL: number = 2;
@@ -29,12 +31,17 @@ export function judgePlaceSearchStatus(progress: PlaceSearchProgress): PlaceSear
   return PlaceSearchStatus.NOT_FOUND;
 }
 
-export function searchPlaceholderOf(isOriginSearch: boolean, saveLabel: string): string {
-  if (isOriginSearch) {
-    return "출발지로 지정할 장소 검색";
+export function searchPlaceholderOf(params: PlaceSearchParams): string {
+  switch (params.mode) {
+    case PlaceSearchMode.ORIGIN:
+      return "출발지로 지정할 장소 검색";
+    case PlaceSearchMode.SAVE_AS:
+      return `${params.label}(으)로 등록할 장소 검색`;
+    case PlaceSearchMode.DESTINATION:
+      return "장소, 버스, 지하철역 검색";
+    default: {
+      const unhandled: never = params;
+      return unhandled;
+    }
   }
-  if (saveLabel !== "") {
-    return `${saveLabel}(으)로 등록할 장소 검색`;
-  }
-  return "장소, 버스, 지하철역 검색";
 }

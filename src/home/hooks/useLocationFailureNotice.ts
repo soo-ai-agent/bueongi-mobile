@@ -1,6 +1,7 @@
 import { useCallback, useEffect } from "react";
 import { useFocusEffect } from "@react-navigation/native";
-import type { LatLng } from "../../common/types/types";
+import type { UserLocation } from "../../common/types/types";
+import { UserLocationStatus } from "../../common/enums/location";
 import { notify } from "../../common/lib/notify";
 import { LocationResultMessages } from "../../common/enums/messages";
 import { getOriginErrorMessage } from "../../common/lib/location";
@@ -9,17 +10,19 @@ const NO_FIX_TIMEOUT_MS: number = 12_000;
 
 let hasNotifiedLocationFailureThisAppRun: boolean = false;
 
-export function useLocationFailureNotice(position: LatLng | undefined, error: Error | undefined): void {
+export function useLocationFailureNotice(userLocation: UserLocation): void {
   useEffect(() => {
-    if (error && !hasNotifiedLocationFailureThisAppRun) {
+    if (userLocation.status === UserLocationStatus.FAILED && !hasNotifiedLocationFailureThisAppRun) {
       hasNotifiedLocationFailureThisAppRun = true;
-      notify.locationError(getOriginErrorMessage(error));
+      notify.locationError(getOriginErrorMessage(userLocation.error));
     }
-  }, [error]);
+  }, [userLocation]);
+
+  const isLocated: boolean = userLocation.status === UserLocationStatus.LOCATED;
 
   useFocusEffect(
     useCallback(() => {
-      if (position || hasNotifiedLocationFailureThisAppRun) {
+      if (isLocated || hasNotifiedLocationFailureThisAppRun) {
         return;
       }
       const watchdog: ReturnType<typeof setTimeout> = setTimeout(() => {
@@ -29,6 +32,6 @@ export function useLocationFailureNotice(position: LatLng | undefined, error: Er
         }
       }, NO_FIX_TIMEOUT_MS);
       return () => clearTimeout(watchdog);
-    }, [position]),
+    }, [isLocated]),
   );
 }

@@ -1,7 +1,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { NativeDestination } from "../../common/types/types";
-import type { Place, SavedPlace } from "../types/place";
+import type { DestinationSelection, Place, SavedPlace } from "../types/place";
 import { LegacySavedPlaceId, SavePlaceResult } from "../enums/place";
+import { NO_DESTINATION } from "../lib/destinationSelection";
 import { placeKeyOf } from "../lib/placeKey";
 import { isRegistered } from "../lib/savedPlace";
 
@@ -205,19 +206,19 @@ export async function commitRecentDestination(destination: NativeDestination): P
   await setItem(RECENTS_KEY, next);
 }
 
-export async function loadSelectedDestination(): Promise<NativeDestination | undefined> {
+export async function loadSelectedDestination(): Promise<DestinationSelection> {
   try {
     const raw: string | null = await AsyncStorage.getItem(SELECTED_DESTINATION_KEY);
     if (!raw) {
-      return undefined;
+      return NO_DESTINATION;
     }
     const destination: unknown = JSON.parse(raw);
     if (!isPlace(destination)) {
-      return undefined;
+      return NO_DESTINATION;
     }
-    return destination;
+    return { isSelected: true, destination };
   } catch {
-    return undefined;
+    return NO_DESTINATION;
   }
 }
 

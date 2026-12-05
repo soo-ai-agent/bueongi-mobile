@@ -3,3 +3,9 @@ export enum RouteType {
   MAIN = "main",
   FAST = "fast",
 }
+
+export enum OriginSource {
+  NONE = "NONE",
+  GPS = "GPS",
+  CHOSEN = "CHOSEN",
+}

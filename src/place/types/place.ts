@@ -10,3 +10,5 @@ export interface SavedPlace {
   label: string;
   place: Place;
 }
+
+export type DestinationSelection = { isSelected: false } | { isSelected: true; destination: Place };

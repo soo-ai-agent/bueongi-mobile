@@ -1,8 +1,10 @@
-import type { LatLng, NativeDestination, RouteOption } from "./types";
+import type { PlaceSearchMode } from "../enums/navigation";
+import type { CarriedOrigin, LatLng, NativeDestination, RouteOption } from "./types";
 
 export interface SelectedRouteParams {
   route: RouteOption;
   origin: LatLng;
+  originName: string;
   destination: NativeDestination;
 }
 
@@ -12,19 +14,17 @@ interface ArrivedParams {
 
 interface ConfirmLocationParams {
   destination: NativeDestination;
-  manualOrigin?: LatLng;
+  origin: CarriedOrigin;
 }
 
-interface PlaceSearchParams {
-  saveAs?: { savedPlaceId: string; label: string };
-  isOriginSearch?: boolean;
-  currentOrigin?: LatLng;
-  keyword?: string;
-}
+export type PlaceSearchParams =
+  | { mode: PlaceSearchMode.DESTINATION; origin: CarriedOrigin; keyword: string }
+  | { mode: PlaceSearchMode.ORIGIN }
+  | { mode: PlaceSearchMode.SAVE_AS; savedPlaceId: string; label: string };
 
 export interface RouteComparisonParams {
   destination?: NativeDestination;
-  manualOrigin?: LatLng;
+  origin: CarriedOrigin;
 }
 
 // https://reactnavigation.org/docs/typescript/?config=static
@@ -39,6 +39,6 @@ export type RootStackParamList = {
   RouteDetail: SelectedRouteParams;
   Arrived: ArrivedParams;
   ConfirmLocation: ConfirmLocationParams;
-  PlaceSearch: PlaceSearchParams | undefined;
+  PlaceSearch: PlaceSearchParams;
   RouteComparison: RouteComparisonParams;
 };

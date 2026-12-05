@@ -5,13 +5,15 @@ import { createNavigationContainerRef, NavigationContainer } from "@react-naviga
 import type { NavigationContainerRefWithCurrent } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../../../src/common/types/navigationTypes";
-import type { LatLng, NativeDestination } from "../../../src/common/types/types";
+import { PlaceSearchMode } from "../../../src/common/enums/navigation";
+import { OriginSource } from "../../../src/common/enums/route";
+import type { NativeDestination, RouteOrigin } from "../../../src/common/types/types";
 import { PlaceSearchStatus } from "../../../src/place/enums/placeSearch";
 import type { PlaceSearchScreenState } from "../../../src/place/hooks/usePlaceSearchScreen";
 import { PlaceSearchScreen } from "../../../src/place/screens/PlaceSearchScreen";
 
 interface OriginNavigation {
-  goToRouteComparisonWithOrigin: (origin: LatLng) => void;
+  goToRouteComparisonWithOrigin: (origin: RouteOrigin) => void;
 }
 
 let mockNavigation: OriginNavigation = { goToRouteComparisonWithOrigin: () => {} };
@@ -29,7 +31,9 @@ jest.mock("../../../src/place/hooks/usePlaceSearchScreen", () => ({
 }));
 
 const DESTINATION: NativeDestination = { name: "강남역", address: "서울 강남구", lat: 37.498, lng: 127.028 };
-const PICKED_ORIGIN: LatLng = { lat: 37.55, lng: 126.9 };
+const PICKED_ORIGIN: RouteOrigin = {
+  source: OriginSource.CHOSEN, position: { lat: 37.55, lng: 126.9 }, name: "서울역"
+};
 
 const Stack: ReturnType<typeof createNativeStackNavigator<RootStackParamList>> =
   createNativeStackNavigator<RootStackParamList>();
@@ -47,8 +51,8 @@ function OriginSearchOpenedFromRouteComparison({ navigationRef }: {
       initialState={{
         routes: [
           { name: "Home" },
-          { name: "RouteComparison", params: { destination: DESTINATION } },
-          { name: "PlaceSearch", params: { isOriginSearch: true } },
+          { name: "RouteComparison", params: { destination: DESTINATION, origin: { source: OriginSource.NONE } } },
+          { name: "PlaceSearch", params: { mode: PlaceSearchMode.ORIGIN } },
         ],
       }}
     >
@@ -83,6 +87,6 @@ describe("출발지 검색에서 장소를 고른 뒤", () => {
 
     const routes: { name: string; params?: object }[] = navigationRef.getRootState()?.routes ?? [];
     expect(routes.map((route) => route.name)).toEqual(["Home", "RouteComparison"]);
-    expect(routes[1].params).toEqual({ destination: DESTINATION, manualOrigin: PICKED_ORIGIN });
+    expect(routes[1].params).toEqual({ destination: DESTINATION, origin: PICKED_ORIGIN });
   });
 });

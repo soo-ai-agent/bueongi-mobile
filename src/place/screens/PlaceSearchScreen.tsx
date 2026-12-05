@@ -19,10 +19,8 @@ export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
     keyword, changeKeyword, trimmedKeyword, placeholder, saveLabel, recents, results, searchStatus, retry, selectPlace
   }: PlaceSearchScreenState = usePlaceSearchScreen(route.params, {
     goToRouteComparisonWithOrigin: (origin) =>
-      navigation.navigate("RouteComparison", { manualOrigin: origin }, { merge: true, pop: true }),
-    goToConfirmLocation: (destination) => navigation.navigate("ConfirmLocation", { destination }),
-    goToConfirmLocationWithOrigin: (destination, origin) =>
-      navigation.navigate("ConfirmLocation", { destination, manualOrigin: origin }),
+      navigation.navigate("RouteComparison", { origin }, { merge: true, pop: true }),
+    goToConfirmLocation: (destination, origin) => navigation.navigate("ConfirmLocation", { destination, origin }),
     goBack: () => navigation.goBack(),
   });
 

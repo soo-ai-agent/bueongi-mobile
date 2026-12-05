@@ -19,6 +19,7 @@ export interface RouteDetail {
   markerCard: MarkerCard;
   option: RouteOption;
   origin: LatLng;
+  originName: string;
   destination: NativeDestination;
   mapMarkers: MapMarker[];
   safetySpotSummary: SafetySpotSummary;
@@ -32,7 +33,7 @@ export function useRouteDetail(
   const insets: EdgeInsets = useSafeAreaInsets();
   const { sheetHeight, measureSheet }: SheetInset = useSheetInset();
   const markerCard: MarkerCard = useMarkerCard();
-  const { route: option, origin, destination }: SelectedRouteParams = params;
+  const { route: option, origin, originName, destination }: SelectedRouteParams = params;
 
   const mapMarkers: MapMarker[] = useMemo<MapMarker[]>(
     (): MapMarker[] => buildDetailMarkers(option.markers, origin, destination),
@@ -46,11 +47,11 @@ export function useRouteDetail(
   };
 
   const startNavigation = (): void => {
-    goToNavigation({ route: option, origin, destination });
+    goToNavigation({ route: option, origin, originName, destination });
   };
 
   return {
-    insets, sheetHeight, measureSheet, markerCard, option, origin, destination, mapMarkers,
+    insets, sheetHeight, measureSheet, markerCard, option, origin, originName, destination, mapMarkers,
     safetySpotSummary, startNavigation
   };
 }

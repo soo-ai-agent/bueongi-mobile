@@ -3,14 +3,15 @@ import type { RefObject } from "react";
 import type { LatLng } from "../../common/types/types";
 import { SHARE_LOCATION_INTERVAL_MS } from "../api/share";
 import { startShareLocationLoop, type ShareLocationLoopHandle } from "../services/shareLocationLoop";
-import type { CreateShareResponse, ShareRemaining } from "../types/share";
+import { ShareLinkStatus } from "../enums/share";
+import type { CreateShareResponse, ShareLinkState, ShareRemaining } from "../types/share";
 
 const SENDING_DELAYED_CLEAR_MS: number = SHARE_LOCATION_INTERVAL_MS * 2;
 
 type ShareExpiredHandler = (dead: CreateShareResponse) => void;
 
 export function useShareLocationSending(
-  activeShare: CreateShareResponse | undefined,
+  link: ShareLinkState,
   livePosition: LatLng,
   remaining: ShareRemaining,
   onExpired: ShareExpiredHandler,
@@ -27,9 +28,10 @@ export function useShareLocationSending(
   onRejectedRef.current = onRejected;
 
   useEffect(() => {
-    if (!activeShare) {
+    if (link.status !== ShareLinkStatus.ACTIVE) {
       return;
     }
+    const activeShare: CreateShareResponse = link.share;
     setIsSendingDelayed(false);
     let clearDelayedTimer: ReturnType<typeof setTimeout> | undefined;
     const cancelDelayedClear = (): void => {
@@ -62,7 +64,7 @@ export function useShareLocationSending(
       cancelDelayedClear();
       handle.stop();
     };
-  }, [activeShare]);
+  }, [link]);
 
   return isSendingDelayed;
 }

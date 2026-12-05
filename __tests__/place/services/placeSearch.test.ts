@@ -1,3 +1,5 @@
+import { PlaceSearchMode } from "../../../src/common/enums/navigation";
+import { OriginSource } from "../../../src/common/enums/route";
 import { PlaceSearchStatus } from "../../../src/place/enums/placeSearch";
 import { judgePlaceSearchStatus, searchPlaceholderOf } from "../../../src/place/services/placeSearch";
 import type { PlaceSearchProgress } from "../../../src/place/services/placeSearch";
@@ -46,14 +48,16 @@ describe("장소 검색 상태 판정", () => {
 
 describe("검색창 안내 문구", () => {
   it("출발지 검색이 저장할 이름보다 앞선다", () => {
-    expect(searchPlaceholderOf(true, "집")).toBe("출발지로 지정할 장소 검색");
+    expect(searchPlaceholderOf({ mode: PlaceSearchMode.ORIGIN })).toBe("출발지로 지정할 장소 검색");
   });
 
   it("저장할 이름이 있으면 그 이름으로 안내한다", () => {
-    expect(searchPlaceholderOf(false, "집")).toBe("집(으)로 등록할 장소 검색");
+    expect(searchPlaceholderOf({ mode: PlaceSearchMode.SAVE_AS, savedPlaceId: "home", label: "집" }))
+      .toBe("집(으)로 등록할 장소 검색");
   });
 
   it("둘 다 아니면 기본 문구다", () => {
-    expect(searchPlaceholderOf(false, "")).toBe("장소, 버스, 지하철역 검색");
+    expect(searchPlaceholderOf({ mode: PlaceSearchMode.DESTINATION, origin: { source: OriginSource.NONE }, keyword: "" }))
+      .toBe("장소, 버스, 지하철역 검색");
   });
 });

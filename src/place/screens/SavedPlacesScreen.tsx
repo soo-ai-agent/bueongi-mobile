@@ -4,7 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { BottomTabBar } from "../../common/components/layout/BottomTabBar";
 import { AdBanner } from "../../common/components/ads/AdBanner";
-import { AppTab } from "../../common/enums/navigation";
+import { AppTab, PlaceSearchMode } from "../../common/enums/navigation";
 import { SavedPlacesSection } from "../components/SavedPlacesSection";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { styles } from "./SavedPlacesScreen.styles";
@@ -14,7 +14,9 @@ type Props = NativeStackScreenProps<RootStackParamList, "SavedPlaces">;
 
 export function SavedPlacesScreen({ navigation }: Props): ReactElement {
   const registerPlace = (savedPlace: SavedPlace): void => {
-    navigation.navigate("PlaceSearch", { saveAs: { savedPlaceId: savedPlace.id, label: savedPlace.label } });
+    navigation.navigate("PlaceSearch", {
+      mode: PlaceSearchMode.SAVE_AS, savedPlaceId: savedPlace.id, label: savedPlace.label
+    });
   };
 
   return (

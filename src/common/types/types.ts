@@ -1,9 +1,19 @@
+import type { UserLocationStatus } from "../enums/location";
 import type { MapMarkerType } from "../enums/map";
-import type { RouteType } from "../enums/route";
+import type { OriginSource, RouteType } from "../enums/route";
 export interface LatLng {
   lat: number;
   lng: number;
 }
+export type UserLocation =
+  | { status: UserLocationStatus.WAITING }
+  | { status: UserLocationStatus.LOCATED; position: LatLng; isMoving: boolean }
+  | { status: UserLocationStatus.FAILED; error: Error };
+export type CarriedOrigin =
+  | { source: OriginSource.NONE }
+  | { source: OriginSource.GPS; position: LatLng }
+  | { source: OriginSource.CHOSEN; position: LatLng; name: string };
+export type RouteOrigin = Exclude<CarriedOrigin, { source: OriginSource.NONE }>;
 export interface NativeDestination {
   name: string;
   address: string;

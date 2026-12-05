@@ -1,17 +1,19 @@
 import { useEffect, useState } from "react";
 import { getShareWatching } from "../api/share";
-import type { CreateShareResponse } from "../types/share";
+import { ShareLinkStatus } from "../enums/share";
+import type { CreateShareResponse, ShareLinkState } from "../types/share";
 
 const WATCHING_CHECK_INTERVAL_MS: number = 5000;
 
-export function useGuardianWatching(activeShare: CreateShareResponse | undefined): boolean {
+export function useGuardianWatching(link: ShareLinkState): boolean {
   const [isGuardianWatching, setIsGuardianWatching] = useState<boolean>(false);
 
   useEffect(() => {
-    if (!activeShare) {
+    if (link.status !== ShareLinkStatus.ACTIVE) {
       setIsGuardianWatching(false);
       return;
     }
+    const activeShare: CreateShareResponse = link.share;
     let isStopped: boolean = false;
     const check = async (): Promise<void> => {
       try {
@@ -31,7 +33,7 @@ export function useGuardianWatching(activeShare: CreateShareResponse | undefined
       isStopped = true;
       clearInterval(timer);
     };
-  }, [activeShare]);
+  }, [link]);
 
   return isGuardianWatching;
 }

@@ -3,7 +3,10 @@ import type { QueryFunction, QueryFunctionContext, SkipToken, UseQueryResult } f
 import { RouteSearchUnavailableError } from "../api/routes";
 import { searchSafeRoutes } from "../services/safeRoutes";
 import type { LatLng, NativeDestination, RouteOption } from "../../common/types/types";
+import type { DestinationSelection } from "../../place/types/place";
+import { OriginStatus } from "../enums/origin";
 import { SafetyPreference, RouteSearchMessages } from "../enums/routeSearch";
+import type { OriginState } from "../types/origin";
 
 export interface SafeRoutes {
   routeOptions: RouteOption[];
@@ -13,18 +16,20 @@ export interface SafeRoutes {
 }
 
 export function useSafeRoutes(
-  origin: LatLng | undefined,
-  destination: NativeDestination | undefined,
+  originState: OriginState,
+  destination: DestinationSelection,
   canRequestRoute: boolean,
 ): SafeRoutes {
   let queryFn: QueryFunction<RouteOption[]> | SkipToken = skipToken;
-  if (origin && destination && canRequestRoute) {
+  if (originState.status === OriginStatus.READY && destination.isSelected && canRequestRoute) {
+    const origin: LatLng = originState.origin.position;
+    const selected: NativeDestination = destination.destination;
     queryFn = ({ signal }: QueryFunctionContext): Promise<RouteOption[]> =>
-      searchSafeRoutes(origin, destination, { safetyPreference: SafetyPreference.SAFE, signal });
+      searchSafeRoutes(origin, selected, { safetyPreference: SafetyPreference.SAFE, signal });
   }
   const isQueryEnabled: boolean = queryFn !== skipToken;
   const { data, isLoading, isError, error, refetch }: UseQueryResult<RouteOption[]> = useQuery<RouteOption[]>({
-    queryKey: ["safe-routes", origin, destination],
+    queryKey: ["safe-routes", originState, destination],
     queryFn,
   });
 

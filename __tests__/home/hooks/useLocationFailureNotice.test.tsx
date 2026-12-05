@@ -2,10 +2,14 @@ import type { EffectCallback } from "react";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { useLocationFailureNotice } from "../../../src/home/hooks/useLocationFailureNotice";
 import { LocationResultMessages } from "../../../src/common/enums/messages";
-import type { LatLng } from "../../../src/common/types/types";
+import { UserLocationStatus } from "../../../src/common/enums/location";
+import type { UserLocation } from "../../../src/common/types/types";
 
 const NO_FIX_TIMEOUT_MS: number = 12_000;
-const HERE: LatLng = { lat: 37.4981, lng: 127.0276 };
+const WAITING: UserLocation = { status: UserLocationStatus.WAITING };
+const LOCATED: UserLocation = {
+  status: UserLocationStatus.LOCATED, position: { lat: 37.4981, lng: 127.0276 }, isMoving: false
+};
 
 const mockLocationError: jest.Mock<void, [string]> = jest.fn();
 let mockIsScreenFocused: boolean = true;
@@ -22,18 +26,18 @@ jest.mock("@react-navigation/native", () => ({
 }));
 
 interface HostProps {
-  position: LatLng | undefined;
+  userLocation: UserLocation;
 }
 
-function Host({ position }: HostProps): null {
-  useLocationFailureNotice(position, undefined);
+function Host({ userLocation }: HostProps): null {
+  useLocationFailureNotice(userLocation);
   return null;
 }
 
-function renderHome(position: LatLng | undefined): ReactTestRenderer {
+function renderHome(userLocation: UserLocation): ReactTestRenderer {
   let tree: ReactTestRenderer | undefined;
   act(() => {
-    tree = create(<Host position={position} />);
+    tree = create(<Host userLocation={userLocation} />);
   });
   if (!tree) {
     throw new Error("렌더 실패");
@@ -44,7 +48,7 @@ function renderHome(position: LatLng | undefined): ReactTestRenderer {
 function leaveHome(tree: ReactTestRenderer): void {
   mockIsScreenFocused = false;
   act(() => {
-    tree.update(<Host position={undefined} />);
+    tree.update(<Host userLocation={WAITING} />);
   });
 }
 
@@ -66,7 +70,7 @@ afterEach(() => {
 
 describe("홈에서 위치를 못 잡을 때의 안내 (앱 실행 중 한 번만 알리므로 알림이 뜨는 경우를 마지막에 둔다)", () => {
   it("홈을 떠난 뒤에는 알리지 않는다 — 다른 화면 위에 위치 실패 알림이 뜨면 안 된다", () => {
-    const tree: ReactTestRenderer = renderHome(undefined);
+    const tree: ReactTestRenderer = renderHome(WAITING);
 
     leaveHome(tree);
     waitForNoFixTimeout();
@@ -75,7 +79,7 @@ describe("홈에서 위치를 못 잡을 때의 안내 (앱 실행 중 한 번�
   });
 
   it("위치를 잡았으면 알리지 않는다", () => {
-    renderHome(HERE);
+    renderHome(LOCATED);
 
     waitForNoFixTimeout();
 
@@ -83,7 +87,7 @@ describe("홈에서 위치를 못 잡을 때의 안내 (앱 실행 중 한 번�
   });
 
   it("홈에 머무는 동안 12초가 지나도록 위치를 못 잡으면 알린다", () => {
-    renderHome(undefined);
+    renderHome(WAITING);
 
     waitForNoFixTimeout();
 

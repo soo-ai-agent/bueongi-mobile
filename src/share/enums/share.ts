@@ -12,10 +12,18 @@ export enum ShareDisclosureResultMessages {
 }
 
 export enum ShareStatus {
+  PREPARING = "preparing",
   OK = "ok",
   DELAYED = "delayed",
   EXPIRED = "expired",
   FAILED = "failed",
+}
+
+export enum ShareLinkStatus {
+  PREPARING = "PREPARING",
+  ACTIVE = "ACTIVE",
+  EXPIRED = "EXPIRED",
+  FAILED = "FAILED",
 }
 
 export enum ActiveShareStatus {

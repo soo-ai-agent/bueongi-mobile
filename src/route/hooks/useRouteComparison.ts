@@ -5,23 +5,26 @@ import type { SheetInset } from "../../common/hooks/useSheetInset";
 import { useSelectedDestination } from "../../place/hooks/useSelectedDestination";
 import type { SelectedDestination } from "../../place/hooks/useSelectedDestination";
 import { useUserLocation } from "../../common/hooks/useUserLocation";
-import type { UserLocation } from "../../common/hooks/useUserLocation";
 import { useSafeRoutes } from "./useSafeRoutes";
 import type { SafeRoutes } from "./useSafeRoutes";
 import { useOriginRequest } from "./useOriginRequest";
 import type { OriginRequest } from "./useOriginRequest";
-import type { LatLng, NativeDestination, RouteOption } from "../../common/types/types";
-import type { RouteComparisonParams } from "../../common/types/navigationTypes";
+import type { OriginState } from "../types/origin";
+import type { CarriedOrigin, LatLng, RouteOption, UserLocation } from "../../common/types/types";
+import type { RouteComparisonParams, SelectedRouteParams } from "../../common/types/navigationTypes";
+import type { DestinationSelection } from "../../place/types/place";
 import type { MapMarker } from "../../common/types/map";
 import { RouteType } from "../../common/enums/route";
 import { hasValidCoordinates } from "../../common/utils/geo";
-import { buildComparisonMarkers } from "../lib/comparisonMarkers";
+import { OriginStatus } from "../enums/origin";
+import { buildComparisonMarkers, pickComparisonMapCenter } from "../lib/comparisonMarkers";
+import { originLabelOf, originNameOf, toCarriedOrigin } from "../lib/origin";
 
 export interface RouteComparison {
-  destination: NativeDestination | undefined;
-  origin: LatLng | undefined;
-  isOriginLoading: boolean;
-  originError: string;
+  destination: DestinationSelection;
+  originState: OriginState;
+  originLabel: string;
+  originToCarry: CarriedOrigin;
   requestOrigin: () => Promise<void>;
   routeOptions: RouteOption[];
   isRoutesLoading: boolean;
@@ -30,8 +33,8 @@ export interface RouteComparison {
   previewType: RouteType;
   selectPreviewType: (routeType: RouteType) => void;
   previewRoute: RouteOption | undefined;
-  mapCenter: LatLng | undefined;
-  currentPosition: LatLng | undefined;
+  mapCenter: LatLng;
+  userLocation: UserLocation;
   sheetHeight: number;
   measureSheet: (event: LayoutChangeEvent) => void;
   mapMarkers: MapMarker[];
@@ -41,31 +44,34 @@ export interface RouteComparison {
 
 export function useRouteComparison(
   params: RouteComparisonParams,
-  onRouteSelected: (option: RouteOption, origin: LatLng, destination: NativeDestination) => void,
+  onRouteSelected: (selected: SelectedRouteParams) => void,
   goToPlaceSearch: () => void,
 ): RouteComparison {
   const {
     destination, commitRecent, clearSelected
   }: SelectedDestination = useSelectedDestination(params.destination);
-  const { origin, isOriginLoading, originError, requestOrigin }: OriginRequest = useOriginRequest(params.manualOrigin);
+  const { originState, requestOrigin }: OriginRequest = useOriginRequest(params.origin);
   const [previewType, setPreviewType] = useState<RouteType>(RouteType.SAFE);
   const { sheetHeight, measureSheet }: SheetInset = useSheetInset();
 
-  const { position: currentPosition }: UserLocation = useUserLocation();
+  const userLocation: UserLocation = useUserLocation();
 
-  const canRequestRoute: boolean = destination !== undefined && hasValidCoordinates(destination);
+  const canRequestRoute: boolean = destination.isSelected && hasValidCoordinates(destination.destination);
   const { routeOptions, isRoutesLoading, routesError, reload }: SafeRoutes = useSafeRoutes(
-    origin,
+    originState,
     destination,
     canRequestRoute,
   );
 
   const selectRoute = async (option: RouteOption): Promise<void> => {
-    if (!origin || !destination) {
+    if (originState.status !== OriginStatus.READY || !destination.isSelected) {
       return;
     }
-    await commitRecent(destination);
-    onRouteSelected(option, origin, destination);
+    await commitRecent(destination.destination);
+    onRouteSelected({
+      route: option, origin: originState.origin.position, originName: originNameOf(originState.origin),
+      destination: destination.destination
+    });
   };
 
   const searchDestination = async (): Promise<void> => {
@@ -80,22 +86,17 @@ export function useRouteComparison(
     return routeOptions.find((option) => option.type === previewType) ?? routeOptions[0];
   }, [routeOptions, previewType]);
 
-  let mapCenter: LatLng | undefined = origin;
-  if (!mapCenter) {
-    mapCenter = currentPosition;
-  }
-  if (!mapCenter && destination) {
-    mapCenter = { lat: destination.lat, lng: destination.lng };
-  }
+  const mapCenter: LatLng = pickComparisonMapCenter(originState, userLocation, destination);
 
   const mapMarkers: MapMarker[] = useMemo<MapMarker[]>(
-    (): MapMarker[] => buildComparisonMarkers(previewRoute, destination, origin, currentPosition),
-    [previewRoute, destination, origin, currentPosition],
+    (): MapMarker[] => buildComparisonMarkers(previewRoute, destination, originState, userLocation),
+    [previewRoute, destination, originState, userLocation],
   );
 
   return {
-    destination, origin, isOriginLoading, originError, requestOrigin, routeOptions, isRoutesLoading,
-    routesError, reload, previewType, selectPreviewType: setPreviewType, previewRoute, mapCenter, currentPosition,
+    destination, originState, originLabel: originLabelOf(originState), originToCarry: toCarriedOrigin(originState),
+    requestOrigin, routeOptions, isRoutesLoading,
+    routesError, reload, previewType, selectPreviewType: setPreviewType, previewRoute, mapCenter, userLocation,
     sheetHeight, measureSheet, mapMarkers, selectRoute, searchDestination
   };
 }

@@ -1,27 +1,31 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { RefObject } from "react";
-import type { LatLng } from "../../common/types/types";
+import type { CarriedOrigin } from "../../common/types/types";
+import { OriginSource } from "../../common/enums/route";
 import { getOriginErrorMessage } from "../../common/lib/location";
 import { getFreshLocation } from "../../common/lib/userLocationManager";
+import { OriginStatus } from "../enums/origin";
+import { pickOriginState } from "../lib/origin";
+import type { OriginState } from "../types/origin";
 
 export interface OriginRequest {
-  origin: LatLng | undefined;
-  isOriginLoading: boolean;
-  originError: string;
+  originState: OriginState;
   requestOrigin: () => Promise<void>;
 }
 
-export function useOriginRequest(manualOrigin: LatLng | undefined): OriginRequest {
-  const [gpsOrigin, setGpsOrigin] = useState<LatLng | undefined>(undefined);
-  const origin: LatLng | undefined = manualOrigin ?? gpsOrigin;
-  const [isOriginLoading, setIsOriginLoading] = useState<boolean>(false);
-  const [originError, setOriginError] = useState<string>("");
+export function useOriginRequest(carriedOrigin: CarriedOrigin): OriginRequest {
+  const [gpsState, setGpsState] = useState<OriginState>({ status: OriginStatus.LOCATING });
+  const originState: OriginState = useMemo<OriginState>(
+    (): OriginState => pickOriginState(carriedOrigin, gpsState),
+    [carriedOrigin, gpsState],
+  );
 
   const requestOrigin: () => Promise<void> = useCallback(async (): Promise<void> => {
-    setIsOriginLoading(true);
-    setOriginError("");
+    setGpsState({ status: OriginStatus.LOCATING });
     try {
-      setGpsOrigin(await getFreshLocation());
+      setGpsState({
+        status: OriginStatus.READY, origin: { source: OriginSource.GPS, position: await getFreshLocation() }
+      });
     } catch (error) {
       let failure: Error;
       if (error instanceof Error) {
@@ -29,25 +33,19 @@ export function useOriginRequest(manualOrigin: LatLng | undefined): OriginReques
       } else {
         failure = new Error("현재 위치 확인 실패");
       }
-      setOriginError(getOriginErrorMessage(failure));
-    } finally {
-      setIsOriginLoading(false);
+      setGpsState({ status: OriginStatus.FAILED, message: getOriginErrorMessage(failure) });
     }
   }, []);
 
   const hasRequestedOriginRef: RefObject<boolean> = useRef<boolean>(false);
+  const isOriginReady: boolean = originState.status === OriginStatus.READY;
   useEffect(() => {
-    if (origin || hasRequestedOriginRef.current) {
+    if (isOriginReady || hasRequestedOriginRef.current) {
       return;
     }
     hasRequestedOriginRef.current = true;
     void requestOrigin();
-  }, [origin, requestOrigin]);
+  }, [isOriginReady, requestOrigin]);
 
-  let visibleOriginError: string = originError;
-  if (manualOrigin) {
-    visibleOriginError = "";
-  }
-
-  return { origin, isOriginLoading, originError: visibleOriginError, requestOrigin };
+  return { originState, requestOrigin };
 }

@@ -2,6 +2,10 @@ import type { ReactElement } from "react";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { LatLng, NativeDestination, RouteOption } from "../../../src/common/types/types";
+import { OriginSource } from "../../../src/common/enums/route";
+import type { DestinationSelection } from "../../../src/place/types/place";
+import { OriginStatus } from "../../../src/route/enums/origin";
+import type { OriginState } from "../../../src/route/types/origin";
 import { useSafeRoutes } from "../../../src/route/hooks/useSafeRoutes";
 import type { SafeRoutes } from "../../../src/route/hooks/useSafeRoutes";
 import { RouteSearchMessages } from "../../../src/route/enums/routeSearch";
@@ -11,13 +15,17 @@ jest.mock("../../../src/route/services/safeRoutes");
 
 const ORIGIN: LatLng = { lat: 37.5, lng: 127.03 };
 const DESTINATION: NativeDestination = { name: "집", address: "", lat: 37.51, lng: 127.04 };
+const READY_ORIGIN: OriginState = {
+  status: OriginStatus.READY, origin: { source: OriginSource.GPS, position: ORIGIN }
+};
+const SELECTED_DESTINATION: DestinationSelection = { isSelected: true, destination: DESTINATION };
 
 let safeRoutes: SafeRoutes;
 let tree: ReactTestRenderer | undefined;
 let queryClient: QueryClient;
 
 function Host(): null {
-  safeRoutes = useSafeRoutes(ORIGIN, DESTINATION, true);
+  safeRoutes = useSafeRoutes(READY_ORIGIN, SELECTED_DESTINATION, true);
   return null;
 }
 

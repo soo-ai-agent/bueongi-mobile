@@ -154,6 +154,27 @@ function unmountSoGuardianPollingTimerDoesNotKeepJestRunning(): void {
 
 afterEach(unmountSoGuardianPollingTimerDoesNotKeepJestRunning);
 
+describe("공유 링크를 만드는 동안", () => {
+  it("정상이 아니라 준비 중으로 알리고 링크를 내주지 않는다", async () => {
+    let finishCreate: () => void = () => {};
+    mockPendingCreate = new Promise<void>((resolve) => {
+      finishCreate = resolve;
+    });
+
+    await startSharing();
+
+    expect(session.shareStatus).toBe(ShareStatus.PREPARING);
+    expect(session.shareUrl).toBe("");
+
+    await act(async () => {
+      finishCreate();
+    });
+
+    expect(session.shareStatus).toBe(ShareStatus.OK);
+    expect(session.shareUrl).toBe("https://x/share/t1");
+  });
+});
+
 describe("화면 꺼짐 뒤 전송 고지", () => {
   it("공유 세션이 생겼다고 바로 묻지 않는다 — 사용자가 링크를 보낸 뒤에 묻는다", async () => {
     await startSharing();

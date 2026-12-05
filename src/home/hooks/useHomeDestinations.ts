@@ -1,8 +1,10 @@
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import type { LatLng } from "../../common/types/types";
+import type { CarriedOrigin, UserLocation } from "../../common/types/types";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
+import { PlaceSearchMode } from "../../common/enums/navigation";
 import { useSavedPlaces, type SavedPlaces } from "../../place/hooks/useSavedPlaces";
 import type { SavedPlace } from "../../place/types/place";
+import { toGpsOrigin } from "../lib/gpsOrigin";
 
 export interface HomeDestinations {
   savedPlaces: SavedPlace[];
@@ -12,18 +14,15 @@ export interface HomeDestinations {
 
 export function useHomeDestinations(
   navigation: NativeStackNavigationProp<RootStackParamList, "Home">,
-  position: LatLng | undefined,
+  userLocation: UserLocation,
 ): HomeDestinations {
+  const origin: CarriedOrigin = toGpsOrigin(userLocation);
   const { savedPlaces, selectSavedPlace }: SavedPlaces = useSavedPlaces((place) => {
-    if (position) {
-      navigation.navigate("RouteComparison", { destination: place, manualOrigin: position });
-    } else {
-      navigation.navigate("RouteComparison", { destination: place });
-    }
+    navigation.navigate("RouteComparison", { destination: place, origin });
   });
 
   const openPlaceSearch = (): void => {
-    navigation.navigate("PlaceSearch", position ? { currentOrigin: position } : {});
+    navigation.navigate("PlaceSearch", { mode: PlaceSearchMode.DESTINATION, origin, keyword: "" });
   };
 
   return { savedPlaces, selectSavedPlace, openPlaceSearch };

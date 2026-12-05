@@ -1,33 +1,36 @@
 import { useCallback, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
-import type { LatLng } from "../types/types";
+import type { LatLng, UserLocation } from "../types/types";
+import { UserLocationStatus } from "../enums/location";
 import { pickIsMoving } from "../lib/motion";
 import { getLastLocation, watchLocation } from "../lib/userLocationManager";
 
-export interface UserLocation {
-  position: LatLng | undefined;
-  isMoving: boolean;
-  error: Error | undefined;
+function lastUserLocation(): UserLocation {
+  const lastLocation: LatLng | undefined = getLastLocation();
+  if (!lastLocation) {
+    return { status: UserLocationStatus.WAITING };
+  }
+  return { status: UserLocationStatus.LOCATED, position: lastLocation, isMoving: false };
 }
 
-
 export function useUserLocation(): UserLocation {
-  const [position, setPosition] = useState<LatLng | undefined>(getLastLocation());
-  const [error, setError] = useState<Error | undefined>(undefined);
-  const [isMoving, setIsMoving] = useState<boolean>(false);
+  const [userLocation, setUserLocation] = useState<UserLocation>(lastUserLocation);
 
   useFocusEffect(
     useCallback(() => {
       return watchLocation({
         onFix: (location, info) => {
-          setPosition(location);
-          setIsMoving((wasMoving) => pickIsMoving(wasMoving, info.speed));
-          setError(undefined);
+          setUserLocation((previous) => {
+            const wasMoving: boolean = previous.status === UserLocationStatus.LOCATED && previous.isMoving;
+            return {
+              status: UserLocationStatus.LOCATED, position: location, isMoving: pickIsMoving(wasMoving, info.speed)
+            };
+          });
         },
-        onError: setError,
+        onError: (error) => setUserLocation({ status: UserLocationStatus.FAILED, error }),
       });
     }, []),
   );
 
-  return { position, isMoving, error };
+  return userLocation;
 }

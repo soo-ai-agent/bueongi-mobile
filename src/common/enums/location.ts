@@ -8,3 +8,9 @@ export enum LocationPermissionCheck {
   DENIED = "denied",
   CHECK_FAILED = "check_failed",
 }
+
+export enum UserLocationStatus {
+  WAITING = "WAITING",
+  LOCATED = "LOCATED",
+  FAILED = "FAILED",
+}

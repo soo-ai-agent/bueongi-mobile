@@ -8,9 +8,11 @@ import { BottomTabBar } from "../../common/components/layout/BottomTabBar";
 import { TAB_BAR_HEIGHT } from "../../common/components/layout/BottomTabBar.styles";
 import { AdBanner } from "../../common/components/ads/AdBanner";
 import { useSheetInset, type SheetInset } from "../../common/hooks/useSheetInset";
-import { useUserLocation, type UserLocation } from "../../common/hooks/useUserLocation";
+import { useUserLocation } from "../../common/hooks/useUserLocation";
+import type { UserLocation } from "../../common/types/types";
 import { AppTab } from "../../common/enums/navigation";
 import { MapMarkerType } from "../../common/enums/map";
+import { UserLocationStatus } from "../../common/enums/location";
 import { spacing } from "../../common/lib/theme";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 import type { MapMarker } from "../../common/types/map";
@@ -33,33 +35,36 @@ type Props = NativeStackScreenProps<RootStackParamList, "Home">;
 export function HomeScreen({ navigation }: Props): ReactElement {
   useDoubleBackExit();
 
-  const { position, isMoving, error }: UserLocation = useUserLocation();
-  useLocationFailureNotice(position, error);
+  const userLocation: UserLocation = useUserLocation();
+  useLocationFailureNotice(userLocation);
   const deviceDirection: number = useDeviceDirection();
   const { savedPlaces, selectSavedPlace, openPlaceSearch }: HomeDestinations = useHomeDestinations(
-    navigation, position,
+    navigation, userLocation,
   );
   const insets: EdgeInsets = useSafeAreaInsets();
   const { sheetHeight: adHeight, measureSheet: measureAd }: SheetInset = useSheetInset();
 
-  const hasCurrentLocation: boolean = position !== undefined;
+  const isLocated: boolean = userLocation.status === UserLocationStatus.LOCATED;
   const markers: MapMarker[] = useMemo<MapMarker[]>(
-    () => (position ? [{ ...position, type: MapMarkerType.CURRENT_LOCATION }] : []),
-    [position],
+    () =>
+      userLocation.status === UserLocationStatus.LOCATED
+        ? [{ ...userLocation.position, type: MapMarkerType.CURRENT_LOCATION }]
+        : [],
+    [userLocation],
   );
 
   return (
     <View style={styles.root}>
       <KakaoMapView
-        center={position ?? DEFAULT_MAP_CENTER}
+        center={userLocation.status === UserLocationStatus.LOCATED ? userLocation.position : DEFAULT_MAP_CENTER}
         level={HOME_MAP_LEVEL}
         markers={markers}
-        currentLocation={position}
-        isCurrentLocationMoving={isMoving}
+        currentLocation={userLocation.status === UserLocationStatus.LOCATED ? userLocation.position : undefined}
+        isCurrentLocationMoving={userLocation.status === UserLocationStatus.LOCATED && userLocation.isMoving}
         currentLocationBubbleTitle={HomeIntro.TITLE}
         currentLocationBubbleText={HomeIntro.TEXT}
         deviceDirection={deviceDirection}
-        shouldShowLocationControls={hasCurrentLocation}
+        shouldShowLocationControls={isLocated}
         locationControlsBottomInset={insets.bottom + TAB_BAR_HEIGHT + adHeight + spacing(3)}
         style={styles.mapFill}
       />

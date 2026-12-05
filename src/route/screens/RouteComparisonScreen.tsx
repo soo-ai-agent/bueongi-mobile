@@ -13,6 +13,11 @@ import { styles } from "./RouteComparisonScreen.styles";
 import { useRouteComparison } from "../hooks/useRouteComparison";
 import type { RouteComparison } from "../hooks/useRouteComparison";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
+import type { NativeDestination } from "../../common/types/types";
+import { UserLocationStatus } from "../../common/enums/location";
+import { PlaceSearchMode } from "../../common/enums/navigation";
+import { OriginSource } from "../../common/enums/route";
+import { OriginStatus } from "../enums/origin";
 import { RouteScoreNote } from "../components/RouteScoreNote";
 import { useMarkerCard } from "../hooks/useMarkerCard";
 import type { MarkerCard } from "../hooks/useMarkerCard";
@@ -23,19 +28,18 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
   const insets: EdgeInsets = useSafeAreaInsets();
   const markerCard: MarkerCard = useMarkerCard();
   const {
-    destination, origin, isOriginLoading, originError, requestOrigin, routeOptions, isRoutesLoading,
-    routesError, reload, previewType, selectPreviewType, previewRoute, mapCenter, currentPosition,
+    destination: destinationSelection, originState, originLabel, originToCarry, requestOrigin, routeOptions,
+    isRoutesLoading, routesError, reload, previewType, selectPreviewType, previewRoute, mapCenter, userLocation,
     sheetHeight, measureSheet, mapMarkers, selectRoute, searchDestination
   }: RouteComparison = useRouteComparison(
-    { destination: route.params.destination, manualOrigin: route.params.manualOrigin },
-    (option, selectedOrigin, selectedDestination) =>
-      navigation.navigate("RouteDetail", {
-        route: option, origin: selectedOrigin, destination: selectedDestination
-      }),
-    () => navigation.navigate("PlaceSearch"),
+    route.params,
+    (selected) => navigation.navigate("RouteDetail", selected),
+    () => navigation.navigate("PlaceSearch", {
+      mode: PlaceSearchMode.DESTINATION, origin: { source: OriginSource.NONE }, keyword: ""
+    }),
   );
 
-  if (!destination) {
+  if (!destinationSelection.isSelected) {
     return (
       <MissingDestination
         action={
@@ -50,6 +54,9 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
       />
     );
   }
+
+  const destination: NativeDestination = destinationSelection.destination;
+  const isOriginLoading: boolean = originState.status === OriginStatus.LOCATING;
 
   const routeOptionCards: ReactElement[] = [];
   for (const option of routeOptions) {
@@ -67,30 +74,30 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
 
   return (
     <View style={styles.root}>
-      {mapCenter && (
-        <KakaoMapView
-          center={mapCenter}
-          level={4}
-          markers={mapMarkers}
-          path={previewRoute?.path}
-          currentLocation={currentPosition}
-          markerCardTopInset={insets.top + spacing(3)}
-          onMarkerCardHeightChange={markerCard.changeHeight}
-          fitPathBottomInset={sheetHeight}
-          style={styles.map}
-        />
-      )}
+      <KakaoMapView
+        center={mapCenter}
+        level={4}
+        markers={mapMarkers}
+        path={previewRoute?.path}
+        currentLocation={userLocation.status === UserLocationStatus.LOCATED ? userLocation.position : undefined}
+        markerCardTopInset={insets.top + spacing(3)}
+        onMarkerCardHeightChange={markerCard.changeHeight}
+        fitPathBottomInset={sheetHeight}
+        style={styles.map}
+      />
       <SafeAreaView pointerEvents="box-none" style={styles.headerSafe} edges={["top"]}>
         {!markerCard.isOpen && (
           <View style={styles.header}>
             <MapBackButton onPress={navigation.goBack} />
             <Pressable
-              onPress={() => navigation.navigate("PlaceSearch", { keyword: destination.name, currentOrigin: origin })}
+              onPress={() => navigation.navigate("PlaceSearch", {
+                mode: PlaceSearchMode.DESTINATION, origin: originToCarry, keyword: destination.name
+              })}
               accessibilityRole="button"
               style={styles.endpointPill}
             >
               <Text style={styles.endpointText} numberOfLines={1}>
-                {origin ? "현재 위치" : "출발지 미확인"} → {destination.name}
+                {originLabel} → {destination.name}
               </Text>
               <Text style={styles.endpointEdit}>변경</Text>
             </Pressable>
@@ -107,13 +114,15 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
             contentContainerStyle={styles.sheetContent}
             showsVerticalScrollIndicator={false}
           >
-            {!origin ? (
+            {originState.status !== OriginStatus.READY ? (
               <View style={styles.originCard}>
                 <Text style={styles.originTitle}>현재 위치 확인이 필요해요</Text>
                 <Text style={styles.originDesc}>
                   위치를 허용하면 선택한 목적지까지의 안심 경로를 요청할 수 있어요.
                 </Text>
-                {originError !== "" && <Text style={styles.errorText}>{originError}</Text>}
+                {originState.status === OriginStatus.FAILED && (
+                  <Text style={styles.errorText}>{originState.message}</Text>
+                )}
                 <Pressable
                   onPress={requestOrigin}
                   disabled={isOriginLoading}
@@ -131,7 +140,7 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
                   )}
                 </Pressable>
                 <Pressable
-                  onPress={() => navigation.navigate("PlaceSearch", { isOriginSearch: true })}
+                  onPress={() => navigation.navigate("PlaceSearch", { mode: PlaceSearchMode.ORIGIN })}
                   accessibilityRole="button"
                   style={styles.linkButton}
                 >
