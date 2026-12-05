@@ -16,10 +16,7 @@ export function parseEtaMinutes(time: string, fallback = 0): number {
   return parseInt(matched[0], 10);
 }
 
-export function pickRerouteRoute(
-  routes: RouteOption[],
-  currentType: RouteType,
-): RouteOption | undefined {
+export function pickRerouteRoute(routes: RouteOption[], currentType: RouteType): RouteOption | undefined {
   const hasPath = (route: RouteOption) => route.path.length >= 2;
   const sameType: RouteOption | undefined =
     routes.find((route) => route.type === currentType && hasPath(route));

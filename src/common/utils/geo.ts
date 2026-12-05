@@ -108,9 +108,7 @@ export interface RemainingPath {
   segmentIndex: number;
 }
 
-export function remainingPath(
-  path: LatLng[], current: LatLng, fromIndex: number = 0,
-): RemainingPath {
+export function remainingPath(path: LatLng[], current: LatLng, fromIndex: number = 0): RemainingPath {
   if (path.length < 2) {
     return { points: path, segmentIndex: 0 };
   }

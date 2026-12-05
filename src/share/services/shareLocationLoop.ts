@@ -15,10 +15,7 @@ export interface ShareLocationLoopOptions {
 export interface ShareLocationLoopHandle {
   stop: () => void;
 }
-export function startShareLocationLoop(
-  token: string,
-  options: ShareLocationLoopOptions,
-): ShareLocationLoopHandle {
+export function startShareLocationLoop(token: string, options: ShareLocationLoopOptions): ShareLocationLoopHandle {
   let isStopped: boolean = false;
   let timer: NodeJS.Timeout | undefined;
 

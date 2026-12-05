@@ -93,10 +93,7 @@ async function saveSavedPlaces(savedPlaces: SavedPlace[]): Promise<SavedPlacesOu
   return { result: SavePlaceResult.CHANGED_NOT_SAVED, savedPlaces };
 }
 
-export async function setPlace(
-  savedPlaceId: string,
-  place: NativeDestination,
-): Promise<SavedPlacesOutcome> {
+export async function setPlace(savedPlaceId: string, place: NativeDestination): Promise<SavedPlacesOutcome> {
   const current: SavedPlace[] = await loadSavedPlaces();
   const saved: Place = { name: place.name, address: place.address, lat: place.lat, lng: place.lng };
   const next: SavedPlace[] = [];
@@ -174,9 +171,7 @@ export async function loadSelectedDestination(): Promise<NativeDestination | und
   }
 }
 
-export async function setSelectedDestination(
-  destination?: NativeDestination,
-): Promise<boolean> {
+export async function setSelectedDestination(destination?: NativeDestination): Promise<boolean> {
   if (!destination) {
     try {
       await AsyncStorage.removeItem(SELECTED_DESTINATION_KEY);

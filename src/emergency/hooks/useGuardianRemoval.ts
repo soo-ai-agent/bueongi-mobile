@@ -8,9 +8,7 @@ export interface GuardianRemoval {
 }
 
 /** 보호자 삭제 하나만 책임진다 — 저장 실패 알림까지. */
-export function useGuardianRemoval(
-  onRemoved: (guardians: Guardian[]) => void,
-): GuardianRemoval {
+export function useGuardianRemoval(onRemoved: (guardians: Guardian[]) => void): GuardianRemoval {
   const removeGuardianById = async (guardian: Guardian): Promise<void> => {
     const outcome: RemoveGuardianOutcome = await removeGuardian(guardian.id);
     onRemoved(outcome.guardians);

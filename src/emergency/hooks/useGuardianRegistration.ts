@@ -8,9 +8,7 @@ export interface GuardianRegistration {
   registerGuardian: (name: string, phone: string) => Promise<void>;
 }
 
-export function useGuardianRegistration(
-  onRegistered: (guardians: Guardian[]) => void,
-): GuardianRegistration {
+export function useGuardianRegistration(onRegistered: (guardians: Guardian[]) => void): GuardianRegistration {
   const registerGuardian = async (name: string, phone: string): Promise<void> => {
     const validation: GuardianValidationResult = validateGuardianInput(name, phone);
     if (!validation.isValid) {

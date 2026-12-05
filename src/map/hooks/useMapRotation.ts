@@ -9,10 +9,7 @@ export interface MapRotation {
 }
 
 /** 기기 방향을 지도에 전달하는 일 하나만 책임진다 — 부엉이 바라보기와 지도 회전 토글. */
-export function useMapRotation(
-  webViewRef: RefObject<WebView | null>,
-  deviceDirection: number,
-): MapRotation {
+export function useMapRotation(webViewRef: RefObject<WebView | null>, deviceDirection: number): MapRotation {
   const [isHeadingEnabled, setIsHeadingEnabled] = useState<boolean>(false);
 
   useEffect((): void => {

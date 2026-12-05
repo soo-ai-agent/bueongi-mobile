@@ -30,10 +30,7 @@ export interface MapRenderSync {
 }
 
 /** 지도 상태를 WebView payload 로 동기화하는 일 하나만 책임진다. */
-export function useMapRenderSync(
-  webViewRef: RefObject<WebView | null>,
-  params: MapRenderParams,
-): MapRenderSync {
+export function useMapRenderSync(webViewRef: RefObject<WebView | null>, params: MapRenderParams): MapRenderSync {
   const {
     center, level, markers, path, isCurrentLocationMoving, shouldShowHeadingIndicator,
     currentLocationBubbleTitle, currentLocationBubbleText, markerCardTopInset, fitPathBottomInset

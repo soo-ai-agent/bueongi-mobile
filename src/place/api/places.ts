@@ -13,10 +13,7 @@ export class PlaceSearchUnavailableError extends Error {
   }
 }
 
-export async function searchPlaces(
-  keyword: string,
-  signal: AbortSignal,
-): Promise<NativeDestination[]> {
+export async function searchPlaces(keyword: string, signal: AbortSignal): Promise<NativeDestination[]> {
   const trimmed: string = keyword.trim();
   if (!trimmed) {
     return [];

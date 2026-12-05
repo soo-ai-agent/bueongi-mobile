@@ -41,10 +41,7 @@ function resolveToken(token: string): string {
   return trimmed;
 }
 
-export async function createShare(
-  expiresInHours: ShareExpiresHours,
-  etaSeconds: number,
-): Promise<CreateShareResponse> {
+export async function createShare(expiresInHours: ShareExpiresHours, etaSeconds: number): Promise<CreateShareResponse> {
   const body: CreateShareRequestDto = { expires_in_hours: expiresInHours };
   const eta: number = Math.round(etaSeconds);
   if (eta > 0) {
