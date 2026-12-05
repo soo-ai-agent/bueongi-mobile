@@ -106,6 +106,21 @@ describe("KakaoMapView (지도 payload 전달)", () => {
     expect(injected).toContainEqual(expect.stringContaining("__setOwlDirection(90)"));
   });
 
+  it("지도 회전을 켜지 않았으면 휴대폰 방향이 바뀌어도 북쪽 고정을 다시 보내지 않는다", () => {
+    const markers: MapMarker[] = [{ ...DESTINATION, type: MapMarkerType.END }];
+    const tree: ReactTestRenderer = renderMap({ markers, deviceDirection: 45 });
+    expect(injected).toContainEqual(expect.stringContaining("__setHeading(0)"));
+    injected.length = 0;
+
+    act(() => {
+      tree.update(createElement(KakaoMapView, {
+        center: DESTINATION, level: 2, markers, style: {}, deviceDirection: 90
+      }));
+    });
+
+    expect(injected.filter((script) => script.includes("__setHeading("))).toHaveLength(0);
+  });
+
   it("콘텐츠 로드 전 주입에도 같은 payload 를 실어 빠른 경로를 유지한다", () => {
     renderMap();
     expect(webViewProps.injectedJavaScriptBeforeContentLoaded).toContain('"lat":37.5045');
