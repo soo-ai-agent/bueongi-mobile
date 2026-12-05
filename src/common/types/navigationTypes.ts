@@ -38,7 +38,6 @@ export interface RouteComparisonParams {
  */
 export type RootStackParamList = {
   LocationPermission: undefined;
-  Onboarding: undefined;
   Home: undefined;
   Guardians: undefined;
   AppLegal: undefined;

@@ -1,5 +1,6 @@
 import { JSX, useState } from "react";
 import { Router } from "./Router";
+import { OnboardingScreen } from "../onboarding/screens/OnboardingScreen";
 import { SplashScreen } from "../splash/screens/SplashScreen";
 import type { StartupResult } from "../splash/types/startup";
 
@@ -10,5 +11,9 @@ export function StartupFlow(): JSX.Element {
     return <SplashScreen onReady={setStartup} />;
   }
 
-  return <Router startup={startup} />;
+  if (!startup.isOnboarded) {
+    return <OnboardingScreen onComplete={() => setStartup({ ...startup, isOnboarded: true })} />;
+  }
+
+  return <Router shouldAskLocation={startup.shouldAskLocation} />;
 }

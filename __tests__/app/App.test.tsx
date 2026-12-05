@@ -13,7 +13,8 @@ const TOKYO = { lat: 35.6762, lng: 139.6503 };
 let mockLocation: Promise<{ lat: number; lng: number }> = Promise.resolve(SEOUL);
 let mockHasLocationPermission: boolean = true;
 let mockOnboardingRead: Promise<boolean> = Promise.resolve(true);
-let mockRouterProps: { isOnboarded: boolean; shouldAskLocation: boolean } | undefined;
+let mockRouterProps: { shouldAskLocation: boolean } | undefined;
+let mockCompleteOnboarding: (() => void) | undefined;
 let mockIsUpdateRequiredShown: boolean = false;
 
 jest.mock("../../src/splash/services/appInfo", () => ({
@@ -37,8 +38,14 @@ jest.mock("../../src/app/Providers", () => ({
   Providers: ({ children }: { children: ReactNode }) => children,
 }));
 jest.mock("../../src/app/Router", () => ({
-  Router: (props: { startup: { isOnboarded: boolean; shouldAskLocation: boolean } }) => {
-    mockRouterProps = props.startup;
+  Router: (props: { shouldAskLocation: boolean }) => {
+    mockRouterProps = props;
+    return null;
+  },
+}));
+jest.mock("../../src/onboarding/screens/OnboardingScreen", () => ({
+  OnboardingScreen: (props: { onComplete: () => void }) => {
+    mockCompleteOnboarding = props.onComplete;
     return null;
   },
 }));
@@ -83,6 +90,7 @@ beforeEach(() => {
   mockLocation = Promise.resolve(SEOUL);
   mockHasLocationPermission = true;
   mockRouterProps = undefined;
+  mockCompleteOnboarding = undefined;
   mockIsUpdateRequiredShown = false;
 });
 
@@ -96,10 +104,7 @@ describe("앱 진입 관문", () => {
 
     await bootApp();
 
-    if (!mockRouterProps) {
-      throw new Error("Router 가 그려지지 않았다");
-    }
-    expect(mockRouterProps.isOnboarded).toBe(true);
+    expect(mockRouterProps).toBeDefined();
   });
 
   it("서버에 못 닿으면 들어가지 않고 접속 불량으로 남는다", async () => {
@@ -174,7 +179,7 @@ describe("앱 진입 관문", () => {
     await act(async () => {
       finishRead(true);
     });
-    expect(mockRouterProps?.isOnboarded).toBe(true);
+    expect(mockRouterProps).toBeDefined();
   });
 
   it("현재 위치가 한국 밖이면 들어가지 않는다", async () => {
@@ -197,6 +202,19 @@ describe("앱 진입 관문", () => {
 
     await bootApp();
 
+    expect(mockRouterProps).toBeDefined();
+  });
+
+  it("온보딩을 안 했으면 온보딩을 마친 뒤에 들어간다", async () => {
+    mockResult = { status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3", updateRequirement: AppUpdateRequirement.NONE, ipCountryCode: "KR" };
+    mockOnboardingRead = Promise.resolve(false);
+
+    await bootApp();
+    expect(mockRouterProps).toBeUndefined();
+
+    await act(async () => {
+      mockCompleteOnboarding?.();
+    });
     expect(mockRouterProps).toBeDefined();
   });
 
