@@ -2,18 +2,21 @@ import { useEffect, useRef, useState } from "react";
 import { notify } from "../../common/lib/notify";
 import { AppUpdateRequirement } from "../enums/appInfo";
 import { UpdateMessages } from "../enums/startup";
-import { openStore } from "../services/openStore";
+import { openStore, requireUpdate } from "../services/openStore";
 
 export function useUpdateNotice(updateRequirement: AppUpdateRequirement): boolean {
   const [isAnswered, setIsAnswered] = useState(false);
   const hasAsked = useRef(false);
-  const isRecommended = updateRequirement === AppUpdateRequirement.RECOMMEND;
 
   useEffect(() => {
-    if (!isRecommended || hasAsked.current) {
+    if (updateRequirement === AppUpdateRequirement.NONE || hasAsked.current) {
       return;
     }
     hasAsked.current = true;
+    if (updateRequirement === AppUpdateRequirement.FORCE) {
+      void requireUpdate();
+      return;
+    }
     void notify.confirm({
       title: UpdateMessages.RECOMMEND_TITLE,
       body: UpdateMessages.RECOMMEND_BODY,
@@ -26,7 +29,7 @@ export function useUpdateNotice(updateRequirement: AppUpdateRequirement): boolea
       }
       setIsAnswered(true);
     });
-  }, [isRecommended]);
+  }, [updateRequirement]);
 
   return updateRequirement === AppUpdateRequirement.NONE || isAnswered;
 }

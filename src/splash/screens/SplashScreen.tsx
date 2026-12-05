@@ -11,7 +11,6 @@ import { StartupMessages, StartupState } from "../enums/startup";
 import { useStartup } from "../hooks/useStartup";
 import type { StartupResult } from "../types/startup";
 import { styles } from "./SplashScreen.styles";
-import { UpdateRequiredScreen } from "./UpdateRequiredScreen";
 
 /**
  * 공식문서: 리소스를 가져오는 동안 스플래시 화면을 표시 상태로 유지하세요
@@ -30,10 +29,6 @@ export function SplashScreen({ onReady }: { onReady: (startup: StartupResult) =>
       void ExpoSplashScreen.hideAsync();
     }
   }, [isFontSettled]);
-
-  if (startupState === StartupState.UPDATE_REQUIRED) {
-    return <UpdateRequiredScreen />;
-  }
 
   return (
     <View style={styles.container}>

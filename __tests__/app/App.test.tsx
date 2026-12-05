@@ -15,7 +15,6 @@ let mockHasLocationPermission: boolean = true;
 let mockOnboardingRead: Promise<boolean> = Promise.resolve(true);
 let mockRouterProps: { shouldAskLocation: boolean } | undefined;
 let mockCompleteOnboarding: (() => void) | undefined;
-let mockIsUpdateRequiredShown: boolean = false;
 
 jest.mock("../../src/splash/services/appInfo", () => ({
   getAppInfo: () => Promise.resolve(mockResult),
@@ -46,12 +45,6 @@ jest.mock("../../src/app/Router", () => ({
 jest.mock("../../src/onboarding/screens/OnboardingScreen", () => ({
   OnboardingScreen: (props: { onComplete: () => void }) => {
     mockCompleteOnboarding = props.onComplete;
-    return null;
-  },
-}));
-jest.mock("../../src/splash/screens/UpdateRequiredScreen", () => ({
-  UpdateRequiredScreen: () => {
-    mockIsUpdateRequiredShown = true;
     return null;
   },
 }));
@@ -91,7 +84,6 @@ beforeEach(() => {
   mockHasLocationPermission = true;
   mockRouterProps = undefined;
   mockCompleteOnboarding = undefined;
-  mockIsUpdateRequiredShown = false;
 });
 
 afterEach(() => {
@@ -140,16 +132,18 @@ describe("앱 진입 관문", () => {
     expect(mockRouterProps).toBeDefined();
   });
 
-  it("지원이 끝난 버전이면 첫 화면 대신 업데이트 화면을 막아 세운다", async () => {
+  it("지원이 끝난 버전이면 들어가지 않고 업데이트 알림을 띄운다", async () => {
     mockResult = {
       status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3",
       updateRequirement: AppUpdateRequirement.FORCE, ipCountryCode: "KR",
     };
 
+    const require = jest.spyOn(notify, "require").mockReturnValue(new Promise(() => undefined));
+
     await bootApp();
 
     expect(mockRouterProps).toBeUndefined();
-    expect(mockIsUpdateRequiredShown).toBe(true);
+    expect(require).toHaveBeenCalledTimes(1);
   });
 
   it("권장 업데이트 안내에 답한 뒤에 들어간다", async () => {

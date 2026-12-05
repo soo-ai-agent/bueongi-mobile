@@ -53,6 +53,12 @@ export const notify = {
     }
   },
 
+  require(title: string, body: string, confirmText: string): Promise<void> {
+    return new Promise((resolve) => {
+      Alert.alert(title, body, [{ text: confirmText, onPress: () => resolve() }], { cancelable: false });
+    });
+  },
+
   confirm(options: ConfirmOptions): Promise<boolean> {
     let confirmStyle: AlertButton["style"] = "default";
     if (options.isDestructive) {

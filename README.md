@@ -37,7 +37,7 @@ Expo와 React Native로 구현한 네이티브 앱입니다. 사용자 화면은
 - `src/splash`: 시작 준비를 맡습니다. 위치 예열과 광고 초기화를 시작합니다. `SplashScreen`이 `useStartup`으로 서버 앱
   정보, 현재 위치의 국가, 최소 노출 시간을 모두 기다린 뒤 결과를 `StartupFlow`에 넘깁니다. 현재 위치가 한국 밖이면
   들어가지 않습니다. GPS로 위치를 모르면 서버가 접속 IP로 본 국가(`/api/app-info`의 `ipCountryCode`)를 따르고, 둘 다
-  모르면 막지 않습니다. 버전 판정과 업데이트 안내도 여기에서 끝냅니다. 지원이 끝난 버전이면 업데이트 화면에서 멈추고,
+  모르면 막지 않습니다. 버전 판정과 업데이트 안내도 여기에서 끝냅니다. 지원이 끝난 버전이면 업데이트 알림만 띄우고 멈추며,
   권장 업데이트는 안내 창에 답한 뒤에 넘어갑니다.
 - `src/<도메인>`: `home`, `place`, `route`, `map`, `share`, `emergency`, `onboarding`, `legal`, `splash`입니다. 도메인마다
   `screens`, `components`, `hooks`, `services`, `api`, `lib`, `types`, `enums`를 필요한 만큼 갖습니다. 기기
