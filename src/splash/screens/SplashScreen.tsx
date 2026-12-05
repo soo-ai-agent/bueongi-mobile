@@ -14,12 +14,6 @@ function StartupStatus({ startupState, onRetry }: {
   onRetry: () => void;
 }): ReactElement | null {
   switch (startupState) {
-    case StartupState.CONNECTING_SERVER:
-      return <Text style={styles.waiting}>{StartupMessages.CONNECTING_SERVER}</Text>;
-    case StartupState.CHECKING_LOCATION:
-      return <Text style={styles.waiting}>{StartupMessages.CHECKING_LOCATION}</Text>;
-    case StartupState.PASSED:
-      return <Text style={styles.waiting}>{StartupMessages.STARTING_SOON}</Text>;
     case StartupState.ABROAD:
       return <StartupNotice title={StartupMessages.ABROAD_TITLE} body={StartupMessages.ABROAD_BODY} />;
     case StartupState.SERVER_UNREACHABLE:
@@ -31,6 +25,9 @@ function StartupStatus({ startupState, onRetry }: {
           <RetryButton onRetry={onRetry} />
         </StartupNotice>
       );
+    case StartupState.CONNECTING_SERVER:
+    case StartupState.CHECKING_LOCATION:
+    case StartupState.PASSED:
     case StartupState.UPDATE_REQUIRED:
       return null;
     default: {
