@@ -1,8 +1,14 @@
 import type { ReactElement } from "react";
 import { Text, View } from "react-native";
+import { Icon } from "../../common/components/Icon";
+import { IconName } from "../../common/enums/icon";
+import { colors } from "../../common/lib/theme";
 import { RouteDetailLabel } from "../enums/routeDetail";
 import type { SafetySpotSummary } from "../types/safetySpotSummary";
-import { styles } from "./RouteSafetySpotSummary.styles";
+import { SafetySpotBadge } from "./SafetySpotBadge";
+import { NOTE_ICON_SIZE, styles } from "./RouteSafetySpotSummary.styles";
+
+const NOTE_ICON: ReactElement = <Icon name={IconName.INFO} size={NOTE_ICON_SIZE} color={colors.amberLight} />;
 
 export function RouteSafetySpotSummary({
   counts, totalText, notes, overlapText, sourceText
@@ -11,15 +17,20 @@ export function RouteSafetySpotSummary({
   for (const safetySpot of counts) {
     countCells.push(
       <View key={safetySpot.type} style={styles.cell}>
-        <Text style={styles.count}>{safetySpot.count}</Text>
-        <Text style={styles.label}>{safetySpot.label}</Text>
+        <SafetySpotBadge type={safetySpot.type} count={safetySpot.count} />
+        <Text style={styles.label} numberOfLines={1}>{safetySpot.label}</Text>
       </View>,
     );
   }
 
-  const noteTexts: ReactElement[] = [];
+  const noteRows: ReactElement[] = [];
   for (const note of notes) {
-    noteTexts.push(<Text key={note} style={styles.note}>{note}</Text>);
+    noteRows.push(
+      <View key={note} style={styles.note}>
+        {NOTE_ICON}
+        <Text style={styles.noteText}>{note}</Text>
+      </View>,
+    );
   }
 
   return (
@@ -29,9 +40,9 @@ export function RouteSafetySpotSummary({
         <Text style={styles.total}>{totalText}</Text>
       </View>
       <View style={styles.grid}>{countCells}</View>
-      {noteTexts}
-      {overlapText !== "" && <Text style={styles.overlap}>{overlapText}</Text>}
-      {sourceText !== "" && <Text style={styles.source}>{sourceText}</Text>}
+      {noteRows}
+      {overlapText === "" ? null : <Text style={styles.overlap}>{overlapText}</Text>}
+      {sourceText === "" ? null : <Text style={styles.source}>{sourceText}</Text>}
     </View>
   );
 }

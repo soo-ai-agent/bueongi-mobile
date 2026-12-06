@@ -1,15 +1,20 @@
 import { StyleSheet } from "react-native";
-import { colors, spacing } from "../../common/lib/theme";
+import { colors, fontSize, radius, spacing } from "../../common/lib/theme";
+
+export const MISSING_ICON_SIZE: number = 32;
 
 export const styles = StyleSheet.create({
   root: {
-    flex: 1, backgroundColor: colors.bgElevated, alignItems: "center", justifyContent: "center",
-    padding: spacing(8), gap: spacing(3)
+    flex: 1, backgroundColor: colors.bg, alignItems: "center", justifyContent: "center",
+    paddingHorizontal: spacing(5), gap: spacing(3)
   },
-  emoji: { fontSize: 48 },
-  title: { color: colors.text, fontSize: 20, fontWeight: "800" },
+  iconCircle: {
+    width: 64, height: 64, borderRadius: radius.full, backgroundColor: colors.panel, alignItems: "center",
+    justifyContent: "center", marginBottom: spacing(1)
+  },
+  title: { color: colors.text, fontSize: fontSize.title, lineHeight: 30, fontWeight: "700", textAlign: "center" },
   description: {
-    color: colors.textDim, fontSize: 15, textAlign: "center", marginBottom: spacing(4)
+    color: colors.textDim, fontSize: fontSize.body, lineHeight: 22, textAlign: "center", marginBottom: spacing(5)
   },
   action: { width: "100%" },
 });

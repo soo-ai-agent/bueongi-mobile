@@ -6,11 +6,12 @@ import type { PressableStateCallbackType } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import type { EdgeInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { Button } from "../../common/components/Button";
 import { KakaoMapView } from "../../map/components/KakaoMapView";
 import { MapBackButton } from "../components/MapBackButton";
 import { MissingDestination } from "../components/MissingDestination";
 import { RouteComparisonSheet } from "../components/RouteComparisonSheet";
-import { ctaStyles } from "../components/RouteCta.styles";
+import { mapHeaderStyles, mapSheetStyles } from "../components/MapChrome.styles";
 import { styles } from "./RouteComparisonScreen.styles";
 import { useSheetInset } from "../../common/hooks/useSheetInset";
 import type { SheetInset } from "../../common/hooks/useSheetInset";
@@ -29,7 +30,9 @@ import { useRoutePreview } from "../hooks/useRoutePreview";
 import type { RoutePreview } from "../hooks/useRoutePreview";
 import { useSafeRoutes } from "../hooks/useSafeRoutes";
 import type { SafeRoutes } from "../hooks/useSafeRoutes";
-import { canRequestRouteTo, comparisonEndpointsOf, routeCardsOf, routeSheetOf } from "../services/routeComparison";
+import {
+  canRequestRouteTo, comparisonOriginTextOf, destinationNameOf, routeCardsOf, routeSheetOf
+} from "../services/routeComparison";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import type { UserLocation } from "../../common/types/types";
 import { ROUTE_COMPARISON_MAP_LEVEL, RouteComparisonLabel } from "../enums/routeComparison";
@@ -65,13 +68,7 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
     return (
       <MissingDestination
         action={
-          <Pressable
-            onPress={searchDestination}
-            accessibilityRole="button"
-            style={({ pressed }: PressableStateCallbackType) => [ctaStyles.cta, pressed && styles.pressed]}
-          >
-            <Text style={ctaStyles.ctaText}>{RouteComparisonLabel.SEARCH_DESTINATION}</Text>
-          </Pressable>
+          <Button label={RouteComparisonLabel.SEARCH_DESTINATION} onPress={(): void => void searchDestination()} />
         }
       />
     );
@@ -89,37 +86,41 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
         fitPathBottomInset={sheetHeight}
         style={styles.map}
       />
-      <SafeAreaView pointerEvents="box-none" style={styles.headerSafe} edges={["top"]}>
-        {!markerCard.isOpen && (
-          <View style={styles.header}>
+      <SafeAreaView pointerEvents="box-none" style={mapHeaderStyles.safe} edges={["top"]}>
+        {markerCard.isOpen ? null : (
+          <View style={mapHeaderStyles.card}>
             <MapBackButton onPress={navigation.goBack} />
-            <Pressable onPress={changeDestination} accessibilityRole="button" style={styles.endpointPill}>
-              <Text style={styles.endpointText} numberOfLines={1}>
-                {comparisonEndpointsOf(originState, destination)}
-              </Text>
+            <Pressable
+              onPress={changeDestination}
+              accessibilityRole="button"
+              style={({ pressed }: PressableStateCallbackType) => [styles.endpoints, pressed ? styles.pressed : null]}
+            >
+              <View style={mapHeaderStyles.body}>
+                <Text style={mapHeaderStyles.caption} numberOfLines={1}>{comparisonOriginTextOf(originState)}</Text>
+                <Text style={mapHeaderStyles.title} numberOfLines={1}>{destinationNameOf(destination)}</Text>
+              </View>
               <Text style={styles.endpointEdit}>{RouteComparisonLabel.CHANGE}</Text>
             </Pressable>
           </View>
         )}
       </SafeAreaView>
-      <View pointerEvents="box-none" style={styles.sheetSafe}>
-        <View
-          style={[styles.sheet, { paddingBottom: spacing(4) + insets.bottom }]}
-          onLayout={measureSheet}
-        >
-          <View style={styles.handle} />
-          <ScrollView contentContainerStyle={styles.sheetContent} showsVerticalScrollIndicator={false}>
+      <View pointerEvents="box-none" style={mapSheetStyles.dock}>
+        <SafeAreaView style={[mapSheetStyles.sheet, styles.sheet]} edges={["bottom"]} onLayout={measureSheet}>
+          <View style={mapSheetStyles.handle} />
+          <ScrollView contentContainerStyle={mapSheetStyles.content} showsVerticalScrollIndicator={false}>
             <RouteComparisonSheet
               sheet={routeSheetOf(originState, isRoutesLoading, routeOptions, routesError, canRetry)}
               routeCards={routeCardsOf(routeOptions, previewRoute)}
+              previewRoute={previewRoute}
               requestOrigin={requestOrigin}
               pickOrigin={pickOrigin}
+              changeDestination={changeDestination}
               reload={reload}
               selectPreviewType={selectPreviewType}
               selectRoute={selectRoute}
             />
           </ScrollView>
-        </View>
+        </SafeAreaView>
       </View>
     </View>
   );

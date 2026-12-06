@@ -1,17 +1,17 @@
 import { spacing } from "../../common/lib/theme";
 import type { ReactElement } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
-import type { PressableStateCallbackType } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import type { EdgeInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { Button } from "../../common/components/Button";
 import { KakaoMapView } from "../../map/components/KakaoMapView";
 import { MapBackButton } from "../components/MapBackButton";
+import { mapHeaderStyles, mapSheetStyles } from "../components/MapChrome.styles";
 import { RouteSafetySpotSummary } from "../components/RouteSafetySpotSummary";
 import { styles } from "./RouteDetailScreen.styles";
 import { ROUTE_DETAIL_MAP_LEVEL, RouteDetailLabel } from "../enums/routeDetail";
 import { RouteScoreLabel, scorePointsOf } from "../enums/routeScore";
-import { RouteTextSymbol } from "../enums/routeText";
 import { useSheetInset } from "../../common/hooks/useSheetInset";
 import type { SheetInset } from "../../common/hooks/useSheetInset";
 import { useMarkerCard } from "../hooks/useMarkerCard";
@@ -45,39 +45,33 @@ export function RouteDetailScreen({ navigation, route }: Props): ReactElement {
         style={styles.map}
       />
 
-      <SafeAreaView pointerEvents="box-none" style={styles.headerSafe} edges={["top"]}>
-        {!markerCard.isOpen && (
-          <View style={styles.header}>
+      <SafeAreaView pointerEvents="box-none" style={mapHeaderStyles.safe} edges={["top"]}>
+        {markerCard.isOpen ? null : (
+          <View style={[mapHeaderStyles.card, mapHeaderStyles.backOnlyCard]}>
             <MapBackButton onPress={navigation.goBack} />
           </View>
         )}
       </SafeAreaView>
 
-      <View pointerEvents="box-none" style={styles.sheetSafe}>
-        <View
-          style={[styles.sheet, { paddingBottom: spacing(4) + insets.bottom }]}
-          onLayout={measureSheet}
-        >
-          <View style={styles.handle} />
-          <ScrollView
-            contentContainerStyle={styles.sheetContent}
-            showsVerticalScrollIndicator={false}
-          >
-            <Text style={styles.endpointText} numberOfLines={1}>{endpoints}</Text>
-
-            <View style={styles.titleRow}>
-              <Text style={styles.routeName}>{option.name}</Text>
-              <Text style={styles.routeMeta}>
-                <Text style={styles.routeTime}>{option.time}</Text>{RouteTextSymbol.SEPARATOR}{option.dist}
-              </Text>
+      <View pointerEvents="box-none" style={mapSheetStyles.dock}>
+        <SafeAreaView style={[mapSheetStyles.sheet, styles.sheet]} edges={["bottom"]} onLayout={measureSheet}>
+          <View style={mapSheetStyles.handle} />
+          <ScrollView contentContainerStyle={mapSheetStyles.content} showsVerticalScrollIndicator={false}>
+            <View>
+              <Text style={styles.endpointText} numberOfLines={1}>{endpoints}</Text>
+              <View style={styles.titleRow}>
+                <Text style={styles.routeName} numberOfLines={1}>{option.name}</Text>
+                <Text style={styles.routeDist}>{option.dist}</Text>
+                <Text style={styles.routeTime}>{option.time}</Text>
+              </View>
             </View>
 
-            {hasScore && (
+            {hasScore ? (
               <View style={styles.scoreBadge}>
                 <Text style={styles.scoreBadgeLabel}>{RouteScoreLabel.TITLE}</Text>
                 <Text style={styles.scoreBadgeValue}>{scorePointsOf(option.score)}</Text>
               </View>
-            )}
+            ) : null}
 
             <RouteSafetySpotSummary
               counts={safetySpotSummary.counts}
@@ -87,15 +81,9 @@ export function RouteDetailScreen({ navigation, route }: Props): ReactElement {
               sourceText={safetySpotSummary.sourceText}
             />
 
-            <Pressable
-              onPress={startNavigation}
-              accessibilityRole="button"
-              style={({ pressed }: PressableStateCallbackType) => [styles.startButton, pressed && styles.pressed]}
-            >
-              <Text style={styles.startButtonText}>{RouteDetailLabel.START}</Text>
-            </Pressable>
+            <Button label={RouteDetailLabel.START} onPress={startNavigation} />
           </ScrollView>
-        </View>
+        </SafeAreaView>
       </View>
     </View>
   );

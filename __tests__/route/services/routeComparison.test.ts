@@ -1,6 +1,9 @@
-import { RouteType } from "../../../src/common/enums/route";
-import type { RouteOption } from "../../../src/common/types/types";
-import { canRequestRouteTo, pickPreviewRoute, routeCardsOf } from "../../../src/route/services/routeComparison";
+import { OriginSource, RouteType } from "../../../src/common/enums/route";
+import type { RouteOption, RouteOrigin } from "../../../src/common/types/types";
+import { OriginLabel, OriginStatus } from "../../../src/route/enums/origin";
+import {
+  canRequestRouteTo, comparisonOriginTextOf, pickPreviewRoute, routeCardsOf
+} from "../../../src/route/services/routeComparison";
 import type { RouteCard } from "../../../src/route/types/routeComparison";
 
 function routeOf(id: string, type: RouteType): RouteOption {
@@ -39,5 +42,20 @@ describe("경로를 요청할 수 있는 목적지인지", () => {
       .toBe(false);
     expect(canRequestRouteTo({ isSelected: true, destination: { name: "집", address: "", lat: 37.5, lng: 127 } }))
       .toBe(true);
+  });
+});
+
+describe("경로 비교 화면 표시", () => {
+  it("안심 경로에만 추천 표시를 붙인다", () => {
+    const cards: RouteCard[] = routeCardsOf([SAFE, routeOf("fast", RouteType.FAST)], { hasRoute: false });
+
+    expect(cards.map((card: RouteCard): boolean => card.isRecommended)).toEqual([true, false]);
+  });
+
+  it("출발지가 정해졌을 때만 '에서'를 붙인다", () => {
+    const origin: RouteOrigin = { source: OriginSource.CHOSEN, position: { lat: 37.6, lng: 127.1 }, name: "서울역" };
+
+    expect(comparisonOriginTextOf({ status: OriginStatus.READY, origin })).toBe("서울역에서");
+    expect(comparisonOriginTextOf({ status: OriginStatus.LOCATING })).toBe(OriginLabel.NOT_READY);
   });
 });

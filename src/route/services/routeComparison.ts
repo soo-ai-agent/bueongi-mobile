@@ -1,16 +1,14 @@
 import type { RouteOption } from "../../common/types/types";
-import type { RouteType } from "../../common/enums/route";
+import { RouteType } from "../../common/enums/route";
 import type { DestinationSelection } from "../../place/types/place";
 import { RouteSearchUnavailableError } from "../api/routes";
 import { OriginStatus } from "../enums/origin";
-import { RouteSheetStatus } from "../enums/routeComparison";
+import { originFromOf, RouteSheetStatus } from "../enums/routeComparison";
 import { RouteSearchMessages } from "../enums/routeSearch";
-import { endpointsOf } from "../enums/routeText";
 import { originLabelOf } from "../lib/origin";
 import { hasValidCoordinates } from "../lib/pathGeometry";
 import type { OriginState } from "../types/origin";
 import type { PreviewRoute, RouteCard, RouteSheet } from "../types/routeComparison";
-import type { SafetySpotCount } from "../types/safetySpot";
 import { hasSafetyScore } from "./routeScore";
 import { countSafetySpots } from "./safetySpotCounts";
 
@@ -22,8 +20,9 @@ export function destinationNameOf(destination: DestinationSelection): string {
   return destination.isSelected ? destination.destination.name : "";
 }
 
-export function comparisonEndpointsOf(originState: OriginState, destination: DestinationSelection): string {
-  return endpointsOf(originLabelOf(originState), destinationNameOf(destination));
+export function comparisonOriginTextOf(originState: OriginState): string {
+  const originLabel: string = originLabelOf(originState);
+  return originState.status === OriginStatus.READY ? originFromOf(originLabel) : originLabel;
 }
 
 export function pickPreviewRoute(routeOptions: RouteOption[], previewType: RouteType): PreviewRoute {
@@ -90,8 +89,9 @@ function routeCardOf(option: RouteOption, previewRoute: PreviewRoute): RouteCard
   return {
     option,
     isActive: previewRoute.hasRoute && option.id === previewRoute.route.id,
+    isRecommended: option.type === RouteType.SAFE,
     hasScore: hasSafetyScore(option),
-    safetySpots: countSafetySpots(option.markers).filter((spot: SafetySpotCount): boolean => spot.count > 0),
+    safetySpots: countSafetySpots(option.markers),
   };
 }
 

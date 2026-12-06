@@ -1,7 +1,5 @@
 export const ROUTE_DETAIL_MAP_LEVEL: number = 3;
 
-const NOTE_PREFIX: string = "ⓘ ";
-
 export enum RouteDetailLabel {
   START = "안심귀가 시작",
   SPOTS_TITLE = "경로 주변 안심 시설",
@@ -10,10 +8,6 @@ export enum RouteDetailLabel {
 
 export function spotTotalOf(total: number): string {
   return `총 ${total}개`;
-}
-
-export function noteOf(text: string): string {
-  return `${NOTE_PREFIX}${text}`;
 }
 
 export function unscoredItemsNoticeOf(labels: string[]): string {

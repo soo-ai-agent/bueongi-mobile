@@ -1,78 +1,112 @@
 import type { ReactElement } from "react";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
-import type { PressableStateCallbackType } from "react-native";
+import { Text, View } from "react-native";
+import { Button } from "../../common/components/Button";
+import { Icon } from "../../common/components/Icon";
+import { OwlSprite } from "../../common/components/OwlSprite";
+import { ButtonVariant } from "../../common/enums/button";
+import { IconName } from "../../common/enums/icon";
 import type { RouteType } from "../../common/enums/route";
 import { colors } from "../../common/lib/theme";
 import type { RouteOption } from "../../common/types/types";
-import { RouteComparisonLabel, RouteSheetStatus } from "../enums/routeComparison";
-import type { RouteCard, RouteSheet } from "../types/routeComparison";
+import { openDetailLabelOf, RouteComparisonLabel, RouteSheetStatus } from "../enums/routeComparison";
+import type { PreviewRoute, RouteCard, RouteSheet } from "../types/routeComparison";
+import { mapSheetStyles } from "./MapChrome.styles";
 import { RouteOptionCard } from "./RouteOptionCard";
 import { RouteScoreNote } from "./RouteScoreNote";
-import { ctaStyles } from "./RouteCta.styles";
-import { styles } from "./RouteComparisonSheet.styles";
+import { FAILED_ICON_SIZE, styles } from "./RouteComparisonSheet.styles";
 
 interface Props {
   sheet: RouteSheet;
   routeCards: RouteCard[];
+  previewRoute: PreviewRoute;
   requestOrigin: () => Promise<void>;
   pickOrigin: () => void;
+  changeDestination: () => void;
   reload: () => void;
   selectPreviewType: (routeType: RouteType) => void;
   selectRoute: (option: RouteOption) => Promise<void>;
 }
 
+const SKELETON_CARD: ReactElement = (
+  <View style={styles.skeletonCard}>
+    <View style={styles.skeletonHeader}>
+      <View style={styles.skeletonName} />
+      <View style={styles.skeletonTime} />
+    </View>
+    <View style={styles.skeletonSpots} />
+  </View>
+);
+
+const LOADING_BODY: ReactElement = (
+  <>
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.cards}>
+      {SKELETON_CARD}
+      {SKELETON_CARD}
+      {SKELETON_CARD}
+    </View>
+    <View style={styles.loadingCta}>
+      <Text style={styles.loadingCtaText}>{RouteComparisonLabel.LOADING_CTA}</Text>
+    </View>
+  </>
+);
+
+const FAILED_ICON: ReactElement = (
+  <View style={styles.failedIcon}>
+    <Icon name={IconName.WALK} size={FAILED_ICON_SIZE} color={colors.primary} />
+  </View>
+);
+
 export function RouteComparisonSheet({
-  sheet, routeCards, requestOrigin, pickOrigin, reload, selectPreviewType, selectRoute
+  sheet, routeCards, previewRoute, requestOrigin, pickOrigin, changeDestination, reload, selectPreviewType,
+  selectRoute
 }: Props): ReactElement {
   switch (sheet.status) {
     case RouteSheetStatus.ORIGIN_NEEDED:
       return (
-        <View style={styles.originCard}>
-          <Text style={styles.originTitle}>{RouteComparisonLabel.ORIGIN_TITLE}</Text>
-          <Text style={styles.originDesc}>{RouteComparisonLabel.ORIGIN_DESCRIPTION}</Text>
-          {sheet.errorMessage !== "" && <Text style={styles.errorText}>{sheet.errorMessage}</Text>}
-          <Pressable
-            onPress={requestOrigin}
-            disabled={sheet.isLocating}
-            accessibilityRole="button"
-            style={({ pressed }: PressableStateCallbackType) => [
-              ctaStyles.cta,
-              pressed && styles.pressed,
-              sheet.isLocating && styles.ctaDisabled,
-            ]}
-          >
-            {sheet.isLocating ? (
-              <ActivityIndicator size="small" color={colors.primaryInk} />
-            ) : (
-              <Text style={ctaStyles.ctaText}>{RouteComparisonLabel.REQUEST_ORIGIN}</Text>
-            )}
-          </Pressable>
-          <Pressable onPress={pickOrigin} accessibilityRole="button" style={styles.linkButton}>
-            <Text style={styles.linkText}>{RouteComparisonLabel.PICK_ORIGIN}</Text>
-          </Pressable>
-        </View>
+        <>
+          <View style={styles.textBlock}>
+            <Text style={mapSheetStyles.title}>{RouteComparisonLabel.ORIGIN_TITLE}</Text>
+            <Text style={styles.description}>{RouteComparisonLabel.ORIGIN_DESCRIPTION}</Text>
+            {sheet.errorMessage === "" ? null : <Text style={styles.errorText}>{sheet.errorMessage}</Text>}
+          </View>
+          <View style={styles.buttons}>
+            <Button
+              label={sheet.isLocating ? RouteComparisonLabel.LOCATING : RouteComparisonLabel.REQUEST_ORIGIN}
+              onPress={(): void => void requestOrigin()}
+              disabled={sheet.isLocating}
+            />
+            <Button label={RouteComparisonLabel.PICK_ORIGIN} variant={ButtonVariant.TEXT} onPress={pickOrigin} />
+          </View>
+        </>
       );
     case RouteSheetStatus.LOADING:
       return (
-        <View style={styles.loadingRow}>
-          <ActivityIndicator size="small" color={colors.blue} />
-          <Text style={styles.loadingText}>{RouteComparisonLabel.LOADING}</Text>
-        </View>
+        <>
+          <View accessibilityRole="progressbar" style={styles.loadingHead}>
+            <OwlSprite style={styles.owl} active />
+            <View style={styles.loadingTexts}>
+              <Text style={mapSheetStyles.title}>{RouteComparisonLabel.LOADING_TITLE}</Text>
+              <Text style={styles.loadingDescription}>{RouteComparisonLabel.LOADING_DESCRIPTION}</Text>
+            </View>
+          </View>
+          {LOADING_BODY}
+        </>
       );
     case RouteSheetStatus.FAILED:
       return (
-        <View style={styles.errorBox}>
-          <Text style={styles.errorBoxText}>{sheet.message}</Text>
-          {sheet.canRetry && (
-            <Pressable
-              onPress={reload}
-              accessibilityRole="button"
-              style={({ pressed }: PressableStateCallbackType) => [styles.retryButton, pressed && styles.pressed]}
-            >
-              <Text style={styles.retryButtonText}>{RouteComparisonLabel.RETRY}</Text>
-            </Pressable>
-          )}
-        </View>
+        <>
+          <View accessibilityRole="alert" style={styles.textBlock}>
+            {FAILED_ICON}
+            <Text style={mapSheetStyles.title}>{RouteComparisonLabel.FAILED_TITLE}</Text>
+            <Text style={styles.description}>{sheet.message}</Text>
+          </View>
+          <View style={styles.buttons}>
+            <Button label={RouteComparisonLabel.SEARCH_AGAIN} onPress={changeDestination} />
+            {sheet.canRetry ? (
+              <Button label={RouteComparisonLabel.RETRY} variant={ButtonVariant.SECONDARY} onPress={reload} />
+            ) : null}
+          </View>
+        </>
       );
     case RouteSheetStatus.ROUTES: {
       const cards: ReactElement[] = [];
@@ -82,17 +116,24 @@ export function RouteComparisonSheet({
             key={card.option.id}
             option={card.option}
             isActive={card.isActive}
+            isRecommended={card.isRecommended}
             hasScore={card.hasScore}
             safetySpots={card.safetySpots}
             onPreview={() => selectPreviewType(card.option.type)}
-            onOpenDetail={() => selectRoute(card.option)}
           />,
         );
       }
       return (
         <>
+          <Text style={mapSheetStyles.title}>{RouteComparisonLabel.SHEET_TITLE}</Text>
           <RouteScoreNote />
-          {cards}
+          <View accessibilityRole="radiogroup" style={styles.cards}>{cards}</View>
+          {previewRoute.hasRoute ? (
+            <Button
+              label={openDetailLabelOf(previewRoute.route.name)}
+              onPress={(): void => void selectRoute(previewRoute.route)}
+            />
+          ) : null}
         </>
       );
     }
