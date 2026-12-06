@@ -1,0 +1,17 @@
+import { StyleSheet } from "react-native";
+import { colors, fontSize, radius, spacing } from "../lib/theme";
+
+export const styles = StyleSheet.create({
+  scrim: {
+    flex: 1, backgroundColor: colors.scrim, alignItems: "center", justifyContent: "center", padding: spacing(5)
+  },
+  dialog: {
+    width: "100%", maxWidth: 360, backgroundColor: colors.sheet, borderRadius: radius.xl, padding: spacing(6),
+    gap: spacing(5), shadowColor: colors.shadow, shadowOpacity: 0.6, shadowRadius: 40,
+    shadowOffset: { width: 0, height: 16 }, elevation: 24
+  },
+  texts: { gap: spacing(2) },
+  title: { color: colors.text, fontSize: fontSize.title, lineHeight: 30, fontWeight: "700" },
+  body: { color: colors.textDim, fontSize: fontSize.body, lineHeight: 22 },
+  actions: { gap: 10 },
+});

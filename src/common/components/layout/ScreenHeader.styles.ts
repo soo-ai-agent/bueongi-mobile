@@ -1,17 +1,17 @@
 import { StyleSheet } from "react-native";
-import { colors, spacing } from "../../lib/theme";
+import { colors, fontSize, PRESSED_OPACITY, radius, spacing, TOUCH_TARGET } from "../../lib/theme";
+
+export const BACK_ICON_SIZE: number = 24;
 
 export const styles = StyleSheet.create({
   header: {
-    paddingHorizontal: spacing(4), paddingVertical: spacing(4), flexDirection: "row",
-    alignItems: "center", justifyContent: "space-between", borderBottomWidth: 1,
-    borderBottomColor: colors.border
+    paddingHorizontal: spacing(3), paddingVertical: spacing(2), flexDirection: "row",
+    alignItems: "center", justifyContent: "space-between"
   },
   headerButton: {
-    width: 40, height: 40, alignItems: "center", justifyContent: "center"
+    width: TOUCH_TARGET, height: TOUCH_TARGET, borderRadius: radius.sm, alignItems: "center",
+    justifyContent: "center"
   },
-  headerButtonText: {
-    color: colors.textSoft, fontSize: 32, lineHeight: 32, fontWeight: "600"
-  },
-  headerTitle: { color: colors.text, fontSize: 18, fontWeight: "700" },
+  headerTitle: { color: colors.text, fontSize: fontSize.heading, fontWeight: "700" },
+  pressed: { opacity: PRESSED_OPACITY },
 });

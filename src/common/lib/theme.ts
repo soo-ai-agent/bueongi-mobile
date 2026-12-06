@@ -7,51 +7,108 @@ export interface Colors {
   textMuted: string;
   panelSoft: string;
   panel: string;
+  panelInner: string;
   border: string;
+  outline: string;
   bgElevated: string;
+  sheet: string;
   bg: string;
+  mapBase: string;
+  adBand: string;
+  adBandBorder: string;
   black: string;
+  shadow: string;
   primarySoft: string;
   primaryLight: string;
   primary: string;
   primaryDeep: string;
   primaryInk: string;
+  primaryInkSoft: string;
+  primaryTint: string;
+  primaryBorder: string;
+  onPrimaryTint: string;
   amberSoft: string;
   amberLight: string;
   amber: string;
   amberDeep: string;
   amberInk: string;
+  amberTint: string;
   dangerSoft: string;
   dangerBorder: string;
   danger: string;
   dangerDeep: string;
+  dangerTint: string;
+  dangerText: string;
   blue: string;
+  blueDeep: string;
+  blueTint: string;
+  blueBorder: string;
   rose: string;
+  success: string;
+  successSoft: string;
+  purple: string;
+  markerFill: string;
+  mapSurface: string;
+  scrim: string;
+  onColorTint: string;
 }
 
 export const colors: Colors = {
-  white: "#ffffff", text: "#f8fafc", textLight: "#e2e8f0", textSoft: "#cbd5e1", textDim: "#94a3b8",
-  textMuted: "#64748b",
-  panelSoft: "#475569", panel: "#334155", border: "#334155", bgElevated: "#1e293b", bg: "#0f172a", black: "#000000",
-  primarySoft: "#d1fae5", primaryLight: "#6ee7b7", primary: "#10b981", primaryDeep: "#064e3b", primaryInk: "#052e2b",
-  amberSoft: "#fef3c7", amberLight: "#fcd34d", amber: "#fbbf24", amberDeep: "#78350f", amberInk: "#451a03",
-  dangerSoft: "#fee2e2", dangerBorder: "#fca5a5", danger: "#ef4444", dangerDeep: "#7f1d1d",
-  blue: "#60a5fa", rose: "#fb7185"
+  white: "#FFFFFF", text: "#F6F1FF", textLight: "#E4DEF7", textSoft: "#E4DEF7", textDim: "#B9B0D9",
+  textMuted: "#8E85B5",
+  panelSoft: "#3A3263", panel: "#2C2550", panelInner: "#241E44", border: "#3A3263", outline: "#4A4178",
+  bgElevated: "#211B3D", sheet: "#1E1838", bg: "#15112A", mapBase: "#191430",
+  adBand: "#0F0C1F", adBandBorder: "#2A2350", black: "#000000", shadow: "#080514",
+  primarySoft: "#FDEDE2", primaryLight: "#FDCC4C", primary: "#FDCC4C", primaryDeep: "#2A2140",
+  primaryInk: "#241A05", primaryInkSoft: "#4A3A0E",
+  primaryTint: "rgba(253, 204, 76, 0.22)", primaryBorder: "rgba(253, 204, 76, 0.55)",
+  onPrimaryTint: "rgba(36, 26, 5, 0.1)",
+  amberSoft: "#fef3c7", amberLight: "#fbbf24", amber: "#f59e0b", amberDeep: "#78350f", amberInk: "#451a03",
+  amberTint: "rgba(245, 158, 11, 0.15)",
+  dangerSoft: "#fee2e2", dangerBorder: "#FF6B5B", danger: "#D93A2B", dangerDeep: "#7f1d1d",
+  dangerTint: "rgba(217, 58, 43, 0.18)", dangerText: "#FF8A7A",
+  blue: "#60a5fa", blueDeep: "#3b82f6", blueTint: "rgba(96, 165, 250, 0.12)",
+  blueBorder: "rgba(96, 165, 250, 0.4)",
+  rose: "#f87171", success: "#34d399", successSoft: "#7FD6A8", purple: "#a78bfa", markerFill: "#FDEDE2",
+  mapSurface: "rgba(33, 27, 61, 0.94)", scrim: "rgba(8, 5, 20, 0.7)", onColorTint: "rgba(255, 255, 255, 0.2)"
 };
 
 export interface Radius {
   sm: number;
   md: number;
   lg: number;
+  xl: number;
   full: number;
 }
 
 export const radius: Radius = {
-  sm: 8, md: 16, lg: 24, full: 999
+  sm: 12, md: 16, lg: 20, xl: 24, full: 999
 };
+
+export interface FontSize {
+  tiny: number;
+  caption: number;
+  small: number;
+  body: number;
+  label: number;
+  button: number;
+  heading: number;
+  subtitle: number;
+  title: number;
+  headline: number;
+  display: number;
+}
+
+export const fontSize: FontSize = {
+  tiny: 11, caption: 12, small: 13, body: 15, label: 16, button: 17, heading: 18, subtitle: 20, title: 22,
+  headline: 24, display: 26
+};
+
 export function spacing(step: number): number {
   return step * 4;
 }
 
+export const TOUCH_TARGET: number = 44;
+export const PRESSED_OPACITY: number = 0.85;
 export const TAB_ITEM_HEIGHT: number = 54;
 export const TAB_BAR_HEIGHT: number = TAB_ITEM_HEIGHT + spacing(1) * 2;

@@ -1,11 +1,11 @@
 import { StyleSheet } from "react-native";
-import { colors, radius, spacing } from "../../lib/theme";
+import { colors, fontSize, spacing } from "../../lib/theme";
+
+const PLACEHOLDER_RADIUS: number = 6;
 
 export const styles = StyleSheet.create({
   fullWidthBand: {
-    backgroundColor: colors.bgElevated, borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.panelSoft, borderTopLeftRadius: radius.md,
-    borderTopRightRadius: radius.md
+    backgroundColor: colors.adBand, borderTopWidth: 1, borderTopColor: colors.adBandBorder
   },
   labelRow: {
     flexDirection: "row", alignItems: "center", paddingHorizontal: spacing(3), paddingTop: 3,
@@ -16,9 +16,8 @@ export const styles = StyleSheet.create({
   },
   frame: { alignItems: "center", justifyContent: "center" },
   placeholder: {
-    height: 52, marginHorizontal: spacing(3), marginBottom: spacing(1),
-    borderStyle: "dashed", borderWidth: StyleSheet.hairlineWidth, borderColor: colors.panelSoft,
-    borderRadius: radius.md, alignItems: "center", justifyContent: "center"
+    height: 54, margin: spacing(1), borderStyle: "dashed", borderWidth: 1, borderColor: colors.outline,
+    borderRadius: PLACEHOLDER_RADIUS, alignItems: "center", justifyContent: "center"
   },
-  placeholderText: { color: colors.textMuted, fontSize: 12, fontWeight: "600" },
+  placeholderText: { color: colors.textMuted, fontSize: fontSize.caption, fontWeight: "600" },
 });

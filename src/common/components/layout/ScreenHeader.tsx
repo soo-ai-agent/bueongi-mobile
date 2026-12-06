@@ -1,12 +1,18 @@
 import type { ReactElement } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, Text, View, type PressableStateCallbackType } from "react-native";
+import { IconName } from "../../enums/icon";
 import { ScreenHeaderLabel } from "../../enums/screenHeader";
-import { styles } from "./ScreenHeader.styles";
+import { colors } from "../../lib/theme";
+import { Icon } from "../Icon";
+import { BACK_ICON_SIZE, styles } from "./ScreenHeader.styles";
 
 interface Props {
   title: string;
   onBack: () => void;
 }
+
+const BACK_ICON: ReactElement = <Icon name={IconName.BACK} size={BACK_ICON_SIZE} color={colors.text} />;
+const TITLE_BALANCER: ReactElement = <View style={styles.headerButton} />;
 
 export function ScreenHeader({ title, onBack }: Props): ReactElement {
   return (
@@ -15,12 +21,12 @@ export function ScreenHeader({ title, onBack }: Props): ReactElement {
         onPress={onBack}
         accessibilityRole="button"
         accessibilityLabel={ScreenHeaderLabel.BACK}
-        style={styles.headerButton}
+        style={({ pressed }: PressableStateCallbackType) => [styles.headerButton, pressed ? styles.pressed : null]}
       >
-        <Text style={styles.headerButtonText}>{ScreenHeaderLabel.BACK_ICON}</Text>
+        {BACK_ICON}
       </Pressable>
-      <Text style={styles.headerTitle}>{title}</Text>
-      <View style={styles.headerButton} />
+      <Text style={styles.headerTitle} accessibilityRole="header">{title}</Text>
+      {TITLE_BALANCER}
     </View>
   );
 }

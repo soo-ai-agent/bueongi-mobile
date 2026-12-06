@@ -15,9 +15,3 @@ export enum TabLabel {
   PLACES = "저장한 장소",
   ME = "내 정보",
 }
-
-export enum TabIcon {
-  HOME = "⌂",
-  PLACES = "⭐",
-  ME = "👥",
-}
