@@ -21,6 +21,8 @@ export interface RouteComparisonParams {
 // `undefined` 는 넘길 값이 없는 화면이다.
 export type RootStackParamList = {
   LocationPermission: undefined;
+  Consent: undefined;
+  AdTracking: undefined;
   Home: undefined;
   AppLegal: undefined;
   Arrived: undefined;

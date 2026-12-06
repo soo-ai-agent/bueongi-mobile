@@ -1,7 +1,6 @@
 import type { AppInfoStatus, AppUpdateRequirement } from "../enums/appInfo";
 
 export interface AppInfoValues {
-  serverVersion: string;
   updateRequirement: AppUpdateRequirement;
   ipCountryCode: string;
 }

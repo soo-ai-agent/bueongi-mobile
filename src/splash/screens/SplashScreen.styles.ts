@@ -17,12 +17,7 @@ export const styles = StyleSheet.create({
   title: {
     color: colors.text, fontSize: fontSize.hero, lineHeight: 40, fontWeight: "800", letterSpacing: -0.6
   },
-  titleFont: { fontFamily: "Jua_400Regular", fontWeight: "normal", letterSpacing: 0 },
   description: {
     color: colors.textDim, fontSize: fontSize.label, lineHeight: 24, textAlign: "center"
-  },
-  descriptionFont: { fontFamily: "GowunDodum_400Regular" },
-  version: {
-    position: "absolute", bottom: spacing(12), color: colors.textMuted, fontSize: fontSize.caption, fontWeight: "500"
   },
 });

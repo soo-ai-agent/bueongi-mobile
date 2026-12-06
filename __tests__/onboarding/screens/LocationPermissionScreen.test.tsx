@@ -11,7 +11,7 @@ jest.mock("expo-location", () => ({
 async function renderAllowButton(): Promise<ReactTestInstance> {
   let renderer: ReactTestRenderer | undefined;
   await act(async () => {
-    renderer = create(<LocationPermissionScreen onDone={() => undefined} />);
+    renderer = create(<LocationPermissionScreen onDone={() => undefined} onLater={() => undefined} />);
   });
   if (renderer === undefined) {
     throw new Error("LocationPermissionScreen 이 렌더링되지 않았다");

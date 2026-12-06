@@ -4,7 +4,7 @@ import { judgeStartup, needsLocationPermission } from "../../../src/splash/servi
 import type { AppInfoResult } from "../../../src/splash/types/appInfo";
 
 function loaded(updateRequirement: AppUpdateRequirement, ipCountryCode: string): AppInfoResult {
-  return { status: AppInfoStatus.SUCCESS, serverVersion: "1.0.0", updateRequirement, ipCountryCode };
+  return { status: AppInfoStatus.SUCCESS, updateRequirement, ipCountryCode };
 }
 const LOADING: AppInfoResult = { status: AppInfoStatus.LOADING };
 const FAILED: AppInfoResult = { status: AppInfoStatus.FAILED };

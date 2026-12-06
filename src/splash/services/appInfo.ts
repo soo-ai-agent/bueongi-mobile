@@ -4,9 +4,7 @@ import { APP_VERSION, isVersionBefore } from "../lib/appVersion";
 import type { AppInfoResult, AppInfoValues } from "../types/appInfo";
 import type { AppInfoResponseDto } from "../types/dto";
 
-const NO_APP_INFO: AppInfoValues = {
-  serverVersion: "", updateRequirement: AppUpdateRequirement.NONE, ipCountryCode: ""
-};
+const NO_APP_INFO: AppInfoValues = { updateRequirement: AppUpdateRequirement.NONE, ipCountryCode: "" };
 
 export function appInfoValuesOf(appInfo: AppInfoResult): AppInfoValues {
   if (appInfo.status === AppInfoStatus.SUCCESS) {
@@ -20,7 +18,6 @@ export async function getAppInfo(): Promise<AppInfoResult> {
     const data: AppInfoResponseDto = await requestAppInfo();
     return {
       status: AppInfoStatus.SUCCESS,
-      serverVersion: data.serverVersion ?? "",
       updateRequirement: judgeUpdateRequirement(data),
       ipCountryCode: data.ipCountryCode ?? "",
     };

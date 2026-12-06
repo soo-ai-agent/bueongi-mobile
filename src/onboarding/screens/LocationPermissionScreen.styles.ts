@@ -33,6 +33,7 @@ export const styles = StyleSheet.create({
   useTexts: { flex: 1 },
   useTitle: { color: colors.text, fontSize: fontSize.label, lineHeight: 24, fontWeight: "600" },
   useText: { color: colors.textDim, fontSize: fontSize.note, lineHeight: 21 },
+  useEmphasis: { color: colors.primary, fontWeight: "700" },
   footnote: {
     color: colors.textDim, fontSize: fontSize.small, lineHeight: 20, borderTopWidth: 1,
     borderTopColor: colors.border, paddingTop: spacing(3)
