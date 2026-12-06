@@ -8,6 +8,7 @@ import { KakaoMapView } from "../../map/components/KakaoMapView";
 import { MapBackButton } from "../components/MapBackButton";
 import { MissingDestination } from "../components/MissingDestination";
 import { RouteComparisonSheet } from "../components/RouteComparisonSheet";
+import { ctaStyles } from "../components/RouteCta.styles";
 import { styles } from "./RouteComparisonScreen.styles";
 import { useRouteComparison } from "../hooks/useRouteComparison";
 import type { RouteComparison } from "../hooks/useRouteComparison";
@@ -34,9 +35,9 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
           <Pressable
             onPress={searchDestination}
             accessibilityRole="button"
-            style={({ pressed }: PressableStateCallbackType) => [styles.cta, pressed && styles.pressed]}
+            style={({ pressed }: PressableStateCallbackType) => [ctaStyles.cta, pressed && styles.pressed]}
           >
-            <Text style={styles.ctaText}>{RouteComparisonLabel.SEARCH_DESTINATION}</Text>
+            <Text style={ctaStyles.ctaText}>{RouteComparisonLabel.SEARCH_DESTINATION}</Text>
           </Pressable>
         }
       />

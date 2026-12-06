@@ -16,6 +16,8 @@ import type { RootStackParamList, SelectedRouteParams } from "../../common/types
 import { EmergencySheet } from "../components/EmergencySheet";
 import { Confirm112Modal } from "../components/Confirm112Modal";
 import { useKeepScreenAwake } from "../hooks/useKeepScreenAwake";
+import { useEndOnce } from "../hooks/useEndOnce";
+import type { EndOnce } from "../hooks/useEndOnce";
 import { useNavigationExit } from "../hooks/useNavigationExit";
 import type { NavigationExit } from "../hooks/useNavigationExit";
 import { useRouteProgress } from "../hooks/useRouteProgress";
@@ -65,10 +67,11 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
   }: LateArrivalCardState = useLateArrivalCard({
     arrivalDueAtMs, destinationName: destination.name, shareUrl
   });
+  const endOnce: EndOnce = useEndOnce(endShareSession);
   const { confirmArrived }: ArrivalDetection = useArrivalDetection({
     livePosition,
     destination,
-    endShareSession,
+    endOnce,
     onArrived: () => navigation.replace("Arrived", { destinationName: destination.name }),
   });
   const banners: NavigationBanner[] = useNavigationBanners(shareStatus, hasRerouteFailed);
@@ -80,7 +83,7 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
 
   useKeepScreenAwake();
   const { confirmExit }: NavigationExit = useNavigationExit(
-    endShareSession,
+    endOnce,
     () => navigation.reset({ index: 0, routes: [{ name: "Home" }] }),
   );
 

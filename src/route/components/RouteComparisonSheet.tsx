@@ -8,6 +8,7 @@ import { RouteComparisonLabel, RouteSheetStatus } from "../enums/routeComparison
 import type { RouteCard, RouteSheet } from "../types/routeComparison";
 import { RouteOptionCard } from "./RouteOptionCard";
 import { RouteScoreNote } from "./RouteScoreNote";
+import { ctaStyles } from "./RouteCta.styles";
 import { styles } from "./RouteComparisonSheet.styles";
 
 interface Props {
@@ -35,7 +36,7 @@ export function RouteComparisonSheet({
             disabled={sheet.isLocating}
             accessibilityRole="button"
             style={({ pressed }: PressableStateCallbackType) => [
-              styles.cta,
+              ctaStyles.cta,
               pressed && styles.pressed,
               sheet.isLocating && styles.ctaDisabled,
             ]}
@@ -43,7 +44,7 @@ export function RouteComparisonSheet({
             {sheet.isLocating ? (
               <ActivityIndicator size="small" color={colors.primaryInk} />
             ) : (
-              <Text style={styles.ctaText}>{RouteComparisonLabel.REQUEST_ORIGIN}</Text>
+              <Text style={ctaStyles.ctaText}>{RouteComparisonLabel.REQUEST_ORIGIN}</Text>
             )}
           </Pressable>
           <Pressable onPress={pickOrigin} accessibilityRole="button" style={styles.linkButton}>

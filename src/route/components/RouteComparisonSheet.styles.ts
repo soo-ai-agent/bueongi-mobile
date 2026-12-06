@@ -27,12 +27,7 @@ export const styles = StyleSheet.create({
     paddingVertical: spacing(3)
   },
   retryButtonText: { color: colors.white, fontSize: 14, fontWeight: "700" },
-  cta: {
-    width: "100%", height: 52, backgroundColor: colors.primary, borderRadius: radius.md,
-    alignItems: "center", justifyContent: "center", marginTop: spacing(2)
-  },
   ctaDisabled: { opacity: 0.6 },
-  ctaText: { color: colors.primaryInk, fontSize: 16, fontWeight: "800" },
   pressed: { opacity: 0.85 },
   linkButton: { alignItems: "center", paddingVertical: spacing(2) },
   linkText: {

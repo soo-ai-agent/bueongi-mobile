@@ -5,13 +5,14 @@ import type { NativeEventSubscription } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { notify } from "../../common/lib/notify";
 import { preloadInterstitial, showInterstitial } from "../lib/interstitial";
+import type { EndOnce } from "./useEndOnce";
 import { NavigationExitMessages } from "../enums/navigation";
 
 export interface NavigationExit {
   confirmExit: () => void;
 }
 
-export function useNavigationExit(endShareSession: () => void, goHome: () => void): NavigationExit {
+export function useNavigationExit(endOnce: EndOnce, goHome: () => void): NavigationExit {
   const goHomeRef: RefObject<() => void> = useRef<() => void>(goHome);
   goHomeRef.current = goHome;
 
@@ -28,12 +29,13 @@ export function useNavigationExit(endShareSession: () => void, goHome: () => voi
       isDestructive: true,
     }).then((isConfirmed) => {
       if (isConfirmed) {
-        endShareSession();
-        showInterstitial();
-        goHomeRef.current();
+        endOnce(() => {
+          showInterstitial();
+          goHomeRef.current();
+        });
       }
     });
-  }, [endShareSession]);
+  }, [endOnce]);
 
   useFocusEffect(
     useCallback(() => {

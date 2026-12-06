@@ -1,17 +1,25 @@
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import type { LatLng } from "../../../src/common/types/types";
+import { useEndOnce } from "../../../src/route/hooks/useEndOnce";
+import type { EndOnce } from "../../../src/route/hooks/useEndOnce";
 import { useArrivalDetection } from "../../../src/route/hooks/useArrivalDetection";
 
 const DESTINATION: LatLng = { lat: 37.4979, lng: 127.0276 };
 
-const endShareSession = (): void => {};
+let endedCalls: number = 0;
+let endOnce: EndOnce = (): void => {};
+
+const endShareSession = (): void => {
+  endedCalls += 1;
+};
 
 let tree: ReactTestRenderer | undefined;
 let arrivedCalls: number = 0;
 
 function Host({ livePosition }: { livePosition: LatLng }): null {
+  endOnce = useEndOnce(endShareSession);
   useArrivalDetection({
-    livePosition, destination: DESTINATION, endShareSession,
+    livePosition, destination: DESTINATION, endOnce,
     onArrived: () => {
       arrivedCalls += 1;
     },
@@ -22,6 +30,7 @@ function Host({ livePosition }: { livePosition: LatLng }): null {
 describe("목적지 근처 도착 자동 판정", () => {
   beforeEach(() => {
     arrivedCalls = 0;
+    endedCalls = 0;
   });
 
   afterEach(() => {
@@ -58,5 +67,40 @@ describe("목적지 근처 도착 자동 판정", () => {
       tree?.update(<Host livePosition={nearby} />);
     });
     expect(arrivedCalls).toBe(0);
+  });
+
+  it("도착한 뒤에는 종료를 골라도 아무 일도 하지 않는다", () => {
+    act(() => {
+      tree = create(<Host livePosition={{ lat: 37.498, lng: 127.0276 }} />);
+    });
+    act(() => {
+      tree?.update(<Host livePosition={{ lat: 37.498, lng: 127.0277 }} />);
+    });
+    let exitCalls: number = 0;
+
+    act(() => {
+      endOnce(() => {
+        exitCalls += 1;
+      });
+    });
+
+    expect(exitCalls).toBe(0);
+    expect(endedCalls).toBe(1);
+  });
+
+  it("종료를 고른 뒤에는 목적지 근처에 있어도 도착 처리를 하지 않는다", () => {
+    act(() => {
+      tree = create(<Host livePosition={{ lat: 37.498, lng: 127.0276 }} />);
+    });
+    act(() => {
+      endOnce(() => {});
+    });
+
+    act(() => {
+      tree?.update(<Host livePosition={{ lat: 37.498, lng: 127.0277 }} />);
+    });
+
+    expect(arrivedCalls).toBe(0);
+    expect(endedCalls).toBe(1);
   });
 });

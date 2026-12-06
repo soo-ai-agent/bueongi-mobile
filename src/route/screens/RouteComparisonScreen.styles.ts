@@ -34,10 +34,5 @@ export const styles = StyleSheet.create({
   sheetContent: {
     paddingHorizontal: spacing(4), paddingTop: spacing(3), gap: spacing(3)
   },
-  cta: {
-    width: "100%", height: 52, backgroundColor: colors.primary, borderRadius: radius.md,
-    alignItems: "center", justifyContent: "center", marginTop: spacing(2)
-  },
-  ctaText: { color: colors.primaryInk, fontSize: 16, fontWeight: "800" },
   pressed: { opacity: 0.85 },
 });
