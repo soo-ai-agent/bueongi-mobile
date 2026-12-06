@@ -16,6 +16,8 @@ import { AppLegalScreen } from "../legal/screens/AppLegalScreen";
 import type { RootStackParamList } from "../common/types/navigationTypes";
 
 /** [Native Stack Navigator]
+ *  - createNativeStackNavigator 는 화면을 쌓아 이동하는 스택의 `Navigator` 와 `Screen` 컴포넌트를 만든다.
+ *    `RootStackParamList` 를 넘기면 화면 이름과 화면별 파라미터를 타입으로 검사한다.
  *  - 공식 문서: https://reactnavigation.org/docs/native-stack-navigator/
  *  - 위치 권한 분기는 조건부 화면 등록 — 조건이 바뀌면 자동 전환되므로 수동 navigate 하지 않는다.
  *    https://reactnavigation.org/docs/auth-flow/
