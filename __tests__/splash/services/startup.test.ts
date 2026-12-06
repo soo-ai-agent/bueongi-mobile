@@ -13,14 +13,14 @@ const NONE: AppUpdateRequirement = AppUpdateRequirement.NONE;
 describe("시작 상태 판정", () => {
   it.each<[string, AppInfoResult, GpsRegion, StartupState]>([
     ["서버 응답 대기", LOADING, GpsRegion.KOREA, StartupState.CONNECTING_SERVER],
-    ["서버 접속 실패", FAILED, GpsRegion.KOREA, StartupState.SERVER_UNREACHABLE],
+    ["서버 접속 실패", FAILED, GpsRegion.KOREA, StartupState.SERVER_FAILED],
     ["위치 확인 중", loaded(NONE, "KR"), GpsRegion.CHECKING, StartupState.CHECKING_LOCATION],
     ["한국에서 준비 끝", loaded(NONE, "KR"), GpsRegion.KOREA, StartupState.PASSED],
     ["권장 업데이트는 통과", loaded(AppUpdateRequirement.RECOMMEND, "KR"), GpsRegion.KOREA, StartupState.PASSED],
-    ["GPS가 해외", loaded(NONE, "KR"), GpsRegion.ABROAD, StartupState.ABROAD],
-    ["권한이 없고 IP가 해외", loaded(NONE, "JP"), GpsRegion.NO_PERMISSION, StartupState.ABROAD],
-    ["서버에 못 닿아도 GPS가 해외면 해외", FAILED, GpsRegion.ABROAD, StartupState.ABROAD],
-    ["강제 업데이트는 해외보다 먼저", loaded(AppUpdateRequirement.FORCE, "JP"), GpsRegion.ABROAD, StartupState.UPDATE_REQUIRED],
+    ["GPS가 해외", loaded(NONE, "KR"), GpsRegion.OUTSIDE_KOREA, StartupState.OUTSIDE_KOREA],
+    ["권한이 없고 IP가 해외", loaded(NONE, "JP"), GpsRegion.NO_PERMISSION, StartupState.OUTSIDE_KOREA],
+    ["서버에 못 닿아도 GPS가 해외면 해외", FAILED, GpsRegion.OUTSIDE_KOREA, StartupState.OUTSIDE_KOREA],
+    ["강제 업데이트는 해외보다 먼저", loaded(AppUpdateRequirement.FORCE, "JP"), GpsRegion.OUTSIDE_KOREA, StartupState.UPDATE_REQUIRED],
   ])("%s", (_name, appInfo, gpsRegion, expected) => {
     expect(judgeStartupState(appInfo, gpsRegion)).toBe(expected);
   });

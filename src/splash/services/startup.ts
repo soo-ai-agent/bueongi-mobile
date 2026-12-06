@@ -1,7 +1,7 @@
 import { AppInfoStatus, AppUpdateRequirement } from "../enums/appInfo";
 import { GpsRegion, StartupState } from "../enums/startup";
 import type { AppInfoResult } from "../types/appInfo";
-import { isAbroad } from "./region";
+import { isOutsideKorea } from "./region";
 
 export function updateRequirementOf(appInfo: AppInfoResult): AppUpdateRequirement {
   return appInfo.status === AppInfoStatus.SUCCESS ? appInfo.updateRequirement : AppUpdateRequirement.NONE;
@@ -13,11 +13,11 @@ export function judgeStartupState(appInfo: AppInfoResult, gpsRegion: GpsRegion):
   if (updateRequirementOf(appInfo) === AppUpdateRequirement.FORCE) {
     return StartupState.UPDATE_REQUIRED;
   }
-  if (isAbroad(gpsRegion, ipCountryCode)) {
-    return StartupState.ABROAD;
+  if (isOutsideKorea(gpsRegion, ipCountryCode)) {
+    return StartupState.OUTSIDE_KOREA;
   }
   if (appInfo.status === AppInfoStatus.FAILED) {
-    return StartupState.SERVER_UNREACHABLE;
+    return StartupState.SERVER_FAILED;
   }
   if (appInfo.status === AppInfoStatus.LOADING) {
     return StartupState.CONNECTING_SERVER;

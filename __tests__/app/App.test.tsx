@@ -197,7 +197,7 @@ describe("앱 진입 관문", () => {
     const renderer: ReactTestRenderer = await bootApp();
 
     expect(mockRouterProps).toBeUndefined();
-    expect(renderer.root.findAllByProps({ children: StartupMessages.ABROAD_TITLE }).length).toBeGreaterThan(0);
+    expect(renderer.root.findAllByProps({ children: StartupMessages.OUTSIDE_KOREA_TITLE }).length).toBeGreaterThan(0);
     expect(renderer.root.findAllByProps({ accessibilityLabel: StartupMessages.RETRY })).toHaveLength(0);
   });
 
@@ -230,7 +230,7 @@ describe("앱 진입 관문", () => {
     const renderer: ReactTestRenderer = await bootApp();
 
     expect(mockRouterProps).toBeUndefined();
-    expect(renderer.root.findAllByProps({ children: StartupMessages.ABROAD_TITLE }).length).toBeGreaterThan(0);
+    expect(renderer.root.findAllByProps({ children: StartupMessages.OUTSIDE_KOREA_TITLE }).length).toBeGreaterThan(0);
   });
 
   it("위치 권한이 없으면 위치 권한 화면부터 보여 준다", async () => {

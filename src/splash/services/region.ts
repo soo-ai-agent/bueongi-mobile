@@ -15,19 +15,19 @@ export async function checkGpsRegion(): Promise<GpsRegion> {
     setTimeout(() => resolve(GpsRegion.UNKNOWN), GPS_TIMEOUT_MS);
   });
   const located: Promise<GpsRegion> = getFreshLocation().then(
-    (location: LatLng): GpsRegion => (isInKorea(location) ? GpsRegion.KOREA : GpsRegion.ABROAD),
+    (location: LatLng): GpsRegion => (isInKorea(location) ? GpsRegion.KOREA : GpsRegion.OUTSIDE_KOREA),
     (): GpsRegion => GpsRegion.UNKNOWN,
   );
 
   return Promise.race([located, timeout]);
 }
 
-export function isAbroad(gpsRegion: GpsRegion, ipCountryCode: string): boolean {
+export function isOutsideKorea(gpsRegion: GpsRegion, ipCountryCode: string): boolean {
   switch (gpsRegion) {
     case GpsRegion.KOREA:
     case GpsRegion.CHECKING:
       return false;
-    case GpsRegion.ABROAD:
+    case GpsRegion.OUTSIDE_KOREA:
       return true;
     case GpsRegion.UNKNOWN:
     case GpsRegion.NO_PERMISSION:

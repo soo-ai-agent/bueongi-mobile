@@ -76,7 +76,7 @@ try {
 export enum GpsRegion {
   CHECKING = "CHECKING",
   KOREA = "KOREA",
-  ABROAD = "ABROAD",
+  OUTSIDE_KOREA = "OUTSIDE_KOREA",
 }
 ```
 

@@ -118,7 +118,7 @@ enum 이나 판별 유니온에 새 값이 생겼을 때 빠뜨린 분기가 컴
 ```ts
 // 피할 형태 - StartupState 에 새 값이 생기면 조용히 false 가 된다
 function isBlocked(state: StartupState): boolean {
-  return state === StartupState.ABROAD || state === StartupState.UPDATE_REQUIRED;
+  return state === StartupState.OUTSIDE_KOREA || state === StartupState.UPDATE_REQUIRED;
 }
 
 // 이렇게 쓴다 - 새 값이 생기면 이 표에서 컴파일이 멈춘다
@@ -126,8 +126,8 @@ const IS_BLOCKED: Record<StartupState, boolean> = {
   [StartupState.CONNECTING_SERVER]: false,
   [StartupState.CHECKING_LOCATION]: false,
   [StartupState.PASSED]: false,
-  [StartupState.SERVER_UNREACHABLE]: false,
-  [StartupState.ABROAD]: true,
+  [StartupState.SERVER_FAILED]: false,
+  [StartupState.OUTSIDE_KOREA]: true,
   [StartupState.UPDATE_REQUIRED]: true,
 };
 ```

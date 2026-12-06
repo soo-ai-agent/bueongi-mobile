@@ -21,13 +21,13 @@ export function SplashScreen({ onReady }: { onReady: (startup: StartupResult) =>
         늦은 밤에도 안심할 수 있도록{"\n"}밝고 안전한 귀갓길을 안내해요
       </Text>
 
-      {startupState === StartupState.ABROAD && (
-        <StartupNotice title={StartupMessages.ABROAD_TITLE} body={StartupMessages.ABROAD_BODY} />
+      {startupState === StartupState.OUTSIDE_KOREA && (
+        <StartupNotice title={StartupMessages.OUTSIDE_KOREA_TITLE} body={StartupMessages.OUTSIDE_KOREA_BODY} />
       )}
-      {startupState === StartupState.SERVER_UNREACHABLE && (
+      {startupState === StartupState.SERVER_FAILED && (
         <StartupNotice
-          title={StartupMessages.SERVER_UNREACHABLE_TITLE}
-          body={StartupMessages.SERVER_UNREACHABLE_BODY}
+          title={StartupMessages.SERVER_FAILED_TITLE}
+          body={StartupMessages.SERVER_FAILED_BODY}
         >
           <RetryButton onRetry={retry} />
         </StartupNotice>
