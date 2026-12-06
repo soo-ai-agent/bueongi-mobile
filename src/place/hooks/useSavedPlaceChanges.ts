@@ -1,16 +1,14 @@
 import { useRef } from "react";
 import type { RefObject } from "react";
 import type { SavedPlace, SavedPlaceRow, SavedPlacesOutcome } from "../types/place";
-import { notify } from "../../common/lib/notify";
-import { PlaceResultMessages, savedPlaceLimitMessage } from "../enums/place";
+import { PlaceResultMessages, SavedPlaceListStatus } from "../enums/place";
 import { applySavedPlacesOutcome, submitSavedPlaceForm } from "../services/savedPlaceForm";
-import { EMPTY_PLACE, hasSavedPlaceRoom, MAX_SAVED_PLACES, removeSavedPlace, setPlace } from "../services/savedPlaces";
+import { EMPTY_PLACE, hasSavedPlaceRoom, removeSavedPlace, setPlace } from "../services/savedPlaces";
 import type { SavedPlaceList } from "./useSavedPlaceList";
 import type { SavedPlaceFormState } from "./useSavedPlaceForm";
 
 export interface SavedPlaceChanges {
   canAdd: boolean;
-  openAddForm: () => void;
   toggleEditForm: (row: SavedPlaceRow) => void;
   submitForm: () => Promise<void>;
   removeSavedPlaceById: (savedPlaceId: string) => Promise<void>;
@@ -18,22 +16,14 @@ export interface SavedPlaceChanges {
 }
 
 export function useSavedPlaceChanges(
-  { savedPlaces, isLoaded, replaceSavedPlaces }: SavedPlaceList,
+  { savedPlaces, listStatus, replaceSavedPlaces }: SavedPlaceList,
   savedPlaceForm: SavedPlaceFormState,
 ): SavedPlaceChanges {
   const { form, openEditForm, closeForm, closeFormIfSame }: SavedPlaceFormState = savedPlaceForm;
 
   const isSubmittingRef: RefObject<boolean> = useRef<boolean>(false);
 
-  const canAdd: boolean = isLoaded && hasSavedPlaceRoom(savedPlaces.length);
-
-  const openAddForm = (): void => {
-    if (!canAdd) {
-      notify.info(savedPlaceLimitMessage(MAX_SAVED_PLACES));
-      return;
-    }
-    savedPlaceForm.openAddForm();
-  };
+  const canAdd: boolean = listStatus === SavedPlaceListStatus.LOADED && hasSavedPlaceRoom(savedPlaces.length);
 
   const toggleEditForm = (row: SavedPlaceRow): void => {
     if (row.isEditing) {
@@ -70,5 +60,5 @@ export function useSavedPlaceChanges(
     applySavedPlacesOutcome(outcome, PlaceResultMessages.CLEAR_NOT_SAVED, replaceSavedPlaces);
   };
 
-  return { canAdd, openAddForm, toggleEditForm, submitForm, removeSavedPlaceById, clearPlace };
+  return { canAdd, toggleEditForm, submitForm, removeSavedPlaceById, clearPlace };
 }

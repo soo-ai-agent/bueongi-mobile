@@ -1,3 +1,4 @@
+import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { CarriedOrigin, NativeDestination, UserLocation } from "../../common/types/types";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
@@ -9,10 +10,9 @@ export interface HomeDestinations {
   openPlaceSearch: () => void;
 }
 
-export function useHomeDestinations(
-  navigation: NativeStackNavigationProp<RootStackParamList, "Home">,
-  userLocation: UserLocation,
-): HomeDestinations {
+export function useHomeDestinations(userLocation: UserLocation): HomeDestinations {
+  const navigation: NativeStackNavigationProp<RootStackParamList> =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const origin: CarriedOrigin = toGpsOrigin(userLocation);
 
   const openRoute = (destination: NativeDestination): void => {
