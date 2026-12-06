@@ -1,6 +1,6 @@
 import { AppInfoStatus, AppUpdateRequirement } from "../../../src/splash/enums/appInfo";
 import { GpsRegion, StartupState } from "../../../src/splash/enums/startup";
-import { judgeStartupState } from "../../../src/splash/services/startup";
+import { judgeStartupState, startupResultOf } from "../../../src/splash/services/startup";
 import type { AppInfoResult } from "../../../src/splash/types/appInfo";
 
 function loaded(updateRequirement: AppUpdateRequirement, ipCountryCode: string): AppInfoResult {
@@ -24,5 +24,19 @@ describe("시작 상태 판정", () => {
       loaded(AppUpdateRequirement.FORCE, "JP"), GpsRegion.OUTSIDE_KOREA, StartupState.UPDATE_REQUIRED],
   ])("%s", (_name, appInfo, gpsRegion, expected) => {
     expect(judgeStartupState(appInfo, gpsRegion)).toBe(expected);
+  });
+});
+
+describe("시작 결과", () => {
+  it("통과했고 업데이트 안내와 최소 노출 시간이 끝나야 준비된다", () => {
+    expect(startupResultOf(StartupState.PASSED, GpsRegion.KOREA, true, true).isReady).toBe(true);
+    expect(startupResultOf(StartupState.PASSED, GpsRegion.KOREA, false, true).isReady).toBe(false);
+    expect(startupResultOf(StartupState.PASSED, GpsRegion.KOREA, true, false).isReady).toBe(false);
+    expect(startupResultOf(StartupState.CHECKING_LOCATION, GpsRegion.CHECKING, true, true).isReady).toBe(false);
+  });
+
+  it("위치 권한이 없을 때만 권한을 묻는다", () => {
+    expect(startupResultOf(StartupState.PASSED, GpsRegion.NO_PERMISSION, true, true).shouldAskLocation).toBe(true);
+    expect(startupResultOf(StartupState.PASSED, GpsRegion.KOREA, true, true).shouldAskLocation).toBe(false);
   });
 });

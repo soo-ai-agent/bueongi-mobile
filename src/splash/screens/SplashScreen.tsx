@@ -1,17 +1,50 @@
-import type { ReactElement } from "react";
+import { useCallback, useEffect, type ReactElement } from "react";
 import { Image, Text, View } from "react-native";
+import { initializeAds } from "../../common/lib/ads/admob";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
+import { warmUpLocation } from "../../common/lib/userLocationManager";
 import { RetryButton } from "../components/RetryButton";
 import { StartupNotice } from "../components/StartupNotice";
 import { StartupMessages, StartupState } from "../enums/startup";
+import { useGpsRegion, type GpsRegionCheck } from "../hooks/useGpsRegion";
+import { useLoadAppInfo, type LoadAppInfo } from "../hooks/useLoadAppInfo";
+import { useSplashDelay } from "../hooks/useSplashDelay";
 import { useSplashFonts } from "../hooks/useSplashFonts";
-import { useStartup, type Startup } from "../hooks/useStartup";
+import { useUpdateNotice } from "../hooks/useUpdateNotice";
+import { judgeStartupState, startupResultOf, updateRequirementOf } from "../services/startup";
+import { getVersionLine } from "../services/versionLine";
 import type { StartupResult } from "../types/startup";
 import { styles } from "./SplashScreen.styles";
 
 export function SplashScreen({ onReady }: { onReady: (startup: StartupResult) => void }): ReactElement {
-  const { startupState, versionLine, retry }: Startup = useStartup(onReady);
+  const { appInfo, loadAppInfo }: LoadAppInfo = useLoadAppInfo();
+  const { gpsRegion, recheckGpsRegion }: GpsRegionCheck = useGpsRegion();
+  const isSplashDelayDone: boolean = useSplashDelay();
+  const isUpdateCleared: boolean = useUpdateNotice(updateRequirementOf(appInfo));
   const hasLoadedFonts: boolean = useSplashFonts();
+
+  const startupState: StartupState = judgeStartupState(appInfo, gpsRegion);
+  const versionLine: string = getVersionLine(appInfo);
+  const { isReady, shouldAskLocation }: StartupResult =
+    startupResultOf(startupState, gpsRegion, isUpdateCleared, isSplashDelayDone);
+
+  const retry: () => void = useCallback((): void => {
+    void loadAppInfo();
+    void recheckGpsRegion();
+  }, [loadAppInfo, recheckGpsRegion]);
+
+  useEffect(() => {
+    warmUpLocation();
+    initializeAds();
+  }, []);
+
+  useEffect(retry, [retry]);
+
+  useEffect(() => {
+    if (isReady) {
+      onReady({ isReady, shouldAskLocation });
+    }
+  }, [isReady, shouldAskLocation, onReady]);
 
   return (
     <View style={styles.container}>

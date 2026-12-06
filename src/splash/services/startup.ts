@@ -1,6 +1,7 @@
 import { AppInfoStatus, AppUpdateRequirement } from "../enums/appInfo";
 import { GpsRegion, StartupState } from "../enums/startup";
 import type { AppInfoResult } from "../types/appInfo";
+import type { StartupResult } from "../types/startup";
 import { isOutsideKorea } from "./region";
 
 export function updateRequirementOf(appInfo: AppInfoResult): AppUpdateRequirement {
@@ -26,4 +27,16 @@ export function judgeStartupState(appInfo: AppInfoResult, gpsRegion: GpsRegion):
     return StartupState.CHECKING_LOCATION;
   }
   return StartupState.PASSED;
+}
+
+export function startupResultOf(
+  startupState: StartupState,
+  gpsRegion: GpsRegion,
+  isUpdateCleared: boolean,
+  isSplashDelayDone: boolean
+): StartupResult {
+  return {
+    isReady: startupState === StartupState.PASSED && isUpdateCleared && isSplashDelayDone,
+    shouldAskLocation: gpsRegion === GpsRegion.NO_PERMISSION,
+  };
 }
