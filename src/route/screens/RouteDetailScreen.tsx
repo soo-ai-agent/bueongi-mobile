@@ -2,7 +2,8 @@ import { spacing } from "../../common/lib/theme";
 import type { ReactElement } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import type { PressableStateCallbackType } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import type { EdgeInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { KakaoMapView } from "../../map/components/KakaoMapView";
 import { MapBackButton } from "../components/MapBackButton";
@@ -11,6 +12,10 @@ import { styles } from "./RouteDetailScreen.styles";
 import { ROUTE_DETAIL_MAP_LEVEL, RouteDetailLabel } from "../enums/routeDetail";
 import { RouteScoreLabel, scorePointsOf } from "../enums/routeScore";
 import { RouteTextSymbol } from "../enums/routeText";
+import { useSheetInset } from "../../common/hooks/useSheetInset";
+import type { SheetInset } from "../../common/hooks/useSheetInset";
+import { useMarkerCard } from "../hooks/useMarkerCard";
+import type { MarkerCard } from "../hooks/useMarkerCard";
 import { useRouteDetail } from "../hooks/useRouteDetail";
 import type { RouteDetail } from "../hooks/useRouteDetail";
 
@@ -19,10 +24,13 @@ import type { RootStackParamList } from "../../common/types/navigationTypes";
 type Props = NativeStackScreenProps<RootStackParamList, "RouteDetail">;
 
 export function RouteDetailScreen({ navigation, route }: Props): ReactElement {
-  const {
-    insets, sheetHeight, measureSheet, markerCard, option, origin, endpoints, mapMarkers, hasScore,
-    safetySpotSummary, startNavigation
-  }: RouteDetail = useRouteDetail(route.params, (selected) => navigation.navigate("Navigation", selected));
+  const insets: EdgeInsets = useSafeAreaInsets();
+  const { sheetHeight, measureSheet }: SheetInset = useSheetInset();
+  const markerCard: MarkerCard = useMarkerCard();
+  const { option, origin, endpoints, mapMarkers, hasScore, safetySpotSummary }: RouteDetail = useRouteDetail(
+    route.params,
+  );
+  const startNavigation = (): void => navigation.navigate("Navigation", route.params);
 
   return (
     <View style={styles.root}>

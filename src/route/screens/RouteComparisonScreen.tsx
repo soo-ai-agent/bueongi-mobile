@@ -2,7 +2,8 @@ import type { ReactElement } from "react";
 import { spacing } from "../../common/lib/theme";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import type { PressableStateCallbackType } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import type { EdgeInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { KakaoMapView } from "../../map/components/KakaoMapView";
 import { MapBackButton } from "../components/MapBackButton";
@@ -10,25 +11,56 @@ import { MissingDestination } from "../components/MissingDestination";
 import { RouteComparisonSheet } from "../components/RouteComparisonSheet";
 import { ctaStyles } from "../components/RouteCta.styles";
 import { styles } from "./RouteComparisonScreen.styles";
-import { useRouteComparison } from "../hooks/useRouteComparison";
-import type { RouteComparison } from "../hooks/useRouteComparison";
+import { useSheetInset } from "../../common/hooks/useSheetInset";
+import type { SheetInset } from "../../common/hooks/useSheetInset";
+import { useUserLocation } from "../../common/hooks/useUserLocation";
+import { useSelectedDestination } from "../../place/hooks/useSelectedDestination";
+import type { SelectedDestination } from "../../place/hooks/useSelectedDestination";
+import { useMarkerCard } from "../hooks/useMarkerCard";
+import type { MarkerCard } from "../hooks/useMarkerCard";
+import { useOriginRequest } from "../hooks/useOriginRequest";
+import type { OriginRequest } from "../hooks/useOriginRequest";
+import { useRouteComparisonActions } from "../hooks/useRouteComparisonActions";
+import type { RouteComparisonActions } from "../hooks/useRouteComparisonActions";
+import { useRoutePreview } from "../hooks/useRoutePreview";
+import type { RoutePreview } from "../hooks/useRoutePreview";
+import { useSafeRoutes } from "../hooks/useSafeRoutes";
+import type { SafeRoutes } from "../hooks/useSafeRoutes";
+import { canRequestRouteTo, comparisonEndpointsOf, routeCardsOf, routeSheetOf } from "../services/routeComparison";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
+import type { UserLocation } from "../../common/types/types";
 import { ROUTE_COMPARISON_MAP_LEVEL, RouteComparisonLabel } from "../enums/routeComparison";
 
 type Props = NativeStackScreenProps<RootStackParamList, "RouteComparison">;
 
 export function RouteComparisonScreen({ navigation, route }: Props): ReactElement {
-  const {
-    insets, markerCard, isDestinationSelected, endpoints, sheet, requestOrigin, routeCards, reload,
-    selectPreviewType, previewPath, mapCenter, sheetHeight, measureSheet, mapMarkers, selectRoute,
-    searchDestination, changeDestination, pickOrigin
-  }: RouteComparison = useRouteComparison(
-    route.params,
-    (selected) => navigation.navigate("RouteDetail", selected),
-    (params) => navigation.navigate("PlaceSearch", params),
+  const insets: EdgeInsets = useSafeAreaInsets();
+  const markerCard: MarkerCard = useMarkerCard();
+  const { sheetHeight, measureSheet }: SheetInset = useSheetInset();
+  const userLocation: UserLocation = useUserLocation();
+  const { destination, commitRecent, clearSelected }: SelectedDestination = useSelectedDestination(
+    route.params.destination,
   );
+  const { originState, requestOrigin }: OriginRequest = useOriginRequest(route.params.origin);
+  const { routeOptions, isRoutesLoading, routesError, canRetry, reload }: SafeRoutes = useSafeRoutes(
+    originState,
+    destination,
+    canRequestRouteTo(destination),
+  );
+  const { previewRoute, selectPreviewType, previewPath, mapCenter, mapMarkers }: RoutePreview = useRoutePreview(
+    routeOptions,
+    destination,
+    originState,
+    userLocation,
+  );
+  const { selectRoute, searchDestination, changeDestination, pickOrigin }: RouteComparisonActions =
+    useRouteComparisonActions({
+      originState, destination, commitRecent, clearSelected,
+      onRouteSelected: (selected) => navigation.navigate("RouteDetail", selected),
+      goToPlaceSearch: (params) => navigation.navigate("PlaceSearch", params),
+    });
 
-  if (!isDestinationSelected) {
+  if (!destination.isSelected) {
     return (
       <MissingDestination
         action={
@@ -61,7 +93,9 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
           <View style={styles.header}>
             <MapBackButton onPress={navigation.goBack} />
             <Pressable onPress={changeDestination} accessibilityRole="button" style={styles.endpointPill}>
-              <Text style={styles.endpointText} numberOfLines={1}>{endpoints}</Text>
+              <Text style={styles.endpointText} numberOfLines={1}>
+                {comparisonEndpointsOf(originState, destination)}
+              </Text>
               <Text style={styles.endpointEdit}>{RouteComparisonLabel.CHANGE}</Text>
             </Pressable>
           </View>
@@ -75,8 +109,8 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
           <View style={styles.handle} />
           <ScrollView contentContainerStyle={styles.sheetContent} showsVerticalScrollIndicator={false}>
             <RouteComparisonSheet
-              sheet={sheet}
-              routeCards={routeCards}
+              sheet={routeSheetOf(originState, isRoutesLoading, routeOptions, routesError, canRetry)}
+              routeCards={routeCardsOf(routeOptions, previewRoute)}
               requestOrigin={requestOrigin}
               pickOrigin={pickOrigin}
               reload={reload}

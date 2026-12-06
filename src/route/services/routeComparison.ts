@@ -1,14 +1,30 @@
 import type { RouteOption } from "../../common/types/types";
 import type { RouteType } from "../../common/enums/route";
+import type { DestinationSelection } from "../../place/types/place";
 import { RouteSearchUnavailableError } from "../api/routes";
 import { OriginStatus } from "../enums/origin";
 import { RouteSheetStatus } from "../enums/routeComparison";
 import { RouteSearchMessages } from "../enums/routeSearch";
+import { endpointsOf } from "../enums/routeText";
+import { originLabelOf } from "../lib/origin";
+import { hasValidCoordinates } from "../lib/pathGeometry";
 import type { OriginState } from "../types/origin";
 import type { PreviewRoute, RouteCard, RouteSheet } from "../types/routeComparison";
 import type { SafetySpotCount } from "../types/safetySpot";
 import { hasSafetyScore } from "./routeScore";
 import { countSafetySpots } from "./safetySpotCounts";
+
+export function canRequestRouteTo(destination: DestinationSelection): boolean {
+  return destination.isSelected && hasValidCoordinates(destination.destination);
+}
+
+export function destinationNameOf(destination: DestinationSelection): string {
+  return destination.isSelected ? destination.destination.name : "";
+}
+
+export function comparisonEndpointsOf(originState: OriginState, destination: DestinationSelection): string {
+  return endpointsOf(originLabelOf(originState), destinationNameOf(destination));
+}
 
 export function pickPreviewRoute(routeOptions: RouteOption[], previewType: RouteType): PreviewRoute {
   if (routeOptions.length === 0) {
@@ -46,7 +62,7 @@ export function routesErrorOf(
 export function routeSheetOf(
   originState: OriginState,
   isRoutesLoading: boolean,
-  hasRoutes: boolean,
+  routeOptions: RouteOption[],
   routesError: string,
   canRetry: boolean,
 ): RouteSheet {
@@ -59,7 +75,7 @@ export function routeSheetOf(
       if (isRoutesLoading) {
         return { status: RouteSheetStatus.LOADING };
       }
-      if (hasRoutes) {
+      if (routeOptions.length > 0) {
         return { status: RouteSheetStatus.ROUTES };
       }
       return { status: RouteSheetStatus.FAILED, message: routesError, canRetry };

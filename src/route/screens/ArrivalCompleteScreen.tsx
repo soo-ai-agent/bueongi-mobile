@@ -4,6 +4,8 @@ import type { PressableStateCallbackType } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
+import { usePrimaryGuardian } from "../../emergency/hooks/usePrimaryGuardian";
+import type { PrimaryGuardian } from "../../emergency/types/emergency";
 import { NativeAdCard } from "../components/NativeAdCard";
 import { ArrivalLabel } from "../enums/arrivalComplete";
 import { useArrivalComplete } from "../hooks/useArrivalComplete";
@@ -16,7 +18,9 @@ type Props = NativeStackScreenProps<RootStackParamList, "Arrived">;
 export function ArrivalCompleteScreen({ navigation, route }: Props): ReactElement {
   const destinationName: string = route.params.destinationName;
   const goHome = (): void => navigation.reset({ index: 0, routes: [{ name: "Home" }] });
+  const primaryGuardian: PrimaryGuardian = usePrimaryGuardian();
   const { subtitle, canNotifyGuardian, notifyArrival, leave }: ArrivalComplete = useArrivalComplete(
+    primaryGuardian,
     destinationName,
     goHome,
   );

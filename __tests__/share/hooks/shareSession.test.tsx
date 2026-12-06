@@ -4,7 +4,13 @@ import type { ActiveShareLoad, CreateShareResponse, ShareRoute } from "../../../
 import { ActiveShareStatus, ShareStatus } from "../../../src/share/enums/share";
 import { END_SHARE_RETRY_MS } from "../../../src/share/services/shareEnd";
 import { SHARE_ROUTE_RETRY_MS } from "../../../src/share/services/shareRouteRegistration";
-import { useShareSession, type ShareSession } from "../../../src/share/hooks/useShareSession";
+import { useBackgroundSharing, type BackgroundSharing } from "../../../src/share/hooks/useBackgroundSharing";
+import { useGuardianWatching } from "../../../src/share/hooks/useGuardianWatching";
+import { useShareEnd } from "../../../src/share/hooks/useShareEnd";
+import { useShareLink, type ShareLink } from "../../../src/share/hooks/useShareLink";
+import { useShareLocationSending } from "../../../src/share/hooks/useShareLocationSending";
+import { useShareRouteRegistration } from "../../../src/share/hooks/useShareRouteRegistration";
+import { isShareActive, judgeShareStatus, shareUrlOf } from "../../../src/share/lib/shareStatus";
 import type { ShareLocationLoopOptions } from "../../../src/share/services/shareLocationLoop";
 
 const HOUR_MS: number = 60 * 60 * 1000;
@@ -84,6 +90,14 @@ jest.mock("../../../src/share/services/backgroundShareDisclosure", () => ({
   },
 }));
 
+interface ShareSession {
+  shareUrl: string;
+  shareStatus: ShareStatus;
+  isGuardianWatching: boolean;
+  confirmBackgroundSharing: () => Promise<void>;
+  endShareSession: () => void;
+}
+
 let session: ShareSession;
 let tree: ReactTestRenderer | undefined;
 
@@ -98,7 +112,19 @@ function shareRoute(type: RouteType): ShareRoute {
 const SAFE_ROUTE: ShareRoute = shareRoute(RouteType.SAFE);
 
 function Host({ route }: { route: ShareRoute }): null {
-  session = useShareSession({ lat: 37.5, lng: 127.03 }, { remainingMeters: 500, remainingSeconds: 400 }, 20, route);
+  const { link, renewAfterExpiry, stopAfterRejection }: ShareLink = useShareLink(20);
+  const isSendingDelayed: boolean = useShareLocationSending(
+    link, { lat: 37.5, lng: 127.03 }, { remainingMeters: 500, remainingSeconds: 400 },
+    (dead: CreateShareResponse): void => void renewAfterExpiry(dead), stopAfterRejection,
+  );
+  const isGuardianWatching: boolean = useGuardianWatching(link);
+  const { confirmBackgroundSharing }: BackgroundSharing = useBackgroundSharing(isShareActive(link));
+  useShareRouteRegistration(link, route);
+  const endShareSession: () => void = useShareEnd(link);
+  session = {
+    shareUrl: shareUrlOf(link), shareStatus: judgeShareStatus(link, isSendingDelayed), isGuardianWatching,
+    confirmBackgroundSharing, endShareSession
+  };
   return null;
 }
 
