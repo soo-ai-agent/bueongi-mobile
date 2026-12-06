@@ -8,6 +8,7 @@ export interface Colors {
   panelSoft: string;
   panel: string;
   panelInner: string;
+  panelSelected: string;
   border: string;
   outline: string;
   bgElevated: string;
@@ -33,6 +34,7 @@ export interface Colors {
   amberDeep: string;
   amberInk: string;
   amberTint: string;
+  apricot: string;
   dangerSoft: string;
   dangerBorder: string;
   danger: string;
@@ -57,7 +59,8 @@ export interface Colors {
 export const colors: Colors = {
   white: "#FFFFFF", text: "#F6F1FF", textLight: "#E4DEF7", textSoft: "#E4DEF7", textDim: "#B9B0D9",
   textMuted: "#8E85B5",
-  panelSoft: "#3A3263", panel: "#2C2550", panelInner: "#241E44", border: "#3A3263", outline: "#4A4178",
+  panelSoft: "#3A3263", panel: "#2C2550", panelInner: "#241E44", panelSelected: "#2A2350",
+  border: "#3A3263", outline: "#4A4178",
   bgElevated: "#211B3D", sheet: "#1E1838", bg: "#15112A", mapBase: "#191430",
   adBand: "#0F0C1F", adBandBorder: "#2A2350", black: "#000000", shadow: "#080514",
   primarySoft: "#FDEDE2", primaryLight: "#FDCC4C", primary: "#FDCC4C", primaryDeep: "#2A2140",
@@ -65,7 +68,7 @@ export const colors: Colors = {
   primaryTint: "rgba(253, 204, 76, 0.22)", primaryBorder: "rgba(253, 204, 76, 0.55)",
   onPrimaryTint: "rgba(36, 26, 5, 0.1)",
   amberSoft: "#fef3c7", amberLight: "#fbbf24", amber: "#f59e0b", amberDeep: "#78350f", amberInk: "#451a03",
-  amberTint: "rgba(245, 158, 11, 0.15)",
+  amberTint: "rgba(245, 158, 11, 0.15)", apricot: "#FFB27A",
   dangerSoft: "#fee2e2", dangerBorder: "#FF6B5B", danger: "#D93A2B", dangerDeep: "#7f1d1d",
   dangerTint: "rgba(217, 58, 43, 0.18)", dangerText: "#FF8A7A",
   blue: "#60a5fa", blueDeep: "#3b82f6", blueTint: "rgba(96, 165, 250, 0.12)",

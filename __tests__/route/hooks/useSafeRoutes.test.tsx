@@ -8,7 +8,8 @@ import { OriginStatus } from "../../../src/route/enums/origin";
 import type { OriginState } from "../../../src/route/types/origin";
 import { useSafeRoutes } from "../../../src/route/hooks/useSafeRoutes";
 import type { SafeRoutes } from "../../../src/route/hooks/useSafeRoutes";
-import { RouteSearchMessages } from "../../../src/route/enums/routeSearch";
+import { RouteSearchBasis, RouteSearchMessages, SafetyPreference } from "../../../src/route/enums/routeSearch";
+import type { RouteSearchRequest } from "../../../src/route/types/routeComparison";
 import { searchSafeRoutes } from "../../../src/route/services/safeRoutes";
 
 jest.mock("../../../src/route/services/safeRoutes");
@@ -20,19 +21,22 @@ const READY_ORIGIN: OriginState = {
 };
 const SELECTED_DESTINATION: DestinationSelection = { isSelected: true, destination: DESTINATION };
 
+const SAFE_REQUEST: RouteSearchRequest = { basis: RouteSearchBasis.SAFE, attempt: 0 };
+const MAIN_ROAD_REQUEST: RouteSearchRequest = { basis: RouteSearchBasis.MAIN_ROAD, attempt: 1 };
+
 let safeRoutes: SafeRoutes;
 let tree: ReactTestRenderer | undefined;
 let queryClient: QueryClient;
 
-function Host(): null {
-  safeRoutes = useSafeRoutes(READY_ORIGIN, SELECTED_DESTINATION, true);
+function Host({ searchRequest }: { searchRequest: RouteSearchRequest }): null {
+  safeRoutes = useSafeRoutes(READY_ORIGIN, SELECTED_DESTINATION, true, searchRequest);
   return null;
 }
 
-function HostWithQueryClient(): ReactElement {
+function HostWithQueryClient({ searchRequest }: { searchRequest: RouteSearchRequest }): ReactElement {
   return (
     <QueryClientProvider client={queryClient}>
-      <Host />
+      <Host searchRequest={searchRequest} />
     </QueryClientProvider>
   );
 }
@@ -66,21 +70,23 @@ describe("안심 경로 조회 상태", () => {
     jest.clearAllMocks();
   });
 
-  it("조회에 실패한 뒤 다시 시도하는 동안에도 불러오는 중으로 표시한다", async () => {
+  it("조회에 실패한 뒤 큰길 기준으로 다시 찾는 동안에도 불러오는 중으로 표시한다", async () => {
     jest.mocked(searchSafeRoutes).mockRejectedValueOnce(new Error("network"));
     act(() => {
-      tree = create(<HostWithQueryClient />);
+      tree = create(<HostWithQueryClient searchRequest={SAFE_REQUEST} />);
     });
     await waitForFetchToFinish();
     expect(safeRoutes.isRoutesLoading).toBe(false);
     expect(safeRoutes.routesError).toBe(RouteSearchMessages.LOAD_FAILED);
+    expect(jest.mocked(searchSafeRoutes).mock.calls[0][2]).toMatchObject({ safetyPreference: SafetyPreference.SAFE });
 
     jest.mocked(searchSafeRoutes).mockReturnValue(new Promise<RouteOption[]>((): void => {}));
     act(() => {
-      safeRoutes.reload();
+      tree?.update(<HostWithQueryClient searchRequest={MAIN_ROAD_REQUEST} />);
     });
     await flushQueryNotifications();
 
     expect(safeRoutes.isRoutesLoading).toBe(true);
+    expect(jest.mocked(searchSafeRoutes).mock.calls[1][2]).not.toHaveProperty("safetyPreference");
   });
 });

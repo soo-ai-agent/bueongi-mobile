@@ -7,7 +7,7 @@ const card: ViewStyle = {
 
 export const styles = StyleSheet.create({
   card: { ...card, backgroundColor: colors.panelInner, borderColor: colors.panelInner },
-  cardActive: { ...card, backgroundColor: colors.panel, borderColor: colors.primary },
+  cardActive: { ...card, backgroundColor: colors.panelSelected, borderColor: colors.primary },
   header: { flexDirection: "row", alignItems: "center", gap: spacing(2) },
   name: { flexShrink: 1, color: colors.text, fontSize: fontSize.button, fontWeight: "700" },
   recommended: {
@@ -18,12 +18,6 @@ export const styles = StyleSheet.create({
   time: {
     color: colors.text, fontSize: fontSize.title, lineHeight: 26, fontWeight: "700", fontVariant: ["tabular-nums"]
   },
+  timeUnit: { fontSize: fontSize.body, fontWeight: "600" },
   spotRow: { flexDirection: "row", justifyContent: "space-between" },
-  scoreLabel: { color: colors.textDim, fontSize: fontSize.small },
-  scoreValue: { color: colors.primary, fontWeight: "700" },
-  tagRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing(2) },
-  tag: {
-    backgroundColor: colors.sheet, borderRadius: radius.full, paddingHorizontal: spacing(2), paddingVertical: 2
-  },
-  tagText: { color: colors.textSoft, fontSize: fontSize.caption, fontWeight: "600" },
 });

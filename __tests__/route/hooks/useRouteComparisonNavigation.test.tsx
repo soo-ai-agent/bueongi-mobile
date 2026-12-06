@@ -8,9 +8,10 @@ import {
 import type { OriginState } from "../../../src/route/types/origin";
 
 const mockNavigate: jest.Mock = jest.fn();
+const mockPush: jest.Mock = jest.fn();
 
 jest.mock("@react-navigation/native", () => ({
-  useNavigation: () => ({ navigate: mockNavigate }),
+  useNavigation: () => ({ navigate: mockNavigate, push: mockPush }),
 }));
 
 const HOME: NativeDestination = { name: "집", address: "", lat: 37.5, lng: 127 };
@@ -51,4 +52,15 @@ test("출발을 연달아 눌러도 안내 화면으로 한 번만 간다", asyn
   expect(commitRecent).toHaveBeenCalledTimes(1);
   expect(mockNavigate).toHaveBeenCalledTimes(1);
   expect(mockNavigate).toHaveBeenCalledWith("Navigation", expect.objectContaining({ route: ROUTE, destination: HOME }));
+});
+
+test("시설 카드에서 길안내를 누르면 그 장소를 목적지로 경로 비교를 새로 연다", () => {
+  act(() => {
+    create(<Host />);
+  });
+  const store: NativeDestination = { name: "편의점", address: "서울 마포구", lat: 37.45, lng: 127.01 };
+
+  comparisonNavigation.routeToPlace(store);
+
+  expect(mockPush).toHaveBeenCalledWith("RouteComparison", { destination: store, origin: ORIGIN.origin });
 });

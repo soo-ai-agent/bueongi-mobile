@@ -1,8 +1,9 @@
 import { OriginSource, RouteType } from "../../../src/common/enums/route";
 import type { RouteOption, RouteOrigin } from "../../../src/common/types/types";
 import { OriginLabel, OriginStatus } from "../../../src/route/enums/origin";
+import { startLabelOf } from "../../../src/route/enums/routeComparison";
 import {
-  canRequestRouteTo, comparisonOriginTextOf, pickPreviewRoute, routeCardsOf
+  canRequestRouteTo, comparisonOriginTextOf, pickPreviewRoute, routeCardsOf, routeTimeOf
 } from "../../../src/route/services/routeComparison";
 import type { RouteCard } from "../../../src/route/types/routeComparison";
 
@@ -57,5 +58,18 @@ describe("경로 비교 화면 표시", () => {
 
     expect(comparisonOriginTextOf({ status: OriginStatus.READY, origin })).toBe("서울역에서");
     expect(comparisonOriginTextOf({ status: OriginStatus.LOCATING })).toBe(OriginLabel.NOT_READY);
+  });
+
+  it("카드 이름과 출발 버튼은 경로 종류로 정한다", () => {
+    const cards: RouteCard[] = routeCardsOf([SAFE, routeOf("fast", RouteType.FAST)], { hasRoute: false });
+
+    expect(cards.map((card: RouteCard): string => card.name)).toEqual(["안심", "빠른 길"]);
+    expect(startLabelOf(RouteType.SAFE)).toBe("안심 경로로 출발");
+    expect(startLabelOf(RouteType.FAST)).toBe("빠른 길로 출발");
+  });
+
+  it("걸리는 시간은 숫자와 '분'으로 나눈다", () => {
+    expect(routeTimeOf("15분")).toEqual({ value: "15", unit: "분" });
+    expect(routeTimeOf("")).toEqual({ value: "", unit: "" });
   });
 });

@@ -3,14 +3,13 @@ import { RouteType } from "../../common/enums/route";
 import type { DestinationSelection } from "../../place/types/place";
 import { RouteSearchUnavailableError } from "../api/routes";
 import { OriginStatus } from "../enums/origin";
-import { originFromOf, RouteSheetStatus } from "../enums/routeComparison";
+import { originFromOf, routeNameOf, RouteSheetStatus, RouteTimeUnit } from "../enums/routeComparison";
 import { RouteSearchMessages } from "../enums/routeSearch";
 import { originLabelOf } from "../lib/origin";
 import { hasValidCoordinates } from "../lib/pathGeometry";
 import type { OriginState } from "../types/origin";
-import type { PreviewRoute, RouteCard, RouteSheet } from "../types/routeComparison";
-import { hasSafetyScore } from "./routeScore";
-import { countSafetySpots } from "./safetySpotCounts";
+import type { PreviewRoute, RouteCard, RouteSheet, RouteTime } from "../types/routeComparison";
+import { countSafetySpots, safetyNoDataNoteOf } from "./safetySpotCounts";
 
 export function canRequestRouteTo(destination: DestinationSelection): boolean {
   return destination.isSelected && hasValidCoordinates(destination.destination);
@@ -75,7 +74,10 @@ export function routeSheetOf(
         return { status: RouteSheetStatus.LOADING };
       }
       if (routeOptions.length > 0) {
-        return { status: RouteSheetStatus.ROUTES };
+        return {
+          status: RouteSheetStatus.ROUTES,
+          noDataNote: safetyNoDataNoteOf(routeOptions[0].scoreDetail.unscoredItems),
+        };
       }
       return { status: RouteSheetStatus.FAILED, message: routesError, canRetry };
     default: {
@@ -85,13 +87,21 @@ export function routeSheetOf(
   }
 }
 
+export function routeTimeOf(time: string): RouteTime {
+  if (time.endsWith(RouteTimeUnit.MINUTE)) {
+    return { value: time.slice(0, -RouteTimeUnit.MINUTE.length), unit: RouteTimeUnit.MINUTE };
+  }
+  return { value: time, unit: "" };
+}
+
 function routeCardOf(option: RouteOption, previewRoute: PreviewRoute): RouteCard {
   return {
     option,
+    name: routeNameOf(option.type),
+    time: routeTimeOf(option.time),
     isActive: previewRoute.hasRoute && option.id === previewRoute.route.id,
     isRecommended: option.type === RouteType.SAFE,
-    hasScore: hasSafetyScore(option),
-    safetySpots: countSafetySpots(option.markers),
+    safetySpots: countSafetySpots(option.markers, option.scoreDetail.unscoredItems),
   };
 }
 

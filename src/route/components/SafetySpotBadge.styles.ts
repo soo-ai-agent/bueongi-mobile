@@ -10,6 +10,8 @@ const circle: ViewStyle = {
   alignItems: "center", justifyContent: "center"
 };
 
+const circleNoData: ViewStyle = { ...circle, borderStyle: "dashed", opacity: 0.55 };
+
 const count: TextStyle = { fontSize: fontSize.small, fontWeight: "700", fontVariant: ["tabular-nums"] };
 
 export const styles = StyleSheet.create({
@@ -17,29 +19,41 @@ export const styles = StyleSheet.create({
   count: { ...count, color: colors.textSoft },
   countEmpty: { ...count, color: colors.textMuted },
   green: { ...circle, borderColor: colors.success },
+  greenNoData: { ...circleNoData, borderColor: colors.success },
   red: { ...circle, borderColor: colors.rose },
+  redNoData: { ...circleNoData, borderColor: colors.rose },
   blue: { ...circle, borderColor: colors.blue },
+  blueNoData: { ...circleNoData, borderColor: colors.blue },
   blueDeep: { ...circle, borderColor: colors.blueDeep },
+  blueDeepNoData: { ...circleNoData, borderColor: colors.blueDeep },
   purple: { ...circle, borderColor: colors.purple },
+  purpleNoData: { ...circleNoData, borderColor: colors.purple },
   amberLight: { ...circle, borderColor: colors.amberLight },
+  amberLightNoData: { ...circleNoData, borderColor: colors.amberLight },
   amber: { ...circle, borderColor: colors.amber },
+  amberNoData: { ...circleNoData, borderColor: colors.amber },
   neutral: { ...circle, borderColor: colors.outline },
 });
 
 export interface SpotLook {
   icon: IconName;
   circle: ViewStyle;
+  circleNoData: ViewStyle;
 }
 
 export const SPOT_LOOKS: Record<MapMarkerType, SpotLook> = {
-  [MapMarkerType.CCTV]: { icon: IconName.CCTV, circle: styles.green },
-  [MapMarkerType.BELL]: { icon: IconName.BELL, circle: styles.red },
-  [MapMarkerType.STORE]: { icon: IconName.STORE, circle: styles.blue },
-  [MapMarkerType.POLICE]: { icon: IconName.POLICE, circle: styles.blueDeep },
-  [MapMarkerType.SAFEHOUSE]: { icon: IconName.SAFEHOUSE, circle: styles.purple },
-  [MapMarkerType.LAMP]: { icon: IconName.LAMP, circle: styles.amberLight },
-  [MapMarkerType.SECURITY_LAMP]: { icon: IconName.SECURITY_LAMP, circle: styles.amber },
-  [MapMarkerType.START]: { icon: IconName.PIN, circle: styles.neutral },
-  [MapMarkerType.END]: { icon: IconName.PIN, circle: styles.neutral },
-  [MapMarkerType.CURRENT_LOCATION]: { icon: IconName.CURRENT_LOCATION, circle: styles.neutral },
+  [MapMarkerType.CCTV]: { icon: IconName.CCTV, circle: styles.green, circleNoData: styles.greenNoData },
+  [MapMarkerType.BELL]: { icon: IconName.BELL, circle: styles.red, circleNoData: styles.redNoData },
+  [MapMarkerType.STORE]: { icon: IconName.STORE, circle: styles.blue, circleNoData: styles.blueNoData },
+  [MapMarkerType.POLICE]: { icon: IconName.POLICE, circle: styles.blueDeep, circleNoData: styles.blueDeepNoData },
+  [MapMarkerType.SAFEHOUSE]: { icon: IconName.SAFEHOUSE, circle: styles.purple, circleNoData: styles.purpleNoData },
+  [MapMarkerType.LAMP]: { icon: IconName.LAMP, circle: styles.amberLight, circleNoData: styles.amberLightNoData },
+  [MapMarkerType.SECURITY_LAMP]: {
+    icon: IconName.SECURITY_LAMP, circle: styles.amber, circleNoData: styles.amberNoData
+  },
+  [MapMarkerType.START]: { icon: IconName.PIN, circle: styles.neutral, circleNoData: styles.neutral },
+  [MapMarkerType.END]: { icon: IconName.PIN, circle: styles.neutral, circleNoData: styles.neutral },
+  [MapMarkerType.CURRENT_LOCATION]: {
+    icon: IconName.CURRENT_LOCATION, circle: styles.neutral, circleNoData: styles.neutral
+  },
 };

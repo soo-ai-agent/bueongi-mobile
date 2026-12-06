@@ -8,3 +8,8 @@ export enum RouteSearchMessages {
 export enum SafetyPreference {
   SAFE = "safe",
 }
+
+export enum RouteSearchBasis {
+  SAFE = "SAFE",
+  MAIN_ROAD = "MAIN_ROAD",
+}

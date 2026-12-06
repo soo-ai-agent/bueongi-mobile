@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { Text, View } from "react-native";
+import { Text, View, type ViewStyle } from "react-native";
 import { Button } from "../../common/components/Button";
 import { Icon } from "../../common/components/Icon";
 import { OwlSprite } from "../../common/components/OwlSprite";
@@ -12,8 +12,7 @@ import { startLabelOf, RouteComparisonLabel, RouteSheetStatus } from "../enums/r
 import type { PreviewRoute, RouteCard, RouteSheet } from "../types/routeComparison";
 import { mapSheetStyles } from "./MapChrome.styles";
 import { RouteOptionCard } from "./RouteOptionCard";
-import { RouteScoreNote } from "./RouteScoreNote";
-import { FAILED_ICON_SIZE, styles } from "./RouteComparisonSheet.styles";
+import { FAILED_ICON_SIZE, NOTE_ICON_SIZE, styles } from "./RouteComparisonSheet.styles";
 
 interface Props {
   sheet: RouteSheet;
@@ -22,33 +21,37 @@ interface Props {
   requestOrigin: () => Promise<void>;
   pickOrigin: () => void;
   changeDestination: () => void;
-  reload: () => void;
+  searchByMainRoad: () => void;
   selectPreviewType: (routeType: RouteType) => void;
   startRoute: (option: RouteOption) => Promise<void>;
 }
 
-const SKELETON_CARD: ReactElement = (
-  <View style={styles.skeletonCard}>
+const SKELETON_CARDS: ReactElement[] = [
+  { name: styles.skeletonNameFirst, spots: styles.skeletonSpotsFirst },
+  { name: styles.skeletonNameSecond, spots: styles.skeletonSpotsSecond },
+  { name: styles.skeletonNameThird, spots: styles.skeletonSpotsThird },
+].map((bars: { name: ViewStyle; spots: ViewStyle }, index: number): ReactElement => (
+  <View key={index} style={styles.skeletonCard}>
     <View style={styles.skeletonHeader}>
-      <View style={styles.skeletonName} />
+      <View style={bars.name} />
       <View style={styles.skeletonTime} />
     </View>
-    <View style={styles.skeletonSpots} />
+    <View style={bars.spots} />
   </View>
-);
+));
 
 const LOADING_BODY: ReactElement = (
   <>
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.cards}>
-      {SKELETON_CARD}
-      {SKELETON_CARD}
-      {SKELETON_CARD}
+      {SKELETON_CARDS}
     </View>
     <View style={styles.loadingCta}>
       <Text style={styles.loadingCtaText}>{RouteComparisonLabel.LOADING_CTA}</Text>
     </View>
   </>
 );
+
+const NO_DATA_ICON: ReactElement = <Icon name={IconName.INFO} size={NOTE_ICON_SIZE} color={colors.apricot} />;
 
 const FAILED_ICON: ReactElement = (
   <View style={styles.failedIcon}>
@@ -57,8 +60,8 @@ const FAILED_ICON: ReactElement = (
 );
 
 export function RouteComparisonSheet({
-  sheet, routeCards, previewRoute, requestOrigin, pickOrigin, changeDestination, reload, selectPreviewType,
-  startRoute
+  sheet, routeCards, previewRoute, requestOrigin, pickOrigin, changeDestination, searchByMainRoad,
+  selectPreviewType, startRoute
 }: Props): ReactElement {
   switch (sheet.status) {
     case RouteSheetStatus.ORIGIN_NEEDED:
@@ -94,7 +97,7 @@ export function RouteComparisonSheet({
       );
     case RouteSheetStatus.FAILED:
       return (
-        <>
+        <View style={styles.failed}>
           <View accessibilityRole="alert" style={styles.textBlock}>
             {FAILED_ICON}
             <Text style={mapSheetStyles.title}>{RouteComparisonLabel.FAILED_TITLE}</Text>
@@ -103,34 +106,41 @@ export function RouteComparisonSheet({
           <View style={styles.buttons}>
             <Button label={RouteComparisonLabel.SEARCH_AGAIN} onPress={changeDestination} />
             {sheet.canRetry ? (
-              <Button label={RouteComparisonLabel.RETRY} variant={ButtonVariant.SECONDARY} onPress={reload} />
+              <Button
+                label={RouteComparisonLabel.SEARCH_BY_MAIN_ROAD}
+                variant={ButtonVariant.SECONDARY}
+                onPress={searchByMainRoad}
+              />
             ) : null}
           </View>
-        </>
+        </View>
       );
     case RouteSheetStatus.ROUTES: {
       const cards: ReactElement[] = [];
       for (const card of routeCards) {
         cards.push(
-          <RouteOptionCard
-            key={card.option.id}
-            option={card.option}
-            isActive={card.isActive}
-            isRecommended={card.isRecommended}
-            hasScore={card.hasScore}
-            safetySpots={card.safetySpots}
-            onPreview={() => selectPreviewType(card.option.type)}
-          />,
+          <RouteOptionCard key={card.option.id} {...card} onPreview={() => selectPreviewType(card.option.type)} />,
         );
       }
       return (
         <>
           <Text style={mapSheetStyles.title}>{RouteComparisonLabel.SHEET_TITLE}</Text>
-          <RouteScoreNote />
-          <View accessibilityRole="radiogroup" style={styles.cards}>{cards}</View>
+          {sheet.noDataNote === "" ? null : (
+            <View accessibilityRole="text" style={styles.noDataNote}>
+              {NO_DATA_ICON}
+              <Text style={styles.noDataNoteText}>{sheet.noDataNote}</Text>
+            </View>
+          )}
+          <View
+            accessibilityRole="radiogroup"
+            accessibilityLabel={RouteComparisonLabel.ROUTE_GROUP}
+            style={styles.cards}
+          >
+            {cards}
+          </View>
           {previewRoute.hasRoute ? (
             <Button
-              label={startLabelOf(previewRoute.route.name)}
+              label={startLabelOf(previewRoute.route.type)}
               onPress={(): void => void startRoute(previewRoute.route)}
             />
           ) : null}

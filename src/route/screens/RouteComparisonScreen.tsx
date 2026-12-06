@@ -1,8 +1,6 @@
 import { useMemo } from "react";
 import type { ReactElement } from "react";
-import { spacing } from "../../common/lib/theme";
-import { Pressable, ScrollView, Text, View } from "react-native";
-import type { PressableStateCallbackType } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import type { EdgeInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -12,7 +10,7 @@ import { MapBackButton } from "../components/MapBackButton";
 import { MissingDestination } from "../components/MissingDestination";
 import { RouteComparisonSheet } from "../components/RouteComparisonSheet";
 import { mapHeaderStyles, mapSheetStyles } from "../components/MapChrome.styles";
-import { styles } from "./RouteComparisonScreen.styles";
+import { MARKER_CARD_GAP, MAP_HEADER_BOTTOM, styles } from "./RouteComparisonScreen.styles";
 import { useSheetInset } from "../../common/hooks/useSheetInset";
 import type { SheetInset } from "../../common/hooks/useSheetInset";
 import { useUserLocation } from "../../common/hooks/useUserLocation";
@@ -20,12 +18,12 @@ import { useSelectedDestination } from "../../place/hooks/useSelectedDestination
 import { destinationSelectionOf } from "../../place/lib/destinationSelection";
 import type { DestinationSelection } from "../../place/types/place";
 import type { SelectedDestination } from "../../place/hooks/useSelectedDestination";
-import { useMarkerCard } from "../hooks/useMarkerCard";
-import type { MarkerCard } from "../hooks/useMarkerCard";
 import { useOriginRequest } from "../hooks/useOriginRequest";
 import type { OriginRequest } from "../hooks/useOriginRequest";
 import { useRouteComparisonNavigation } from "../hooks/useRouteComparisonNavigation";
 import type { RouteComparisonNavigation } from "../hooks/useRouteComparisonNavigation";
+import { useRouteSearchBasis } from "../hooks/useRouteSearchBasis";
+import type { RouteSearchBasisControl } from "../hooks/useRouteSearchBasis";
 import { useRoutePreview } from "../hooks/useRoutePreview";
 import type { RoutePreview } from "../hooks/useRoutePreview";
 import { useSafeRoutes } from "../hooks/useSafeRoutes";
@@ -41,7 +39,6 @@ type Props = NativeStackScreenProps<RootStackParamList, "RouteComparison">;
 
 export function RouteComparisonScreen({ navigation, route }: Props): ReactElement {
   const insets: EdgeInsets = useSafeAreaInsets();
-  const markerCard: MarkerCard = useMarkerCard();
   const { sheetHeight, measureSheet }: SheetInset = useSheetInset();
   const userLocation: UserLocation = useUserLocation();
   const paramDestination: DestinationSelection = useMemo<DestinationSelection>(
@@ -50,10 +47,12 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
   );
   const { destination, commitRecent, clearSelected }: SelectedDestination = useSelectedDestination(paramDestination);
   const { originState, requestOrigin }: OriginRequest = useOriginRequest(route.params.origin);
-  const { routeOptions, isRoutesLoading, routesError, canRetry, reload }: SafeRoutes = useSafeRoutes(
+  const { searchRequest, searchByMainRoad }: RouteSearchBasisControl = useRouteSearchBasis();
+  const { routeOptions, isRoutesLoading, routesError, canRetry }: SafeRoutes = useSafeRoutes(
     originState,
     destination,
     canRequestRouteTo(destination),
+    searchRequest,
   );
   const { previewRoute, selectPreviewType, previewPath, mapCenter, mapMarkers }: RoutePreview = useRoutePreview(
     routeOptions,
@@ -61,14 +60,17 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
     originState,
     userLocation,
   );
-  const { startRoute, searchDestination, changeDestination, pickOrigin }: RouteComparisonNavigation =
+  const comparisonNavigation: RouteComparisonNavigation =
     useRouteComparisonNavigation({ originState, destination, commitRecent, clearSelected });
 
   if (!destination.isSelected) {
     return (
       <MissingDestination
         action={
-          <Button label={RouteComparisonLabel.SEARCH_DESTINATION} onPress={(): void => void searchDestination()} />
+          <Button
+            label={RouteComparisonLabel.SEARCH_DESTINATION}
+            onPress={(): void => void comparisonNavigation.searchDestination()}
+          />
         }
       />
     );
@@ -81,28 +83,20 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
         level={ROUTE_COMPARISON_MAP_LEVEL}
         markers={mapMarkers}
         path={previewPath}
-        markerCardTopInset={insets.top + spacing(3)}
-        onMarkerCardHeightChange={markerCard.changeHeight}
+        markerCardTopInset={insets.top + MAP_HEADER_BOTTOM}
+        markerCardBottomInset={sheetHeight + MARKER_CARD_GAP}
+        onRouteToMarker={comparisonNavigation.routeToPlace}
         fitPathBottomInset={sheetHeight}
         style={styles.map}
       />
       <SafeAreaView pointerEvents="box-none" style={mapHeaderStyles.safe} edges={["top"]}>
-        {markerCard.isOpen ? null : (
-          <View style={mapHeaderStyles.card}>
-            <MapBackButton onPress={navigation.goBack} />
-            <Pressable
-              onPress={changeDestination}
-              accessibilityRole="button"
-              style={({ pressed }: PressableStateCallbackType) => [styles.endpoints, pressed ? styles.pressed : null]}
-            >
-              <View style={mapHeaderStyles.body}>
-                <Text style={mapHeaderStyles.caption} numberOfLines={1}>{comparisonOriginTextOf(originState)}</Text>
-                <Text style={mapHeaderStyles.title} numberOfLines={1}>{destinationNameOf(destination)}</Text>
-              </View>
-              <Text style={styles.endpointEdit}>{RouteComparisonLabel.CHANGE}</Text>
-            </Pressable>
+        <View style={mapHeaderStyles.card}>
+          <MapBackButton onPress={navigation.goBack} />
+          <View style={mapHeaderStyles.body}>
+            <Text style={mapHeaderStyles.caption} numberOfLines={1}>{comparisonOriginTextOf(originState)}</Text>
+            <Text style={mapHeaderStyles.title} numberOfLines={1}>{destinationNameOf(destination)}</Text>
           </View>
-        )}
+        </View>
       </SafeAreaView>
       <View pointerEvents="box-none" style={mapSheetStyles.dock}>
         <SafeAreaView style={[mapSheetStyles.sheet, styles.sheet]} edges={["bottom"]} onLayout={measureSheet}>
@@ -113,11 +107,11 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
               routeCards={routeCardsOf(routeOptions, previewRoute)}
               previewRoute={previewRoute}
               requestOrigin={requestOrigin}
-              pickOrigin={pickOrigin}
-              changeDestination={changeDestination}
-              reload={reload}
+              pickOrigin={comparisonNavigation.pickOrigin}
+              changeDestination={comparisonNavigation.changeDestination}
+              searchByMainRoad={searchByMainRoad}
               selectPreviewType={selectPreviewType}
-              startRoute={startRoute}
+              startRoute={comparisonNavigation.startRoute}
             />
           </ScrollView>
         </SafeAreaView>

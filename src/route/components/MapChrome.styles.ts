@@ -9,7 +9,6 @@ export const mapHeaderStyles = StyleSheet.create({
     borderRadius: radius.md, shadowColor: colors.shadow, shadowOpacity: 0.5, shadowRadius: 24,
     shadowOffset: { width: 0, height: 8 }, elevation: 8
   },
-  backOnlyCard: { alignSelf: "flex-start", paddingRight: 6 },
   body: { flex: 1, minWidth: 0 },
   caption: { color: colors.textDim, fontSize: fontSize.small, lineHeight: 17 },
   title: { color: colors.text, fontSize: fontSize.label, lineHeight: 21, fontWeight: "600" },
