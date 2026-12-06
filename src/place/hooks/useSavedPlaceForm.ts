@@ -1,18 +1,9 @@
 import { useState } from "react";
-import type { SavedPlace } from "../types/place";
+import type { SavedPlace, SavedPlaceFormValue } from "../types/place";
 import { SavedPlaceFormMode } from "../enums/savedPlaceForm";
 import { DEFAULT_SAVED_PLACE_ICON } from "../services/savedPlaceForm";
 
-export interface SavedPlaceFormValue {
-  mode: SavedPlaceFormMode;
-  savedPlaceId: string;
-  icon: string;
-  label: string;
-}
-
-const CLOSED_FORM: SavedPlaceFormValue = {
-  mode: SavedPlaceFormMode.CLOSED, savedPlaceId: "", icon: DEFAULT_SAVED_PLACE_ICON, label: ""
-};
+const CLOSED_FORM: SavedPlaceFormValue = { mode: SavedPlaceFormMode.CLOSED, icon: DEFAULT_SAVED_PLACE_ICON, label: "" };
 
 export interface SavedPlaceFormState {
   form: SavedPlaceFormValue;

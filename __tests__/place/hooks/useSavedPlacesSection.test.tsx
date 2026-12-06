@@ -78,7 +78,7 @@ describe("저장한 장소 추가", () => {
     });
 
     expect(AsyncStorage.setItem).toHaveBeenCalledTimes(1);
-    expect(latest().savedPlaces.map((savedPlace) => savedPlace.label)).toEqual(["집", "헬스장"]);
+    expect(latest().rows.map((row) => row.savedPlace.label)).toEqual(["집", "헬스장"]);
   });
 
   it("폼을 연 사이에 한도가 찼으면 추가하지 않고 한도를 알린다", async () => {
@@ -91,7 +91,7 @@ describe("저장한 장소 추가", () => {
       await latest().submitForm();
     });
 
-    expect(latest().savedPlaces).toHaveLength(MAX_SAVED_PLACES);
+    expect(latest().rows).toHaveLength(MAX_SAVED_PLACES);
     expect(await loadSavedPlaces()).toHaveLength(MAX_SAVED_PLACES);
     expect(infoSpy).toHaveBeenCalledWith(savedPlaceLimitMessage(MAX_SAVED_PLACES));
   });

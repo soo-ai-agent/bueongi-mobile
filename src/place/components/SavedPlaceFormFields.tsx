@@ -2,10 +2,10 @@ import type { ReactElement } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { colors } from "../../common/lib/theme";
 import { styles } from "./SavedPlaceFormFields.styles";
-import { SAVED_PLACE_ICON_PRESETS } from "../enums/savedPlaceForm";
-
-const ICON_MAX_LENGTH: number = 8;
-const LABEL_MAX_LENGTH: number = 12;
+import {
+  iconPresetLabelOf, SAVED_PLACE_ICON_MAX_LENGTH, SAVED_PLACE_ICON_PRESETS, SAVED_PLACE_LABEL_MAX_LENGTH,
+  SavedPlaceLabel
+} from "../enums/savedPlaceForm";
 
 export function SavedPlaceFormFields({ form, onChangeIcon, onChangeLabel }: {
   form: { icon: string; label: string };
@@ -20,7 +20,7 @@ export function SavedPlaceFormFields({ form, onChangeIcon, onChangeLabel }: {
         key={preset}
         onPress={() => onChangeIcon(preset)}
         accessibilityRole="button"
-        accessibilityLabel={`이모지 ${preset} 선택`}
+        accessibilityLabel={iconPresetLabelOf(preset)}
         style={[styles.iconPreset, isSelected && styles.iconPresetSelected]}
       >
         <Text style={styles.iconPresetText}>{preset}</Text>
@@ -37,17 +37,17 @@ export function SavedPlaceFormFields({ form, onChangeIcon, onChangeLabel }: {
         <TextInput
           value={form.icon}
           onChangeText={onChangeIcon}
-          placeholder="이모지"
+          placeholder={SavedPlaceLabel.ICON_PLACEHOLDER}
           placeholderTextColor={colors.textMuted}
-          maxLength={ICON_MAX_LENGTH}
+          maxLength={SAVED_PLACE_ICON_MAX_LENGTH}
           style={[styles.input, styles.iconInput]}
         />
         <TextInput
           value={form.label}
           onChangeText={onChangeLabel}
-          placeholder="이름 (예: 헬스장)"
+          placeholder={SavedPlaceLabel.LABEL_PLACEHOLDER}
           placeholderTextColor={colors.textMuted}
-          maxLength={LABEL_MAX_LENGTH}
+          maxLength={SAVED_PLACE_LABEL_MAX_LENGTH}
           style={[styles.input, styles.labelInput]}
         />
       </View>
