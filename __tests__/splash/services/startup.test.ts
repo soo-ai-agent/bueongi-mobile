@@ -20,7 +20,8 @@ describe("시작 상태 판정", () => {
     ["GPS가 해외", loaded(NONE, "KR"), GpsRegion.OUTSIDE_KOREA, StartupState.OUTSIDE_KOREA],
     ["권한이 없고 IP가 해외", loaded(NONE, "JP"), GpsRegion.NO_PERMISSION, StartupState.OUTSIDE_KOREA],
     ["서버에 못 닿아도 GPS가 해외면 해외", FAILED, GpsRegion.OUTSIDE_KOREA, StartupState.OUTSIDE_KOREA],
-    ["강제 업데이트는 해외보다 먼저", loaded(AppUpdateRequirement.FORCE, "JP"), GpsRegion.OUTSIDE_KOREA, StartupState.UPDATE_REQUIRED],
+    ["강제 업데이트는 해외보다 먼저",
+      loaded(AppUpdateRequirement.FORCE, "JP"), GpsRegion.OUTSIDE_KOREA, StartupState.UPDATE_REQUIRED],
   ])("%s", (_name, appInfo, gpsRegion, expected) => {
     expect(judgeStartupState(appInfo, gpsRegion)).toBe(expected);
   });
