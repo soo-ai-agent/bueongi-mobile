@@ -10,16 +10,22 @@ import { PlaceSearchMode } from "../../common/enums/navigation";
 import { useUserLocation } from "../../common/hooks/useUserLocation";
 import { colors } from "../../common/lib/theme";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
-import type { UserLocation } from "../../common/types/types";
+import type { MapMarker } from "../../common/types/map";
+import type { LatLng, UserLocation } from "../../common/types/types";
 import { KakaoMapView } from "../../map/components/KakaoMapView";
 import { HomeSetupLabel } from "../enums/homeSetup";
 import { useHomeSetupForm, type HomeSetupForm } from "../hooks/useHomeSetupForm";
+import { useHomeSetupPick, type HomeSetupPickState } from "../hooks/useHomeSetupPick";
 import { destinationSelectionOf } from "../lib/destinationSelection";
-import { homeSetupViewOf } from "../services/homeSetup";
+import {
+  homeSetupCenterOf, homeSetupMapKeyOf, homeSetupSearchTextOf, homeSetupViewOf
+} from "../services/homeSetup";
 import type { DestinationSelection, HomeSetupView } from "../types/place";
 import {
-  ADDRESS_ICON_SIZE, BACK_ICON_SIZE, HOME_SETUP_MAP_LEVEL, SEARCH_ICON_SIZE, styles
+  ADDRESS_ICON_SIZE, BACK_ICON_SIZE, HOME_SETUP_MAP_LEVEL, PIN_ICON_SIZE, SEARCH_ICON_SIZE, styles
 } from "./HomeSetupScreen.styles";
+
+const NO_MARKERS: MapMarker[] = [];
 
 type Props = NativeStackScreenProps<RootStackParamList, "HomeSetup">;
 
@@ -31,17 +37,44 @@ const ADDRESS_ICON: ReactElement = (
   </View>
 );
 
+const HOME_PIN: ReactElement = (
+  <View style={styles.pinOverlay} pointerEvents="none">
+    <View style={styles.pinAnchor}>
+      <Text style={styles.mapHint}>{HomeSetupLabel.MAP_HINT}</Text>
+      <View style={styles.pinShadow} />
+      <View style={styles.pinHead} accessibilityRole="image" accessibilityLabel={HomeSetupLabel.PIN}>
+        <View style={styles.pinGlyph}>
+          <Icon name={IconName.HOME} size={PIN_ICON_SIZE} color={colors.primaryInk} />
+        </View>
+      </View>
+    </View>
+  </View>
+);
+
 export function HomeSetupScreen({ navigation, route }: Props): ReactElement {
   const goBack = (): void => navigation.goBack();
   const openSearch = (): void => navigation.navigate("PlaceSearch", { mode: PlaceSearchMode.HOME });
   const selection: DestinationSelection = destinationSelectionOf(route.params.place);
   const userLocation: UserLocation = useUserLocation();
-  const { center, markers, address, addressHint, canSave }: HomeSetupView = homeSetupViewOf(selection, userLocation);
-  const { detail, changeDetail, save }: HomeSetupForm = useHomeSetupForm(selection, goBack);
+  const center: LatLng = homeSetupCenterOf(selection, userLocation);
+  const { pick, pickCenter }: HomeSetupPickState = useHomeSetupPick();
+  const { address, addressHint, canSave }: HomeSetupView = homeSetupViewOf(pick);
+  const { detail, changeDetail, save }: HomeSetupForm = useHomeSetupForm(pick, goBack);
 
   return (
     <View style={styles.root}>
-      <KakaoMapView center={center} level={HOME_SETUP_MAP_LEVEL} markers={markers} style={styles.mapFill} />
+      <View style={styles.mapArea}>
+        <KakaoMapView
+          key={homeSetupMapKeyOf(selection)}
+          center={center}
+          level={HOME_SETUP_MAP_LEVEL}
+          markers={NO_MARKERS}
+          isCenterPickEnabled
+          onCenterPick={pickCenter}
+          style={styles.mapFill}
+        />
+        {HOME_PIN}
+      </View>
 
       <SafeAreaView style={styles.topOverlay} edges={["top"]} pointerEvents="box-none">
         <View style={styles.searchBar}>
@@ -59,11 +92,12 @@ export function HomeSetupScreen({ navigation, route }: Props): ReactElement {
             accessibilityLabel={HomeSetupLabel.SEARCH}
             style={({ pressed }: PressableStateCallbackType) => [styles.searchTrigger, pressed ? styles.pressed : null]}
           >
-            <Text style={styles.searchText} numberOfLines={1}>{HomeSetupLabel.SEARCH_PLACEHOLDER}</Text>
+            <Text style={selection.isSelected ? styles.searchTextFilled : styles.searchText} numberOfLines={1}>
+              {homeSetupSearchTextOf(selection)}
+            </Text>
             {SEARCH_ICON}
           </Pressable>
         </View>
-        {canSave ? null : <Text style={styles.mapHint}>{HomeSetupLabel.MAP_HINT}</Text>}
       </SafeAreaView>
 
       <KeyboardAvoidingView

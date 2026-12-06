@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import type { RefObject } from "react";
 import { saveHomeAddress } from "../services/homeSetup";
-import type { DestinationSelection } from "../types/place";
+import type { HomeSetupPick } from "../types/place";
 
 export interface HomeSetupForm {
   detail: string;
@@ -9,7 +9,7 @@ export interface HomeSetupForm {
   save: () => Promise<void>;
 }
 
-export function useHomeSetupForm(selection: DestinationSelection, onSaved: () => void): HomeSetupForm {
+export function useHomeSetupForm(pick: HomeSetupPick, onSaved: () => void): HomeSetupForm {
   const [detail, changeDetail] = useState<string>("");
   const isSavingRef: RefObject<boolean> = useRef<boolean>(false);
 
@@ -19,7 +19,7 @@ export function useHomeSetupForm(selection: DestinationSelection, onSaved: () =>
     }
     isSavingRef.current = true;
     try {
-      await saveHomeAddress(selection, detail, onSaved);
+      await saveHomeAddress(pick, detail, onSaved);
     } finally {
       isSavingRef.current = false;
     }
