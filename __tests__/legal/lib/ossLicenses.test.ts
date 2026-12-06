@@ -7,6 +7,7 @@ interface AppManifest {
 }
 
 interface PackageManifest {
+  version: string;
   license: string;
 }
 
@@ -19,21 +20,17 @@ function readJson<T>(path: string): T {
 describe("오픈소스 라이선스 목록", () => {
   const dependencies: Record<string, string> = readJson<AppManifest>("package.json").dependencies;
 
-  it("package.json 의 dependencies 와 이름, 버전이 같다", () => {
-    const listed: Record<string, string> = {};
-    for (const row of OSS_LICENSES) {
-      listed[row.name] = row.version;
-    }
+  it("package.json 의 dependencies 와 이름이 같다", () => {
+    const listedNames: string[] = OSS_LICENSES.map((row: OssLicense): string => row.name);
 
-    expect(listed).toEqual(dependencies);
-    expect(OSS_LICENSES).toHaveLength(Object.keys(dependencies).length);
+    expect(listedNames.sort()).toEqual(Object.keys(dependencies).sort());
   });
 
-  it("설치된 패키지가 밝힌 라이선스와 같다", () => {
+  it("설치된 패키지의 버전, 라이선스와 같다", () => {
     const installed: OssLicense[] = [];
     for (const row of OSS_LICENSES) {
       const manifest: PackageManifest = readJson<PackageManifest>(`node_modules/${row.name}/package.json`);
-      installed.push({ ...row, license: manifest.license });
+      installed.push({ name: row.name, version: manifest.version, license: manifest.license });
     }
 
     expect(OSS_LICENSES).toEqual(installed);

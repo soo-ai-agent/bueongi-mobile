@@ -4,7 +4,7 @@ import { ShareResultMessages } from "../../share/enums/share";
 import { notify } from "../../common/lib/notify";
 import { usePrimaryGuardian } from "../../emergency/hooks/usePrimaryGuardian";
 import type { PrimaryGuardian } from "../../emergency/types/emergency";
-import { ArrivalLabel, guardianSubtitleOf } from "../enums/arrivalComplete";
+import { arrivalSubtitleOf } from "../enums/arrivalComplete";
 import { preloadInterstitial, showInterstitial } from "../lib/interstitial";
 import { composeArrivalMessage } from "../lib/shareMessages";
 
@@ -36,9 +36,7 @@ export function useArrivalComplete(destinationName: string, goHome: () => void):
   };
 
   return {
-    subtitle: primaryGuardian.isRegistered
-      ? guardianSubtitleOf(primaryGuardian.guardian.name)
-      : ArrivalLabel.NO_GUARDIAN_SUBTITLE,
+    subtitle: arrivalSubtitleOf(primaryGuardian),
     canNotifyGuardian: primaryGuardian.isRegistered,
     notifyArrival,
     leave,

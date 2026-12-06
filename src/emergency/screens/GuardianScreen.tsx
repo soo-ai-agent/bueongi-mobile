@@ -4,6 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { styles } from "./GuardianScreen.styles";
 import { BottomTabBar } from "../../common/components/layout/BottomTabBar";
+import { ScreenHeader } from "../../common/components/layout/ScreenHeader";
 import { AppTab } from "../../common/enums/navigation";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { GuardianFormFields } from "../components/GuardianFormFields";
@@ -85,18 +86,7 @@ export function GuardianScreen({ navigation }: Props): ReactElement {
 
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
-      <View style={styles.header}>
-        <Pressable
-          onPress={goBack}
-          accessibilityRole="button"
-          accessibilityLabel={GuardianLabel.BACK}
-          style={styles.headerButton}
-        >
-          <Text style={styles.headerButtonText}>{GuardianLabel.BACK_ICON}</Text>
-        </Pressable>
-        <Text style={styles.headerTitle}>{GuardianLabel.TITLE}</Text>
-        <View style={styles.headerButton} />
-      </View>
+      <ScreenHeader title={GuardianLabel.TITLE} onBack={goBack} />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <Text style={styles.sectionTitle}>{GuardianLabel.SECTION_TITLE}</Text>

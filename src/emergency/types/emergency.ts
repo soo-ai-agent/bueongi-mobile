@@ -6,7 +6,7 @@ export interface Guardian {
   phone: string;
 }
 
-export type PrimaryGuardian = { isRegistered: false } | { isRegistered: true; guardian: Guardian };
+export type PrimaryGuardian = { isRegistered: false; isLoading: boolean } | { isRegistered: true; guardian: Guardian };
 
 export type GuardianLoad =
   | { status: GuardianLoadStatus.LOADED; guardians: Guardian[] }
