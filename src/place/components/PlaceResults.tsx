@@ -5,12 +5,12 @@ import { Icon } from "../../common/components/Icon";
 import { ButtonVariant } from "../../common/enums/button";
 import { IconName } from "../../common/enums/icon";
 import { colors } from "../../common/lib/theme";
-import type { NativeDestination } from "../../common/types/types";
+import type { NativeDestination, UserLocation } from "../../common/types/types";
 import { notFoundTitleOf, PlaceSearchLabel, PlaceSearchStatus, resultCountOf } from "../enums/placeSearch";
 import { placeKeyOf } from "../lib/placeKey";
+import { placeDistanceOf } from "../services/placeSearch";
 import { PlaceResultRow } from "./PlaceResultRow";
 import { STATE_ICON_SIZE, styles } from "./PlaceResults.styles";
-import { RecentPlaces } from "./RecentPlaces";
 
 const NOT_FOUND_ICON: ReactElement = (
   <View style={styles.stateIcon}>
@@ -46,9 +46,9 @@ function PlaceSearchFailure({ title, description, onRetry }: {
   );
 }
 
-export function PlaceResults({ keyword, recents, results, searchStatus, onRetry, onSelect }: {
+export function PlaceResults({ keyword, userLocation, results, searchStatus, onRetry, onSelect }: {
   keyword: string;
-  recents: NativeDestination[];
+  userLocation: UserLocation;
   results: NativeDestination[];
   searchStatus: PlaceSearchStatus;
   onRetry: () => void;
@@ -56,7 +56,7 @@ export function PlaceResults({ keyword, recents, results, searchStatus, onRetry,
 }): ReactElement {
   switch (searchStatus) {
     case PlaceSearchStatus.KEYWORD_TOO_SHORT:
-      return <RecentPlaces recents={recents} onSelect={onSelect} />;
+      return <Text style={styles.stateDesc}>{PlaceSearchLabel.KEYWORD_HINT}</Text>;
     case PlaceSearchStatus.UNAVAILABLE:
       return (
         <PlaceSearchFailure
@@ -87,7 +87,7 @@ export function PlaceResults({ keyword, recents, results, searchStatus, onRetry,
           <PlaceResultRow
             key={placeKeyOf(place)}
             place={place}
-            icon={IconName.PIN}
+            distance={placeDistanceOf(userLocation, place)}
             keyword={keyword}
             onPress={() => onSelect(place)}
           />

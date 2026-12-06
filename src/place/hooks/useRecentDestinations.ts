@@ -1,17 +1,18 @@
 import { useCallback, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
-import type { NativeDestination } from "../../common/types/types";
 import { loadRecentDestinations } from "../api/placeStorage";
+import { recentPlacesOf } from "../services/recentDestinations";
+import type { RecentDestination, RecentPlace } from "../types/place";
 
-export function useRecentDestinations(): NativeDestination[] {
-  const [recents, setRecents] = useState<NativeDestination[]>([]);
+export function useRecentDestinations(): RecentPlace[] {
+  const [recents, setRecents] = useState<RecentPlace[]>([]);
 
   useFocusEffect(
     useCallback(() => {
       let isActive: boolean = true;
-      void loadRecentDestinations().then((loaded) => {
+      void loadRecentDestinations().then((loaded: RecentDestination[]): void => {
         if (isActive) {
-          setRecents(loaded);
+          setRecents(recentPlacesOf(loaded, Date.now()));
         }
       });
       return () => {

@@ -4,6 +4,7 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { LocationPermissionScreen } from "../onboarding/screens/LocationPermissionScreen";
 import { HomeScreen } from "../home/screens/HomeScreen";
 import { ArrivalCompleteScreen } from "../route/screens/ArrivalCompleteScreen";
+import { HomeSetupScreen } from "../place/screens/HomeSetupScreen";
 import { PlaceSearchScreen } from "../place/screens/PlaceSearchScreen";
 import { RouteComparisonScreen } from "../route/screens/RouteComparisonScreen";
 import { NavigationScreen } from "../route/screens/NavigationScreen";
@@ -45,6 +46,7 @@ export function Router({ shouldAskLocation }: { shouldAskLocation: boolean }): R
           <Stack.Screen name="Navigation" component={NavigationScreen} />
           <Stack.Screen name="AppLegal" component={AppLegalScreen} />
           <Stack.Screen name="Arrived" component={ArrivalCompleteScreen} />
+          <Stack.Screen name="HomeSetup" component={HomeSetupScreen} />
           <Stack.Screen name="PlaceSearch" component={PlaceSearchScreen} />
           <Stack.Screen name="RouteComparison" component={RouteComparisonScreen} />
         </>

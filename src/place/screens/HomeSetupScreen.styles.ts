@@ -1,0 +1,55 @@
+import { StyleSheet } from "react-native";
+import { colors, fontSize, PRESSED_OPACITY, radius, spacing, TOUCH_TARGET } from "../../common/lib/theme";
+
+export const BACK_ICON_SIZE: number = 22;
+export const SEARCH_ICON_SIZE: number = 22;
+export const ADDRESS_ICON_SIZE: number = 20;
+export const HOME_SETUP_MAP_LEVEL: number = 2;
+
+export const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.mapBase },
+  mapFill: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
+  topOverlay: { position: "absolute", top: 0, left: 0, right: 0, alignItems: "center", gap: spacing(3) },
+  searchBar: {
+    alignSelf: "stretch", height: 56, flexDirection: "row", alignItems: "center", gap: spacing(1),
+    marginTop: spacing(4), marginHorizontal: spacing(4), paddingRight: spacing(3),
+    backgroundColor: colors.bgElevated, borderRadius: radius.md, shadowColor: colors.shadow, shadowOpacity: 0.5,
+    shadowRadius: 24, shadowOffset: { width: 0, height: 8 }, elevation: 8
+  },
+  backButton: {
+    width: TOUCH_TARGET, height: TOUCH_TARGET, alignItems: "center", justifyContent: "center",
+    borderRadius: radius.sm
+  },
+  searchTrigger: { flex: 1, minWidth: 0, height: "100%", flexDirection: "row", alignItems: "center", gap: spacing(2) },
+  searchText: { flex: 1, minWidth: 0, color: colors.textDim, fontSize: fontSize.button, fontWeight: "500" },
+  mapHint: {
+    paddingVertical: 6, paddingHorizontal: spacing(3), borderRadius: radius.full, backgroundColor: colors.markerFill,
+    color: colors.bg, fontSize: fontSize.small, fontWeight: "700", overflow: "hidden"
+  },
+  pressed: { opacity: PRESSED_OPACITY },
+  keyboardAvoider: { flex: 1, justifyContent: "flex-end" },
+  sheet: {
+    paddingTop: spacing(5), paddingHorizontal: spacing(5), paddingBottom: spacing(6), gap: 14,
+    backgroundColor: colors.sheet, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl,
+    shadowColor: colors.shadow, shadowOpacity: 0.45, shadowRadius: 32, shadowOffset: { width: 0, height: -12 },
+    elevation: 16
+  },
+  title: { color: colors.text, fontSize: fontSize.subtitle, lineHeight: 27, fontWeight: "700" },
+  addressRow: {
+    flexDirection: "row", alignItems: "center", gap: spacing(3), paddingVertical: spacing(3), paddingHorizontal: 14,
+    backgroundColor: colors.panelInner, borderRadius: radius.md
+  },
+  addressIcon: {
+    width: 36, height: 36, borderRadius: radius.full, backgroundColor: colors.panel, alignItems: "center",
+    justifyContent: "center"
+  },
+  addressBody: { flex: 1, minWidth: 0 },
+  address: { color: colors.text, fontSize: fontSize.label, fontWeight: "600" },
+  addressHint: { color: colors.textDim, fontSize: fontSize.small },
+  detailField: { gap: 6 },
+  detailLabel: { color: colors.textDim, fontSize: fontSize.small, fontWeight: "600" },
+  detailInput: {
+    height: 52, paddingHorizontal: spacing(4), borderWidth: 1, borderColor: colors.border, borderRadius: 14,
+    backgroundColor: colors.bg, color: colors.text, fontSize: fontSize.label
+  },
+});

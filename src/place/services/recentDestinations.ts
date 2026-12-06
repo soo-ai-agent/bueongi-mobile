@@ -1,10 +1,12 @@
 import { createSerialQueue, type SerialQueue } from "../../common/lib/serialQueue";
 import type { NativeDestination } from "../../common/types/types";
-import { readRecentDestinations, writeRecentDestinations } from "../api/placeStorage";
+import { NEVER_VISITED, readRecentDestinations, writeRecentDestinations } from "../api/placeStorage";
+import { RecentDateLabel, visitedDateOf } from "../enums/place";
 import { placeKeyOf } from "../lib/placeKey";
-import type { StoredRecentDestinations } from "../types/place";
+import type { RecentDestination, RecentPlace, StoredRecentDestinations } from "../types/place";
 
 const MAX_RECENTS: number = 10;
+const MS_PER_DAY: number = 86_400_000;
 const inOrder: SerialQueue = createSerialQueue();
 
 export function commitRecentDestination(destination: NativeDestination): Promise<void> {
@@ -14,7 +16,38 @@ export function commitRecentDestination(destination: NativeDestination): Promise
       return;
     }
     const destinationKey: string = placeKeyOf(destination);
-    const others: NativeDestination[] = stored.destinations.filter((recent) => placeKeyOf(recent) !== destinationKey);
-    await writeRecentDestinations([destination, ...others].slice(0, MAX_RECENTS));
+    const others: RecentDestination[] = stored.destinations.filter((recent) => placeKeyOf(recent) !== destinationKey);
+    const visited: RecentDestination = {
+      name: destination.name, address: destination.address, lat: destination.lat, lng: destination.lng,
+      visitedAt: Date.now()
+    };
+    await writeRecentDestinations([visited, ...others].slice(0, MAX_RECENTS));
   });
+}
+
+function startOfDay(time: number): number {
+  const day: Date = new Date(time);
+  return new Date(day.getFullYear(), day.getMonth(), day.getDate()).getTime();
+}
+
+export function visitedLabelOf(visitedAt: number, now: number): string {
+  if (visitedAt === NEVER_VISITED) {
+    return "";
+  }
+  const daysAgo: number = Math.round((startOfDay(now) - startOfDay(visitedAt)) / MS_PER_DAY);
+  if (daysAgo <= 0) {
+    return RecentDateLabel.TODAY;
+  }
+  if (daysAgo === 1) {
+    return RecentDateLabel.YESTERDAY;
+  }
+  const visited: Date = new Date(visitedAt);
+  return visitedDateOf(visited.getMonth() + 1, visited.getDate());
+}
+
+export function recentPlacesOf(recents: RecentDestination[], now: number): RecentPlace[] {
+  return recents.map((recent: RecentDestination): RecentPlace => ({
+    name: recent.name, address: recent.address, lat: recent.lat, lng: recent.lng,
+    visitedLabel: visitedLabelOf(recent.visitedAt, now)
+  }));
 }

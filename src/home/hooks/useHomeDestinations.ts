@@ -26,7 +26,7 @@ export function useHomeDestinations(userLocation: UserLocation): HomeDestination
   };
 
   const openHomeRegistration = (): void => {
-    navigation.navigate("PlaceSearch", { mode: PlaceSearchMode.HOME });
+    navigation.navigate("HomeSetup", {});
   };
 
   const openLegal = (): void => {

@@ -9,6 +9,12 @@ export enum HomeSheetLabel {
   LEGAL_LINK = "권한·오픈소스 라이선스 안내",
 }
 
+export enum HomeLocationOffLabel {
+  TITLE = "위치 권한이 꺼져 있어요",
+  DESCRIPTION = "내 위치와 주변 안전시설을 보려면 위치 권한을 켜 주세요.",
+  OPEN_SETTINGS = "설정에서 켜기",
+}
+
 export enum HomeShortcutKind {
   NONE = "NONE",
   GO = "GO",

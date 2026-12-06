@@ -1,4 +1,6 @@
+import { Linking } from "react-native";
 import { UserLocationStatus } from "../../common/enums/location";
+import { LocationResultMessages } from "../../common/enums/messages";
 import { MapMarkerType } from "../../common/enums/map";
 import { positionMarker } from "../../common/lib/mapMarker";
 import type { MapMarker } from "../../common/types/map";
@@ -12,7 +14,19 @@ export interface HomeMap {
   isMoving: boolean;
 }
 
+export function isLocationPermissionOff(userLocation: UserLocation): boolean {
+  return userLocation.status === UserLocationStatus.FAILED
+    && userLocation.failureMessage === LocationResultMessages.PERMISSION_DENIED;
+}
+
+export function openAppSettings(): void {
+  void Linking.openSettings();
+}
+
 export function locationFailureMessageOf(userLocation: UserLocation): string {
+  if (isLocationPermissionOff(userLocation)) {
+    return "";
+  }
   switch (userLocation.status) {
     case UserLocationStatus.WAITING:
       return "";

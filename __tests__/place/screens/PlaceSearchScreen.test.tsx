@@ -8,7 +8,8 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../../../src/common/types/navigationTypes";
 import { PlaceSearchMode } from "../../../src/common/enums/navigation";
 import { OriginSource } from "../../../src/common/enums/route";
-import type { NativeDestination, RouteOrigin } from "../../../src/common/types/types";
+import { UserLocationStatus } from "../../../src/common/enums/location";
+import type { NativeDestination, RouteOrigin, UserLocation } from "../../../src/common/types/types";
 import { PlaceSearchStatus } from "../../../src/place/enums/placeSearch";
 import type { PlaceSearch } from "../../../src/place/hooks/usePlaceSearch";
 import { PlaceSearchScreen } from "../../../src/place/screens/PlaceSearchScreen";
@@ -19,6 +20,7 @@ interface OriginNavigation {
 
 let mockNavigation: OriginNavigation = { goToRouteComparisonWithOrigin: () => {} };
 
+const mockWaiting: UserLocationStatus.WAITING = UserLocationStatus.WAITING;
 const mockSearchNow: jest.Mock<void, []> = jest.fn();
 const mockPlaceSearch: PlaceSearch = {
   results: [], searchStatus: PlaceSearchStatus.KEYWORD_TOO_SHORT, retry: () => {}, searchNow: mockSearchNow
@@ -33,8 +35,8 @@ jest.mock("../../../src/place/hooks/usePlaceSelection", () => ({
 jest.mock("../../../src/place/hooks/usePlaceSearch", () => ({
   usePlaceSearch: (): PlaceSearch => mockPlaceSearch,
 }));
-jest.mock("../../../src/place/hooks/useRecentDestinations", () => ({
-  useRecentDestinations: (): NativeDestination[] => [],
+jest.mock("../../../src/common/hooks/useUserLocation", () => ({
+  useUserLocation: (): UserLocation => ({ status: mockWaiting }),
 }));
 
 const DESTINATION: NativeDestination = { name: "강남역", address: "서울 강남구", lat: 37.498, lng: 127.028 };

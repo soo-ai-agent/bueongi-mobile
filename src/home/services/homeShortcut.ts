@@ -1,4 +1,5 @@
 import type { NativeDestination } from "../../common/types/types";
+import type { RecentPlace } from "../../place/types/place";
 import { HomeAddressStatus } from "../../place/enums/place";
 import type { HomeAddress } from "../../place/types/place";
 import { HOME_RECENT_LIMIT, HomeSheetLabel, HomeShortcutKind } from "../enums/homeSheet";
@@ -51,6 +52,6 @@ export function openHomeShortcut(shortcut: HomeShortcut, actions: HomeShortcutAc
   }
 }
 
-export function homeRecentsOf(recents: NativeDestination[]): NativeDestination[] {
+export function homeRecentsOf(recents: RecentPlace[]): RecentPlace[] {
   return recents.slice(0, HOME_RECENT_LIMIT);
 }

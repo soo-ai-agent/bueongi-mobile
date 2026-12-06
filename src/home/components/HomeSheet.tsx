@@ -4,17 +4,17 @@ import { BottomSheet } from "../../common/components/BottomSheet";
 import { Icon } from "../../common/components/Icon";
 import { IconName } from "../../common/enums/icon";
 import { colors } from "../../common/lib/theme";
-import type { NativeDestination } from "../../common/types/types";
 import { placeKeyOf } from "../../place/lib/placeKey";
+import type { RecentPlace } from "../../place/types/place";
 import { HomeSheetLabel, HomeShortcutKind } from "../enums/homeSheet";
 import type { HomeShortcut } from "../services/homeShortcut";
 import { RECENT_ICON_SIZE, SHORTCUT_CHEVRON_SIZE, SHORTCUT_ICON_SIZE, styles } from "./HomeSheet.styles";
 
 interface Props {
   shortcut: HomeShortcut;
-  recents: NativeDestination[];
+  recents: RecentPlace[];
   onOpenShortcut: () => void;
-  onOpenRecent: (place: NativeDestination) => void;
+  onOpenRecent: (place: RecentPlace) => void;
   onOpenLegal: () => void;
 }
 
@@ -54,8 +54,8 @@ function HomeShortcutCard({ shortcut, onPress }: { shortcut: HomeShortcut; onPre
 }
 
 function HomeRecents({ recents, onOpen }: {
-  recents: NativeDestination[];
-  onOpen: (place: NativeDestination) => void;
+  recents: RecentPlace[];
+  onOpen: (place: RecentPlace) => void;
 }): ReactElement | null {
   if (recents.length === 0) {
     return null;
@@ -71,6 +71,7 @@ function HomeRecents({ recents, onOpen }: {
       >
         {RECENT_ICON}
         <Text style={styles.recentName} numberOfLines={1}>{place.name}</Text>
+        {place.visitedLabel.length > 0 ? <Text style={styles.recentDate}>{place.visitedLabel}</Text> : null}
       </Pressable>,
     );
   }

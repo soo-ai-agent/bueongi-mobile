@@ -13,7 +13,7 @@ jest.mock("../../../src/place/services/placeSelection", () => ({
 }));
 
 const navigation: PlaceSelectionNavigation = {
-  goToRouteComparisonWithOrigin: () => {}, goToRouteComparison: () => {}, goBack: () => {}
+  goToRouteComparisonWithOrigin: () => {}, goToRouteComparison: () => {}, goToHomeSetup: () => {}
 };
 type SelectPlace = (place: NativeDestination) => Promise<void>;
 const seen: SelectPlace[] = [];
