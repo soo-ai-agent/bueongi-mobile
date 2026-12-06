@@ -17,16 +17,18 @@
     시작합니다.
 - `src/splash`: 시작 준비를 맡습니다. 위치 예열과 광고 초기화를 시작합니다. `useStartup`이 서버 앱 정보,
   현재 위치의 국가, 최소 노출 시간을 모두 기다린 뒤 `StartupFlow`에 알리고, `SplashScreen`은 그 결과를 그립니다.
-  판단은 `services/startup.ts`에 있습니다. 현재 위치가 한국 밖이면
-  들어가지 않습니다. GPS로 위치를 모르면 서버가 접속 IP로 본 국가(`/api/app-info`의 `ipCountryCode`)를 따르고, 둘 다
-  모르면 막지 않습니다. 기다리는 동안에는 안내 문구를 띄우지 않고, 들어갈 수 없을 때만 이유와 다시 시도 버튼을 보여
-  줍니다. 버전 판정과 업데이트 안내도 여기에서 끝냅니다. 지원이 끝난 버전이면 업데이트 알림 뒤에 앱을 끄고,
-  권장 업데이트는 안내 창에 답한 뒤에 넘어갑니다.
+  판단은 `services/startup.ts`에 있습니다. 현재 위치가 한국 밖이면 들어가지 않습니다. GPS로 위치를 모르면 서버가
+  접속 IP로 본 국가(`/api/app-info`의 `ipCountryCode`)를 따르고, 둘 다 모르면 막지 않습니다. 기다리는 동안에는
+  안내 문구를 띄우지 않습니다. 한국 밖이거나 서버에 닿지 못해 들어갈 수 없을 때만 이유와 다시 시도 버튼을 보여
+  줍니다. 버전 판정과 업데이트 안내도 여기에서 끝냅니다. 지원이 끝난 버전이면 업데이트 알림 뒤에 앱을 끄고, 권장
+  업데이트는 안내 창에 답한 뒤에 넘어갑니다.
 - `src/<도메인>`: `home`, `place`, `route`, `map`, `share`, `emergency`, `onboarding`, `legal`, `splash`입니다. 도메인마다
   `screens`, `components`, `hooks`, `services`, `api`, `lib`, `types`, `enums`를 필요한 만큼 갖습니다. 기기
   저장(AsyncStorage)도 그 도메인의 `api/*Storage.ts`에 있습니다.
 - `src/map`: Kakao 지도입니다. `KakaoMapView`와 WebView에 명령을 보내고 메시지를 받는 훅이 있습니다.
-- `src/common`: 여러 도메인이 쓰는 것만 둡니다(위치, HTTP 클라이언트, 알림, 테마, 광고, 하단 탭).
+- `src/common`: 여러 도메인이 쓰는 것만 둡니다(위치, HTTP 클라이언트, 알림, 테마, 광고, 하단 탭, 순서 큐).
+- 기기 저장을 읽고 고쳐 쓰는 일은 `src/common/lib/serialQueue.ts`의 순서 큐로 하나씩 처리합니다. 저장분을 읽지
+  못하면 덮어쓰지 않고 읽지 못했다고 안내합니다(저장한 장소, 보호자).
 - 계층이 맡는 일: `screens`는 그리기, `hooks`는 상태와 부수 효과 잇기, `services`는 React 없는 판단과 변환, `api`는
   서버 요청과 기기 저장, `lib`은 작은 도구입니다.
 - 의존 방향은 `screens -> hooks -> services -> api -> lib`입니다. 다른 도메인은 같은 계층(훅 -> 훅)이나
