@@ -1,32 +1,35 @@
 import { StyleSheet } from "react-native";
-import { colors, radius, spacing } from "../../common/lib/theme";
+import { colors, fontSize, PRESSED_OPACITY, radius, spacing, TOUCH_TARGET } from "../../common/lib/theme";
+
+export const BACK_ICON_SIZE: number = 24;
+export const CLEAR_ICON_SIZE: number = 22;
+export const NOTICE_ICON_SIZE: number = 20;
 
 export const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bgElevated },
-  header: {
-    flexDirection: "row", alignItems: "center", gap: spacing(2), paddingHorizontal: spacing(3),
-    paddingVertical: spacing(3), borderBottomWidth: 1, borderBottomColor: colors.border
-  },
-  backButton: {
-    width: 40, height: 40, alignItems: "center", justifyContent: "center"
-  },
-  backButtonText: {
-    color: colors.textSoft, fontSize: 32, lineHeight: 32, fontWeight: "600"
-  },
+  root: { flex: 1, backgroundColor: colors.bg },
   searchBar: {
-    flex: 1, flexDirection: "row", alignItems: "center", gap: spacing(2),
-    backgroundColor: colors.panel, borderWidth: 1, borderColor: colors.panelSoft,
-    borderRadius: radius.md, paddingHorizontal: spacing(3), height: 46
+    height: 56, flexDirection: "row", alignItems: "center", gap: spacing(1), marginTop: spacing(4),
+    marginHorizontal: spacing(4), paddingRight: 6, backgroundColor: colors.bgElevated, borderWidth: 1.5,
+    borderColor: colors.primary, borderRadius: radius.md, shadowColor: colors.shadow, shadowOpacity: 0.5,
+    shadowRadius: 24, shadowOffset: { width: 0, height: 8 }, elevation: 8
   },
-  searchIcon: { fontSize: 16 },
-  searchInput: { flex: 1, color: colors.text, fontSize: 16, padding: 0 },
-  clearIcon: { color: colors.textDim, fontSize: 16, paddingHorizontal: 4 },
-  scrollContent: { paddingBottom: spacing(8) },
+  barButton: {
+    width: TOUCH_TARGET, height: TOUCH_TARGET, alignItems: "center", justifyContent: "center",
+    borderRadius: radius.sm
+  },
+  pressed: { opacity: PRESSED_OPACITY },
+  searchInput: {
+    flex: 1, minWidth: 0, height: "100%", color: colors.text, fontSize: fontSize.button, fontWeight: "500",
+    padding: 0
+  },
+  scrollContent: {
+    paddingHorizontal: spacing(4), paddingTop: spacing(5), paddingBottom: spacing(6), gap: spacing(5)
+  },
   saveNotice: {
-    marginHorizontal: spacing(4), marginTop: spacing(4), backgroundColor: "rgba(59,130,246,0.1)",
-    borderWidth: 1, borderColor: "rgba(59,130,246,0.2)", paddingHorizontal: spacing(4),
-    paddingVertical: spacing(3), borderRadius: radius.md
+    flexDirection: "row", alignItems: "flex-start", gap: spacing(3), backgroundColor: colors.blueTint,
+    borderWidth: 1, borderColor: colors.blueBorder, paddingHorizontal: spacing(4), paddingVertical: 14,
+    borderRadius: radius.md
   },
-  saveNoticeText: { color: colors.textSoft, fontSize: 14, lineHeight: 20 },
+  saveNoticeText: { flex: 1, color: colors.textSoft, fontSize: 14, lineHeight: 21 },
   saveNoticeStrong: { color: colors.blue, fontWeight: "700" },
 });

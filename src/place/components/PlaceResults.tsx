@@ -1,13 +1,28 @@
 import type { ReactElement } from "react";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
-import type { PressableStateCallbackType } from "react-native";
+import { ActivityIndicator, Text, View } from "react-native";
+import { Button } from "../../common/components/Button";
+import { Icon } from "../../common/components/Icon";
+import { ButtonVariant } from "../../common/enums/button";
+import { IconName } from "../../common/enums/icon";
 import { colors } from "../../common/lib/theme";
 import type { NativeDestination } from "../../common/types/types";
-import { notFoundTitleOf, PlaceSearchLabel, PlaceSearchStatus } from "../enums/placeSearch";
+import { notFoundTitleOf, PlaceSearchLabel, PlaceSearchStatus, resultCountOf } from "../enums/placeSearch";
 import { placeKeyOf } from "../lib/placeKey";
 import { PlaceResultRow } from "./PlaceResultRow";
-import { styles } from "./PlaceResults.styles";
+import { STATE_ICON_SIZE, styles } from "./PlaceResults.styles";
 import { RecentPlaces } from "./RecentPlaces";
+
+const NOT_FOUND_ICON: ReactElement = (
+  <View style={styles.stateIcon}>
+    <Icon name={IconName.SEARCH} size={STATE_ICON_SIZE} color={colors.textDim} />
+  </View>
+);
+const FAILURE_ICON: ReactElement = (
+  <View style={styles.stateIcon}>
+    <Icon name={IconName.WARNING} size={STATE_ICON_SIZE} color={colors.amberLight} />
+  </View>
+);
+const SEARCHING_INDICATOR: ReactElement = <ActivityIndicator size="small" color={colors.primary} />;
 
 function PlaceSearchFailure({ title, description, onRetry }: {
   title: string;
@@ -15,17 +30,18 @@ function PlaceSearchFailure({ title, description, onRetry }: {
   onRetry: () => void;
 }): ReactElement {
   return (
-    <View style={styles.stateBox}>
-      <Text style={styles.stateEmoji}>{PlaceSearchLabel.PLACE_ICON}</Text>
+    <View style={styles.stateBox} accessibilityRole="alert">
+      {FAILURE_ICON}
       <Text style={styles.stateTitle}>{title}</Text>
       <Text style={styles.stateDesc}>{description}</Text>
-      <Pressable
-        onPress={onRetry}
-        accessibilityRole="button"
-        style={({ pressed }: PressableStateCallbackType) => [styles.retryButton, pressed && styles.pressed]}
-      >
-        <Text style={styles.retryButtonText}>{PlaceSearchLabel.RETRY}</Text>
-      </Pressable>
+      <View style={styles.retry}>
+        <Button
+          label={PlaceSearchLabel.RETRY}
+          variant={ButtonVariant.SECONDARY}
+          icon={IconName.REFRESH}
+          onPress={onRetry}
+        />
+      </View>
     </View>
   );
 }
@@ -60,23 +76,34 @@ export function PlaceResults({ keyword, recents, results, searchStatus, onRetry,
     case PlaceSearchStatus.SEARCHING:
       return (
         <View style={styles.stateBox}>
-          <ActivityIndicator size="small" color={colors.blue} />
+          {SEARCHING_INDICATOR}
           <Text style={styles.stateDesc}>{PlaceSearchLabel.SEARCHING}</Text>
         </View>
       );
     case PlaceSearchStatus.FOUND: {
       const rows: ReactElement[] = [];
       for (const place of results) {
-        rows.push(<PlaceResultRow key={placeKeyOf(place)} place={place} onPress={() => onSelect(place)} />);
+        rows.push(
+          <PlaceResultRow
+            key={placeKeyOf(place)}
+            place={place}
+            icon={IconName.PIN}
+            keyword={keyword}
+            onPress={() => onSelect(place)}
+          />
+        );
       }
       return (
-        <View style={styles.resultList}>{rows}</View>
+        <View style={styles.resultList}>
+          <Text style={styles.resultCount}>{resultCountOf(results.length)}</Text>
+          {rows}
+        </View>
       );
     }
     case PlaceSearchStatus.NOT_FOUND:
       return (
         <View style={styles.stateBox}>
-          <Text style={styles.stateEmoji}>{PlaceSearchLabel.PLACE_ICON}</Text>
+          {NOT_FOUND_ICON}
           <Text style={styles.stateTitle}>{notFoundTitleOf(keyword)}</Text>
           <Text style={styles.stateDesc}>{PlaceSearchLabel.NOT_FOUND_DESCRIPTION}</Text>
         </View>

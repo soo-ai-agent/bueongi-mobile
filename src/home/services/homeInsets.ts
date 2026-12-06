@@ -1,12 +1,16 @@
-import { spacing, TAB_BAR_HEIGHT } from "../../common/lib/theme";
+import { radius, spacing, TAB_BAR_HEIGHT } from "../../common/lib/theme";
 
 export interface HomeInsets {
-  adBottom: number;
+  dockBottom: number;
+  mapBottom: number;
   locationControlsBottom: number;
 }
 
-export function homeInsetsOf(safeAreaBottom: number, adHeight: number): HomeInsets {
-  const adBottom: number = safeAreaBottom + TAB_BAR_HEIGHT;
+const SHEET_CORNER_OVERLAP: number = radius.xl;
 
-  return { adBottom, locationControlsBottom: adBottom + adHeight + spacing(3) };
+export function homeInsetsOf(safeAreaBottom: number, dockHeight: number): HomeInsets {
+  const dockBottom: number = safeAreaBottom + TAB_BAR_HEIGHT;
+  const mapBottom: number = dockBottom + Math.max(0, dockHeight - SHEET_CORNER_OVERLAP);
+
+  return { dockBottom, mapBottom, locationControlsBottom: SHEET_CORNER_OVERLAP + spacing(3) };
 }

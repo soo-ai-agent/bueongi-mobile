@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, Text, View, type PressableStateCallbackType } from "react-native";
 import { SavedPlaceLabel } from "../enums/savedPlaceForm";
 import type { SavedPlaceFormInput } from "../types/place";
 import { SavedPlaceFormFields } from "./SavedPlaceFormFields";
@@ -24,21 +24,27 @@ export function SavedPlaceForm({ form, onChangeIcon, onChangeLabel, onCancel, on
         <Pressable
           onPress={onRemove}
           accessibilityRole="button"
-          style={[styles.formButton, styles.formButtonDanger]}
+          style={({ pressed }: PressableStateCallbackType) => [
+            styles.formButton, styles.formButtonDanger, pressed ? styles.pressed : null,
+          ]}
         >
           <Text style={styles.formButtonDangerText}>{SavedPlaceLabel.REMOVE}</Text>
         </Pressable>
         <Pressable
           onPress={onCancel}
           accessibilityRole="button"
-          style={[styles.formButton, styles.formButtonSecondary]}
+          style={({ pressed }: PressableStateCallbackType) => [
+            styles.formButton, styles.formButtonSecondary, pressed ? styles.pressed : null,
+          ]}
         >
           <Text style={styles.formButtonSecondaryText}>{SavedPlaceLabel.CANCEL}</Text>
         </Pressable>
         <Pressable
           onPress={() => void onSubmit()}
           accessibilityRole="button"
-          style={[styles.formButton, styles.formButtonPrimary]}
+          style={({ pressed }: PressableStateCallbackType) => [
+            styles.formButton, styles.formButtonPrimary, pressed ? styles.pressed : null,
+          ]}
         >
           <Text style={styles.formButtonPrimaryText}>{SavedPlaceLabel.SAVE}</Text>
         </Pressable>

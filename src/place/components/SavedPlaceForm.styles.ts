@@ -1,20 +1,21 @@
 import { StyleSheet } from "react-native";
-import { colors, radius, spacing } from "../../common/lib/theme";
+import { colors, fontSize, PRESSED_OPACITY, radius, spacing, TOUCH_TARGET } from "../../common/lib/theme";
 
 export const styles = StyleSheet.create({
   form: {
-    backgroundColor: colors.bgElevated, borderWidth: 1, borderColor: colors.panelSoft,
-    borderRadius: radius.md, padding: spacing(3), marginTop: spacing(1), gap: spacing(3)
+    backgroundColor: colors.panelInner, borderRadius: radius.md, padding: spacing(4), marginTop: spacing(2),
+    gap: spacing(4)
   },
   formActions: { flexDirection: "row", justifyContent: "flex-end", gap: spacing(2) },
   formButton: {
-    paddingHorizontal: spacing(4), paddingVertical: spacing(2), borderRadius: radius.sm,
-    alignItems: "center", justifyContent: "center"
+    minHeight: TOUCH_TARGET, paddingHorizontal: spacing(4), borderRadius: radius.sm, alignItems: "center",
+    justifyContent: "center"
   },
-  formButtonDanger: { backgroundColor: colors.panel, marginRight: "auto" },
-  formButtonDangerText: { color: colors.danger, fontWeight: "700", fontSize: 14 },
-  formButtonSecondary: { backgroundColor: colors.panel },
-  formButtonSecondaryText: { color: colors.text, fontWeight: "700", fontSize: 14 },
+  formButtonDanger: { marginRight: "auto", backgroundColor: colors.dangerTint },
+  formButtonDangerText: { color: colors.dangerText, fontWeight: "700", fontSize: fontSize.body },
+  formButtonSecondary: { borderWidth: 1.5, borderColor: colors.outline },
+  formButtonSecondaryText: { color: colors.text, fontWeight: "600", fontSize: fontSize.body },
   formButtonPrimary: { backgroundColor: colors.primary },
-  formButtonPrimaryText: { color: colors.primaryInk, fontWeight: "700", fontSize: 14 },
+  formButtonPrimaryText: { color: colors.primaryInk, fontWeight: "700", fontSize: fontSize.body },
+  pressed: { opacity: PRESSED_OPACITY },
 });

@@ -59,9 +59,15 @@ export async function selectSearchedPlace(
   }
 }
 
-export async function selectSavedPlace(
+export async function selectDestination(
+  place: NativeDestination, onSelected: (place: NativeDestination) => void
+): Promise<void> {
+  await setSelectedDestination(place);
+  onSelected(place);
+}
+
+export function selectSavedPlace(
   savedPlace: SavedPlace, onSelected: (place: NativeDestination) => void
 ): Promise<void> {
-  await setSelectedDestination(savedPlace.place);
-  onSelected(savedPlace.place);
+  return selectDestination(savedPlace.place, onSelected);
 }
