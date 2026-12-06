@@ -3,7 +3,8 @@ import type { RouteOption, RouteOrigin } from "../../../src/common/types/types";
 import { OriginLabel, OriginStatus } from "../../../src/route/enums/origin";
 import { startLabelOf } from "../../../src/route/enums/routeComparison";
 import {
-  canRequestRouteTo, comparisonOriginTextOf, pickPreviewRoute, routeCardsOf, routeTimeOf
+  alternativeRoutesOf, canRequestRouteTo, comparisonOriginTextOf, pickPreviewRoute, routeCardsOf, routeTimeOf,
+  selectedRouteLabelOf
 } from "../../../src/route/services/routeComparison";
 import type { RouteCard } from "../../../src/route/types/routeComparison";
 
@@ -71,5 +72,22 @@ describe("경로 비교 화면 표시", () => {
   it("걸리는 시간은 숫자와 '분'으로 나눈다", () => {
     expect(routeTimeOf("15분")).toEqual({ value: "15", unit: "분" });
     expect(routeTimeOf("")).toEqual({ value: "", unit: "" });
+  });
+});
+
+describe("지도에 그릴 다른 경로", () => {
+  const safe: RouteOption = { ...routeOf("safe", RouteType.SAFE), time: "15분" };
+  const fast: RouteOption = { ...routeOf("fast", RouteType.FAST), time: "10분" };
+
+  it("고른 경로는 빼고 나머지를 시간 배지와 함께 돌려준다", () => {
+    expect(alternativeRoutesOf([safe, fast], { hasRoute: true, route: safe })).toEqual([
+      { id: "fast", path: [], label: "10분" },
+    ]);
+    expect(selectedRouteLabelOf({ hasRoute: true, route: safe })).toBe("15분");
+  });
+
+  it("고른 경로가 없으면 배지 글자가 없다", () => {
+    expect(alternativeRoutesOf([], { hasRoute: false })).toEqual([]);
+    expect(selectedRouteLabelOf({ hasRoute: false })).toBe("");
   });
 });

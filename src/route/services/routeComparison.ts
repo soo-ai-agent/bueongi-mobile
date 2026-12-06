@@ -1,5 +1,6 @@
 import type { RouteOption } from "../../common/types/types";
 import { RouteType } from "../../common/enums/route";
+import type { MapAlternativeRoute } from "../../map/types/map";
 import type { DestinationSelection } from "../../place/types/place";
 import { RouteSearchUnavailableError } from "../api/routes";
 import { OriginStatus } from "../enums/origin";
@@ -111,4 +112,19 @@ export function routeCardsOf(routeOptions: RouteOption[], previewRoute: PreviewR
     cards.push(routeCardOf(option, previewRoute));
   }
   return cards;
+}
+
+export function alternativeRoutesOf(routeOptions: RouteOption[], previewRoute: PreviewRoute): MapAlternativeRoute[] {
+  const alternatives: MapAlternativeRoute[] = [];
+  for (const option of routeOptions) {
+    const isSelected: boolean = previewRoute.hasRoute && option.id === previewRoute.route.id;
+    if (!isSelected) {
+      alternatives.push({ id: option.id, path: option.path, label: option.time });
+    }
+  }
+  return alternatives;
+}
+
+export function selectedRouteLabelOf(previewRoute: PreviewRoute): string {
+  return previewRoute.hasRoute ? previewRoute.route.time : "";
 }

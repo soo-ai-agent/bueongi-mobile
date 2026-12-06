@@ -29,8 +29,10 @@ import type { RoutePreview } from "../hooks/useRoutePreview";
 import { useSafeRoutes } from "../hooks/useSafeRoutes";
 import type { SafeRoutes } from "../hooks/useSafeRoutes";
 import {
-  canRequestRouteTo, comparisonOriginTextOf, destinationNameOf, routeCardsOf, routeSheetOf
+  alternativeRoutesOf, canRequestRouteTo, comparisonOriginTextOf, destinationNameOf, routeCardsOf, routeSheetOf,
+  selectedRouteLabelOf
 } from "../services/routeComparison";
+import type { MapAlternativeRoute } from "../../map/types/map";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import type { UserLocation } from "../../common/types/types";
 import { ROUTE_COMPARISON_MAP_LEVEL, RouteComparisonLabel } from "../enums/routeComparison";
@@ -60,6 +62,10 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
     originState,
     userLocation,
   );
+  const alternativeRoutes: MapAlternativeRoute[] = useMemo<MapAlternativeRoute[]>(
+    (): MapAlternativeRoute[] => alternativeRoutesOf(routeOptions, previewRoute),
+    [routeOptions, previewRoute],
+  );
   const comparisonNavigation: RouteComparisonNavigation =
     useRouteComparisonNavigation({ originState, destination, commitRecent, clearSelected });
 
@@ -83,6 +89,8 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
         level={ROUTE_COMPARISON_MAP_LEVEL}
         markers={mapMarkers}
         path={previewPath}
+        alternativeRoutes={alternativeRoutes}
+        selectedRouteLabel={selectedRouteLabelOf(previewRoute)}
         markerCardTopInset={insets.top + MAP_HEADER_BOTTOM}
         markerCardBottomInset={sheetHeight + MARKER_CARD_GAP}
         onRouteToMarker={comparisonNavigation.routeToPlace}
