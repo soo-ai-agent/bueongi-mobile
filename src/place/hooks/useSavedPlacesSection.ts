@@ -1,14 +1,10 @@
 import { useRef } from "react";
 import type { RefObject } from "react";
-import {
-  addSavedPlace, EMPTY_PLACE, hasSavedPlaceRoom, MAX_SAVED_PLACES, removeSavedPlace, setPlace, updateSavedPlaceMeta
-} from "../api/placeStorage";
-import type { SavedPlacesOutcome } from "../api/placeStorage";
-import type { SavedPlace, SavedPlaceFormValue, SavedPlaceRow } from "../types/place";
+import type { SavedPlace, SavedPlaceFormValue, SavedPlaceRow, SavedPlacesOutcome } from "../types/place";
 import { notify } from "../../common/lib/notify";
-import { PlaceResultMessages, SavePlaceResult, savedPlaceLimitMessage } from "../enums/place";
-import { SavedPlaceFormMode } from "../enums/savedPlaceForm";
-import { savedPlaceIconOf, savedPlaceLabelOf, savedPlaceRowOf } from "../services/savedPlaceForm";
+import { PlaceResultMessages, savedPlaceLimitMessage } from "../enums/place";
+import { applySavedPlacesOutcome, savedPlaceRowsOf, submitSavedPlaceForm } from "../services/savedPlaceForm";
+import { EMPTY_PLACE, hasSavedPlaceRoom, MAX_SAVED_PLACES, removeSavedPlace, setPlace } from "../services/savedPlaces";
 import { useSavedPlaceList } from "./useSavedPlaceList";
 import type { SavedPlaceList } from "./useSavedPlaceList";
 import { useSavedPlaceForm } from "./useSavedPlaceForm";
@@ -29,13 +25,14 @@ export interface SavedPlacesSectionState {
 }
 
 export function useSavedPlacesSection(): SavedPlacesSectionState {
-  const { savedPlaces, replaceSavedPlaces }: SavedPlaceList = useSavedPlaceList();
+  const { savedPlaces, isLoaded, replaceSavedPlaces }: SavedPlaceList = useSavedPlaceList();
   const savedPlaceForm: SavedPlaceFormState = useSavedPlaceForm();
-  const { form, openEditForm, closeForm, changeFormIcon, changeFormLabel }: SavedPlaceFormState = savedPlaceForm;
+  const { form, openEditForm, closeForm, closeFormIfSame, changeFormIcon, changeFormLabel }: SavedPlaceFormState =
+    savedPlaceForm;
 
   const isSubmittingRef: RefObject<boolean> = useRef<boolean>(false);
 
-  const canAdd: boolean = hasSavedPlaceRoom(savedPlaces.length);
+  const canAdd: boolean = isLoaded && hasSavedPlaceRoom(savedPlaces.length);
 
   const openAddForm = (): void => {
     if (!canAdd) {
@@ -53,48 +50,16 @@ export function useSavedPlacesSection(): SavedPlacesSectionState {
     openEditForm(row.savedPlace);
   };
 
-  const notifyIfNotSaved = (result: SavePlaceResult, message: PlaceResultMessages): void => {
-    if (result === SavePlaceResult.CHANGED_NOT_SAVED) {
-      notify.info(message);
-    }
-  };
-
-  const saveByMode = (icon: string, label: string): Promise<SavedPlacesOutcome> => {
-    switch (form.mode) {
-      case SavedPlaceFormMode.EDIT:
-        return updateSavedPlaceMeta(form.savedPlaceId, icon, label);
-      case SavedPlaceFormMode.ADD:
-      case SavedPlaceFormMode.CLOSED:
-        return addSavedPlace(icon, label);
-      default: {
-        const unhandled: never = form;
-        return unhandled;
-      }
-    }
-  };
-
-  const saveForm = async (icon: string, label: string): Promise<void> => {
-    const outcome: SavedPlacesOutcome = await saveByMode(icon, label);
-    replaceSavedPlaces(outcome.savedPlaces);
-    notifyIfNotSaved(outcome.result, PlaceResultMessages.CHANGE_NOT_SAVED);
-    if (outcome.result === SavePlaceResult.LIMIT_REACHED) {
-      notify.info(savedPlaceLimitMessage(MAX_SAVED_PLACES));
-    }
-    closeForm();
-  };
-
   const submitForm = async (): Promise<void> => {
     if (isSubmittingRef.current) {
       return;
     }
-    const label: string = savedPlaceLabelOf(form.label);
-    if (label === "") {
-      notify.info(PlaceResultMessages.LABEL_REQUIRED);
-      return;
-    }
     isSubmittingRef.current = true;
     try {
-      await saveForm(savedPlaceIconOf(form.icon), label);
+      const isSubmitted: boolean = await submitSavedPlaceForm(form, replaceSavedPlaces);
+      if (isSubmitted) {
+        closeFormIfSame(form);
+      }
     } finally {
       isSubmittingRef.current = false;
     }
@@ -102,20 +67,17 @@ export function useSavedPlacesSection(): SavedPlacesSectionState {
 
   const removeSavedPlaceById = async (savedPlaceId: string): Promise<void> => {
     const outcome: SavedPlacesOutcome = await removeSavedPlace(savedPlaceId);
-    replaceSavedPlaces(outcome.savedPlaces);
-    notifyIfNotSaved(outcome.result, PlaceResultMessages.CHANGE_NOT_SAVED);
-    closeForm();
+    if (applySavedPlacesOutcome(outcome, PlaceResultMessages.CHANGE_NOT_SAVED, replaceSavedPlaces)) {
+      closeFormIfSame(form);
+    }
   };
 
   const clearPlace = async (savedPlace: SavedPlace): Promise<void> => {
     const outcome: SavedPlacesOutcome = await setPlace(savedPlace.id, EMPTY_PLACE);
-    replaceSavedPlaces(outcome.savedPlaces);
-    notifyIfNotSaved(outcome.result, PlaceResultMessages.CLEAR_NOT_SAVED);
+    applySavedPlacesOutcome(outcome, PlaceResultMessages.CLEAR_NOT_SAVED, replaceSavedPlaces);
   };
 
-  const rows: SavedPlaceRow[] = savedPlaces.map(
-    (savedPlace: SavedPlace): SavedPlaceRow => savedPlaceRowOf(savedPlace, form),
-  );
+  const rows: SavedPlaceRow[] = savedPlaceRowsOf(savedPlaces, form);
 
   return {
     rows, form, canAdd, openAddForm, toggleEditForm, closeForm, changeFormIcon, changeFormLabel,

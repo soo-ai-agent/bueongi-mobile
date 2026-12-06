@@ -39,7 +39,7 @@ export function SavedPlacesSection({ onRegister }: { onRegister: (savedPlace: Sa
             <Text style={styles.label}>{savedPlace.label}</Text>
             <Text style={styles.value} numberOfLines={1}>{row.valueText}</Text>
           </Pressable>
-          {row.isSet ? (
+          {row.isRegistered ? (
             <Pressable
               onPress={() => void clearPlace(savedPlace)}
               accessibilityRole="button"

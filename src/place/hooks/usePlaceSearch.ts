@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { QueryFunctionContext, UseQueryResult } from "@tanstack/react-query";
 import type { NativeDestination } from "../../common/types/types";
-import { PlaceSearchUnavailableError, searchPlaces } from "../api/places";
+import { PlaceSearchUnavailableError } from "../api/places";
 import { PlaceSearchStatus } from "../enums/placeSearch";
-import { judgePlaceSearchStatus, MIN_KEYWORD_LENGTH_WORTH_API_CALL } from "../services/placeSearch";
+import { isKeywordSearchable, judgePlaceSearchStatus, searchPlaceList } from "../services/placeSearch";
 
 const SEARCH_DEBOUNCE_MS: number = 500;
 
@@ -12,6 +12,7 @@ export interface PlaceSearch {
   results: NativeDestination[];
   searchStatus: PlaceSearchStatus;
   retry: () => void;
+  searchNow: () => void;
 }
 
 export function usePlaceSearch(trimmedKeyword: string): PlaceSearch {
@@ -23,17 +24,18 @@ export function usePlaceSearch(trimmedKeyword: string): PlaceSearch {
 
   const { data, isFetching, isError, error, refetch }: UseQueryResult<NativeDestination[], Error> = useQuery({
     queryKey: ["places", debounced],
-    queryFn: ({ signal }: QueryFunctionContext) => searchPlaces(debounced, signal),
-    enabled: debounced.length >= MIN_KEYWORD_LENGTH_WORTH_API_CALL,
+    queryFn: ({ signal }: QueryFunctionContext) => searchPlaceList(debounced, signal),
+    enabled: isKeywordSearchable(debounced),
   });
 
   const results: NativeDestination[] = data ?? [];
   const searchStatus: PlaceSearchStatus = judgePlaceSearchStatus({
-    keywordLength: trimmedKeyword.length,
+    keyword: trimmedKeyword,
+    searchedKeyword: debounced,
     resultCount: results.length,
-    isSearching: isFetching || debounced !== trimmedKeyword,
+    isSearching: isFetching,
     hasSearchFailed: isError,
     isSearchUnavailable: error instanceof PlaceSearchUnavailableError,
   });
-  return { results, searchStatus, retry: () => void refetch() };
+  return { results, searchStatus, retry: () => void refetch(), searchNow: () => setDebounced(trimmedKeyword) };
 }

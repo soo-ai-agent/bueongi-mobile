@@ -2,13 +2,14 @@ import type { ReactElement } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { colors } from "../../common/lib/theme";
 import { styles } from "./SavedPlaceFormFields.styles";
+import type { SavedPlaceFormInput } from "../types/place";
 import {
   iconPresetLabelOf, SAVED_PLACE_ICON_MAX_LENGTH, SAVED_PLACE_ICON_PRESETS, SAVED_PLACE_LABEL_MAX_LENGTH,
   SavedPlaceLabel
 } from "../enums/savedPlaceForm";
 
 export function SavedPlaceFormFields({ form, onChangeIcon, onChangeLabel }: {
-  form: { icon: string; label: string };
+  form: SavedPlaceFormInput;
   onChangeIcon: (icon: string) => void;
   onChangeLabel: (label: string) => void;
 }): ReactElement {

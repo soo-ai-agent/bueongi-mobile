@@ -1,11 +1,12 @@
 import type { ReactElement } from "react";
 import { Pressable, Text, View } from "react-native";
 import { SavedPlaceLabel } from "../enums/savedPlaceForm";
+import type { SavedPlaceFormInput } from "../types/place";
 import { SavedPlaceFormFields } from "./SavedPlaceFormFields";
 import { styles } from "./SavedPlaceForm.styles";
 
 export function SavedPlaceForm({ form, onChangeIcon, onChangeLabel, onCancel, onSubmit, onRemove }: {
-  form: { icon: string; label: string };
+  form: SavedPlaceFormInput;
   onChangeIcon: (icon: string) => void;
   onChangeLabel: (label: string) => void;
   onCancel: () => void;

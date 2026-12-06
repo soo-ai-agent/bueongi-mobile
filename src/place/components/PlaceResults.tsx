@@ -16,7 +16,7 @@ function PlaceSearchFailure({ title, description, onRetry }: {
 }): ReactElement {
   return (
     <View style={styles.stateBox}>
-      <Text style={styles.stateEmoji}>{PlaceSearchLabel.STATE_ICON}</Text>
+      <Text style={styles.stateEmoji}>{PlaceSearchLabel.PLACE_ICON}</Text>
       <Text style={styles.stateTitle}>{title}</Text>
       <Text style={styles.stateDesc}>{description}</Text>
       <Pressable
@@ -76,7 +76,7 @@ export function PlaceResults({ keyword, recents, results, searchStatus, onRetry,
     case PlaceSearchStatus.NOT_FOUND:
       return (
         <View style={styles.stateBox}>
-          <Text style={styles.stateEmoji}>{PlaceSearchLabel.STATE_ICON}</Text>
+          <Text style={styles.stateEmoji}>{PlaceSearchLabel.PLACE_ICON}</Text>
           <Text style={styles.stateTitle}>{notFoundTitleOf(keyword)}</Text>
           <Text style={styles.stateDesc}>{PlaceSearchLabel.NOT_FOUND_DESCRIPTION}</Text>
         </View>

@@ -13,7 +13,9 @@ jest.mock("../../../src/place/api/places", () => ({
   searchPlaces: (keyword: string): Promise<never[]> => mockSearchPlaces(keyword),
 }));
 
-let seen: PlaceSearch = { results: [], searchStatus: PlaceSearchStatus.SEARCHING, retry: () => {} };
+let seen: PlaceSearch = {
+  results: [], searchStatus: PlaceSearchStatus.SEARCHING, retry: () => {}, searchNow: () => {}
+};
 
 function Host({ keyword }: { keyword: string }): null {
   seen = usePlaceSearch(keyword);

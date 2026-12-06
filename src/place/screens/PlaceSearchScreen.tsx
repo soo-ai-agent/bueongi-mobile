@@ -17,6 +17,7 @@ export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
     keyword,
     changeKeyword,
     clearKeyword,
+    submitKeyword,
     canClearKeyword,
     trimmedKeyword,
     placeholder,
@@ -52,6 +53,7 @@ export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
             placeholderTextColor={colors.textDim}
             value={keyword}
             onChangeText={changeKeyword}
+            onSubmitEditing={submitKeyword}
             returnKeyType="search"
             style={styles.searchInput}
           />
