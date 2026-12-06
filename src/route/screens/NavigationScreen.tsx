@@ -53,6 +53,10 @@ import type { NavigationGps } from "../hooks/useNavigationGps";
 import { useOffRouteReroute } from "../hooks/useOffRouteReroute";
 import type { OffRouteReroute } from "../hooks/useOffRouteReroute";
 import { useShareRoute } from "../hooks/useShareRoute";
+import { useMarkerFocus } from "../hooks/useMarkerFocus";
+import type { MarkerFocus } from "../hooks/useMarkerFocus";
+import { usePositionAddress } from "../hooks/usePositionAddress";
+import type { PositionAddress } from "../hooks/usePositionAddress";
 import { useMarkerCard } from "../hooks/useMarkerCard";
 import type { MarkerCard } from "../hooks/useMarkerCard";
 import { useArrivalDetection } from "../hooks/useArrivalDetection";
@@ -89,6 +93,8 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
   const { sheetHeight: statusHeight, measureSheet: measureStatus }: SheetInset = useSheetInset();
   const markerCard: MarkerCard = useMarkerCard();
   const deviceDirection: number = useDeviceDirection();
+  const { focusedMarkerType, focusOn }: MarkerFocus = useMarkerFocus();
+  const { address, changeAddress }: PositionAddress = usePositionAddress();
 
   const {
     routeOption, routeOrigin, pathProgressIndex, walkedBeforeMeters, hasRerouteFailed, initialEtaMinutes,
@@ -219,6 +225,9 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
         markerCardBottomInset={sheetHeight + MARKER_CARD_GAP}
         onMarkerCardHeightChange={markerCard.changeHeight}
         onRouteToMarker={routeToMarker}
+        focusedMarkerType={focusedMarkerType}
+        isPositionAddressEnabled
+        onPositionAddress={changeAddress}
         style={styles.map}
       />
       <SafeAreaView pointerEvents="box-none" style={styles.topSafe} edges={["top"]}>
@@ -226,7 +235,7 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
           <View style={styles.statusInset}>
             <NavigationStatusCard mode={mode} remainingDisplay={remainingDisplay} onEmergency={emergencyConfirm.open} />
           </View>
-          {mode === NavigationMode.GUIDING ? <SafetySpotChips data={chips} /> : null}
+          {mode === NavigationMode.GUIDING ? <SafetySpotChips data={chips} onPressChip={focusOn} /> : null}
         </View>
 
         <View pointerEvents="box-none" style={styles.notices}>
@@ -271,8 +280,8 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
 
       <ShareSheet visible={shareSheet.isOpen} shareUrl={shareUrl} onSend={sendLink} onLater={shareSheet.close} />
       <Confirm112Modal
-        visible={emergencyConfirm.isOpen} isSharing={isShareActive(link)} locationText={remainingDisplay.awayText}
-        onCancel={emergencyConfirm.close} onCall={confirmCall112}
+        visible={emergencyConfirm.isOpen} isSharing={isShareActive(link)} address={address}
+        awayText={remainingDisplay.awayText} onCancel={emergencyConfirm.close} onCall={confirmCall112}
       />
       <ConfirmSheet
         visible={farArrivalConfirm.isOpen} title={remainingDisplay.farArrivalTitle}

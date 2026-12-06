@@ -1,5 +1,5 @@
 import { StyleSheet, type TextStyle, type ViewStyle } from "react-native";
-import { colors, font, fontSize, radius, spacing } from "../../common/lib/theme";
+import { colors, font, fontSize, PRESSED_OPACITY, radius, spacing } from "../../common/lib/theme";
 
 const chip: ViewStyle = {
   height: 32, flexDirection: "row", alignItems: "center", gap: 6, paddingLeft: spacing(1), paddingRight: 10,
@@ -11,6 +11,7 @@ export const styles = StyleSheet.create({
   root: { gap: 10 },
   chips: { gap: 6, paddingHorizontal: spacing(4) },
   chip,
+  pressed: { opacity: PRESSED_OPACITY },
   chipUnknown: {
     ...chip, backgroundColor: colors.bg, borderWidth: 1, borderStyle: "dashed", borderColor: colors.outline,
   },
