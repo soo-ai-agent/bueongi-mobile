@@ -17,15 +17,20 @@ export function isServerFailed(appInfo: AppInfoResult, gpsRegion: GpsRegion): bo
   return appInfo.status === AppInfoStatus.FAILED && !isBlockedOutsideKorea(appInfo, gpsRegion);
 }
 
+function hasStartupIssue(appInfo: AppInfoResult, gpsRegion: GpsRegion): boolean {
+  return isBlockedOutsideKorea(appInfo, gpsRegion) || isServerFailed(appInfo, gpsRegion);
+}
+
 export function startupResultOf(
   appInfo: AppInfoResult,
   gpsRegion: GpsRegion,
   isUpdateCleared: boolean,
   isSplashDelayDone: boolean
 ): StartupResult {
-  const isChecked: boolean = appInfo.status === AppInfoStatus.SUCCESS && gpsRegion !== GpsRegion.CHECKING;
+  const isChecking: boolean = appInfo.status === AppInfoStatus.LOADING || gpsRegion === GpsRegion.CHECKING;
+  const isWaiting: boolean = isChecking || !isUpdateCleared || !isSplashDelayDone;
   return {
-    isReady: isChecked && !isBlockedOutsideKorea(appInfo, gpsRegion) && isUpdateCleared && isSplashDelayDone,
+    isReady: !isWaiting && !hasStartupIssue(appInfo, gpsRegion),
     shouldAskLocation: gpsRegion === GpsRegion.NO_PERMISSION,
   };
 }
