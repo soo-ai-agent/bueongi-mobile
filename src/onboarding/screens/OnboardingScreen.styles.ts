@@ -5,6 +5,7 @@ export const styles = StyleSheet.create({
   root: {
     flex: 1, backgroundColor: colors.bgElevated, paddingHorizontal: spacing(6)
   },
+  body: { flex: 1 },
   backButton: {
     position: "absolute", top: spacing(8), left: spacing(3), zIndex: 10, padding: spacing(2)
   },

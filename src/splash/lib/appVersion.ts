@@ -23,8 +23,10 @@ export function isVersionBefore(version: string, target: string): boolean {
   return false;
 }
 
+const VERSION_SUFFIX_START: RegExp = /[-+]/;
+
 function toVersionNumbers(version: string): number[] {
-  const trimmed: string = version.trim();
+  const trimmed: string = version.trim().split(VERSION_SUFFIX_START)[0];
   if (trimmed === "") {
     return [];
   }

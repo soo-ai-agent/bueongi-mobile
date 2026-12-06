@@ -4,8 +4,12 @@ import { UpdateMessages } from "../enums/startup";
 import { storeUrl } from "../lib/storeUrl";
 
 export async function requireUpdate(): Promise<void> {
-  await notify.require(UpdateMessages.FORCE_TITLE, UpdateMessages.FORCE_BODY, UpdateMessages.GO_TO_STORE);
-  await openStore();
+  if (storeUrl() === "") {
+    await notify.require(UpdateMessages.FORCE_TITLE, UpdateMessages.FORCE_BODY_WITHOUT_STORE, UpdateMessages.CONFIRM);
+  } else {
+    await notify.require(UpdateMessages.FORCE_TITLE, UpdateMessages.FORCE_BODY, UpdateMessages.GO_TO_STORE);
+    await openStore();
+  }
   /**
    * 공식문서: exitApp 은 Android 에서만 앱을 끈다
    * https://reactnative.dev/docs/backhandler
@@ -16,8 +20,13 @@ export async function requireUpdate(): Promise<void> {
 }
 
 export async function openStore(): Promise<void> {
+  const url: string = storeUrl();
+  if (url === "") {
+    notify.info(UpdateMessages.STORE_OPEN_FAILED);
+    return;
+  }
   try {
-    await Linking.openURL(storeUrl());
+    await Linking.openURL(url);
   } catch {
     notify.info(UpdateMessages.STORE_OPEN_FAILED);
   }
