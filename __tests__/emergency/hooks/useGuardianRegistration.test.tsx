@@ -1,5 +1,7 @@
 import { act, create } from "react-test-renderer";
-import { useGuardianRegistration, type GuardianRegistration } from "../../../src/emergency/hooks/useGuardianRegistration";
+import {
+  useGuardianRegistration, type GuardianRegistration
+} from "../../../src/emergency/hooks/useGuardianRegistration";
 import { registerGuardianWithNotice } from "../../../src/emergency/services/guardianRegistration";
 
 jest.mock("../../../src/emergency/services/guardianRegistration", () => ({ registerGuardianWithNotice: jest.fn() }));
