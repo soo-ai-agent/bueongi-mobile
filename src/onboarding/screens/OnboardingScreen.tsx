@@ -1,33 +1,26 @@
 import type { ReactElement } from "react";
 import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useGuardianForm, type GuardianForm } from "../../emergency/hooks/useGuardianForm";
+import { useGuardianRegistration, type GuardianRegistration } from "../../emergency/hooks/useGuardianRegistration";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 import { IntroPoints } from "../components/IntroPoints";
 import { OnboardingGuardianForm } from "../components/OnboardingGuardianForm";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { StepDots } from "../components/StepDots";
 import { OnboardingLabel } from "../enums/onboardingLabel";
-import { useOnboarding, type Onboarding } from "../hooks/useOnboarding";
+import { useOnboardingCompletion, type OnboardingCompletion } from "../hooks/useOnboardingCompletion";
+import { useOnboardingSteps, type OnboardingSteps } from "../hooks/useOnboardingSteps";
 import { styles } from "./OnboardingScreen.styles";
 
 export function OnboardingScreen({ onComplete }: { onComplete: () => void }): ReactElement {
   const {
-    step,
-    slide,
-    totalSteps,
-    isIntroStep,
-    canGoBack,
-    hasPoints,
-    guardianName,
-    guardianPhone,
-    changeGuardianName,
-    changeGuardianPhone,
-    isRegistering,
-    goNextIntro,
-    goBack,
-    registerGuardian,
-    completeOnboarding,
-  }: Onboarding = useOnboarding(onComplete);
+    step, slide, totalSteps, isIntroStep, canGoBack, hasPoints, goNextIntro, goBack
+  }: OnboardingSteps = useOnboardingSteps();
+  const { guardianName, guardianPhone, changeGuardianName, changeGuardianPhone }: GuardianForm = useGuardianForm();
+  const { completeOnboarding }: OnboardingCompletion = useOnboardingCompletion(onComplete);
+  const { isRegistering, registerGuardian }: GuardianRegistration =
+    useGuardianRegistration(guardianName, guardianPhone, completeOnboarding);
 
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>

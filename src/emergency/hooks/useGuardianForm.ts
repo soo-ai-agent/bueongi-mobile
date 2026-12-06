@@ -5,11 +5,20 @@ export interface GuardianForm {
   guardianPhone: string;
   changeGuardianName: (value: string) => void;
   changeGuardianPhone: (value: string) => void;
+  clearGuardianForm: () => void;
 }
 
 export function useGuardianForm(): GuardianForm {
   const [guardianName, setGuardianName] = useState<string>("");
   const [guardianPhone, setGuardianPhone] = useState<string>("");
 
-  return { guardianName, guardianPhone, changeGuardianName: setGuardianName, changeGuardianPhone: setGuardianPhone };
+  const clearGuardianForm = (): void => {
+    setGuardianName("");
+    setGuardianPhone("");
+  };
+
+  return {
+    guardianName, guardianPhone, changeGuardianName: setGuardianName, changeGuardianPhone: setGuardianPhone,
+    clearGuardianForm
+  };
 }

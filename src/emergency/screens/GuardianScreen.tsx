@@ -9,9 +9,14 @@ import { AppTab } from "../../common/enums/navigation";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { GuardianFormFields } from "../components/GuardianFormFields";
 import {
-  GuardianLabel, GuardianListStatus, GuardianResultMessages, removeGuardianLabelOf
+  GuardianLabel, GuardianListStatus, GuardianResultMessages, guardianNoticeOf, removeGuardianLabelOf
 } from "../enums/emergency";
-import { useGuardians, type Guardians } from "../hooks/useGuardians";
+import { useGuardianAddForm, type GuardianAddForm } from "../hooks/useGuardianAddForm";
+import { useGuardianForm, type GuardianForm } from "../hooks/useGuardianForm";
+import { useGuardianList, type GuardianList as GuardianListState } from "../hooks/useGuardianList";
+import { useGuardianRegistration, type GuardianRegistration } from "../hooks/useGuardianRegistration";
+import { MAX_GUARDIANS } from "../services/guardianRegistration";
+import type { Guardian } from "../types/emergency";
 import { FormModal } from "../../common/components/modal/FormModal";
 import { AdBanner } from "../../common/components/ads/AdBanner";
 
@@ -53,10 +58,18 @@ function GuardianList({ listStatus, isEmpty, guardianCards, onRetry }: GuardianL
 
 export function GuardianScreen({ navigation }: Props): ReactElement {
   const {
-    guardians, noticeText, listStatus, isGuardianListEmpty, reloadGuardians, canAddGuardian, isAddFormOpen,
-    guardianName, guardianPhone, changeGuardianName, changeGuardianPhone, openAddForm, closeAddForm, submitGuardian,
-    removeGuardianById
-  }: Guardians = useGuardians();
+    guardians, listStatus, isGuardianListEmpty, canAddGuardian, replaceGuardians, reloadGuardians, removeGuardianById
+  }: GuardianListState = useGuardianList();
+  const {
+    guardianName, guardianPhone, changeGuardianName, changeGuardianPhone, clearGuardianForm
+  }: GuardianForm = useGuardianForm();
+  const { isAddFormOpen, openAddForm, closeAddForm }: GuardianAddForm = useGuardianAddForm(clearGuardianForm);
+  const finishAdding = (registered: Guardian[]): void => {
+    replaceGuardians(registered);
+    closeAddForm();
+  };
+  const { registerGuardian }: GuardianRegistration =
+    useGuardianRegistration(guardianName, guardianPhone, finishAdding);
   const goBack = (): void => navigation.goBack();
   const openAppLegal = (): void => navigation.navigate("AppLegal");
 
@@ -92,7 +105,7 @@ export function GuardianScreen({ navigation }: Props): ReactElement {
         <Text style={styles.sectionTitle}>{GuardianLabel.SECTION_TITLE}</Text>
         <View style={styles.notice}>
           <Text style={styles.noticeIcon}>{GuardianLabel.NOTICE_ICON}</Text>
-          <Text style={styles.noticeText}>{noticeText}</Text>
+          <Text style={styles.noticeText}>{guardianNoticeOf(MAX_GUARDIANS)}</Text>
         </View>
 
         <GuardianList
@@ -130,7 +143,7 @@ export function GuardianScreen({ navigation }: Props): ReactElement {
         submitText={GuardianLabel.ADD_FORM_SUBMIT}
         cancelText={GuardianLabel.CANCEL}
         onCancel={closeAddForm}
-        onSubmit={submitGuardian}
+        onSubmit={registerGuardian}
       >
         <GuardianFormFields
           guardianName={guardianName}

@@ -1,13 +1,18 @@
 import { useEffect, useState } from "react";
 import { GuardianListStatus, GuardianLoadStatus } from "../enums/emergency";
 import { loadGuardiansUntilCancelled } from "../services/guardianLoad";
+import { hasGuardianRoom } from "../services/guardianRegistration";
+import { removeGuardianWithNotice } from "../services/guardianRemoval";
 import type { Guardian, GuardianLoad } from "../types/emergency";
 
 export interface GuardianList {
   guardians: Guardian[];
   listStatus: GuardianListStatus;
+  isGuardianListEmpty: boolean;
+  canAddGuardian: boolean;
   replaceGuardians: (guardians: Guardian[]) => void;
   reloadGuardians: () => void;
+  removeGuardianById: (guardianId: number) => Promise<void>;
 }
 
 export function useGuardianList(): GuardianList {
@@ -24,6 +29,9 @@ export function useGuardianList(): GuardianList {
     setListStatus(GuardianListStatus.LOADING);
     setLoadRequestCount((count: number): number => count + 1);
   };
+
+  const removeGuardianById = (guardianId: number): Promise<void> =>
+    removeGuardianWithNotice(guardianId, replaceGuardians);
 
   useEffect(() => {
     return loadGuardiansUntilCancelled((loaded: GuardianLoad): void => {
@@ -43,5 +51,13 @@ export function useGuardianList(): GuardianList {
     });
   }, [loadRequestCount]);
 
-  return { guardians, listStatus, replaceGuardians, reloadGuardians };
+  return {
+    guardians,
+    listStatus,
+    isGuardianListEmpty: guardians.length === 0,
+    canAddGuardian: listStatus === GuardianListStatus.LOADED && hasGuardianRoom(guardians.length),
+    replaceGuardians,
+    reloadGuardians,
+    removeGuardianById,
+  };
 }

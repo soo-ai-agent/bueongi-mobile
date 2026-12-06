@@ -9,7 +9,7 @@ jest.mock("../../../src/emergency/services/guardianRegistration", () => ({ regis
 let registration: GuardianRegistration;
 
 function Probe(): null {
-  registration = useGuardianRegistration(() => {});
+  registration = useGuardianRegistration("엄마", "010-1234-5678", () => {});
   return null;
 }
 
@@ -24,12 +24,19 @@ test("등록이 끝나기 전에 다시 눌러도 한 번만 등록하고, 끝�
     create(<Probe />);
   });
 
-  const first: Promise<void> = registration.registerGuardian("엄마", "010-1234-5678");
-  await registration.registerGuardian("엄마", "010-1234-5678");
+  let first: Promise<void> = Promise.resolve();
+  await act(async () => {
+    first = registration.registerGuardian();
+    await registration.registerGuardian();
+  });
   expect(registerGuardianWithNotice).toHaveBeenCalledTimes(1);
 
-  finishRegistering();
-  await first;
-  void registration.registerGuardian("엄마", "010-1234-5678");
+  await act(async () => {
+    finishRegistering();
+    await first;
+  });
+  await act(async () => {
+    void registration.registerGuardian();
+  });
   expect(registerGuardianWithNotice).toHaveBeenCalledTimes(2);
 });
