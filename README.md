@@ -80,8 +80,8 @@ Expo와 React Native로 구현한 네이티브 앱입니다. 사용자 화면은
 | `ts-project`                 | 타입 검사, tsconfig, 타입 파일 위치                                    |
 | `vercel-react-native-skills` | React Native/Expo 성능과 UI 패턴: 목록, 애니메이션, 내비게이션, 렌더링 |
 
-- `vercel-react-native-skills`는 아래 명령으로 설치했습니다. 원본은 `.agents/skills`에 있고 `.claude/skills`에는 링크가
-  있으며, 설치한 버전은 `skills-lock.json`에 기록됩니다.
+- `vercel-react-native-skills`는 아래 명령으로 설치한 뒤 `.agents/skills`에서 `.claude/skills`로 옮겼습니다. 설치한
+  버전은 `skills-lock.json`에 기록됩니다. 다시 설치하거나 갱신하면 `.agents`가 다시 생기므로 같은 방법으로 옮깁니다.
 
   ```bash
   npx skills add https://github.com/vercel-labs/agent-skills --skill vercel-react-native-skills
