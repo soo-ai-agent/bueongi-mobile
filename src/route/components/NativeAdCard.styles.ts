@@ -1,26 +1,27 @@
 import { StyleSheet } from "react-native";
-import { colors } from "../../common/lib/theme";
+import { colors, fontSize, radius, spacing } from "../../common/lib/theme";
 
 export const styles = StyleSheet.create({
   reserved: { minHeight: 300 },
   cardInsideAdView: {
-    backgroundColor: colors.panel, borderRadius: 24, borderWidth: 1, borderColor: colors.panelSoft,
-    padding: 16, gap: 12
+    backgroundColor: colors.sheet, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border,
+    padding: spacing(3), gap: spacing(3)
   },
-  header: { flexDirection: "row", alignItems: "center", gap: 8 },
+  row: { flexDirection: "row", alignItems: "center", gap: spacing(3) },
+  icon: { width: 48, height: 48, borderRadius: radius.sm },
+  textCol: { flex: 1, minWidth: 0, gap: 2 },
+  headlineRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   badge: {
-    color: colors.amberLight, backgroundColor: "rgba(245,158,11,0.15)", fontSize: 10, fontWeight: "800",
-    paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, overflow: "hidden"
+    color: colors.bg, backgroundColor: colors.text, fontSize: fontSize.tiny, fontWeight: "700",
+    paddingHorizontal: 6, paddingVertical: 1, borderRadius: 4, overflow: "hidden"
   },
-  advertiser: { color: colors.textDim, fontSize: 12 },
-  row: { flexDirection: "row", alignItems: "center", gap: 12 },
-  icon: { width: 48, height: 48, borderRadius: 12 },
-  textCol: { flex: 1 },
-  headline: { color: colors.text, fontSize: 14, fontWeight: "700" },
-  body: { color: colors.textDim, fontSize: 12, marginTop: 2 },
-  media: { width: "100%", height: 140, borderRadius: 16 },
+  headline: { flexShrink: 1, color: colors.text, fontSize: fontSize.body, fontWeight: "700" },
+  body: { color: colors.textDim, fontSize: fontSize.small },
+  advertiser: { color: colors.textMuted, fontSize: fontSize.caption },
+  media: { width: "100%", height: 140, borderRadius: radius.sm },
   cta: {
-    backgroundColor: colors.primary, borderRadius: 999, paddingVertical: 12, alignItems: "center"
+    height: 40, paddingHorizontal: 14, borderWidth: 1, borderColor: colors.outline, borderRadius: radius.sm,
+    alignItems: "center", justifyContent: "center"
   },
-  ctaText: { color: colors.primaryInk, fontSize: 14, fontWeight: "800" },
+  ctaText: { color: colors.text, fontSize: 14, fontWeight: "600" },
 });

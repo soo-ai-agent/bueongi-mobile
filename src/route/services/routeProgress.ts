@@ -1,7 +1,9 @@
 import type { LatLng, NavigationStep, RouteOption } from "../../common/types/types";
 import type { RouteType } from "../../common/enums/route";
 import { metersBetween } from "../../common/utils/geo";
-import { almostMetaOf, minutesMetaOf } from "../enums/navigation";
+import {
+  ArrivalConfirmMessages, NavigationLabel, etaTextOf, farArrivalTitleOf, remainingMetaOf
+} from "../enums/navigation";
 import { pathLengthMeters } from "../lib/pathGeometry";
 import type { RemainingDisplay } from "../types/navigation";
 
@@ -135,10 +137,11 @@ export function stepIndexAtProgress(stepIndexesOnPath: number[], pathProgressInd
 }
 
 export function remainingDisplayOf(minutesLeft: number, distanceText: string): RemainingDisplay {
+  const metaText: string = remainingMetaOf(distanceText);
   if (minutesLeft > 0) {
-    return { isAlmostThere: false, metaText: minutesMetaOf(distanceText) };
+    return { headline: etaTextOf(minutesLeft), metaText, arrivalConfirmTitle: farArrivalTitleOf(distanceText) };
   }
-  return { isAlmostThere: true, metaText: almostMetaOf(distanceText) };
+  return { headline: NavigationLabel.ALMOST_THERE, metaText, arrivalConfirmTitle: ArrivalConfirmMessages.TITLE };
 }
 
 export function isNearDestination(livePosition: LatLng, destination: LatLng): boolean {

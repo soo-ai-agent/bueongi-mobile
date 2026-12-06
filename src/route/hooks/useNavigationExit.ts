@@ -3,49 +3,40 @@ import type { RefObject } from "react";
 import { BackHandler } from "react-native";
 import type { NativeEventSubscription } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
-import { notify } from "../../common/lib/notify";
 import { preloadInterstitial, showInterstitial } from "../lib/interstitial";
 import type { EndOnce } from "./useEndOnce";
-import { NavigationExitMessages } from "../enums/navigation";
 
 export interface NavigationExit {
-  confirmExit: () => void;
+  exit: () => void;
 }
 
-export function useNavigationExit(endOnce: EndOnce, goHome: () => void): NavigationExit {
+export function useNavigationExit(endOnce: EndOnce, goHome: () => void, askExit: () => void): NavigationExit {
   const goHomeRef: RefObject<() => void> = useRef<() => void>(goHome);
-  goHomeRef.current = goHome;
+
+  useEffect(() => {
+    goHomeRef.current = goHome;
+  });
 
   useEffect(() => {
     preloadInterstitial();
   }, []);
 
-  const confirmExit: () => void = useCallback((): void => {
-    void notify.confirm({
-      title: NavigationExitMessages.TITLE,
-      body: NavigationExitMessages.BODY,
-      confirmText: NavigationExitMessages.LEAVE,
-      cancelText: NavigationExitMessages.STAY,
-      isDestructive: true,
-    }).then((isConfirmed) => {
-      if (isConfirmed) {
-        endOnce(() => {
-          showInterstitial();
-          goHomeRef.current();
-        });
-      }
+  const exit: () => void = useCallback((): void => {
+    endOnce(() => {
+      showInterstitial();
+      goHomeRef.current();
     });
   }, [endOnce]);
 
   useFocusEffect(
     useCallback(() => {
       const subscription: NativeEventSubscription = BackHandler.addEventListener("hardwareBackPress", () => {
-        confirmExit();
+        askExit();
         return true;
       });
       return () => subscription.remove();
-    }, [confirmExit]),
+    }, [askExit]),
   );
 
-  return { confirmExit };
+  return { exit };
 }
