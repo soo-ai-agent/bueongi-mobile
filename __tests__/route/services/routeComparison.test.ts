@@ -1,6 +1,6 @@
 import { RouteType } from "../../../src/common/enums/route";
 import type { RouteOption } from "../../../src/common/types/types";
-import { pickPreviewRoute, routeCardsOf } from "../../../src/route/services/routeComparison";
+import { canRequestRouteTo, pickPreviewRoute, routeCardsOf } from "../../../src/route/services/routeComparison";
 import type { RouteCard } from "../../../src/route/types/routeComparison";
 
 function routeOf(id: string, type: RouteType): RouteOption {
@@ -29,5 +29,15 @@ describe("미리 볼 경로 고르기", () => {
 
   it("고른 종류의 경로가 없으면 첫 번째 경로를 고른다", () => {
     expect(pickPreviewRoute([SAFE], RouteType.FAST)).toEqual({ hasRoute: true, route: SAFE });
+  });
+});
+
+describe("경로를 요청할 수 있는 목적지인지", () => {
+  it("목적지를 고르지 않았거나 좌표가 올바르지 않으면 요청하지 않는다", () => {
+    expect(canRequestRouteTo({ isSelected: false })).toBe(false);
+    expect(canRequestRouteTo({ isSelected: true, destination: { name: "집", address: "", lat: NaN, lng: 127 } }))
+      .toBe(false);
+    expect(canRequestRouteTo({ isSelected: true, destination: { name: "집", address: "", lat: 37.5, lng: 127 } }))
+      .toBe(true);
   });
 });

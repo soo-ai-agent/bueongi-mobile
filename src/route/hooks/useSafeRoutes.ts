@@ -8,6 +8,8 @@ import { OriginStatus } from "../enums/origin";
 import { SafetyPreference } from "../enums/routeSearch";
 import type { OriginState } from "../types/origin";
 
+const NO_ROUTES: RouteOption[] = [];
+
 export interface SafeRoutes {
   routeOptions: RouteOption[];
   isRoutesLoading: boolean;
@@ -34,7 +36,7 @@ export function useSafeRoutes(
     queryFn,
   });
 
-  const routeOptions: RouteOption[] = data ?? [];
+  const routeOptions: RouteOption[] = data ?? NO_ROUTES;
   const isEmptyResult: boolean = isQueryEnabled && !isFetching && routeOptions.length === 0;
 
   return {

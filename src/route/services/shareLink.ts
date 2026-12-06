@@ -12,7 +12,7 @@ export async function shareLinkOrNotify(
   shareUrl: string,
   confirmBackgroundSharing: () => Promise<void>,
 ): Promise<void> {
-  if (!shareUrl) {
+  if (shareUrl === "") {
     notify.sharePreparing(ShareResultMessages.LINK_PREPARING);
     return;
   }
