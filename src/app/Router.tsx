@@ -26,10 +26,10 @@ const Stack: ReturnType<typeof createNativeStackNavigator<RootStackParamList>> =
   createNativeStackNavigator<RootStackParamList>();
 
 export function Router({ shouldAskLocation }: { shouldAskLocation: boolean }): ReactElement {
-  const [isLocationPermissionNeeded, setIsLocationPermissionNeeded] = useState<boolean>(shouldAskLocation);
+  const [isAskingLocationPermission, setIsAskingLocationPermission] = useState<boolean>(shouldAskLocation);
 
   const stopAskingLocationPermission: () => void = useCallback((): void => {
-    setIsLocationPermissionNeeded(false);
+    setIsAskingLocationPermission(false);
   }, []);
 
   return (
@@ -39,7 +39,7 @@ export function Router({ shouldAskLocation }: { shouldAskLocation: boolean }): R
         animation: "none",
       }}
     >
-      {isLocationPermissionNeeded ? (
+      {isAskingLocationPermission ? (
         <Stack.Screen name="LocationPermission">
           {() => <LocationPermissionScreen onDone={stopAskingLocationPermission} />}
         </Stack.Screen>
