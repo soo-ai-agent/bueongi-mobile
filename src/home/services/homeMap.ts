@@ -12,6 +12,20 @@ export interface HomeMap {
   isMoving: boolean;
 }
 
+export function locationFailureMessageOf(userLocation: UserLocation): string {
+  switch (userLocation.status) {
+    case UserLocationStatus.WAITING:
+      return "";
+    case UserLocationStatus.LOCATED:
+    case UserLocationStatus.FAILED:
+      return userLocation.failureMessage;
+    default: {
+      const unhandled: never = userLocation;
+      return unhandled;
+    }
+  }
+}
+
 export function homeMapOf(userLocation: UserLocation): HomeMap {
   if (userLocation.status !== UserLocationStatus.LOCATED) {
     return { center: DEFAULT_MAP_CENTER, markers: [], isLocated: false, isMoving: false };

@@ -1,10 +1,11 @@
 import { useCallback, useState } from "react";
+import { AppState, type AppStateStatus, type NativeEventSubscription } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import type { LatLng, UserLocation } from "../types/types";
 import { UserLocationStatus } from "../enums/location";
 import { getOriginErrorMessage } from "../lib/location";
 import { pickIsMoving } from "../lib/motion";
-import { getLastLocation, watchLocation } from "../lib/userLocationManager";
+import { getLastLocation, retryWatchLocation, watchLocation } from "../lib/userLocationManager";
 
 function lastUserLocation(): UserLocation {
   const lastLocation: LatLng | undefined = getLastLocation();
@@ -19,7 +20,7 @@ export function useUserLocation(): UserLocation {
 
   useFocusEffect(
     useCallback(() => {
-      return watchLocation({
+      const unwatchLocation: () => void = watchLocation({
         onFix: (location, info) => {
           setUserLocation((previous) => {
             const wasMoving: boolean = previous.status === UserLocationStatus.LOCATED && previous.isMoving;
@@ -41,6 +42,15 @@ export function useUserLocation(): UserLocation {
           });
         },
       });
+      const subscription: NativeEventSubscription = AppState.addEventListener("change", (state: AppStateStatus) => {
+        if (state === "active") {
+          retryWatchLocation();
+        }
+      });
+      return () => {
+        subscription.remove();
+        unwatchLocation();
+      };
     }, []),
   );
 

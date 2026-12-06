@@ -1,8 +1,7 @@
 import type { LayoutChangeEvent } from "react-native";
 import { useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-context";
-import { TAB_BAR_HEIGHT } from "../../common/components/layout/BottomTabBar.styles";
 import { useSheetInset, type SheetInset } from "../../common/hooks/useSheetInset";
-import { spacing } from "../../common/lib/theme";
+import { spacing, TAB_BAR_HEIGHT } from "../../common/lib/theme";
 
 export interface HomeInsets {
   adBottom: number;

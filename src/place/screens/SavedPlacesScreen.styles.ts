@@ -1,6 +1,5 @@
 import { StyleSheet } from "react-native";
-import { TAB_BAR_HEIGHT } from "../../common/components/layout/BottomTabBar.styles";
-import { colors, spacing } from "../../common/lib/theme";
+import { colors, spacing, TAB_BAR_HEIGHT } from "../../common/lib/theme";
 
 export const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bgElevated },

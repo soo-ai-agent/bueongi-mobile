@@ -52,3 +52,6 @@ export const radius: Radius = {
 export function spacing(step: number): number {
   return step * 4;
 }
+
+export const TAB_ITEM_HEIGHT: number = 54;
+export const TAB_BAR_HEIGHT: number = TAB_ITEM_HEIGHT + spacing(1) * 2;

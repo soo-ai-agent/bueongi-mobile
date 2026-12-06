@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import * as Location from "expo-location";
+import { pickDirectionDegrees } from "../lib/direction";
 
 function keepInitialDirection(): void {}
 
@@ -14,7 +15,8 @@ export function useDeviceDirection(): number {
 
       const applyDirection = (heading: Location.LocationHeadingObject): void => {
         const isTrueNorthCalibrated: boolean = heading.trueHeading >= 0;
-        setDirectionDegrees(isTrueNorthCalibrated ? heading.trueHeading : heading.magHeading);
+        const headingDegrees: number = isTrueNorthCalibrated ? heading.trueHeading : heading.magHeading;
+        setDirectionDegrees((previous: number): number => pickDirectionDegrees(previous, headingDegrees));
       };
 
       const keepSubscriptionWhileVisible = (created: Location.LocationSubscription): void => {

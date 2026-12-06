@@ -91,6 +91,12 @@ export function watchLocation(handler: LocationHandler): () => void {
   };
 }
 
+export function retryWatchLocation(): void {
+  if (listeners.size > 0) {
+    void startWatch();
+  }
+}
+
 const UNREPORTED_INFO: LocationInfo = { accuracy: UNKNOWN_ACCURACY, speed: 0 };
 
 function applyLocationFix(location: LatLng, reported: LocationInfo = UNREPORTED_INFO, now: number = Date.now()): void {

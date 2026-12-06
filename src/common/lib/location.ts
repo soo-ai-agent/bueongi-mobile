@@ -15,9 +15,17 @@ export class CurrentOriginError extends Error {
 export async function checkLocationPermission(): Promise<LocationPermissionCheck> {
   try {
     const permission: Location.LocationPermissionResponse = await Location.getForegroundPermissionsAsync();
-    return permission.status === Location.PermissionStatus.GRANTED
-      ? LocationPermissionCheck.GRANTED
-      : LocationPermissionCheck.DENIED;
+    switch (permission.status) {
+      case Location.PermissionStatus.GRANTED:
+        return LocationPermissionCheck.GRANTED;
+      case Location.PermissionStatus.DENIED:
+      case Location.PermissionStatus.UNDETERMINED:
+        return LocationPermissionCheck.DENIED;
+      default: {
+        const unhandled: never = permission.status;
+        return unhandled;
+      }
+    }
   } catch {
     return LocationPermissionCheck.CHECK_FAILED;
   }

@@ -3,6 +3,7 @@ import { Pressable, Text, View } from "react-native";
 import type { PressableStateCallbackType, StyleProp, ViewStyle } from "react-native";
 import { WebView } from "react-native-webview";
 import { WEB_APP_URL } from "../../common/lib/config";
+import { MapControlLabel } from "../enums/map";
 import { useKakaoMapView, type KakaoMapViewState } from "../hooks/useKakaoMapView";
 import { styles } from "./KakaoMapView.styles";
 import type { MapMarker } from "../../common/types/map";
@@ -56,10 +57,8 @@ export function KakaoMapView({
   if (!map.hasKakaoJsKey) {
     return (
       <View style={[styles.fallback, style]}>
-        <Text style={styles.fallbackText}>지도 키(kakaoJsKey)가 설정되지 않았습니다.</Text>
-        <Text style={styles.fallbackHint}>
-          .env 의 EXPO_PUBLIC_KAKAO_JS_KEY 에 Kakao JS 키를 넣어주세요.
-        </Text>
+        <Text style={styles.fallbackText}>{MapControlLabel.KEY_MISSING}</Text>
+        <Text style={styles.fallbackHint}>{MapControlLabel.KEY_MISSING_HINT}</Text>
       </View>
     );
   }
@@ -84,30 +83,30 @@ export function KakaoMapView({
             <Pressable
               onPress={map.zoomIn}
               accessibilityRole="button"
-              accessibilityLabel="지도 확대"
+              accessibilityLabel={MapControlLabel.ZOOM_IN}
               style={({ pressed }: PressableStateCallbackType) => [
                 styles.zoomButton,
                 pressed && styles.controlButtonPressed,
               ]}
             >
-              <Text style={styles.zoomText}>＋</Text>
+              <Text style={styles.zoomText}>{MapControlLabel.ZOOM_IN_ICON}</Text>
             </Pressable>
             <View style={styles.zoomDivider} />
             <Pressable
               onPress={map.zoomOut}
               accessibilityRole="button"
-              accessibilityLabel="지도 축소"
+              accessibilityLabel={MapControlLabel.ZOOM_OUT}
               style={({ pressed }: PressableStateCallbackType) => [
                 styles.zoomButton,
                 pressed && styles.controlButtonPressed,
               ]}
             >
-              <Text style={styles.zoomText}>－</Text>
+              <Text style={styles.zoomText}>{MapControlLabel.ZOOM_OUT_ICON}</Text>
             </Pressable>
           </View>
           {map.hasCurrentLocation && (
             <>
-              <MapControlButton label="현재 위치로 이동" onPress={map.moveToCurrentLocation}>
+              <MapControlButton label={MapControlLabel.MOVE_TO_CURRENT_LOCATION} onPress={map.moveToCurrentLocation}>
                 <View style={styles.crosshairWrap}>
                   <View style={styles.crosshairRing}>
                     <View style={styles.crosshairDot} />
@@ -119,7 +118,7 @@ export function KakaoMapView({
                 </View>
               </MapControlButton>
               <MapControlButton
-                label="휴대폰 방향으로 지도 회전"
+                label={MapControlLabel.ROTATE_TO_HEADING}
                 onPress={map.toggleHeading}
                 isActive={map.isHeadingEnabled}
               >
