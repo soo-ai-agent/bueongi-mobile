@@ -4,8 +4,11 @@ export enum SavedPlaceFormMode {
   EDIT = "EDIT",
 }
 
+export const HOME_ICON: string = "🏠";
+export const DEFAULT_SAVED_PLACE_ICON: string = "📍";
+
 export const SAVED_PLACE_ICON_PRESETS: readonly string[] = [
-  "🏠", "🎓", "💼", "🏥", "🏋️", "☕", "🍚", "📚", "🏦", "🚇", "⛪", "📍"
+  HOME_ICON, "🎓", "💼", "🏥", "🏋️", "☕", "🍚", "📚", "🏦", "🚇", "⛪", DEFAULT_SAVED_PLACE_ICON
 ];
 
 export const SAVED_PLACE_ICON_MAX_LENGTH: number = 8;

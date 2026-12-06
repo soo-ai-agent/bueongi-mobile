@@ -1,20 +1,23 @@
 import { PlaceSearchMode } from "../../../src/common/enums/navigation";
 import { OriginSource } from "../../../src/common/enums/route";
+import type { CarriedOrigin } from "../../../src/common/types/types";
 import { PlaceSearchStatus } from "../../../src/place/enums/placeSearch";
-import { judgePlaceSearchStatus, searchPlaceholderOf } from "../../../src/place/services/placeSearch";
+import { judgePlaceSearchStatus, placeSearchModeViewOf } from "../../../src/place/services/placeSearch";
 import type { PlaceSearchProgress } from "../../../src/place/services/placeSearch";
 
+const NO_ORIGIN: CarriedOrigin = { source: OriginSource.NONE };
 const IDLE: PlaceSearchProgress = {
-  keywordLength: 2, resultCount: 0, isSearching: false, hasSearchFailed: false, isSearchUnavailable: false
+  keyword: "강남", searchedKeyword: "강남", resultCount: 0, isSearching: false, hasSearchFailed: false,
+  isSearchUnavailable: false
 };
 
 describe("장소 검색 상태 판정", () => {
   it("한 글자 검색어는 검색하지 않으므로 결과 없음이 아니라 검색어가 짧은 상태다", () => {
-    expect(judgePlaceSearchStatus({ ...IDLE, keywordLength: 1 })).toBe(PlaceSearchStatus.KEYWORD_TOO_SHORT);
+    expect(judgePlaceSearchStatus({ ...IDLE, keyword: "강" })).toBe(PlaceSearchStatus.KEYWORD_TOO_SHORT);
   });
 
   it("검색어가 짧으면 앞선 검색의 결과가 남아 있어도 결과를 보여 주지 않는다", () => {
-    const status: PlaceSearchStatus = judgePlaceSearchStatus({ ...IDLE, keywordLength: 1, resultCount: 2 });
+    const status: PlaceSearchStatus = judgePlaceSearchStatus({ ...IDLE, keyword: "강", resultCount: 2 });
     expect(status).toBe(PlaceSearchStatus.KEYWORD_TOO_SHORT);
   });
 
@@ -23,6 +26,13 @@ describe("장소 검색 상태 판정", () => {
       ...IDLE, resultCount: 2, isSearching: true, hasSearchFailed: true
     });
     expect(status).toBe(PlaceSearchStatus.FOUND);
+  });
+
+  it("입력한 검색어와 결과가 속한 검색어가 다르면 앞선 결과나 실패 대신 검색 중이다", () => {
+    const status: PlaceSearchStatus = judgePlaceSearchStatus({
+      ...IDLE, keyword: "강남역", resultCount: 2, hasSearchFailed: true
+    });
+    expect(status).toBe(PlaceSearchStatus.SEARCHING);
   });
 
   it("서버가 장소 검색을 못 쓰는 상태는 일반 실패보다 먼저 알린다", () => {
@@ -48,16 +58,24 @@ describe("장소 검색 상태 판정", () => {
 
 describe("검색창 안내 문구", () => {
   it("출발지 검색이 저장할 이름보다 앞선다", () => {
-    expect(searchPlaceholderOf({ mode: PlaceSearchMode.ORIGIN })).toBe("출발지로 지정할 장소 검색");
+    expect(placeSearchModeViewOf({ mode: PlaceSearchMode.ORIGIN }).placeholder)
+      .toBe("출발지로 지정할 장소 검색");
   });
 
   it("저장할 이름이 있으면 그 이름으로 안내한다", () => {
-    expect(searchPlaceholderOf({ mode: PlaceSearchMode.SAVE_AS, savedPlaceId: "home", label: "집" }))
+    expect(placeSearchModeViewOf({ mode: PlaceSearchMode.SAVE_AS, savedPlaceId: "home", label: "집" }).placeholder)
       .toBe("집(으)로 등록할 장소 검색");
   });
 
+  it("저장할 장소 검색일 때만 저장 안내를 띄우고, 목적지 검색일 때만 넘겨받은 검색어로 시작한다", () => {
+    expect(placeSearchModeViewOf({ mode: PlaceSearchMode.SAVE_AS, savedPlaceId: "home", label: "집" }))
+      .toMatchObject({ saveLabel: "집", isSavingPlace: true, initialKeyword: "" });
+    expect(placeSearchModeViewOf({ mode: PlaceSearchMode.DESTINATION, origin: NO_ORIGIN, keyword: "강남" }))
+      .toMatchObject({ saveLabel: "", isSavingPlace: false, initialKeyword: "강남" });
+  });
+
   it("둘 다 아니면 기본 문구다", () => {
-    expect(searchPlaceholderOf({ mode: PlaceSearchMode.DESTINATION, origin: { source: OriginSource.NONE }, keyword: "" }))
+    expect(placeSearchModeViewOf({ mode: PlaceSearchMode.DESTINATION, origin: NO_ORIGIN, keyword: "" }).placeholder)
       .toBe("장소, 버스, 지하철역 검색");
   });
 });

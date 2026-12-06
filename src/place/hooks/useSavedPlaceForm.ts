@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { SavedPlace, SavedPlaceFormValue } from "../types/place";
-import { SavedPlaceFormMode } from "../enums/savedPlaceForm";
-import { DEFAULT_SAVED_PLACE_ICON } from "../services/savedPlaceForm";
+import { DEFAULT_SAVED_PLACE_ICON, SavedPlaceFormMode } from "../enums/savedPlaceForm";
+import { isSameSavedPlaceForm } from "../services/savedPlaceForm";
 
 const CLOSED_FORM: SavedPlaceFormValue = { mode: SavedPlaceFormMode.CLOSED, icon: DEFAULT_SAVED_PLACE_ICON, label: "" };
 
@@ -10,6 +10,7 @@ export interface SavedPlaceFormState {
   openAddForm: () => void;
   openEditForm: (savedPlace: SavedPlace) => void;
   closeForm: () => void;
+  closeFormIfSame: (submitted: SavedPlaceFormValue) => void;
   changeFormIcon: (icon: string) => void;
   changeFormLabel: (label: string) => void;
 }
@@ -32,6 +33,15 @@ export function useSavedPlaceForm(): SavedPlaceFormState {
     setForm(CLOSED_FORM);
   };
 
+  const closeFormIfSame = (submitted: SavedPlaceFormValue): void => {
+    setForm((previous: SavedPlaceFormValue): SavedPlaceFormValue => {
+      if (isSameSavedPlaceForm(previous, submitted)) {
+        return CLOSED_FORM;
+      }
+      return previous;
+    });
+  };
+
   const changeFormIcon = (icon: string): void => {
     setForm((previous) => ({ ...previous, icon }));
   };
@@ -40,5 +50,5 @@ export function useSavedPlaceForm(): SavedPlaceFormState {
     setForm((previous) => ({ ...previous, label }));
   };
 
-  return { form, openAddForm, openEditForm, closeForm, changeFormIcon, changeFormLabel };
+  return { form, openAddForm, openEditForm, closeForm, closeFormIfSame, changeFormIcon, changeFormLabel };
 }

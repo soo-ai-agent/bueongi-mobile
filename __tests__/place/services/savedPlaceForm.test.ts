@@ -1,6 +1,5 @@
-import {
-  DEFAULT_SAVED_PLACE_ICON, savedPlaceIconOf, savedPlaceLabelOf
-} from "../../../src/place/services/savedPlaceForm";
+import { DEFAULT_SAVED_PLACE_ICON } from "../../../src/place/enums/savedPlaceForm";
+import { savedPlaceIconOf, savedPlaceLabelOf } from "../../../src/place/services/savedPlaceForm";
 
 describe("저장한 장소 입력값", () => {
   it("이모지를 비워 두면 기본 이모지를 쓴다", () => {

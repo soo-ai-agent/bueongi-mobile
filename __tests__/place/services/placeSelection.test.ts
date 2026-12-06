@@ -2,10 +2,13 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { PlaceSearchMode } from "../../../src/common/enums/navigation";
 import { OriginSource } from "../../../src/common/enums/route";
 import type { CarriedOrigin, NativeDestination, RouteOrigin } from "../../../src/common/types/types";
-import { loadSavedPlaces, loadSelectedDestination } from "../../../src/place/api/placeStorage";
+import { notify } from "../../../src/common/lib/notify";
+import { loadSelectedDestination } from "../../../src/place/api/placeStorage";
+import { PlaceResultMessages, SavedPlacesLoadStatus } from "../../../src/place/enums/place";
+import { loadSavedPlaces } from "../../../src/place/services/savedPlaces";
 import { selectSearchedPlace } from "../../../src/place/services/placeSelection";
 import type { PlaceSelectionNavigation } from "../../../src/place/services/placeSelection";
-import type { SavedPlace } from "../../../src/place/types/place";
+import type { SavedPlacesLoad } from "../../../src/place/types/place";
 
 const PLACE: NativeDestination = { name: "서울역", address: "서울 용산구", lat: 37.55, lng: 126.97 };
 const GPS_ORIGIN: CarriedOrigin = { source: OriginSource.GPS, position: { lat: 37.5, lng: 127.03 } };
@@ -33,10 +36,20 @@ describe("검색한 장소를 골랐을 때", () => {
   it("저장할 장소 검색이면 그 칸에 저장하고 돌아간다", async () => {
     await selectSearchedPlace(PLACE, { mode: PlaceSearchMode.SAVE_AS, savedPlaceId: "home", label: "집" }, navigation);
 
-    const savedPlaces: SavedPlace[] = await loadSavedPlaces();
-    expect(savedPlaces[0].place).toEqual(PLACE);
+    const loaded: SavedPlacesLoad = await loadSavedPlaces();
+    expect(loaded).toMatchObject({ status: SavedPlacesLoadStatus.LOADED, savedPlaces: [{ place: PLACE }] });
     expect(goBack).toHaveBeenCalledTimes(1);
     expect(goToConfirmLocation).not.toHaveBeenCalled();
+  });
+
+  it("저장에 실패하면 저장 공간 문제라고 알리고 검색 화면에 남는다", async () => {
+    const infoSpy: jest.SpyInstance = jest.spyOn(notify, "info").mockImplementationOnce(() => {});
+    jest.spyOn(AsyncStorage, "setItem").mockRejectedValueOnce(new Error("저장 공간 부족"));
+
+    await selectSearchedPlace(PLACE, { mode: PlaceSearchMode.SAVE_AS, savedPlaceId: "home", label: "집" }, navigation);
+
+    expect(infoSpy).toHaveBeenCalledWith(PlaceResultMessages.SAVE_FAILED);
+    expect(goBack).not.toHaveBeenCalled();
   });
 
   it("목적지 검색이면 목적지로 기억하고, 넘겨받은 출발지와 함께 목적지 확인으로 간다", async () => {
