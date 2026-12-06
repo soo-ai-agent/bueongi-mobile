@@ -44,5 +44,5 @@
   `enums`로만 가져옵니다. 훅은 다른 훅을 부르지 않으므로, 다른 도메인의 훅은 화면이 불러 결과를 인자로 넘깁니다.
 - 아이콘/스플래시: `assets/`(부엉이 브랜드, `app.json`에 배선)에 있습니다.
 - 디자인 토큰과 공용 조각: 색, 모서리, 글자 크기는 `src/common/lib/theme.ts`에 있습니다. 아이콘은
-  `src/common/enums/icon.ts`의 `IconName`과 `src/common/components/Icon.tsx`(Ionicons)로만 그립니다. 버튼, 칩,
-  바텀시트, 확인 창은 `src/common/components`의 `Button`, `Chip`, `BottomSheet`, `ConfirmSheet`를 씁니다.
+  `src/common/enums/icon.ts`의 `IconName`과 `src/common/components/Icon.tsx`로만 그립니다(Ionicons, 값이 `mci:`로
+  시작하면 MaterialCommunityIcons). 버튼, 칩, 바텀시트, 확인 창은 `src/common/components`의 `Button`, `Chip`, `BottomSheet`, `ConfirmSheet`를 씁니다.

@@ -60,6 +60,8 @@ export enum ShareSheetLabel {
   POINT_TRUST = "링크가 있으면 누구나 볼 수 있으니 믿는 사람에게만 보내 주세요.",
   LINK = "공유 링크",
   LINK_PREPARING = "링크를 만들고 있어요",
+  COPY = "복사",
+  COPIED = "복사했어요",
   SEND = "링크 보내기",
   LATER = "나중에 할게요",
 }

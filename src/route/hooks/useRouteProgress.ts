@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import type { LatLng, NativeDestination, RouteMarker, RouteOption } from "../../common/types/types";
 import type { MapMarker } from "../../common/types/map";
-import { pathLengthMeters, remainingPath } from "../lib/pathGeometry";
+import { pathLengthMeters, remainingPath, walkedMetersOnPath } from "../lib/pathGeometry";
 import { buildNavigationMarkers, pickSafetySpotMarkers } from "../lib/navigationMarkers";
 import {
   computeRouteRemaining, countPassedSafetySpots, remainingDisplayOf, remainingDistanceText, remainingMinutes,
@@ -16,6 +16,7 @@ interface RouteProgressParams {
   destination: NativeDestination;
   livePosition: LatLng;
   pathProgressIndex: number;
+  walkedBeforeMeters: number;
   countdownMinutes: number;
 }
 
@@ -33,7 +34,7 @@ export interface RouteProgress {
 
 export function useRouteProgress(params: RouteProgressParams): RouteProgress {
   const {
-    routeOption, routeOrigin, destination, livePosition, pathProgressIndex, countdownMinutes
+    routeOption, routeOrigin, destination, livePosition, pathProgressIndex, walkedBeforeMeters, countdownMinutes
   }: RouteProgressParams = params;
   const { steps, path: routePath }: RouteOption = routeOption;
 
@@ -74,8 +75,7 @@ export function useRouteProgress(params: RouteProgressParams): RouteProgress {
   return {
     safetySpotMarkers, mapMarkers, displayPath, routeTotal, remaining, minutesLeft,
     remainingDisplay: remainingDisplayOf(minutesLeft, distanceText, destination.name),
-    // TODO: 재탐색하면 그 전에 걸은 거리는 빠진다. 필요해지면 재탐색 때 누적한다.
-    walkedMeters: Math.max(0, pathLengthMeters(routePath) - pathLengthMeters(displayPath)),
+    walkedMeters: walkedBeforeMeters + walkedMetersOnPath(routePath, livePosition, pathProgressIndex),
     passedSafetySpotCount,
   };
 }

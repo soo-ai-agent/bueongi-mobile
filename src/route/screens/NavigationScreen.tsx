@@ -91,9 +91,9 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
   const deviceDirection: number = useDeviceDirection();
 
   const {
-    routeOption, routeOrigin, pathProgressIndex, hasRerouteFailed, initialEtaMinutes, countdownMinutes,
-    startedAtMs, isRerouting, applyReroute, startReroute, stopReroute, failReroute, clearRerouteFailure,
-    advanceProgress
+    routeOption, routeOrigin, pathProgressIndex, walkedBeforeMeters, hasRerouteFailed, initialEtaMinutes,
+    countdownMinutes, startedAtMs, isRerouting, applyReroute, startReroute, stopReroute, failReroute,
+    clearRerouteFailure, advanceProgress
   }: NavigationRoute = useNavigationRoute(initialRoute, origin);
   const { rerouteIfOffRoute, cancelReroute }: OffRouteReroute = useOffRouteReroute({
     destination, routePath: routeOption.path, currentType: routeOption.type, onRerouteStarted: startReroute,
@@ -110,7 +110,7 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
     safetySpotMarkers, mapMarkers, displayPath, routeTotal, remaining, remainingDisplay, walkedMeters,
     passedSafetySpotCount
   }: RouteProgress = useRouteProgress({
-    routeOption, routeOrigin, destination, livePosition, pathProgressIndex, countdownMinutes
+    routeOption, routeOrigin, destination, livePosition, pathProgressIndex, walkedBeforeMeters, countdownMinutes
   });
   const chips: SafetySpotChipsData = safetySpotChipsOf(safetySpotMarkers, routeOption.scoreDetail.unscoredItems);
 

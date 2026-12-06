@@ -105,3 +105,7 @@ export function remainingPath(path: LatLng[], current: LatLng, fromIndex: number
   const points: LatLng[] = [closestPoint.point, ...rest];
   return { points, segmentIndex: closestPoint.segmentIndex };
 }
+
+export function walkedMetersOnPath(path: LatLng[], current: LatLng, fromIndex: number = 0): number {
+  return Math.max(0, pathLengthMeters(path) - pathLengthMeters(remainingPath(path, current, fromIndex).points));
+}

@@ -11,7 +11,7 @@ import { useLocationPermission, type LocationPermission } from "../hooks/useLoca
 import { LOCATION_USES } from "../lib/locationUses";
 import { HERO_ICON_SIZE, USE_ICON_SIZE, styles } from "./LocationPermissionScreen.styles";
 
-const HERO_ICON: ReactElement = <Icon name={IconName.NAVIGATE_OUTLINE} size={HERO_ICON_SIZE} color={colors.primary} />;
+const HERO_ICON: ReactElement = <Icon name={IconName.NAVIGATE} size={HERO_ICON_SIZE} color={colors.primary} />;
 
 const USE_ROWS: ReactElement[] = LOCATION_USES.map((use) => (
   <View key={use.title} style={styles.use}>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { saveConsent } from "../api/consentStorage";
 import { ConsentItemKey } from "../enums/consent";
+import { syncAdPersonalization } from "../services/adTracking";
 import { canAgreeConsent, isAllConsentChecked, toggleAllConsent, toggleConsent } from "../services/consent";
 
 export interface ConsentForm {
@@ -25,6 +26,7 @@ export function useConsentForm(onAgree: () => void): ConsentForm {
       return;
     }
     await saveConsent(checkedKeys.includes(ConsentItemKey.ADS));
+    await syncAdPersonalization();
     onAgree();
   };
 

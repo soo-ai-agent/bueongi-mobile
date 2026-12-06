@@ -12,7 +12,7 @@ interface Props {
 
 const LOCATION_OFF_ICON: ReactElement = (
   <View style={styles.icon}>
-    <Icon name={IconName.PIN} size={LOCATION_OFF_ICON_SIZE} color={colors.primary} />
+    <Icon name={IconName.PIN_OFF} size={LOCATION_OFF_ICON_SIZE} color={colors.primary} />
   </View>
 );
 

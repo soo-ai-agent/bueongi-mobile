@@ -14,7 +14,7 @@ import { STATE_ICON_SIZE, styles } from "./PlaceResults.styles";
 
 const NOT_FOUND_ICON: ReactElement = (
   <View style={styles.stateIcon}>
-    <Icon name={IconName.SEARCH} size={STATE_ICON_SIZE} color={colors.textDim} />
+    <Icon name={IconName.SEARCH_OFF} size={STATE_ICON_SIZE} color={colors.textDim} />
   </View>
 );
 const FAILURE_ICON: ReactElement = (

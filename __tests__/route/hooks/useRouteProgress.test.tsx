@@ -65,7 +65,8 @@ function Host(): null {
     },
   });
   progress = useRouteProgress({
-    routeOption, routeOrigin, destination: DESTINATION, livePosition, pathProgressIndex, countdownMinutes
+    routeOption, routeOrigin, destination: DESTINATION, livePosition, pathProgressIndex, countdownMinutes,
+    walkedBeforeMeters: navigationRoute.walkedBeforeMeters,
   });
   return null;
 }

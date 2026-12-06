@@ -21,9 +21,14 @@ interface Props {
 const SHORTCUT_CHEVRON: ReactElement = (
   <Icon name={IconName.FORWARD} size={SHORTCUT_CHEVRON_SIZE} color={colors.primaryInk} />
 );
-const SHORTCUT_ICON: ReactElement = (
+const GO_ICON: ReactElement = (
   <View style={styles.shortcutIcon}>
     <Icon name={IconName.HOME} size={SHORTCUT_ICON_SIZE} color={colors.primaryInk} />
+  </View>
+);
+const REGISTER_ICON: ReactElement = (
+  <View style={styles.shortcutIcon}>
+    <Icon name={IconName.HOME_ADD} size={SHORTCUT_ICON_SIZE} color={colors.primaryInk} />
   </View>
 );
 const RECENT_ICON: ReactElement = (
@@ -43,7 +48,7 @@ function HomeShortcutCard({ shortcut, onPress }: { shortcut: HomeShortcut; onPre
       accessibilityLabel={shortcut.title}
       style={({ pressed }: PressableStateCallbackType) => [styles.shortcut, pressed ? styles.pressed : null]}
     >
-      {SHORTCUT_ICON}
+      {shortcut.kind === HomeShortcutKind.GO ? GO_ICON : REGISTER_ICON}
       <View style={styles.shortcutBody}>
         <Text style={styles.shortcutTitle} numberOfLines={1}>{shortcut.title}</Text>
         <Text style={styles.shortcutSubtitle} numberOfLines={1}>{shortcut.subtitle}</Text>

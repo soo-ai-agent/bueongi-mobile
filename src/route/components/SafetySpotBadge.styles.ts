@@ -46,10 +46,10 @@ export const SPOT_LOOKS: Record<MapMarkerType, SpotLook> = {
   [MapMarkerType.BELL]: { icon: IconName.BELL, circle: styles.red, circleNoData: styles.redNoData },
   [MapMarkerType.STORE]: { icon: IconName.STORE, circle: styles.blue, circleNoData: styles.blueNoData },
   [MapMarkerType.POLICE]: { icon: IconName.POLICE, circle: styles.blueDeep, circleNoData: styles.blueDeepNoData },
-  [MapMarkerType.SAFEHOUSE]: { icon: IconName.SAFEHOUSE, circle: styles.purple, circleNoData: styles.purpleNoData },
+  [MapMarkerType.SAFEHOUSE]: { icon: IconName.HOME, circle: styles.purple, circleNoData: styles.purpleNoData },
   [MapMarkerType.LAMP]: { icon: IconName.LAMP, circle: styles.amberLight, circleNoData: styles.amberLightNoData },
   [MapMarkerType.SECURITY_LAMP]: {
-    icon: IconName.SECURITY_LAMP, circle: styles.amber, circleNoData: styles.amberNoData
+    icon: IconName.LAMP, circle: styles.amber, circleNoData: styles.amberNoData
   },
   [MapMarkerType.START]: { icon: IconName.PIN, circle: styles.neutral, circleNoData: styles.neutral },
   [MapMarkerType.END]: { icon: IconName.PIN, circle: styles.neutral, circleNoData: styles.neutral },

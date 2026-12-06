@@ -29,9 +29,9 @@ const HANDLE: ReactElement = <View style={styles.handle} />;
 const SHARED_DOT: ReactElement = <View style={styles.sharedDot} />;
 const WARNING_DOT: ReactElement = <View style={styles.warningDot} />;
 const NOTICE_ICONS: Record<ShareNoticeTone, ReactElement> = {
-  [ShareNoticeTone.NOT_SHARED]: <Icon name={IconName.INFO} size={NOTICE_ICON_SIZE} color={colors.textDim} />,
+  [ShareNoticeTone.NOT_SHARED]: <Icon name={IconName.ALERT} size={NOTICE_ICON_SIZE} color={colors.textDim} />,
   [ShareNoticeTone.SHARED]: SHARED_DOT,
-  [ShareNoticeTone.WATCHED]: <Icon name={IconName.PEOPLE} size={NOTICE_ICON_SIZE} color={colors.successSoft} />,
+  [ShareNoticeTone.WATCHED]: <Icon name={IconName.EYE} size={NOTICE_ICON_SIZE} color={colors.successSoft} />,
 };
 
 interface ToneButtonProps {
