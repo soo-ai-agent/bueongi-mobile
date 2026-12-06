@@ -1,5 +1,19 @@
 {
   "skills": {
+    "animations": {
+      "commit": "c8b363de4d580361a6f477184d43d742ae8b2f46",
+      "computedHash": "5cd50fd89a65401b68222f99942cb23a8c9ce9470733bde82378a1b84c520bb4",
+      "skillPath": "skills/react-native-best-practices/references/animations/SKILL.md",
+      "source": "software-mansion-labs/skills",
+      "sourceType": "github"
+    },
+    "react-native-best-practices": {
+      "commit": "59e9d17446a248b21d86f078fcd0bd2d36db1ca4",
+      "computedHash": "03a527a04426ca72763396170997a51d6d07600100a549f09915a6b4e8dc10c1",
+      "skillPath": "skills/react-native-best-practices/SKILL.md",
+      "source": "callstackincubator/agent-skills",
+      "sourceType": "github"
+    },
     "vercel-react-native-skills": {
       "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
       "computedHash": "4c160f1f4e623b989cadb71f42a0813be574d172acf5e32a6411c87f3e28c05a",
