@@ -22,7 +22,10 @@ export function SplashScreen({ onReady }: { onReady: (startup: StartupResult) =>
       </Text>
 
       {startupState === StartupState.OUTSIDE_KOREA && (
-        <StartupNotice title={StartupMessages.OUTSIDE_KOREA_TITLE} body={StartupMessages.OUTSIDE_KOREA_BODY} />
+        <StartupNotice
+          title={StartupMessages.OUTSIDE_KOREA_TITLE}
+          body={StartupMessages.OUTSIDE_KOREA_BODY}
+        />
       )}
       {startupState === StartupState.SERVER_FAILED && (
         <StartupNotice
