@@ -1,29 +1,25 @@
-import { useMemo, type ReactElement } from "react";
+import type { ReactElement } from "react";
 import { Image, Pressable, Text, View, type PressableStateCallbackType } from "react-native";
-import { SafeAreaView, useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-context";
+import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { AdBanner } from "../../common/components/ads/AdBanner";
 import { BottomTabBar } from "../../common/components/layout/BottomTabBar";
-import { TAB_BAR_HEIGHT } from "../../common/components/layout/BottomTabBar.styles";
-import { UserLocationStatus } from "../../common/enums/location";
-import { MapMarkerType } from "../../common/enums/map";
 import { AppTab } from "../../common/enums/navigation";
 import { useDeviceDirection } from "../../common/hooks/useDeviceDirection";
-import { useSheetInset, type SheetInset } from "../../common/hooks/useSheetInset";
 import { useUserLocation } from "../../common/hooks/useUserLocation";
-import { positionMarker } from "../../common/lib/mapMarker";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
-import { spacing } from "../../common/lib/theme";
-import type { MapMarker } from "../../common/types/map";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import type { UserLocation } from "../../common/types/types";
 import { KakaoMapView } from "../../map/components/KakaoMapView";
-import { DEFAULT_MAP_CENTER } from "../../map/enums/map";
 import { HomeSavedPlaces } from "../components/HomeSavedPlaces";
 import { HomeIntro } from "../enums/homeIntro";
+import { HomeSearchLabel } from "../enums/homeSearch";
 import { useDoubleBackExit } from "../hooks/useDoubleBackExit";
 import { useHomeDestinations, type HomeDestinations } from "../hooks/useHomeDestinations";
+import { useHomeInsets, type HomeInsets } from "../hooks/useHomeInsets";
+import { useHomeMap } from "../hooks/useHomeMap";
 import { useLocationFailureNotice } from "../hooks/useLocationFailureNotice";
+import type { HomeMap } from "../services/homeMap";
 import { styles } from "./HomeScreen.styles";
 
 const HOME_MAP_LEVEL: number = 2;
@@ -39,30 +35,21 @@ export function HomeScreen({ navigation }: Props): ReactElement {
   const { registeredPlaces, selectSavedPlace, openPlaceSearch }: HomeDestinations = useHomeDestinations(
     navigation, userLocation,
   );
-  const insets: EdgeInsets = useSafeAreaInsets();
-  const { sheetHeight: adHeight, measureSheet: measureAd }: SheetInset = useSheetInset();
-
-  const isLocated: boolean = userLocation.status === UserLocationStatus.LOCATED;
-  const markers: MapMarker[] = useMemo<MapMarker[]>(
-    () =>
-      userLocation.status === UserLocationStatus.LOCATED
-        ? [positionMarker(MapMarkerType.CURRENT_LOCATION, userLocation.position)]
-        : [],
-    [userLocation],
-  );
+  const { center, markers, isLocated, isMoving }: HomeMap = useHomeMap(userLocation);
+  const { adBottom, locationControlsBottom, measureAd }: HomeInsets = useHomeInsets();
 
   return (
     <View style={styles.root}>
       <KakaoMapView
-        center={userLocation.status === UserLocationStatus.LOCATED ? userLocation.position : DEFAULT_MAP_CENTER}
+        center={center}
         level={HOME_MAP_LEVEL}
         markers={markers}
-        isCurrentLocationMoving={userLocation.status === UserLocationStatus.LOCATED && userLocation.isMoving}
+        isCurrentLocationMoving={isMoving}
         currentLocationBubbleTitle={HomeIntro.TITLE}
         currentLocationBubbleText={HomeIntro.TEXT}
         deviceDirection={deviceDirection}
         shouldShowLocationControls={isLocated}
-        locationControlsBottomInset={insets.bottom + TAB_BAR_HEIGHT + adHeight + spacing(3)}
+        locationControlsBottomInset={locationControlsBottom}
         style={styles.mapFill}
       />
 
@@ -71,20 +58,20 @@ export function HomeScreen({ navigation }: Props): ReactElement {
           <Pressable
             onPress={openPlaceSearch}
             accessibilityRole="button"
-            accessibilityLabel="장소 검색"
+            accessibilityLabel={HomeSearchLabel.ACCESSIBILITY}
             style={({ pressed }: PressableStateCallbackType) => [styles.searchTrigger, pressed && styles.pressed]}
           >
             <Image source={{ uri: OWL_STATIC_DATA_URI }} style={styles.searchOwl} />
-            <Text style={styles.searchTriggerText}>어디로 가시나요?</Text>
+            <Text style={styles.searchTriggerText}>{HomeSearchLabel.PLACEHOLDER}</Text>
             <View style={styles.searchIconWrap}>
-              <Text style={styles.searchIcon}>🔍</Text>
+              <Text style={styles.searchIcon}>{HomeSearchLabel.ICON}</Text>
             </View>
           </Pressable>
         </View>
         <HomeSavedPlaces savedPlaces={registeredPlaces} onSelect={selectSavedPlace} />
       </SafeAreaView>
 
-      <View style={[styles.adSlot, { bottom: insets.bottom + TAB_BAR_HEIGHT }]} onLayout={measureAd}>
+      <View style={[styles.adSlot, { bottom: adBottom }]} onLayout={measureAd}>
         <AdBanner />
       </View>
 
