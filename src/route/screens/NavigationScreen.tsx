@@ -19,7 +19,6 @@ import type { PrimaryGuardian } from "../../emergency/types/emergency";
 import { useBackgroundSharing } from "../../share/hooks/useBackgroundSharing";
 import type { BackgroundSharing } from "../../share/hooks/useBackgroundSharing";
 import { useGuardianWatching } from "../../share/hooks/useGuardianWatching";
-import { useShareEnd } from "../../share/hooks/useShareEnd";
 import { useShareLink } from "../../share/hooks/useShareLink";
 import type { ShareLink } from "../../share/hooks/useShareLink";
 import { useShareLocationSending } from "../../share/hooks/useShareLocationSending";
@@ -79,7 +78,7 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
     destination, routePath: routeOption.path, currentType: routeOption.type,
     onRerouted: applyReroute, onRerouteFailed: failReroute, onBackOnRoute: clearRerouteFailure,
   });
-  const { livePosition }: NavigationGps = useNavigationGps({
+  const { livePosition, fixCount }: NavigationGps = useNavigationGps({
     initialPosition: origin,
     onGeoFix: (current, info) => {
       rerouteIfOffRoute(current, info, pathProgressIndex);
@@ -92,7 +91,7 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
     routeOption, routeOrigin, destination, livePosition, pathProgressIndex, countdownMinutes
   });
 
-  const { link, renewAfterExpiry, stopAfterRejection }: ShareLink = useShareLink(initialEtaMinutes);
+  const { link, renewAfterExpiry, stopAfterRejection, endShare }: ShareLink = useShareLink(initialEtaMinutes);
   const isSendingDelayed: boolean = useShareLocationSending(
     link, livePosition, shareRemainingOf(remaining),
     (dead) => void renewAfterExpiry(dead), stopAfterRejection,
@@ -101,7 +100,6 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
   const { confirmBackgroundSharing }: BackgroundSharing = useBackgroundSharing(isShareActive(link));
   const shareRoute: ShareRoute = useShareRoute(destination, routeOption, safetySpotMarkers, routeTotal);
   useShareRouteRegistration(link, shareRoute);
-  const endShareSession: () => void = useShareEnd(link);
   const shareUrl: string = shareUrlOf(link);
   const shareLink = (): Promise<void> => shareLinkOrNotify(shareUrl, confirmBackgroundSharing);
 
@@ -110,9 +108,10 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
   }: LateArrivalCardState = useLateArrivalCard({
     arrivalDueAtMs, destinationName: destination.name, shareUrl
   });
-  const endOnce: EndOnce = useEndOnce(endShareSession);
+  const endOnce: EndOnce = useEndOnce(endShare);
   const { confirmArrived }: ArrivalDetection = useArrivalDetection({
     livePosition,
+    fixCount,
     destination,
     endOnce,
     onArrived: () => navigation.replace("Arrived", { destinationName: destination.name }),

@@ -6,7 +6,6 @@ import { END_SHARE_RETRY_MS } from "../../../src/share/services/shareEnd";
 import { SHARE_ROUTE_RETRY_MS } from "../../../src/share/services/shareRouteRegistration";
 import { useBackgroundSharing, type BackgroundSharing } from "../../../src/share/hooks/useBackgroundSharing";
 import { useGuardianWatching } from "../../../src/share/hooks/useGuardianWatching";
-import { useShareEnd } from "../../../src/share/hooks/useShareEnd";
 import { useShareLink, type ShareLink } from "../../../src/share/hooks/useShareLink";
 import { useShareLocationSending } from "../../../src/share/hooks/useShareLocationSending";
 import { useShareRouteRegistration } from "../../../src/share/hooks/useShareRouteRegistration";
@@ -112,7 +111,7 @@ function shareRoute(type: RouteType): ShareRoute {
 const SAFE_ROUTE: ShareRoute = shareRoute(RouteType.SAFE);
 
 function Host({ route }: { route: ShareRoute }): null {
-  const { link, renewAfterExpiry, stopAfterRejection }: ShareLink = useShareLink(20);
+  const { link, renewAfterExpiry, stopAfterRejection, endShare }: ShareLink = useShareLink(20);
   const isSendingDelayed: boolean = useShareLocationSending(
     link, { lat: 37.5, lng: 127.03 }, { remainingMeters: 500, remainingSeconds: 400 },
     (dead: CreateShareResponse): void => void renewAfterExpiry(dead), stopAfterRejection,
@@ -120,10 +119,9 @@ function Host({ route }: { route: ShareRoute }): null {
   const isGuardianWatching: boolean = useGuardianWatching(link);
   const { confirmBackgroundSharing }: BackgroundSharing = useBackgroundSharing(isShareActive(link));
   useShareRouteRegistration(link, route);
-  const endShareSession: () => void = useShareEnd(link);
   session = {
     shareUrl: shareUrlOf(link), shareStatus: judgeShareStatus(link, isSendingDelayed), isGuardianWatching,
-    confirmBackgroundSharing, endShareSession
+    confirmBackgroundSharing, endShareSession: endShare
   };
   return null;
 }
@@ -298,6 +296,26 @@ describe("공유 세션이 서버에서 사라졌을 때", () => {
 
     expect(mockCreateCalls).toBe(1);
     expect(mockSavedShares).toEqual([]);
+    expect(mockEndedTokens).toEqual(["t1"]);
+  });
+
+  it("링크를 받는 사이 안내를 끝냈으면 늦게 온 링크로 공유를 시작하지 않고 서버에서 끝낸다", async () => {
+    let finishCreate: () => void = () => {};
+    mockPendingCreate = new Promise<void>((resolve) => {
+      finishCreate = resolve;
+    });
+    await startSharing();
+
+    act(() => {
+      session.endShareSession();
+    });
+    await act(async () => {
+      finishCreate();
+    });
+
+    expect(session.shareUrl).toBe("");
+    expect(mockSavedShares).toEqual([]);
+    expect(mockEndedTokens).toEqual(["t1"]);
   });
 });
 

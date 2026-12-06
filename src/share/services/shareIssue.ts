@@ -2,6 +2,7 @@ import { createShare } from "../api/share";
 import { clearActiveShare, loadActiveShare, saveActiveShare } from "../api/shareStorage";
 import { ActiveShareStatus, ShareIssueStatus } from "../enums/share";
 import { isShareExpired } from "../lib/shareExpiry";
+import { endShareOrLeaveItToServerExpiry } from "./shareEnd";
 import type { ActiveShareLoad, CreateShareResponse } from "../types/share";
 
 const SHARE_EXPIRES_HOURS: number = 1;
@@ -26,6 +27,7 @@ async function issueAndSaveShare(etaMinutes: number, isCancelled: IsShareCancell
     return { status: ShareIssueStatus.FAILED };
   }
   if (isCancelled()) {
+    void endShareOrLeaveItToServerExpiry(share);
     return { status: ShareIssueStatus.CANCELLED };
   }
   await saveActiveShare(share);

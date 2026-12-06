@@ -11,6 +11,7 @@ export interface RemainingDisplay {
 }
 
 export interface GuardianAction {
+  isVisible: boolean;
   title: string;
   description: string;
   onPress: () => void;

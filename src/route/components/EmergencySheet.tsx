@@ -57,20 +57,22 @@ export function EmergencySheet({ visible, onClose, guardianAction, onCall112 }: 
             </View>
           </Pressable>
 
-          <Pressable
-            onPress={guardianAction.onPress}
-            accessibilityRole="button"
-            accessibilityLabel={guardianAction.title}
-            style={({ pressed }: PressableStateCallbackType) => [styles.guardianButton, pressed && styles.pressed]}
-          >
-            <View style={styles.guardianIcon}>
-              <Text style={styles.guardianIconText}>{EmergencyLabel.GUARDIAN_ICON}</Text>
-            </View>
-            <View style={styles.guardianBody}>
-              <Text style={styles.guardianTitle}>{guardianAction.title}</Text>
-              <Text style={styles.guardianDesc} numberOfLines={1}>{guardianAction.description}</Text>
-            </View>
-          </Pressable>
+          {guardianAction.isVisible && (
+            <Pressable
+              onPress={guardianAction.onPress}
+              accessibilityRole="button"
+              accessibilityLabel={guardianAction.title}
+              style={({ pressed }: PressableStateCallbackType) => [styles.guardianButton, pressed && styles.pressed]}
+            >
+              <View style={styles.guardianIcon}>
+                <Text style={styles.guardianIconText}>{EmergencyLabel.GUARDIAN_ICON}</Text>
+              </View>
+              <View style={styles.guardianBody}>
+                <Text style={styles.guardianTitle}>{guardianAction.title}</Text>
+                <Text style={styles.guardianDesc} numberOfLines={1}>{guardianAction.description}</Text>
+              </View>
+            </Pressable>
+          )}
         </Animated.View>
       </Animated.View>
     </Modal>

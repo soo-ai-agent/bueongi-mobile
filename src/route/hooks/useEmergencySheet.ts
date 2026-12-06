@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { PrimaryGuardianStatus } from "../../emergency/enums/emergency";
 import type { PrimaryGuardian } from "../../emergency/types/emergency";
-import { EmergencyLabel, EmergencyStep } from "../enums/emergencySheet";
+import { EmergencyStep } from "../enums/emergencySheet";
+import { guardianActionOf } from "../services/emergencySheet";
 import type { GuardianAction } from "../types/navigation";
 
 const EMERGENCY_NUMBER: string = "112";
@@ -39,12 +39,7 @@ export function useEmergencySheet(
     goToGuardians();
   };
 
-  const guardianAction: GuardianAction = primaryGuardian.status === PrimaryGuardianStatus.REGISTERED
-    ? {
-      title: EmergencyLabel.CALL_GUARDIAN, description: primaryGuardian.guardian.name,
-      onPress: (): void => void callPhone(primaryGuardian.guardian.phone)
-    }
-    : { title: EmergencyLabel.REGISTER_GUARDIAN, description: EmergencyLabel.NO_GUARDIAN, onPress: registerGuardian };
+  const guardianAction: GuardianAction = guardianActionOf(primaryGuardian, callPhone, registerGuardian);
 
   return {
     guardianAction, isEmergencyOpen: step !== EmergencyStep.CLOSED, openEmergency, closeEmergency,

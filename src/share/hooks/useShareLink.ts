@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 import { clearActiveShare } from "../api/shareStorage";
 import { ShareIssueStatus, ShareLinkStatus } from "../enums/share";
+import { endShareOrLeaveItToServerExpiry } from "../services/shareEnd";
 import { reissueLostShare, startShare, type ShareIssue } from "../services/shareIssue";
 import type { CreateShareResponse, ShareLinkState } from "../types/share";
 
@@ -9,12 +10,15 @@ export interface ShareLink {
   link: ShareLinkState;
   renewAfterExpiry: (dead: CreateShareResponse) => Promise<void>;
   stopAfterRejection: () => void;
+  endShare: () => void;
 }
 
 export function useShareLink(etaMinutes: number): ShareLink {
   const [link, setLink] = useState<ShareLinkState>({ status: ShareLinkStatus.PREPARING });
   const initialEtaMinutesRef: RefObject<number> = useRef<number>(etaMinutes);
-  const isUnmountedRef: RefObject<boolean> = useRef<boolean>(false);
+  const isStoppedRef: RefObject<boolean> = useRef<boolean>(false);
+  const linkRef: RefObject<ShareLinkState> = useRef<ShareLinkState>(link);
+  linkRef.current = link;
 
   const showIssue: (issue: ShareIssue) => void = useCallback((issue: ShareIssue): void => {
     switch (issue.status) {
@@ -37,24 +41,25 @@ export function useShareLink(etaMinutes: number): ShareLink {
   }, []);
 
   useEffect(() => {
-    let isCancelled: boolean = false;
-    isUnmountedRef.current = false;
+    let isEffectCancelled: boolean = false;
+    isStoppedRef.current = false;
+    const isCancelled = (): boolean => isEffectCancelled || isStoppedRef.current;
     const ensureShare = async (): Promise<void> => {
-      const issue: ShareIssue = await startShare(initialEtaMinutesRef.current, () => isCancelled);
-      if (!isCancelled) {
+      const issue: ShareIssue = await startShare(initialEtaMinutesRef.current, isCancelled);
+      if (!isCancelled()) {
         showIssue(issue);
       }
     };
     void ensureShare();
     return () => {
-      isCancelled = true;
-      isUnmountedRef.current = true;
+      isEffectCancelled = true;
+      isStoppedRef.current = true;
     };
   }, [showIssue]);
 
   const renewAfterExpiry: ShareLink["renewAfterExpiry"] = useCallback(async (dead: CreateShareResponse) => {
     setLink({ status: ShareLinkStatus.PREPARING });
-    const isCancelled = (): boolean => isUnmountedRef.current;
+    const isCancelled = (): boolean => isStoppedRef.current;
     const issue: ShareIssue = await reissueLostShare(dead, initialEtaMinutesRef.current, isCancelled);
     if (!isCancelled()) {
       showIssue(issue);
@@ -66,5 +71,14 @@ export function useShareLink(etaMinutes: number): ShareLink {
     void clearActiveShare();
   }, []);
 
-  return { link, renewAfterExpiry, stopAfterRejection };
+  const endShare: () => void = useCallback((): void => {
+    isStoppedRef.current = true;
+    const currentLink: ShareLinkState = linkRef.current;
+    if (currentLink.status === ShareLinkStatus.ACTIVE) {
+      void endShareOrLeaveItToServerExpiry(currentLink.share);
+    }
+    void clearActiveShare();
+  }, []);
+
+  return { link, renewAfterExpiry, stopAfterRejection, endShare };
 }

@@ -10,6 +10,7 @@ const ARRIVAL_CONFIRM_SAMPLES: number = 2;
 
 interface ArrivalDetectionParams {
   livePosition: LatLng;
+  fixCount: number;
   destination: LatLng;
   endOnce: EndOnce;
   onArrived: () => void;
@@ -20,9 +21,10 @@ export interface ArrivalDetection {
 }
 
 export function useArrivalDetection({
-  livePosition, destination, endOnce, onArrived
+  livePosition, fixCount, destination, endOnce, onArrived
 }: ArrivalDetectionParams): ArrivalDetection {
   const nearbySampleCountRef: RefObject<number> = useRef<number>(0);
+  const countedFixRef: RefObject<number> = useRef<number>(0);
   const onArrivedRef: RefObject<() => void> = useRef<() => void>(onArrived);
   onArrivedRef.current = onArrived;
 
@@ -45,6 +47,10 @@ export function useArrivalDetection({
   }, [handleArrived]);
 
   useEffect(() => {
+    if (countedFixRef.current === fixCount) {
+      return;
+    }
+    countedFixRef.current = fixCount;
     if (!isNearDestination(livePosition, destination)) {
       nearbySampleCountRef.current = 0;
       return;
@@ -53,7 +59,7 @@ export function useArrivalDetection({
     if (nearbySampleCountRef.current >= ARRIVAL_CONFIRM_SAMPLES) {
       handleArrived();
     }
-  }, [livePosition, destination, handleArrived]);
+  }, [fixCount, livePosition, destination, handleArrived]);
 
   return { confirmArrived };
 }
