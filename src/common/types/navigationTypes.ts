@@ -28,6 +28,7 @@ export interface RouteComparisonParams {
 }
 
 // https://reactnavigation.org/docs/typescript/?config=static
+// `undefined` 는 파라미터 없이 여는 화면이라는 뜻이다. React Navigation 이 정한 표기라 다른 값으로 바꿀 수 없다.
 export type RootStackParamList = {
   LocationPermission: undefined;
   Home: undefined;
