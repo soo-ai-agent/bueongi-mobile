@@ -96,7 +96,12 @@ afterEach(() => {
 
 describe("앱 진입 관문", () => {
   it("서버 정보를 받으면 첫 화면으로 들어간다", async () => {
-    mockResult = { status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3", updateRequirement: AppUpdateRequirement.NONE, ipCountryCode: "KR" };
+    mockResult = {
+      status: AppInfoStatus.SUCCESS,
+      serverVersion: "1.2.3",
+      updateRequirement: AppUpdateRequirement.NONE,
+      ipCountryCode: "KR",
+    };
 
     await bootApp();
 
@@ -127,7 +132,12 @@ describe("앱 진입 관문", () => {
     if (mockRouterProps) {
       throw new Error("재시도 전에 이미 준비 상태가 되었다");
     }
-    mockResult = { status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3", updateRequirement: AppUpdateRequirement.NONE, ipCountryCode: "KR" };
+    mockResult = {
+      status: AppInfoStatus.SUCCESS,
+      serverVersion: "1.2.3",
+      updateRequirement: AppUpdateRequirement.NONE,
+      ipCountryCode: "KR",
+    };
     await act(async () => {
       findRetryButton(renderer).props.onPress();
     });
@@ -176,7 +186,12 @@ describe("앱 진입 관문", () => {
   });
 
   it("온보딩 여부를 다 읽기 전에는 들어가지 않는다", async () => {
-    mockResult = { status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3", updateRequirement: AppUpdateRequirement.NONE, ipCountryCode: "KR" };
+    mockResult = {
+      status: AppInfoStatus.SUCCESS,
+      serverVersion: "1.2.3",
+      updateRequirement: AppUpdateRequirement.NONE,
+      ipCountryCode: "KR",
+    };
     let finishRead: (isSeen: boolean) => void = () => undefined;
     mockOnboardingRead = new Promise((resolve) => {
       finishRead = resolve;
@@ -192,7 +207,12 @@ describe("앱 진입 관문", () => {
   });
 
   it("현재 위치가 한국 밖이면 들어가지 않고 다시 시도를 준다", async () => {
-    mockResult = { status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3", updateRequirement: AppUpdateRequirement.NONE, ipCountryCode: "KR" };
+    mockResult = {
+      status: AppInfoStatus.SUCCESS,
+      serverVersion: "1.2.3",
+      updateRequirement: AppUpdateRequirement.NONE,
+      ipCountryCode: "KR",
+    };
     mockLocation = Promise.resolve(TOKYO);
 
     const renderer: ReactTestRenderer = await bootApp();
@@ -203,7 +223,12 @@ describe("앱 진입 관문", () => {
   });
 
   it("위치를 확인하지 못하면 막지 않는다", async () => {
-    mockResult = { status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3", updateRequirement: AppUpdateRequirement.NONE, ipCountryCode: "KR" };
+    mockResult = {
+      status: AppInfoStatus.SUCCESS,
+      serverVersion: "1.2.3",
+      updateRequirement: AppUpdateRequirement.NONE,
+      ipCountryCode: "KR",
+    };
     mockLocation = Promise.reject(new Error("측정 실패"));
 
     await bootApp();
@@ -212,7 +237,12 @@ describe("앱 진입 관문", () => {
   });
 
   it("온보딩을 안 했으면 온보딩을 마친 뒤에 들어간다", async () => {
-    mockResult = { status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3", updateRequirement: AppUpdateRequirement.NONE, ipCountryCode: "KR" };
+    mockResult = {
+      status: AppInfoStatus.SUCCESS,
+      serverVersion: "1.2.3",
+      updateRequirement: AppUpdateRequirement.NONE,
+      ipCountryCode: "KR",
+    };
     mockOnboardingRead = Promise.resolve(false);
 
     await bootApp();
@@ -225,7 +255,12 @@ describe("앱 진입 관문", () => {
   });
 
   it("위치 권한이 없으면 서버가 본 접속 국가로 막는다", async () => {
-    mockResult = { status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3", updateRequirement: AppUpdateRequirement.NONE, ipCountryCode: "JP" };
+    mockResult = {
+      status: AppInfoStatus.SUCCESS,
+      serverVersion: "1.2.3",
+      updateRequirement: AppUpdateRequirement.NONE,
+      ipCountryCode: "JP",
+    };
     mockHasLocationPermission = false;
 
     const renderer: ReactTestRenderer = await bootApp();
@@ -235,7 +270,12 @@ describe("앱 진입 관문", () => {
   });
 
   it("위치 권한이 없으면 위치 권한 화면부터 보여 준다", async () => {
-    mockResult = { status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3", updateRequirement: AppUpdateRequirement.NONE, ipCountryCode: "KR" };
+    mockResult = {
+      status: AppInfoStatus.SUCCESS,
+      serverVersion: "1.2.3",
+      updateRequirement: AppUpdateRequirement.NONE,
+      ipCountryCode: "KR",
+    };
     mockHasLocationPermission = false;
 
     await bootApp();
@@ -244,7 +284,12 @@ describe("앱 진입 관문", () => {
   });
 
   it("위치 권한이 있으면 위치 권한 화면을 건너뛴다", async () => {
-    mockResult = { status: AppInfoStatus.SUCCESS, serverVersion: "1.2.3", updateRequirement: AppUpdateRequirement.NONE, ipCountryCode: "KR" };
+    mockResult = {
+      status: AppInfoStatus.SUCCESS,
+      serverVersion: "1.2.3",
+      updateRequirement: AppUpdateRequirement.NONE,
+      ipCountryCode: "KR",
+    };
 
     await bootApp();
 
