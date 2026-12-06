@@ -6,15 +6,19 @@ import { SavedPlaceForm } from "./SavedPlaceForm";
 import { SavedPlaceFormFields } from "./SavedPlaceFormFields";
 import { styles } from "./SavedPlacesSection.styles";
 import { clearLabelOf, editLabelOf, SavedPlaceFormMode, SavedPlaceLabel } from "../enums/savedPlaceForm";
-import { useSavedPlacesSection } from "../hooks/useSavedPlacesSection";
-import type { SavedPlacesSectionState } from "../hooks/useSavedPlacesSection";
+import { useSavedPlaceChanges, type SavedPlaceChanges } from "../hooks/useSavedPlaceChanges";
+import { useSavedPlaceForm, type SavedPlaceFormState } from "../hooks/useSavedPlaceForm";
+import { useSavedPlaceList, type SavedPlaceList } from "../hooks/useSavedPlaceList";
+import { savedPlaceRowsOf } from "../services/savedPlaceForm";
 import { FormModal } from "../../common/components/modal/FormModal";
 
 export function SavedPlacesSection({ onRegister }: { onRegister: (savedPlace: SavedPlace) => void }): ReactElement {
-  const {
-    rows, form, canAdd, openAddForm, toggleEditForm, closeForm, changeFormIcon, changeFormLabel,
-    submitForm, removeSavedPlaceById, clearPlace
-  }: SavedPlacesSectionState = useSavedPlacesSection();
+  const savedPlaceList: SavedPlaceList = useSavedPlaceList();
+  const savedPlaceForm: SavedPlaceFormState = useSavedPlaceForm();
+  const { form, closeForm, changeFormIcon, changeFormLabel }: SavedPlaceFormState = savedPlaceForm;
+  const { canAdd, openAddForm, toggleEditForm, submitForm, removeSavedPlaceById, clearPlace }: SavedPlaceChanges =
+    useSavedPlaceChanges(savedPlaceList, savedPlaceForm);
+  const rows: SavedPlaceRow[] = savedPlaceRowsOf(savedPlaceList.savedPlaces, form);
 
   const rowElements: ReactElement[] = [];
   for (const row of rows) {

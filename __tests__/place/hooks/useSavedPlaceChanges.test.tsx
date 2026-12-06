@@ -9,8 +9,17 @@ import type { RootStackParamList } from "../../../src/common/types/navigationTyp
 import { addSavedPlace, MAX_SAVED_PLACES } from "../../../src/place/services/savedPlaces";
 import { PlaceResultMessages, savedPlaceLimitMessage } from "../../../src/place/enums/place";
 import { SavedPlaceFormMode } from "../../../src/place/enums/savedPlaceForm";
-import { useSavedPlacesSection } from "../../../src/place/hooks/useSavedPlacesSection";
-import type { SavedPlacesSectionState } from "../../../src/place/hooks/useSavedPlacesSection";
+import { useSavedPlaceChanges, type SavedPlaceChanges } from "../../../src/place/hooks/useSavedPlaceChanges";
+import { useSavedPlaceForm, type SavedPlaceFormState } from "../../../src/place/hooks/useSavedPlaceForm";
+import { useSavedPlaceList, type SavedPlaceList } from "../../../src/place/hooks/useSavedPlaceList";
+import { savedPlaceRowsOf } from "../../../src/place/services/savedPlaceForm";
+import type { SavedPlaceFormValue, SavedPlaceRow } from "../../../src/place/types/place";
+
+interface SavedPlacesSectionState extends SavedPlaceChanges {
+  rows: SavedPlaceRow[];
+  form: SavedPlaceFormValue;
+  changeFormLabel: (label: string) => void;
+}
 
 const Stack: ReturnType<typeof createNativeStackNavigator<RootStackParamList>> =
   createNativeStackNavigator<RootStackParamList>();
@@ -18,7 +27,11 @@ const Stack: ReturnType<typeof createNativeStackNavigator<RootStackParamList>> =
 let mockSeen: SavedPlacesSectionState[] = [];
 
 function SectionHost(): null {
-  mockSeen.push(useSavedPlacesSection());
+  const savedPlaceList: SavedPlaceList = useSavedPlaceList();
+  const savedPlaceForm: SavedPlaceFormState = useSavedPlaceForm();
+  const changes: SavedPlaceChanges = useSavedPlaceChanges(savedPlaceList, savedPlaceForm);
+  const { form, changeFormLabel }: SavedPlaceFormState = savedPlaceForm;
+  mockSeen.push({ ...changes, rows: savedPlaceRowsOf(savedPlaceList.savedPlaces, form), form, changeFormLabel });
   return null;
 }
 
@@ -79,7 +92,7 @@ describe("저장한 장소 추가", () => {
     });
 
     expect(AsyncStorage.setItem).toHaveBeenCalledTimes(1);
-    expect(latest().rows.map((row) => row.savedPlace.label)).toEqual(["집", "헬스장"]);
+    expect(latest().rows.map((row: SavedPlaceRow) => row.savedPlace.label)).toEqual(["집", "헬스장"]);
   });
 
   it("폼을 연 사이에 한도가 찼으면 추가하지 않고 한도를 알린다", async () => {

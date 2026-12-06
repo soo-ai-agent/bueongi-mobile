@@ -1,34 +1,27 @@
 import { useRef } from "react";
 import type { RefObject } from "react";
-import type { SavedPlace, SavedPlaceFormValue, SavedPlaceRow, SavedPlacesOutcome } from "../types/place";
+import type { SavedPlace, SavedPlaceRow, SavedPlacesOutcome } from "../types/place";
 import { notify } from "../../common/lib/notify";
 import { PlaceResultMessages, savedPlaceLimitMessage } from "../enums/place";
-import { applySavedPlacesOutcome, savedPlaceRowsOf, submitSavedPlaceForm } from "../services/savedPlaceForm";
+import { applySavedPlacesOutcome, submitSavedPlaceForm } from "../services/savedPlaceForm";
 import { EMPTY_PLACE, hasSavedPlaceRoom, MAX_SAVED_PLACES, removeSavedPlace, setPlace } from "../services/savedPlaces";
-import { useSavedPlaceList } from "./useSavedPlaceList";
 import type { SavedPlaceList } from "./useSavedPlaceList";
-import { useSavedPlaceForm } from "./useSavedPlaceForm";
 import type { SavedPlaceFormState } from "./useSavedPlaceForm";
 
-export interface SavedPlacesSectionState {
-  rows: SavedPlaceRow[];
-  form: SavedPlaceFormValue;
+export interface SavedPlaceChanges {
   canAdd: boolean;
   openAddForm: () => void;
   toggleEditForm: (row: SavedPlaceRow) => void;
-  closeForm: () => void;
-  changeFormIcon: (icon: string) => void;
-  changeFormLabel: (label: string) => void;
   submitForm: () => Promise<void>;
   removeSavedPlaceById: (savedPlaceId: string) => Promise<void>;
   clearPlace: (savedPlace: SavedPlace) => Promise<void>;
 }
 
-export function useSavedPlacesSection(): SavedPlacesSectionState {
-  const { savedPlaces, isLoaded, replaceSavedPlaces }: SavedPlaceList = useSavedPlaceList();
-  const savedPlaceForm: SavedPlaceFormState = useSavedPlaceForm();
-  const { form, openEditForm, closeForm, closeFormIfSame, changeFormIcon, changeFormLabel }: SavedPlaceFormState =
-    savedPlaceForm;
+export function useSavedPlaceChanges(
+  { savedPlaces, isLoaded, replaceSavedPlaces }: SavedPlaceList,
+  savedPlaceForm: SavedPlaceFormState,
+): SavedPlaceChanges {
+  const { form, openEditForm, closeForm, closeFormIfSame }: SavedPlaceFormState = savedPlaceForm;
 
   const isSubmittingRef: RefObject<boolean> = useRef<boolean>(false);
 
@@ -77,10 +70,5 @@ export function useSavedPlacesSection(): SavedPlacesSectionState {
     applySavedPlacesOutcome(outcome, PlaceResultMessages.CLEAR_NOT_SAVED, replaceSavedPlaces);
   };
 
-  const rows: SavedPlaceRow[] = savedPlaceRowsOf(savedPlaces, form);
-
-  return {
-    rows, form, canAdd, openAddForm, toggleEditForm, closeForm, changeFormIcon, changeFormLabel,
-    submitForm, removeSavedPlaceById, clearPlace
-  };
+  return { canAdd, openAddForm, toggleEditForm, submitForm, removeSavedPlaceById, clearPlace };
 }

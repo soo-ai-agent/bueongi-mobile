@@ -1,4 +1,5 @@
 import type { ReactElement } from "react";
+import { TextInput } from "react-native";
 import { act, create } from "react-test-renderer";
 import type { ReactTestRenderer } from "react-test-renderer";
 import { createNavigationContainerRef, NavigationContainer } from "@react-navigation/native";
@@ -9,7 +10,7 @@ import { PlaceSearchMode } from "../../../src/common/enums/navigation";
 import { OriginSource } from "../../../src/common/enums/route";
 import type { NativeDestination, RouteOrigin } from "../../../src/common/types/types";
 import { PlaceSearchStatus } from "../../../src/place/enums/placeSearch";
-import type { PlaceSearchScreenState } from "../../../src/place/hooks/usePlaceSearchScreen";
+import type { PlaceSearch } from "../../../src/place/hooks/usePlaceSearch";
 import { PlaceSearchScreen } from "../../../src/place/screens/PlaceSearchScreen";
 
 interface OriginNavigation {
@@ -18,18 +19,22 @@ interface OriginNavigation {
 
 let mockNavigation: OriginNavigation = { goToRouteComparisonWithOrigin: () => {} };
 
-const mockScreenState: PlaceSearchScreenState = {
-  keyword: "", changeKeyword: () => {}, clearKeyword: () => {}, submitKeyword: () => {}, canClearKeyword: false,
-  trimmedKeyword: "",
-  placeholder: "", saveLabel: "", isSavingPlace: false, recents: [], results: [],
-  searchStatus: PlaceSearchStatus.KEYWORD_TOO_SHORT, retry: () => {}, selectPlace: () => Promise.resolve()
+const mockSearchNow: jest.Mock<void, []> = jest.fn();
+const mockPlaceSearch: PlaceSearch = {
+  results: [], searchStatus: PlaceSearchStatus.KEYWORD_TOO_SHORT, retry: () => {}, searchNow: mockSearchNow
 };
 
-jest.mock("../../../src/place/hooks/usePlaceSearchScreen", () => ({
-  usePlaceSearchScreen: (_params: object | undefined, navigation: OriginNavigation): PlaceSearchScreenState => {
+jest.mock("../../../src/place/hooks/usePlaceSelection", () => ({
+  usePlaceSelection: (_params: object | undefined, navigation: OriginNavigation): (() => Promise<void>) => {
     mockNavigation = navigation;
-    return mockScreenState;
+    return () => Promise.resolve();
   },
+}));
+jest.mock("../../../src/place/hooks/usePlaceSearch", () => ({
+  usePlaceSearch: (): PlaceSearch => mockPlaceSearch,
+}));
+jest.mock("../../../src/place/hooks/useRecentDestinations", () => ({
+  useRecentDestinations: (): NativeDestination[] => [],
 }));
 
 const DESTINATION: NativeDestination = { name: "강남역", address: "서울 강남구", lat: 37.498, lng: 127.028 };
@@ -90,5 +95,19 @@ describe("출발지 검색에서 장소를 고른 뒤", () => {
     const routes: { name: string; params?: object }[] = navigationRef.getRootState()?.routes ?? [];
     expect(routes.map((route) => route.name)).toEqual(["Home", "RouteComparison"]);
     expect(routes[1].params).toEqual({ destination: DESTINATION, origin: PICKED_ORIGIN });
+  });
+
+  it("키보드의 검색 버튼을 누르면 기다리지 않고 바로 검색한다", async () => {
+    const navigationRef: NavigationContainerRefWithCurrent<RootStackParamList> =
+      createNavigationContainerRef<RootStackParamList>();
+    await act(async () => {
+      mounted.push(create(<OriginSearchOpenedFromRouteComparison navigationRef={navigationRef} />));
+    });
+
+    await act(async () => {
+      mounted[0].root.findByType(TextInput).props.onSubmitEditing();
+    });
+
+    expect(mockSearchNow).toHaveBeenCalledTimes(1);
   });
 });
