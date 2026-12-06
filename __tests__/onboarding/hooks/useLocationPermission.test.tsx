@@ -6,9 +6,17 @@ import {
   type LocationPermission,
 } from "../../../src/onboarding/hooks/useLocationPermission";
 
-let mockPermissionCheck: Promise<{ canAskAgain: boolean }> = Promise.resolve({ canAskAgain: true });
-let mockPermissionRequest: Promise<{ granted: boolean }> = Promise.resolve({ granted: false });
-let mockHasLocationPermission: boolean = false;
+interface PermissionAnswer {
+  granted: boolean;
+  canAskAgain: boolean;
+}
+
+const CAN_ASK: PermissionAnswer = { granted: false, canAskAgain: true };
+const BLOCKED: PermissionAnswer = { granted: false, canAskAgain: false };
+const GRANTED: PermissionAnswer = { granted: true, canAskAgain: true };
+
+let mockPermissionCheck: Promise<PermissionAnswer> = Promise.resolve(CAN_ASK);
+let mockPermissionRequest: Promise<PermissionAnswer> = Promise.resolve(CAN_ASK);
 const mockRequest: jest.Mock<void, []> = jest.fn();
 
 jest.mock("expo-location", () => ({
@@ -17,9 +25,6 @@ jest.mock("expo-location", () => ({
     mockRequest();
     return mockPermissionRequest;
   },
-}));
-jest.mock("../../../src/common/lib/userLocationManager", () => ({
-  hasLocationPermission: () => Promise.resolve(mockHasLocationPermission),
 }));
 
 let permission: LocationPermission;
@@ -38,9 +43,8 @@ async function renderScreen(): Promise<void> {
 }
 
 beforeEach(() => {
-  mockPermissionCheck = Promise.resolve({ canAskAgain: true });
-  mockPermissionRequest = Promise.resolve({ granted: false });
-  mockHasLocationPermission = false;
+  mockPermissionCheck = Promise.resolve(CAN_ASK);
+  mockPermissionRequest = Promise.resolve(CAN_ASK);
   mockRequest.mockClear();
   onDone.mockClear();
   jest.spyOn(Linking, "openSettings").mockResolvedValue(undefined);
@@ -55,12 +59,12 @@ afterEach(() => {
 });
 
 describe("위치 권한 화면", () => {
-  it("권한을 물은 뒤에는 허용 여부와 상관없이 다음 화면으로 넘어간다", async () => {
+  it("권한을 물은 뒤 다시 물을 수 있으면 허용하지 않아도 다음 화면으로 넘어간다", async () => {
     await renderScreen();
     expect(permission.status).toBe(LocationPermissionStatus.CAN_ASK);
 
     await act(async () => {
-      await permission.requestPermission();
+      await permission.pressButton();
     });
 
     expect(mockRequest).toHaveBeenCalled();
@@ -72,19 +76,19 @@ describe("위치 권한 화면", () => {
     mockPermissionRequest = Promise.reject(new Error("request failed"));
 
     await act(async () => {
-      await permission.requestPermission();
+      await permission.pressButton();
     });
 
     expect(onDone).toHaveBeenCalledTimes(1);
   });
 
   it("더 물을 수 없으면 설정 열기로 안내한다", async () => {
-    mockPermissionCheck = Promise.resolve({ canAskAgain: false });
+    mockPermissionCheck = Promise.resolve(BLOCKED);
     await renderScreen();
     expect(permission.status).toBe(LocationPermissionStatus.NEEDS_SETTINGS);
 
-    act(() => {
-      permission.openSettings();
+    await act(async () => {
+      await permission.pressButton();
     });
 
     expect(Linking.openSettings).toHaveBeenCalled();
@@ -92,7 +96,7 @@ describe("위치 권한 화면", () => {
   });
 
   it("다시 물을 수 있는지 확인이 끝나기 전에는 확인 중 상태다", async () => {
-    mockPermissionCheck = new Promise<{ canAskAgain: boolean }>(() => undefined);
+    mockPermissionCheck = new Promise<PermissionAnswer>(() => undefined);
     await renderScreen();
 
     expect(permission.status).toBe(LocationPermissionStatus.CHECKING);
@@ -106,9 +110,9 @@ describe("위치 권한 화면", () => {
   });
 
   it("설정에서 권한을 허용하고 돌아오면 다음 화면으로 넘어간다", async () => {
-    mockPermissionCheck = Promise.resolve({ canAskAgain: false });
+    mockPermissionCheck = Promise.resolve(BLOCKED);
     await renderScreen();
-    mockHasLocationPermission = true;
+    mockPermissionCheck = Promise.resolve(GRANTED);
 
     await act(async () => {
       changeAppState("active");
@@ -118,7 +122,7 @@ describe("위치 권한 화면", () => {
   });
 
   it("설정에서 권한을 허용하지 않고 돌아오면 화면에 머문다", async () => {
-    mockPermissionCheck = Promise.resolve({ canAskAgain: false });
+    mockPermissionCheck = Promise.resolve(BLOCKED);
     await renderScreen();
 
     await act(async () => {
@@ -126,5 +130,34 @@ describe("위치 권한 화면", () => {
     });
 
     expect(onDone).not.toHaveBeenCalled();
+  });
+
+  it("권한을 물었는데 더 물을 수 없게 되면 화면에 머물러 설정 열기로 안내한다", async () => {
+    await renderScreen();
+    mockPermissionRequest = Promise.resolve(BLOCKED);
+
+    await act(async () => {
+      await permission.pressButton();
+    });
+
+    expect(permission.status).toBe(LocationPermissionStatus.NEEDS_SETTINGS);
+    expect(onDone).not.toHaveBeenCalled();
+  });
+
+  it("허용 버튼을 연달아 눌러도 권한은 한 번만 묻는다", async () => {
+    await renderScreen();
+
+    await act(async () => {
+      await Promise.all([permission.pressButton(), permission.pressButton()]);
+    });
+
+    expect(mockRequest).toHaveBeenCalledTimes(1);
+  });
+
+  it("이미 허용돼 있으면 바로 다음 화면으로 넘어간다", async () => {
+    mockPermissionCheck = Promise.resolve(GRANTED);
+    await renderScreen();
+
+    expect(onDone).toHaveBeenCalledTimes(1);
   });
 });

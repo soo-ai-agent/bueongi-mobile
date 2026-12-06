@@ -7,9 +7,6 @@ let mockPermissionCheck: Promise<{ canAskAgain: boolean }> = Promise.resolve({ c
 jest.mock("expo-location", () => ({
   getForegroundPermissionsAsync: () => mockPermissionCheck,
 }));
-jest.mock("../../../src/common/lib/userLocationManager", () => ({
-  hasLocationPermission: () => Promise.resolve(false),
-}));
 
 async function renderAllowButton(): Promise<ReactTestInstance> {
   let renderer: ReactTestRenderer | undefined;

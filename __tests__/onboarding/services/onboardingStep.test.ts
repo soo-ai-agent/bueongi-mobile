@@ -12,6 +12,8 @@ describe("온보딩 단계", () => {
   });
 
   it("소개가 끝나면 보호자 등록 단계다", () => {
-    expect(onboardingStepOf(INTRO_SLIDES.length)).toMatchObject({ isIntroStep: false, canGoBack: true });
+    expect(onboardingStepOf(INTRO_SLIDES.length)).toMatchObject({
+      isIntroStep: false, canGoBack: true, totalSteps: INTRO_SLIDES.length + 1
+    });
   });
 });

@@ -9,26 +9,36 @@ export function useUpdateNotice(updateRequirement: AppUpdateRequirement): boolea
   const hasAsked: RefObject<boolean> = useRef<boolean>(false);
 
   useEffect(() => {
-    if (updateRequirement === AppUpdateRequirement.NONE || hasAsked.current) {
+    if (hasAsked.current) {
       return;
     }
-    hasAsked.current = true;
-    if (updateRequirement === AppUpdateRequirement.FORCE) {
-      void requireUpdate();
-      return;
-    }
-    void notify.confirm({
-      title: UpdateMessages.RECOMMEND_TITLE,
-      body: UpdateMessages.RECOMMEND_BODY,
-      confirmText: UpdateMessages.RECOMMEND_CONFIRM,
-      cancelText: UpdateMessages.RECOMMEND_LATER,
-      isDestructive: false,
-    }).then((isConfirmed) => {
-      if (isConfirmed) {
-        void openStore();
+    switch (updateRequirement) {
+      case AppUpdateRequirement.NONE:
+        return;
+      case AppUpdateRequirement.FORCE:
+        hasAsked.current = true;
+        void requireUpdate();
+        return;
+      case AppUpdateRequirement.RECOMMEND:
+        hasAsked.current = true;
+        void notify.confirm({
+          title: UpdateMessages.RECOMMEND_TITLE,
+          body: UpdateMessages.RECOMMEND_BODY,
+          confirmText: UpdateMessages.RECOMMEND_CONFIRM,
+          cancelText: UpdateMessages.RECOMMEND_LATER,
+          isDestructive: false,
+        }).then((isConfirmed) => {
+          if (isConfirmed) {
+            void openStore();
+          }
+          setIsAnswered(true);
+        });
+        return;
+      default: {
+        const unhandled: never = updateRequirement;
+        return unhandled;
       }
-      setIsAnswered(true);
-    });
+    }
   }, [updateRequirement]);
 
   return updateRequirement === AppUpdateRequirement.NONE || isAnswered;

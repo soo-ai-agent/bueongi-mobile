@@ -2,27 +2,13 @@ import type { ReactElement } from "react";
 import { Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { PrimaryButton } from "../components/PrimaryButton";
-import { LocationPermissionLabel, LocationPermissionStatus } from "../enums/locationPermission";
+import { LocationPermissionLabel } from "../enums/locationPermission";
 import { useLocationPermission, type LocationPermission } from "../hooks/useLocationPermission";
 import { styles } from "./LocationPermissionScreen.styles";
 
-function PermissionButton({ status, requestPermission, openSettings }: LocationPermission): ReactElement {
-  switch (status) {
-    case LocationPermissionStatus.CHECKING:
-      return <PrimaryButton label={LocationPermissionLabel.ALLOW} onPress={requestPermission} isDisabled />;
-    case LocationPermissionStatus.CAN_ASK:
-      return <PrimaryButton label={LocationPermissionLabel.ALLOW} onPress={requestPermission} />;
-    case LocationPermissionStatus.NEEDS_SETTINGS:
-      return <PrimaryButton label={LocationPermissionLabel.OPEN_SETTINGS} onPress={openSettings} />;
-    default: {
-      const unhandled: never = status;
-      return unhandled;
-    }
-  }
-}
-
 export function LocationPermissionScreen({ onDone }: { onDone: () => void }): ReactElement {
   const permission: LocationPermission = useLocationPermission(onDone);
+  const { buttonLabel, isButtonDisabled, settingsHint, pressButton }: LocationPermission = permission;
 
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
@@ -32,13 +18,11 @@ export function LocationPermissionScreen({ onDone }: { onDone: () => void }): Re
         </View>
         <Text style={styles.title}>{LocationPermissionLabel.TITLE}</Text>
         <Text style={styles.description}>{LocationPermissionLabel.DESCRIPTION}</Text>
-        {permission.status === LocationPermissionStatus.NEEDS_SETTINGS && (
-          <Text style={styles.settingsHint}>{LocationPermissionLabel.SETTINGS_HINT}</Text>
-        )}
+        {settingsHint !== "" && <Text style={styles.settingsHint}>{settingsHint}</Text>}
       </View>
 
       <View style={styles.footer}>
-        <PermissionButton {...permission} />
+        <PrimaryButton label={buttonLabel} onPress={pressButton} isDisabled={isButtonDisabled} />
         <Pressable onPress={onDone} accessibilityRole="button">
           <Text style={styles.textLink}>{LocationPermissionLabel.LATER}</Text>
         </Pressable>

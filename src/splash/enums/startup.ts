@@ -1,3 +1,8 @@
+export enum SplashLabel {
+  TITLE = "부엉이",
+  DESCRIPTION = "늦은 밤에도 안심할 수 있도록\n밝고 안전한 귀갓길을 안내해요",
+}
+
 export enum StartupMessages {
   SERVER_FAILED_TITLE = "서버에 연결할 수 없어요",
   SERVER_FAILED_BODY = "네트워크 상태를 확인한 뒤 다시 시도해 주세요.",
