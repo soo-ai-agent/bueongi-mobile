@@ -1,49 +1,62 @@
 import type { ReactElement } from "react";
 import { Modal, Pressable, Text, View } from "react-native";
-import type { PressableStateCallbackType } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import type { EdgeInsets } from "react-native-safe-area-context";
+import { BottomSheet } from "../../common/components/BottomSheet";
+import { Button } from "../../common/components/Button";
+import { Icon } from "../../common/components/Icon";
+import { ButtonVariant } from "../../common/enums/button";
+import { IconName } from "../../common/enums/icon";
+import { colors } from "../../common/lib/theme";
 import { EmergencyLabel } from "../enums/emergencySheet";
 import { styles } from "./Confirm112Modal.styles";
 
 interface Props {
   visible: boolean;
+  isSharing: boolean;
   onCancel: () => void;
   onCall: () => void;
 }
 
-export function Confirm112Modal({ visible, onCancel, onCall }: Props): ReactElement {
+const PHONE_ICON_SIZE: number = 28;
+const PHONE_ICON: ReactElement = <Icon name={IconName.PHONE} size={PHONE_ICON_SIZE} color={colors.dangerText} />;
+const SHARE_NOTICE: ReactElement = (
+  <View style={styles.shareNotice}>
+    <View style={styles.shareDot} />
+    <Text style={styles.shareText}>{EmergencyLabel.SHARE_CONTINUES}</Text>
+  </View>
+);
+
+export function Confirm112Modal({ visible, isSharing, onCancel, onCall }: Props): ReactElement {
+  const insets: EdgeInsets = useSafeAreaInsets();
+
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
-      <Pressable style={styles.backdrop} onPress={onCancel}>
+      <View style={styles.scrim}>
         <Pressable
-          style={styles.dialog}
-          onPress={() => {}}
-          accessibilityRole="alert"
-          accessibilityLabel={EmergencyLabel.CONFIRM_112_LABEL}
-        >
-          <View style={styles.icon}>
-            <Text style={styles.iconText}>{EmergencyLabel.CALL_ICON}</Text>
-          </View>
-          <Text style={styles.title}>{EmergencyLabel.CONFIRM_112_TITLE}</Text>
-          <View style={styles.actions}>
-            <Pressable
-              onPress={onCancel}
-              accessibilityRole="button"
-              accessibilityLabel={EmergencyLabel.CANCEL_112_LABEL}
-              style={({ pressed }: PressableStateCallbackType) => [styles.cancelButton, pressed && styles.pressed]}
-            >
-              <Text style={styles.cancelText}>{EmergencyLabel.CANCEL}</Text>
-            </Pressable>
-            <Pressable
-              onPress={onCall}
-              accessibilityRole="button"
-              accessibilityLabel={EmergencyLabel.DIAL_112_LABEL}
-              style={({ pressed }: PressableStateCallbackType) => [styles.callButton, pressed && styles.pressed]}
-            >
-              <Text style={styles.callText}>{EmergencyLabel.DIAL_112}</Text>
-            </Pressable>
-          </View>
-        </Pressable>
-      </Pressable>
+          style={styles.scrimTouch}
+          onPress={onCancel}
+          accessibilityRole="button"
+          accessibilityLabel={EmergencyLabel.CANCEL_112_LABEL}
+        />
+        <View accessibilityViewIsModal>
+          <BottomSheet>
+            <View style={styles.intro}>
+              <View style={styles.icon}>{PHONE_ICON}</View>
+              <Text style={styles.title} accessibilityRole="header">{EmergencyLabel.CONFIRM_112_TITLE}</Text>
+              <Text style={styles.body}>{EmergencyLabel.CONFIRM_112_BODY}</Text>
+            </View>
+            {isSharing ? SHARE_NOTICE : null}
+            <View style={styles.actions}>
+              <Button
+                label={EmergencyLabel.DIAL_112} variant={ButtonVariant.DANGER} icon={IconName.PHONE} onPress={onCall}
+              />
+              <Button label={EmergencyLabel.CANCEL} variant={ButtonVariant.TEXT} onPress={onCancel} />
+            </View>
+          </BottomSheet>
+          <View style={[styles.bottomInset, { height: insets.bottom }]} />
+        </View>
+      </View>
     </Modal>
   );
 }

@@ -3,7 +3,9 @@ import { Animated, Modal, Pressable, Text, View } from "react-native";
 import type { PressableStateCallbackType } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { EdgeInsets } from "react-native-safe-area-context";
-import { spacing } from "../../common/lib/theme";
+import { Icon } from "../../common/components/Icon";
+import { IconName } from "../../common/enums/icon";
+import { colors, spacing } from "../../common/lib/theme";
 import { styles } from "./EmergencySheet.styles";
 import { useDraggableSheet } from "../hooks/useDraggableSheet";
 import type { DraggableSheet } from "../hooks/useDraggableSheet";
@@ -16,6 +18,10 @@ interface Props {
   guardianAction: GuardianAction;
   onCall112: () => void;
 }
+
+const ROW_ICON_SIZE: number = 24;
+const CALL_ICON: ReactElement = <Icon name={IconName.PHONE} size={ROW_ICON_SIZE} color={colors.white} />;
+const GUARDIAN_ICON: ReactElement = <Icon name={IconName.PEOPLE} size={ROW_ICON_SIZE} color={colors.text} />;
 
 export function EmergencySheet({ visible, onClose, guardianAction, onCall112 }: Props): ReactElement {
   const insets: EdgeInsets = useSafeAreaInsets();
@@ -40,39 +46,39 @@ export function EmergencySheet({ visible, onClose, guardianAction, onCall112 }: 
           {...sheet.panHandlers}
         >
           <View style={styles.handle} />
-          <Text style={styles.title}>{EmergencyLabel.TITLE}</Text>
+          <Text style={styles.title} accessibilityRole="header">{EmergencyLabel.TITLE}</Text>
 
           <Pressable
             onPress={onCall112}
             accessibilityRole="button"
             accessibilityLabel={EmergencyLabel.CALL_112}
-            style={({ pressed }: PressableStateCallbackType) => [styles.callButton, pressed && styles.pressed]}
+            style={({ pressed }: PressableStateCallbackType) => [
+              styles.callButton, pressed ? styles.pressed : null
+            ]}
           >
-            <View style={styles.callIcon}>
-              <Text style={styles.callIconText}>{EmergencyLabel.CALL_ICON}</Text>
-            </View>
-            <View>
+            <View style={styles.callIcon}>{CALL_ICON}</View>
+            <View style={styles.rowBody}>
               <Text style={styles.callTitle}>{EmergencyLabel.CALL_112}</Text>
               <Text style={styles.callDesc}>{EmergencyLabel.CALL_112_DESCRIPTION}</Text>
             </View>
           </Pressable>
 
-          {guardianAction.isVisible && (
+          {guardianAction.isVisible ? (
             <Pressable
               onPress={guardianAction.onPress}
               accessibilityRole="button"
               accessibilityLabel={guardianAction.title}
-              style={({ pressed }: PressableStateCallbackType) => [styles.guardianButton, pressed && styles.pressed]}
+              style={({ pressed }: PressableStateCallbackType) => [
+                styles.guardianButton, pressed ? styles.pressed : null
+              ]}
             >
-              <View style={styles.guardianIcon}>
-                <Text style={styles.guardianIconText}>{EmergencyLabel.GUARDIAN_ICON}</Text>
-              </View>
-              <View style={styles.guardianBody}>
+              <View style={styles.guardianIcon}>{GUARDIAN_ICON}</View>
+              <View style={styles.rowBody}>
                 <Text style={styles.guardianTitle}>{guardianAction.title}</Text>
                 <Text style={styles.guardianDesc} numberOfLines={1}>{guardianAction.description}</Text>
               </View>
             </Pressable>
-          )}
+          ) : null}
         </Animated.View>
       </Animated.View>
     </Modal>

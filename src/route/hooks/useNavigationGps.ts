@@ -27,8 +27,11 @@ export function useNavigationGps({ initialPosition, onGeoFix }: NavigationGpsPar
   });
   const [fixCount, setFixCount] = useState<number>(0);
   const onGeoFixRef: RefObject<LocationHandler["onFix"]> = useRef<LocationHandler["onFix"]>(onGeoFix);
-  onGeoFixRef.current = onGeoFix;
   const hasWarnedGpsRef: RefObject<boolean> = useRef<boolean>(false);
+
+  useEffect(() => {
+    onGeoFixRef.current = onGeoFix;
+  });
 
   useEffect(() => {
     const notifyOnce = (error: Error): void => {

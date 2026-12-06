@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useRef } from "react";
 import type { RefObject } from "react";
-import { ArrivalConfirmMessages } from "../enums/navigation";
-import { notify } from "../../common/lib/notify";
 import type { LatLng } from "../../common/types/types";
 import type { EndOnce } from "./useEndOnce";
 import { isNearDestination } from "../services/routeProgress";
@@ -17,7 +15,7 @@ interface ArrivalDetectionParams {
 }
 
 export interface ArrivalDetection {
-  confirmArrived: () => void;
+  arrive: () => void;
 }
 
 export function useArrivalDetection({
@@ -26,25 +24,14 @@ export function useArrivalDetection({
   const nearbySampleCountRef: RefObject<number> = useRef<number>(0);
   const countedFixRef: RefObject<number> = useRef<number>(0);
   const onArrivedRef: RefObject<() => void> = useRef<() => void>(onArrived);
-  onArrivedRef.current = onArrived;
 
-  const handleArrived: () => void = useCallback((): void => {
+  useEffect(() => {
+    onArrivedRef.current = onArrived;
+  });
+
+  const arrive: () => void = useCallback((): void => {
     endOnce(() => onArrivedRef.current());
   }, [endOnce]);
-
-  const confirmArrived: () => void = useCallback((): void => {
-    void notify.confirm({
-      title: ArrivalConfirmMessages.TITLE,
-      body: ArrivalConfirmMessages.BODY,
-      confirmText: ArrivalConfirmMessages.CONFIRM,
-      cancelText: ArrivalConfirmMessages.CANCEL,
-      isDestructive: false,
-    }).then((isConfirmed) => {
-      if (isConfirmed) {
-        handleArrived();
-      }
-    });
-  }, [handleArrived]);
 
   useEffect(() => {
     if (countedFixRef.current === fixCount) {
@@ -57,9 +44,9 @@ export function useArrivalDetection({
     }
     nearbySampleCountRef.current += 1;
     if (nearbySampleCountRef.current >= ARRIVAL_CONFIRM_SAMPLES) {
-      handleArrived();
+      arrive();
     }
-  }, [fixCount, livePosition, destination, handleArrived]);
+  }, [fixCount, livePosition, destination, arrive]);
 
-  return { confirmArrived };
+  return { arrive };
 }

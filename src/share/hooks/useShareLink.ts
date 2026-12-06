@@ -18,7 +18,10 @@ export function useShareLink(etaMinutes: number): ShareLink {
   const initialEtaMinutesRef: RefObject<number> = useRef<number>(etaMinutes);
   const isStoppedRef: RefObject<boolean> = useRef<boolean>(false);
   const linkRef: RefObject<ShareLinkState> = useRef<ShareLinkState>(link);
-  linkRef.current = link;
+
+  useEffect(() => {
+    linkRef.current = link;
+  });
 
   const showIssue: (issue: ShareIssue) => void = useCallback((issue: ShareIssue): void => {
     switch (issue.status) {

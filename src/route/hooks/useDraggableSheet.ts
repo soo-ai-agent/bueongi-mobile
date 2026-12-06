@@ -21,7 +21,10 @@ export function useDraggableSheet(isOpen: boolean, onClose: () => void): Draggab
   const sheetHeightRef: RefObject<number> = useRef<number>(FALLBACK_SHEET_HEIGHT);
 
   const onCloseRef: RefObject<() => void> = useRef<() => void>(onClose);
-  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
 
   const closeWithAnimation: () => void = useRef<() => void>((): void => {
     Animated.timing(translateY, {

@@ -1,3 +1,4 @@
+import type { ButtonVariant } from "../../common/enums/button";
 import type { BannerTone } from "../enums/navigation";
 
 export interface NavigationBanner {
@@ -6,8 +7,9 @@ export interface NavigationBanner {
 }
 
 export interface RemainingDisplay {
-  isAlmostThere: boolean;
+  headline: string;
   metaText: string;
+  arrivalConfirmTitle: string;
 }
 
 export interface GuardianAction {
@@ -15,4 +17,11 @@ export interface GuardianAction {
   title: string;
   description: string;
   onPress: () => void;
+}
+
+export interface ShareNotice {
+  isShared: boolean;
+  text: string;
+  shareLabel: string;
+  shareVariant: ButtonVariant;
 }

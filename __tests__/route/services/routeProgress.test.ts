@@ -1,5 +1,6 @@
 import {
-  computeRouteRemaining, formatDistanceKo, parseEtaMinutes, routeEtaMinutes, stepIndexAtProgress, stepPathIndexes
+  computeRouteRemaining, formatDistanceKo, parseEtaMinutes, remainingDisplayOf, routeEtaMinutes, stepIndexAtProgress,
+  stepPathIndexes
 } from "../../../src/route/services/routeProgress";
 import { RouteType } from "../../../src/common/enums/route";
 import type { LatLng, NavigationStep, RouteOption } from "../../../src/common/types/types";
@@ -104,5 +105,20 @@ describe("경로선 진행 위치로 현재 안내 단계 정하기", () => {
 
   it("경로선이 없으면 첫 단계에 머문다", () => {
     expect(stepIndexAtProgress(stepPathIndexes([], STEPS), 0)).toBe(0);
+  });
+});
+
+describe("남은 시간 표시", () => {
+  it("남은 분이 있으면 도착까지 걸리는 분과 남은 거리를 주고, 도착 확인 제목에 남은 거리를 넣는다", () => {
+    expect(remainingDisplayOf(9, "0.7km")).toEqual({
+      headline: "도착까지 약 9분", metaText: "목적지까지 0.7km 남았어요",
+      arrivalConfirmTitle: "아직 목적지까지 0.7km 남았어요",
+    });
+  });
+
+  it("남은 분이 없으면 거의 다 왔다고 하고 도착했는지 묻는다", () => {
+    expect(remainingDisplayOf(0, "40m")).toEqual({
+      headline: "거의 다 왔어요", metaText: "목적지까지 40m 남았어요", arrivalConfirmTitle: "도착했나요?",
+    });
   });
 });
