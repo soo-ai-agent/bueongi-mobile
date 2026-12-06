@@ -2,17 +2,27 @@ import type { ReactElement } from "react";
 import { Image, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
-import { styles } from "./OnboardingScreen.styles";
 import { IntroPoints } from "../components/IntroPoints";
 import { OnboardingGuardianForm } from "../components/OnboardingGuardianForm";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { StepDots } from "../components/StepDots";
 import { useOnboarding, type Onboarding } from "../hooks/useOnboarding";
+import { styles } from "./OnboardingScreen.styles";
 
 export function OnboardingScreen({ onComplete }: { onComplete: () => void }): ReactElement {
   const {
-    step, slide, isIntroStep, shouldShowOwlImage, guardianName, guardianPhone, changeGuardianName, changeGuardianPhone,
-    goNextIntro, goBack, registerGuardian, completeOnboarding
+    step,
+    slide,
+    isIntroStep,
+    shouldShowOwlImage,
+    guardianName,
+    guardianPhone,
+    changeGuardianName,
+    changeGuardianPhone,
+    goNextIntro,
+    goBack,
+    registerGuardian,
+    completeOnboarding,
   }: Onboarding = useOnboarding(onComplete);
 
   return (

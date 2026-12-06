@@ -1,8 +1,8 @@
 import { useRef, type RefObject } from "react";
+import { useGuardianForm, type GuardianForm } from "../../emergency/hooks/useGuardianForm";
 import { useGuardianRegistration, type GuardianRegistration } from "../../emergency/hooks/useGuardianRegistration";
 import { markOnboardingSeen } from "../api/onboardingStorage";
 import { useOnboardingSteps, type OnboardingSteps } from "./useOnboardingSteps";
-import { useGuardianForm, type GuardianForm } from "../../emergency/hooks/useGuardianForm";
 
 export interface Onboarding extends OnboardingSteps, GuardianForm {
   registerGuardian: () => Promise<void>;
