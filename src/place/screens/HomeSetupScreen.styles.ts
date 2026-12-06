@@ -20,7 +20,7 @@ export const styles = StyleSheet.create({
   pinOverlay: {
     position: "absolute", top: 0, left: 0, right: 0, bottom: 0, alignItems: "center", justifyContent: "center"
   },
-  pinAnchor: { height: PIN_TIP_OFFSET * 2, alignItems: "center" },
+  pinAnchor: { alignSelf: "stretch", height: PIN_TIP_OFFSET * 2, alignItems: "center" },
   pinShadow: {
     position: "absolute", top: PIN_TIP_OFFSET - PIN_SHADOW_HEIGHT / 2, width: 24, height: PIN_SHADOW_HEIGHT,
     borderRadius: radius.full, backgroundColor: colors.mapShadow
