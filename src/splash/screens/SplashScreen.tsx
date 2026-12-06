@@ -11,9 +11,7 @@ import { useLoadAppInfo, type LoadAppInfo } from "../hooks/useLoadAppInfo";
 import { useSplashDelay } from "../hooks/useSplashDelay";
 import { useSplashFonts } from "../hooks/useSplashFonts";
 import { useUpdateNotice } from "../hooks/useUpdateNotice";
-import {
-  isBlockedOutsideKorea, isServerFailed, startupResultOf, updateRequirementOf
-} from "../services/startup";
+import { isBlockedOutsideKorea, isServerFailed, startupResultOf, updateRequirementOf } from "../services/startup";
 import { getVersionLine } from "../services/versionLine";
 import type { StartupResult } from "../types/startup";
 import { styles } from "./SplashScreen.styles";
