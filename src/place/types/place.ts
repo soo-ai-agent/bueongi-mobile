@@ -21,6 +21,8 @@ export type StoredSavedPlaces =
 
 export type StoredLegacyPlaces = { isReadable: false } | { isReadable: true; legacyPlaces: LegacyPlace[] };
 
+export type StoredRecentDestinations = { isReadable: false } | { isReadable: true; destinations: NativeDestination[] };
+
 export type SavedPlacesLoad =
   | { status: SavedPlacesLoadStatus.LOADED; savedPlaces: SavedPlace[] }
   | { status: SavedPlacesLoadStatus.UNREADABLE };

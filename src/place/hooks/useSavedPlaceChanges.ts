@@ -9,6 +9,7 @@ import type { SavedPlaceFormState } from "./useSavedPlaceForm";
 
 export interface SavedPlaceChanges {
   canAdd: boolean;
+  isFull: boolean;
   toggleEditForm: (row: SavedPlaceRow) => void;
   submitForm: () => Promise<void>;
   removeSavedPlaceById: (savedPlaceId: string) => Promise<void>;
@@ -23,7 +24,9 @@ export function useSavedPlaceChanges(
 
   const isSubmittingRef: RefObject<boolean> = useRef<boolean>(false);
 
-  const canAdd: boolean = listStatus === SavedPlaceListStatus.LOADED && hasSavedPlaceRoom(savedPlaces.length);
+  const isLoaded: boolean = listStatus === SavedPlaceListStatus.LOADED;
+  const canAdd: boolean = isLoaded && hasSavedPlaceRoom(savedPlaces.length);
+  const isFull: boolean = isLoaded && !canAdd;
 
   const toggleEditForm = (row: SavedPlaceRow): void => {
     if (row.isEditing) {
@@ -60,5 +63,5 @@ export function useSavedPlaceChanges(
     applySavedPlacesOutcome(outcome, PlaceResultMessages.CLEAR_NOT_SAVED, replaceSavedPlaces);
   };
 
-  return { canAdd, toggleEditForm, submitForm, removeSavedPlaceById, clearPlace };
+  return { canAdd, isFull, toggleEditForm, submitForm, removeSavedPlaceById, clearPlace };
 }

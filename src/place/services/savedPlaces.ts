@@ -1,7 +1,7 @@
 import { createSerialQueue, type SerialQueue } from "../../common/lib/serialQueue";
 import type { NativeDestination } from "../../common/types/types";
 import {
-  loadRecentDestinations, readLegacyPlaces, readSavedPlaces, removeLegacyPlaces, writeRecentDestinations,
+  readLegacyPlaces, readRecentDestinations, readSavedPlaces, removeLegacyPlaces, writeRecentDestinations,
   writeSavedPlaces
 } from "../api/placeStorage";
 import { LegacySavedPlaceId, SavedPlacesLoadStatus, SavePlaceResult, StoredSavedPlacesStatus } from "../enums/place";
@@ -9,7 +9,7 @@ import { HOME_ICON } from "../enums/savedPlaceForm";
 import { placeKeyOf } from "../lib/placeKey";
 import { isRegistered } from "../lib/savedPlace";
 import type {
-  SavedPlace, SavedPlacesLoad, SavedPlacesOutcome, StoredLegacyPlaces, StoredSavedPlaces
+  SavedPlace, SavedPlacesLoad, SavedPlacesOutcome, StoredLegacyPlaces, StoredRecentDestinations, StoredSavedPlaces
 } from "../types/place";
 
 const MAX_RECENTS: number = 10;
@@ -154,9 +154,12 @@ export function removeSavedPlace(savedPlaceId: string): Promise<SavedPlacesOutco
 
 export function commitRecentDestination(destination: NativeDestination): Promise<void> {
   return inOrder(async (): Promise<void> => {
-    const current: NativeDestination[] = await loadRecentDestinations();
+    const stored: StoredRecentDestinations = await readRecentDestinations();
+    if (!stored.isReadable) {
+      return;
+    }
     const destinationKey: string = placeKeyOf(destination);
-    const others: NativeDestination[] = current.filter((recent) => placeKeyOf(recent) !== destinationKey);
+    const others: NativeDestination[] = stored.destinations.filter((recent) => placeKeyOf(recent) !== destinationKey);
     await writeRecentDestinations([destination, ...others].slice(0, MAX_RECENTS));
   });
 }

@@ -42,9 +42,9 @@ describe("장소 검색 상태 판정", () => {
     expect(status).toBe(PlaceSearchStatus.UNAVAILABLE);
   });
 
-  it("실패한 뒤 다시 시도하는 동안에도 실패 안내를 유지한다", () => {
+  it("실패한 뒤 다시 시도하는 동안에는 검색 중이다", () => {
     const status: PlaceSearchStatus = judgePlaceSearchStatus({ ...IDLE, hasSearchFailed: true, isSearching: true });
-    expect(status).toBe(PlaceSearchStatus.FAILED);
+    expect(status).toBe(PlaceSearchStatus.SEARCHING);
   });
 
   it("결과 없이 찾는 중이면 검색 중이다", () => {

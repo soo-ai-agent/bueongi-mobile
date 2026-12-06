@@ -38,11 +38,17 @@ let isHoldingOnlyLastKnown: boolean = false;
 
 function keepLastLocation(): void {}
 
-export function getLastLocation(): LatLng | undefined {
+export type LastLocation = { isKnown: true; position: LatLng } | { isKnown: false };
+
+const NO_LAST_LOCATION: LastLocation = { isKnown: false };
+
+export function getLastLocation(): LastLocation {
   const lastConfirmedTime: number = Math.max(lastLocationTime, watchStoppedTime);
   const isStale: boolean = !watch && Date.now() - lastConfirmedTime > LAST_LOCATION_MAX_AGE_MS;
-
-  return isStale ? undefined : lastLocation;
+  if (isStale || !lastLocation) {
+    return NO_LAST_LOCATION;
+  }
+  return { isKnown: true, position: lastLocation };
 }
 
 export async function getFreshLocation(): Promise<LatLng> {
@@ -84,9 +90,9 @@ export async function measureAndCacheLocation(): Promise<void> {
 
 export function watchLocation(handler: LocationHandler): () => void {
   listeners.add(handler);
-  const cachedLocation: LatLng | undefined = getLastLocation();
-  if (cachedLocation) {
-    handler.onFix(cachedLocation, lastLocationInfo);
+  const cached: LastLocation = getLastLocation();
+  if (cached.isKnown) {
+    handler.onFix(cached.position, lastLocationInfo);
   }
 
   void startWatch();

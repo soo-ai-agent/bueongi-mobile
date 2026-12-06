@@ -14,7 +14,7 @@ let tree: ReactTestRenderer | undefined;
 
 describe("도착 화면 네이티브 광고 카드", () => {
   beforeEach(() => {
-    jest.mocked(getAdMob).mockReturnValue(admob);
+    jest.mocked(getAdMob).mockReturnValue({ isAvailable: true, admob });
   });
 
   afterEach(() => {

@@ -1,18 +1,18 @@
 import { useCallback, useState } from "react";
 import { AppState, type AppStateStatus, type NativeEventSubscription } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
-import type { LatLng, UserLocation } from "../types/types";
+import type { UserLocation } from "../types/types";
 import { UserLocationStatus } from "../enums/location";
 import { getOriginErrorMessage } from "../lib/location";
 import { pickIsMoving } from "../lib/motion";
-import { getLastLocation, retryWatchLocation, watchLocation } from "../lib/userLocationManager";
+import { getLastLocation, retryWatchLocation, watchLocation, type LastLocation } from "../lib/userLocationManager";
 
 function lastUserLocation(): UserLocation {
-  const lastLocation: LatLng | undefined = getLastLocation();
-  if (!lastLocation) {
+  const last: LastLocation = getLastLocation();
+  if (!last.isKnown) {
     return { status: UserLocationStatus.WAITING };
   }
-  return { status: UserLocationStatus.LOCATED, position: lastLocation, isMoving: false, failureMessage: "" };
+  return { status: UserLocationStatus.LOCATED, position: last.position, isMoving: false, failureMessage: "" };
 }
 
 export function useUserLocation(): UserLocation {

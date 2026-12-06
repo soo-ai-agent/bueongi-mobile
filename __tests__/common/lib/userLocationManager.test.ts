@@ -94,7 +94,7 @@ describe("userLocationManager (위치 캐시)", () => {
     manager.warmUpLocation();
     await settlePromises();
 
-    expect(manager.getLastLocation()).toEqual(LAST_KNOWN);
+    expect(manager.getLastLocation()).toEqual({ isKnown: true, position: LAST_KNOWN });
     await expect(manager.getFreshLocation()).resolves.toEqual(BALANCED);
   });
 
@@ -119,7 +119,7 @@ describe("userLocationManager (위치 캐시)", () => {
     await settlePromises();
     unwatch();
 
-    expect(manager.getLastLocation()).toEqual(WATCHED);
+    expect(manager.getLastLocation()).toEqual({ isKnown: true, position: WATCHED });
   });
 
   it("마지막 위치만 들고 있을 때는 저정확도 측정으로 바꾼다", async () => {
@@ -132,7 +132,7 @@ describe("userLocationManager (위치 캐시)", () => {
     manager.warmUpLocation();
     await settlePromises();
 
-    expect(manager.getLastLocation()).toEqual(LOW_ACCURACY);
+    expect(manager.getLastLocation()).toEqual({ isKnown: true, position: LOW_ACCURACY });
   });
 
   it("watch 가 멈춘 지 오래된 위치는 현재 위치로 주지 않는다", async () => {
@@ -148,13 +148,13 @@ describe("userLocationManager (위치 캐시)", () => {
     emitWatched(positionAt(WATCHED, NOW_MS));
 
     jest.spyOn(Date, "now").mockReturnValue(NOW_MS + ELEVEN_MINUTES_MS);
-    expect(manager.getLastLocation()).toEqual(WATCHED);
+    expect(manager.getLastLocation()).toEqual({ isKnown: true, position: WATCHED });
     unwatch();
-    expect(manager.getLastLocation()).toEqual(WATCHED);
+    expect(manager.getLastLocation()).toEqual({ isKnown: true, position: WATCHED });
 
     jest.spyOn(Date, "now").mockReturnValue(NOW_MS + ELEVEN_MINUTES_MS * 2);
     const replayed: LatLng[] = [];
-    expect(manager.getLastLocation()).toBeUndefined();
+    expect(manager.getLastLocation()).toEqual({ isKnown: false });
     manager.watchLocation({ onFix: (location: LatLng) => replayed.push(location), onError: () => {} });
     expect(replayed).toEqual([]);
   });
