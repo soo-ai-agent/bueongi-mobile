@@ -1,5 +1,5 @@
-import type { MapMarker } from "../../common/types/map";
-import type { LatLng, NativeDestination } from "../../common/types/types";
+import type { NativeDestination } from "../../common/types/types";
+import type { MapCenterPick } from "../../map/types/map";
 import type { HomeAddressStatus } from "../enums/place";
 
 export type StoredHomeAddress =
@@ -25,9 +25,9 @@ export interface PlaceSearchModeView {
   initialKeyword: string;
 }
 
+export type HomeSetupPick = { isPicked: false } | { isPicked: true; center: MapCenterPick };
+
 export interface HomeSetupView {
-  center: LatLng;
-  markers: MapMarker[];
   address: string;
   addressHint: string;
   canSave: boolean;

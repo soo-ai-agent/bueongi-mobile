@@ -1,15 +1,37 @@
-import { StyleSheet } from "react-native";
+import { StyleSheet, type DimensionValue } from "react-native";
 import { colors, font, fontSize, PRESSED_OPACITY, radius, spacing, TOUCH_TARGET } from "../../common/lib/theme";
 
 export const BACK_ICON_SIZE: number = 22;
 export const SEARCH_ICON_SIZE: number = 22;
 export const ADDRESS_ICON_SIZE: number = 20;
+export const PIN_ICON_SIZE: number = 18;
 export const HOME_SETUP_MAP_LEVEL: number = 2;
+
+const MAP_AREA_HEIGHT: DimensionValue = "71%";
+const PIN_HEAD_SIZE: number = 40;
+const PIN_TIP_OFFSET: number = PIN_HEAD_SIZE / 2 + PIN_HEAD_SIZE / Math.SQRT2;
+const PIN_SHADOW_HEIGHT: number = 8;
+const MAP_HINT_GAP: number = 48;
 
 export const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.mapBase },
+  mapArea: { position: "absolute", top: 0, left: 0, right: 0, height: MAP_AREA_HEIGHT },
   mapFill: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 },
-  topOverlay: { position: "absolute", top: 0, left: 0, right: 0, alignItems: "center", gap: spacing(3) },
+  pinOverlay: {
+    position: "absolute", top: 0, left: 0, right: 0, bottom: 0, alignItems: "center", justifyContent: "center"
+  },
+  pinAnchor: { height: PIN_TIP_OFFSET * 2, alignItems: "center" },
+  pinShadow: {
+    position: "absolute", top: PIN_TIP_OFFSET - PIN_SHADOW_HEIGHT / 2, width: 24, height: PIN_SHADOW_HEIGHT,
+    borderRadius: radius.full, backgroundColor: colors.mapShadow
+  },
+  pinHead: {
+    width: PIN_HEAD_SIZE, height: PIN_HEAD_SIZE, borderRadius: PIN_HEAD_SIZE / 2, borderBottomRightRadius: 0,
+    borderWidth: 2, borderColor: colors.bg, backgroundColor: colors.primary, alignItems: "center",
+    justifyContent: "center", transform: [{ rotate: "45deg" }]
+  },
+  pinGlyph: { transform: [{ rotate: "-45deg" }] },
+  topOverlay: { position: "absolute", top: 0, left: 0, right: 0 },
   searchBar: {
     alignSelf: "stretch", height: 56, flexDirection: "row", alignItems: "center", gap: spacing(1),
     marginTop: spacing(4), marginHorizontal: spacing(4), paddingRight: spacing(3),
@@ -22,8 +44,10 @@ export const styles = StyleSheet.create({
   },
   searchTrigger: { flex: 1, minWidth: 0, height: "100%", flexDirection: "row", alignItems: "center", gap: spacing(2) },
   searchText: { flex: 1, minWidth: 0, color: colors.textDim, fontSize: fontSize.button, ...font.medium },
+  searchTextFilled: { flex: 1, minWidth: 0, color: colors.text, fontSize: fontSize.button, ...font.medium },
   mapHint: {
-    paddingVertical: 6, paddingHorizontal: spacing(3), borderRadius: radius.full, backgroundColor: colors.markerFill,
+    position: "absolute", top: -MAP_HINT_GAP, paddingVertical: 6, paddingHorizontal: spacing(3),
+    borderRadius: radius.full, backgroundColor: colors.markerFill,
     color: colors.bg, fontSize: fontSize.small, ...font.bold, overflow: "hidden"
   },
   pressed: { opacity: PRESSED_OPACITY },
