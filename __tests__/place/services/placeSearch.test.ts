@@ -1,8 +1,11 @@
 import { PlaceSearchMode } from "../../../src/common/enums/navigation";
 import { OriginSource } from "../../../src/common/enums/route";
-import type { CarriedOrigin } from "../../../src/common/types/types";
+import { UserLocationStatus } from "../../../src/common/enums/location";
+import type { CarriedOrigin, NativeDestination, UserLocation } from "../../../src/common/types/types";
 import { PlaceSearchStatus } from "../../../src/place/enums/placeSearch";
-import { judgePlaceSearchStatus, placeSearchModeViewOf } from "../../../src/place/services/placeSearch";
+import {
+  judgePlaceSearchStatus, placeDistanceOf, placeSearchModeViewOf
+} from "../../../src/place/services/placeSearch";
 import type { PlaceSearchProgress } from "../../../src/place/services/placeSearch";
 
 const NO_ORIGIN: CarriedOrigin = { source: OriginSource.NONE };
@@ -62,15 +65,31 @@ describe("검색창 안내 문구", () => {
       .toBe("출발지로 지정할 장소 검색");
   });
 
-  it("집 주소 검색일 때만 저장 안내를 띄우고, 목적지 검색일 때만 넘겨받은 검색어로 시작한다", () => {
+  it("집 주소 검색은 집 주소 문구이고, 목적지 검색일 때만 넘겨받은 검색어로 시작한다", () => {
     expect(placeSearchModeViewOf({ mode: PlaceSearchMode.HOME }))
-      .toEqual({ placeholder: "집 주소 검색", isSavingHome: true, initialKeyword: "" });
+      .toEqual({ placeholder: "집 주소를 검색하세요", initialKeyword: "" });
     expect(placeSearchModeViewOf({ mode: PlaceSearchMode.DESTINATION, origin: NO_ORIGIN, keyword: "강남" }))
-      .toMatchObject({ isSavingHome: false, initialKeyword: "강남" });
+      .toMatchObject({ initialKeyword: "강남" });
   });
 
   it("둘 다 아니면 기본 문구다", () => {
     expect(placeSearchModeViewOf({ mode: PlaceSearchMode.DESTINATION, origin: NO_ORIGIN, keyword: "" }).placeholder)
       .toBe("어디로 갈까요?");
+  });
+});
+
+describe("검색 결과의 거리", () => {
+  const SEOUL_STATION: NativeDestination = { name: "서울역", address: "서울 용산구", lat: 37.5547, lng: 126.9706 };
+
+  it("현재 위치를 알면 거기서부터의 거리를 적는다", () => {
+    const here: UserLocation = {
+      status: UserLocationStatus.LOCATED, position: { lat: 37.5665, lng: 126.978 }, isMoving: false, failureMessage: "",
+    };
+
+    expect(placeDistanceOf(here, SEOUL_STATION)).toBe("1.5km");
+  });
+
+  it("현재 위치를 모르면 거리를 비운다", () => {
+    expect(placeDistanceOf({ status: UserLocationStatus.WAITING }, SEOUL_STATION)).toBe("");
   });
 });

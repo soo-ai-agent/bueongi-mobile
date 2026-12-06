@@ -12,6 +12,10 @@ export type PlaceSearchParams =
   | { mode: PlaceSearchMode.ORIGIN }
   | { mode: PlaceSearchMode.HOME };
 
+export interface HomeSetupParams {
+  place?: NativeDestination;
+}
+
 export interface RouteComparisonParams {
   destination?: NativeDestination;
   origin: CarriedOrigin;
@@ -26,6 +30,7 @@ export type RootStackParamList = {
   Arrived: undefined;
 
   Navigation: SelectedRouteParams;
+  HomeSetup: HomeSetupParams;
   PlaceSearch: PlaceSearchParams;
   RouteComparison: RouteComparisonParams;
 };

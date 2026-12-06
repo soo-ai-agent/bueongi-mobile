@@ -1,6 +1,9 @@
 import { PlaceSearchMode } from "../../common/enums/navigation";
 import type { PlaceSearchParams } from "../../common/types/navigationTypes";
-import type { NativeDestination } from "../../common/types/types";
+import { UserLocationStatus } from "../../common/enums/location";
+import type { NativeDestination, UserLocation } from "../../common/types/types";
+import { metersBetween } from "../../common/utils/geo";
+import { formatDistanceKo } from "../../route/services/routeProgress";
 import { searchPlaces } from "../api/places";
 import { PlaceSearchLabel, PlaceSearchStatus } from "../enums/placeSearch";
 import { placeKeyOf } from "../lib/placeKey";
@@ -62,16 +65,21 @@ export async function searchPlaceList(keyword: string, signal: AbortSignal): Pro
 export function placeSearchModeViewOf(params: PlaceSearchParams): PlaceSearchModeView {
   switch (params.mode) {
     case PlaceSearchMode.ORIGIN:
-      return { placeholder: PlaceSearchLabel.ORIGIN_PLACEHOLDER, isSavingHome: false, initialKeyword: "" };
+      return { placeholder: PlaceSearchLabel.ORIGIN_PLACEHOLDER, initialKeyword: "" };
     case PlaceSearchMode.HOME:
-      return { placeholder: PlaceSearchLabel.HOME_PLACEHOLDER, isSavingHome: true, initialKeyword: "" };
+      return { placeholder: PlaceSearchLabel.HOME_PLACEHOLDER, initialKeyword: "" };
     case PlaceSearchMode.DESTINATION:
-      return {
-        placeholder: PlaceSearchLabel.DESTINATION_PLACEHOLDER, isSavingHome: false, initialKeyword: params.keyword
-      };
+      return { placeholder: PlaceSearchLabel.DESTINATION_PLACEHOLDER, initialKeyword: params.keyword };
     default: {
       const unhandled: never = params;
       return unhandled;
     }
   }
+}
+
+export function placeDistanceOf(userLocation: UserLocation, place: NativeDestination): string {
+  if (userLocation.status !== UserLocationStatus.LOCATED) {
+    return "";
+  }
+  return formatDistanceKo(metersBetween(userLocation.position, place));
 }

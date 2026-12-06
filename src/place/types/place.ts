@@ -1,4 +1,5 @@
-import type { NativeDestination } from "../../common/types/types";
+import type { MapMarker } from "../../common/types/map";
+import type { LatLng, NativeDestination } from "../../common/types/types";
 import type { HomeAddressStatus } from "../enums/place";
 
 export type StoredHomeAddress =
@@ -7,12 +8,27 @@ export type StoredHomeAddress =
 
 export type HomeAddress = { status: HomeAddressStatus.LOADING } | StoredHomeAddress;
 
-export type StoredRecentDestinations = { isReadable: false } | { isReadable: true; destinations: NativeDestination[] };
+export interface RecentDestination extends NativeDestination {
+  visitedAt: number;
+}
+
+export interface RecentPlace extends NativeDestination {
+  visitedLabel: string;
+}
+
+export type StoredRecentDestinations = { isReadable: false } | { isReadable: true; destinations: RecentDestination[] };
 
 export type DestinationSelection = { isSelected: false } | { isSelected: true; destination: NativeDestination };
 
 export interface PlaceSearchModeView {
   placeholder: string;
-  isSavingHome: boolean;
   initialKeyword: string;
+}
+
+export interface HomeSetupView {
+  center: LatLng;
+  markers: MapMarker[];
+  address: string;
+  addressHint: string;
+  canSave: boolean;
 }

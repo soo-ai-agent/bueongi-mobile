@@ -10,12 +10,13 @@ import { useUserLocation } from "../../common/hooks/useUserLocation";
 import { colors } from "../../common/lib/theme";
 import type { NativeDestination, UserLocation } from "../../common/types/types";
 import { KakaoMapView } from "../../map/components/KakaoMapView";
+import type { MapRoutePlace } from "../../map/types/map";
 import { useRecentDestinations } from "../../place/hooks/useRecentDestinations";
 import { useHomeAddress } from "../../place/hooks/useHomeAddress";
 import { selectDestination } from "../../place/services/placeSelection";
-import type { HomeAddress } from "../../place/types/place";
+import type { HomeAddress, RecentPlace } from "../../place/types/place";
+import { HomeLocationOffCard } from "../components/HomeLocationOffCard";
 import { HomeSheet } from "../components/HomeSheet";
-import { HomeIntro } from "../enums/homeIntro";
 import { HomeSearchLabel } from "../enums/homeSearch";
 import { HOME_MAP_LEVEL } from "../enums/homeMap";
 import { useDoubleBackExit } from "../hooks/useDoubleBackExit";
@@ -23,7 +24,9 @@ import { useHomeDestinations, type HomeDestinations } from "../hooks/useHomeDest
 import { useHomeMap } from "../hooks/useHomeMap";
 import { useLocationFailureNotice } from "../hooks/useLocationFailureNotice";
 import { homeInsetsOf, type HomeInsets } from "../services/homeInsets";
-import { locationFailureMessageOf, type HomeMap } from "../services/homeMap";
+import {
+  isLocationPermissionOff, locationFailureMessageOf, openAppSettings, type HomeMap
+} from "../services/homeMap";
 import { homeRecentsOf, homeShortcutOf, openHomeShortcut, type HomeShortcut } from "../services/homeShortcut";
 import { SEARCH_ICON_SIZE, styles } from "./HomeScreen.styles";
 
@@ -34,22 +37,25 @@ export function HomeScreen(): ReactElement {
 
   const userLocation: UserLocation = useUserLocation();
   const homeMap: HomeMap = useHomeMap(userLocation);
-  useLocationFailureNotice(homeMap.isLocated, locationFailureMessageOf(userLocation));
+  const isPermissionOff: boolean = isLocationPermissionOff(userLocation);
+  useLocationFailureNotice(homeMap.isLocated || isPermissionOff, locationFailureMessageOf(userLocation));
   const deviceDirection: number = useDeviceDirection();
 
   const { openRoute, openPlaceSearch, openHomeRegistration, openLegal }: HomeDestinations =
     useHomeDestinations(userLocation);
   const homeAddress: HomeAddress = useHomeAddress();
-  const recents: NativeDestination[] = useRecentDestinations();
+  const recents: RecentPlace[] = useRecentDestinations();
   const shortcut: HomeShortcut = homeShortcutOf(homeAddress);
   const openPlace = (place: NativeDestination): void => void selectDestination(place, openRoute);
+  const openMarkerPlace = ({ name, address, lat, lng }: MapRoutePlace): void => openPlace({ name, address, lat, lng });
   const openShortcut = (): void => {
     openHomeShortcut(shortcut, { onGo: openPlace, onRegister: openHomeRegistration });
   };
 
   const safeArea: EdgeInsets = useSafeAreaInsets();
   const { sheetHeight: dockHeight, measureSheet: measureDock }: SheetInset = useSheetInset();
-  const { dockBottom, mapBottom, locationControlsBottom }: HomeInsets = homeInsetsOf(safeArea.bottom, dockHeight);
+  const { dockBottom, mapBottom, locationControlsBottom, markerCardBottom }: HomeInsets =
+    homeInsetsOf(safeArea.bottom, dockHeight);
 
   return (
     <View style={styles.root}>
@@ -58,11 +64,12 @@ export function HomeScreen(): ReactElement {
         level={HOME_MAP_LEVEL}
         markers={homeMap.markers}
         isCurrentLocationMoving={homeMap.isMoving}
-        currentLocationBubbleTitle={HomeIntro.TITLE}
-        currentLocationBubbleText={HomeIntro.TEXT}
         deviceDirection={deviceDirection}
         shouldShowLocationControls={homeMap.isLocated}
         locationControlsBottomInset={locationControlsBottom}
+        isMarkerCardDocked
+        markerCardBottomInset={markerCardBottom}
+        onRouteToMarker={openMarkerPlace}
         style={[styles.mapFill, { bottom: mapBottom }]}
       />
 
@@ -76,6 +83,7 @@ export function HomeScreen(): ReactElement {
           {SEARCH_ICON}
           <Text style={styles.searchTriggerText}>{HomeSearchLabel.PLACEHOLDER}</Text>
         </Pressable>
+        {isPermissionOff ? <HomeLocationOffCard onOpenSettings={openAppSettings} /> : null}
       </SafeAreaView>
 
       <View style={[styles.dock, { bottom: dockBottom }]} onLayout={measureDock}>

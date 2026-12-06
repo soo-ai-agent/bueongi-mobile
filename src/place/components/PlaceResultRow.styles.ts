@@ -17,4 +17,5 @@ export const styles = StyleSheet.create({
   resultName: { color: colors.text, fontSize: fontSize.label, fontWeight: "600" },
   resultNameMatch: { color: colors.primary },
   resultAddress: { color: colors.textDim, fontSize: fontSize.small },
+  resultDistance: { color: colors.textDim, fontSize: fontSize.small, fontVariant: ["tabular-nums"] },
 });

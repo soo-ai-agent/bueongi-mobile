@@ -10,10 +10,7 @@ export enum PlaceSearchStatus {
 export enum PlaceSearchLabel {
   BACK = "뒤로 가기",
   CLEAR_KEYWORD = "검색어 지우기",
-  HOME_NOTICE = "집 주소로 등록할 장소를 검색해 선택하세요.",
-  RECENT_TITLE = "최근 목적지",
-  RECENT_EMPTY = "최근 검색한 목적지가 없어요.",
-  HOME_PLACEHOLDER = "집 주소 검색",
+  HOME_PLACEHOLDER = "집 주소를 검색하세요",
   ORIGIN_PLACEHOLDER = "출발지로 지정할 장소 검색",
   DESTINATION_PLACEHOLDER = "어디로 갈까요?",
   UNAVAILABLE_TITLE = "지금은 장소 검색을 쓸 수 없어요",

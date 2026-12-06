@@ -2,9 +2,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { PlaceSearchMode } from "../../../src/common/enums/navigation";
 import { OriginSource } from "../../../src/common/enums/route";
 import type { CarriedOrigin, NativeDestination, RouteOrigin } from "../../../src/common/types/types";
-import { notify } from "../../../src/common/lib/notify";
 import { loadSelectedDestination, readHomeAddress } from "../../../src/place/api/placeStorage";
-import { HomeAddressStatus, PlaceResultMessages } from "../../../src/place/enums/place";
+import { HomeAddressStatus } from "../../../src/place/enums/place";
 import { selectSearchedPlace } from "../../../src/place/services/placeSelection";
 import type { PlaceSelectionNavigation } from "../../../src/place/services/placeSelection";
 
@@ -13,8 +12,8 @@ const GPS_ORIGIN: CarriedOrigin = { source: OriginSource.GPS, position: { lat: 3
 
 const goToRouteComparisonWithOrigin: jest.Mock<void, [RouteOrigin]> = jest.fn();
 const goToRouteComparison: jest.Mock<void, [NativeDestination, CarriedOrigin]> = jest.fn();
-const goBack: jest.Mock<void, []> = jest.fn();
-const navigation: PlaceSelectionNavigation = { goToRouteComparisonWithOrigin, goToRouteComparison, goBack };
+const goToHomeSetup: jest.Mock<void, [NativeDestination]> = jest.fn();
+const navigation: PlaceSelectionNavigation = { goToRouteComparisonWithOrigin, goToRouteComparison, goToHomeSetup };
 
 beforeEach(async () => {
   await AsyncStorage.clear();
@@ -31,24 +30,12 @@ describe("검색한 장소를 골랐을 때", () => {
     expect(await loadSelectedDestination()).toEqual({ isSelected: false });
   });
 
-  it("집 주소 검색이면 집 주소로 저장하고 돌아간다", async () => {
+  it("집 주소 검색이면 저장하지 않고 고른 장소를 집 주소 등록 화면에 넘긴다", async () => {
+    await selectSearchedPlace(PLACE, { mode: PlaceSearchMode.HOME }, navigation);
+
+    expect(goToHomeSetup).toHaveBeenCalledWith(PLACE);
     expect(await readHomeAddress()).toEqual({ status: HomeAddressStatus.NONE });
-
-    await selectSearchedPlace(PLACE, { mode: PlaceSearchMode.HOME }, navigation);
-
-    expect(await readHomeAddress()).toEqual({ status: HomeAddressStatus.REGISTERED, place: PLACE });
-    expect(goBack).toHaveBeenCalledTimes(1);
     expect(goToRouteComparison).not.toHaveBeenCalled();
-  });
-
-  it("저장에 실패하면 저장 공간 문제라고 알리고 검색 화면에 남는다", async () => {
-    const infoSpy: jest.SpyInstance = jest.spyOn(notify, "info").mockImplementationOnce(() => {});
-    jest.spyOn(AsyncStorage, "setItem").mockRejectedValueOnce(new Error("저장 공간 부족"));
-
-    await selectSearchedPlace(PLACE, { mode: PlaceSearchMode.HOME }, navigation);
-
-    expect(infoSpy).toHaveBeenCalledWith(PlaceResultMessages.SAVE_FAILED);
-    expect(goBack).not.toHaveBeenCalled();
   });
 
   it("목적지 검색이면 목적지로 기억하고, 넘겨받은 출발지와 함께 경로 비교로 간다", async () => {

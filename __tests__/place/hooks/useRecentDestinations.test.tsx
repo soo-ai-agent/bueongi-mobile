@@ -8,6 +8,7 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../../../src/common/types/navigationTypes";
 import type { NativeDestination } from "../../../src/common/types/types";
 import { commitRecentDestination } from "../../../src/place/services/recentDestinations";
+import type { RecentPlace } from "../../../src/place/types/place";
 import { useRecentDestinations } from "../../../src/place/hooks/useRecentDestinations";
 
 const GANGNAM: NativeDestination = { name: "강남역", address: "서울 강남구", lat: 37.498, lng: 127.028 };
@@ -15,7 +16,7 @@ const GANGNAM: NativeDestination = { name: "강남역", address: "서울 강남�
 const Stack: ReturnType<typeof createNativeStackNavigator<RootStackParamList>> =
   createNativeStackNavigator<RootStackParamList>();
 
-let seen: NativeDestination[] = [];
+let seen: RecentPlace[] = [];
 
 function RecentsHost(): null {
   seen = useRecentDestinations();
@@ -68,6 +69,6 @@ describe("최근 목적지 목록", () => {
       navigationRef.goBack();
     });
 
-    expect(seen).toEqual([GANGNAM]);
+    expect(seen).toEqual([{ ...GANGNAM, visitedLabel: "오늘" }]);
   });
 });

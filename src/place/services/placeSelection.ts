@@ -2,14 +2,12 @@ import type { CarriedOrigin, NativeDestination, RouteOrigin } from "../../common
 import type { PlaceSearchParams } from "../../common/types/navigationTypes";
 import { PlaceSearchMode } from "../../common/enums/navigation";
 import { OriginSource } from "../../common/enums/route";
-import { notify } from "../../common/lib/notify";
-import { PlaceResultMessages } from "../enums/place";
-import { setSelectedDestination, writeHomeAddress } from "../api/placeStorage";
+import { setSelectedDestination } from "../api/placeStorage";
 
 export interface PlaceSelectionNavigation {
   goToRouteComparisonWithOrigin: (origin: RouteOrigin) => void;
   goToRouteComparison: (destination: NativeDestination, origin: CarriedOrigin) => void;
-  goBack: () => void;
+  goToHomeSetup: (place: NativeDestination) => void;
 }
 
 export async function selectSearchedPlace(
@@ -24,11 +22,7 @@ export async function selectSearchedPlace(
       });
       return;
     case PlaceSearchMode.HOME:
-      if (await writeHomeAddress(place)) {
-        navigation.goBack();
-        return;
-      }
-      notify.info(PlaceResultMessages.SAVE_FAILED);
+      navigation.goToHomeSetup(place);
       return;
     case PlaceSearchMode.DESTINATION:
       await setSelectedDestination(place);

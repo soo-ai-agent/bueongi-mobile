@@ -2,7 +2,7 @@ import { StyleSheet } from "react-native";
 import { colors, fontSize, PRESSED_OPACITY, radius, spacing, TOUCH_TARGET } from "../../common/lib/theme";
 
 export const SHORTCUT_CHEVRON_SIZE: number = 22;
-export const SHORTCUT_ICON_SIZE: number = 24;
+export const SHORTCUT_ICON_SIZE: number = 26;
 export const RECENT_ICON_SIZE: number = 20;
 
 export const styles = StyleSheet.create({
@@ -28,6 +28,7 @@ export const styles = StyleSheet.create({
     justifyContent: "center"
   },
   recentName: { flex: 1, minWidth: 0, color: colors.text, fontSize: fontSize.label, fontWeight: "600" },
+  recentDate: { color: colors.textDim, fontSize: fontSize.small },
   legalLink: { minHeight: TOUCH_TARGET, alignSelf: "center", justifyContent: "center" },
   legalLinkText: { color: colors.textDim, fontSize: fontSize.caption },
   pressed: { opacity: PRESSED_OPACITY },

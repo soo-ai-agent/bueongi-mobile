@@ -3,7 +3,6 @@ import { colors, fontSize, PRESSED_OPACITY, radius, spacing, TOUCH_TARGET } from
 
 export const BACK_ICON_SIZE: number = 24;
 export const CLEAR_ICON_SIZE: number = 22;
-export const NOTICE_ICON_SIZE: number = 20;
 
 export const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
@@ -25,10 +24,4 @@ export const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: spacing(4), paddingTop: spacing(5), paddingBottom: spacing(6), gap: spacing(5)
   },
-  saveNotice: {
-    flexDirection: "row", alignItems: "flex-start", gap: spacing(3), backgroundColor: colors.blueTint,
-    borderWidth: 1, borderColor: colors.blueBorder, paddingHorizontal: spacing(4), paddingVertical: 14,
-    borderRadius: radius.md
-  },
-  saveNoticeText: { flex: 1, color: colors.textSoft, fontSize: 14, lineHeight: 21 },
 });
