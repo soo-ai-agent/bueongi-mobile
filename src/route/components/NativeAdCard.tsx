@@ -1,65 +1,30 @@
-import { useEffect, useState } from "react";
 import type { ReactElement } from "react";
 import { Image, Text, View } from "react-native";
 import type { NativeAd } from "react-native-google-mobile-ads";
-import { getAdMob } from "../../common/lib/ads/admob";
 import type { AdMobModule } from "../../common/lib/ads/admob";
-import { pickAdUnitId } from "../../common/lib/ads/adUnit";
+import { NativeAdLabel, NativeAdStatus } from "../enums/nativeAd";
+import { useNativeAd } from "../hooks/useNativeAd";
+import type { NativeAdState } from "../hooks/useNativeAd";
 import { styles } from "./NativeAdCard.styles";
 
 export function NativeAdCard({ admobNativeId }: { admobNativeId: string }): ReactElement {
-  const admob: AdMobModule | undefined = getAdMob();
-  let adUnitId: string = "";
-  if (admob) {
-    adUnitId = pickAdUnitId(admobNativeId, admob.TestIds.NATIVE);
-  }
-  const [nativeAd, setNativeAd] = useState<NativeAd | undefined>(undefined);
-  const [hasLoadFailed, setHasLoadFailed] = useState<boolean>(false);
+  const ad: NativeAdState = useNativeAd(admobNativeId);
 
-  useEffect(() => {
-    if (!admob || adUnitId === "") {
-      return;
-    }
-    let isCancelled: boolean = false;
-    let loadedAd: NativeAd | undefined = undefined;
-    admob.NativeAd.createForAdRequest(adUnitId, {
-      requestNonPersonalizedAdsOnly: true,
-    })
-      .then((ad) => {
-        if (isCancelled) {
-          ad.destroy();
-          return;
-        }
-        loadedAd = ad;
-        setNativeAd(ad);
-      })
-      .catch(() => {
-        if (!isCancelled) {
-          setHasLoadFailed(true);
-        }
-      });
-    return () => {
-      isCancelled = true;
-      loadedAd?.destroy();
-      setNativeAd(undefined);
-      setHasLoadFailed(false);
-    };
-  }, [admob, adUnitId]);
-
-  if (!admob || adUnitId === "" || hasLoadFailed) {
+  if (ad.status === NativeAdStatus.UNAVAILABLE) {
     return <></>;
   }
-  if (!nativeAd) {
+  if (ad.status === NativeAdStatus.LOADING) {
     return <View style={styles.reserved} />;
   }
 
+  const { nativeAd, admob }: { nativeAd: NativeAd; admob: AdMobModule } = ad;
   const { NativeAdView, NativeAsset, NativeAssetType, NativeMediaView }: AdMobModule = admob;
 
   return (
     <NativeAdView nativeAd={nativeAd}>
       <View style={styles.cardInsideAdView}>
         <View style={styles.header}>
-          <Text style={styles.badge}>광고</Text>
+          <Text style={styles.badge}>{NativeAdLabel.BADGE}</Text>
           {nativeAd.advertiser ? <Text style={styles.advertiser}>{nativeAd.advertiser}</Text> : <></>}
         </View>
 

@@ -4,9 +4,9 @@ import type { PressableStateCallbackType } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
-import { showInterstitial } from "../lib/interstitial";
 import { NativeAdCard } from "../components/NativeAdCard";
 import { ADMOB_NATIVE_ID } from "../../common/lib/config";
+import { ArrivalLabel } from "../enums/arrivalComplete";
 import { useArrivalComplete } from "../hooks/useArrivalComplete";
 import type { ArrivalComplete } from "../hooks/useArrivalComplete";
 import { styles } from "./ArrivalCompleteScreen.styles";
@@ -16,12 +16,11 @@ type Props = NativeStackScreenProps<RootStackParamList, "Arrived">;
 
 export function ArrivalCompleteScreen({ navigation, route }: Props): ReactElement {
   const destinationName: string = route.params.destinationName;
-  const { primaryGuardian, notifyArrival }: ArrivalComplete = useArrivalComplete(destinationName);
-
-  const goHome = (): void => {
-    showInterstitial();
-    navigation.reset({ index: 0, routes: [{ name: "Home" }] });
-  };
+  const goHome = (): void => navigation.reset({ index: 0, routes: [{ name: "Home" }] });
+  const { subtitle, canNotifyGuardian, notifyArrival, leave }: ArrivalComplete = useArrivalComplete(
+    destinationName,
+    goHome,
+  );
 
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
@@ -30,23 +29,19 @@ export function ArrivalCompleteScreen({ navigation, route }: Props): ReactElemen
           <View style={styles.owlBadge}>
             <Image source={{ uri: OWL_STATIC_DATA_URI }} style={styles.owl} />
             <View style={styles.checkBadge}>
-              <Text style={styles.checkMark}>✓</Text>
+              <Text style={styles.checkMark}>{ArrivalLabel.CHECK_MARK}</Text>
             </View>
           </View>
-          <Text style={styles.title}>안전하게 도착했어요!</Text>
-          <Text style={styles.subtitle}>
-            {primaryGuardian.isRegistered
-              ? `${primaryGuardian.guardian.name} 보호자에게\n도착을 알려 보세요.`
-              : "길 안내를 마쳤어요.\n오늘도 안전하게 도착했어요."}
-          </Text>
+          <Text style={styles.title}>{ArrivalLabel.TITLE}</Text>
+          <Text style={styles.subtitle}>{subtitle}</Text>
 
-          {primaryGuardian.isRegistered && (
+          {canNotifyGuardian && (
             <Pressable
               onPress={notifyArrival}
               accessibilityRole="button"
               style={({ pressed }: PressableStateCallbackType) => [styles.cta, pressed && styles.pressed]}
             >
-              <Text style={styles.ctaText}>↗  보호자에게 도착 알리기</Text>
+              <Text style={styles.ctaText}>{ArrivalLabel.NOTIFY_GUARDIAN}</Text>
             </Pressable>
           )}
         </View>
@@ -57,11 +52,11 @@ export function ArrivalCompleteScreen({ navigation, route }: Props): ReactElemen
 
       <View style={styles.footer}>
         <Pressable
-          onPress={goHome}
+          onPress={leave}
           accessibilityRole="button"
           style={({ pressed }: PressableStateCallbackType) => [styles.homeButton, pressed && styles.pressed]}
         >
-          <Text style={styles.homeButtonText}>⌂ 홈으로 돌아가기</Text>
+          <Text style={styles.homeButtonText}>{ArrivalLabel.GO_HOME}</Text>
         </Pressable>
       </View>
     </SafeAreaView>
