@@ -7,6 +7,7 @@ export type GuardianValidationResult =
 const PHONE_MIN_DIGITS: number = 9;
 const PHONE_MAX_DIGITS: number = 11;
 const CHARACTERS_TEL_SCHEME_REJECTS: RegExp = /[^0-9+]/g;
+const KOREA_COUNTRY_CODE: RegExp = /^\+82[\s-]*0?/;
 
 export function sanitizePhone(phone: string): string {
   return phone.replace(CHARACTERS_TEL_SCHEME_REJECTS, "");
@@ -18,7 +19,7 @@ export function validateGuardianInput(nameRaw: string, phoneRaw: string): Guardi
   if (!name || !phone) {
     return { isValid: false, error: GuardianValidationMessages.NAME_AND_PHONE_REQUIRED };
   }
-  const digits: string = phone.replace(/[^0-9]/g, "");
+  const digits: string = phone.replace(KOREA_COUNTRY_CODE, "0").replace(/[^0-9]/g, "");
   if (digits.length < PHONE_MIN_DIGITS || digits.length > PHONE_MAX_DIGITS) {
     return { isValid: false, error: GuardianValidationMessages.PHONE_INVALID };
   }

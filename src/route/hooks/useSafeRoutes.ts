@@ -39,6 +39,8 @@ export function useSafeRoutes(
     routesError = RouteSearchMessages.UNAVAILABLE;
   } else if (isError) {
     routesError = RouteSearchMessages.LOAD_FAILED;
+  } else if (!canRequestRoute) {
+    routesError = RouteSearchMessages.DESTINATION_INVALID;
   } else if (isQueryEnabled && !isLoading && routeOptions.length === 0) {
     routesError = RouteSearchMessages.NOT_FOUND;
   }
@@ -47,6 +49,10 @@ export function useSafeRoutes(
     routeOptions,
     isRoutesLoading: isQueryEnabled && isLoading,
     routesError,
-    reload: (): void => void refetch(),
+    reload: (): void => {
+      if (isQueryEnabled) {
+        void refetch();
+      }
+    },
   };
 }

@@ -18,12 +18,15 @@ interface OffRouteRerouteParams {
   currentType: RouteType;
   onRerouted: (next: RouteOption, current: LatLng) => void;
   onRerouteFailed: () => void;
+  onBackOnRoute: () => void;
 }
 
 export type OffRouteReroute = (current: LatLng, info: LocationInfo, pathProgressIndex: number) => void;
 
 export function useOffRouteReroute(params: OffRouteRerouteParams): OffRouteReroute {
-  const { destination, routePath, currentType, onRerouted, onRerouteFailed }: OffRouteRerouteParams = params;
+  const {
+    destination, routePath, currentType, onRerouted, onRerouteFailed, onBackOnRoute
+  }: OffRouteRerouteParams = params;
   const offRouteSampleCountRef: RefObject<number> = useRef<number>(0);
   const isRequestingRef: RefObject<boolean> = useRef<boolean>(false);
   const lastRequestAtRef: RefObject<number> = useRef<number>(0);
@@ -61,6 +64,7 @@ export function useOffRouteReroute(params: OffRouteRerouteParams): OffRouteRerou
     const allowedMeters: number = Math.max(OFF_ROUTE_METERS, info.accuracy);
     if (closestPoint.distanceMeters <= allowedMeters) {
       offRouteSampleCountRef.current = 0;
+      onBackOnRoute();
       return;
     }
 

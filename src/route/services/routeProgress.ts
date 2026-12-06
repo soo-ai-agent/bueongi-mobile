@@ -16,6 +16,10 @@ export function formatDistanceKo(distanceMeters: number): string {
   return `${(distanceMeters / METERS_PER_KM).toFixed(1)}km`;
 }
 
+export function walkingMinutesOf(distanceMeters: number): number {
+  return Math.max(1, Math.round((distanceMeters * DEFAULT_PACE_SECONDS_PER_METER) / SECONDS_PER_MINUTE));
+}
+
 export function parseEtaMinutes(time: string, fallback: number): number {
   const hours: RegExpMatchArray | null = time.match(/(\d+)\s*시간/);
   const minutes: RegExpMatchArray | null = time.replace(/\d+\s*시간/, "").match(/\d+/);

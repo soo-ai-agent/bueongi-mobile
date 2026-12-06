@@ -5,7 +5,7 @@ import { pathLengthMeters, remainingPath } from "../lib/pathGeometry";
 import { buildNavigationMarkers, pickSafetySpotMarkers } from "../lib/navigationMarkers";
 import {
   computeRouteRemaining, guideToNextStep, remainingDisplayOf, remainingDistanceText, remainingMinutes,
-  routeEtaMinutes, stepIndexAtProgress, stepPathIndexes, sumSteps
+  routeEtaMinutes, stepIndexAtProgress, stepPathIndexes, sumSteps, walkingMinutesOf
 } from "../services/routeProgress";
 import type { RouteRemaining, StepGuide } from "../services/routeProgress";
 import type { RemainingDisplay } from "../types/navigation";
@@ -14,7 +14,6 @@ import type { NavigationGps } from "./useNavigationGps";
 import { useOffRouteReroute } from "./useOffRouteReroute";
 import type { OffRouteReroute } from "./useOffRouteReroute";
 
-const DEFAULT_ETA_MINUTES: number = 24;
 const COUNTDOWN_INTERVAL_MS: number = 60_000;
 
 export interface RouteProgress {
@@ -39,7 +38,9 @@ export function useRouteProgress(
 ): RouteProgress {
   const [routeOption, setRouteOption] = useState<RouteOption>(initialRoute);
   const [routeOrigin, setRouteOrigin] = useState<LatLng>(origin);
-  const [initialEtaMinutes] = useState<number>(() => routeEtaMinutes(initialRoute, DEFAULT_ETA_MINUTES));
+  const [initialEtaMinutes] = useState<number>(
+    () => routeEtaMinutes(initialRoute, walkingMinutesOf(pathLengthMeters(initialRoute.path))),
+  );
   const [countdownMinutes, setCountdownMinutes] = useState<number>(initialEtaMinutes);
   const [hasRerouteFailed, setHasRerouteFailed] = useState<boolean>(false);
   const [pathProgressIndex, setPathProgressIndex] = useState<number>(0);
@@ -59,6 +60,9 @@ export function useRouteProgress(
     },
     onRerouteFailed: () => {
       setHasRerouteFailed(true);
+    },
+    onBackOnRoute: () => {
+      setHasRerouteFailed(false);
     },
   });
   const { livePosition }: NavigationGps = useNavigationGps({

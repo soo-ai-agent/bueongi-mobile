@@ -44,10 +44,10 @@ export function useLateArrivalCard({
   const handleLateArrivalNotify = async (): Promise<void> => {
     try {
       await Share.share({ message: composeLateArrivalMessage(destinationName, shareUrl) });
+      setIsLateArrivalCardOpen(false);
     } catch {
       notify.info(ShareResultMessages.NOTIFY_FAILED);
     }
-    setIsLateArrivalCardOpen(false);
   };
 
   return { isLateArrivalCardOpen, closeLateArrivalCard, handleLateArrivalNotify };

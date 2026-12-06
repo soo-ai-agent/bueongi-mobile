@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { createSerialQueue, type SerialQueue } from "../../common/lib/serialQueue";
 import type { NativeDestination } from "../../common/types/types";
 import type { DestinationSelection, SavedPlace } from "../types/place";
 import { LegacySavedPlaceId, SavePlaceResult } from "../enums/place";
@@ -12,6 +13,8 @@ const RECENTS_KEY: string = "bueongi-recent-destinations-v1";
 const SELECTED_DESTINATION_KEY: string = "bueongi-selected-destination-v1";
 const MAX_RECENTS: number = 10;
 const SAVED_PLACE_ID_RANDOM_RANGE: number = 1_000_000;
+const inOrder: SerialQueue = createSerialQueue();
+
 export const MAX_SAVED_PLACES: number = 6;
 
 export const EMPTY_PLACE: NativeDestination = { name: "", address: "", lat: 0, lng: 0 };
@@ -137,48 +140,56 @@ async function saveSavedPlaces(savedPlaces: SavedPlace[]): Promise<SavedPlacesOu
   return { result: SavePlaceResult.CHANGED_NOT_SAVED, savedPlaces };
 }
 
-export async function setPlace(savedPlaceId: string, place: NativeDestination): Promise<SavedPlacesOutcome> {
-  const current: SavedPlace[] = await loadSavedPlaces();
-  const next: SavedPlace[] = [];
-  for (const savedPlace of current) {
-    if (savedPlace.id === savedPlaceId) {
-      next.push({ ...savedPlace, place });
-    } else {
-      next.push(savedPlace);
+export function setPlace(savedPlaceId: string, place: NativeDestination): Promise<SavedPlacesOutcome> {
+  return inOrder(async (): Promise<SavedPlacesOutcome> => {
+    const current: SavedPlace[] = await loadSavedPlaces();
+    const next: SavedPlace[] = [];
+    for (const savedPlace of current) {
+      if (savedPlace.id === savedPlaceId) {
+        next.push({ ...savedPlace, place });
+      } else {
+        next.push(savedPlace);
+      }
     }
-  }
-  return saveSavedPlaces(next);
+    return saveSavedPlaces(next);
+  });
 }
 
-export async function addSavedPlace(icon: string, label: string): Promise<SavedPlacesOutcome> {
-  const current: SavedPlace[] = await loadSavedPlaces();
-  if (current.length >= MAX_SAVED_PLACES) {
-    return { result: SavePlaceResult.LIMIT_REACHED, savedPlaces: current };
-  }
-  const id: string = `slot-${Date.now().toString(36)}-${Math.floor(Math.random() * SAVED_PLACE_ID_RANDOM_RANGE)}`;
-  return saveSavedPlaces([...current, { id, icon, label, place: { ...EMPTY_PLACE } }]);
+export function addSavedPlace(icon: string, label: string): Promise<SavedPlacesOutcome> {
+  return inOrder(async (): Promise<SavedPlacesOutcome> => {
+    const current: SavedPlace[] = await loadSavedPlaces();
+    if (current.length >= MAX_SAVED_PLACES) {
+      return { result: SavePlaceResult.LIMIT_REACHED, savedPlaces: current };
+    }
+    const id: string = `slot-${Date.now().toString(36)}-${Math.floor(Math.random() * SAVED_PLACE_ID_RANDOM_RANGE)}`;
+    return saveSavedPlaces([...current, { id, icon, label, place: { ...EMPTY_PLACE } }]);
+  });
 }
 
-export async function updateSavedPlaceMeta(
+export function updateSavedPlaceMeta(
   savedPlaceId: string,
   icon: string,
   label: string,
 ): Promise<SavedPlacesOutcome> {
-  const current: SavedPlace[] = await loadSavedPlaces();
-  const next: SavedPlace[] = [];
-  for (const savedPlace of current) {
-    if (savedPlace.id === savedPlaceId) {
-      next.push({ ...savedPlace, icon, label });
-    } else {
-      next.push(savedPlace);
+  return inOrder(async (): Promise<SavedPlacesOutcome> => {
+    const current: SavedPlace[] = await loadSavedPlaces();
+    const next: SavedPlace[] = [];
+    for (const savedPlace of current) {
+      if (savedPlace.id === savedPlaceId) {
+        next.push({ ...savedPlace, icon, label });
+      } else {
+        next.push(savedPlace);
+      }
     }
-  }
-  return saveSavedPlaces(next);
+    return saveSavedPlaces(next);
+  });
 }
 
-export async function removeSavedPlace(savedPlaceId: string): Promise<SavedPlacesOutcome> {
-  const current: SavedPlace[] = await loadSavedPlaces();
-  return saveSavedPlaces(current.filter((savedPlace) => savedPlace.id !== savedPlaceId));
+export function removeSavedPlace(savedPlaceId: string): Promise<SavedPlacesOutcome> {
+  return inOrder(async (): Promise<SavedPlacesOutcome> => {
+    const current: SavedPlace[] = await loadSavedPlaces();
+    return saveSavedPlaces(current.filter((savedPlace) => savedPlace.id !== savedPlaceId));
+  });
 }
 
 export async function loadRecentDestinations(): Promise<NativeDestination[]> {
