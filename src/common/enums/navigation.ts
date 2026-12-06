@@ -9,3 +9,15 @@ export enum PlaceSearchMode {
   ORIGIN = "ORIGIN",
   SAVE_AS = "SAVE_AS",
 }
+
+export enum TabLabel {
+  HOME = "홈",
+  PLACES = "저장한 장소",
+  ME = "내 정보",
+}
+
+export enum TabIcon {
+  HOME = "⌂",
+  PLACES = "⭐",
+  ME = "👥",
+}

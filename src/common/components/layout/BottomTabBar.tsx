@@ -3,17 +3,17 @@ import { Pressable, Text, View, type PressableStateCallbackType } from "react-na
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTabNavigation, type TabNavigation, type TabTarget } from "../../hooks/useTabNavigation";
 import { styles } from "./BottomTabBar.styles";
-import { AppTab } from "../../enums/navigation";
+import { AppTab, TabIcon, TabLabel } from "../../enums/navigation";
 
 interface TabMeta extends TabTarget {
-  icon: string;
-  label: string;
+  icon: TabIcon;
+  label: TabLabel;
 }
 
 const TABS: TabMeta[] = [
-  { key: AppTab.HOME, screen: "Home", icon: "⌂", label: "홈" },
-  { key: AppTab.PLACES, screen: "SavedPlaces", icon: "⭐", label: "저장한 장소" },
-  { key: AppTab.ME, screen: "Guardians", icon: "👥", label: "내 정보" },
+  { key: AppTab.HOME, screen: "Home", icon: TabIcon.HOME, label: TabLabel.HOME },
+  { key: AppTab.PLACES, screen: "SavedPlaces", icon: TabIcon.PLACES, label: TabLabel.PLACES },
+  { key: AppTab.ME, screen: "Guardians", icon: TabIcon.ME, label: TabLabel.ME },
 ];
 
 export function BottomTabBar({ active }: { active: AppTab }): ReactElement {

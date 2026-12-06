@@ -20,12 +20,22 @@ export function useTabNavigation(active: AppTab): TabNavigation {
     if (tab.key === active) {
       return;
     }
-    if (tab.screen === "Home") {
-      navigation.popTo("Home");
-    } else if (active === AppTab.HOME) {
-      navigation.navigate(tab.screen);
-    } else {
-      navigation.replace(tab.screen);
+    switch (tab.screen) {
+      case "Home":
+        navigation.popTo("Home");
+        return;
+      case "SavedPlaces":
+      case "Guardians":
+        if (active === AppTab.HOME) {
+          navigation.navigate(tab.screen);
+          return;
+        }
+        navigation.replace(tab.screen);
+        return;
+      default: {
+        const unhandled: never = tab.screen;
+        return unhandled;
+      }
     }
   };
 

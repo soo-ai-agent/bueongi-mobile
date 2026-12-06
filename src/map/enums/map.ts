@@ -12,4 +12,15 @@ export enum MapResultMessages {
   LINK_FAILED = "연결할 앱을 찾지 못했어요.",
 }
 
+export enum MapControlLabel {
+  KEY_MISSING = "지도 키(kakaoJsKey)가 설정되지 않았습니다.",
+  KEY_MISSING_HINT = ".env 의 EXPO_PUBLIC_KAKAO_JS_KEY 에 Kakao JS 키를 넣어주세요.",
+  ZOOM_IN = "지도 확대",
+  ZOOM_IN_ICON = "＋",
+  ZOOM_OUT = "지도 축소",
+  ZOOM_OUT_ICON = "－",
+  MOVE_TO_CURRENT_LOCATION = "현재 위치로 이동",
+  ROTATE_TO_HEADING = "휴대폰 방향으로 지도 회전",
+}
+
 export const DEFAULT_MAP_CENTER: LatLng = { lat: 37.5665, lng: 126.978 };
