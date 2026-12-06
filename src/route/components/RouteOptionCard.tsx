@@ -1,18 +1,19 @@
 import type { ReactElement } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { PressableStateCallbackType } from "react-native";
-import type { RouteOption } from "../../common/types/types";
-import { countSafetySpots } from "../services/safetySpotCounts";
+import { openDetailLabelOf, RouteComparisonLabel } from "../enums/routeComparison";
+import { RouteScoreLabel, scorePointsOf } from "../enums/routeScore";
+import type { RouteCard } from "../types/routeComparison";
 import { styles } from "./RouteOptionCard.styles";
 
-interface Props {
-  option: RouteOption;
-  isActive: boolean;
+interface Props extends RouteCard {
   onPreview: () => void;
   onOpenDetail: () => void;
 }
 
-export function RouteOptionCard({ option, isActive, onPreview, onOpenDetail }: Props): ReactElement {
+export function RouteOptionCard({
+  option, isActive, hasScore, safetySpots, onPreview, onOpenDetail
+}: Props): ReactElement {
   const tagChips: ReactElement[] = [];
   for (const tag of option.tags) {
     tagChips.push(
@@ -23,14 +24,12 @@ export function RouteOptionCard({ option, isActive, onPreview, onOpenDetail }: P
   }
 
   const safetySpotChips: ReactElement[] = [];
-  for (const spot of countSafetySpots(option.markers)) {
-    if (spot.count > 0) {
-      safetySpotChips.push(
-        <View key={spot.type} style={styles.safetySpotChip}>
-          <Text style={styles.safetySpotChipText}>{spot.label} {spot.count}</Text>
-        </View>,
-      );
-    }
+  for (const spot of safetySpots) {
+    safetySpotChips.push(
+      <View key={spot.type} style={styles.safetySpotChip}>
+        <Text style={styles.safetySpotChipText}>{spot.label} {spot.count}</Text>
+      </View>,
+    );
   }
 
   return (
@@ -49,17 +48,17 @@ export function RouteOptionCard({ option, isActive, onPreview, onOpenDetail }: P
         <Pressable
           onPress={onOpenDetail}
           accessibilityRole="button"
-          accessibilityLabel={`${option.name} 경로 보기`}
+          accessibilityLabel={openDetailLabelOf(option.name)}
           style={({ pressed }: PressableStateCallbackType) => [styles.detailButton, pressed && styles.pressed]}
         >
-          <Text style={styles.detailButtonText}>경로 보기</Text>
+          <Text style={styles.detailButtonText}>{RouteComparisonLabel.OPEN_DETAIL}</Text>
         </Pressable>
       </View>
 
-      {option.score > 0 ? (
+      {hasScore ? (
         <Text style={styles.scoreLine}>
-          <Text style={styles.scoreLabel}>안전 점수 </Text>
-          <Text style={styles.scoreValue}>{option.score}점</Text>
+          <Text style={styles.scoreLabel}>{RouteScoreLabel.TITLE} </Text>
+          <Text style={styles.scoreValue}>{scorePointsOf(option.score)}</Text>
         </Text>
       ) : (
         option.tags.length > 0 && <View style={styles.tagRow}>{tagChips}</View>

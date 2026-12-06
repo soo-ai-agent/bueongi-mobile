@@ -6,6 +6,8 @@ import { useSheetInset } from "../../common/hooks/useSheetInset";
 import type { SheetInset } from "../../common/hooks/useSheetInset";
 import { useMarkerCard } from "./useMarkerCard";
 import type { MarkerCard } from "./useMarkerCard";
+import { hasSafetyScore } from "../services/routeComparison";
+import { safetySpotSummaryOf } from "../services/safetySpotSummary";
 import { buildDetailMarkers } from "../lib/detailMarkers";
 import type { SelectedRouteParams } from "../../common/types/navigationTypes";
 import type { MapMarker } from "../../common/types/map";
@@ -22,6 +24,7 @@ export interface RouteDetail {
   originName: string;
   destination: NativeDestination;
   mapMarkers: MapMarker[];
+  hasScore: boolean;
   safetySpotSummary: SafetySpotSummary;
   startNavigation: () => void;
 }
@@ -40,11 +43,10 @@ export function useRouteDetail(
     [option.markers, origin, destination],
   );
 
-  const safetySpotSummary: SafetySpotSummary = {
-    markers: option.markers, overlapPercent: Math.round(option.scoreDetail.safePathOverlap * 100),
-    sourceOrigin: option.source.origin, sourceBasedOn: option.source.basedOn,
-    unscoredItems: option.scoreDetail.unscoredItems
-  };
+  const safetySpotSummary: SafetySpotSummary = useMemo<SafetySpotSummary>(
+    (): SafetySpotSummary => safetySpotSummaryOf(option),
+    [option],
+  );
 
   const startNavigation = (): void => {
     goToNavigation({ route: option, origin, originName, destination });
@@ -52,6 +54,6 @@ export function useRouteDetail(
 
   return {
     insets, sheetHeight, measureSheet, markerCard, option, origin, originName, destination, mapMarkers,
-    safetySpotSummary, startNavigation
+    hasScore: hasSafetyScore(option), safetySpotSummary, startNavigation
   };
 }

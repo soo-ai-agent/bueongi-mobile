@@ -2,8 +2,7 @@ import type { ReactElement } from "react";
 import { colors, spacing } from "../../common/lib/theme";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 import type { PressableStateCallbackType } from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import type { EdgeInsets } from "react-native-safe-area-context";
+import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { KakaoMapView } from "../../map/components/KakaoMapView";
 import { MapBackButton } from "../components/MapBackButton";
@@ -13,32 +12,23 @@ import { styles } from "./RouteComparisonScreen.styles";
 import { useRouteComparison } from "../hooks/useRouteComparison";
 import type { RouteComparison } from "../hooks/useRouteComparison";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
-import type { NativeDestination } from "../../common/types/types";
-import { PlaceSearchMode } from "../../common/enums/navigation";
-import { OriginSource } from "../../common/enums/route";
-import { OriginStatus } from "../enums/origin";
+import { ROUTE_COMPARISON_MAP_LEVEL, RouteComparisonLabel, RouteSheetStatus } from "../enums/routeComparison";
 import { RouteScoreNote } from "../components/RouteScoreNote";
-import { useMarkerCard } from "../hooks/useMarkerCard";
-import type { MarkerCard } from "../hooks/useMarkerCard";
 
 type Props = NativeStackScreenProps<RootStackParamList, "RouteComparison">;
 
 export function RouteComparisonScreen({ navigation, route }: Props): ReactElement {
-  const insets: EdgeInsets = useSafeAreaInsets();
-  const markerCard: MarkerCard = useMarkerCard();
   const {
-    destination: destinationSelection, originState, originLabel, originToCarry, requestOrigin, routeOptions,
-    isRoutesLoading, routesError, reload, previewType, selectPreviewType, previewRoute, mapCenter,
-    sheetHeight, measureSheet, mapMarkers, selectRoute, searchDestination
+    insets, markerCard, destination, endpoints, sheet, requestOrigin, routeCards, reload, selectPreviewType,
+    previewPath, mapCenter, sheetHeight, measureSheet, mapMarkers, selectRoute, searchDestination,
+    changeDestination, pickOrigin
   }: RouteComparison = useRouteComparison(
     route.params,
     (selected) => navigation.navigate("RouteDetail", selected),
-    () => navigation.navigate("PlaceSearch", {
-      mode: PlaceSearchMode.DESTINATION, origin: { source: OriginSource.NONE }, keyword: ""
-    }),
+    (params) => navigation.navigate("PlaceSearch", params),
   );
 
-  if (!destinationSelection.isSelected) {
+  if (!destination.isSelected) {
     return (
       <MissingDestination
         action={
@@ -47,37 +37,93 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
             accessibilityRole="button"
             style={({ pressed }: PressableStateCallbackType) => [styles.cta, pressed && styles.pressed]}
           >
-            <Text style={styles.ctaText}>목적지 검색하기</Text>
+            <Text style={styles.ctaText}>{RouteComparisonLabel.SEARCH_DESTINATION}</Text>
           </Pressable>
         }
       />
     );
   }
 
-  const destination: NativeDestination = destinationSelection.destination;
-  const isOriginLoading: boolean = originState.status === OriginStatus.LOCATING;
-
-  const routeOptionCards: ReactElement[] = [];
-  for (const option of routeOptions) {
-    const isActive: boolean = option.type === previewType;
-    routeOptionCards.push(
-      <RouteOptionCard
-        key={option.id}
-        option={option}
-        isActive={isActive}
-        onPreview={() => selectPreviewType(option.type)}
-        onOpenDetail={() => selectRoute(option)}
-      />,
-    );
-  }
+  const renderSheet = (): ReactElement => {
+    switch (sheet.status) {
+      case RouteSheetStatus.ORIGIN_NEEDED:
+        return (
+          <View style={styles.originCard}>
+            <Text style={styles.originTitle}>{RouteComparisonLabel.ORIGIN_TITLE}</Text>
+            <Text style={styles.originDesc}>{RouteComparisonLabel.ORIGIN_DESCRIPTION}</Text>
+            {sheet.errorMessage !== "" && <Text style={styles.errorText}>{sheet.errorMessage}</Text>}
+            <Pressable
+              onPress={requestOrigin}
+              disabled={sheet.isLocating}
+              accessibilityRole="button"
+              style={({ pressed }: PressableStateCallbackType) => [
+                styles.cta,
+                pressed && styles.pressed,
+                sheet.isLocating && styles.ctaDisabled,
+              ]}
+            >
+              {sheet.isLocating ? (
+                <ActivityIndicator size="small" color={colors.primaryInk} />
+              ) : (
+                <Text style={styles.ctaText}>{RouteComparisonLabel.REQUEST_ORIGIN}</Text>
+              )}
+            </Pressable>
+            <Pressable onPress={pickOrigin} accessibilityRole="button" style={styles.linkButton}>
+              <Text style={styles.linkText}>{RouteComparisonLabel.PICK_ORIGIN}</Text>
+            </Pressable>
+          </View>
+        );
+      case RouteSheetStatus.LOADING:
+        return (
+          <View style={styles.loadingRow}>
+            <ActivityIndicator size="small" color={colors.blue} />
+            <Text style={styles.loadingText}>{RouteComparisonLabel.LOADING}</Text>
+          </View>
+        );
+      case RouteSheetStatus.FAILED:
+        return (
+          <View style={styles.errorBox}>
+            <Text style={styles.errorBoxText}>{sheet.message}</Text>
+            <Pressable
+              onPress={reload}
+              accessibilityRole="button"
+              style={({ pressed }: PressableStateCallbackType) => [styles.retryButton, pressed && styles.pressed]}
+            >
+              <Text style={styles.retryButtonText}>{RouteComparisonLabel.RETRY}</Text>
+            </Pressable>
+          </View>
+        );
+      case RouteSheetStatus.ROUTES:
+        return (
+          <>
+            <RouteScoreNote />
+            {routeCards.map((card) => (
+              <RouteOptionCard
+                key={card.option.id}
+                option={card.option}
+                isActive={card.isActive}
+                hasScore={card.hasScore}
+                safetySpots={card.safetySpots}
+                onPreview={() => selectPreviewType(card.option.type)}
+                onOpenDetail={() => selectRoute(card.option)}
+              />
+            ))}
+          </>
+        );
+      default: {
+        const unhandled: never = sheet;
+        return unhandled;
+      }
+    }
+  };
 
   return (
     <View style={styles.root}>
       <KakaoMapView
         center={mapCenter}
-        level={4}
+        level={ROUTE_COMPARISON_MAP_LEVEL}
         markers={mapMarkers}
-        path={previewRoute?.path}
+        path={previewPath}
         markerCardTopInset={insets.top + spacing(3)}
         onMarkerCardHeightChange={markerCard.changeHeight}
         fitPathBottomInset={sheetHeight}
@@ -87,17 +133,9 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
         {!markerCard.isOpen && (
           <View style={styles.header}>
             <MapBackButton onPress={navigation.goBack} />
-            <Pressable
-              onPress={() => navigation.navigate("PlaceSearch", {
-                mode: PlaceSearchMode.DESTINATION, origin: originToCarry, keyword: destination.name
-              })}
-              accessibilityRole="button"
-              style={styles.endpointPill}
-            >
-              <Text style={styles.endpointText} numberOfLines={1}>
-                {originLabel} → {destination.name}
-              </Text>
-              <Text style={styles.endpointEdit}>변경</Text>
+            <Pressable onPress={changeDestination} accessibilityRole="button" style={styles.endpointPill}>
+              <Text style={styles.endpointText} numberOfLines={1}>{endpoints}</Text>
+              <Text style={styles.endpointEdit}>{RouteComparisonLabel.CHANGE}</Text>
             </Pressable>
           </View>
         )}
@@ -108,69 +146,8 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
           onLayout={measureSheet}
         >
           <View style={styles.handle} />
-          <ScrollView
-            contentContainerStyle={styles.sheetContent}
-            showsVerticalScrollIndicator={false}
-          >
-            {originState.status !== OriginStatus.READY ? (
-              <View style={styles.originCard}>
-                <Text style={styles.originTitle}>현재 위치 확인이 필요해요</Text>
-                <Text style={styles.originDesc}>
-                  위치를 허용하면 선택한 목적지까지의 안심 경로를 요청할 수 있어요.
-                </Text>
-                {originState.status === OriginStatus.FAILED && (
-                  <Text style={styles.errorText}>{originState.message}</Text>
-                )}
-                <Pressable
-                  onPress={requestOrigin}
-                  disabled={isOriginLoading}
-                  accessibilityRole="button"
-                  style={({ pressed }: PressableStateCallbackType) => [
-                    styles.cta,
-                    pressed && styles.pressed,
-                    isOriginLoading && styles.ctaDisabled,
-                  ]}
-                >
-                  {isOriginLoading ? (
-                    <ActivityIndicator size="small" color={colors.primaryInk} />
-                  ) : (
-                    <Text style={styles.ctaText}>현재 위치 확인</Text>
-                  )}
-                </Pressable>
-                <Pressable
-                  onPress={() => navigation.navigate("PlaceSearch", { mode: PlaceSearchMode.ORIGIN })}
-                  accessibilityRole="button"
-                  style={styles.linkButton}
-                >
-                  <Text style={styles.linkText}>위치가 안 잡히면, 출발지 직접 선택하기</Text>
-                </Pressable>
-              </View>
-            ) : (
-              <>
-                {routeOptions.length > 0 && <RouteScoreNote />}
-                {isRoutesLoading && (
-                  <View style={styles.loadingRow}>
-                    <ActivityIndicator size="small" color={colors.blue} />
-                    <Text style={styles.loadingText}>실시간 경로를 불러오는 중입니다.</Text>
-                  </View>
-                )}
-                {!isRoutesLoading && routeOptions.length === 0 && (
-                  <View style={styles.errorBox}>
-                    <Text style={styles.errorBoxText}>{routesError}</Text>
-                    <Pressable
-                      onPress={reload}
-                      accessibilityRole="button"
-                      style={({ pressed }: PressableStateCallbackType) => [
-                        styles.retryButton, pressed && styles.pressed
-                      ]}
-                    >
-                      <Text style={styles.retryButtonText}>다시 시도</Text>
-                    </Pressable>
-                  </View>
-                )}
-                {routeOptionCards}
-              </>
-            )}
+          <ScrollView contentContainerStyle={styles.sheetContent} showsVerticalScrollIndicator={false}>
+            {renderSheet()}
           </ScrollView>
         </View>
       </View>

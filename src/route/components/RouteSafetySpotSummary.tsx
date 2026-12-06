@@ -1,19 +1,12 @@
 import type { ReactElement } from "react";
 import { Text, View } from "react-native";
+import { RouteDetailLabel } from "../enums/routeDetail";
 import type { SafetySpotSummary } from "../types/safetySpotSummary";
 import { styles } from "./RouteSafetySpotSummary.styles";
-import { MapMarkerType } from "../../common/enums/map";
-import { countSafetySpots, totalSafetySpots } from "../services/safetySpotCounts";
-import type { SafetySpotCount } from "../services/safetySpotCounts";
-import { buildUnscoredItemsNotice } from "../lib/unscoredItemsNotice";
 
 export function RouteSafetySpotSummary({
-  markers, overlapPercent, sourceOrigin, sourceBasedOn, unscoredItems
+  counts, totalText, notes, overlapText, sourceText
 }: SafetySpotSummary): ReactElement {
-  const counts: SafetySpotCount[] = countSafetySpots(markers);
-  const safehouse: SafetySpotCount | undefined = counts.find((spot) => spot.type === MapMarkerType.SAFEHOUSE);
-  const unscoredNotice: string = buildUnscoredItemsNotice(unscoredItems);
-
   const countCells: ReactElement[] = [];
   for (const safetySpot of counts) {
     countCells.push(
@@ -24,31 +17,21 @@ export function RouteSafetySpotSummary({
     );
   }
 
+  const noteTexts: ReactElement[] = [];
+  for (const note of notes) {
+    noteTexts.push(<Text key={note} style={styles.note}>{note}</Text>);
+  }
+
   return (
     <View style={styles.card}>
       <View style={styles.header}>
-        <Text style={styles.title}>경로 주변 안심 시설</Text>
-        <Text style={styles.total}>총 {totalSafetySpots(counts)}개</Text>
+        <Text style={styles.title}>{RouteDetailLabel.SPOTS_TITLE}</Text>
+        <Text style={styles.total}>{totalText}</Text>
       </View>
       <View style={styles.grid}>{countCells}</View>
-      {safehouse !== undefined && safehouse.count > 0 && (
-        <Text style={styles.note}>
-          ⓘ 여성안심지킴이집은 지정된 거점일 뿐 영업시간 정보가 없어요. 방문 전 운영 여부를 확인해
-          주세요.
-        </Text>
-      )}
-      {unscoredNotice !== "" && <Text style={styles.note}>ⓘ {unscoredNotice}</Text>}
-      {overlapPercent > 0 && (
-        <Text style={styles.overlap}>
-          이 경로의 {overlapPercent}%가 지자체 안심귀갓길과 겹쳐요.
-        </Text>
-      )}
-      {sourceOrigin !== "" && (
-        <Text style={styles.source}>
-          {sourceOrigin}
-          {sourceBasedOn ? ` · 기준 ${sourceBasedOn}` : ""}
-        </Text>
-      )}
+      {noteTexts}
+      {overlapText !== "" && <Text style={styles.overlap}>{overlapText}</Text>}
+      {sourceText !== "" && <Text style={styles.source}>{sourceText}</Text>}
     </View>
   );
 }

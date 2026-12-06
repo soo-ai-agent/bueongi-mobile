@@ -6,3 +6,11 @@ export enum RouteScoreMessages {
   DETOUR_BUDGET = "너무 돌아가는 길은 후보에서 빼요. 가장 짧은 길보다 35% 넘게 길면 점수를 보기 전에 제외해요.",
   MERGE = "거의 같은 길은 하나만 보여 줘요. 85% 넘게 겹치면 같은 길로 봐요.",
 }
+
+export enum RouteScoreLabel {
+  TITLE = "안전 점수",
+}
+
+export function scorePointsOf(score: number): string {
+  return `${score}점`;
+}

@@ -1,4 +1,6 @@
 import { useMemo, useState } from "react";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import type { EdgeInsets } from "react-native-safe-area-context";
 import type { LayoutChangeEvent } from "react-native";
 import { useSheetInset } from "../../common/hooks/useSheetInset";
 import type { SheetInset } from "../../common/hooks/useSheetInset";
@@ -9,43 +11,52 @@ import { useSafeRoutes } from "./useSafeRoutes";
 import type { SafeRoutes } from "./useSafeRoutes";
 import { useOriginRequest } from "./useOriginRequest";
 import type { OriginRequest } from "./useOriginRequest";
-import type { OriginState } from "../types/origin";
-import type { CarriedOrigin, LatLng, RouteOption, UserLocation } from "../../common/types/types";
-import type { RouteComparisonParams, SelectedRouteParams } from "../../common/types/navigationTypes";
+import { useMarkerCard } from "./useMarkerCard";
+import type { MarkerCard } from "./useMarkerCard";
+import type { RouteCard, RouteSheet } from "../types/routeComparison";
+import type { LatLng, RouteOption, UserLocation } from "../../common/types/types";
+import type { PlaceSearchParams, RouteComparisonParams, SelectedRouteParams } from "../../common/types/navigationTypes";
 import type { DestinationSelection } from "../../place/types/place";
 import type { MapMarker } from "../../common/types/map";
-import { RouteType } from "../../common/enums/route";
+import { PlaceSearchMode } from "../../common/enums/navigation";
+import { OriginSource, RouteType } from "../../common/enums/route";
 import { hasValidCoordinates } from "../lib/pathGeometry";
 import { OriginStatus } from "../enums/origin";
 import { buildComparisonMarkers, pickComparisonMapCenter } from "../lib/comparisonMarkers";
 import { originLabelOf, originNameOf, toCarriedOrigin } from "../lib/origin";
+import { endpointsOf } from "../enums/routeComparison";
+import { routeCardOf, routeSheetOf } from "../services/routeComparison";
 
 export interface RouteComparison {
+  insets: EdgeInsets;
+  markerCard: MarkerCard;
   destination: DestinationSelection;
-  originState: OriginState;
-  originLabel: string;
-  originToCarry: CarriedOrigin;
+  endpoints: string;
+  sheet: RouteSheet;
   requestOrigin: () => Promise<void>;
-  routeOptions: RouteOption[];
-  isRoutesLoading: boolean;
-  routesError: string;
+  routeCards: RouteCard[];
   reload: () => void;
-  previewType: RouteType;
   selectPreviewType: (routeType: RouteType) => void;
-  previewRoute: RouteOption | undefined;
+  previewPath: LatLng[];
   mapCenter: LatLng;
   sheetHeight: number;
   measureSheet: (event: LayoutChangeEvent) => void;
   mapMarkers: MapMarker[];
   selectRoute: (option: RouteOption) => Promise<void>;
   searchDestination: () => Promise<void>;
+  changeDestination: () => void;
+  pickOrigin: () => void;
 }
+
+const NO_PATH: LatLng[] = [];
 
 export function useRouteComparison(
   params: RouteComparisonParams,
   onRouteSelected: (selected: SelectedRouteParams) => void,
-  goToPlaceSearch: () => void,
+  goToPlaceSearch: (params: PlaceSearchParams) => void,
 ): RouteComparison {
+  const insets: EdgeInsets = useSafeAreaInsets();
+  const markerCard: MarkerCard = useMarkerCard();
   const {
     destination, commitRecent, clearSelected
   }: SelectedDestination = useSelectedDestination(params.destination);
@@ -75,8 +86,18 @@ export function useRouteComparison(
 
   const searchDestination = async (): Promise<void> => {
     await clearSelected();
-    goToPlaceSearch();
+    goToPlaceSearch({ mode: PlaceSearchMode.DESTINATION, origin: { source: OriginSource.NONE }, keyword: "" });
   };
+
+  const destinationName: string = destination.isSelected ? destination.destination.name : "";
+
+  const changeDestination = (): void => {
+    goToPlaceSearch({
+      mode: PlaceSearchMode.DESTINATION, origin: toCarriedOrigin(originState), keyword: destinationName
+    });
+  };
+
+  const pickOrigin = (): void => goToPlaceSearch({ mode: PlaceSearchMode.ORIGIN });
 
   const previewRoute: RouteOption | undefined = useMemo<RouteOption | undefined>((): RouteOption | undefined => {
     if (routeOptions.length === 0) {
@@ -92,10 +113,15 @@ export function useRouteComparison(
     [previewRoute, destination, originState, userLocation],
   );
 
+  const routeCards: RouteCard[] = routeOptions.map(
+    (option: RouteOption): RouteCard => routeCardOf(option, previewType),
+  );
+
   return {
-    destination, originState, originLabel: originLabelOf(originState), originToCarry: toCarriedOrigin(originState),
-    requestOrigin, routeOptions, isRoutesLoading,
-    routesError, reload, previewType, selectPreviewType: setPreviewType, previewRoute, mapCenter,
-    sheetHeight, measureSheet, mapMarkers, selectRoute, searchDestination
+    insets, markerCard, destination, endpoints: endpointsOf(originLabelOf(originState), destinationName),
+    sheet: routeSheetOf(originState, isRoutesLoading, routeOptions.length > 0, routesError),
+    requestOrigin, routeCards, reload, selectPreviewType: setPreviewType,
+    previewPath: previewRoute ? previewRoute.path : NO_PATH, mapCenter,
+    sheetHeight, measureSheet, mapMarkers, selectRoute, searchDestination, changeDestination, pickOrigin
   };
 }

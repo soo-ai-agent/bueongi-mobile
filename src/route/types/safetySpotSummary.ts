@@ -1,10 +1,9 @@
-import type { RouteMarker } from "../../common/types/types";
-import type { SafetyItemName } from "../../common/enums/route";
+import type { SafetySpotCount } from "../services/safetySpotCounts";
 
 export interface SafetySpotSummary {
-  markers: RouteMarker[];
-  overlapPercent: number;
-  sourceOrigin: string;
-  sourceBasedOn: string;
-  unscoredItems: SafetyItemName[];
+  counts: SafetySpotCount[];
+  totalText: string;
+  notes: string[];
+  overlapText: string;
+  sourceText: string;
 }
