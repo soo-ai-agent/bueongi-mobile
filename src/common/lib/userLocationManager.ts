@@ -18,6 +18,7 @@ export interface LocationHandler {
 
 const FRESH_AGE_MS: number = 30_000;
 const WARM_UP_MAX_AGE_MS: number = 600_000;
+const LAST_LOCATION_MAX_AGE_MS: number = 600_000;
 const WATCH_INTERVAL_MS: number = 3_000;
 const WATCH_DISTANCE_METERS: number = 5;
 const MS_PER_SECOND: number = 1_000;
@@ -25,6 +26,7 @@ const UNKNOWN_ACCURACY: number = 0;
 
 let lastLocation: LatLng | undefined;
 let lastLocationTime: number = 0;
+let watchStoppedTime: number = 0;
 let lastLocationInfo: LocationInfo = { accuracy: UNKNOWN_ACCURACY, speed: 0 };
 
 const listeners: Set<LocationHandler> = new Set<LocationHandler>();
@@ -37,7 +39,10 @@ let isHoldingOnlyLastKnown: boolean = false;
 function keepLastLocation(): void {}
 
 export function getLastLocation(): LatLng | undefined {
-  return lastLocation;
+  const lastConfirmedTime: number = Math.max(lastLocationTime, watchStoppedTime);
+  const isStale: boolean = !watch && Date.now() - lastConfirmedTime > LAST_LOCATION_MAX_AGE_MS;
+
+  return isStale ? undefined : lastLocation;
 }
 
 export async function getFreshLocation(): Promise<LatLng> {
@@ -79,8 +84,9 @@ export async function measureAndCacheLocation(): Promise<void> {
 
 export function watchLocation(handler: LocationHandler): () => void {
   listeners.add(handler);
-  if (lastLocation) {
-    handler.onFix(lastLocation, lastLocationInfo);
+  const cachedLocation: LatLng | undefined = getLastLocation();
+  if (cachedLocation) {
+    handler.onFix(cachedLocation, lastLocationInfo);
   }
 
   void startWatch();
@@ -195,5 +201,6 @@ function stopWatchIfIdle(): void {
   if (listeners.size === 0 && watch) {
     watch.remove();
     watch = undefined;
+    watchStoppedTime = Date.now();
   }
 }

@@ -16,6 +16,7 @@ jest.mock("expo-location", () => ({
 
 const NOW_MS: number = 1_800_000_000_000;
 const FIVE_MINUTES_MS: number = 300_000;
+const ELEVEN_MINUTES_MS: number = 660_000;
 const LAST_KNOWN: LatLng = { lat: 37.1, lng: 127.1 };
 const LOW_ACCURACY: LatLng = { lat: 37.2, lng: 127.2 };
 const BALANCED: LatLng = { lat: 37.3, lng: 127.3 };
@@ -132,6 +133,30 @@ describe("userLocationManager (위치 캐시)", () => {
     await settlePromises();
 
     expect(manager.getLastLocation()).toEqual(LOW_ACCURACY);
+  });
+
+  it("watch 가 멈춘 지 오래된 위치는 현재 위치로 주지 않는다", async () => {
+    answerCurrentPosition(neverAnswers());
+    let emitWatched: WatchCallback = () => {};
+    jest.mocked(Location.watchPositionAsync).mockImplementation(async (_options, callback) => {
+      emitWatched = callback;
+      return { remove: (): void => {} };
+    });
+    const manager: LocationManagerModule = loadManager();
+    const unwatch: () => void = manager.watchLocation({ onFix: () => {}, onError: () => {} });
+    await settlePromises();
+    emitWatched(positionAt(WATCHED, NOW_MS));
+
+    jest.spyOn(Date, "now").mockReturnValue(NOW_MS + ELEVEN_MINUTES_MS);
+    expect(manager.getLastLocation()).toEqual(WATCHED);
+    unwatch();
+    expect(manager.getLastLocation()).toEqual(WATCHED);
+
+    jest.spyOn(Date, "now").mockReturnValue(NOW_MS + ELEVEN_MINUTES_MS * 2);
+    const replayed: LatLng[] = [];
+    expect(manager.getLastLocation()).toBeUndefined();
+    manager.watchLocation({ onFix: (location: LatLng) => replayed.push(location), onError: () => {} });
+    expect(replayed).toEqual([]);
   });
 
   it("권한 조회가 실패하면 watch 는 '거부'가 아니라 '확인 실패'를 알린다", async () => {

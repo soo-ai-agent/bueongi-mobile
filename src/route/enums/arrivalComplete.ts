@@ -1,3 +1,5 @@
+import type { PrimaryGuardian } from "../../emergency/types/emergency";
+
 export enum ArrivalLabel {
   CHECK_MARK = "✓",
   TITLE = "안전하게 도착했어요!",
@@ -6,6 +8,9 @@ export enum ArrivalLabel {
   GO_HOME = "⌂ 홈으로 돌아가기",
 }
 
-export function guardianSubtitleOf(guardianName: string): string {
-  return `${guardianName} 보호자에게\n도착을 알려 보세요.`;
+export function arrivalSubtitleOf(primaryGuardian: PrimaryGuardian): string {
+  if (primaryGuardian.isRegistered) {
+    return `${primaryGuardian.guardian.name} 보호자에게\n도착을 알려 보세요.`;
+  }
+  return primaryGuardian.isLoading ? "" : ArrivalLabel.NO_GUARDIAN_SUBTITLE;
 }

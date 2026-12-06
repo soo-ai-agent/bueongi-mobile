@@ -1,8 +1,9 @@
 import type { ReactElement } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { BottomTabBar } from "../../common/components/layout/BottomTabBar";
+import { ScreenHeader } from "../../common/components/layout/ScreenHeader";
 import { AdBanner } from "../../common/components/ads/AdBanner";
 import { AppTab, PlaceSearchMode } from "../../common/enums/navigation";
 import { SavedPlaceLabel } from "../enums/savedPlaceForm";
@@ -23,18 +24,7 @@ export function SavedPlacesScreen({ navigation }: Props): ReactElement {
 
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
-      <View style={styles.header}>
-        <Pressable
-          onPress={goBack}
-          accessibilityRole="button"
-          accessibilityLabel={SavedPlaceLabel.BACK}
-          style={styles.headerButton}
-        >
-          <Text style={styles.headerButtonText}>{SavedPlaceLabel.BACK_ICON}</Text>
-        </Pressable>
-        <Text style={styles.headerTitle}>{SavedPlaceLabel.TITLE}</Text>
-        <View style={styles.headerButton} />
-      </View>
+      <ScreenHeader title={SavedPlaceLabel.TITLE} onBack={goBack} />
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <SavedPlacesSection onRegister={registerPlace} />

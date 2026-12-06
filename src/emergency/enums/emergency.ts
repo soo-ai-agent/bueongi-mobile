@@ -40,8 +40,6 @@ export enum RemoveGuardianResult {
 export const GUARDIAN_NAME_MAX_LENGTH: number = 20;
 
 export enum GuardianLabel {
-  BACK = "뒤로 가기",
-  BACK_ICON = "‹",
   TITLE = "내 정보",
   SECTION_TITLE = "보호자",
   NOTICE_ICON = "ⓘ",

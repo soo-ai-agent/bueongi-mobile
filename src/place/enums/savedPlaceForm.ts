@@ -15,8 +15,6 @@ export const SAVED_PLACE_ICON_MAX_LENGTH: number = 8;
 export const SAVED_PLACE_LABEL_MAX_LENGTH: number = 12;
 
 export enum SavedPlaceLabel {
-  BACK = "뒤로 가기",
-  BACK_ICON = "‹",
   TITLE = "저장한 장소",
   DESCRIPTION = "등록해 두면 목적지를 매번 검색하지 않아도 돼요. 이모지를 누르면 이름과 아이콘을 바꿀 수 있어요.",
   NOT_REGISTERED = "등록하려면 눌러 주세요",
