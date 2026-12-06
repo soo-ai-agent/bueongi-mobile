@@ -8,8 +8,13 @@ interface BoundingBox {
 }
 
 const SOUTH_KOREA_BOUNDING_BOX: BoundingBox = { minLat: 33.0, maxLat: 38.7, minLng: 124.5, maxLng: 132.0 };
+const JAPAN_CORNER_MAX_LAT: number = 34.9;
+const JAPAN_CORNER_MIN_LNG: number = 129.0;
 
 export function isInKorea(point: LatLng): boolean {
+  if (point.lat < JAPAN_CORNER_MAX_LAT && point.lng > JAPAN_CORNER_MIN_LNG) {
+    return false;
+  }
   return (
     SOUTH_KOREA_BOUNDING_BOX.minLat <= point.lat &&
     point.lat <= SOUTH_KOREA_BOUNDING_BOX.maxLat &&

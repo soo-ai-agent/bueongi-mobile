@@ -22,6 +22,13 @@ describe("isVersionBefore", () => {
   });
 
   it("숫자가 아닌 버전은 판정하지 않는다", () => {
-    expect(isVersionBefore("1.0.0-beta", "2.0.0")).toBe(false);
+    expect(isVersionBefore("beta", "2.0.0")).toBe(false);
+    expect(isVersionBefore("1.x.0", "2.0.0")).toBe(false);
+  });
+
+  it("접미사가 붙으면 앞의 숫자 부분으로 판정한다", () => {
+    expect(isVersionBefore("1.0.0-beta", "2.0.0")).toBe(true);
+    expect(isVersionBefore("1.2.0+3", "1.2.1")).toBe(true);
+    expect(isVersionBefore("2.0.0-beta", "1.9.0+7")).toBe(false);
   });
 });
