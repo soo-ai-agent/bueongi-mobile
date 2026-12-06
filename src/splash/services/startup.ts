@@ -1,6 +1,7 @@
 import { AppInfoStatus } from "../enums/appInfo";
-import { GpsRegion, StartupStatus } from "../enums/startup";
+import { GpsRegion } from "../enums/startup";
 import type { AppInfoResult } from "../types/appInfo";
+import type { StartupJudgment } from "../types/startup";
 import { appInfoValuesOf } from "./appInfo";
 import { isOutsideKorea } from "./region";
 
@@ -9,18 +10,13 @@ export function judgeStartup(
   gpsRegion: GpsRegion,
   isUpdateCleared: boolean,
   isSplashDelayDone: boolean
-): StartupStatus {
-  if (isOutsideKorea(gpsRegion, appInfoValuesOf(appInfo).ipCountryCode)) {
-    return StartupStatus.OUTSIDE_KOREA;
-  }
-  if (appInfo.status === AppInfoStatus.FAILED) {
-    return StartupStatus.SERVER_FAILED;
-  }
+): StartupJudgment {
+  const isOutside: boolean = isOutsideKorea(gpsRegion, appInfoValuesOf(appInfo).ipCountryCode);
+  const isServerFailed: boolean = appInfo.status === AppInfoStatus.FAILED && !isOutside;
   const isChecking: boolean = appInfo.status === AppInfoStatus.LOADING || gpsRegion === GpsRegion.CHECKING;
-  if (isChecking || !isUpdateCleared || !isSplashDelayDone) {
-    return StartupStatus.WAITING;
-  }
-  return StartupStatus.READY;
+  const isWaiting: boolean = isChecking || !isUpdateCleared || !isSplashDelayDone;
+
+  return { isOutsideKorea: isOutside, isServerFailed, isReady: !isWaiting && !isOutside && !isServerFailed };
 }
 
 export function needsLocationPermission(gpsRegion: GpsRegion): boolean {
