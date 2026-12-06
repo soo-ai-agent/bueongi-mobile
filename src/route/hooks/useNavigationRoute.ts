@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { LatLng, RouteOption } from "../../common/types/types";
-import { remainingPath } from "../lib/pathGeometry";
+import { remainingPath, walkedMetersOnPath } from "../lib/pathGeometry";
 import { routeEtaMinutes } from "../services/routeProgress";
 
 const COUNTDOWN_INTERVAL_MS: number = 60_000;
@@ -9,6 +9,7 @@ export interface NavigationRoute {
   routeOption: RouteOption;
   routeOrigin: LatLng;
   pathProgressIndex: number;
+  walkedBeforeMeters: number;
   hasRerouteFailed: boolean;
   initialEtaMinutes: number;
   countdownMinutes: number;
@@ -31,6 +32,7 @@ export function useNavigationRoute(initialRoute: RouteOption, origin: LatLng): N
   const [isRerouting, setIsRerouting] = useState<boolean>(false);
   const [hasRerouteFailed, setHasRerouteFailed] = useState<boolean>(false);
   const [pathProgressIndex, setPathProgressIndex] = useState<number>(0);
+  const [walkedBeforeMeters, setWalkedBeforeMeters] = useState<number>(0);
   const routePath: LatLng[] = routeOption.path;
   const hasSteps: boolean = routeOption.steps.length > 0;
 
@@ -47,6 +49,8 @@ export function useNavigationRoute(initialRoute: RouteOption, origin: LatLng): N
   const applyReroute = (next: RouteOption, current: LatLng): void => {
     setHasRerouteFailed(false);
     setIsRerouting(false);
+    const walkedOnRoute: number = walkedMetersOnPath(routePath, current, pathProgressIndex);
+    setWalkedBeforeMeters((previous: number): number => previous + walkedOnRoute);
     setRouteOption(next);
     setRouteOrigin(current);
     setPathProgressIndex(0);
@@ -68,8 +72,8 @@ export function useNavigationRoute(initialRoute: RouteOption, origin: LatLng): N
   };
 
   return {
-    routeOption, routeOrigin, pathProgressIndex, hasRerouteFailed, initialEtaMinutes, countdownMinutes,
-    startedAtMs, isRerouting, applyReroute, startReroute: (): void => setIsRerouting(true),
+    routeOption, routeOrigin, pathProgressIndex, walkedBeforeMeters, hasRerouteFailed, initialEtaMinutes,
+    countdownMinutes, startedAtMs, isRerouting, applyReroute, startReroute: (): void => setIsRerouting(true),
     stopReroute: (): void => setIsRerouting(false), failReroute, clearRerouteFailure, advanceProgress
   };
 }

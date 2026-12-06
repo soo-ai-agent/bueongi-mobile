@@ -1,3 +1,11 @@
 import type { RequestOptions } from "react-native-google-mobile-ads";
 
-export const AD_REQUEST_OPTIONS: RequestOptions = { requestNonPersonalizedAdsOnly: true };
+let isPersonalizationAllowed: boolean = false;
+
+export function setAdPersonalization(isAllowed: boolean): void {
+  isPersonalizationAllowed = isAllowed;
+}
+
+export function adRequestOptions(): RequestOptions {
+  return { requestNonPersonalizedAdsOnly: !isPersonalizationAllowed };
+}

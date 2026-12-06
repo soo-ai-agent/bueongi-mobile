@@ -11,7 +11,7 @@ export interface LocationUse {
 
 export const LOCATION_USES: LocationUse[] = [
   {
-    icon: IconName.PIN_OUTLINE, title: LocationPermissionLabel.GUIDE_TITLE, text: LocationPermissionLabel.GUIDE_TEXT,
+    icon: IconName.PIN, title: LocationPermissionLabel.GUIDE_TITLE, text: LocationPermissionLabel.GUIDE_TEXT,
     emphasis: "", textAfter: ""
   },
   {

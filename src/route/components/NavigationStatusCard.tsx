@@ -32,7 +32,7 @@ const WEAK_GPS_CARD: ReactElement = (
   <View style={styles.card} accessibilityRole="alert">
     <View style={styles.row}>
       <View style={styles.weakIcon}>
-        <Icon name={IconName.WARNING} size={WEAK_ICON_SIZE} color={colors.amberLight} />
+        <Icon name={IconName.SIGNAL} size={WEAK_ICON_SIZE} color={colors.amberLight} />
       </View>
       <View style={styles.texts}>
         <Text style={styles.warningCaption}>{NavigationLabel.WEAK_GPS_CAPTION}</Text>

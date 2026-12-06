@@ -14,8 +14,14 @@ jest.mock("expo-tracking-transparency", () => ({
   requestTrackingPermissionsAsync: () => Promise.resolve({ status: "denied" }),
 }));
 
+jest.mock("expo-clipboard", () => ({ setStringAsync: jest.fn(() => Promise.resolve(true)) }));
+
 // Ionicons 는 글꼴을 비동기로 불러온 뒤 상태를 바꾸므로, 테스트에서는 글리프 표만 남긴 빈 컴포넌트로 대체한다.
 jest.mock("@expo/vector-icons/Ionicons", () => {
   const actual = jest.requireActual("@expo/vector-icons/Ionicons");
+  return { __esModule: true, default: Object.assign(() => null, { glyphMap: actual.default.glyphMap }) };
+});
+jest.mock("@expo/vector-icons/MaterialCommunityIcons", () => {
+  const actual = jest.requireActual("@expo/vector-icons/MaterialCommunityIcons");
   return { __esModule: true, default: Object.assign(() => null, { glyphMap: actual.default.glyphMap }) };
 });

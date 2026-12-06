@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import { Modal, Pressable, Text, View } from "react-native";
+import type { PressableStateCallbackType } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { EdgeInsets } from "react-native-safe-area-context";
 import { BottomSheet } from "../../common/components/BottomSheet";
@@ -9,6 +10,8 @@ import { ButtonVariant } from "../../common/enums/button";
 import { IconName } from "../../common/enums/icon";
 import { colors } from "../../common/lib/theme";
 import { ShareSheetLabel } from "../enums/share";
+import { useLinkCopy } from "../hooks/useLinkCopy";
+import type { LinkCopy } from "../hooks/useLinkCopy";
 import { styles } from "./ShareSheet.styles";
 
 interface Props {
@@ -39,6 +42,8 @@ const POINTS: ReactElement = (
 
 export function ShareSheet({ visible, shareUrl, onSend, onLater }: Props): ReactElement {
   const insets: EdgeInsets = useSafeAreaInsets();
+  const { isCopied, copy }: LinkCopy = useLinkCopy(shareUrl);
+  const copyLabel: string = isCopied ? ShareSheetLabel.COPIED : ShareSheetLabel.COPY;
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onLater}>
@@ -60,6 +65,13 @@ export function ShareSheet({ visible, shareUrl, onSend, onLater }: Props): React
                 <Text style={styles.linkText} numberOfLines={1} selectable>
                   {shareUrl === "" ? ShareSheetLabel.LINK_PREPARING : shareUrl}
                 </Text>
+                <Pressable
+                  onPress={() => void copy()} disabled={shareUrl === ""} accessibilityRole="button"
+                  accessibilityLabel={copyLabel}
+                  style={({ pressed }: PressableStateCallbackType) => [styles.copy, pressed ? styles.pressed : null]}
+                >
+                  <Text style={styles.copyText}>{copyLabel}</Text>
+                </Pressable>
               </View>
             </View>
             <View style={styles.actions}>

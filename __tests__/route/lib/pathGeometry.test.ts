@@ -1,6 +1,7 @@
 import {
   findClosestPointOnPath,
   remainingPath,
+  walkedMetersOnPath,
   type ClosestPointOnPath,
   type RemainingPath,
 } from "../../../src/route/lib/pathGeometry";
@@ -71,5 +72,14 @@ describe("remainingPath", () => {
     const afterJitter: RemainingPath = remainingPath(path, path[1], advanced.segmentIndex);
 
     expect(afterJitter.points.length).toBeLessThanOrEqual(advanced.points.length);
+  });
+});
+
+describe("walkedMetersOnPath", () => {
+  it("출발점에서는 0 이고, 경로를 따라간 만큼 늘어난다", () => {
+    const path: LatLng[] = straightPath(6);
+
+    expect(walkedMetersOnPath(path, path[0], 0)).toBeCloseTo(0, 0);
+    expect(Math.round(walkedMetersOnPath(path, path[2], 0) / 10)).toBe(11);
   });
 });

@@ -58,6 +58,7 @@ jest.mock("../../src/onboarding/api/consentStorage", () => ({
 }));
 jest.mock("../../src/onboarding/services/adTracking", () => ({
   needsAdTrackingNotice: () => Promise.resolve(mockNeedsAdTracking),
+  syncAdPersonalization: () => Promise.resolve(),
 }));
 
 async function skipSplashMinimumDelay(): Promise<void> {

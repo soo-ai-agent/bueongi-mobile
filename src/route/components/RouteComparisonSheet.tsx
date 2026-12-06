@@ -55,7 +55,7 @@ const NO_DATA_ICON: ReactElement = <Icon name={IconName.INFO} size={NOTE_ICON_SI
 
 const FAILED_ICON: ReactElement = (
   <View style={styles.failedIcon}>
-    <Icon name={IconName.WALK} size={FAILED_ICON_SIZE} color={colors.primary} />
+    <Icon name={IconName.ROUTE} size={FAILED_ICON_SIZE} color={colors.primary} />
   </View>
 );
 

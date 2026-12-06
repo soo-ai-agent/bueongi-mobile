@@ -17,6 +17,7 @@ export const OSS_LICENSES: OssLicense[] = [
   { name: "expo-constants", version: "18.0.13", license: "MIT" },
   { name: "expo-dev-client", version: "6.0.21", license: "MIT" },
   { name: "expo-device", version: "8.0.10", license: "MIT" },
+  { name: "expo-clipboard", version: "8.0.8", license: "MIT" },
   { name: "expo-font", version: "14.0.12", license: "MIT" },
   { name: "expo-keep-awake", version: "15.0.8", license: "MIT" },
   { name: "expo-location", version: "19.0.8", license: "MIT" },

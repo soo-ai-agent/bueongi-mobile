@@ -1,5 +1,5 @@
 import type { InterstitialAd } from "react-native-google-mobile-ads";
-import { AD_REQUEST_OPTIONS } from "../../common/lib/ads/adRequest";
+import { adRequestOptions } from "../../common/lib/ads/adRequest";
 import { getAdMob, type AdMobLoad, type AdMobModule } from "../../common/lib/ads/admob";
 import { pickAdUnitId } from "../../common/lib/ads/adUnit";
 import { ADMOB_INTERSTITIAL_ID } from "../../common/lib/config";
@@ -25,7 +25,7 @@ function ensureAd(): InterstitialAd | undefined {
   if (adUnitId === "") {
     return undefined;
   }
-  const created: InterstitialAd = admob.InterstitialAd.createForAdRequest(adUnitId, AD_REQUEST_OPTIONS);
+  const created: InterstitialAd = admob.InterstitialAd.createForAdRequest(adUnitId, adRequestOptions());
   created.addAdEventListener(admob.AdEventType.LOADED, () => {
     isLoaded = true;
   });

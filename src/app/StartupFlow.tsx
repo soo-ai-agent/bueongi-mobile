@@ -3,6 +3,7 @@ import { Router } from "./Router";
 import { AdTrackingStatus } from "../onboarding/enums/adTracking";
 import { ConsentStatus } from "../onboarding/enums/consent";
 import { OnboardingStatus } from "../onboarding/enums/onboardingStatus";
+import { useAdPersonalization } from "../onboarding/hooks/useAdPersonalization";
 import { useAdTrackingStatus } from "../onboarding/hooks/useAdTrackingStatus";
 import { useConsentStatus } from "../onboarding/hooks/useConsentStatus";
 import { useOnboardingStatus, type OnboardingStatusState } from "../onboarding/hooks/useOnboardingStatus";
@@ -15,6 +16,7 @@ export function StartupFlow(): ReactElement {
   const { onboardingStatus, finishOnboarding }: OnboardingStatusState = useOnboardingStatus();
   const consentStatus: ConsentStatus = useConsentStatus();
   const adTrackingStatus: AdTrackingStatus = useAdTrackingStatus();
+  useAdPersonalization();
   const isCheckingEntry: boolean =
     consentStatus === ConsentStatus.CHECKING || adTrackingStatus === AdTrackingStatus.CHECKING;
 

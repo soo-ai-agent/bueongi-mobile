@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import { Text, View } from "react-native";
 import { AdBannerLabel, AdBannerStatus } from "../../enums/ads";
 import { useAdBanner, type AdBannerState } from "../../hooks/useAdBanner";
-import { AD_REQUEST_OPTIONS } from "../../lib/ads/adRequest";
+import { adRequestOptions } from "../../lib/ads/adRequest";
 import type { AdMobModule } from "../../lib/ads/admob";
 import { styles } from "./AdBanner.styles";
 
@@ -33,7 +33,7 @@ export function AdBanner(): ReactElement | null {
             <BannerAd
               unitId={banner.adUnitId}
               size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER}
-              requestOptions={AD_REQUEST_OPTIONS}
+              requestOptions={adRequestOptions()}
               onAdLoaded={banner.markLoaded}
               onAdFailedToLoad={banner.markLoadFailed}
             />
