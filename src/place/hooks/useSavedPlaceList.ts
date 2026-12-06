@@ -2,11 +2,13 @@ import { useCallback, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import { notify } from "../../common/lib/notify";
 import { PlaceResultMessages, SavedPlacesLoadStatus } from "../enums/place";
+import { isRegistered } from "../lib/savedPlace";
 import { loadSavedPlaces } from "../services/savedPlaces";
 import type { SavedPlace } from "../types/place";
 
 export interface SavedPlaceList {
   savedPlaces: SavedPlace[];
+  registeredPlaces: SavedPlace[];
   isLoaded: boolean;
   replaceSavedPlaces: (savedPlaces: SavedPlace[]) => void;
 }
@@ -41,5 +43,5 @@ export function useSavedPlaceList(): SavedPlaceList {
     }, [replaceSavedPlaces]),
   );
 
-  return { savedPlaces, isLoaded, replaceSavedPlaces };
+  return { savedPlaces, registeredPlaces: savedPlaces.filter(isRegistered), isLoaded, replaceSavedPlaces };
 }

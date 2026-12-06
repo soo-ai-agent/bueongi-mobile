@@ -4,31 +4,28 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { colors } from "../../common/lib/theme";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
+import type { NativeDestination } from "../../common/types/types";
 import { PlaceResults } from "../components/PlaceResults";
 import { PlaceSearchLabel } from "../enums/placeSearch";
-import { usePlaceSearchScreen, type PlaceSearchScreenState } from "../hooks/usePlaceSearchScreen";
+import { usePlaceKeyword, type PlaceKeyword } from "../hooks/usePlaceKeyword";
+import { usePlaceSearch, type PlaceSearch } from "../hooks/usePlaceSearch";
+import { usePlaceSelection } from "../hooks/usePlaceSelection";
+import { useRecentDestinations } from "../hooks/useRecentDestinations";
+import { placeSearchModeViewOf } from "../services/placeSearch";
+import type { PlaceSearchModeView } from "../types/place";
 import { styles } from "./PlaceSearchScreen.styles";
 
 type Props = NativeStackScreenProps<RootStackParamList, "PlaceSearch">;
 
 export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
   const goBack = (): void => navigation.goBack();
-  const {
-    keyword,
-    changeKeyword,
-    clearKeyword,
-    submitKeyword,
-    canClearKeyword,
-    trimmedKeyword,
-    placeholder,
-    saveLabel,
-    isSavingPlace,
-    recents,
-    results,
-    searchStatus,
-    retry,
-    selectPlace,
-  }: PlaceSearchScreenState = usePlaceSearchScreen(route.params, {
+  const { placeholder, saveLabel, isSavingPlace, initialKeyword }: PlaceSearchModeView =
+    placeSearchModeViewOf(route.params);
+  const { keyword, trimmedKeyword, canClearKeyword, changeKeyword, clearKeyword }: PlaceKeyword =
+    usePlaceKeyword(initialKeyword);
+  const { results, searchStatus, retry, searchNow }: PlaceSearch = usePlaceSearch(trimmedKeyword);
+  const recents: NativeDestination[] = useRecentDestinations();
+  const selectPlace: (place: NativeDestination) => Promise<void> = usePlaceSelection(route.params, {
     goToRouteComparisonWithOrigin: (origin) =>
       navigation.navigate("RouteComparison", { origin }, { merge: true, pop: true }),
     goToConfirmLocation: (destination, origin) => navigation.navigate("ConfirmLocation", { destination, origin }),
@@ -53,7 +50,7 @@ export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
             placeholderTextColor={colors.textDim}
             value={keyword}
             onChangeText={changeKeyword}
-            onSubmitEditing={submitKeyword}
+            onSubmitEditing={searchNow}
             returnKeyType="search"
             style={styles.searchInput}
           />
