@@ -1,5 +1,7 @@
 import type { ReactElement } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
+import type { PressableStateCallbackType } from "react-native";
+import type { MapMarkerType } from "../../common/enums/map";
 import { Icon } from "../../common/components/Icon";
 import { IconName } from "../../common/enums/icon";
 import { colors } from "../../common/lib/theme";
@@ -10,9 +12,11 @@ import { styles } from "./SafetySpotChips.styles";
 
 interface Props {
   data: SafetySpotChipsData;
+  onPressChip: (type: MapMarkerType) => void;
 }
 
 const CHIP_ICON_SIZE: number = 13;
+const CHIP_HIT_SLOP: number = 6;
 const NOTICE_ICON_SIZE: number = 16;
 const NOTICE_ICON: ReactElement = <Icon name={IconName.INFO} size={NOTICE_ICON_SIZE} color={colors.amberLight} />;
 
@@ -20,21 +24,31 @@ function chipLabelOf(chip: SafetySpotChip): string {
   return `${chip.label} ${chip.isUnknown ? NavigationLabel.CHIP_UNKNOWN_LABEL : chip.countText}`;
 }
 
-export function SafetySpotChips({ data }: Props): ReactElement {
-  const chipViews: ReactElement[] = data.chips.map((chip: SafetySpotChip): ReactElement => (
-    <View
-      key={chip.type} style={chip.isUnknown ? styles.chipUnknown : styles.chip} accessible
-      accessibilityLabel={chipLabelOf(chip)}
-    >
-      <View style={chip.isUnknown ? styles.iconUnknown : [SPOT_LOOKS[chip.type].circle, styles.icon]}>
-        <Icon
-          name={SPOT_LOOKS[chip.type].icon} size={CHIP_ICON_SIZE}
-          color={chip.isUnknown ? colors.textMuted : colors.primaryDeep}
-        />
-      </View>
-      <Text style={chip.isUnknown ? styles.textUnknown : styles.text}>{`${chip.label} ${chip.countText}`}</Text>
-    </View>
-  ));
+export function SafetySpotChips({ data, onPressChip }: Props): ReactElement {
+  const chipViews: ReactElement[] = data.chips.map((chip: SafetySpotChip): ReactElement => {
+    if (chip.isUnknown) {
+      return (
+        <View key={chip.type} style={styles.chipUnknown} accessible accessibilityLabel={chipLabelOf(chip)}>
+          <View style={styles.iconUnknown}>
+            <Icon name={SPOT_LOOKS[chip.type].icon} size={CHIP_ICON_SIZE} color={colors.textMuted} />
+          </View>
+          <Text style={styles.textUnknown}>{`${chip.label} ${chip.countText}`}</Text>
+        </View>
+      );
+    }
+    return (
+      <Pressable
+        key={chip.type} onPress={() => onPressChip(chip.type)} hitSlop={CHIP_HIT_SLOP} accessibilityRole="button"
+        accessibilityLabel={chipLabelOf(chip)}
+        style={({ pressed }: PressableStateCallbackType) => [styles.chip, pressed ? styles.pressed : null]}
+      >
+        <View style={[SPOT_LOOKS[chip.type].circle, styles.icon]}>
+          <Icon name={SPOT_LOOKS[chip.type].icon} size={CHIP_ICON_SIZE} color={colors.primaryDeep} />
+        </View>
+        <Text style={styles.text}>{`${chip.label} ${chip.countText}`}</Text>
+      </Pressable>
+    );
+  });
 
   return (
     <View style={styles.root} pointerEvents="box-none">

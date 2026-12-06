@@ -14,6 +14,7 @@ export const styles = StyleSheet.create({
   location: { gap: spacing(1), padding: spacing(4), backgroundColor: colors.panelInner, borderRadius: radius.md },
   locationLabel: { color: colors.textDim, fontSize: fontSize.small, ...font.semibold },
   locationText: { color: colors.text, fontSize: fontSize.button, lineHeight: 24, ...font.bold },
+  locationAway: { color: colors.textDim, ...font.regular, fontSize: fontSize.small },
   shareNotice: { flexDirection: "row", alignItems: "center", gap: spacing(2) },
   shareDot: { width: 8, height: 8, borderRadius: radius.full, backgroundColor: colors.successSoft },
   shareText: { flex: 1, color: colors.textLight, ...font.regular, fontSize: fontSize.body, lineHeight: 22 },
