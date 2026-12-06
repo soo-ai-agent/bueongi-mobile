@@ -68,7 +68,7 @@ description: >-
   않는다. enum 은 실행 중에도 있는 값이므로, 멤버를 값으로 쓰면 일반 `import` 로 가져온다.
 
 ```ts
-import { StartupState } from "../enums/startup";
+import { GpsRegion } from "../enums/startup";
 import type { StartupResult } from "../types/startup";
 ```
 

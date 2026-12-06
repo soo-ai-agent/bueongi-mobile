@@ -93,14 +93,16 @@ if (appInfo.status === AppInfoStatus.SUCCESS) {
   난다.
 
 ```ts
-function messageOf(state: StartupState): string {
-  switch (state) {
-    case StartupState.CONNECTING_SERVER:
+function messageOf(status: AppInfoStatus): string {
+  switch (status) {
+    case AppInfoStatus.LOADING:
       return "서버에 연결하고 있어요";
-    case StartupState.CHECKING_LOCATION:
-      return "현재 위치를 확인하고 있어요";
+    case AppInfoStatus.FAILED:
+      return "서버에 연결할 수 없어요";
+    case AppInfoStatus.SUCCESS:
+      return "";
     default: {
-      const unhandled: never = state;
+      const unhandled: never = status;
       return unhandled;
     }
   }

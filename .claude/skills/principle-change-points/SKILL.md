@@ -116,19 +116,18 @@ enum 이나 판별 유니온에 새 값이 생겼을 때 빠뜨린 분기가 컴
 `default` 나 기본값으로 조용히 넘기거나 `===` 를 나열하면 새 종류가 늘 때마다 버그가 숨는다.
 
 ```ts
-// 피할 형태 - StartupState 에 새 값이 생기면 조용히 false 가 된다
-function isBlocked(state: StartupState): boolean {
-  return state === StartupState.OUTSIDE_KOREA || state === StartupState.UPDATE_REQUIRED;
+// 피할 형태 - GpsRegion 에 새 값이 생기면 조용히 false 가 된다
+function isLocated(gpsRegion: GpsRegion): boolean {
+  return gpsRegion === GpsRegion.KOREA || gpsRegion === GpsRegion.OUTSIDE_KOREA;
 }
 
 // 이렇게 쓴다 - 새 값이 생기면 이 표에서 컴파일이 멈춘다
-const IS_BLOCKED: Record<StartupState, boolean> = {
-  [StartupState.CONNECTING_SERVER]: false,
-  [StartupState.CHECKING_LOCATION]: false,
-  [StartupState.PASSED]: false,
-  [StartupState.SERVER_FAILED]: false,
-  [StartupState.OUTSIDE_KOREA]: true,
-  [StartupState.UPDATE_REQUIRED]: true,
+const IS_LOCATED: Record<GpsRegion, boolean> = {
+  [GpsRegion.CHECKING]: false,
+  [GpsRegion.KOREA]: true,
+  [GpsRegion.OUTSIDE_KOREA]: true,
+  [GpsRegion.UNKNOWN]: false,
+  [GpsRegion.NO_PERMISSION]: false,
 };
 ```
 
