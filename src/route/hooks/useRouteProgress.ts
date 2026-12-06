@@ -5,10 +5,10 @@ import { pathLengthMeters, remainingPath } from "../lib/pathGeometry";
 import { buildNavigationMarkers, pickSafetySpotMarkers } from "../lib/navigationMarkers";
 import {
   computeRouteRemaining, guideToNextStep, remainingDisplayOf, remainingDistanceText, remainingMinutes,
-  routeEtaMinutes, stepIndexAtProgress, stepPathIndexes, sumSteps, walkingMinutesOf
+  routeEtaMinutes, stepIndexAtProgress, stepPathIndexes, sumSteps
 } from "../services/routeProgress";
 import type { RouteRemaining, StepGuide } from "../services/routeProgress";
-import { expectedArrivalAt } from "../services/lateArrival";
+import { arrivalDueAtMsOf } from "../services/lateArrival";
 import type { RemainingDisplay } from "../types/navigation";
 import { useNavigationGps } from "./useNavigationGps";
 import type { NavigationGps } from "./useNavigationGps";
@@ -27,7 +27,7 @@ export interface RouteProgress {
   routeTotal: RouteRemaining;
   remaining: RouteRemaining;
   initialEtaMinutes: number;
-  arrivalDueAt: number;
+  arrivalDueAtMs: number;
   minutesLeft: number;
   remainingDisplay: RemainingDisplay;
   guide: StepGuide;
@@ -40,11 +40,11 @@ export function useRouteProgress(
 ): RouteProgress {
   const [routeOption, setRouteOption] = useState<RouteOption>(initialRoute);
   const [routeOrigin, setRouteOrigin] = useState<LatLng>(origin);
-  const [initialEtaMinutes] = useState<number>(
-    () => routeEtaMinutes(initialRoute, walkingMinutesOf(pathLengthMeters(initialRoute.path))),
-  );
+  const [initialEtaMinutes] = useState<number>(() => routeEtaMinutes(initialRoute));
   const [countdownMinutes, setCountdownMinutes] = useState<number>(initialEtaMinutes);
-  const [arrivalDueAt, setArrivalDueAt] = useState<number>(() => expectedArrivalAt(Date.now(), initialEtaMinutes));
+  const [arrivalDueAtMs, setArrivalDueAtMs] = useState<number>(
+    () => arrivalDueAtMsOf(Date.now(), initialEtaMinutes),
+  );
   const [hasRerouteFailed, setHasRerouteFailed] = useState<boolean>(false);
   const [pathProgressIndex, setPathProgressIndex] = useState<number>(0);
   const { steps, path: routePath }: RouteOption = routeOption;
@@ -59,9 +59,9 @@ export function useRouteProgress(
       setRouteOption(next);
       setRouteOrigin(current);
       setPathProgressIndex(0);
-      const nextEtaMinutes: number = routeEtaMinutes(next, countdownMinutes);
+      const nextEtaMinutes: number = routeEtaMinutes(next);
       setCountdownMinutes(nextEtaMinutes);
-      setArrivalDueAt(expectedArrivalAt(Date.now(), nextEtaMinutes));
+      setArrivalDueAtMs(arrivalDueAtMsOf(Date.now(), nextEtaMinutes));
     },
     onRerouteFailed: () => {
       setHasRerouteFailed(true);
@@ -119,7 +119,7 @@ export function useRouteProgress(
   return {
     routeOption, safetySpotMarkers, mapMarkers, hasRerouteFailed, livePosition, displayPath, routeTotal, remaining,
     initialEtaMinutes,
-    arrivalDueAt,
+    arrivalDueAtMs,
     minutesLeft,
     remainingDisplay: remainingDisplayOf(minutesLeft, distanceText),
     guide: guideToNextStep(steps, currentStepIndex, livePosition),

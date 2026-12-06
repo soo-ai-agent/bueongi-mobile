@@ -15,6 +15,7 @@ const LAT_DEGREES_PER_METER: number = 1 / 111_320;
 const LNG_DEGREES_PER_METER: number = 1 / (111_320 * Math.cos((START.lat * Math.PI) / 180));
 const PATH_POINT_GAP_METERS: number = 50;
 const STRAIGHT_PATH_METERS: number = 600;
+const REROUTE_ETA_GAP_MS: number = (30 - 9) * 60_000;
 const GPS_INFO: LocationInfo = { accuracy: 10, speed: 1.2 };
 
 function northOfStart(meters: number, eastMeters: number = 0): LatLng {
@@ -102,5 +103,31 @@ describe("길 안내 진행", () => {
     moveTo(northOfStart(300));
 
     expect(progress.guide.text).toBe("도착");
+  });
+
+  it("재탐색 실패 안내는 경로 위 위치가 두 번 이어져야 사라진다", async () => {
+    moveTo(northOfStart(400, 100));
+    await act(async () => {
+      locationHandler.onFix(northOfStart(405, 100), GPS_INFO);
+    });
+    expect(progress.hasRerouteFailed).toBe(true);
+
+    moveTo(northOfStart(410));
+    expect(progress.hasRerouteFailed).toBe(true);
+
+    moveTo(northOfStart(420));
+    expect(progress.hasRerouteFailed).toBe(false);
+  });
+
+  it("재탐색되면 도착 예정 시각이 새 경로의 소요 시간(30분)만큼 뒤로 밀린다", async () => {
+    const initialDueAtMs: number = progress.arrivalDueAtMs;
+    jest.mocked(searchSafeRoutes).mockResolvedValue([{ ...STRAIGHT_ROUTE, time: "30분", steps: [] }]);
+
+    moveTo(northOfStart(400, 100));
+    await act(async () => {
+      locationHandler.onFix(northOfStart(405, 100), GPS_INFO);
+    });
+
+    expect(progress.arrivalDueAtMs - initialDueAtMs).toBeGreaterThanOrEqual(REROUTE_ETA_GAP_MS);
   });
 });

@@ -1,4 +1,5 @@
 import { SafetyItemName } from "../../common/enums/route";
+import { unscoredItemsNoticeOf } from "../enums/routeDetail";
 import { SafetyFacilityLabel } from "../enums/safetyFacility";
 
 const ITEM_LABELS: Record<SafetyItemName, SafetyFacilityLabel> = {
@@ -18,5 +19,5 @@ export function buildUnscoredItemsNotice(unscoredItems: SafetyItemName[]): strin
   for (const item of unscoredItems) {
     labels.push(ITEM_LABELS[item]);
   }
-  return `이 지역은 ${labels.join("·")} 위치가 공공 데이터로 제공되지 않아, 나머지 시설만 안전 점수에 반영됐어요.`;
+  return unscoredItemsNoticeOf(labels);
 }

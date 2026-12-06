@@ -25,17 +25,15 @@ export function useArrivalDetection({
   const nearbySampleCountRef: RefObject<number> = useRef<number>(0);
   const onArrivedRef: RefObject<() => void> = useRef<() => void>(onArrived);
   onArrivedRef.current = onArrived;
-  const endShareSessionRef: RefObject<() => void> = useRef<() => void>(endShareSession);
-  endShareSessionRef.current = endShareSession;
 
   const handleArrived: () => void = useCallback((): void => {
     if (hasArrivedRef.current) {
       return;
     }
     hasArrivedRef.current = true;
-    endShareSessionRef.current();
+    endShareSession();
     onArrivedRef.current();
-  }, []);
+  }, [endShareSession]);
 
   const confirmArrived: () => void = useCallback((): void => {
     void notify.confirm({

@@ -8,9 +8,9 @@ import { KakaoMapView } from "../../map/components/KakaoMapView";
 import { MapBackButton } from "../components/MapBackButton";
 import { RouteSafetySpotSummary } from "../components/RouteSafetySpotSummary";
 import { styles } from "./RouteDetailScreen.styles";
-import { endpointsOf } from "../enums/routeComparison";
 import { ROUTE_DETAIL_MAP_LEVEL, RouteDetailLabel } from "../enums/routeDetail";
 import { RouteScoreLabel, scorePointsOf } from "../enums/routeScore";
+import { RouteTextSymbol } from "../enums/routeText";
 import { useRouteDetail } from "../hooks/useRouteDetail";
 import type { RouteDetail } from "../hooks/useRouteDetail";
 
@@ -20,8 +20,8 @@ type Props = NativeStackScreenProps<RootStackParamList, "RouteDetail">;
 
 export function RouteDetailScreen({ navigation, route }: Props): ReactElement {
   const {
-    insets, sheetHeight, measureSheet, markerCard, option, origin, originName, destination, mapMarkers,
-    hasScore, safetySpotSummary, startNavigation
+    insets, sheetHeight, measureSheet, markerCard, option, origin, endpoints, mapMarkers, hasScore,
+    safetySpotSummary, startNavigation
   }: RouteDetail = useRouteDetail(route.params, (selected) => navigation.navigate("Navigation", selected));
 
   return (
@@ -55,12 +55,12 @@ export function RouteDetailScreen({ navigation, route }: Props): ReactElement {
             contentContainerStyle={styles.sheetContent}
             showsVerticalScrollIndicator={false}
           >
-            <Text style={styles.endpointText} numberOfLines={1}>{endpointsOf(originName, destination.name)}</Text>
+            <Text style={styles.endpointText} numberOfLines={1}>{endpoints}</Text>
 
             <View style={styles.titleRow}>
               <Text style={styles.routeName}>{option.name}</Text>
               <Text style={styles.routeMeta}>
-                <Text style={styles.routeTime}>{option.time}</Text> · {option.dist}
+                <Text style={styles.routeTime}>{option.time}</Text>{RouteTextSymbol.SEPARATOR}{option.dist}
               </Text>
             </View>
 

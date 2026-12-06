@@ -1,4 +1,4 @@
-import type { SafetySpotCount } from "../services/safetySpotCounts";
+import type { SafetySpotCount } from "./safetySpot";
 
 export interface SafetySpotSummary {
   counts: SafetySpotCount[];

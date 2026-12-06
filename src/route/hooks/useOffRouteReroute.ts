@@ -1,15 +1,14 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import type { RefObject } from "react";
 import type { LatLng, NativeDestination, RouteOption } from "../../common/types/types";
 import { findClosestPointOnPath } from "../lib/pathGeometry";
 import type { ClosestPointOnPath } from "../lib/pathGeometry";
-import { pickRerouteRoute } from "../services/routeProgress";
+import { isOffRoute, pickRerouteRoute } from "../services/routeProgress";
 import { searchSafeRoutes } from "../services/safeRoutes";
 import { RouteType } from "../../common/enums/route";
 import type { LocationInfo } from "../../common/lib/userLocationManager";
 
-const OFF_ROUTE_METERS: number = 40;
-const OFF_ROUTE_CONFIRM_SAMPLES: number = 2;
+const ROUTE_CONFIRM_SAMPLES: number = 2;
 const REROUTE_COOLDOWN_MS: number = 20_000;
 
 interface OffRouteRerouteParams {
@@ -28,21 +27,38 @@ export function useOffRouteReroute(params: OffRouteRerouteParams): OffRouteRerou
     destination, routePath, currentType, onRerouted, onRerouteFailed, onBackOnRoute
   }: OffRouteRerouteParams = params;
   const offRouteSampleCountRef: RefObject<number> = useRef<number>(0);
+  const onRouteSampleCountRef: RefObject<number> = useRef<number>(0);
   const isRequestingRef: RefObject<boolean> = useRef<boolean>(false);
   const lastRequestAtRef: RefObject<number> = useRef<number>(0);
+  const abortRef: RefObject<AbortController> = useRef<AbortController>(new AbortController());
+
+  useEffect(() => {
+    const controller: AbortController = new AbortController();
+    abortRef.current = controller;
+    return () => controller.abort();
+  }, []);
+
+  const failIfStillOffRoute = (): void => {
+    if (onRouteSampleCountRef.current === 0) {
+      onRerouteFailed();
+    }
+  };
 
   const requestNewRoute = async (current: LatLng): Promise<void> => {
+    const signal: AbortSignal = abortRef.current.signal;
     isRequestingRef.current = true;
     try {
-      const routes: RouteOption[] = await searchSafeRoutes(current, destination, { reroute: true });
+      const routes: RouteOption[] = await searchSafeRoutes(current, destination, { reroute: true, signal });
       const next: RouteOption | undefined = pickRerouteRoute(routes, currentType);
       if (next) {
         onRerouted(next, current);
       } else {
-        onRerouteFailed();
+        failIfStillOffRoute();
       }
     } catch {
-      onRerouteFailed();
+      if (!signal.aborted) {
+        failIfStillOffRoute();
+      }
     } finally {
       offRouteSampleCountRef.current = 0;
       lastRequestAtRef.current = Date.now();
@@ -61,15 +77,18 @@ export function useOffRouteReroute(params: OffRouteRerouteParams): OffRouteRerou
       return;
     }
 
-    const allowedMeters: number = Math.max(OFF_ROUTE_METERS, info.accuracy);
-    if (closestPoint.distanceMeters <= allowedMeters) {
+    if (!isOffRoute(closestPoint.distanceMeters, info.accuracy)) {
       offRouteSampleCountRef.current = 0;
-      onBackOnRoute();
+      onRouteSampleCountRef.current += 1;
+      if (onRouteSampleCountRef.current >= ROUTE_CONFIRM_SAMPLES) {
+        onBackOnRoute();
+      }
       return;
     }
 
+    onRouteSampleCountRef.current = 0;
     offRouteSampleCountRef.current += 1;
-    if (offRouteSampleCountRef.current < OFF_ROUTE_CONFIRM_SAMPLES) {
+    if (offRouteSampleCountRef.current < ROUTE_CONFIRM_SAMPLES) {
       return;
     }
     if (isRequestingRef.current) {

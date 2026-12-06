@@ -4,7 +4,7 @@ export enum OriginStatus {
   FAILED = "FAILED",
 }
 
-export enum OriginLabels {
+export enum OriginLabel {
   GPS = "현재 위치",
   NOT_READY = "출발지 미확인",
 }

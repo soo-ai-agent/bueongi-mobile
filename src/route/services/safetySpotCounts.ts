@@ -1,12 +1,7 @@
 import { MapMarkerType } from "../../common/enums/map";
 import { SafetyFacilityLabel } from "../enums/safetyFacility";
 import type { RouteMarker } from "../../common/types/types";
-
-export interface SafetySpotCount {
-  type: MapMarkerType;
-  label: string;
-  count: number;
-}
+import type { SafetySpotCount } from "../types/safetySpot";
 
 const COUNTED: { type: MapMarkerType; label: string }[] = [
   { type: MapMarkerType.CCTV, label: SafetyFacilityLabel.CCTV },

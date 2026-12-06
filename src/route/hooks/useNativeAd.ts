@@ -1,60 +1,64 @@
 import { useEffect, useState } from "react";
 import type { NativeAd } from "react-native-google-mobile-ads";
+import { AD_REQUEST_OPTIONS } from "../../common/lib/ads/adRequest";
 import { getAdMob } from "../../common/lib/ads/admob";
 import type { AdMobModule } from "../../common/lib/ads/admob";
 import { pickAdUnitId } from "../../common/lib/ads/adUnit";
+import { ADMOB_NATIVE_ID } from "../../common/lib/config";
 import { NativeAdStatus } from "../enums/nativeAd";
-
-type NativeAdLoad =
-  | { status: NativeAdStatus.UNAVAILABLE }
-  | { status: NativeAdStatus.LOADING }
-  | { status: NativeAdStatus.LOADED; nativeAd: NativeAd };
 
 export type NativeAdState =
   | { status: NativeAdStatus.UNAVAILABLE }
   | { status: NativeAdStatus.LOADING }
   | { status: NativeAdStatus.LOADED; nativeAd: NativeAd; admob: AdMobModule };
 
-const UNAVAILABLE: { status: NativeAdStatus.UNAVAILABLE } = { status: NativeAdStatus.UNAVAILABLE };
-const LOADING: { status: NativeAdStatus.LOADING } = { status: NativeAdStatus.LOADING };
+type NativeAdSource = { isAvailable: true; admob: AdMobModule; adUnitId: string } | { isAvailable: false };
 
-export function useNativeAd(admobNativeId: string): NativeAdState {
+const UNAVAILABLE: NativeAdState = { status: NativeAdStatus.UNAVAILABLE };
+const LOADING: NativeAdState = { status: NativeAdStatus.LOADING };
+
+function findNativeAdSource(): NativeAdSource {
   const admob: AdMobModule | undefined = getAdMob();
-  const adUnitId: string = admob ? pickAdUnitId(admobNativeId, admob.TestIds.NATIVE) : "";
-  const [load, setLoad] = useState<NativeAdLoad>(LOADING);
+  if (!admob) {
+    return { isAvailable: false };
+  }
+  const adUnitId: string = pickAdUnitId(ADMOB_NATIVE_ID, admob.TestIds.NATIVE);
+  if (adUnitId === "") {
+    return { isAvailable: false };
+  }
+  return { isAvailable: true, admob, adUnitId };
+}
+
+export function useNativeAd(): NativeAdState {
+  const [source] = useState<NativeAdSource>(findNativeAdSource);
+  const [ad, setAd] = useState<NativeAdState>(source.isAvailable ? LOADING : UNAVAILABLE);
 
   useEffect(() => {
-    if (!admob || adUnitId === "") {
+    if (!source.isAvailable) {
       return;
     }
+    const { admob, adUnitId }: { admob: AdMobModule; adUnitId: string } = source;
     let isCancelled: boolean = false;
     let destroyAd: () => void = (): void => {};
-    admob.NativeAd.createForAdRequest(adUnitId, { requestNonPersonalizedAdsOnly: true })
+    admob.NativeAd.createForAdRequest(adUnitId, AD_REQUEST_OPTIONS)
       .then((nativeAd) => {
         if (isCancelled) {
           nativeAd.destroy();
           return;
         }
         destroyAd = (): void => nativeAd.destroy();
-        setLoad({ status: NativeAdStatus.LOADED, nativeAd });
+        setAd({ status: NativeAdStatus.LOADED, nativeAd, admob });
       })
       .catch(() => {
         if (!isCancelled) {
-          setLoad(UNAVAILABLE);
+          setAd(UNAVAILABLE);
         }
       });
     return () => {
       isCancelled = true;
       destroyAd();
-      setLoad(LOADING);
     };
-  }, [admob, adUnitId]);
+  }, [source]);
 
-  if (!admob || adUnitId === "" || load.status === NativeAdStatus.UNAVAILABLE) {
-    return UNAVAILABLE;
-  }
-  if (load.status === NativeAdStatus.LOADING) {
-    return LOADING;
-  }
-  return { status: NativeAdStatus.LOADED, nativeAd: load.nativeAd, admob };
+  return ad;
 }

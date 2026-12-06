@@ -29,7 +29,7 @@ describe("도착 화면 네이티브 광고 카드", () => {
     jest.mocked(admob.NativeAd.createForAdRequest).mockReturnValue(new Promise<never>((): void => {}));
 
     act(() => {
-      tree = create(<NativeAdCard admobNativeId="" />);
+      tree = create(<NativeAdCard />);
     });
 
     expect(tree?.toJSON()).not.toBeNull();
@@ -39,7 +39,7 @@ describe("도착 화면 네이티브 광고 카드", () => {
     jest.mocked(admob.NativeAd.createForAdRequest).mockRejectedValue(new Error("no fill"));
 
     await act(async () => {
-      tree = create(<NativeAdCard admobNativeId="" />);
+      tree = create(<NativeAdCard />);
     });
 
     expect(tree?.toJSON()).toBeNull();

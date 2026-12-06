@@ -3,8 +3,7 @@ const UNNAMED_DESTINATION: string = "목적지";
 
 export function composeLateArrivalMessage(destinationName: string, shareUrl: string): string {
   const where: string = destinationName.trim() || UNNAMED_DESTINATION;
-  const text: string =
-    `${MESSAGE_HEADER} ${where} 도착 예정 시간이 지났어요. 아직 이동 중이니 위치를 확인해 주세요.`;
+  const text: string = `${MESSAGE_HEADER} ${where} 도착 예정 시간이 지났어요. 아직 이동 중이니 위치를 확인해 주세요.`;
   const url: string = shareUrl.trim();
   if (!url) {
     return text;

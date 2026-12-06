@@ -4,12 +4,14 @@ import { useArrivalDetection } from "../../../src/route/hooks/useArrivalDetectio
 
 const DESTINATION: LatLng = { lat: 37.4979, lng: 127.0276 };
 
+const endShareSession = (): void => {};
+
 let tree: ReactTestRenderer | undefined;
 let arrivedCalls: number = 0;
 
 function Host({ livePosition }: { livePosition: LatLng }): null {
   useArrivalDetection({
-    livePosition, destination: DESTINATION, endShareSession: () => {},
+    livePosition, destination: DESTINATION, endShareSession,
     onArrived: () => {
       arrivedCalls += 1;
     },

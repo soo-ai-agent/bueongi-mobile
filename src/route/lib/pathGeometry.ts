@@ -58,9 +58,7 @@ function findClosestPointOnNonEmptyPath(path: LatLng[], current: LatLng, fromInd
   }
 
   const start: number = Math.min(Math.max(0, fromIndex), path.length - 2);
-  let best: ClosestPointOnPath = {
-    segmentIndex: start, point: path[start], distanceMeters: Infinity
-  };
+  let best: ClosestPointOnPath = { segmentIndex: start, point: path[start], distanceMeters: Infinity };
   let scannedMeters: number = 0;
   for (let i: number = start; i < path.length - 1; i += 1) {
     const segmentStart: MetersOffset = toMetersFromCurrent(path[i]);

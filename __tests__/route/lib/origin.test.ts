@@ -1,6 +1,6 @@
 import { OriginSource } from "../../../src/common/enums/route";
 import type { CarriedOrigin, RouteOrigin } from "../../../src/common/types/types";
-import { OriginLabels, OriginStatus } from "../../../src/route/enums/origin";
+import { OriginLabel, OriginStatus } from "../../../src/route/enums/origin";
 import { originLabelOf, originNameOf, pickOriginState, toCarriedOrigin } from "../../../src/route/lib/origin";
 import type { OriginState } from "../../../src/route/types/origin";
 
@@ -26,7 +26,7 @@ describe("출발지 상태 고르기", () => {
 
 describe("출발지 이름", () => {
   it("GPS 출발지는 현재 위치라고 부른다", () => {
-    expect(originNameOf(GPS_ORIGIN)).toBe(OriginLabels.GPS);
+    expect(originNameOf(GPS_ORIGIN)).toBe(OriginLabel.GPS);
   });
 
   it("직접 고른 출발지는 고른 장소의 이름으로 부른다", () => {
@@ -38,8 +38,8 @@ describe("출발지 이름", () => {
   });
 
   it("출발지를 확인하는 중이거나 확인하지 못했으면 미확인이라고 보여 준다", () => {
-    expect(originLabelOf(LOCATING)).toBe(OriginLabels.NOT_READY);
-    expect(originLabelOf(FAILED)).toBe(OriginLabels.NOT_READY);
+    expect(originLabelOf(LOCATING)).toBe(OriginLabel.NOT_READY);
+    expect(originLabelOf(FAILED)).toBe(OriginLabel.NOT_READY);
   });
 });
 
