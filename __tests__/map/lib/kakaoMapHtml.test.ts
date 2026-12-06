@@ -5,7 +5,7 @@ import { buildKakaoMapHtml } from "../../../src/map/lib/kakaoMapHtml";
 import { MapMarkerType } from "../../../src/common/enums/map";
 import { positionMarker } from "../../../src/common/lib/mapMarker";
 import { parseMapMessage } from "../../../src/map/lib/mapWebViewMessage";
-import { MapWebViewMessageType, MarkerCardLabel } from "../../../src/map/enums/map";
+import { MapWebViewMessageType, MarkerCardLabel, NO_MARKER_FOCUS } from "../../../src/map/enums/map";
 import type { MapRenderPayload, MapWebViewMessage } from "../../../src/map/types/map";
 import type { MapMarker } from "../../../src/common/types/map";
 import type { LatLng } from "../../../src/common/types/types";
@@ -39,6 +39,18 @@ interface FakeMapHandle {
   setLevel: (level: number) => void;
   getLevel: () => number;
   setBounds: () => void;
+  getCenter: () => FakeCenter;
+  panTo: (center: LatLng) => void;
+}
+
+interface FakeCenter {
+  getLat: () => number;
+  getLng: () => number;
+}
+
+interface FakeAddressResult {
+  road_address: { address_name: string } | null;
+  address: { address_name: string } | null;
 }
 
 interface FakeOverlayHandle {
@@ -54,6 +66,10 @@ const overlays: FakeOverlay[] = [];
 const polylines: FakePolyline[] = [];
 const posted: string[] = [];
 const centeredOn: LatLng[] = [];
+const pannedTo: LatLng[] = [];
+const geocoded: LatLng[] = [];
+let mapCenter: LatLng = { lat: 0, lng: 0 };
+let addressResults: FakeAddressResult[] = [];
 const mapListeners: Map<string, () => void> = new Map<string, () => void>();
 let currentLevel: number = 0;
 let lastSetLevel: number = 0;
@@ -78,11 +94,21 @@ function installFakeKakao(): void {
   mapListeners.clear();
   fitCount = 0;
   lastSetLevel = 0;
-  function FakeMap(_container: HTMLElement, options: { level: number }): FakeMapHandle {
+  pannedTo.length = 0;
+  geocoded.length = 0;
+  addressResults = [{ road_address: { address_name: "서울 강남구 테헤란로 1" }, address: { address_name: "역삼동 1" } }];
+  function FakeMap(_container: HTMLElement, options: { level: number; center: LatLng }): FakeMapHandle {
     currentLevel = options.level;
+    mapCenter = { lat: options.center.lat, lng: options.center.lng };
     return {
       setCenter: (center: LatLng) => {
         centeredOn.push(center);
+        mapCenter = { lat: center.lat, lng: center.lng };
+      },
+      getCenter: () => ({ getLat: () => mapCenter.lat, getLng: () => mapCenter.lng }),
+      panTo: (center: LatLng) => {
+        pannedTo.push(center);
+        mapCenter = { lat: center.lat, lng: center.lng };
       },
       setLevel: (level: number) => {
         lastSetLevel = level;
@@ -131,6 +157,17 @@ function installFakeKakao(): void {
         },
       },
       load: (ready: () => void) => ready(),
+      services: {
+        Status: { OK: "OK" },
+        Geocoder: function () {
+          return {
+            coord2Address: (lng: number, lat: number, done: (result: FakeAddressResult[], status: string) => void) => {
+              geocoded.push({ lat, lng });
+              done(addressResults, addressResults.length > 0 ? "OK" : "ZERO_RESULT");
+            },
+          };
+        },
+      },
     },
   };
 }
@@ -155,7 +192,8 @@ function payloadWithMe(overrides: Partial<MapRenderPayload> = {}): MapRenderPayl
   return {
     center: HERE, level: 3, isCurrentLocationMoving: true, shouldShowHeadingIndicator: true, path: [],
     markerCardTopInset: 0, markerCardBottomInset: 0, isMarkerCardDocked: false, fitPathBottomInset: 0,
-    currentLocationBubbleTitle: "", currentLocationBubbleText: "",
+    currentLocationBubbleTitle: "", currentLocationBubbleText: "", alternativeRoutes: [], selectedRouteLabel: "",
+    isCenterPickEnabled: false, isPositionAddressEnabled: false, focusedMarkerType: NO_MARKER_FOCUS,
     markers: [positionMarker(MapMarkerType.CURRENT_LOCATION, HERE)],
     ...overrides,
   };
@@ -586,5 +624,143 @@ describe("안심시설 카드", () => {
     window.__update(payloadWithMe({ markers: [ME, STORE], markerCardBottomInset: 62, isMarkerCardDocked: true }));
     expect(element("#poi-card").style.bottom).toBe("62px");
     expect(element("#poi-card").className).toContain("docked");
+  });
+});
+
+function postedOf(type: MapWebViewMessageType): MapWebViewMessage[] {
+  return posted.map(parseMapMessage).filter((message: MapWebViewMessage) => message.type === type);
+}
+
+describe("지도 가운데 고르기", () => {
+  it("켜면 처음 그릴 때 가운데 좌표와 도로명 주소를 알린다", () => {
+    window.__update(payloadWithMe({ isCenterPickEnabled: true }));
+
+    expect(postedOf(MapWebViewMessageType.CENTER_PICK)).toEqual([
+      { type: MapWebViewMessageType.CENTER_PICK, center: { ...HERE, address: "서울 강남구 테헤란로 1" } },
+    ]);
+  });
+
+  it("지도를 움직여 멈추면 새 가운데를 알리고, 같은 자리면 다시 알리지 않는다", () => {
+    window.__update(payloadWithMe({ isCenterPickEnabled: true }));
+    mapListeners.get("idle")?.();
+    expect(postedOf(MapWebViewMessageType.CENTER_PICK)).toHaveLength(1);
+
+    mapCenter = { lat: 37.5, lng: 127.03 };
+    mapListeners.get("idle")?.();
+    expect(postedOf(MapWebViewMessageType.CENTER_PICK)).toHaveLength(2);
+  });
+
+  it("도로명이 없으면 지번을, 변환에 실패하면 빈 주소를 알린다", () => {
+    addressResults = [{ road_address: null, address: { address_name: "역삼동 1" } }];
+    window.__update(payloadWithMe({ isCenterPickEnabled: true }));
+    addressResults = [];
+    mapCenter = { lat: 37.5, lng: 127.03 };
+    mapListeners.get("idle")?.();
+
+    const addresses: string[] = postedOf(MapWebViewMessageType.CENTER_PICK).map((message: MapWebViewMessage) =>
+      message.type === MapWebViewMessageType.CENTER_PICK ? message.center.address : "?");
+    expect(addresses).toEqual(["역삼동 1", ""]);
+  });
+
+  it("꺼져 있으면 주소를 묻지 않는다", () => {
+    window.__update(payloadWithMe());
+    mapListeners.get("idle")?.();
+
+    expect(geocoded).toHaveLength(0);
+  });
+});
+
+describe("현재 위치 주소", () => {
+  it("켜면 현재 위치의 주소를 알리고, 30m 넘게 움직였을 때만 다시 알린다", () => {
+    window.__update(payloadWithMe({ isPositionAddressEnabled: true }));
+    window.__update(payloadWithMe({
+      isPositionAddressEnabled: true,
+      markers: [positionMarker(MapMarkerType.CURRENT_LOCATION, { lat: HERE.lat + 0.0001, lng: HERE.lng })],
+    }));
+    expect(postedOf(MapWebViewMessageType.POSITION_ADDRESS)).toEqual([
+      { type: MapWebViewMessageType.POSITION_ADDRESS, address: "서울 강남구 테헤란로 1" },
+    ]);
+
+    window.__update(payloadWithMe({
+      isPositionAddressEnabled: true,
+      markers: [positionMarker(MapMarkerType.CURRENT_LOCATION, { lat: HERE.lat + 0.0005, lng: HERE.lng })],
+    }));
+    expect(postedOf(MapWebViewMessageType.POSITION_ADDRESS)).toHaveLength(2);
+  });
+});
+
+describe("다른 경로와 시간 배지", () => {
+  const SELECTED: LatLng[] = [HERE, { lat: 37.5001, lng: 127.0276 }];
+  const OTHER: LatLng[] = [HERE, { lat: 37.4981, lng: 127.0300 }, { lat: 37.5001, lng: 127.0300 }];
+
+  function badges(): HTMLElement[] {
+    return Array.from(document.querySelectorAll<HTMLElement>(".route-badge"));
+  }
+
+  it("고르지 않은 경로도 선으로 그리고 경로마다 배지를 붙인다 — 고른 경로 배지만 강조한다", () => {
+    window.__update(payloadWithMe({
+      markers: [], path: SELECTED, selectedRouteLabel: "14분",
+      alternativeRoutes: [{ id: "r2", path: OTHER, label: "13분" }],
+    }));
+
+    expect(polylines.some((line: FakePolyline) => line.points.length === OTHER.length)).toBe(true);
+    expect(badges().map((badge: HTMLElement) => `${badge.textContent}:${badge.className}`)).toEqual([
+      "13분:route-badge", "14분:route-badge selected",
+    ]);
+  });
+
+  it("배지는 경로 길이의 가운데에 놓는다", () => {
+    window.__update(payloadWithMe({ markers: [], path: SELECTED, selectedRouteLabel: "14분" }));
+
+    const badge: FakeOverlay | undefined = overlays.find((overlay: FakeOverlay) =>
+      overlay.isAttached && overlay.content.className === "route-badge selected");
+    expect(badge?.lat).toBeCloseTo((SELECTED[0].lat + SELECTED[1].lat) / 2, 6);
+  });
+
+  it("배지 글자가 없으면 배지를 붙이지 않는다", () => {
+    window.__update(payloadWithMe({ markers: [], path: SELECTED }));
+
+    expect(badges()).toHaveLength(0);
+  });
+});
+
+describe("칩으로 시설 고르기", () => {
+  const ME: MapMarker = positionMarker(MapMarkerType.CURRENT_LOCATION, HERE);
+  const NEAR: MapMarker = { ...positionMarker(MapMarkerType.CCTV, { lat: 37.4985, lng: 127.0276 }), name: "가까운" };
+  const FAR: MapMarker = { ...positionMarker(MapMarkerType.CCTV, { lat: 37.5020, lng: 127.0276 }), name: "먼" };
+
+  function isCardVisible(): boolean {
+    return document.querySelector("#poi-card")?.className.includes("visible") ?? false;
+  }
+
+  it("그 종류에서 현재 위치와 가장 가까운 시설을 고르고 지도를 그쪽으로 옮긴다", () => {
+    window.__update(payloadWithMe({
+      markers: [ME, FAR, NEAR], focusedMarkerType: { type: MapMarkerType.CCTV, requestId: 1 },
+    }));
+
+    expect(isCardVisible()).toBe(true);
+    expect(pannedTo).toHaveLength(1);
+    expect(pannedTo[0].lat).toBe(NEAR.lat);
+  });
+
+  it("같은 요청으로는 다시 고르지 않고, 요청 번호가 바뀌면 다시 고른다", () => {
+    const focused: MapRenderPayload = payloadWithMe({
+      markers: [ME, FAR, NEAR], focusedMarkerType: { type: MapMarkerType.CCTV, requestId: 1 },
+    });
+    window.__update(focused);
+    window.__update(focused);
+    expect(pannedTo).toHaveLength(1);
+
+    window.__update({ ...focused, focusedMarkerType: { type: MapMarkerType.CCTV, requestId: 2 } });
+    expect(pannedTo).toHaveLength(2);
+  });
+
+  it("그 종류 시설이 없으면 아무것도 고르지 않는다", () => {
+    window.__update(payloadWithMe({
+      markers: [ME, NEAR], focusedMarkerType: { type: MapMarkerType.STORE, requestId: 1 },
+    }));
+
+    expect(isCardVisible()).toBe(false);
+    expect(pannedTo).toHaveLength(0);
   });
 });

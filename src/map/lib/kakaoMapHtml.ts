@@ -14,6 +14,12 @@ const END_PIN: string = '<svg width="28" height="36" viewBox="0 0 28 36" style="
   + ` fill="${colors.primary}" stroke="${colors.mapBase}" stroke-width="2"/>`
   + `<circle cx="14" cy="15" r="5" fill="${colors.mapBase}"/></svg>`;
 
+/**
+ * 공식문서: 좌표를 주소로 바꾸는 Geocoder 는 services 라이브러리를 함께 불러야 쓸 수 있습니다
+ * https://apis.map.kakao.com/web/documentation/#services_Geocoder_coord2Address
+ */
+const SDK_LIBRARIES: string = "services";
+
 export function buildKakaoMapHtml(jsKey: string): string {
   return `<!DOCTYPE html>
 <html>
@@ -87,6 +93,10 @@ export function buildKakaoMapHtml(jsKey: string): string {
     .owl-dir-arrow:after{content:"";position:absolute;left:-5px;top:3px;width:0;height:0;
       border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:8px solid ${colors.primary};}
     .owl-body{position:absolute;inset:0;transform-origin:50% 45%;transition:transform .6s ease-out;}
+    .route-badge{display:flex;align-items:center;justify-content:center;box-sizing:border-box;height:28px;
+      min-width:56px;padding:0 10px;border-radius:14px;font-size:15px;font-weight:700;white-space:nowrap;
+      background:${colors.panel};color:${colors.text};}
+    .route-badge.selected{background:${colors.primary};color:${colors.primaryInk};}
     .path-arrow{width:0;height:0;border-left:3px solid transparent;border-right:3px solid transparent;
       border-bottom:7px solid ${colors.mapBase};}
 
@@ -121,7 +131,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
     <button id="poi-go" type="button">${MarkerCardLabel.ROUTE_HERE}</button>
     <p id="poi-note">${MarkerCardLabel.SOURCE_NOTE}</p>
   </div>
-  <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=${jsKey}&autoload=false" onerror="window.__sdkLoadFailed = true"></script>
+  <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=${jsKey}&autoload=false&libraries=${SDK_LIBRARIES}" onerror="window.__sdkLoadFailed = true"></script>
   <script>
     var map = null;
     var overlays = [];
@@ -136,6 +146,11 @@ export function buildKakaoMapHtml(jsKey: string): string {
     var MAX_PATH_ARROWS = 90;
     var MIN_MAP_LEVEL = 1;
     var MAX_MAP_LEVEL = 14;
+    var POSITION_ADDRESS_STEP_M = 30;
+    var geocoder = null;
+    var lastCenterPickKey = '';
+    var lastAddressPoint = null;
+    var lastFocusRequestId = 0;
     var showsDirection = false;
     var pendingPayload = null;
     var BORDER = ${JSON.stringify(MARKER_BORDER)};
@@ -253,6 +268,76 @@ export function buildKakaoMapHtml(jsKey: string): string {
     function post(message) {
       if (!window.ReactNativeWebView) { return; }
       window.ReactNativeWebView.postMessage(JSON.stringify(message));
+    }
+
+    function addressOf(point, done) {
+      if (!kakao.maps.services) { done(''); return; }
+      if (!geocoder) { geocoder = new kakao.maps.services.Geocoder(); }
+      geocoder.coord2Address(point.lng, point.lat, function (result, status) {
+        if (status !== kakao.maps.services.Status.OK || !result.length) { done(''); return; }
+        var road = result[0].road_address;
+        var lot = result[0].address;
+        done(road ? road.address_name : (lot ? lot.address_name : ''));
+      });
+    }
+
+    function mapCenterPoint() {
+      var c = map.getCenter();
+      return { lat: c.getLat(), lng: c.getLng() };
+    }
+
+    function notifyCenterPick() {
+      if (!map || !pendingPayload || !pendingPayload.isCenterPickEnabled) {
+        lastCenterPickKey = '';
+        return;
+      }
+      var point = mapCenterPoint();
+      var key = point.lat.toFixed(6) + ',' + point.lng.toFixed(6);
+      if (key === lastCenterPickKey) { return; }
+      lastCenterPickKey = key;
+      addressOf(point, function (address) {
+        if (key !== lastCenterPickKey) { return; }
+        post({
+          type: '${MapWebViewMessageType.CENTER_PICK}',
+          center: { lat: point.lat, lng: point.lng, address: address }
+        });
+      });
+    }
+
+    function notifyPositionAddress(payload) {
+      if (!payload.isPositionAddressEnabled) {
+        lastAddressPoint = null;
+        return;
+      }
+      var me = findMarker(payload.markers || [], '${MapMarkerType.CURRENT_LOCATION}');
+      if (!me) { return; }
+      if (lastAddressPoint && metersBetween(lastAddressPoint, me) < POSITION_ADDRESS_STEP_M) { return; }
+      lastAddressPoint = { lat: me.lat, lng: me.lng };
+      addressOf(lastAddressPoint, function (address) {
+        post({ type: '${MapWebViewMessageType.POSITION_ADDRESS}', address: address });
+      });
+    }
+
+    function applyMarkerFocus(payload) {
+      var focus = payload.focusedMarkerType;
+      if (!focus || !focus.requestId || focus.requestId === lastFocusRequestId) { return; }
+      lastFocusRequestId = focus.requestId;
+      var markers = payload.markers || [];
+      var from = findMarker(markers, '${MapMarkerType.CURRENT_LOCATION}') || mapCenterPoint();
+      var nearest = null;
+      var nearestMeters = Infinity;
+      markers.forEach(function (m) {
+        if (m.type !== focus.type) { return; }
+        var meters = metersBetween(from, m);
+        if (meters < nearestMeters) {
+          nearestMeters = meters;
+          nearest = m;
+        }
+      });
+      if (!nearest) { return; }
+      selectedMarkerKey = markerKey(nearest);
+      followsUser = false;
+      map.panTo(new kakao.maps.LatLng(nearest.lat, nearest.lng));
     }
 
     function notifyPoiCardHeight() {
@@ -426,6 +511,59 @@ export function buildKakaoMapHtml(jsKey: string): string {
       drawPathArrows(ahead);
     }
 
+    function pathMidpoint(path) {
+      var total = 0;
+      for (var n = 1; n < path.length; n++) {
+        total += metersBetween(path[n - 1], path[n]);
+      }
+      var walked = 0;
+      for (var i = 1; i < path.length; i++) {
+        var segment = metersBetween(path[i - 1], path[i]);
+        if (segment > 0 && walked + segment >= total / 2) {
+          var t = (total / 2 - walked) / segment;
+          return {
+            lat: path[i - 1].lat + (path[i].lat - path[i - 1].lat) * t,
+            lng: path[i - 1].lng + (path[i].lng - path[i - 1].lng) * t
+          };
+        }
+        walked += segment;
+      }
+      return path[0];
+    }
+
+    function drawRouteBadge(path, label, isSelected) {
+      if (!label || path.length < 2) { return; }
+      var el = document.createElement('div');
+      el.className = isSelected ? 'route-badge selected' : 'route-badge';
+      el.textContent = label;
+      var middle = pathMidpoint(path);
+      var overlay = new kakao.maps.CustomOverlay({
+        position: new kakao.maps.LatLng(middle.lat, middle.lng), content: el,
+        yAnchor: 0.5, xAnchor: 0.5, clickable: false, zIndex: isSelected ? 2 : 1
+      });
+      overlay.setMap(map);
+      overlays.push(overlay);
+    }
+
+    function drawAlternativeRoutes(payload) {
+      (payload.alternativeRoutes || []).forEach(function (route) {
+        drawLine(route.path, 5, '${colors.textMuted}', 1, 'solid');
+      });
+    }
+
+    function drawRouteBadges(payload) {
+      (payload.alternativeRoutes || []).forEach(function (route) {
+        drawRouteBadge(route.path, route.label, false);
+      });
+      drawRouteBadge(payload.path || [], payload.selectedRouteLabel, true);
+    }
+
+    function alternativePoints(payload) {
+      var points = [];
+      (payload.alternativeRoutes || []).forEach(function (route) { points = points.concat(route.path); });
+      return points;
+    }
+
     function drawPathArrows(path) {
       var total = 0;
       for (var n = 1; n < path.length; n++) {
@@ -462,7 +600,8 @@ export function buildKakaoMapHtml(jsKey: string): string {
     }
 
     function fitKey(payload) {
-      var fixed = (payload.path || []).concat((payload.markers || []).filter(isFixedRoutePoint));
+      var fixed = (payload.path || []).concat(alternativePoints(payload))
+        .concat((payload.markers || []).filter(isFixedRoutePoint));
       var first = fixed[0];
       var last = fixed[fixed.length - 1];
       return fixed.length + ':' + (first ? first.lat + ',' + first.lng : '')
@@ -488,7 +627,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
     function fitToPath(payload) {
       var path = payload.path || [];
       var ends = (payload.markers || []).filter(function (m) { return !isSafetySpot(m); });
-      var points = path.concat(ends);
+      var points = path.concat(alternativePoints(payload)).concat(ends);
       if (!payload.fitPathBottomInset || points.length < 2) { return false; }
       var key = fitKey(payload);
       if (key === lastFitKey) { return true; }
@@ -512,6 +651,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
       pendingPayload = payload;
       if (!map) { return; }
       clear();
+      applyMarkerFocus(payload);
       if (!fitToPath(payload) && followsUser) {
         var c = payload.center;
         map.setCenter(new kakao.maps.LatLng(c.lat, c.lng));
@@ -556,8 +696,12 @@ export function buildKakaoMapHtml(jsKey: string): string {
         hideCard();
       }
 
+      drawAlternativeRoutes(payload);
       drawRoute(payload);
       drawEndpointLinks(payload);
+      drawRouteBadges(payload);
+      notifyCenterPick();
+      notifyPositionAddress(payload);
     }
 
     window.__update = function (payload) { render(payload); };
@@ -598,6 +742,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
         });
         kakao.maps.event.addListener(map, 'dragstart', function () { followsUser = false; });
         kakao.maps.event.addListener(map, 'zoom_start', stopFollowingOnUserZoom);
+        kakao.maps.event.addListener(map, 'idle', notifyCenterPick);
         render(start);
       });
     }

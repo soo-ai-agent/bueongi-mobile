@@ -1,9 +1,13 @@
+import { MapMarkerType } from "../../common/enums/map";
+import type { MapFocusTarget } from "../types/map";
 import type { LatLng } from "../../common/types/types";
 
 export enum MapWebViewMessageType {
   MARKER_CARD_HEIGHT = "markerCardHeight",
   MAP_LOAD_FAILED = "mapLoadFailed",
   ROUTE_TO_MARKER = "routeToMarker",
+  CENTER_PICK = "centerPick",
+  POSITION_ADDRESS = "positionAddress",
   UNRECOGNIZED = "unrecognized",
 }
 
@@ -33,3 +37,4 @@ export enum MarkerCardLabel {
 }
 
 export const DEFAULT_MAP_CENTER: LatLng = { lat: 37.5665, lng: 126.978 };
+export const NO_MARKER_FOCUS: MapFocusTarget = { type: MapMarkerType.CURRENT_LOCATION, requestId: 0 };

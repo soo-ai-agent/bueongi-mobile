@@ -2,15 +2,20 @@ import { useCallback } from "react";
 import type { WebViewMessageEvent } from "react-native-webview";
 import { MapResultMessages, MapWebViewMessageType } from "../enums/map";
 import { parseMapMessage } from "../lib/mapWebViewMessage";
-import type { MapRoutePlace, MapWebViewMessage } from "../types/map";
+import type { MapCenterPick, MapRoutePlace, MapWebViewMessage } from "../types/map";
 import { notify } from "../../common/lib/notify";
 
 let hasNotifiedMapLoadFailureThisAppRun: boolean = false;
 
-export function useMapMessages(
-  onMarkerCardHeightChange: (height: number) => void,
-  onRouteToMarker: (place: MapRoutePlace) => void,
-): (event: WebViewMessageEvent) => void {
+export interface MapMessageHandlers {
+  onMarkerCardHeightChange: (height: number) => void;
+  onRouteToMarker: (place: MapRoutePlace) => void;
+  onCenterPick: (center: MapCenterPick) => void;
+  onPositionAddress: (address: string) => void;
+}
+
+export function useMapMessages(handlers: MapMessageHandlers): (event: WebViewMessageEvent) => void {
+  const { onMarkerCardHeightChange, onRouteToMarker, onCenterPick, onPositionAddress }: MapMessageHandlers = handlers;
   return useCallback((event: WebViewMessageEvent) => {
     const message: MapWebViewMessage = parseMapMessage(event.nativeEvent.data);
     switch (message.type) {
@@ -25,6 +30,12 @@ export function useMapMessages(
       case MapWebViewMessageType.ROUTE_TO_MARKER:
         onRouteToMarker(message.place);
         return;
+      case MapWebViewMessageType.CENTER_PICK:
+        onCenterPick(message.center);
+        return;
+      case MapWebViewMessageType.POSITION_ADDRESS:
+        onPositionAddress(message.address);
+        return;
       case MapWebViewMessageType.MARKER_CARD_HEIGHT:
         onMarkerCardHeightChange(Math.max(0, message.height));
         return;
@@ -33,5 +44,5 @@ export function useMapMessages(
         return unhandled;
       }
     }
-  }, [onMarkerCardHeightChange, onRouteToMarker]);
+  }, [onMarkerCardHeightChange, onRouteToMarker, onCenterPick, onPositionAddress]);
 }
