@@ -3,6 +3,12 @@ import { RouteType } from "../../../src/common/enums/route";
 import { watchLocation } from "../../../src/common/lib/userLocationManager";
 import type { LocationHandler, LocationInfo } from "../../../src/common/lib/userLocationManager";
 import type { LatLng, NativeDestination, NavigationStep, RouteOption } from "../../../src/common/types/types";
+import { useNavigationGps } from "../../../src/route/hooks/useNavigationGps";
+import type { NavigationGps } from "../../../src/route/hooks/useNavigationGps";
+import { useNavigationRoute } from "../../../src/route/hooks/useNavigationRoute";
+import type { NavigationRoute } from "../../../src/route/hooks/useNavigationRoute";
+import { useOffRouteReroute } from "../../../src/route/hooks/useOffRouteReroute";
+import type { OffRouteReroute } from "../../../src/route/hooks/useOffRouteReroute";
 import { useRouteProgress } from "../../../src/route/hooks/useRouteProgress";
 import type { RouteProgress } from "../../../src/route/hooks/useRouteProgress";
 import { searchSafeRoutes } from "../../../src/route/services/safeRoutes";
@@ -38,12 +44,29 @@ const STRAIGHT_ROUTE: RouteOption = {
   score: 0, markers: [], scoreDetail: { safePathOverlap: 0, unscoredItems: [] }, source: { basedOn: "", origin: "" }
 };
 
+let navigationRoute: NavigationRoute;
 let progress: RouteProgress;
 let tree: ReactTestRenderer | undefined;
 let locationHandler: LocationHandler;
 
 function Host(): null {
-  progress = useRouteProgress(STRAIGHT_ROUTE, START, DESTINATION);
+  navigationRoute = useNavigationRoute(STRAIGHT_ROUTE, START);
+  const { routeOption, routeOrigin, pathProgressIndex, countdownMinutes }: NavigationRoute = navigationRoute;
+  const rerouteIfOffRoute: OffRouteReroute = useOffRouteReroute({
+    destination: DESTINATION, routePath: routeOption.path, currentType: routeOption.type,
+    onRerouted: navigationRoute.applyReroute, onRerouteFailed: navigationRoute.failReroute,
+    onBackOnRoute: navigationRoute.clearRerouteFailure,
+  });
+  const { livePosition }: NavigationGps = useNavigationGps({
+    initialPosition: START,
+    onGeoFix: (current: LatLng, info: LocationInfo): void => {
+      rerouteIfOffRoute(current, info, pathProgressIndex);
+      navigationRoute.advanceProgress(current);
+    },
+  });
+  progress = useRouteProgress({
+    routeOption, routeOrigin, destination: DESTINATION, livePosition, pathProgressIndex, countdownMinutes
+  });
   return null;
 }
 
@@ -79,7 +102,7 @@ describe("길 안내 진행", () => {
     }
 
     expect(searchSafeRoutes).not.toHaveBeenCalled();
-    expect(progress.hasRerouteFailed).toBe(false);
+    expect(navigationRoute.hasRerouteFailed).toBe(false);
   });
 
   it("경로 중간(400m 지점)에서 옆으로 100m 벗어난 위치가 두 번 이어지면 새 경로를 요청한다", async () => {
@@ -110,17 +133,17 @@ describe("길 안내 진행", () => {
     await act(async () => {
       locationHandler.onFix(northOfStart(405, 100), GPS_INFO);
     });
-    expect(progress.hasRerouteFailed).toBe(true);
+    expect(navigationRoute.hasRerouteFailed).toBe(true);
 
     moveTo(northOfStart(410));
-    expect(progress.hasRerouteFailed).toBe(true);
+    expect(navigationRoute.hasRerouteFailed).toBe(true);
 
     moveTo(northOfStart(420));
-    expect(progress.hasRerouteFailed).toBe(false);
+    expect(navigationRoute.hasRerouteFailed).toBe(false);
   });
 
   it("재탐색되면 도착 예정 시각이 새 경로의 소요 시간(30분)만큼 뒤로 밀린다", async () => {
-    const initialDueAtMs: number = progress.arrivalDueAtMs;
+    const initialDueAtMs: number = navigationRoute.arrivalDueAtMs;
     jest.mocked(searchSafeRoutes).mockResolvedValue([{ ...STRAIGHT_ROUTE, time: "30분", steps: [] }]);
 
     moveTo(northOfStart(400, 100));
@@ -128,6 +151,6 @@ describe("길 안내 진행", () => {
       locationHandler.onFix(northOfStart(405, 100), GPS_INFO);
     });
 
-    expect(progress.arrivalDueAtMs - initialDueAtMs).toBeGreaterThanOrEqual(REROUTE_ETA_GAP_MS);
+    expect(navigationRoute.arrivalDueAtMs - initialDueAtMs).toBeGreaterThanOrEqual(REROUTE_ETA_GAP_MS);
   });
 });

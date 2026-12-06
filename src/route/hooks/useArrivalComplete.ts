@@ -2,7 +2,6 @@ import { useEffect } from "react";
 import { Share } from "react-native";
 import { ShareResultMessages } from "../../share/enums/share";
 import { notify } from "../../common/lib/notify";
-import { usePrimaryGuardian } from "../../emergency/hooks/usePrimaryGuardian";
 import { PrimaryGuardianStatus } from "../../emergency/enums/emergency";
 import type { PrimaryGuardian } from "../../emergency/types/emergency";
 import { arrivalSubtitleOf } from "../enums/arrivalComplete";
@@ -16,9 +15,11 @@ export interface ArrivalComplete {
   leave: () => void;
 }
 
-export function useArrivalComplete(destinationName: string, goHome: () => void): ArrivalComplete {
-  const primaryGuardian: PrimaryGuardian = usePrimaryGuardian();
-
+export function useArrivalComplete(
+  primaryGuardian: PrimaryGuardian,
+  destinationName: string,
+  goHome: () => void,
+): ArrivalComplete {
   useEffect(() => {
     preloadInterstitial();
   }, []);

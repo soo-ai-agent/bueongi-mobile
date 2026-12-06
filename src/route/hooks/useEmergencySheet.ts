@@ -1,7 +1,4 @@
 import { useState } from "react";
-import { usePrimaryGuardian } from "../../emergency/hooks/usePrimaryGuardian";
-import { usePhoneCall } from "../../emergency/hooks/usePhoneCall";
-import type { PhoneCall } from "../../emergency/hooks/usePhoneCall";
 import { PrimaryGuardianStatus } from "../../emergency/enums/emergency";
 import type { PrimaryGuardian } from "../../emergency/types/emergency";
 import { EmergencyLabel, EmergencyStep } from "../enums/emergencySheet";
@@ -20,9 +17,11 @@ export interface EmergencySheetState {
   handleCall112: () => Promise<void>;
 }
 
-export function useEmergencySheet(goToGuardians: () => void): EmergencySheetState {
-  const primaryGuardian: PrimaryGuardian = usePrimaryGuardian();
-  const { callPhone }: PhoneCall = usePhoneCall();
+export function useEmergencySheet(
+  primaryGuardian: PrimaryGuardian,
+  callPhone: (phone: string) => Promise<void>,
+  goToGuardians: () => void,
+): EmergencySheetState {
   const [step, setStep] = useState<EmergencyStep>(EmergencyStep.CLOSED);
 
   const openEmergency = (): void => setStep(EmergencyStep.SHEET);

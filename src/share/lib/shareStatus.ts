@@ -18,6 +18,10 @@ export function judgeShareStatus(link: ShareLinkState, isSendingDelayed: boolean
   }
 }
 
+export function isShareActive(link: ShareLinkState): boolean {
+  return link.status === ShareLinkStatus.ACTIVE;
+}
+
 export function shareUrlOf(link: ShareLinkState): string {
   if (link.status === ShareLinkStatus.ACTIVE) {
     return link.share.shareUrl;
