@@ -1,30 +1,30 @@
 import { useCallback, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
-import { loadGuardians } from "../api/guardianStorage";
 import { GuardianLoadStatus } from "../enums/emergency";
 import { NO_GUARDIAN, toPrimaryGuardian } from "../lib/primaryGuardian";
-import type { PrimaryGuardian } from "../types/emergency";
-import { notifyGuardianListUnreadable } from "../lib/guardianNotice";
+import { loadGuardiansUntilCancelled } from "../services/guardianLoad";
+import { notifyGuardianListUnreadableOnce } from "../services/guardianNotice";
+import type { GuardianLoad, PrimaryGuardian } from "../types/emergency";
 
 export function usePrimaryGuardian(): PrimaryGuardian {
   const [primaryGuardian, setPrimaryGuardian] = useState<PrimaryGuardian>(NO_GUARDIAN);
 
   useFocusEffect(
     useCallback(() => {
-      let isActive: boolean = true;
-      void loadGuardians().then((loaded) => {
-        if (!isActive) {
-          return;
+      return loadGuardiansUntilCancelled((loaded: GuardianLoad): void => {
+        switch (loaded.status) {
+          case GuardianLoadStatus.UNREADABLE:
+            notifyGuardianListUnreadableOnce();
+            return;
+          case GuardianLoadStatus.LOADED:
+            setPrimaryGuardian(toPrimaryGuardian(loaded.guardians));
+            return;
+          default: {
+            const unhandled: never = loaded;
+            return unhandled;
+          }
         }
-        if (loaded.status === GuardianLoadStatus.UNREADABLE) {
-          notifyGuardianListUnreadable();
-          return;
-        }
-        setPrimaryGuardian(toPrimaryGuardian(loaded.guardians));
       });
-      return () => {
-        isActive = false;
-      };
     }, []),
   );
 

@@ -3,7 +3,7 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
-import { AppLegalLabel, PERMISSION_NOTICES, SOURCE_NOTICES } from "../enums/appLegal";
+import { AppLegalLabel, PERMISSION_NOTICE_TEXT, SOURCE_NOTICE_TEXT } from "../enums/appLegal";
 import { OSS_LICENSES } from "../lib/ossLicenses";
 import { styles } from "./AppLegalScreen.styles";
 
@@ -25,7 +25,12 @@ export function AppLegalScreen({ navigation }: Props): ReactElement {
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.headerRow}>
-          <Pressable onPress={goBack} accessibilityRole="button" accessibilityLabel={AppLegalLabel.BACK}>
+          <Pressable
+            onPress={goBack}
+            accessibilityRole="button"
+            accessibilityLabel={AppLegalLabel.BACK}
+            style={styles.backButton}
+          >
             <Text style={styles.back}>{AppLegalLabel.BACK_ICON}</Text>
           </Pressable>
           <Text style={styles.title}>{AppLegalLabel.TITLE}</Text>
@@ -33,12 +38,12 @@ export function AppLegalScreen({ navigation }: Props): ReactElement {
 
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>{AppLegalLabel.PERMISSIONS_TITLE}</Text>
-          <Text style={styles.body}>{PERMISSION_NOTICES.join("\n")}</Text>
+          <Text style={styles.body}>{PERMISSION_NOTICE_TEXT}</Text>
         </View>
 
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>{AppLegalLabel.SOURCES_TITLE}</Text>
-          <Text style={styles.body}>{SOURCE_NOTICES.join("\n")}</Text>
+          <Text style={styles.body}>{SOURCE_NOTICE_TEXT}</Text>
         </View>
 
         <View style={styles.card}>

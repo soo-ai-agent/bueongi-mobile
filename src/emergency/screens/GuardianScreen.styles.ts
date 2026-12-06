@@ -28,6 +28,12 @@ export const styles = StyleSheet.create({
   emptyText: {
     textAlign: "center", color: colors.textDim, fontSize: 14, paddingVertical: spacing(6)
   },
+  unreadable: { alignItems: "center" },
+  retryButton: {
+    borderWidth: 1, borderColor: colors.panelSoft, borderRadius: radius.md, paddingHorizontal: spacing(5),
+    paddingVertical: spacing(3)
+  },
+  retryButtonText: { color: colors.textSoft, fontWeight: "700", fontSize: 14 },
   guardianCard: {
     backgroundColor: colors.panel, borderWidth: 1, borderColor: colors.panelSoft,
     borderRadius: radius.lg, padding: spacing(5), flexDirection: "row", alignItems: "center",

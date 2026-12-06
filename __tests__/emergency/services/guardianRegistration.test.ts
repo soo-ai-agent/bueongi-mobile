@@ -1,9 +1,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { loadGuardians, saveGuardians } from "../../../src/emergency/api/guardianStorage";
 import { AddGuardianResult, GuardianLoadStatus, RemoveGuardianResult } from "../../../src/emergency/enums/emergency";
-import {
-  addGuardian, removeGuardian, type AddGuardianOutcome, type RemoveGuardianOutcome
-} from "../../../src/emergency/services/guardianRegistration";
+import { addGuardian, type AddGuardianOutcome } from "../../../src/emergency/services/guardianRegistration";
+import { removeGuardian, type RemoveGuardianOutcome } from "../../../src/emergency/services/guardianRemoval";
 import type { Guardian, GuardianLoad } from "../../../src/emergency/types/emergency";
 
 const MOM: Guardian = { id: 1, name: "엄마", phone: "010-1234-5678" };
