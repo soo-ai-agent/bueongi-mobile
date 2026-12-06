@@ -68,12 +68,20 @@ function stepOf(point: LatLng, timeSeconds: number): NavigationStep {
 describe("routeEtaMinutes (경로 예상 소요 시간)", () => {
   it("단계별 시간이 있으면 문구 대신 단계 시간 합계(3900초 = 65분)를 쓴다", () => {
     const steps: NavigationStep[] = [stepOf({ lat: 37.5, lng: 127 }, 3000), stepOf({ lat: 37.51, lng: 127 }, 900)];
-    expect(routeEtaMinutes(routeWith("1시간 5분", steps), 24)).toBe(65);
+    expect(routeEtaMinutes(routeWith("1시간 5분", steps))).toBe(65);
   });
 
-  it("단계가 없으면 문구를 읽고, 문구에도 숫자가 없으면 폴백값을 쓴다", () => {
-    expect(routeEtaMinutes(routeWith("1시간 5분", []), 24)).toBe(65);
-    expect(routeEtaMinutes(routeWith("정보 없음", []), 24)).toBe(24);
+  it("단계가 없으면 문구를 읽는다", () => {
+    expect(routeEtaMinutes(routeWith("1시간 5분", []))).toBe(65);
+  });
+
+  it("문구에도 숫자가 없으면 경로 길이(약 1.1km)를 걷는 시간으로 어림한다", () => {
+    const path: LatLng[] = [{ lat: 37.5, lng: 127 }, { lat: 37.51, lng: 127 }];
+    expect(routeEtaMinutes({ ...routeWith("정보 없음", []), path })).toBe(15);
+  });
+
+  it("경로도 시간도 없으면 1분으로 본다", () => {
+    expect(routeEtaMinutes(routeWith("정보 없음", []))).toBe(1);
   });
 });
 

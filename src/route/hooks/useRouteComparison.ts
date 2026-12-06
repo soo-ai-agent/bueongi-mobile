@@ -13,10 +13,9 @@ import { useOriginRequest } from "./useOriginRequest";
 import type { OriginRequest } from "./useOriginRequest";
 import { useMarkerCard } from "./useMarkerCard";
 import type { MarkerCard } from "./useMarkerCard";
-import type { RouteCard, RouteSheet } from "../types/routeComparison";
+import type { PreviewRoute, RouteCard, RouteSheet } from "../types/routeComparison";
 import type { LatLng, RouteOption, UserLocation } from "../../common/types/types";
 import type { PlaceSearchParams, RouteComparisonParams, SelectedRouteParams } from "../../common/types/navigationTypes";
-import type { DestinationSelection } from "../../place/types/place";
 import type { MapMarker } from "../../common/types/map";
 import { PlaceSearchMode } from "../../common/enums/navigation";
 import { OriginSource, RouteType } from "../../common/enums/route";
@@ -24,13 +23,13 @@ import { hasValidCoordinates } from "../lib/pathGeometry";
 import { OriginStatus } from "../enums/origin";
 import { buildComparisonMarkers, pickComparisonMapCenter } from "../lib/comparisonMarkers";
 import { originLabelOf, originNameOf, toCarriedOrigin } from "../lib/origin";
-import { endpointsOf } from "../enums/routeComparison";
-import { routeCardOf, routeSheetOf } from "../services/routeComparison";
+import { endpointsOf } from "../enums/routeText";
+import { pickPreviewRoute, routeCardsOf, routeSheetOf } from "../services/routeComparison";
 
 export interface RouteComparison {
   insets: EdgeInsets;
   markerCard: MarkerCard;
-  destination: DestinationSelection;
+  isDestinationSelected: boolean;
   endpoints: string;
   sheet: RouteSheet;
   requestOrigin: () => Promise<void>;
@@ -57,9 +56,7 @@ export function useRouteComparison(
 ): RouteComparison {
   const insets: EdgeInsets = useSafeAreaInsets();
   const markerCard: MarkerCard = useMarkerCard();
-  const {
-    destination, commitRecent, clearSelected
-  }: SelectedDestination = useSelectedDestination(params.destination);
+  const { destination, commitRecent, clearSelected }: SelectedDestination = useSelectedDestination(params.destination);
   const { originState, requestOrigin }: OriginRequest = useOriginRequest(params.origin);
   const [previewType, setPreviewType] = useState<RouteType>(RouteType.SAFE);
   const { sheetHeight, measureSheet }: SheetInset = useSheetInset();
@@ -67,7 +64,7 @@ export function useRouteComparison(
   const userLocation: UserLocation = useUserLocation();
 
   const canRequestRoute: boolean = destination.isSelected && hasValidCoordinates(destination.destination);
-  const { routeOptions, isRoutesLoading, routesError, reload }: SafeRoutes = useSafeRoutes(
+  const { routeOptions, isRoutesLoading, routesError, canRetry, reload }: SafeRoutes = useSafeRoutes(
     originState,
     destination,
     canRequestRoute,
@@ -99,12 +96,10 @@ export function useRouteComparison(
 
   const pickOrigin = (): void => goToPlaceSearch({ mode: PlaceSearchMode.ORIGIN });
 
-  const previewRoute: RouteOption | undefined = useMemo<RouteOption | undefined>((): RouteOption | undefined => {
-    if (routeOptions.length === 0) {
-      return undefined;
-    }
-    return routeOptions.find((option) => option.type === previewType) ?? routeOptions[0];
-  }, [routeOptions, previewType]);
+  const previewRoute: PreviewRoute = useMemo<PreviewRoute>(
+    (): PreviewRoute => pickPreviewRoute(routeOptions, previewType),
+    [routeOptions, previewType],
+  );
 
   const mapCenter: LatLng = pickComparisonMapCenter(originState, userLocation, destination);
 
@@ -113,15 +108,14 @@ export function useRouteComparison(
     [previewRoute, destination, originState, userLocation],
   );
 
-  const routeCards: RouteCard[] = routeOptions.map(
-    (option: RouteOption): RouteCard => routeCardOf(option, previewType),
-  );
+  const routeCards: RouteCard[] = routeCardsOf(routeOptions, previewRoute);
 
   return {
-    insets, markerCard, destination, endpoints: endpointsOf(originLabelOf(originState), destinationName),
-    sheet: routeSheetOf(originState, isRoutesLoading, routeOptions.length > 0, routesError),
+    insets, markerCard, isDestinationSelected: destination.isSelected,
+    endpoints: endpointsOf(originLabelOf(originState), destinationName),
+    sheet: routeSheetOf(originState, isRoutesLoading, routeOptions.length > 0, routesError, canRetry),
     requestOrigin, routeCards, reload, selectPreviewType: setPreviewType,
-    previewPath: previewRoute ? previewRoute.path : NO_PATH, mapCenter,
+    previewPath: previewRoute.hasRoute ? previewRoute.route.path : NO_PATH, mapCenter,
     sheetHeight, measureSheet, mapMarkers, selectRoute, searchDestination, changeDestination, pickOrigin
   };
 }

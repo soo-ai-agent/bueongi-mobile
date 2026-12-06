@@ -2,12 +2,16 @@ import type { LatLng, NavigationStep, RouteOption } from "../../common/types/typ
 import type { RouteType } from "../../common/enums/route";
 import { metersBetween } from "../../common/utils/geo";
 import { almostMetaOf, minutesMetaOf } from "../enums/navigation";
+import { pathLengthMeters } from "../lib/pathGeometry";
 import type { RemainingDisplay } from "../types/navigation";
 
 const METERS_PER_KM: number = 1000;
 const SECONDS_PER_MINUTE: number = 60;
 const MINUTES_PER_HOUR: number = 60;
 const DEFAULT_PACE_SECONDS_PER_METER: number = 0.83;
+const MIN_MINUTES: number = 1;
+const ARRIVAL_METERS: number = 30;
+const OFF_ROUTE_METERS: number = 40;
 
 export function formatDistanceKo(distanceMeters: number): string {
   if (distanceMeters < METERS_PER_KM) {
@@ -16,8 +20,8 @@ export function formatDistanceKo(distanceMeters: number): string {
   return `${(distanceMeters / METERS_PER_KM).toFixed(1)}km`;
 }
 
-export function walkingMinutesOf(distanceMeters: number): number {
-  return Math.max(1, Math.round((distanceMeters * DEFAULT_PACE_SECONDS_PER_METER) / SECONDS_PER_MINUTE));
+function minutesOfSeconds(seconds: number): number {
+  return Math.max(MIN_MINUTES, Math.round(seconds / SECONDS_PER_MINUTE));
 }
 
 export function parseEtaMinutes(time: string, fallback: number): number {
@@ -29,8 +33,9 @@ export function parseEtaMinutes(time: string, fallback: number): number {
   return parseInt(hours?.[1] ?? "0", 10) * MINUTES_PER_HOUR + parseInt(minutes?.[0] ?? "0", 10);
 }
 
-export function routeEtaMinutes(route: RouteOption, fallback: number): number {
-  return remainingMinutes(sumSteps(route.steps).timeSeconds, parseEtaMinutes(route.time, fallback));
+export function routeEtaMinutes(route: RouteOption): number {
+  const walkingMinutes: number = minutesOfSeconds(pathLengthMeters(route.path) * DEFAULT_PACE_SECONDS_PER_METER);
+  return remainingMinutes(sumSteps(route.steps).timeSeconds, parseEtaMinutes(route.time, walkingMinutes));
 }
 
 export function pickRerouteRoute(routes: RouteOption[], currentType: RouteType): RouteOption | undefined {
@@ -82,7 +87,7 @@ export function remainingDistanceText(remainingDistanceMeters: number, fallbackT
 
 export function remainingMinutes(remainingTimeSeconds: number, fallbackMinutes: number): number {
   if (remainingTimeSeconds > 0) {
-    return Math.max(1, Math.round(remainingTimeSeconds / SECONDS_PER_MINUTE));
+    return minutesOfSeconds(remainingTimeSeconds);
   }
   return fallbackMinutes;
 }
@@ -136,8 +141,10 @@ export function remainingDisplayOf(minutesLeft: number, distanceText: string): R
   return { isAlmostThere: true, metaText: almostMetaOf(distanceText) };
 }
 
-const ARRIVAL_METERS: number = 30;
-
 export function isNearDestination(livePosition: LatLng, destination: LatLng): boolean {
   return metersBetween(livePosition, destination) <= ARRIVAL_METERS;
+}
+
+export function isOffRoute(distanceFromRouteMeters: number, accuracyMeters: number): boolean {
+  return distanceFromRouteMeters > Math.max(OFF_ROUTE_METERS, accuracyMeters);
 }

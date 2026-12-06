@@ -51,7 +51,7 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
 
   const {
     routeOption, safetySpotMarkers, mapMarkers, hasRerouteFailed, livePosition, displayPath, routeTotal, remaining,
-    initialEtaMinutes, arrivalDueAt, minutesLeft, remainingDisplay, guide
+    initialEtaMinutes, arrivalDueAtMs, minutesLeft, remainingDisplay, guide
   }: RouteProgress = useRouteProgress(initialRoute, origin, destination);
 
   const {
@@ -63,7 +63,7 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
   const {
     isLateArrivalCardOpen, closeLateArrivalCard, handleLateArrivalNotify
   }: LateArrivalCardState = useLateArrivalCard({
-    arrivalDueAt, destinationName: destination.name, shareUrl
+    arrivalDueAtMs, destinationName: destination.name, shareUrl
   });
   const { confirmArrived }: ArrivalDetection = useArrivalDetection({
     livePosition,

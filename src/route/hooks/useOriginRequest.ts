@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { RefObject } from "react";
 import type { CarriedOrigin } from "../../common/types/types";
+import { LocationResultMessages } from "../../common/enums/messages";
 import { OriginSource } from "../../common/enums/route";
 import { getOriginErrorMessage } from "../../common/lib/location";
 import { getFreshLocation } from "../../common/lib/userLocationManager";
@@ -27,13 +28,13 @@ export function useOriginRequest(carriedOrigin: CarriedOrigin): OriginRequest {
         status: OriginStatus.READY, origin: { source: OriginSource.GPS, position: await getFreshLocation() }
       });
     } catch (error) {
-      let failure: Error;
+      let message: string;
       if (error instanceof Error) {
-        failure = error;
+        message = getOriginErrorMessage(error);
       } else {
-        failure = new Error("현재 위치 확인 실패");
+        message = LocationResultMessages.ORIGIN_RETRY_LATER;
       }
-      setGpsState({ status: OriginStatus.FAILED, message: getOriginErrorMessage(failure) });
+      setGpsState({ status: OriginStatus.FAILED, message });
     }
   }, []);
 

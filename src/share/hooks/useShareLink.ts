@@ -29,6 +29,10 @@ export function useShareLink(etaMinutes: number): ShareLink {
         return;
       case ShareIssueStatus.CANCELLED:
         return;
+      default: {
+        const unhandled: never = issue;
+        return unhandled;
+      }
     }
   }, []);
 

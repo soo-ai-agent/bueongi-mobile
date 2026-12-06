@@ -1,6 +1,6 @@
 import { OriginSource } from "../../common/enums/route";
 import type { CarriedOrigin, RouteOrigin } from "../../common/types/types";
-import { OriginLabels, OriginStatus } from "../enums/origin";
+import { OriginLabel, OriginStatus } from "../enums/origin";
 import type { OriginState } from "../types/origin";
 
 export function pickOriginState(carriedOrigin: CarriedOrigin, gpsState: OriginState): OriginState {
@@ -20,7 +20,7 @@ export function pickOriginState(carriedOrigin: CarriedOrigin, gpsState: OriginSt
 export function originNameOf(origin: RouteOrigin): string {
   switch (origin.source) {
     case OriginSource.GPS:
-      return OriginLabels.GPS;
+      return OriginLabel.GPS;
     case OriginSource.CHOSEN:
       return origin.name;
     default: {
@@ -36,7 +36,7 @@ export function originLabelOf(originState: OriginState): string {
       return originNameOf(originState.origin);
     case OriginStatus.LOCATING:
     case OriginStatus.FAILED:
-      return OriginLabels.NOT_READY;
+      return OriginLabel.NOT_READY;
     default: {
       const unhandled: never = originState;
       return unhandled;

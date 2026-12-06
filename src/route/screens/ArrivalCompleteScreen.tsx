@@ -5,7 +5,6 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { NativeAdCard } from "../components/NativeAdCard";
-import { ADMOB_NATIVE_ID } from "../../common/lib/config";
 import { ArrivalLabel } from "../enums/arrivalComplete";
 import { useArrivalComplete } from "../hooks/useArrivalComplete";
 import type { ArrivalComplete } from "../hooks/useArrivalComplete";
@@ -46,7 +45,7 @@ export function ArrivalCompleteScreen({ navigation, route }: Props): ReactElemen
           )}
         </View>
         <View style={styles.adSlot}>
-          <NativeAdCard admobNativeId={ADMOB_NATIVE_ID} />
+          <NativeAdCard />
         </View>
       </ScrollView>
 

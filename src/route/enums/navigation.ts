@@ -18,6 +18,12 @@ export enum RouteBannerMessages {
 
 export const NAVIGATION_MAP_LEVEL: number = 1;
 
+export enum LateArrivalCardStep {
+  WAITING = "WAITING",
+  OPEN = "OPEN",
+  DISMISSED = "DISMISSED",
+}
+
 export enum BannerTone {
   DANGER = "DANGER",
   WARNING = "WARNING",

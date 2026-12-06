@@ -1,14 +1,46 @@
 import type { RouteOption } from "../../common/types/types";
-import { RouteType } from "../../common/enums/route";
+import type { RouteType } from "../../common/enums/route";
+import { RouteSearchUnavailableError } from "../api/routes";
 import { OriginStatus } from "../enums/origin";
 import { RouteSheetStatus } from "../enums/routeComparison";
+import { RouteSearchMessages } from "../enums/routeSearch";
 import type { OriginState } from "../types/origin";
-import type { RouteCard, RouteSheet } from "../types/routeComparison";
+import type { PreviewRoute, RouteCard, RouteSheet } from "../types/routeComparison";
+import type { SafetySpotCount } from "../types/safetySpot";
+import { hasSafetyScore } from "./routeScore";
 import { countSafetySpots } from "./safetySpotCounts";
-import type { SafetySpotCount } from "./safetySpotCounts";
 
-export function hasSafetyScore(option: RouteOption): boolean {
-  return option.score > 0;
+export function pickPreviewRoute(routeOptions: RouteOption[], previewType: RouteType): PreviewRoute {
+  if (routeOptions.length === 0) {
+    return { hasRoute: false };
+  }
+  for (const option of routeOptions) {
+    if (option.type === previewType) {
+      return { hasRoute: true, route: option };
+    }
+  }
+  return { hasRoute: true, route: routeOptions[0] };
+}
+
+export function routesErrorOf(
+  isError: boolean,
+  error: unknown,
+  canRequestRoute: boolean,
+  isEmptyResult: boolean,
+): string {
+  if (isError && error instanceof RouteSearchUnavailableError) {
+    return RouteSearchMessages.UNAVAILABLE;
+  }
+  if (isError) {
+    return RouteSearchMessages.LOAD_FAILED;
+  }
+  if (!canRequestRoute) {
+    return RouteSearchMessages.DESTINATION_INVALID;
+  }
+  if (isEmptyResult) {
+    return RouteSearchMessages.NOT_FOUND;
+  }
+  return "";
 }
 
 export function routeSheetOf(
@@ -16,6 +48,7 @@ export function routeSheetOf(
   isRoutesLoading: boolean,
   hasRoutes: boolean,
   routesError: string,
+  canRetry: boolean,
 ): RouteSheet {
   switch (originState.status) {
     case OriginStatus.LOCATING:
@@ -29,7 +62,7 @@ export function routeSheetOf(
       if (hasRoutes) {
         return { status: RouteSheetStatus.ROUTES };
       }
-      return { status: RouteSheetStatus.FAILED, message: routesError };
+      return { status: RouteSheetStatus.FAILED, message: routesError, canRetry };
     default: {
       const unhandled: never = originState;
       return unhandled;
@@ -37,11 +70,19 @@ export function routeSheetOf(
   }
 }
 
-export function routeCardOf(option: RouteOption, previewType: RouteType): RouteCard {
+function routeCardOf(option: RouteOption, previewRoute: PreviewRoute): RouteCard {
   return {
     option,
-    isActive: option.type === previewType,
+    isActive: previewRoute.hasRoute && option.id === previewRoute.route.id,
     hasScore: hasSafetyScore(option),
     safetySpots: countSafetySpots(option.markers).filter((spot: SafetySpotCount): boolean => spot.count > 0),
   };
+}
+
+export function routeCardsOf(routeOptions: RouteOption[], previewRoute: PreviewRoute): RouteCard[] {
+  const cards: RouteCard[] = [];
+  for (const option of routeOptions) {
+    cards.push(routeCardOf(option, previewRoute));
+  }
+  return cards;
 }

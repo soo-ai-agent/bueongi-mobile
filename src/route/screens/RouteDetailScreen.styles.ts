@@ -5,10 +5,7 @@ export const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.panel },
   map: { ...StyleSheet.absoluteFillObject },
   headerSafe: { position: "absolute", top: 0, left: 0, right: 0 },
-  header: {
-    flexDirection: "row", alignItems: "center", gap: spacing(2),
-    paddingHorizontal: spacing(3), paddingTop: spacing(3)
-  },
+  header: { paddingHorizontal: spacing(3), paddingTop: spacing(3) },
   sheetSafe: {
     ...StyleSheet.absoluteFillObject, justifyContent: "flex-end"
   },

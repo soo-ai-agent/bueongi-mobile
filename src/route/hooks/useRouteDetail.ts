@@ -6,12 +6,13 @@ import { useSheetInset } from "../../common/hooks/useSheetInset";
 import type { SheetInset } from "../../common/hooks/useSheetInset";
 import { useMarkerCard } from "./useMarkerCard";
 import type { MarkerCard } from "./useMarkerCard";
-import { hasSafetyScore } from "../services/routeComparison";
+import { endpointsOf } from "../enums/routeText";
+import { hasSafetyScore } from "../services/routeScore";
 import { safetySpotSummaryOf } from "../services/safetySpotSummary";
 import { buildDetailMarkers } from "../lib/detailMarkers";
 import type { SelectedRouteParams } from "../../common/types/navigationTypes";
 import type { MapMarker } from "../../common/types/map";
-import type { LatLng, NativeDestination, RouteOption } from "../../common/types/types";
+import type { LatLng, RouteOption } from "../../common/types/types";
 import type { SafetySpotSummary } from "../types/safetySpotSummary";
 
 export interface RouteDetail {
@@ -21,8 +22,7 @@ export interface RouteDetail {
   markerCard: MarkerCard;
   option: RouteOption;
   origin: LatLng;
-  originName: string;
-  destination: NativeDestination;
+  endpoints: string;
   mapMarkers: MapMarker[];
   hasScore: boolean;
   safetySpotSummary: SafetySpotSummary;
@@ -48,12 +48,11 @@ export function useRouteDetail(
     [option],
   );
 
-  const startNavigation = (): void => {
-    goToNavigation({ route: option, origin, originName, destination });
-  };
+  const startNavigation = (): void => goToNavigation(params);
 
   return {
-    insets, sheetHeight, measureSheet, markerCard, option, origin, originName, destination, mapMarkers,
-    hasScore: hasSafetyScore(option), safetySpotSummary, startNavigation
+    insets, sheetHeight, measureSheet, markerCard, option, origin,
+    endpoints: endpointsOf(originName, destination.name), mapMarkers, hasScore: hasSafetyScore(option),
+    safetySpotSummary, startNavigation
   };
 }

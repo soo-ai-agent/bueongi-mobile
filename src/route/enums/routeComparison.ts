@@ -22,8 +22,8 @@ export enum RouteComparisonLabel {
   MISSING_DESCRIPTION = "먼저 목적지를 검색해 주세요.",
 }
 
-export function endpointsOf(originName: string, destinationName: string): string {
-  return `${originName} → ${destinationName}`;
+export function spotCountOf(label: string, count: number): string {
+  return `${label} ${count}`;
 }
 
 export function openDetailLabelOf(routeName: string): string {

@@ -1,7 +1,6 @@
 import type { ReactElement } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { PressableStateCallbackType } from "react-native";
-import { positionMarker } from "../../common/lib/mapMarker";
 import { spacing } from "../../common/lib/theme";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import type { EdgeInsets } from "react-native-safe-area-context";
@@ -10,9 +9,9 @@ import { KakaoMapView } from "../../map/components/KakaoMapView";
 import { MapBackButton } from "../components/MapBackButton";
 import { styles } from "./ConfirmLocationScreen.styles";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
-import { MapMarkerType } from "../../common/enums/map";
 import { CONFIRM_LOCATION_MAP_LEVEL, ConfirmLocationLabel } from "../enums/confirmLocation";
 import { MapBackButtonSize } from "../enums/mapBackButton";
+import { buildConfirmMarkers } from "../lib/confirmMarkers";
 
 type Props = NativeStackScreenProps<RootStackParamList, "ConfirmLocation">;
 
@@ -25,7 +24,7 @@ export function ConfirmLocationScreen({ navigation, route }: Props): ReactElemen
       <KakaoMapView
         center={destination}
         level={CONFIRM_LOCATION_MAP_LEVEL}
-        markers={[positionMarker(MapMarkerType.END, destination)]}
+        markers={buildConfirmMarkers(destination)}
         style={styles.map}
       />
       <View pointerEvents="none" style={styles.crosshairWrap}>
