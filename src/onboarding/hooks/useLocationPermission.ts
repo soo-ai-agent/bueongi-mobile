@@ -1,8 +1,12 @@
 import { useEffect, useState } from "react";
-import { AppState, Linking, type NativeEventSubscription } from "react-native";
-import * as Location from "expo-location";
+import { AppState, type NativeEventSubscription } from "react-native";
 import { hasLocationPermission } from "../../common/lib/userLocationManager";
 import { LocationPermissionStatus } from "../enums/locationPermission";
+import {
+  openLocationSettings,
+  readLocationPermissionStatus,
+  requestLocationPermission,
+} from "../services/locationPermission";
 
 export interface LocationPermission {
   status: LocationPermissionStatus;
@@ -14,12 +18,7 @@ export function useLocationPermission(onDone: () => void): LocationPermission {
   const [status, setStatus] = useState<LocationPermissionStatus>(LocationPermissionStatus.CHECKING);
 
   useEffect(() => {
-    void Location.getForegroundPermissionsAsync().then(
-      (permission) => {
-        setStatus(permission.canAskAgain ? LocationPermissionStatus.CAN_ASK : LocationPermissionStatus.NEEDS_SETTINGS);
-      },
-      () => setStatus(LocationPermissionStatus.CAN_ASK),
-    );
+    void readLocationPermissionStatus().then(setStatus);
 
     const subscription: NativeEventSubscription = AppState.addEventListener("change", (state) => {
       if (state === "active") {
@@ -34,18 +33,9 @@ export function useLocationPermission(onDone: () => void): LocationPermission {
   }, [onDone]);
 
   const requestPermission = async (): Promise<void> => {
-    try {
-      await Location.requestForegroundPermissionsAsync();
-    } catch {
-      onDone();
-      return;
-    }
+    await requestLocationPermission();
     onDone();
   };
 
-  const openSettings = (): void => {
-    void Linking.openSettings();
-  };
-
-  return { status, requestPermission, openSettings };
+  return { status, requestPermission, openSettings: openLocationSettings };
 }

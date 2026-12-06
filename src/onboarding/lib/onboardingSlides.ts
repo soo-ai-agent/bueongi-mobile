@@ -67,14 +67,6 @@ export const INTRO_SLIDES: IntroSlide[] = [
 
 export const TOTAL_STEPS: number = INTRO_SLIDES.length + 1;
 
-export const LOCATION_PERMISSION_SLIDE: IntroSlide = {
-  emoji: "🎯",
-  shouldShowOwlImage: false,
-  title: "위치 권한을 켜 주세요",
-  description: "지금 있는 곳부터 길 안내를 시작하고,\n가까운 파출소도 찾아드려요.",
-  points: [],
-};
-
 const GUARDIAN_SLIDE: IntroSlide = {
   emoji: "🙋",
   shouldShowOwlImage: false,

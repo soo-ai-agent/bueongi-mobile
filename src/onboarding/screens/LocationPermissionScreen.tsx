@@ -4,7 +4,6 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { LocationPermissionLabel, LocationPermissionStatus } from "../enums/locationPermission";
 import { useLocationPermission, type LocationPermission } from "../hooks/useLocationPermission";
-import { LOCATION_PERMISSION_SLIDE } from "../lib/onboardingSlides";
 import { styles } from "./LocationPermissionScreen.styles";
 
 function PermissionButton({ status, requestPermission, openSettings }: LocationPermission): ReactElement {
@@ -29,10 +28,10 @@ export function LocationPermissionScreen({ onDone }: { onDone: () => void }): Re
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
       <View style={styles.content}>
         <View style={styles.heroCircle}>
-          <Text style={styles.heroEmoji}>{LOCATION_PERMISSION_SLIDE.emoji}</Text>
+          <Text style={styles.heroEmoji}>{LocationPermissionLabel.EMOJI}</Text>
         </View>
-        <Text style={styles.title}>{LOCATION_PERMISSION_SLIDE.title}</Text>
-        <Text style={styles.description}>{LOCATION_PERMISSION_SLIDE.description}</Text>
+        <Text style={styles.title}>{LocationPermissionLabel.TITLE}</Text>
+        <Text style={styles.description}>{LocationPermissionLabel.DESCRIPTION}</Text>
         {permission.status === LocationPermissionStatus.NEEDS_SETTINGS && (
           <Text style={styles.settingsHint}>{LocationPermissionLabel.SETTINGS_HINT}</Text>
         )}
