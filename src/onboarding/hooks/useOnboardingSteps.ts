@@ -5,7 +5,6 @@ import { onboardingStepOf, type OnboardingStep } from "../services/onboardingSte
 export interface OnboardingSteps extends OnboardingStep {
   step: number;
   goNext: () => void;
-  goBack: () => void;
 }
 
 export function useOnboardingSteps(): OnboardingSteps {
@@ -15,12 +14,6 @@ export function useOnboardingSteps(): OnboardingSteps {
 
   const goNext = (): void => {
     setStep(step + 1);
-  };
-
-  const goBack = (): void => {
-    if (canGoBack) {
-      setStep(step - 1);
-    }
   };
 
   useEffect(() => {
@@ -38,5 +31,5 @@ export function useOnboardingSteps(): OnboardingSteps {
     return () => subscription.remove();
   }, [canGoBack]);
 
-  return { step, ...current, goNext, goBack };
+  return { step, ...current, goNext };
 }

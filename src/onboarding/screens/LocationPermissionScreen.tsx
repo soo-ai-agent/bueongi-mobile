@@ -11,7 +11,7 @@ import { useLocationPermission, type LocationPermission } from "../hooks/useLoca
 import { LOCATION_USES } from "../lib/locationUses";
 import { HERO_ICON_SIZE, USE_ICON_SIZE, styles } from "./LocationPermissionScreen.styles";
 
-const HERO_ICON: ReactElement = <Icon name={IconName.NAVIGATE} size={HERO_ICON_SIZE} color={colors.primary} />;
+const HERO_ICON: ReactElement = <Icon name={IconName.NAVIGATE_OUTLINE} size={HERO_ICON_SIZE} color={colors.primary} />;
 
 const USE_ROWS: ReactElement[] = LOCATION_USES.map((use) => (
   <View key={use.title} style={styles.use}>
@@ -20,12 +20,21 @@ const USE_ROWS: ReactElement[] = LOCATION_USES.map((use) => (
     </View>
     <View style={styles.useTexts}>
       <Text style={styles.useTitle}>{use.title}</Text>
-      <Text style={styles.useText}>{use.text}</Text>
+      <Text style={styles.useText}>
+        {use.text}
+        <Text style={styles.useEmphasis}>{use.emphasis}</Text>
+        {use.textAfter}
+      </Text>
     </View>
   </View>
 ));
 
-export function LocationPermissionScreen({ onDone }: { onDone: () => void }): ReactElement {
+interface Props {
+  onDone: () => void;
+  onLater: () => void;
+}
+
+export function LocationPermissionScreen({ onDone, onLater }: Props): ReactElement {
   const { buttonLabel, isButtonDisabled, settingsHint, pressButton }: LocationPermission =
     useLocationPermission(onDone);
 
@@ -46,7 +55,7 @@ export function LocationPermissionScreen({ onDone }: { onDone: () => void }): Re
 
       <View style={styles.footer}>
         <Button label={buttonLabel} onPress={pressButton} disabled={isButtonDisabled} />
-        <Button label={LocationPermissionLabel.LATER} variant={ButtonVariant.TEXT} onPress={onDone} />
+        <Button label={LocationPermissionLabel.LATER} variant={ButtonVariant.TEXT} onPress={onLater} />
       </View>
     </SafeAreaView>
   );

@@ -13,8 +13,9 @@
   - `providerConfig.ts`: provider에 넘기는 `queryClient`와 `navigationTheme`입니다.
   - `StartupFlow.tsx`: 스플래시, 온보딩(처음일 때), 화면 스택 순서로 띄웁니다. 온보딩을 봤는지는 여기서 읽고
     판단합니다.
-  - `Router.tsx`: 네이티브 화면 스택(`<Stack.Screen>`)을 구성합니다. 위치 권한 화면(권한이 없을 때), 홈 순서로
-    시작합니다.
+  - `Router.tsx`: 네이티브 화면 스택(`<Stack.Screen>`)을 구성합니다. 위치 권한 화면(권한이 없을 때), 이용 동의(동의한
+    적이 없을 때), 광고 추적 안내(iOS에서 아직 묻지 않았을 때), 홈 순서로 시작합니다. 순서는
+    `src/onboarding/services/entryStep.ts`가 정하고, 동의 여부와 추적 안내 필요 여부는 `StartupFlow`가 읽어 넘깁니다.
 - `src/splash`: 시작 준비를 맡습니다. 위치 예열과 광고 초기화를 시작합니다. `SplashScreen`이 훅을 각각 부릅니다.
   `useStartupCheck`는 서버 앱 정보와 현재 위치의 국가를 확인하고, `useSplashDelay`는 최소 노출 시간을,
   `useUpdateNotice`는 업데이트 안내를 맡습니다. 모두 끝나면 `useStartupReady`가 `StartupFlow`에 알립니다.

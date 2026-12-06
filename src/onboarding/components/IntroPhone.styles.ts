@@ -1,0 +1,51 @@
+import { StyleSheet, type DimensionValue, type ViewStyle } from "react-native";
+import { colors, radius } from "../../common/lib/theme";
+import { IntroSlideKey } from "../enums/introSlide";
+
+const HALO_SIZE: number = 320;
+const FRAME_PADDING: number = 6;
+const FRAME_WIDTH: number = 238;
+const FRAME_HEIGHT: number = 501;
+const FRAME_RADIUS: number = 32;
+const SCREEN_RADIUS: number = 26;
+const HIGHLIGHT_RADIUS: number = 14;
+const GLOW_WIDTH: number = 5;
+
+function percentOf(value: number, total: number): DimensionValue {
+  return `${(value / total) * 100}%`;
+}
+
+function highlightOf(left: number, top: number, width: number, height: number): ViewStyle {
+  return {
+    left: percentOf(left, FRAME_WIDTH), top: percentOf(top, FRAME_HEIGHT), width: percentOf(width, FRAME_WIDTH),
+    height: percentOf(height, FRAME_HEIGHT)
+  };
+}
+
+export const styles = StyleSheet.create({
+  hero: { flex: 1, minHeight: 0, alignItems: "center", justifyContent: "center" },
+  halo: {
+    position: "absolute", width: HALO_SIZE, height: HALO_SIZE, borderRadius: radius.full,
+    backgroundColor: colors.sheet
+  },
+  frame: {
+    height: "100%", maxHeight: FRAME_HEIGHT, aspectRatio: FRAME_WIDTH / FRAME_HEIGHT, padding: FRAME_PADDING,
+    backgroundColor: colors.panel, borderRadius: FRAME_RADIUS, shadowColor: colors.shadow, shadowOpacity: 0.6,
+    shadowRadius: 24, shadowOffset: { width: 0, height: 24 }, elevation: 12
+  },
+  screen: { width: "100%", height: "100%", borderRadius: SCREEN_RADIUS },
+  highlight: { position: "absolute" },
+  highlightGlow: {
+    position: "absolute", top: -GLOW_WIDTH, right: -GLOW_WIDTH, bottom: -GLOW_WIDTH, left: -GLOW_WIDTH,
+    borderWidth: GLOW_WIDTH, borderColor: colors.primaryTint, borderRadius: HIGHLIGHT_RADIUS + GLOW_WIDTH
+  },
+  highlightBorder: {
+    flex: 1, borderWidth: 2, borderColor: colors.primary, borderRadius: HIGHLIGHT_RADIUS
+  },
+});
+
+export const HIGHLIGHT_STYLES: Record<IntroSlideKey, ViewStyle> = StyleSheet.create({
+  [IntroSlideKey.ROUTES]: highlightOf(15, 272, 209, 54),
+  [IntroSlideKey.GUIDE]: highlightOf(12, 11, 213, 77),
+  [IntroSlideKey.GUARDIAN]: highlightOf(11, 261, 216, 45),
+});

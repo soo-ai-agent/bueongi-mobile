@@ -15,3 +15,7 @@ export function onboardingStepOf(step: number): OnboardingStep {
     canGoBack: step > 0,
   };
 }
+
+export function stepProgressLabelOf(step: number, totalSteps: number): string {
+  return `${totalSteps}장 중 ${step + 1}장`;
+}

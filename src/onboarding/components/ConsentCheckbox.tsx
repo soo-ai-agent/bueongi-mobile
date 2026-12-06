@@ -1,0 +1,12 @@
+import type { ReactElement } from "react";
+import { View } from "react-native";
+import { Icon } from "../../common/components/Icon";
+import { IconName } from "../../common/enums/icon";
+import { colors } from "../../common/lib/theme";
+import { CHECK_ICON_SIZE, styles } from "./ConsentCheckbox.styles";
+
+const CHECK_ICON: ReactElement = <Icon name={IconName.CHECK} size={CHECK_ICON_SIZE} color={colors.primaryInk} />;
+
+export function ConsentCheckbox({ isChecked }: { isChecked: boolean }): ReactElement {
+  return <View style={isChecked ? styles.boxChecked : styles.box}>{isChecked ? CHECK_ICON : null}</View>;
+}

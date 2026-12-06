@@ -1,5 +1,5 @@
 import { INTRO_SLIDES } from "../../../src/onboarding/lib/onboardingSlides";
-import { onboardingStepOf } from "../../../src/onboarding/services/onboardingStep";
+import { onboardingStepOf, stepProgressLabelOf } from "../../../src/onboarding/services/onboardingStep";
 
 describe("온보딩 단계", () => {
   it("첫 단계는 뒤로 갈 수 없고 마지막이 아니다", () => {
@@ -14,5 +14,9 @@ describe("온보딩 단계", () => {
     expect(onboardingStepOf(INTRO_SLIDES.length - 1)).toMatchObject({
       isLastStep: true, canGoBack: true, totalSteps: INTRO_SLIDES.length
     });
+  });
+
+  it("몇 장 중 몇 장인지 읽어 준다", () => {
+    expect(stepProgressLabelOf(0, 3)).toBe("3장 중 1장");
   });
 });

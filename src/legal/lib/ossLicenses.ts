@@ -6,8 +6,6 @@ export interface OssLicense {
 }
 
 export const OSS_LICENSES: OssLicense[] = [
-  { name: "@expo-google-fonts/gowun-dodum", version: "0.4.1", license: "MIT AND OFL-1.1" },
-  { name: "@expo-google-fonts/jua", version: "0.4.1", license: "MIT AND OFL-1.1" },
   { name: "@expo/vector-icons", version: "15.1.1", license: "MIT" },
   { name: "@react-native-async-storage/async-storage", version: "2.2.0", license: "MIT" },
   { name: "@tanstack/react-query", version: "5.103.2", license: "MIT" },
@@ -25,6 +23,7 @@ export const OSS_LICENSES: OssLicense[] = [
   { name: "expo-splash-screen", version: "31.0.13", license: "MIT" },
   { name: "expo-status-bar", version: "3.0.9", license: "MIT" },
   { name: "expo-task-manager", version: "14.0.9", license: "MIT" },
+  { name: "expo-tracking-transparency", version: "6.0.8", license: "MIT" },
   { name: "react", version: "19.1.0", license: "MIT" },
   { name: "react-native", version: "0.81.5", license: "MIT" },
   { name: "react-native-google-mobile-ads", version: "16.0.3", license: "Apache-2.0" },

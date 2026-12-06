@@ -7,6 +7,13 @@ jest.mock("@react-native-async-storage/async-storage", () =>
   require("@react-native-async-storage/async-storage/jest/async-storage-mock"),
 );
 
+// 추적 권한은 네이티브 모듈이라 테스트에서는 아직 묻지 않은 상태로 대체한다.
+jest.mock("expo-tracking-transparency", () => ({
+  PermissionStatus: { UNDETERMINED: "undetermined", GRANTED: "granted", DENIED: "denied" },
+  getTrackingPermissionsAsync: () => Promise.resolve({ status: "undetermined" }),
+  requestTrackingPermissionsAsync: () => Promise.resolve({ status: "denied" }),
+}));
+
 // Ionicons 는 글꼴을 비동기로 불러온 뒤 상태를 바꾸므로, 테스트에서는 글리프 표만 남긴 빈 컴포넌트로 대체한다.
 jest.mock("@expo/vector-icons/Ionicons", () => {
   const actual = jest.requireActual("@expo/vector-icons/Ionicons");

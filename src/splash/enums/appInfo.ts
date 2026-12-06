@@ -9,8 +9,3 @@ export enum AppUpdateRequirement {
   RECOMMEND = "RECOMMEND",
   NONE = "NONE",
 }
-
-export enum AppInfoLabel {
-  APP = "App",
-  SERVER = "Server",
-}
