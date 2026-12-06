@@ -2,31 +2,28 @@ import { useMemo, type ReactElement } from "react";
 import { Image, Pressable, Text, View, type PressableStateCallbackType } from "react-native";
 import { SafeAreaView, useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-
-import { KakaoMapView } from "../../map/components/KakaoMapView";
+import { AdBanner } from "../../common/components/ads/AdBanner";
 import { BottomTabBar } from "../../common/components/layout/BottomTabBar";
 import { TAB_BAR_HEIGHT } from "../../common/components/layout/BottomTabBar.styles";
-import { AdBanner } from "../../common/components/ads/AdBanner";
+import { UserLocationStatus } from "../../common/enums/location";
+import { MapMarkerType } from "../../common/enums/map";
+import { AppTab } from "../../common/enums/navigation";
+import { useDeviceDirection } from "../../common/hooks/useDeviceDirection";
 import { useSheetInset, type SheetInset } from "../../common/hooks/useSheetInset";
 import { useUserLocation } from "../../common/hooks/useUserLocation";
-import type { UserLocation } from "../../common/types/types";
-import { AppTab } from "../../common/enums/navigation";
-import { MapMarkerType } from "../../common/enums/map";
-import { UserLocationStatus } from "../../common/enums/location";
 import { positionMarker } from "../../common/lib/mapMarker";
-import { spacing } from "../../common/lib/theme";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
+import { spacing } from "../../common/lib/theme";
 import type { MapMarker } from "../../common/types/map";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
-
+import type { UserLocation } from "../../common/types/types";
+import { KakaoMapView } from "../../map/components/KakaoMapView";
 import { DEFAULT_MAP_CENTER } from "../../map/enums/map";
-
 import { HomeSavedPlaces } from "../components/HomeSavedPlaces";
+import { HomeIntro } from "../enums/homeIntro";
 import { useDoubleBackExit } from "../hooks/useDoubleBackExit";
 import { useHomeDestinations, type HomeDestinations } from "../hooks/useHomeDestinations";
-import { useDeviceDirection } from "../../common/hooks/useDeviceDirection";
 import { useLocationFailureNotice } from "../hooks/useLocationFailureNotice";
-import { HomeIntro } from "../enums/homeIntro";
 import { styles } from "./HomeScreen.styles";
 
 const HOME_MAP_LEVEL: number = 2;
