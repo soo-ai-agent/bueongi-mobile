@@ -1,64 +1,56 @@
 import { StyleSheet } from "react-native";
-import { colors, radius, spacing, TAB_BAR_HEIGHT } from "../../common/lib/theme";
+import {
+  colors, fontSize, PRESSED_OPACITY, radius, spacing, TAB_BAR_HEIGHT, TOUCH_TARGET
+} from "../../common/lib/theme";
+
+export const ICON_SIZE: number = 20;
+const AVATAR_SIZE: number = 48;
+const LEGAL_ICON_SIZE: number = 40;
+const INPUT_HEIGHT: number = 52;
+const INPUT_RADIUS: number = 14;
+const ROW_MIN_HEIGHT: number = 56;
 
 export const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bgElevated },
+  root: { flex: 1, backgroundColor: colors.bg },
   adSlot: { marginBottom: TAB_BAR_HEIGHT },
-  scrollContent: { paddingHorizontal: spacing(6), paddingVertical: spacing(8), gap: spacing(4) },
+  scrollContent: { paddingHorizontal: spacing(5), paddingTop: spacing(2), paddingBottom: spacing(6), gap: spacing(3) },
+  sectionTitle: { color: colors.text, fontSize: fontSize.subtitle, lineHeight: 27, fontWeight: "700" },
   notice: {
-    flexDirection: "row", gap: spacing(3), backgroundColor: "rgba(59,130,246,0.1)", borderWidth: 1,
-    borderColor: "rgba(59,130,246,0.2)", padding: spacing(4), borderRadius: radius.md
+    flexDirection: "row", gap: spacing(3), backgroundColor: colors.blueTint, borderWidth: 1,
+    borderColor: colors.blueBorder, padding: spacing(4), borderRadius: radius.md
   },
-  noticeIcon: { color: colors.blue, fontSize: 16, marginTop: 1 },
-  noticeText: { flex: 1, color: colors.textSoft, fontSize: 14, lineHeight: 21 },
-  sectionTitle: { color: colors.text, fontSize: 16, fontWeight: "800" },
+  noticeText: { flex: 1, color: colors.textLight, fontSize: 14, lineHeight: 21 },
   emptyText: {
-    textAlign: "center", color: colors.textDim, fontSize: 14, paddingVertical: spacing(6)
+    textAlign: "center", color: colors.textDim, fontSize: fontSize.body, paddingVertical: spacing(6)
   },
   unreadable: { alignItems: "center" },
-  retryButton: {
-    borderWidth: 1, borderColor: colors.panelSoft, borderRadius: radius.md, paddingHorizontal: spacing(5),
-    paddingVertical: spacing(3)
-  },
-  retryButtonText: { color: colors.textSoft, fontWeight: "700", fontSize: 14 },
   guardianCard: {
-    backgroundColor: colors.panel, borderWidth: 1, borderColor: colors.panelSoft,
-    borderRadius: radius.lg, padding: spacing(5), flexDirection: "row", alignItems: "center",
-    gap: spacing(4), overflow: "hidden"
-  },
-  guardianAccent: {
-    position: "absolute", top: 0, left: 0, bottom: 0, width: 4, backgroundColor: colors.rose
+    backgroundColor: colors.bgElevated, borderRadius: radius.lg, paddingVertical: spacing(4),
+    paddingLeft: spacing(4), paddingRight: spacing(2), flexDirection: "row", alignItems: "center", gap: 14
   },
   avatar: {
-    width: 48, height: 48, backgroundColor: colors.bgElevated, borderWidth: 1,
-    borderColor: colors.panelSoft, borderRadius: radius.full, alignItems: "center",
-    justifyContent: "center"
-  },
-  avatarText: { fontSize: 22 },
-  guardianBody: { flex: 1 },
-  guardianName: { color: colors.text, fontWeight: "700", fontSize: 18 },
-  guardianPhone: {
-    color: colors.textDim, fontSize: 14, marginTop: 2, letterSpacing: 0.5
-  },
-  removeButton: { padding: spacing(2) },
-  removeButtonText: { color: colors.textDim, fontSize: 18 },
-  input: {
-    width: "100%", backgroundColor: colors.bgElevated, borderWidth: 1,
-    borderColor: colors.panelSoft, borderRadius: radius.md, paddingHorizontal: spacing(4),
-    paddingVertical: spacing(3), color: colors.text, fontSize: 16
-  },
-  addButton: {
-    borderWidth: 1, borderColor: colors.panelSoft, borderStyle: "dashed", borderRadius: radius.lg,
-    padding: spacing(6), alignItems: "center", justifyContent: "center", gap: spacing(3)
-  },
-  addButtonIcon: {
-    width: 48, height: 48, backgroundColor: colors.bgElevated, borderRadius: radius.full,
+    width: AVATAR_SIZE, height: AVATAR_SIZE, backgroundColor: colors.panel, borderRadius: radius.full,
     alignItems: "center", justifyContent: "center"
   },
-  addButtonPlus: { color: colors.blue, fontSize: 26, lineHeight: 28 },
-  addButtonLabel: { color: colors.textSoft, fontWeight: "700", fontSize: 15 },
-  legalLink: {
-    marginTop: spacing(6), paddingVertical: spacing(3), alignItems: "center"
+  guardianBody: { flex: 1 },
+  guardianName: { color: colors.text, fontWeight: "600", fontSize: fontSize.label },
+  guardianPhone: { color: colors.textDim, fontSize: fontSize.small, marginTop: 2 },
+  removeButton: {
+    width: TOUCH_TARGET, height: TOUCH_TARGET, borderRadius: radius.sm, alignItems: "center",
+    justifyContent: "center"
   },
-  legalLinkText: { color: colors.textMuted, fontSize: 13 },
+  input: {
+    width: "100%", height: INPUT_HEIGHT, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border,
+    borderRadius: INPUT_RADIUS, paddingHorizontal: spacing(4), color: colors.text, fontSize: fontSize.label
+  },
+  legalLink: {
+    marginTop: spacing(3), minHeight: ROW_MIN_HEIGHT, padding: spacing(1), flexDirection: "row",
+    alignItems: "center", gap: 14
+  },
+  legalIcon: {
+    width: LEGAL_ICON_SIZE, height: LEGAL_ICON_SIZE, borderRadius: radius.full, backgroundColor: colors.panel,
+    alignItems: "center", justifyContent: "center"
+  },
+  legalLinkText: { flex: 1, color: colors.text, fontSize: fontSize.label, fontWeight: "600" },
+  pressed: { opacity: PRESSED_OPACITY },
 });

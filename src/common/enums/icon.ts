@@ -9,6 +9,7 @@ export enum IconName {
   SEARCH = "search",
   CLOSE = "close",
   ADD = "add",
+  REMOVE = "remove",
   CHECK = "checkmark",
   CHECK_CIRCLE = "checkmark-circle",
   HOME = "home",

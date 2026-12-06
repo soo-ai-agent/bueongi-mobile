@@ -1,16 +1,17 @@
 import { MapMarkerType } from "../../common/enums/map";
+import { colors } from "../../common/lib/theme";
 
 export const MARKER_BORDER: Record<MapMarkerType, string> = {
-  [MapMarkerType.CCTV]: "#34d399",
-  [MapMarkerType.BELL]: "#f87171",
-  [MapMarkerType.STORE]: "#60a5fa",
-  [MapMarkerType.POLICE]: "#3b82f6",
-  [MapMarkerType.SAFEHOUSE]: "#a78bfa",
-  [MapMarkerType.LAMP]: "#fbbf24",
-  [MapMarkerType.SECURITY_LAMP]: "#f59e0b",
-  [MapMarkerType.START]: "#475569",
-  [MapMarkerType.END]: "#3b82f6",
-  [MapMarkerType.CURRENT_LOCATION]: "#34d399",
+  [MapMarkerType.CCTV]: colors.success,
+  [MapMarkerType.BELL]: colors.rose,
+  [MapMarkerType.STORE]: colors.blue,
+  [MapMarkerType.POLICE]: colors.blueDeep,
+  [MapMarkerType.SAFEHOUSE]: colors.purple,
+  [MapMarkerType.LAMP]: colors.amberLight,
+  [MapMarkerType.SECURITY_LAMP]: colors.amber,
+  [MapMarkerType.START]: colors.outline,
+  [MapMarkerType.END]: colors.primary,
+  [MapMarkerType.CURRENT_LOCATION]: colors.primary,
 };
 
 type SafetySpotPopupTable = Partial<Record<MapMarkerType, string>>;

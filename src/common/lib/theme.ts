@@ -49,6 +49,7 @@ export interface Colors {
   purple: string;
   markerFill: string;
   mapSurface: string;
+  mapShadow: string;
   scrim: string;
   onColorTint: string;
 }
@@ -70,7 +71,8 @@ export const colors: Colors = {
   blue: "#60a5fa", blueDeep: "#3b82f6", blueTint: "rgba(96, 165, 250, 0.12)",
   blueBorder: "rgba(96, 165, 250, 0.4)",
   rose: "#f87171", success: "#34d399", successSoft: "#7FD6A8", purple: "#a78bfa", markerFill: "#FDEDE2",
-  mapSurface: "rgba(33, 27, 61, 0.94)", scrim: "rgba(8, 5, 20, 0.7)", onColorTint: "rgba(255, 255, 255, 0.2)"
+  mapSurface: "rgba(33, 27, 61, 0.94)", mapShadow: "rgba(8, 5, 20, 0.5)",
+  scrim: "rgba(8, 5, 20, 0.7)", onColorTint: "rgba(255, 255, 255, 0.2)"
 };
 
 export interface Radius {

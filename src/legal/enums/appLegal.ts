@@ -1,6 +1,4 @@
 export enum AppLegalLabel {
-  BACK = "뒤로 가기",
-  BACK_ICON = "‹",
   TITLE = "권한·라이선스 안내",
   PERMISSIONS_TITLE = "앱이 사용하는 권한",
   SOURCES_TITLE = "외부 서비스·데이터 출처",

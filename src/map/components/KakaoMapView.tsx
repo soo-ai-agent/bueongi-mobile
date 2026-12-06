@@ -10,9 +10,12 @@ import { useMapCommands, type MapCommands } from "../hooks/useMapCommands";
 import { useMapMessages } from "../hooks/useMapMessages";
 import { useMapRenderSync, type MapRenderSync } from "../hooks/useMapRenderSync";
 import { useMapRotation, type MapRotation } from "../hooks/useMapRotation";
-import { styles } from "./KakaoMapView.styles";
+import { CONTROL_ICON_SIZE, styles } from "./KakaoMapView.styles";
 import type { MapMarker } from "../../common/types/map";
 import type { LatLng } from "../../common/types/types";
+import { Icon } from "../../common/components/Icon";
+import { IconName } from "../../common/enums/icon";
+import { colors } from "../../common/lib/theme";
 
 interface Props {
   center: LatLng;
@@ -33,6 +36,11 @@ interface Props {
 }
 
 const NO_PATH: LatLng[] = [];
+const ZOOM_IN_ICON: ReactElement = <Icon name={IconName.ADD} size={CONTROL_ICON_SIZE} color={colors.text} />;
+const ZOOM_OUT_ICON: ReactElement = <Icon name={IconName.REMOVE} size={CONTROL_ICON_SIZE} color={colors.text} />;
+const LOCATE_ICON: ReactElement = (
+  <Icon name={IconName.CURRENT_LOCATION} size={CONTROL_ICON_SIZE} color={colors.text} />
+);
 
 function ignoreMarkerCardHeight(): void {}
 
@@ -98,7 +106,7 @@ export function KakaoMapView({
                 pressed && styles.controlButtonPressed,
               ]}
             >
-              <Text style={styles.zoomText}>{MapControlLabel.ZOOM_IN_ICON}</Text>
+              {ZOOM_IN_ICON}
             </Pressable>
             <View style={styles.zoomDivider} />
             <Pressable
@@ -110,21 +118,13 @@ export function KakaoMapView({
                 pressed && styles.controlButtonPressed,
               ]}
             >
-              <Text style={styles.zoomText}>{MapControlLabel.ZOOM_OUT_ICON}</Text>
+              {ZOOM_OUT_ICON}
             </Pressable>
           </View>
           {canMoveToCurrentLocation && (
             <>
               <MapControlButton label={MapControlLabel.MOVE_TO_CURRENT_LOCATION} onPress={moveToCurrentLocation}>
-                <View style={styles.crosshairWrap}>
-                  <View style={styles.crosshairRing}>
-                    <View style={styles.crosshairDot} />
-                  </View>
-                  <View style={[styles.crosshairTick, styles.crosshairTickTop]} />
-                  <View style={[styles.crosshairTick, styles.crosshairTickBottom]} />
-                  <View style={[styles.crosshairTick, styles.crosshairTickLeft]} />
-                  <View style={[styles.crosshairTick, styles.crosshairTickRight]} />
-                </View>
+                {LOCATE_ICON}
               </MapControlButton>
               <MapControlButton
                 label={MapControlLabel.ROTATE_TO_HEADING}

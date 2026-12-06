@@ -48,17 +48,12 @@ export const GUARDIAN_NAME_MAX_LENGTH: number = 20;
 export enum GuardianLabel {
   TITLE = "내 정보",
   SECTION_TITLE = "보호자",
-  NOTICE_ICON = "ⓘ",
   EMPTY = "등록된 보호자가 없어요.",
-  AVATAR = "👤",
-  PHONE_ICON = "☎",
-  REMOVE_ICON = "✕",
-  ADD_ICON = "＋",
   ADD = "보호자 추가",
   ADD_FORM_SUBMIT = "등록",
   CANCEL = "취소",
   RETRY = "다시 시도",
-  LEGAL_LINK = "권한·오픈소스 라이선스 안내 ›",
+  LEGAL_LINK = "권한·오픈소스 라이선스 안내",
   NAME_PLACEHOLDER = "이름 (예: 엄마)",
   PHONE_PLACEHOLDER = "전화번호 (예: 010-1234-5678)",
 }
