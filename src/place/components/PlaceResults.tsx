@@ -3,10 +3,11 @@ import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import type { PressableStateCallbackType } from "react-native";
 import { colors } from "../../common/lib/theme";
 import type { NativeDestination } from "../../common/types/types";
-import { PlaceSearchStatus } from "../enums/placeSearch";
+import { notFoundTitleOf, PlaceSearchLabel, PlaceSearchStatus } from "../enums/placeSearch";
 import { placeKeyOf } from "../lib/placeKey";
 import { PlaceResultRow } from "./PlaceResultRow";
 import { styles } from "./PlaceResults.styles";
+import { RecentPlaces } from "./RecentPlaces";
 
 function PlaceSearchFailure({ title, description, onRetry }: {
   title: string;
@@ -15,7 +16,7 @@ function PlaceSearchFailure({ title, description, onRetry }: {
 }): ReactElement {
   return (
     <View style={styles.stateBox}>
-      <Text style={styles.stateEmoji}>📍</Text>
+      <Text style={styles.stateEmoji}>{PlaceSearchLabel.STATE_ICON}</Text>
       <Text style={styles.stateTitle}>{title}</Text>
       <Text style={styles.stateDesc}>{description}</Text>
       <Pressable
@@ -23,33 +24,36 @@ function PlaceSearchFailure({ title, description, onRetry }: {
         accessibilityRole="button"
         style={({ pressed }: PressableStateCallbackType) => [styles.retryButton, pressed && styles.pressed]}
       >
-        <Text style={styles.retryButtonText}>↻ 다시 시도</Text>
+        <Text style={styles.retryButtonText}>{PlaceSearchLabel.RETRY}</Text>
       </Pressable>
     </View>
   );
 }
 
-export function PlaceResults({ keyword, results, searchStatus, onRetry, onSelect }: {
+export function PlaceResults({ keyword, recents, results, searchStatus, onRetry, onSelect }: {
   keyword: string;
+  recents: NativeDestination[];
   results: NativeDestination[];
-  searchStatus: Exclude<PlaceSearchStatus, PlaceSearchStatus.KEYWORD_TOO_SHORT>;
+  searchStatus: PlaceSearchStatus;
   onRetry: () => void;
   onSelect: (place: NativeDestination) => void;
 }): ReactElement {
   switch (searchStatus) {
+    case PlaceSearchStatus.KEYWORD_TOO_SHORT:
+      return <RecentPlaces recents={recents} onSelect={onSelect} />;
     case PlaceSearchStatus.UNAVAILABLE:
       return (
         <PlaceSearchFailure
-          title="지금은 장소 검색을 쓸 수 없어요"
-          description="서버가 장소 검색을 제공하지 못하는 상태예요. 잠시 후에도 계속되면 관리자에게 문의해 주세요."
+          title={PlaceSearchLabel.UNAVAILABLE_TITLE}
+          description={PlaceSearchLabel.UNAVAILABLE_DESCRIPTION}
           onRetry={onRetry}
         />
       );
     case PlaceSearchStatus.FAILED:
       return (
         <PlaceSearchFailure
-          title="검색 결과를 불러올 수 없어요"
-          description="잠시 후 다시 시도하거나, 다른 검색어로 검색해 보세요."
+          title={PlaceSearchLabel.FAILED_TITLE}
+          description={PlaceSearchLabel.FAILED_DESCRIPTION}
           onRetry={onRetry}
         />
       );
@@ -57,7 +61,7 @@ export function PlaceResults({ keyword, results, searchStatus, onRetry, onSelect
       return (
         <View style={styles.stateBox}>
           <ActivityIndicator size="small" color={colors.blue} />
-          <Text style={styles.stateDesc}>장소를 검색하는 중이에요…</Text>
+          <Text style={styles.stateDesc}>{PlaceSearchLabel.SEARCHING}</Text>
         </View>
       );
     case PlaceSearchStatus.FOUND: {
@@ -72,9 +76,9 @@ export function PlaceResults({ keyword, results, searchStatus, onRetry, onSelect
     case PlaceSearchStatus.NOT_FOUND:
       return (
         <View style={styles.stateBox}>
-          <Text style={styles.stateEmoji}>📍</Text>
-          <Text style={styles.stateTitle}>'{keyword}' 검색 결과가 없어요</Text>
-          <Text style={styles.stateDesc}>다른 장소명이나 주소로 검색해 보세요.</Text>
+          <Text style={styles.stateEmoji}>{PlaceSearchLabel.STATE_ICON}</Text>
+          <Text style={styles.stateTitle}>{notFoundTitleOf(keyword)}</Text>
+          <Text style={styles.stateDesc}>{PlaceSearchLabel.NOT_FOUND_DESCRIPTION}</Text>
         </View>
       );
     default: {

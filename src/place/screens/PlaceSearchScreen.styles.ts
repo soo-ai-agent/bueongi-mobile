@@ -29,11 +29,4 @@ export const styles = StyleSheet.create({
   },
   saveNoticeText: { color: colors.textSoft, fontSize: 14, lineHeight: 20 },
   saveNoticeStrong: { color: colors.blue, fontWeight: "700" },
-  section: { padding: spacing(6), gap: spacing(2) },
-  sectionTitle: {
-    color: colors.text, fontSize: 16, fontWeight: "700", marginBottom: spacing(2)
-  },
-  emptyText: {
-    color: colors.textDim, fontSize: 14, paddingVertical: spacing(4)
-  },
 });

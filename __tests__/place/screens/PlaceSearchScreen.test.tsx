@@ -19,7 +19,8 @@ interface OriginNavigation {
 let mockNavigation: OriginNavigation = { goToRouteComparisonWithOrigin: () => {} };
 
 const mockScreenState: PlaceSearchScreenState = {
-  keyword: "", changeKeyword: () => {}, trimmedKeyword: "", placeholder: "", saveLabel: "", recents: [], results: [],
+  keyword: "", changeKeyword: () => {}, clearKeyword: () => {}, canClearKeyword: false, trimmedKeyword: "",
+  placeholder: "", saveLabel: "", isSavingPlace: false, recents: [], results: [],
   searchStatus: PlaceSearchStatus.KEYWORD_TOO_SHORT, retry: () => {}, selectPlace: () => Promise.resolve()
 };
 

@@ -1,6 +1,6 @@
 import { PlaceSearchMode } from "../../common/enums/navigation";
 import type { PlaceSearchParams } from "../../common/types/navigationTypes";
-import { PlaceSearchStatus } from "../enums/placeSearch";
+import { PlaceSearchLabel, PlaceSearchStatus, savePlaceholderOf } from "../enums/placeSearch";
 
 export const MIN_KEYWORD_LENGTH_WORTH_API_CALL: number = 2;
 
@@ -34,11 +34,11 @@ export function judgePlaceSearchStatus(progress: PlaceSearchProgress): PlaceSear
 export function searchPlaceholderOf(params: PlaceSearchParams): string {
   switch (params.mode) {
     case PlaceSearchMode.ORIGIN:
-      return "출발지로 지정할 장소 검색";
+      return PlaceSearchLabel.ORIGIN_PLACEHOLDER;
     case PlaceSearchMode.SAVE_AS:
-      return `${params.label}(으)로 등록할 장소 검색`;
+      return savePlaceholderOf(params.label);
     case PlaceSearchMode.DESTINATION:
-      return "장소, 버스, 지하철역 검색";
+      return PlaceSearchLabel.DESTINATION_PLACEHOLDER;
     default: {
       const unhandled: never = params;
       return unhandled;

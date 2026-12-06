@@ -4,22 +4,24 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { colors } from "../../common/lib/theme";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
-import { PlaceResultRow } from "../components/PlaceResultRow";
 import { PlaceResults } from "../components/PlaceResults";
-import { PlaceSearchStatus } from "../enums/placeSearch";
+import { PlaceSearchLabel } from "../enums/placeSearch";
 import { usePlaceSearchScreen, type PlaceSearchScreenState } from "../hooks/usePlaceSearchScreen";
-import { placeKeyOf } from "../lib/placeKey";
 import { styles } from "./PlaceSearchScreen.styles";
 
 type Props = NativeStackScreenProps<RootStackParamList, "PlaceSearch">;
 
 export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
+  const goBack = (): void => navigation.goBack();
   const {
     keyword,
     changeKeyword,
+    clearKeyword,
+    canClearKeyword,
     trimmedKeyword,
     placeholder,
     saveLabel,
+    isSavingPlace,
     recents,
     results,
     searchStatus,
@@ -29,24 +31,19 @@ export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
     goToRouteComparisonWithOrigin: (origin) =>
       navigation.navigate("RouteComparison", { origin }, { merge: true, pop: true }),
     goToConfirmLocation: (destination, origin) => navigation.navigate("ConfirmLocation", { destination, origin }),
-    goBack: () => navigation.goBack(),
+    goBack,
   });
-
-  const recentRows: ReactElement[] = [];
-  for (const place of recents) {
-    recentRows.push(<PlaceResultRow key={placeKeyOf(place)} place={place} onPress={() => selectPlace(place)} />);
-  }
 
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
       <View style={styles.header}>
         <Pressable
-          onPress={() => navigation.goBack()}
+          onPress={goBack}
           accessibilityRole="button"
-          accessibilityLabel="뒤로 가기"
+          accessibilityLabel={PlaceSearchLabel.BACK}
           style={styles.backButton}
         >
-          <Text style={styles.backButtonText}>‹</Text>
+          <Text style={styles.backButtonText}>{PlaceSearchLabel.BACK_ICON}</Text>
         </Pressable>
         <View style={styles.searchBar}>
           <TextInput
@@ -58,39 +55,37 @@ export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
             returnKeyType="search"
             style={styles.searchInput}
           />
-          {keyword.length > 0 && (
-            <Pressable onPress={() => changeKeyword("")} accessibilityRole="button" accessibilityLabel="검색어 지우기">
-              <Text style={styles.clearIcon}>✕</Text>
+          {canClearKeyword && (
+            <Pressable
+              onPress={clearKeyword}
+              accessibilityRole="button"
+              accessibilityLabel={PlaceSearchLabel.CLEAR_KEYWORD}
+            >
+              <Text style={styles.clearIcon}>{PlaceSearchLabel.CLEAR_ICON}</Text>
             </Pressable>
           )}
-          <Text style={styles.searchIcon}>🔍</Text>
+          <Text style={styles.searchIcon}>{PlaceSearchLabel.SEARCH_ICON}</Text>
         </View>
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
-        {saveLabel !== "" && (
+        {isSavingPlace && (
           <View style={styles.saveNotice}>
             <Text style={styles.saveNoticeText}>
-              <Text style={styles.saveNoticeStrong}>{saveLabel}</Text> 주소로 등록할 장소를 검색해 선택하세요.
+              <Text style={styles.saveNoticeStrong}>{saveLabel}</Text>
+              {PlaceSearchLabel.SAVE_NOTICE}
             </Text>
           </View>
         )}
 
-        {searchStatus === PlaceSearchStatus.KEYWORD_TOO_SHORT ? (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>🕘 최근 검색</Text>
-            {recents.length === 0 && <Text style={styles.emptyText}>최근 검색한 목적지가 없어요.</Text>}
-            {recentRows}
-          </View>
-        ) : (
-          <PlaceResults
-            keyword={trimmedKeyword}
-            results={results}
-            searchStatus={searchStatus}
-            onRetry={retry}
-            onSelect={selectPlace}
-          />
-        )}
+        <PlaceResults
+          keyword={trimmedKeyword}
+          recents={recents}
+          results={results}
+          searchStatus={searchStatus}
+          onRetry={retry}
+          onSelect={selectPlace}
+        />
       </ScrollView>
     </SafeAreaView>
   );

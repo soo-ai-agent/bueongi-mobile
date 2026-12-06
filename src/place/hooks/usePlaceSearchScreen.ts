@@ -11,9 +11,12 @@ import { useSearchKeyword, type SearchKeyword } from "./useSearchKeyword";
 export interface PlaceSearchScreenState {
   keyword: string;
   changeKeyword: (keyword: string) => void;
+  clearKeyword: () => void;
+  canClearKeyword: boolean;
   trimmedKeyword: string;
   placeholder: string;
   saveLabel: string;
+  isSavingPlace: boolean;
   recents: NativeDestination[];
   results: NativeDestination[];
   searchStatus: PlaceSearchStatus;
@@ -32,14 +35,18 @@ export function usePlaceSearchScreen(
   const trimmedKeyword: string = keyword.trim();
   const { results, searchStatus, retry }: PlaceSearch = usePlaceSearch(trimmedKeyword);
   const recents: NativeDestination[] = useRecentDestinations();
+  const clearKeyword = (): void => changeKeyword("");
   const selectPlace = (place: NativeDestination): Promise<void> => selectSearchedPlace(place, params, navigation);
 
   return {
     keyword,
     changeKeyword,
+    clearKeyword,
+    canClearKeyword: keyword.length > 0,
     trimmedKeyword,
     placeholder: searchPlaceholderOf(params),
     saveLabel,
+    isSavingPlace: params.mode === PlaceSearchMode.SAVE_AS,
     recents,
     results,
     searchStatus,
