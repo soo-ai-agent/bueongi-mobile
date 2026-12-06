@@ -7,17 +7,54 @@ import { BottomTabBar } from "../../common/components/layout/BottomTabBar";
 import { AppTab } from "../../common/enums/navigation";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { GuardianFormFields } from "../components/GuardianFormFields";
-import { GuardianLabel, removeGuardianLabelOf } from "../enums/emergency";
+import {
+  GuardianLabel, GuardianListStatus, GuardianResultMessages, removeGuardianLabelOf
+} from "../enums/emergency";
 import { useGuardians, type Guardians } from "../hooks/useGuardians";
 import { FormModal } from "../../common/components/modal/FormModal";
 import { AdBanner } from "../../common/components/ads/AdBanner";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Guardians">;
 
+interface GuardianListProps {
+  listStatus: GuardianListStatus;
+  isEmpty: boolean;
+  guardianCards: ReactElement[];
+  onRetry: () => void;
+}
+
+function GuardianList({ listStatus, isEmpty, guardianCards, onRetry }: GuardianListProps): ReactElement {
+  switch (listStatus) {
+    case GuardianListStatus.LOADING:
+      return <></>;
+    case GuardianListStatus.UNREADABLE:
+      return (
+        <View style={styles.unreadable}>
+          <Text style={styles.emptyText}>{GuardianResultMessages.LIST_UNREADABLE}</Text>
+          <Pressable onPress={onRetry} accessibilityRole="button" style={styles.retryButton}>
+            <Text style={styles.retryButtonText}>{GuardianLabel.RETRY}</Text>
+          </Pressable>
+        </View>
+      );
+    case GuardianListStatus.LOADED:
+      return (
+        <>
+          {isEmpty && <Text style={styles.emptyText}>{GuardianLabel.EMPTY}</Text>}
+          {guardianCards}
+        </>
+      );
+    default: {
+      const unhandled: never = listStatus;
+      return unhandled;
+    }
+  }
+}
+
 export function GuardianScreen({ navigation }: Props): ReactElement {
   const {
-    guardians, noticeText, isGuardianListEmpty, canAddGuardian, isAddFormOpen, guardianName, guardianPhone,
-    changeGuardianName, changeGuardianPhone, openAddForm, closeAddForm, submitGuardian, removeGuardianById
+    guardians, noticeText, listStatus, isGuardianListEmpty, reloadGuardians, canAddGuardian, isAddFormOpen,
+    guardianName, guardianPhone, changeGuardianName, changeGuardianPhone, openAddForm, closeAddForm, submitGuardian,
+    removeGuardianById
   }: Guardians = useGuardians();
   const goBack = (): void => navigation.goBack();
   const openAppLegal = (): void => navigation.navigate("AppLegal");
@@ -68,9 +105,12 @@ export function GuardianScreen({ navigation }: Props): ReactElement {
           <Text style={styles.noticeText}>{noticeText}</Text>
         </View>
 
-        {isGuardianListEmpty && <Text style={styles.emptyText}>{GuardianLabel.EMPTY}</Text>}
-
-        {guardianCards}
+        <GuardianList
+          listStatus={listStatus}
+          isEmpty={isGuardianListEmpty}
+          guardianCards={guardianCards}
+          onRetry={reloadGuardians}
+        />
 
         {canAddGuardian && (
           <Pressable

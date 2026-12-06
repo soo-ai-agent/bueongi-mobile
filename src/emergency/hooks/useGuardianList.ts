@@ -1,40 +1,47 @@
 import { useEffect, useState } from "react";
-import { loadGuardians } from "../api/guardianStorage";
-import { GuardianLoadStatus } from "../enums/emergency";
-import type { Guardian } from "../types/emergency";
-import { notifyGuardianListUnreadable } from "../lib/guardianNotice";
+import { GuardianListStatus, GuardianLoadStatus } from "../enums/emergency";
+import { loadGuardiansUntilCancelled } from "../services/guardianLoad";
+import type { Guardian, GuardianLoad } from "../types/emergency";
 
 export interface GuardianList {
   guardians: Guardian[];
-  isLoaded: boolean;
+  listStatus: GuardianListStatus;
   replaceGuardians: (guardians: Guardian[]) => void;
+  reloadGuardians: () => void;
 }
 
 export function useGuardianList(): GuardianList {
   const [guardians, setGuardians] = useState<Guardian[]>([]);
-  const [isLoaded, setIsLoaded] = useState<boolean>(false);
+  const [listStatus, setListStatus] = useState<GuardianListStatus>(GuardianListStatus.LOADING);
+  const [loadRequestCount, setLoadRequestCount] = useState<number>(0);
 
   const replaceGuardians = (replaced: Guardian[]): void => {
     setGuardians(replaced);
-    setIsLoaded(true);
+    setListStatus(GuardianListStatus.LOADED);
+  };
+
+  const reloadGuardians = (): void => {
+    setListStatus(GuardianListStatus.LOADING);
+    setLoadRequestCount((count: number): number => count + 1);
   };
 
   useEffect(() => {
-    let isActive: boolean = true;
-    void loadGuardians().then((loaded) => {
-      if (!isActive) {
-        return;
+    return loadGuardiansUntilCancelled((loaded: GuardianLoad): void => {
+      switch (loaded.status) {
+        case GuardianLoadStatus.UNREADABLE:
+          setListStatus(GuardianListStatus.UNREADABLE);
+          return;
+        case GuardianLoadStatus.LOADED:
+          setGuardians(loaded.guardians);
+          setListStatus(GuardianListStatus.LOADED);
+          return;
+        default: {
+          const unhandled: never = loaded;
+          return unhandled;
+        }
       }
-      if (loaded.status === GuardianLoadStatus.UNREADABLE) {
-        notifyGuardianListUnreadable();
-        return;
-      }
-      replaceGuardians(loaded.guardians);
     });
-    return () => {
-      isActive = false;
-    };
-  }, []);
+  }, [loadRequestCount]);
 
-  return { guardians, isLoaded, replaceGuardians };
+  return { guardians, listStatus, replaceGuardians, reloadGuardians };
 }

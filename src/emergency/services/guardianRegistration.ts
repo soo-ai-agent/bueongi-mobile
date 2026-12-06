@@ -1,9 +1,14 @@
 import { loadGuardians, saveGuardians } from "../api/guardianStorage";
-import { AddGuardianResult, GuardianLoadStatus, RemoveGuardianResult } from "../enums/emergency";
-import type { Guardian, GuardianLoad } from "../types/emergency";
+import { notify } from "../../common/lib/notify";
 import { createSerialQueue, type SerialQueue } from "../../common/lib/serialQueue";
+import {
+  AddGuardianResult, GuardianLoadStatus, guardianLimitMessage, GuardianResultMessages
+} from "../enums/emergency";
+import { validateGuardianInput, type GuardianValidationResult } from "../lib/guardianValidation";
+import type { Guardian, GuardianLoad } from "../types/emergency";
+import { notifyGuardianListUnreadable } from "./guardianNotice";
 
-const inOrder: SerialQueue = createSerialQueue();
+export const inGuardianOrder: SerialQueue = createSerialQueue();
 
 export const MAX_GUARDIANS: number = 3;
 
@@ -18,12 +23,8 @@ export type AddGuardianOutcome =
     guardians: Guardian[];
   };
 
-export type RemoveGuardianOutcome =
-  | { result: RemoveGuardianResult.LIST_UNREADABLE }
-  | { result: RemoveGuardianResult.REMOVED | RemoveGuardianResult.REMOVED_NOT_SAVED; guardians: Guardian[] };
-
 export function addGuardian(name: string, phone: string): Promise<AddGuardianOutcome> {
-  return inOrder(async (): Promise<AddGuardianOutcome> => {
+  return inGuardianOrder(async (): Promise<AddGuardianOutcome> => {
     const stored: GuardianLoad = await loadGuardians();
     if (stored.status === GuardianLoadStatus.UNREADABLE) {
       return { result: AddGuardianResult.LIST_UNREADABLE };
@@ -41,17 +42,34 @@ export function addGuardian(name: string, phone: string): Promise<AddGuardianOut
   });
 }
 
-export function removeGuardian(id: number): Promise<RemoveGuardianOutcome> {
-  return inOrder(async (): Promise<RemoveGuardianOutcome> => {
-    const stored: GuardianLoad = await loadGuardians();
-    if (stored.status === GuardianLoadStatus.UNREADABLE) {
-      return { result: RemoveGuardianResult.LIST_UNREADABLE };
+export async function registerGuardianWithNotice(
+  nameRaw: string,
+  phoneRaw: string,
+  onRegistered: (guardians: Guardian[]) => void,
+): Promise<void> {
+  const validation: GuardianValidationResult = validateGuardianInput(nameRaw, phoneRaw);
+  if (!validation.isValid) {
+    notify.info(validation.error);
+    return;
+  }
+  const outcome: AddGuardianOutcome = await addGuardian(validation.name, validation.phone);
+  switch (outcome.result) {
+    case AddGuardianResult.LIST_UNREADABLE:
+      notifyGuardianListUnreadable();
+      return;
+    case AddGuardianResult.LIMIT_EXCEEDED:
+      notify.info(guardianLimitMessage(MAX_GUARDIANS));
+      return;
+    case AddGuardianResult.ADDED_NOT_SAVED:
+      onRegistered(outcome.guardians);
+      notify.info(GuardianResultMessages.REGISTER_NOT_SAVED);
+      return;
+    case AddGuardianResult.ADDED:
+      onRegistered(outcome.guardians);
+      return;
+    default: {
+      const unhandled: never = outcome;
+      return unhandled;
     }
-    const next: Guardian[] = stored.guardians.filter((guardian) => guardian.id !== id);
-    const isSaved: boolean = await saveGuardians(next);
-    if (isSaved) {
-      return { result: RemoveGuardianResult.REMOVED, guardians: next };
-    }
-    return { result: RemoveGuardianResult.REMOVED_NOT_SAVED, guardians: next };
-  });
+  }
 }

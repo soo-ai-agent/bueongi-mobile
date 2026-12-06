@@ -5,7 +5,8 @@ export const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   scrollContent: { padding: spacing(4), paddingBottom: spacing(10), gap: spacing(3) },
   headerRow: { flexDirection: "row", alignItems: "center", gap: spacing(2), marginBottom: spacing(1) },
-  back: { color: colors.textDim, fontSize: 28, paddingHorizontal: spacing(1) },
+  backButton: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
+  back: { color: colors.textDim, fontSize: 28 },
   title: { color: colors.text, fontSize: 20, fontWeight: "800" },
   card: {
     backgroundColor: colors.bgElevated, borderRadius: radius.md, padding: spacing(4),

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { guardianNoticeOf } from "../enums/emergency";
+import { GuardianListStatus, guardianNoticeOf } from "../enums/emergency";
 import { hasGuardianRoom, MAX_GUARDIANS } from "../services/guardianRegistration";
 import { useGuardianList, type GuardianList } from "./useGuardianList";
 import { useGuardianForm, type GuardianForm } from "./useGuardianForm";
@@ -10,7 +10,9 @@ import type { Guardian } from "../types/emergency";
 export interface Guardians extends GuardianForm {
   guardians: Guardian[];
   noticeText: string;
+  listStatus: GuardianListStatus;
   isGuardianListEmpty: boolean;
+  reloadGuardians: () => void;
   canAddGuardian: boolean;
   isAddFormOpen: boolean;
   openAddForm: () => void;
@@ -20,7 +22,8 @@ export interface Guardians extends GuardianForm {
 }
 
 export function useGuardians(): Guardians {
-  const { guardians, isLoaded, replaceGuardians }: GuardianList = useGuardianList();
+  const { guardians, listStatus, replaceGuardians, reloadGuardians }: GuardianList = useGuardianList();
+  const isListLoaded: boolean = listStatus === GuardianListStatus.LOADED;
   const [isAddFormOpen, setIsAddFormOpen] = useState<boolean>(false);
   const form: GuardianForm = useGuardianForm();
 
@@ -48,8 +51,10 @@ export function useGuardians(): Guardians {
     ...form,
     guardians,
     noticeText: guardianNoticeOf(MAX_GUARDIANS),
-    isGuardianListEmpty: isLoaded && guardians.length === 0,
-    canAddGuardian: hasGuardianRoom(guardians.length),
+    listStatus,
+    isGuardianListEmpty: guardians.length === 0,
+    reloadGuardians,
+    canAddGuardian: isListLoaded && hasGuardianRoom(guardians.length),
     isAddFormOpen,
     openAddForm,
     closeAddForm,
