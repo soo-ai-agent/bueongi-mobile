@@ -4,8 +4,10 @@ import { useLateArrivalCard, type LateArrivalCardState } from "../../../src/rout
 let lateArrivalCard: LateArrivalCardState;
 let tree: ReactTestRenderer | undefined;
 
+const ARRIVAL_DUE_AT: number = Date.now() + 120_000;
+
 function Host(): null {
-  lateArrivalCard = useLateArrivalCard({ initialEtaMinutes: 1, destinationName: "집", shareUrl: "" });
+  lateArrivalCard = useLateArrivalCard({ arrivalDueAt: ARRIVAL_DUE_AT, destinationName: "집", shareUrl: "" });
   return null;
 }
 

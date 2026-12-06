@@ -1,10 +1,10 @@
 import { useCallback, useState } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import { loadGuardians } from "../api/guardianStorage";
-import { notify } from "../../common/lib/notify";
-import { GuardianLoadStatus, GuardianResultMessages } from "../enums/emergency";
+import { GuardianLoadStatus } from "../enums/emergency";
 import { NO_GUARDIAN, toPrimaryGuardian } from "../lib/primaryGuardian";
 import type { PrimaryGuardian } from "../types/emergency";
+import { notifyGuardianListUnreadable } from "../lib/guardianNotice";
 
 export function usePrimaryGuardian(): PrimaryGuardian {
   const [primaryGuardian, setPrimaryGuardian] = useState<PrimaryGuardian>(NO_GUARDIAN);
@@ -17,7 +17,7 @@ export function usePrimaryGuardian(): PrimaryGuardian {
           return;
         }
         if (loaded.status === GuardianLoadStatus.UNREADABLE) {
-          notify.info(GuardianResultMessages.LIST_UNREADABLE);
+          notifyGuardianListUnreadable();
           return;
         }
         setPrimaryGuardian(toPrimaryGuardian(loaded.guardians));

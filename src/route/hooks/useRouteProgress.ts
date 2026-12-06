@@ -8,6 +8,7 @@ import {
   routeEtaMinutes, stepIndexAtProgress, stepPathIndexes, sumSteps, walkingMinutesOf
 } from "../services/routeProgress";
 import type { RouteRemaining, StepGuide } from "../services/routeProgress";
+import { expectedArrivalAt } from "../services/lateArrival";
 import type { RemainingDisplay } from "../types/navigation";
 import { useNavigationGps } from "./useNavigationGps";
 import type { NavigationGps } from "./useNavigationGps";
@@ -26,6 +27,7 @@ export interface RouteProgress {
   routeTotal: RouteRemaining;
   remaining: RouteRemaining;
   initialEtaMinutes: number;
+  arrivalDueAt: number;
   minutesLeft: number;
   remainingDisplay: RemainingDisplay;
   guide: StepGuide;
@@ -42,6 +44,7 @@ export function useRouteProgress(
     () => routeEtaMinutes(initialRoute, walkingMinutesOf(pathLengthMeters(initialRoute.path))),
   );
   const [countdownMinutes, setCountdownMinutes] = useState<number>(initialEtaMinutes);
+  const [arrivalDueAt, setArrivalDueAt] = useState<number>(() => expectedArrivalAt(Date.now(), initialEtaMinutes));
   const [hasRerouteFailed, setHasRerouteFailed] = useState<boolean>(false);
   const [pathProgressIndex, setPathProgressIndex] = useState<number>(0);
   const { steps, path: routePath }: RouteOption = routeOption;
@@ -56,7 +59,9 @@ export function useRouteProgress(
       setRouteOption(next);
       setRouteOrigin(current);
       setPathProgressIndex(0);
-      setCountdownMinutes((previous) => routeEtaMinutes(next, previous));
+      const nextEtaMinutes: number = routeEtaMinutes(next, countdownMinutes);
+      setCountdownMinutes(nextEtaMinutes);
+      setArrivalDueAt(expectedArrivalAt(Date.now(), nextEtaMinutes));
     },
     onRerouteFailed: () => {
       setHasRerouteFailed(true);
@@ -114,6 +119,7 @@ export function useRouteProgress(
   return {
     routeOption, safetySpotMarkers, mapMarkers, hasRerouteFailed, livePosition, displayPath, routeTotal, remaining,
     initialEtaMinutes,
+    arrivalDueAt,
     minutesLeft,
     remainingDisplay: remainingDisplayOf(minutesLeft, distanceText),
     guide: guideToNextStep(steps, currentStepIndex, livePosition),

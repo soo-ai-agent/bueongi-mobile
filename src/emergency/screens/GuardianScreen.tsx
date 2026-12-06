@@ -1,13 +1,13 @@
 import type { ReactElement } from "react";
-import { colors } from "../../common/lib/theme";
-import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { styles } from "./GuardianScreen.styles";
 import { BottomTabBar } from "../../common/components/layout/BottomTabBar";
 import { AppTab } from "../../common/enums/navigation";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
-import { GUARDIAN_NAME_MAX_LENGTH, GuardianLabel, removeGuardianLabelOf } from "../enums/emergency";
+import { GuardianFormFields } from "../components/GuardianFormFields";
+import { GuardianLabel, removeGuardianLabelOf } from "../enums/emergency";
 import { useGuardians, type Guardians } from "../hooks/useGuardians";
 import { FormModal } from "../../common/components/modal/FormModal";
 import { AdBanner } from "../../common/components/ads/AdBanner";
@@ -102,22 +102,13 @@ export function GuardianScreen({ navigation }: Props): ReactElement {
         onCancel={closeAddForm}
         onSubmit={submitGuardian}
       >
-        <TextInput
-          autoFocus
-          placeholder={GuardianLabel.NAME_PLACEHOLDER}
-          placeholderTextColor={colors.textMuted}
-          value={guardianName}
-          onChangeText={changeGuardianName}
-          maxLength={GUARDIAN_NAME_MAX_LENGTH}
-          style={styles.input}
-        />
-        <TextInput
-          placeholder={GuardianLabel.PHONE_PLACEHOLDER}
-          placeholderTextColor={colors.textMuted}
-          value={guardianPhone}
-          onChangeText={changeGuardianPhone}
-          keyboardType="phone-pad"
-          style={styles.input}
+        <GuardianFormFields
+          guardianName={guardianName}
+          guardianPhone={guardianPhone}
+          onChangeName={changeGuardianName}
+          onChangePhone={changeGuardianPhone}
+          inputStyle={styles.input}
+          shouldFocusName
         />
       </FormModal>
 

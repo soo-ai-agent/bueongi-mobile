@@ -1,3 +1,9 @@
+export enum EmergencyStep {
+  CLOSED = "CLOSED",
+  SHEET = "SHEET",
+  CONFIRM_112 = "CONFIRM_112",
+}
+
 export enum EmergencyLabel {
   CLOSE = "긴급 도움 닫기",
   TITLE = "긴급 도움",

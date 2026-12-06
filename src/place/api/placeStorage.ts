@@ -17,6 +17,10 @@ const inOrder: SerialQueue = createSerialQueue();
 
 export const MAX_SAVED_PLACES: number = 6;
 
+export function hasSavedPlaceRoom(savedPlaceCount: number): boolean {
+  return savedPlaceCount < MAX_SAVED_PLACES;
+}
+
 export const EMPTY_PLACE: NativeDestination = { name: "", address: "", lat: 0, lng: 0 };
 
 function defaultSavedPlaces(): SavedPlace[] {
@@ -158,7 +162,7 @@ export function setPlace(savedPlaceId: string, place: NativeDestination): Promis
 export function addSavedPlace(icon: string, label: string): Promise<SavedPlacesOutcome> {
   return inOrder(async (): Promise<SavedPlacesOutcome> => {
     const current: SavedPlace[] = await loadSavedPlaces();
-    if (current.length >= MAX_SAVED_PLACES) {
+    if (!hasSavedPlaceRoom(current.length)) {
       return { result: SavePlaceResult.LIMIT_REACHED, savedPlaces: current };
     }
     const id: string = `slot-${Date.now().toString(36)}-${Math.floor(Math.random() * SAVED_PLACE_ID_RANDOM_RANGE)}`;

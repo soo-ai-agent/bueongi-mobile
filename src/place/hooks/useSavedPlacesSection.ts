@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import type { RefObject } from "react";
 import {
-  addSavedPlace, EMPTY_PLACE, MAX_SAVED_PLACES, removeSavedPlace, setPlace, updateSavedPlaceMeta
+  addSavedPlace, EMPTY_PLACE, hasSavedPlaceRoom, MAX_SAVED_PLACES, removeSavedPlace, setPlace, updateSavedPlaceMeta
 } from "../api/placeStorage";
 import type { SavedPlacesOutcome } from "../api/placeStorage";
 import type { SavedPlace, SavedPlaceFormValue, SavedPlaceRow } from "../types/place";
@@ -35,7 +35,7 @@ export function useSavedPlacesSection(): SavedPlacesSectionState {
 
   const isSubmittingRef: RefObject<boolean> = useRef<boolean>(false);
 
-  const canAdd: boolean = savedPlaces.length < MAX_SAVED_PLACES;
+  const canAdd: boolean = hasSavedPlaceRoom(savedPlaces.length);
 
   const openAddForm = (): void => {
     if (!canAdd) {

@@ -2,6 +2,7 @@ import { GuardianResultMessages, RemoveGuardianResult } from "../enums/emergency
 import { notify } from "../../common/lib/notify";
 import { removeGuardian, type RemoveGuardianOutcome } from "./guardianRegistration";
 import type { Guardian } from "../types/emergency";
+import { notifyGuardianListUnreadable } from "../lib/guardianNotice";
 
 export async function removeGuardianWithNotice(
   guardianId: number,
@@ -10,7 +11,7 @@ export async function removeGuardianWithNotice(
   const outcome: RemoveGuardianOutcome = await removeGuardian(guardianId);
   switch (outcome.result) {
     case RemoveGuardianResult.LIST_UNREADABLE:
-      notify.info(GuardianResultMessages.LIST_UNREADABLE);
+      notifyGuardianListUnreadable();
       return;
     case RemoveGuardianResult.REMOVED_NOT_SAVED:
       onRemoved(outcome.guardians);

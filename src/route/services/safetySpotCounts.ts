@@ -1,4 +1,5 @@
 import { MapMarkerType } from "../../common/enums/map";
+import { SafetyFacilityLabel } from "../enums/safetyFacility";
 import type { RouteMarker } from "../../common/types/types";
 
 export interface SafetySpotCount {
@@ -8,12 +9,12 @@ export interface SafetySpotCount {
 }
 
 const COUNTED: { type: MapMarkerType; label: string }[] = [
-  { type: MapMarkerType.CCTV, label: "CCTV" },
-  { type: MapMarkerType.BELL, label: "비상벨" },
-  { type: MapMarkerType.SAFEHOUSE, label: "안심집" },
-  { type: MapMarkerType.POLICE, label: "지구대" },
-  { type: MapMarkerType.LAMP, label: "가로등" },
-  { type: MapMarkerType.SECURITY_LAMP, label: "보안등" },
+  { type: MapMarkerType.CCTV, label: SafetyFacilityLabel.CCTV },
+  { type: MapMarkerType.BELL, label: SafetyFacilityLabel.BELL },
+  { type: MapMarkerType.SAFEHOUSE, label: SafetyFacilityLabel.SAFEHOUSE },
+  { type: MapMarkerType.POLICE, label: SafetyFacilityLabel.POLICE },
+  { type: MapMarkerType.LAMP, label: SafetyFacilityLabel.LAMP },
+  { type: MapMarkerType.SECURITY_LAMP, label: SafetyFacilityLabel.SECURITY_LAMP },
 ];
 
 export function countSafetySpots(markers: RouteMarker[]): SafetySpotCount[] {

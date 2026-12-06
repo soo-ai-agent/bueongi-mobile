@@ -6,6 +6,7 @@ import { guardianLimitMessage } from "../lib/guardianLimitMessage";
 import { addGuardian, MAX_GUARDIANS, type AddGuardianOutcome } from "../services/guardianRegistration";
 import { validateGuardianInput, type GuardianValidationResult } from "../lib/guardianValidation";
 import type { Guardian } from "../types/emergency";
+import { notifyGuardianListUnreadable } from "../lib/guardianNotice";
 
 export interface GuardianRegistration {
   registerGuardian: (name: string, phone: string) => Promise<void>;
@@ -23,7 +24,7 @@ export function useGuardianRegistration(onRegistered: (guardians: Guardian[]) =>
     const outcome: AddGuardianOutcome = await addGuardian(validation.name, validation.phone);
     switch (outcome.result) {
       case AddGuardianResult.LIST_UNREADABLE:
-        notify.info(GuardianResultMessages.LIST_UNREADABLE);
+        notifyGuardianListUnreadable();
         return;
       case AddGuardianResult.LIMIT_EXCEEDED:
         notify.info(guardianLimitMessage(MAX_GUARDIANS));

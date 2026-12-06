@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { loadGuardians } from "../api/guardianStorage";
-import { notify } from "../../common/lib/notify";
-import { GuardianLoadStatus, GuardianResultMessages } from "../enums/emergency";
+import { GuardianLoadStatus } from "../enums/emergency";
 import type { Guardian } from "../types/emergency";
+import { notifyGuardianListUnreadable } from "../lib/guardianNotice";
 
 export interface GuardianList {
   guardians: Guardian[];
@@ -26,7 +26,7 @@ export function useGuardianList(): GuardianList {
         return;
       }
       if (loaded.status === GuardianLoadStatus.UNREADABLE) {
-        notify.info(GuardianResultMessages.LIST_UNREADABLE);
+        notifyGuardianListUnreadable();
         return;
       }
       replaceGuardians(loaded.guardians);

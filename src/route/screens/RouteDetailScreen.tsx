@@ -41,14 +41,6 @@ export function RouteDetailScreen({ navigation, route }: Props): ReactElement {
         {!markerCard.isOpen && (
           <View style={styles.header}>
             <MapBackButton onPress={navigation.goBack} />
-            <Pressable
-              onPress={navigation.goBack}
-              accessibilityRole="button"
-              accessibilityLabel={RouteDetailLabel.ROUTE_LIST}
-              style={({ pressed }: PressableStateCallbackType) => [styles.listButton, pressed && styles.pressed]}
-            >
-              <Text style={styles.listButtonText}>{RouteDetailLabel.ROUTE_LIST_BUTTON}</Text>
-            </Pressable>
           </View>
         )}
       </SafeAreaView>

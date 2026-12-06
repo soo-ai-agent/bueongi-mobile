@@ -1,12 +1,13 @@
 import { SafetyItemName } from "../../common/enums/route";
+import { SafetyFacilityLabel } from "../enums/safetyFacility";
 
-const ITEM_LABELS: Record<SafetyItemName, string> = {
-  [SafetyItemName.CCTV]: "CCTV",
-  [SafetyItemName.LAMP]: "조명",
-  [SafetyItemName.BELL]: "비상벨",
-  [SafetyItemName.SAFEHOUSE]: "안심지킴이집",
-  [SafetyItemName.POLICE]: "치안시설",
-  [SafetyItemName.SAFE_PATH]: "안심귀갓길",
+const ITEM_LABELS: Record<SafetyItemName, SafetyFacilityLabel> = {
+  [SafetyItemName.CCTV]: SafetyFacilityLabel.CCTV,
+  [SafetyItemName.LAMP]: SafetyFacilityLabel.LIGHTING,
+  [SafetyItemName.BELL]: SafetyFacilityLabel.BELL,
+  [SafetyItemName.SAFEHOUSE]: SafetyFacilityLabel.SAFEHOUSE,
+  [SafetyItemName.POLICE]: SafetyFacilityLabel.POLICE,
+  [SafetyItemName.SAFE_PATH]: SafetyFacilityLabel.SAFE_PATH,
 };
 
 export function buildUnscoredItemsNotice(unscoredItems: SafetyItemName[]): string {

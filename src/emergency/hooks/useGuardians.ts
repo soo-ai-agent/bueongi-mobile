@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { guardianNoticeOf } from "../enums/emergency";
-import { MAX_GUARDIANS } from "../services/guardianRegistration";
+import { hasGuardianRoom, MAX_GUARDIANS } from "../services/guardianRegistration";
 import { useGuardianList, type GuardianList } from "./useGuardianList";
 import { useGuardianForm, type GuardianForm } from "./useGuardianForm";
 import { useGuardianRegistration, type GuardianRegistration } from "./useGuardianRegistration";
@@ -49,7 +49,7 @@ export function useGuardians(): Guardians {
     guardians,
     noticeText: guardianNoticeOf(MAX_GUARDIANS),
     isGuardianListEmpty: isLoaded && guardians.length === 0,
-    canAddGuardian: guardians.length < MAX_GUARDIANS,
+    canAddGuardian: hasGuardianRoom(guardians.length),
     isAddFormOpen,
     openAddForm,
     closeAddForm,

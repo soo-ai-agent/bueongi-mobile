@@ -7,6 +7,10 @@ const inOrder: SerialQueue = createSerialQueue();
 
 export const MAX_GUARDIANS: number = 3;
 
+export function hasGuardianRoom(guardianCount: number): boolean {
+  return guardianCount < MAX_GUARDIANS;
+}
+
 export type AddGuardianOutcome =
   | { result: AddGuardianResult.LIST_UNREADABLE }
   | {
@@ -25,7 +29,7 @@ export function addGuardian(name: string, phone: string): Promise<AddGuardianOut
       return { result: AddGuardianResult.LIST_UNREADABLE };
     }
     const current: Guardian[] = stored.guardians;
-    if (current.length >= MAX_GUARDIANS) {
+    if (!hasGuardianRoom(current.length)) {
       return { result: AddGuardianResult.LIMIT_EXCEEDED, guardians: current };
     }
     const next: Guardian[] = [...current, { id: Date.now(), name, phone }];
