@@ -1,4 +1,4 @@
-import type { GuardianLoadStatus } from "../enums/emergency";
+import type { GuardianLoadStatus, PrimaryGuardianStatus } from "../enums/emergency";
 
 export interface Guardian {
   id: number;
@@ -6,7 +6,10 @@ export interface Guardian {
   phone: string;
 }
 
-export type PrimaryGuardian = { isRegistered: false; isLoading: boolean } | { isRegistered: true; guardian: Guardian };
+export type PrimaryGuardian =
+  | { status: PrimaryGuardianStatus.LOADING }
+  | { status: PrimaryGuardianStatus.NONE }
+  | { status: PrimaryGuardianStatus.REGISTERED; guardian: Guardian };
 
 export type GuardianLoad =
   | { status: GuardianLoadStatus.LOADED; guardians: Guardian[] }

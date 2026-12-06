@@ -1,3 +1,4 @@
+import { PrimaryGuardianStatus } from "../../emergency/enums/emergency";
 import type { PrimaryGuardian } from "../../emergency/types/emergency";
 
 export enum ArrivalLabel {
@@ -9,8 +10,16 @@ export enum ArrivalLabel {
 }
 
 export function arrivalSubtitleOf(primaryGuardian: PrimaryGuardian): string {
-  if (primaryGuardian.isRegistered) {
-    return `${primaryGuardian.guardian.name} 보호자에게\n도착을 알려 보세요.`;
+  switch (primaryGuardian.status) {
+    case PrimaryGuardianStatus.LOADING:
+      return "";
+    case PrimaryGuardianStatus.NONE:
+      return ArrivalLabel.NO_GUARDIAN_SUBTITLE;
+    case PrimaryGuardianStatus.REGISTERED:
+      return `${primaryGuardian.guardian.name} 보호자에게\n도착을 알려 보세요.`;
+    default: {
+      const unhandled: never = primaryGuardian;
+      return unhandled;
+    }
   }
-  return primaryGuardian.isLoading ? "" : ArrivalLabel.NO_GUARDIAN_SUBTITLE;
 }

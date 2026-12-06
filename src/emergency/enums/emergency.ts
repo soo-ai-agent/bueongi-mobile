@@ -19,6 +19,12 @@ export enum GuardianListStatus {
   UNREADABLE = "UNREADABLE",
 }
 
+export enum PrimaryGuardianStatus {
+  LOADING = "LOADING",
+  NONE = "NONE",
+  REGISTERED = "REGISTERED",
+}
+
 export enum GuardianLoadStatus {
   LOADED = "LOADED",
   UNREADABLE = "UNREADABLE",

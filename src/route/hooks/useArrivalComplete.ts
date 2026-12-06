@@ -3,6 +3,7 @@ import { Share } from "react-native";
 import { ShareResultMessages } from "../../share/enums/share";
 import { notify } from "../../common/lib/notify";
 import { usePrimaryGuardian } from "../../emergency/hooks/usePrimaryGuardian";
+import { PrimaryGuardianStatus } from "../../emergency/enums/emergency";
 import type { PrimaryGuardian } from "../../emergency/types/emergency";
 import { arrivalSubtitleOf } from "../enums/arrivalComplete";
 import { preloadInterstitial, showInterstitial } from "../lib/interstitial";
@@ -37,7 +38,7 @@ export function useArrivalComplete(destinationName: string, goHome: () => void):
 
   return {
     subtitle: arrivalSubtitleOf(primaryGuardian),
-    canNotifyGuardian: primaryGuardian.isRegistered,
+    canNotifyGuardian: primaryGuardian.status === PrimaryGuardianStatus.REGISTERED,
     notifyArrival,
     leave,
   };

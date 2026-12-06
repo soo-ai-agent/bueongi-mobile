@@ -2,6 +2,7 @@ import { useState } from "react";
 import { usePrimaryGuardian } from "../../emergency/hooks/usePrimaryGuardian";
 import { usePhoneCall } from "../../emergency/hooks/usePhoneCall";
 import type { PhoneCall } from "../../emergency/hooks/usePhoneCall";
+import { PrimaryGuardianStatus } from "../../emergency/enums/emergency";
 import type { PrimaryGuardian } from "../../emergency/types/emergency";
 import { EmergencyLabel, EmergencyStep } from "../enums/emergencySheet";
 import type { GuardianAction } from "../types/navigation";
@@ -39,7 +40,7 @@ export function useEmergencySheet(goToGuardians: () => void): EmergencySheetStat
     goToGuardians();
   };
 
-  const guardianAction: GuardianAction = primaryGuardian.isRegistered
+  const guardianAction: GuardianAction = primaryGuardian.status === PrimaryGuardianStatus.REGISTERED
     ? {
       title: EmergencyLabel.CALL_GUARDIAN, description: primaryGuardian.guardian.name,
       onPress: (): void => void callPhone(primaryGuardian.guardian.phone)
