@@ -1,22 +1,30 @@
 import type { ReactElement } from "react";
-import { colors } from "../../common/lib/theme";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { styles } from "./PlaceSearchScreen.styles";
+import { colors } from "../../common/lib/theme";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
-import { usePlaceSearchScreen } from "../hooks/usePlaceSearchScreen";
-import type { PlaceSearchScreenState } from "../hooks/usePlaceSearchScreen";
 import { PlaceResultRow } from "../components/PlaceResultRow";
 import { PlaceResults } from "../components/PlaceResults";
 import { PlaceSearchStatus } from "../enums/placeSearch";
+import { usePlaceSearchScreen, type PlaceSearchScreenState } from "../hooks/usePlaceSearchScreen";
 import { placeKeyOf } from "../lib/placeKey";
+import { styles } from "./PlaceSearchScreen.styles";
 
 type Props = NativeStackScreenProps<RootStackParamList, "PlaceSearch">;
 
 export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
   const {
-    keyword, changeKeyword, trimmedKeyword, placeholder, saveLabel, recents, results, searchStatus, retry, selectPlace
+    keyword,
+    changeKeyword,
+    trimmedKeyword,
+    placeholder,
+    saveLabel,
+    recents,
+    results,
+    searchStatus,
+    retry,
+    selectPlace,
   }: PlaceSearchScreenState = usePlaceSearchScreen(route.params, {
     goToRouteComparisonWithOrigin: (origin) =>
       navigation.navigate("RouteComparison", { origin }, { merge: true, pop: true }),

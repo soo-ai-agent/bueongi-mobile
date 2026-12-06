@@ -63,14 +63,10 @@ export function PlaceResults({ keyword, results, searchStatus, onRetry, onSelect
     case PlaceSearchStatus.FOUND: {
       const rows: ReactElement[] = [];
       for (const place of results) {
-        rows.push(
-          <PlaceResultRow key={placeKeyOf(place)} place={place} onPress={() => onSelect(place)} />
-        );
+        rows.push(<PlaceResultRow key={placeKeyOf(place)} place={place} onPress={() => onSelect(place)} />);
       }
       return (
-        <View style={styles.resultList}>
-          {rows}
-        </View>
+        <View style={styles.resultList}>{rows}</View>
       );
     }
     case PlaceSearchStatus.NOT_FOUND:
