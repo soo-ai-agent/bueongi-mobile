@@ -1,6 +1,6 @@
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { RouteType } from "../../../src/common/enums/route";
-import { watchLocation } from "../../../src/common/lib/userLocationManager";
+import { getLastLocation, watchLocation } from "../../../src/common/lib/userLocationManager";
 import type { LocationHandler, LocationInfo } from "../../../src/common/lib/userLocationManager";
 import type { LatLng, NativeDestination, NavigationStep, RouteOption } from "../../../src/common/types/types";
 import { useNavigationGps } from "../../../src/route/hooks/useNavigationGps";
@@ -78,6 +78,7 @@ function moveTo(position: LatLng): void {
 
 describe("길 안내 진행", () => {
   beforeEach(() => {
+    jest.mocked(getLastLocation).mockReturnValue({ isKnown: false });
     jest.mocked(watchLocation).mockImplementation((handler: LocationHandler) => {
       locationHandler = handler;
       return (): void => {};

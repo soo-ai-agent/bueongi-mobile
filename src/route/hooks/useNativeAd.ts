@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { NativeAd } from "react-native-google-mobile-ads";
 import { AD_REQUEST_OPTIONS } from "../../common/lib/ads/adRequest";
 import { getAdMob } from "../../common/lib/ads/admob";
-import type { AdMobModule } from "../../common/lib/ads/admob";
+import type { AdMobLoad, AdMobModule } from "../../common/lib/ads/admob";
 import { pickAdUnitId } from "../../common/lib/ads/adUnit";
 import { ADMOB_NATIVE_ID } from "../../common/lib/config";
 import { NativeAdStatus } from "../enums/nativeAd";
@@ -18,10 +18,11 @@ const UNAVAILABLE: NativeAdState = { status: NativeAdStatus.UNAVAILABLE };
 const LOADING: NativeAdState = { status: NativeAdStatus.LOADING };
 
 function findNativeAdSource(): NativeAdSource {
-  const admob: AdMobModule | undefined = getAdMob();
-  if (!admob) {
+  const loaded: AdMobLoad = getAdMob();
+  if (!loaded.isAvailable) {
     return { isAvailable: false };
   }
+  const admob: AdMobModule = loaded.admob;
   const adUnitId: string = pickAdUnitId(ADMOB_NATIVE_ID, admob.TestIds.NATIVE);
   if (adUnitId === "") {
     return { isAvailable: false };

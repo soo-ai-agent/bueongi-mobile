@@ -1,7 +1,10 @@
 import Constants, { ExecutionEnvironment } from "expo-constants";
 
 export type AdMobModule = typeof import("react-native-google-mobile-ads");
-let cached: AdMobModule | undefined;
+export type AdMobLoad = { isAvailable: true; admob: AdMobModule } | { isAvailable: false };
+
+const ADS_OFF: AdMobLoad = { isAvailable: false };
+let cached: AdMobLoad = ADS_OFF;
 let isLoaded: boolean = false;
 let isInitialized: boolean = false;
 
@@ -16,28 +19,28 @@ export function initializeAds(): void {
     return;
   }
   isInitialized = true;
-  const admob: AdMobModule | undefined = getAdMob();
-  if (!admob) {
+  const loaded: AdMobLoad = getAdMob();
+  if (!loaded.isAvailable) {
     return;
   }
-  void admob
+  void loaded.admob
     .default()
     .initialize()
     .catch(leaveAdsOff);
 }
 
-export function getAdMob(): AdMobModule | undefined {
+export function getAdMob(): AdMobLoad {
   if (isLoaded) {
     return cached;
   }
   isLoaded = true;
   if (isExpoGo()) {
-    return undefined;
+    return ADS_OFF;
   }
   try {
-    cached = require("react-native-google-mobile-ads") as AdMobModule;
+    cached = { isAvailable: true, admob: require("react-native-google-mobile-ads") as AdMobModule };
   } catch {
-    cached = undefined;
+    cached = ADS_OFF;
   }
   return cached;
 }

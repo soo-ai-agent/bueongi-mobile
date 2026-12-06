@@ -5,16 +5,19 @@ const mockShow: jest.Mock<Promise<void>, []> = jest.fn<Promise<void>, []>();
 
 jest.mock("../../../src/common/lib/ads/admob", () => ({
   getAdMob: () => ({
-    TestIds: { INTERSTITIAL: "test-interstitial" },
-    AdEventType: { LOADED: "loaded", CLOSED: "closed", ERROR: "error" },
-    InterstitialAd: {
-      createForAdRequest: () => ({
-        addAdEventListener: (type: string, listener: () => void): void => {
-          mockAdListeners.set(type, listener);
-        },
-        load: (): void => {},
-        show: mockShow,
-      }),
+    isAvailable: true,
+    admob: {
+      TestIds: { INTERSTITIAL: "test-interstitial" },
+      AdEventType: { LOADED: "loaded", CLOSED: "closed", ERROR: "error" },
+      InterstitialAd: {
+        createForAdRequest: () => ({
+          addAdEventListener: (type: string, listener: () => void): void => {
+            mockAdListeners.set(type, listener);
+          },
+          load: (): void => {},
+          show: mockShow,
+        }),
+      },
     },
   }),
 }));

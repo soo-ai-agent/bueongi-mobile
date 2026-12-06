@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AdBannerStatus } from "../enums/ads";
-import { getAdMob, type AdMobModule } from "../lib/ads/admob";
+import { getAdMob, type AdMobLoad, type AdMobModule } from "../lib/ads/admob";
 import { pickAdUnitId } from "../lib/ads/adUnit";
 import { ADMOB_BANNER_ID } from "../lib/config";
 
@@ -24,15 +24,16 @@ interface AdBannerAd {
 export type AdBannerState = AdBannerHidden | AdBannerPlaceholder | AdBannerAd;
 
 export function useAdBanner(): AdBannerState {
-  const admob: AdMobModule | undefined = getAdMob();
+  const loaded: AdMobLoad = getAdMob();
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
 
-  if (!admob) {
+  if (!loaded.isAvailable) {
     if (__DEV__) {
       return { status: AdBannerStatus.PLACEHOLDER };
     }
     return { status: AdBannerStatus.HIDDEN };
   }
+  const admob: AdMobModule = loaded.admob;
   const adUnitId: string = pickAdUnitId(ADMOB_BANNER_ID, admob.TestIds.BANNER);
   if (adUnitId === "") {
     return { status: AdBannerStatus.HIDDEN };

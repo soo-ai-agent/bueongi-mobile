@@ -11,7 +11,7 @@ const HERE: LatLng = { lat: 37.4981, lng: 127.0276 };
 let mockWatchHandler: LocationHandler | undefined;
 
 jest.mock("../../../src/common/lib/userLocationManager", () => ({
-  getLastLocation: (): undefined => undefined,
+  getLastLocation: (): { isKnown: false } => ({ isKnown: false }),
   watchLocation: (handler: LocationHandler): (() => void) => {
     mockWatchHandler = handler;
     return (): void => {};

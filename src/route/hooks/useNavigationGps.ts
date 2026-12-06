@@ -5,7 +5,8 @@ import { LocationResultMessages } from "../../common/enums/messages";
 import { OriginFailureCode } from "../../common/enums/location";
 import { CurrentOriginError, getOriginErrorMessage } from "../../common/lib/location";
 import {
-  getLastLocation, measureAndCacheLocation, watchLocation, type LocationHandler, type LocationInfo
+  getLastLocation, measureAndCacheLocation, watchLocation, type LastLocation, type LocationHandler,
+  type LocationInfo
 } from "../../common/lib/userLocationManager";
 import type { LatLng } from "../../common/types/types";
 
@@ -19,7 +20,10 @@ export interface NavigationGps {
 }
 
 export function useNavigationGps({ initialPosition, onGeoFix }: NavigationGpsParams): NavigationGps {
-  const [livePosition, setLivePosition] = useState<LatLng>(() => getLastLocation() ?? initialPosition);
+  const [livePosition, setLivePosition] = useState<LatLng>((): LatLng => {
+    const last: LastLocation = getLastLocation();
+    return last.isKnown ? last.position : initialPosition;
+  });
   const onGeoFixRef: RefObject<LocationHandler["onFix"]> = useRef<LocationHandler["onFix"]>(onGeoFix);
   onGeoFixRef.current = onGeoFix;
   const hasWarnedGpsRef: RefObject<boolean> = useRef<boolean>(false);

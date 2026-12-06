@@ -32,14 +32,14 @@ export function judgePlaceSearchStatus(progress: PlaceSearchProgress): PlaceSear
   if (progress.resultCount > 0) {
     return PlaceSearchStatus.FOUND;
   }
+  if (progress.isSearching) {
+    return PlaceSearchStatus.SEARCHING;
+  }
   if (progress.isSearchUnavailable) {
     return PlaceSearchStatus.UNAVAILABLE;
   }
   if (progress.hasSearchFailed) {
     return PlaceSearchStatus.FAILED;
-  }
-  if (progress.isSearching) {
-    return PlaceSearchStatus.SEARCHING;
   }
   return PlaceSearchStatus.NOT_FOUND;
 }

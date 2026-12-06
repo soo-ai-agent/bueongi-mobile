@@ -11,7 +11,7 @@ export function useDeviceDirection(): number {
   useFocusEffect(
     useCallback(() => {
       let isScreenVisible: boolean = true;
-      let subscription: Location.LocationSubscription | undefined;
+      let removeSubscription: () => void = (): void => {};
 
       const applyDirection = (heading: Location.LocationHeadingObject): void => {
         const isTrueNorthCalibrated: boolean = heading.trueHeading >= 0;
@@ -21,7 +21,7 @@ export function useDeviceDirection(): number {
 
       const keepSubscriptionWhileVisible = (created: Location.LocationSubscription): void => {
         if (isScreenVisible) {
-          subscription = created;
+          removeSubscription = (): void => created.remove();
         } else {
           created.remove();
         }
@@ -33,9 +33,7 @@ export function useDeviceDirection(): number {
 
       return () => {
         isScreenVisible = false;
-        if (subscription) {
-          subscription.remove();
-        }
+        removeSubscription();
       };
     }, []),
   );

@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { NativeDestination } from "../../common/types/types";
 import type {
-  DestinationSelection, LegacyPlace, SavedPlace, StoredLegacyPlaces, StoredSavedPlaces
+  DestinationSelection, LegacyPlace, SavedPlace, StoredLegacyPlaces, StoredRecentDestinations, StoredSavedPlaces
 } from "../types/place";
 import { StoredSavedPlacesStatus } from "../enums/place";
 import { NO_DESTINATION } from "../lib/destinationSelection";
@@ -57,9 +57,9 @@ export async function readSavedPlaces(): Promise<StoredSavedPlaces> {
     if (isSavedPlaceList(savedPlaces)) {
       return { status: StoredSavedPlacesStatus.STORED, savedPlaces };
     }
-    return { status: StoredSavedPlacesStatus.MISSING };
+    return { status: StoredSavedPlacesStatus.UNREADABLE };
   } catch {
-    return { status: StoredSavedPlacesStatus.MISSING };
+    return { status: StoredSavedPlacesStatus.UNREADABLE };
   }
 }
 
@@ -101,20 +101,33 @@ export async function removeLegacyPlaces(): Promise<void> {
   }
 }
 
-export async function loadRecentDestinations(): Promise<NativeDestination[]> {
+export async function readRecentDestinations(): Promise<StoredRecentDestinations> {
+  let raw: string | null;
   try {
-    const raw: string | null = await AsyncStorage.getItem(RECENTS_KEY);
-    if (!raw) {
-      return [];
-    }
-    const destinations: unknown = JSON.parse(raw);
-    if (!isPlaceList(destinations)) {
-      return [];
-    }
-    return destinations;
+    raw = await AsyncStorage.getItem(RECENTS_KEY);
   } catch {
+    return { isReadable: false };
+  }
+  if (!raw) {
+    return { isReadable: true, destinations: [] };
+  }
+  try {
+    const destinations: unknown = JSON.parse(raw);
+    if (isPlaceList(destinations)) {
+      return { isReadable: true, destinations };
+    }
+    return { isReadable: true, destinations: [] };
+  } catch {
+    return { isReadable: true, destinations: [] };
+  }
+}
+
+export async function loadRecentDestinations(): Promise<NativeDestination[]> {
+  const stored: StoredRecentDestinations = await readRecentDestinations();
+  if (!stored.isReadable) {
     return [];
   }
+  return stored.destinations;
 }
 
 export function writeRecentDestinations(destinations: NativeDestination[]): Promise<boolean> {

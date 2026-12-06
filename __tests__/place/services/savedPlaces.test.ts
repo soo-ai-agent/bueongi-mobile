@@ -176,6 +176,28 @@ describe("저장한 장소", () => {
   });
 });
 
+describe("깨진 저장분", () => {
+  it("저장한 장소가 깨져 있으면 읽지 못했다고 알리고 덮어쓰지 않는다", async () => {
+    await AsyncStorage.setItem("bueongi-saved-places-v2", "{깨진 값");
+
+    const outcome: SavedPlacesOutcome = await addSavedPlace("☕", "카페");
+
+    expect(outcome.result).toBe(SavePlaceResult.LIST_UNREADABLE);
+    expect((await loadSavedPlaces()).status).toBe(SavedPlacesLoadStatus.UNREADABLE);
+    expect(await AsyncStorage.getItem("bueongi-saved-places-v2")).toBe("{깨진 값");
+  });
+
+  it("최근 목적지를 읽지 못하면 새 목적지로 덮어쓰지 않는다", async () => {
+    const stored: NativeDestination = { name: "강남역", address: "서울 강남구", lat: 37.498, lng: 127.028 };
+    await commitRecentDestination(stored);
+    jest.spyOn(AsyncStorage, "getItem").mockRejectedValueOnce(new Error("읽기 실패"));
+
+    await commitRecentDestination({ name: "홍대입구역", address: "서울 마포구", lat: 37.557, lng: 126.924 });
+
+    expect(await loadRecentDestinations()).toEqual([stored]);
+  });
+});
+
 describe("최근 목적지", () => {
   const GANGNAM_BRANCH: NativeDestination = { name: "스타벅스", address: "서울 강남구", lat: 37.5, lng: 127.03 };
   const MAPO_BRANCH: NativeDestination = { name: "스타벅스", address: "서울 마포구", lat: 37.55, lng: 126.9 };

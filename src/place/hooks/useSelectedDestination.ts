@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { clearSelectedDestination, loadSelectedDestination } from "../api/placeStorage";
 import { commitRecentDestination } from "../services/savedPlaces";
 import type { NativeDestination } from "../../common/types/types";
@@ -11,9 +11,9 @@ export interface SelectedDestination {
   clearSelected: () => Promise<void>;
 }
 
-export function useSelectedDestination(paramDestination: NativeDestination | undefined): SelectedDestination {
+export function useSelectedDestination(paramDestination: DestinationSelection): SelectedDestination {
   const [storedDestination, setStoredDestination] = useState<DestinationSelection>(NO_DESTINATION);
-  const hasParamDestination: boolean = paramDestination !== undefined;
+  const hasParamDestination: boolean = paramDestination.isSelected;
 
   useEffect(() => {
     if (hasParamDestination) {
@@ -34,12 +34,7 @@ export function useSelectedDestination(paramDestination: NativeDestination | und
     await clearSelectedDestination();
   };
 
-  const destination: DestinationSelection = useMemo<DestinationSelection>((): DestinationSelection => {
-    if (paramDestination) {
-      return { isSelected: true, destination: paramDestination };
-    }
-    return storedDestination;
-  }, [paramDestination, storedDestination]);
+  const destination: DestinationSelection = paramDestination.isSelected ? paramDestination : storedDestination;
 
   return { destination, commitRecent: commitRecentDestination, clearSelected };
 }

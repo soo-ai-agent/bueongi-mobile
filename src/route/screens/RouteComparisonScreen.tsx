@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import type { ReactElement } from "react";
 import { spacing } from "../../common/lib/theme";
 import { Pressable, ScrollView, Text, View } from "react-native";
@@ -15,6 +16,8 @@ import { useSheetInset } from "../../common/hooks/useSheetInset";
 import type { SheetInset } from "../../common/hooks/useSheetInset";
 import { useUserLocation } from "../../common/hooks/useUserLocation";
 import { useSelectedDestination } from "../../place/hooks/useSelectedDestination";
+import { destinationSelectionOf } from "../../place/lib/destinationSelection";
+import type { DestinationSelection } from "../../place/types/place";
 import type { SelectedDestination } from "../../place/hooks/useSelectedDestination";
 import { useMarkerCard } from "../hooks/useMarkerCard";
 import type { MarkerCard } from "../hooks/useMarkerCard";
@@ -38,9 +41,11 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
   const markerCard: MarkerCard = useMarkerCard();
   const { sheetHeight, measureSheet }: SheetInset = useSheetInset();
   const userLocation: UserLocation = useUserLocation();
-  const { destination, commitRecent, clearSelected }: SelectedDestination = useSelectedDestination(
-    route.params.destination,
+  const paramDestination: DestinationSelection = useMemo<DestinationSelection>(
+    (): DestinationSelection => destinationSelectionOf(route.params.destination),
+    [route.params.destination],
   );
+  const { destination, commitRecent, clearSelected }: SelectedDestination = useSelectedDestination(paramDestination);
   const { originState, requestOrigin }: OriginRequest = useOriginRequest(route.params.origin);
   const { routeOptions, isRoutesLoading, routesError, canRetry, reload }: SafeRoutes = useSafeRoutes(
     originState,
