@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import type { LatLng, RouteOption } from "../../common/types/types";
 import { remainingPath } from "../lib/pathGeometry";
-import { arrivalDueAtMsOf } from "../services/lateArrival";
 import { routeEtaMinutes } from "../services/routeProgress";
 
 const COUNTDOWN_INTERVAL_MS: number = 60_000;
@@ -13,8 +12,11 @@ export interface NavigationRoute {
   hasRerouteFailed: boolean;
   initialEtaMinutes: number;
   countdownMinutes: number;
-  arrivalDueAtMs: number;
+  startedAtMs: number;
+  isRerouting: boolean;
   applyReroute: (next: RouteOption, current: LatLng) => void;
+  startReroute: () => void;
+  stopReroute: () => void;
   failReroute: () => void;
   clearRerouteFailure: () => void;
   advanceProgress: (current: LatLng) => void;
@@ -25,9 +27,8 @@ export function useNavigationRoute(initialRoute: RouteOption, origin: LatLng): N
   const [routeOrigin, setRouteOrigin] = useState<LatLng>(origin);
   const [initialEtaMinutes] = useState<number>(() => routeEtaMinutes(initialRoute));
   const [countdownMinutes, setCountdownMinutes] = useState<number>(initialEtaMinutes);
-  const [arrivalDueAtMs, setArrivalDueAtMs] = useState<number>(
-    () => arrivalDueAtMsOf(Date.now(), initialEtaMinutes),
-  );
+  const [startedAtMs] = useState<number>(() => Date.now());
+  const [isRerouting, setIsRerouting] = useState<boolean>(false);
   const [hasRerouteFailed, setHasRerouteFailed] = useState<boolean>(false);
   const [pathProgressIndex, setPathProgressIndex] = useState<number>(0);
   const routePath: LatLng[] = routeOption.path;
@@ -45,21 +46,30 @@ export function useNavigationRoute(initialRoute: RouteOption, origin: LatLng): N
 
   const applyReroute = (next: RouteOption, current: LatLng): void => {
     setHasRerouteFailed(false);
+    setIsRerouting(false);
     setRouteOption(next);
     setRouteOrigin(current);
     setPathProgressIndex(0);
-    const nextEtaMinutes: number = routeEtaMinutes(next);
-    setCountdownMinutes(nextEtaMinutes);
-    setArrivalDueAtMs(arrivalDueAtMsOf(Date.now(), nextEtaMinutes));
+    setCountdownMinutes(routeEtaMinutes(next));
   };
 
   const advanceProgress = (current: LatLng): void => {
     setPathProgressIndex((previous) => remainingPath(routePath, current, previous).segmentIndex);
   };
 
+  const failReroute = (): void => {
+    setIsRerouting(false);
+    setHasRerouteFailed(true);
+  };
+
+  const clearRerouteFailure = (): void => {
+    setIsRerouting(false);
+    setHasRerouteFailed(false);
+  };
+
   return {
     routeOption, routeOrigin, pathProgressIndex, hasRerouteFailed, initialEtaMinutes, countdownMinutes,
-    arrivalDueAtMs, applyReroute, failReroute: (): void => setHasRerouteFailed(true),
-    clearRerouteFailure: (): void => setHasRerouteFailed(false), advanceProgress
+    startedAtMs, isRerouting, applyReroute, startReroute: (): void => setIsRerouting(true),
+    stopReroute: (): void => setIsRerouting(false), failReroute, clearRerouteFailure, advanceProgress
   };
 }

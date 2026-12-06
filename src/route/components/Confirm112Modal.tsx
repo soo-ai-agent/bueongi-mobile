@@ -14,6 +14,7 @@ import { styles } from "./Confirm112Modal.styles";
 interface Props {
   visible: boolean;
   isSharing: boolean;
+  locationText: string;
   onCancel: () => void;
   onCall: () => void;
 }
@@ -27,7 +28,7 @@ const SHARE_NOTICE: ReactElement = (
   </View>
 );
 
-export function Confirm112Modal({ visible, isSharing, onCancel, onCall }: Props): ReactElement {
+export function Confirm112Modal({ visible, isSharing, locationText, onCancel, onCall }: Props): ReactElement {
   const insets: EdgeInsets = useSafeAreaInsets();
 
   return (
@@ -45,6 +46,10 @@ export function Confirm112Modal({ visible, isSharing, onCancel, onCall }: Props)
               <View style={styles.icon}>{PHONE_ICON}</View>
               <Text style={styles.title} accessibilityRole="header">{EmergencyLabel.CONFIRM_112_TITLE}</Text>
               <Text style={styles.body}>{EmergencyLabel.CONFIRM_112_BODY}</Text>
+            </View>
+            <View style={styles.location}>
+              <Text style={styles.locationLabel}>{EmergencyLabel.LOCATION}</Text>
+              <Text style={styles.locationText}>{locationText}</Text>
             </View>
             {isSharing ? SHARE_NOTICE : null}
             <View style={styles.actions}>

@@ -1,9 +1,8 @@
 import { Share } from "react-native";
 import { notify } from "../../common/lib/notify";
-import { ButtonVariant } from "../../common/enums/button";
 import { ShareResultMessages, ShareStatus } from "../../share/enums/share";
 import type { ShareRemaining } from "../../share/types/share";
-import { NavigationLabel } from "../enums/navigation";
+import { NavigationLabel, ShareNoticeTone } from "../enums/navigation";
 import type { ShareNotice } from "../types/navigation";
 import type { RouteRemaining } from "./routeProgress";
 
@@ -11,37 +10,33 @@ export function shareRemainingOf(remaining: RouteRemaining): ShareRemaining {
   return { remainingMeters: remaining.distanceMeters, remainingSeconds: remaining.timeSeconds };
 }
 
-export async function shareLinkOrNotify(
-  shareUrl: string,
-  confirmBackgroundSharing: () => Promise<void>,
-): Promise<void> {
+export async function sendShareLink(shareUrl: string): Promise<boolean> {
   if (shareUrl === "") {
     notify.sharePreparing(ShareResultMessages.LINK_PREPARING);
-    return;
+    return false;
   }
   try {
     await Share.share({ message: shareUrl });
+    return true;
   } catch {
     notify.shareFailed(ShareResultMessages.SHEET_FAILED);
-    return;
+    return false;
   }
-  await confirmBackgroundSharing();
 }
 
 const NOT_SHARED_NOTICE: ShareNotice = {
-  isShared: false, text: NavigationLabel.NOT_SHARED, shareLabel: NavigationLabel.SHARE,
-  shareVariant: ButtonVariant.ACCENT
+  tone: ShareNoticeTone.NOT_SHARED, text: NavigationLabel.NOT_SHARED, shareLabel: NavigationLabel.SHARE
 };
 const SHARED_NOTICE: ShareNotice = {
-  isShared: true, text: NavigationLabel.SHARED, shareLabel: NavigationLabel.SHARE,
-  shareVariant: ButtonVariant.ACCENT
+  tone: ShareNoticeTone.SHARED, text: NavigationLabel.SHARED, shareLabel: NavigationLabel.SHARE_AGAIN
 };
 const WATCHED_NOTICE: ShareNotice = {
-  isShared: true, text: NavigationLabel.WATCHED, shareLabel: NavigationLabel.SHARE_AGAIN,
-  shareVariant: ButtonVariant.SECONDARY
+  tone: ShareNoticeTone.WATCHED, text: NavigationLabel.WATCHED, shareLabel: NavigationLabel.SHARE_AGAIN
 };
 
-export function shareNoticeOf(shareStatus: ShareStatus, isGuardianWatching: boolean): ShareNotice {
+export function shareNoticeOf(
+  shareStatus: ShareStatus, hasSentLink: boolean, isGuardianWatching: boolean,
+): ShareNotice {
   switch (shareStatus) {
     case ShareStatus.PREPARING:
     case ShareStatus.EXPIRED:
@@ -49,7 +44,10 @@ export function shareNoticeOf(shareStatus: ShareStatus, isGuardianWatching: bool
       return NOT_SHARED_NOTICE;
     case ShareStatus.OK:
     case ShareStatus.DELAYED:
-      return isGuardianWatching ? WATCHED_NOTICE : SHARED_NOTICE;
+      if (isGuardianWatching) {
+        return WATCHED_NOTICE;
+      }
+      return hasSentLink ? SHARED_NOTICE : NOT_SHARED_NOTICE;
     default: {
       const unhandled: never = shareStatus;
       return unhandled;

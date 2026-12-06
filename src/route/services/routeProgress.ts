@@ -1,8 +1,8 @@
-import type { LatLng, NavigationStep, RouteOption } from "../../common/types/types";
+import type { LatLng, NavigationStep, RouteMarker, RouteOption } from "../../common/types/types";
 import type { RouteType } from "../../common/enums/route";
 import { metersBetween } from "../../common/utils/geo";
 import {
-  ArrivalConfirmMessages, NavigationLabel, etaTextOf, farArrivalTitleOf, remainingMetaOf
+  NavigationLabel, awayFromDestinationOf, etaTextOf, farArrivalTitleOf, nearDistanceOf, remainingMetaOf
 } from "../enums/navigation";
 import { pathLengthMeters } from "../lib/pathGeometry";
 import type { RemainingDisplay } from "../types/navigation";
@@ -94,19 +94,6 @@ export function remainingMinutes(remainingTimeSeconds: number, fallbackMinutes: 
   return fallbackMinutes;
 }
 
-export interface StepGuide {
-  text: string;
-  distanceText: string;
-}
-
-export function guideToNextStep(steps: NavigationStep[], currentStepIndex: number, livePosition: LatLng): StepGuide {
-  const nextStep: NavigationStep | undefined = steps[currentStepIndex + 1] ?? steps[currentStepIndex];
-  if (!nextStep) {
-    return { text: "", distanceText: "" };
-  }
-  return { text: nextStep.description.trim(), distanceText: formatDistanceKo(metersBetween(livePosition, nextStep)) };
-}
-
 export function stepPathIndexes(path: LatLng[], steps: NavigationStep[]): number[] {
   if (path.length < 2) {
     return [];
@@ -136,12 +123,18 @@ export function stepIndexAtProgress(stepIndexesOnPath: number[], pathProgressInd
   return stepIndex;
 }
 
-export function remainingDisplayOf(minutesLeft: number, distanceText: string): RemainingDisplay {
-  const metaText: string = remainingMetaOf(distanceText);
-  if (minutesLeft > 0) {
-    return { headline: etaTextOf(minutesLeft), metaText, arrivalConfirmTitle: farArrivalTitleOf(distanceText) };
-  }
-  return { headline: NavigationLabel.ALMOST_THERE, metaText, arrivalConfirmTitle: ArrivalConfirmMessages.TITLE };
+export function remainingDisplayOf(
+  minutesLeft: number,
+  distanceText: string,
+  destinationName: string,
+): RemainingDisplay {
+  return {
+    headline: minutesLeft > 0 ? etaTextOf(minutesLeft) : NavigationLabel.ALMOST_THERE,
+    metaText: remainingMetaOf(destinationName, distanceText),
+    nearText: nearDistanceOf(destinationName, distanceText),
+    farArrivalTitle: farArrivalTitleOf(distanceText),
+    awayText: awayFromDestinationOf(destinationName, distanceText),
+  };
 }
 
 export function isNearDestination(livePosition: LatLng, destination: LatLng): boolean {
@@ -150,4 +143,20 @@ export function isNearDestination(livePosition: LatLng, destination: LatLng): bo
 
 export function isOffRoute(distanceFromRouteMeters: number, accuracyMeters: number): boolean {
   return distanceFromRouteMeters > Math.max(OFF_ROUTE_METERS, accuracyMeters);
+}
+
+export function countPassedSafetySpots(path: LatLng[], markers: RouteMarker[], pathProgressIndex: number): number {
+  let passedCount: number = 0;
+  for (const marker of markers) {
+    let nearestIndex: number = 0;
+    for (let i: number = 1; i < path.length; i += 1) {
+      if (metersBetween(marker, path[i]) < metersBetween(marker, path[nearestIndex])) {
+        nearestIndex = i;
+      }
+    }
+    if (nearestIndex <= pathProgressIndex) {
+      passedCount += 1;
+    }
+  }
+  return passedCount;
 }

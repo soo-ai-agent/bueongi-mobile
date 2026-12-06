@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 import type { LatLng } from "../../common/types/types";
 import type { EndOnce } from "./useEndOnce";
@@ -15,12 +15,14 @@ interface ArrivalDetectionParams {
 }
 
 export interface ArrivalDetection {
+  isNear: boolean;
   arrive: () => void;
 }
 
 export function useArrivalDetection({
   livePosition, fixCount, destination, endOnce, onArrived
 }: ArrivalDetectionParams): ArrivalDetection {
+  const [isNear, setIsNear] = useState<boolean>(false);
   const nearbySampleCountRef: RefObject<number> = useRef<number>(0);
   const countedFixRef: RefObject<number> = useRef<number>(0);
   const onArrivedRef: RefObject<() => void> = useRef<() => void>(onArrived);
@@ -40,13 +42,14 @@ export function useArrivalDetection({
     countedFixRef.current = fixCount;
     if (!isNearDestination(livePosition, destination)) {
       nearbySampleCountRef.current = 0;
+      setIsNear(false);
       return;
     }
     nearbySampleCountRef.current += 1;
     if (nearbySampleCountRef.current >= ARRIVAL_CONFIRM_SAMPLES) {
-      arrive();
+      setIsNear(true);
     }
-  }, [fixCount, livePosition, destination, arrive]);
+  }, [fixCount, livePosition, destination]);
 
-  return { arrive };
+  return { isNear, arrive };
 }

@@ -1,9 +1,10 @@
 import {
-  computeRouteRemaining, formatDistanceKo, parseEtaMinutes, remainingDisplayOf, routeEtaMinutes, stepIndexAtProgress,
-  stepPathIndexes
+  computeRouteRemaining, countPassedSafetySpots, formatDistanceKo, parseEtaMinutes, remainingDisplayOf,
+  routeEtaMinutes, stepIndexAtProgress, stepPathIndexes
 } from "../../../src/route/services/routeProgress";
+import { MapMarkerType } from "../../../src/common/enums/map";
 import { RouteType } from "../../../src/common/enums/route";
-import type { LatLng, NavigationStep, RouteOption } from "../../../src/common/types/types";
+import type { LatLng, NavigationStep, RouteMarker, RouteOption } from "../../../src/common/types/types";
 import type { RouteRemaining } from "../../../src/route/services/routeProgress";
 
 const TOTAL_1KM_900S: RouteRemaining = { distanceMeters: 1000, timeSeconds: 900 };
@@ -109,16 +110,29 @@ describe("경로선 진행 위치로 현재 안내 단계 정하기", () => {
 });
 
 describe("남은 시간 표시", () => {
-  it("남은 분이 있으면 도착까지 걸리는 분과 남은 거리를 주고, 도착 확인 제목에 남은 거리를 넣는다", () => {
-    expect(remainingDisplayOf(9, "0.7km")).toEqual({
-      headline: "도착까지 약 9분", metaText: "목적지까지 0.7km 남았어요",
-      arrivalConfirmTitle: "아직 목적지까지 0.7km 남았어요",
+  it("남은 분이 있으면 도착까지 걸리는 분을 주고, 문구마다 목적지 이름과 남은 거리를 넣는다", () => {
+    expect(remainingDisplayOf(9, "0.7km", "망원역")).toEqual({
+      headline: "도착까지 약 9분", metaText: "망원역까지 0.7km 남았어요", nearText: "망원역까지 0.7km",
+      farArrivalTitle: "아직 목적지까지 0.7km 남았어요", awayText: "망원역에서 약 0.7km 떨어진 곳",
     });
   });
 
-  it("남은 분이 없으면 거의 다 왔다고 하고 도착했는지 묻는다", () => {
-    expect(remainingDisplayOf(0, "40m")).toEqual({
-      headline: "거의 다 왔어요", metaText: "목적지까지 40m 남았어요", arrivalConfirmTitle: "도착했나요?",
-    });
+  it("남은 분이 없으면 거의 다 왔다고 한다", () => {
+    expect(remainingDisplayOf(0, "40m", "망원역").headline).toBe("거의 다 왔어요");
+  });
+});
+
+describe("지나온 안전시설 수", () => {
+  const path: LatLng[] = [{ lat: 37.5, lng: 127 }, { lat: 37.501, lng: 127 }, { lat: 37.502, lng: 127 }];
+  const markerAt = (lat: number): RouteMarker => ({
+    type: MapMarkerType.CCTV, x: 0, y: 0, lat, lng: 127, name: "", purpose: "", cameraCount: 0, address: "",
+    phone: "",
+  });
+
+  it("지금 걷는 구간보다 뒤에 있는 시설만 센다", () => {
+    const markers: RouteMarker[] = [markerAt(37.5), markerAt(37.501), markerAt(37.502)];
+
+    expect(countPassedSafetySpots(path, markers, 0)).toBe(1);
+    expect(countPassedSafetySpots(path, markers, 2)).toBe(3);
   });
 });

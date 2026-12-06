@@ -15,16 +15,20 @@ interface OffRouteRerouteParams {
   destination: NativeDestination;
   routePath: LatLng[];
   currentType: RouteType;
+  onRerouteStarted: () => void;
   onRerouted: (next: RouteOption, current: LatLng) => void;
   onRerouteFailed: () => void;
   onBackOnRoute: () => void;
 }
 
-export type OffRouteReroute = (current: LatLng, info: LocationInfo, pathProgressIndex: number) => void;
+export interface OffRouteReroute {
+  rerouteIfOffRoute: (current: LatLng, info: LocationInfo, pathProgressIndex: number) => void;
+  cancelReroute: () => void;
+}
 
 export function useOffRouteReroute(params: OffRouteRerouteParams): OffRouteReroute {
   const {
-    destination, routePath, currentType, onRerouted, onRerouteFailed, onBackOnRoute
+    destination, routePath, currentType, onRerouteStarted, onRerouted, onRerouteFailed, onBackOnRoute
   }: OffRouteRerouteParams = params;
   const offRouteSampleCountRef: RefObject<number> = useRef<number>(0);
   const onRouteSampleCountRef: RefObject<number> = useRef<number>(0);
@@ -33,9 +37,8 @@ export function useOffRouteReroute(params: OffRouteRerouteParams): OffRouteRerou
   const abortRef: RefObject<AbortController> = useRef<AbortController>(new AbortController());
 
   useEffect(() => {
-    const controller: AbortController = new AbortController();
-    abortRef.current = controller;
-    return () => controller.abort();
+    abortRef.current = new AbortController();
+    return () => abortRef.current.abort();
   }, []);
 
   const failIfStillOffRoute = (): void => {
@@ -47,6 +50,7 @@ export function useOffRouteReroute(params: OffRouteRerouteParams): OffRouteRerou
   const requestNewRoute = async (current: LatLng): Promise<void> => {
     const signal: AbortSignal = abortRef.current.signal;
     isRequestingRef.current = true;
+    onRerouteStarted();
     try {
       const routes: RouteOption[] = await searchSafeRoutes(current, destination, { reroute: true, signal });
       const next: RouteOption | undefined = pickRerouteRoute(routes, currentType);
@@ -66,7 +70,12 @@ export function useOffRouteReroute(params: OffRouteRerouteParams): OffRouteRerou
     }
   };
 
-  return (current: LatLng, info: LocationInfo, pathProgressIndex: number): void => {
+  const cancelReroute = (): void => {
+    abortRef.current.abort();
+    abortRef.current = new AbortController();
+  };
+
+  const rerouteIfOffRoute = (current: LatLng, info: LocationInfo, pathProgressIndex: number): void => {
     if (routePath.length < 2) {
       offRouteSampleCountRef.current = 0;
       return;
@@ -100,4 +109,6 @@ export function useOffRouteReroute(params: OffRouteRerouteParams): OffRouteRerou
 
     void requestNewRoute(current);
   };
+
+  return { rerouteIfOffRoute, cancelReroute };
 }

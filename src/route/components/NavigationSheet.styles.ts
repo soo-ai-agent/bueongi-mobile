@@ -1,0 +1,38 @@
+import { StyleSheet, type TextStyle, type ViewStyle } from "react-native";
+import { colors, fontSize, PRESSED_OPACITY, radius, spacing } from "../../common/lib/theme";
+
+const sheet = {
+  backgroundColor: colors.sheet, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl,
+  paddingHorizontal: spacing(5), paddingTop: spacing(5), paddingBottom: spacing(6), gap: 10,
+  shadowColor: colors.shadow, shadowOpacity: 0.45, shadowRadius: 32, shadowOffset: { width: 0, height: -12 },
+  elevation: 16,
+};
+const button: ViewStyle = { height: 56, borderRadius: radius.md, alignItems: "center", justifyContent: "center" };
+const buttonText: TextStyle = { color: colors.text, fontSize: fontSize.button, fontWeight: "600" };
+const noticeText: TextStyle = { flex: 1, fontSize: fontSize.body, lineHeight: 22, color: colors.textLight };
+const dot: ViewStyle = { width: 8, height: 8, borderRadius: radius.full };
+
+export const styles = StyleSheet.create({
+  sheet,
+  nearSheet: { ...sheet, paddingTop: spacing(3), gap: spacing(4) },
+  handle: {
+    alignSelf: "center", width: 40, height: 4, borderRadius: radius.full, backgroundColor: colors.panelSoft
+  },
+  notice: { flexDirection: "row", alignItems: "center", gap: spacing(2), paddingBottom: 2 },
+  noticeText,
+  noticeTextDim: { ...noticeText, color: colors.textDim },
+  sharedDot: { ...dot, backgroundColor: colors.successSoft },
+  warningDot: { ...dot, backgroundColor: colors.amberLight },
+  tonalButton: { ...button, backgroundColor: colors.panel },
+  tonalText: buttonText,
+  outlineButton: { ...button, borderWidth: 1.5, borderColor: colors.outline },
+  outlineText: buttonText,
+  dangerButton: { ...button, borderWidth: 1.5, borderColor: colors.dangerBorder },
+  dangerText: { ...buttonText, color: colors.dangerText, fontWeight: "700" },
+  nearTexts: { gap: 6 },
+  nearDistance: { color: colors.textDim, fontSize: fontSize.note, fontWeight: "600", fontVariant: ["tabular-nums"] },
+  nearTitle: { color: colors.text, fontSize: fontSize.headline, lineHeight: 32, fontWeight: "700" },
+  nearBody: { color: colors.textDim, fontSize: fontSize.body, lineHeight: 22 },
+  actions: { gap: 10 },
+  pressed: { opacity: PRESSED_OPACITY },
+});

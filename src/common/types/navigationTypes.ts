@@ -12,6 +12,12 @@ export type PlaceSearchParams =
   | { mode: PlaceSearchMode.ORIGIN }
   | { mode: PlaceSearchMode.HOME };
 
+export interface ArrivalStats {
+  durationMinutes: number;
+  walkedMeters: number;
+  safetySpotCount: number;
+}
+
 export interface RouteComparisonParams {
   destination?: NativeDestination;
   origin: CarriedOrigin;
@@ -23,7 +29,7 @@ export type RootStackParamList = {
   LocationPermission: undefined;
   Home: undefined;
   AppLegal: undefined;
-  Arrived: undefined;
+  Arrived: ArrivalStats;
 
   Navigation: SelectedRouteParams;
   PlaceSearch: PlaceSearchParams;

@@ -1,22 +1,41 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 import { AppState, type AppStateStatus, type NativeEventSubscription } from "react-native";
-import { startBackgroundShareLocation, stopBackgroundShareLocation } from "../api/backgroundShareLocation";
-import { ensureBackgroundShareLocationPermission } from "../services/backgroundShareDisclosure";
+import { notify } from "../../common/lib/notify";
+import {
+  requestBackgroundShareLocationPermission, startBackgroundShareLocation, stopBackgroundShareLocation
+} from "../api/backgroundShareLocation";
+import { ShareDisclosureResultMessages } from "../enums/share";
+import { isBackgroundShareGranted } from "../services/backgroundShareDisclosure";
 
 export interface BackgroundSharing {
-  confirmBackgroundSharing: () => Promise<void>;
+  isDisclosureOpen: boolean;
+  askBackgroundSharing: () => Promise<void>;
+  acceptBackgroundSharing: () => void;
+  declineBackgroundSharing: () => void;
 }
 
 export function useBackgroundSharing(isShareActive: boolean): BackgroundSharing {
+  const [isDisclosureOpen, setIsDisclosureOpen] = useState<boolean>(false);
   const hasAskedBackgroundRef: RefObject<boolean> = useRef<boolean>(false);
 
-  const confirmBackgroundSharing: () => Promise<void> = useCallback(async (): Promise<void> => {
+  const askBackgroundSharing: () => Promise<void> = useCallback(async (): Promise<void> => {
     if (hasAskedBackgroundRef.current) {
       return;
     }
     hasAskedBackgroundRef.current = true;
-    await ensureBackgroundShareLocationPermission();
+    const isAlreadyGranted: boolean = await isBackgroundShareGranted();
+    setIsDisclosureOpen(!isAlreadyGranted);
+  }, []);
+
+  const acceptBackgroundSharing: () => void = useCallback((): void => {
+    setIsDisclosureOpen(false);
+    void requestBackgroundShareLocationPermission();
+  }, []);
+
+  const declineBackgroundSharing: () => void = useCallback((): void => {
+    setIsDisclosureOpen(false);
+    notify.info(ShareDisclosureResultMessages.FOREGROUND_ONLY);
   }, []);
 
   useEffect(() => {
@@ -46,5 +65,5 @@ export function useBackgroundSharing(isShareActive: boolean): BackgroundSharing 
     };
   }, [isShareActive]);
 
-  return { confirmBackgroundSharing };
+  return { isDisclosureOpen, askBackgroundSharing, acceptBackgroundSharing, declineBackgroundSharing };
 }
