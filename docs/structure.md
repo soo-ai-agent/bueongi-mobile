@@ -15,8 +15,9 @@
     판단합니다.
   - `Router.tsx`: 네이티브 화면 스택(`<Stack.Screen>`)을 구성합니다. 위치 권한 화면(권한이 없을 때), 홈 순서로
     시작합니다.
-- `src/splash`: 시작 준비를 맡습니다. 위치 예열과 광고 초기화를 시작합니다. `useStartup`이 서버 앱 정보,
-  현재 위치의 국가, 최소 노출 시간을 모두 기다린 뒤 `StartupFlow`에 알리고, `SplashScreen`은 그 결과를 그립니다.
+- `src/splash`: 시작 준비를 맡습니다. 위치 예열과 광고 초기화를 시작합니다. `SplashScreen`이 훅을 각각 부릅니다.
+  `useStartupCheck`는 서버 앱 정보와 현재 위치의 국가를 확인하고, `useSplashDelay`는 최소 노출 시간을,
+  `useUpdateNotice`는 업데이트 안내를 맡습니다. 모두 끝나면 `useStartupReady`가 `StartupFlow`에 알립니다.
   판단은 `services/startup.ts`에 있습니다. 현재 위치가 한국 밖이면 들어가지 않습니다. GPS로 위치를 모르면 서버가
   접속 IP로 본 국가(`/api/app-info`의 `ipCountryCode`)를 따르고, 둘 다 모르면 막지 않습니다. 기다리는 동안에는
   안내 문구를 띄우지 않습니다. 한국 밖이거나 서버에 닿지 못해 들어갈 수 없을 때만 이유와 다시 시도 버튼을 보여
