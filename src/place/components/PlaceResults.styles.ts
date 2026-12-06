@@ -1,23 +1,17 @@
 import { StyleSheet } from "react-native";
-import { colors, radius, spacing } from "../../common/lib/theme";
+import { colors, fontSize, radius, spacing } from "../../common/lib/theme";
+
+export const STATE_ICON_SIZE: number = 26;
 
 export const styles = StyleSheet.create({
-  resultList: { paddingTop: spacing(1) },
-  stateBox: {
-    alignItems: "center", justifyContent: "center", paddingTop: spacing(20),
-    paddingHorizontal: spacing(8), gap: spacing(3)
+  resultList: { gap: spacing(1) },
+  resultCount: { color: colors.textDim, fontSize: fontSize.small, fontWeight: "600", paddingBottom: spacing(1) },
+  stateBox: { alignItems: "flex-start", gap: spacing(3), paddingVertical: spacing(3), paddingHorizontal: spacing(1) },
+  stateIcon: {
+    width: 56, height: 56, borderRadius: radius.full, backgroundColor: colors.bgElevated, alignItems: "center",
+    justifyContent: "center"
   },
-  stateEmoji: { fontSize: 36 },
-  stateTitle: {
-    color: colors.text, fontSize: 16, fontWeight: "700", textAlign: "center"
-  },
-  stateDesc: {
-    color: colors.textDim, fontSize: 14, textAlign: "center", lineHeight: 20
-  },
-  retryButton: {
-    marginTop: spacing(1), backgroundColor: colors.blue, borderRadius: radius.md,
-    paddingHorizontal: spacing(5), paddingVertical: spacing(3)
-  },
-  retryButtonText: { color: colors.white, fontSize: 14, fontWeight: "700" },
-  pressed: { opacity: 0.85 },
+  stateTitle: { color: colors.text, fontSize: fontSize.heading, lineHeight: 25, fontWeight: "700" },
+  stateDesc: { color: colors.textDim, fontSize: fontSize.body, lineHeight: 22 },
+  retry: { alignSelf: "stretch", marginTop: spacing(1) },
 });

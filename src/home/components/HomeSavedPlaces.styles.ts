@@ -1,19 +1,18 @@
 import { StyleSheet } from "react-native";
-import { colors, radius, spacing } from "../../common/lib/theme";
+import { colors, fontSize, PRESSED_OPACITY, radius, spacing } from "../../common/lib/theme";
 
 export const styles = StyleSheet.create({
-  savedPlaces: {
-    flexDirection: "row", flexWrap: "wrap", gap: spacing(2), marginTop: spacing(2),
-    marginHorizontal: spacing(4)
-  },
+  savedPlaces: { flexGrow: 0 },
+  savedPlacesContent: { gap: 6, paddingHorizontal: spacing(4) },
   savedPlaceButton: {
-    flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14,
-    paddingVertical: spacing(2), backgroundColor: "rgba(30,41,59,0.95)", borderWidth: 1,
-    borderColor: colors.panelSoft, borderRadius: radius.full
+    height: 32, flexDirection: "row", alignItems: "center", gap: 6, paddingLeft: spacing(1), paddingRight: 10,
+    backgroundColor: colors.bgElevated, borderRadius: radius.full
   },
-  savedPlaceIcon: { fontSize: 14 },
-  savedPlaceLabel: {
-    color: colors.text, fontSize: 14, fontWeight: "600"
+  savedPlaceIconWrap: {
+    width: 24, height: 24, borderRadius: radius.full, backgroundColor: colors.markerFill, borderWidth: 2,
+    borderColor: colors.primary, alignItems: "center", justifyContent: "center"
   },
-  pressed: { opacity: 0.85 },
+  savedPlaceIcon: { fontSize: fontSize.tiny },
+  savedPlaceLabel: { color: colors.text, fontSize: fontSize.small, fontWeight: "600" },
+  pressed: { opacity: PRESSED_OPACITY },
 });

@@ -22,7 +22,7 @@ export function SavedPlaceFormFields({ form, onChangeIcon, onChangeLabel }: {
         onPress={() => onChangeIcon(preset)}
         accessibilityRole="button"
         accessibilityLabel={iconPresetLabelOf(preset)}
-        style={[styles.iconPreset, isSelected && styles.iconPresetSelected]}
+        style={isSelected ? styles.iconPresetSelected : styles.iconPreset}
       >
         <Text style={styles.iconPresetText}>{preset}</Text>
       </Pressable>

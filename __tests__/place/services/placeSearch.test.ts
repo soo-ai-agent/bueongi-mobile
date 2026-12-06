@@ -76,6 +76,6 @@ describe("검색창 안내 문구", () => {
 
   it("둘 다 아니면 기본 문구다", () => {
     expect(placeSearchModeViewOf({ mode: PlaceSearchMode.DESTINATION, origin: NO_ORIGIN, keyword: "" }).placeholder)
-      .toBe("장소, 버스, 지하철역 검색");
+      .toBe("어디로 갈까요?");
   });
 });

@@ -1,19 +1,21 @@
-import { StyleSheet } from "react-native";
-import { colors, radius, spacing } from "../../common/lib/theme";
+import { StyleSheet, type ViewStyle } from "react-native";
+import { colors, fontSize, radius, spacing, TOUCH_TARGET } from "../../common/lib/theme";
+
+const iconPreset: ViewStyle = {
+  width: TOUCH_TARGET, height: TOUCH_TARGET, borderRadius: radius.full, alignItems: "center",
+  justifyContent: "center", backgroundColor: colors.panel, borderWidth: 2, borderColor: colors.panel
+};
 
 export const styles = StyleSheet.create({
   iconPresets: { flexDirection: "row", flexWrap: "wrap", gap: spacing(2) },
-  iconPreset: {
-    width: 40, height: 40, borderRadius: radius.full, alignItems: "center",
-    justifyContent: "center", backgroundColor: colors.panel
-  },
-  iconPresetSelected: { borderWidth: 2, borderColor: colors.primary },
-  iconPresetText: { fontSize: 18 },
+  iconPreset,
+  iconPresetSelected: { ...iconPreset, borderColor: colors.primary },
+  iconPresetText: { fontSize: fontSize.heading },
   formInputs: { flexDirection: "row", gap: spacing(2) },
   input: {
-    backgroundColor: colors.panel, borderRadius: radius.sm, paddingHorizontal: spacing(3),
-    paddingVertical: spacing(2), color: colors.text, fontSize: 15
+    height: 52, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border, borderRadius: radius.md,
+    paddingHorizontal: spacing(4), color: colors.text, fontSize: fontSize.label
   },
-  iconInput: { width: 72, textAlign: "center" },
+  iconInput: { width: 76, textAlign: "center", paddingHorizontal: spacing(2) },
   labelInput: { flex: 1 },
 });

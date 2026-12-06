@@ -4,7 +4,7 @@ import type { PressableStateCallbackType } from "react-native";
 import type { SavedPlace, SavedPlaceRow } from "../types/place";
 import { SavedPlaceForm } from "./SavedPlaceForm";
 import { SavedPlaceFormFields } from "./SavedPlaceFormFields";
-import { styles } from "./SavedPlacesSection.styles";
+import { ROW_ICON_SIZE, styles } from "./SavedPlacesSection.styles";
 import { PlaceResultMessages, SavedPlaceListStatus, savedPlaceLimitMessage } from "../enums/place";
 import { clearLabelOf, editLabelOf, SavedPlaceFormMode, SavedPlaceLabel } from "../enums/savedPlaceForm";
 import { useSavedPlaceChanges, type SavedPlaceChanges } from "../hooks/useSavedPlaceChanges";
@@ -12,7 +12,20 @@ import { useSavedPlaceForm, type SavedPlaceFormState } from "../hooks/useSavedPl
 import { useSavedPlaceList, type SavedPlaceList } from "../hooks/useSavedPlaceList";
 import { savedPlaceRowsOf } from "../services/savedPlaceForm";
 import { MAX_SAVED_PLACES } from "../services/savedPlaces";
+import { Button } from "../../common/components/Button";
+import { Icon } from "../../common/components/Icon";
 import { FormModal } from "../../common/components/modal/FormModal";
+import { ButtonVariant } from "../../common/enums/button";
+import { IconName } from "../../common/enums/icon";
+import { colors } from "../../common/lib/theme";
+
+const CLEAR_ICON: ReactElement = <Icon name={IconName.TRASH} size={ROW_ICON_SIZE} color={colors.textDim} />;
+const CHEVRON: ReactElement = (
+  <View style={styles.chevron}>
+    <Icon name={IconName.FORWARD} size={ROW_ICON_SIZE} color={colors.textMuted} />
+  </View>
+);
+const ADD_ICON: ReactElement = <Icon name={IconName.ADD} size={ROW_ICON_SIZE} color={colors.textDim} />;
 
 export function SavedPlacesSection({ onRegister }: { onRegister: (savedPlace: SavedPlace) => void }): ReactElement {
   const savedPlaceList: SavedPlaceList = useSavedPlaceList();
@@ -32,7 +45,7 @@ export function SavedPlacesSection({ onRegister }: { onRegister: (savedPlace: Sa
             onPress={() => toggleEditForm(row)}
             accessibilityRole="button"
             accessibilityLabel={editLabelOf(savedPlace.label)}
-            style={({ pressed }: PressableStateCallbackType) => [styles.iconButton, pressed && styles.rowPressed]}
+            style={({ pressed }: PressableStateCallbackType) => [styles.iconButton, pressed ? styles.rowPressed : null]}
           >
             <Text style={styles.icon}>{savedPlace.icon}</Text>
           </Pressable>
@@ -40,7 +53,7 @@ export function SavedPlacesSection({ onRegister }: { onRegister: (savedPlace: Sa
             onPress={() => onRegister(savedPlace)}
             accessibilityRole="button"
             accessibilityLabel={row.registerLabel}
-            style={({ pressed }: PressableStateCallbackType) => [styles.body, pressed && styles.rowPressed]}
+            style={({ pressed }: PressableStateCallbackType) => [styles.body, pressed ? styles.rowPressed : null]}
           >
             <Text style={styles.label}>{savedPlace.label}</Text>
             <Text style={styles.value} numberOfLines={1}>{row.valueText}</Text>
@@ -50,16 +63,16 @@ export function SavedPlacesSection({ onRegister }: { onRegister: (savedPlace: Sa
               onPress={() => void clearPlace(savedPlace)}
               accessibilityRole="button"
               accessibilityLabel={clearLabelOf(savedPlace.label)}
-              style={({ pressed }: PressableStateCallbackType) => [styles.clearButton, pressed && styles.rowPressed]}
+              style={({ pressed }: PressableStateCallbackType) => [
+                styles.clearButton, pressed ? styles.rowPressed : null,
+              ]}
             >
-              <Text style={styles.clearIcon}>{SavedPlaceLabel.CLEAR_ICON}</Text>
+              {CLEAR_ICON}
             </Pressable>
-          ) : (
-            <Text style={styles.chevron}>{SavedPlaceLabel.CHEVRON}</Text>
-          )}
+          ) : CHEVRON}
         </View>
 
-        {row.isEditing && (
+        {row.isEditing ? (
           <SavedPlaceForm
             form={form}
             onChangeIcon={changeFormIcon}
@@ -68,7 +81,7 @@ export function SavedPlacesSection({ onRegister }: { onRegister: (savedPlace: Sa
             onSubmit={submitForm}
             onRemove={() => void removeSavedPlaceById(savedPlace.id)}
           />
-        )}
+        ) : null}
       </View>
     );
   }
@@ -84,31 +97,31 @@ export function SavedPlacesSection({ onRegister }: { onRegister: (savedPlace: Sa
         {rowElements}
       </View>
 
-      {savedPlaceList.listStatus === SavedPlaceListStatus.UNREADABLE && (
+      {savedPlaceList.listStatus === SavedPlaceListStatus.UNREADABLE ? (
         <View style={styles.unreadable}>
           <Text style={styles.description}>{PlaceResultMessages.LIST_UNREADABLE}</Text>
-          <Pressable
+          <Button
+            label={SavedPlaceLabel.RETRY}
+            variant={ButtonVariant.SECONDARY}
+            icon={IconName.REFRESH}
             onPress={savedPlaceList.reloadSavedPlaces}
-            accessibilityRole="button"
-            style={({ pressed }: PressableStateCallbackType) => [styles.retryButton, pressed && styles.rowPressed]}
-          >
-            <Text style={styles.retryButtonText}>{SavedPlaceLabel.RETRY}</Text>
-          </Pressable>
+          />
         </View>
-      )}
+      ) : null}
 
-      {canAdd && (
+      {canAdd ? (
         <Pressable
           onPress={openAddForm}
           accessibilityRole="button"
           accessibilityLabel={SavedPlaceLabel.ADD}
-          style={({ pressed }: PressableStateCallbackType) => [styles.addButton, pressed && styles.rowPressed]}
+          style={({ pressed }: PressableStateCallbackType) => [styles.addButton, pressed ? styles.rowPressed : null]}
         >
-          <Text style={styles.addButtonText}>{SavedPlaceLabel.ADD_BUTTON}</Text>
+          {ADD_ICON}
+          <Text style={styles.addButtonText}>{SavedPlaceLabel.ADD_FORM_TITLE}</Text>
         </Pressable>
-      )}
+      ) : null}
 
-      {isFull && <Text style={styles.description}>{savedPlaceLimitMessage(MAX_SAVED_PLACES)}</Text>}
+      {isFull ? <Text style={styles.description}>{savedPlaceLimitMessage(MAX_SAVED_PLACES)}</Text> : null}
 
       <FormModal
         visible={form.mode === SavedPlaceFormMode.ADD}

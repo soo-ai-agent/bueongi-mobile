@@ -1,41 +1,35 @@
 import { StyleSheet } from "react-native";
-import { colors, radius, spacing } from "../../common/lib/theme";
+import { colors, fontSize, PRESSED_OPACITY, radius, spacing, TOUCH_TARGET } from "../../common/lib/theme";
+
+export const ROW_ICON_SIZE: number = 20;
 
 export const styles = StyleSheet.create({
-  section: { gap: spacing(3) },
-  title: { color: colors.text, fontSize: 16, fontWeight: "800" },
-  description: { color: colors.textDim, fontSize: 14 },
+  section: { gap: spacing(4) },
+  title: { color: colors.text, fontSize: fontSize.title, lineHeight: 30, fontWeight: "700" },
+  description: { color: colors.textDim, fontSize: 14, lineHeight: 21 },
   list: { gap: spacing(2) },
   row: {
-    flexDirection: "row", alignItems: "center", gap: spacing(2), backgroundColor: colors.panel,
-    borderWidth: 1, borderColor: colors.panelSoft, borderRadius: radius.md, paddingLeft: spacing(2),
-    paddingRight: spacing(2), paddingVertical: spacing(2)
+    flexDirection: "row", alignItems: "center", gap: spacing(3), minHeight: 64, backgroundColor: colors.bgElevated,
+    borderRadius: radius.md, paddingLeft: spacing(3), paddingRight: spacing(2), paddingVertical: spacing(2)
   },
-  rowPressed: { opacity: 0.85 },
+  rowPressed: { opacity: PRESSED_OPACITY },
   iconButton: {
-    width: 40, height: 40, borderRadius: radius.full, alignItems: "center",
-    justifyContent: "center", backgroundColor: colors.bgElevated
+    width: TOUCH_TARGET, height: TOUCH_TARGET, borderRadius: radius.full, alignItems: "center",
+    justifyContent: "center", backgroundColor: colors.panel
   },
-  icon: { fontSize: 20 },
-  body: { flex: 1, minWidth: 0, paddingVertical: spacing(1) },
-  label: { color: colors.text, fontSize: 15, fontWeight: "600" },
-  value: { color: colors.textDim, fontSize: 13, marginTop: 2 },
+  icon: { fontSize: fontSize.subtitle },
+  body: { flex: 1, minWidth: 0, minHeight: TOUCH_TARGET, justifyContent: "center" },
+  label: { color: colors.text, fontSize: fontSize.label, fontWeight: "600" },
+  value: { color: colors.textDim, fontSize: fontSize.small },
   clearButton: {
-    width: 36, height: 36, borderRadius: radius.full, alignItems: "center", justifyContent: "center"
+    width: TOUCH_TARGET, height: TOUCH_TARGET, borderRadius: radius.sm, alignItems: "center",
+    justifyContent: "center"
   },
-  clearIcon: { color: colors.textDim, fontSize: 16 },
-  chevron: {
-    color: colors.textMuted, fontSize: 20, paddingHorizontal: spacing(2)
-  },
+  chevron: { width: TOUCH_TARGET, height: TOUCH_TARGET, alignItems: "center", justifyContent: "center" },
   addButton: {
-    borderWidth: 1, borderColor: colors.panelSoft, borderStyle: "dashed", borderRadius: radius.md,
-    paddingVertical: spacing(3), alignItems: "center"
+    height: 52, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing(2),
+    borderWidth: 1, borderColor: colors.outline, borderStyle: "dashed", borderRadius: radius.md
   },
-  addButtonText: { color: colors.blue, fontWeight: "700", fontSize: 14 },
-  unreadable: { gap: spacing(2) },
-  retryButton: {
-    borderWidth: 1, borderColor: colors.panelSoft, borderRadius: radius.md, paddingVertical: spacing(3),
-    alignItems: "center"
-  },
-  retryButtonText: { color: colors.textSoft, fontWeight: "700", fontSize: 14 },
+  addButtonText: { color: colors.textDim, fontWeight: "600", fontSize: fontSize.label },
+  unreadable: { gap: spacing(3) },
 });

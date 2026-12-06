@@ -1,0 +1,92 @@
+import type { ReactElement } from "react";
+import { Pressable, Text, View, type PressableStateCallbackType } from "react-native";
+import { BottomSheet } from "../../common/components/BottomSheet";
+import { Icon } from "../../common/components/Icon";
+import { IconName } from "../../common/enums/icon";
+import { colors } from "../../common/lib/theme";
+import type { NativeDestination } from "../../common/types/types";
+import { placeKeyOf } from "../../place/lib/placeKey";
+import { HomeSheetLabel, HomeShortcutKind } from "../enums/homeSheet";
+import type { HomeShortcut } from "../services/homeShortcut";
+import { RECENT_ICON_SIZE, SHORTCUT_CHEVRON_SIZE, styles } from "./HomeSheet.styles";
+
+interface Props {
+  shortcut: HomeShortcut;
+  recents: NativeDestination[];
+  onOpenShortcut: () => void;
+  onOpenRecent: (place: NativeDestination) => void;
+}
+
+const SHORTCUT_CHEVRON: ReactElement = (
+  <Icon name={IconName.FORWARD} size={SHORTCUT_CHEVRON_SIZE} color={colors.primaryInk} />
+);
+const RECENT_ICON: ReactElement = (
+  <View style={styles.recentIcon}>
+    <Icon name={IconName.TIME} size={RECENT_ICON_SIZE} color={colors.textDim} />
+  </View>
+);
+
+function HomeShortcutCard({ shortcut, onPress }: { shortcut: HomeShortcut; onPress: () => void }): ReactElement | null {
+  if (shortcut.kind === HomeShortcutKind.NONE) {
+    return null;
+  }
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={shortcut.title}
+      style={({ pressed }: PressableStateCallbackType) => [styles.shortcut, pressed ? styles.pressed : null]}
+    >
+      <View style={styles.shortcutIcon}>
+        <Text style={styles.shortcutEmoji}>{shortcut.savedPlace.icon}</Text>
+      </View>
+      <View style={styles.shortcutBody}>
+        <Text style={styles.shortcutTitle} numberOfLines={1}>{shortcut.title}</Text>
+        <Text style={styles.shortcutSubtitle} numberOfLines={1}>{shortcut.subtitle}</Text>
+      </View>
+      {SHORTCUT_CHEVRON}
+    </Pressable>
+  );
+}
+
+function HomeRecents({ recents, onOpen }: {
+  recents: NativeDestination[];
+  onOpen: (place: NativeDestination) => void;
+}): ReactElement | null {
+  if (recents.length === 0) {
+    return null;
+  }
+  const rows: ReactElement[] = [];
+  for (const place of recents) {
+    rows.push(
+      <Pressable
+        key={placeKeyOf(place)}
+        onPress={() => onOpen(place)}
+        accessibilityRole="button"
+        style={({ pressed }: PressableStateCallbackType) => [styles.recentRow, pressed ? styles.pressed : null]}
+      >
+        {RECENT_ICON}
+        <Text style={styles.recentName} numberOfLines={1}>{place.name}</Text>
+      </Pressable>,
+    );
+  }
+  return (
+    <View>
+      <Text style={styles.recentTitle}>{HomeSheetLabel.RECENT_TITLE}</Text>
+      {rows}
+    </View>
+  );
+}
+
+export function HomeSheet({ shortcut, recents, onOpenShortcut, onOpenRecent }: Props): ReactElement {
+  return (
+    <BottomSheet>
+      <View>
+        <Text style={styles.title} accessibilityRole="header">{HomeSheetLabel.TITLE}</Text>
+        <Text style={styles.subtitle}>{HomeSheetLabel.SUBTITLE}</Text>
+      </View>
+      <HomeShortcutCard shortcut={shortcut} onPress={onOpenShortcut} />
+      <HomeRecents recents={recents} onOpen={onOpenRecent} />
+    </BottomSheet>
+  );
+}
