@@ -1,0 +1,34 @@
+# 구조
+
+이 문서는 부엉이 모바일의 폴더, 계층, 의존 방향을 설명합니다. 코드를 적는 규칙은 [코드 스타일](code-style.md)에서
+다룹니다.
+
+## 폴더와 계층
+
+- `index.ts`: 앱의 시작점입니다. 백그라운드 위치 작업을 등록하고 `App`을 띄웁니다. 백그라운드 작업은 화면 없이
+  앱이 깨어날 때도 등록돼 있어야 해서 컴포넌트 밖인 여기에 둡니다.
+- `App.tsx`: `Providers` 안에 `StartupFlow`를 띄웁니다. 그 밖의 코드는 두지 않습니다.
+- `src/app`: 어떤 도메인에도 속하지 않는 앱 조립 파일을 둡니다.
+  - `Providers.tsx`: 앱 전체를 감싸는 provider(React Query, 안전 영역, 내비게이션)와 상태 표시줄입니다.
+  - `providerConfig.ts`: provider에 넘기는 `queryClient`와 `navigationTheme`입니다.
+  - `StartupFlow.tsx`: 스플래시, 온보딩(처음일 때), 화면 스택 순서로 띄웁니다. 온보딩을 봤는지는 여기서 읽고
+    판단합니다.
+  - `Router.tsx`: 네이티브 화면 스택(`<Stack.Screen>`)을 구성합니다. 위치 권한 화면(권한이 없을 때), 홈 순서로
+    시작합니다.
+- `src/splash`: 시작 준비를 맡습니다. 위치 예열과 광고 초기화를 시작합니다. `useStartup`이 서버 앱 정보,
+  현재 위치의 국가, 최소 노출 시간을 모두 기다린 뒤 `StartupFlow`에 알리고, `SplashScreen`은 그 결과를 그립니다.
+  판단은 `services/startup.ts`에 있습니다. 현재 위치가 한국 밖이면
+  들어가지 않습니다. GPS로 위치를 모르면 서버가 접속 IP로 본 국가(`/api/app-info`의 `ipCountryCode`)를 따르고, 둘 다
+  모르면 막지 않습니다. 기다리는 동안에는 안내 문구를 띄우지 않고, 들어갈 수 없을 때만 이유와 다시 시도 버튼을 보여
+  줍니다. 버전 판정과 업데이트 안내도 여기에서 끝냅니다. 지원이 끝난 버전이면 업데이트 알림 뒤에 앱을 끄고,
+  권장 업데이트는 안내 창에 답한 뒤에 넘어갑니다.
+- `src/<도메인>`: `home`, `place`, `route`, `map`, `share`, `emergency`, `onboarding`, `legal`, `splash`입니다. 도메인마다
+  `screens`, `components`, `hooks`, `services`, `api`, `lib`, `types`, `enums`를 필요한 만큼 갖습니다. 기기
+  저장(AsyncStorage)도 그 도메인의 `api/*Storage.ts`에 있습니다.
+- `src/map`: Kakao 지도입니다. `KakaoMapView`와 WebView에 명령을 보내고 메시지를 받는 훅이 있습니다.
+- `src/common`: 여러 도메인이 쓰는 것만 둡니다(위치, HTTP 클라이언트, 알림, 테마, 광고, 하단 탭).
+- 계층이 맡는 일: `screens`는 그리기, `hooks`는 상태와 부수 효과 잇기, `services`는 React 없는 판단과 변환, `api`는
+  서버 요청과 기기 저장, `lib`은 작은 도구입니다.
+- 의존 방향은 `screens -> hooks -> services -> api -> lib`입니다. 다른 도메인은 같은 계층(훅 -> 훅)이나
+  `types`, `enums`로만 가져옵니다.
+- 아이콘/스플래시: `assets/`(부엉이 브랜드, `app.json`에 배선)에 있습니다.
