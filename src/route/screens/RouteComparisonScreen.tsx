@@ -93,7 +93,9 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
           <View style={styles.header}>
             <MapBackButton onPress={navigation.goBack} />
             <Pressable onPress={changeDestination} accessibilityRole="button" style={styles.endpointPill}>
-              <Text style={styles.endpointText} numberOfLines={1}>{comparisonEndpointsOf(originState, destination)}</Text>
+              <Text style={styles.endpointText} numberOfLines={1}>
+                {comparisonEndpointsOf(originState, destination)}
+              </Text>
               <Text style={styles.endpointEdit}>{RouteComparisonLabel.CHANGE}</Text>
             </Pressable>
           </View>
