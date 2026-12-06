@@ -1,7 +1,6 @@
 import type { ReactElement } from "react";
 import { Image, Pressable, Text, View, type PressableStateCallbackType } from "react-native";
 import { SafeAreaView, useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-context";
-import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { AdBanner } from "../../common/components/ads/AdBanner";
 import { BottomTabBar } from "../../common/components/layout/BottomTabBar";
 import { AppTab } from "../../common/enums/navigation";
@@ -9,11 +8,10 @@ import { useDeviceDirection } from "../../common/hooks/useDeviceDirection";
 import { useSheetInset, type SheetInset } from "../../common/hooks/useSheetInset";
 import { useUserLocation } from "../../common/hooks/useUserLocation";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
-import type { RootStackParamList } from "../../common/types/navigationTypes";
 import type { UserLocation } from "../../common/types/types";
 import { KakaoMapView } from "../../map/components/KakaoMapView";
 import { useSavedPlaceList, type SavedPlaceList } from "../../place/hooks/useSavedPlaceList";
-import { useSavedPlaceSelection } from "../../place/hooks/useSavedPlaceSelection";
+import { selectSavedPlace } from "../../place/services/placeSelection";
 import type { SavedPlace } from "../../place/types/place";
 import { HomeSavedPlaces } from "../components/HomeSavedPlaces";
 import { HomeIntro } from "../enums/homeIntro";
@@ -27,9 +25,7 @@ import { homeInsetsOf, type HomeInsets } from "../services/homeInsets";
 import { locationFailureMessageOf, type HomeMap } from "../services/homeMap";
 import { styles } from "./HomeScreen.styles";
 
-type Props = NativeStackScreenProps<RootStackParamList, "Home">;
-
-export function HomeScreen({ navigation }: Props): ReactElement {
+export function HomeScreen(): ReactElement {
   useDoubleBackExit();
 
   const userLocation: UserLocation = useUserLocation();
@@ -37,9 +33,9 @@ export function HomeScreen({ navigation }: Props): ReactElement {
   useLocationFailureNotice(homeMap.isLocated, locationFailureMessageOf(userLocation));
   const deviceDirection: number = useDeviceDirection();
 
-  const { openRoute, openPlaceSearch }: HomeDestinations = useHomeDestinations(navigation, userLocation);
+  const { openRoute, openPlaceSearch }: HomeDestinations = useHomeDestinations(userLocation);
   const { registeredPlaces }: SavedPlaceList = useSavedPlaceList();
-  const selectSavedPlace: (savedPlace: SavedPlace) => Promise<void> = useSavedPlaceSelection(openRoute);
+  const openSavedPlace = (savedPlace: SavedPlace): void => void selectSavedPlace(savedPlace, openRoute);
 
   const safeArea: EdgeInsets = useSafeAreaInsets();
   const { sheetHeight: adHeight, measureSheet: measureAd }: SheetInset = useSheetInset();
@@ -75,7 +71,7 @@ export function HomeScreen({ navigation }: Props): ReactElement {
             </View>
           </Pressable>
         </View>
-        <HomeSavedPlaces savedPlaces={registeredPlaces} onSelect={selectSavedPlace} />
+        <HomeSavedPlaces savedPlaces={registeredPlaces} onSelect={openSavedPlace} />
       </SafeAreaView>
 
       <View style={[styles.adSlot, { bottom: adBottom }]} onLayout={measureAd}>

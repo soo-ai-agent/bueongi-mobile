@@ -24,6 +24,7 @@ export enum SavedPlaceLabel {
   ADD_BUTTON = "＋ 새 장소 추가",
   ADD_FORM_TITLE = "새 장소 추가",
   ADD_FORM_SUBMIT = "추가",
+  RETRY = "다시 시도",
   CANCEL = "취소",
   REMOVE = "삭제",
   SAVE = "저장",

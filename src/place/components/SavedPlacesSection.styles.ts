@@ -32,4 +32,10 @@ export const styles = StyleSheet.create({
     paddingVertical: spacing(3), alignItems: "center"
   },
   addButtonText: { color: colors.blue, fontWeight: "700", fontSize: 14 },
+  unreadable: { gap: spacing(2) },
+  retryButton: {
+    borderWidth: 1, borderColor: colors.panelSoft, borderRadius: radius.md, paddingVertical: spacing(3),
+    alignItems: "center"
+  },
+  retryButtonText: { color: colors.textSoft, fontWeight: "700", fontSize: 14 },
 });

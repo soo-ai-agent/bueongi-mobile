@@ -18,7 +18,9 @@ import type { SavedPlaceFormValue, SavedPlaceRow } from "../../../src/place/type
 interface SavedPlacesSectionState extends SavedPlaceChanges {
   rows: SavedPlaceRow[];
   form: SavedPlaceFormValue;
+  openAddForm: () => void;
   changeFormLabel: (label: string) => void;
+  reloadSavedPlaces: () => void;
 }
 
 const Stack: ReturnType<typeof createNativeStackNavigator<RootStackParamList>> =
@@ -30,8 +32,10 @@ function SectionHost(): null {
   const savedPlaceList: SavedPlaceList = useSavedPlaceList();
   const savedPlaceForm: SavedPlaceFormState = useSavedPlaceForm();
   const changes: SavedPlaceChanges = useSavedPlaceChanges(savedPlaceList, savedPlaceForm);
-  const { form, changeFormLabel }: SavedPlaceFormState = savedPlaceForm;
-  mockSeen.push({ ...changes, rows: savedPlaceRowsOf(savedPlaceList.savedPlaces, form), form, changeFormLabel });
+  const { form, openAddForm, changeFormLabel }: SavedPlaceFormState = savedPlaceForm;
+  const rows: SavedPlaceRow[] = savedPlaceRowsOf(savedPlaceList.savedPlaces, form);
+  const { reloadSavedPlaces }: SavedPlaceList = savedPlaceList;
+  mockSeen.push({ ...changes, rows, form, openAddForm, changeFormLabel, reloadSavedPlaces });
   return null;
 }
 
@@ -128,6 +132,20 @@ describe("저장한 장소 추가", () => {
     expect(latest().rows).toEqual([]);
     expect(latest().canAdd).toBe(false);
     expect(infoSpy).toHaveBeenCalledWith(PlaceResultMessages.LIST_UNREADABLE);
+  });
+
+  it("읽지 못한 뒤 다시 시도해 읽히면 칸을 보여 준다", async () => {
+    jest.spyOn(AsyncStorage, "getItem").mockRejectedValueOnce(new Error("읽기 실패"));
+    await act(async () => {
+      mounted.push(create(<SavedPlacesScreenHost />));
+    });
+
+    await act(async () => {
+      latest().reloadSavedPlaces();
+    });
+
+    expect(latest().rows.map((row: SavedPlaceRow) => row.savedPlace.label)).toEqual(["집"]);
+    expect(latest().canAdd).toBe(true);
   });
 
   it("저장하는 사이에 다른 칸의 수정 폼을 열었으면 그 폼은 닫지 않는다", async () => {

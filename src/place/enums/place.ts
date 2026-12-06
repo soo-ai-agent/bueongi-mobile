@@ -22,6 +22,12 @@ export enum SavedPlacesLoadStatus {
   UNREADABLE = "UNREADABLE",
 }
 
+export enum SavedPlaceListStatus {
+  LOADING = "LOADING",
+  LOADED = "LOADED",
+  UNREADABLE = "UNREADABLE",
+}
+
 export enum StoredSavedPlacesStatus {
   STORED = "STORED",
   MISSING = "MISSING",

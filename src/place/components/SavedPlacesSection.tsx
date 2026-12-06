@@ -5,6 +5,7 @@ import type { SavedPlace, SavedPlaceRow } from "../types/place";
 import { SavedPlaceForm } from "./SavedPlaceForm";
 import { SavedPlaceFormFields } from "./SavedPlaceFormFields";
 import { styles } from "./SavedPlacesSection.styles";
+import { PlaceResultMessages, SavedPlaceListStatus } from "../enums/place";
 import { clearLabelOf, editLabelOf, SavedPlaceFormMode, SavedPlaceLabel } from "../enums/savedPlaceForm";
 import { useSavedPlaceChanges, type SavedPlaceChanges } from "../hooks/useSavedPlaceChanges";
 import { useSavedPlaceForm, type SavedPlaceFormState } from "../hooks/useSavedPlaceForm";
@@ -15,8 +16,8 @@ import { FormModal } from "../../common/components/modal/FormModal";
 export function SavedPlacesSection({ onRegister }: { onRegister: (savedPlace: SavedPlace) => void }): ReactElement {
   const savedPlaceList: SavedPlaceList = useSavedPlaceList();
   const savedPlaceForm: SavedPlaceFormState = useSavedPlaceForm();
-  const { form, closeForm, changeFormIcon, changeFormLabel }: SavedPlaceFormState = savedPlaceForm;
-  const { canAdd, openAddForm, toggleEditForm, submitForm, removeSavedPlaceById, clearPlace }: SavedPlaceChanges =
+  const { form, openAddForm, closeForm, changeFormIcon, changeFormLabel }: SavedPlaceFormState = savedPlaceForm;
+  const { canAdd, toggleEditForm, submitForm, removeSavedPlaceById, clearPlace }: SavedPlaceChanges =
     useSavedPlaceChanges(savedPlaceList, savedPlaceForm);
   const rows: SavedPlaceRow[] = savedPlaceRowsOf(savedPlaceList.savedPlaces, form);
 
@@ -81,6 +82,19 @@ export function SavedPlacesSection({ onRegister }: { onRegister: (savedPlace: Sa
       <View style={styles.list}>
         {rowElements}
       </View>
+
+      {savedPlaceList.listStatus === SavedPlaceListStatus.UNREADABLE && (
+        <View style={styles.unreadable}>
+          <Text style={styles.description}>{PlaceResultMessages.LIST_UNREADABLE}</Text>
+          <Pressable
+            onPress={savedPlaceList.reloadSavedPlaces}
+            accessibilityRole="button"
+            style={({ pressed }: PressableStateCallbackType) => [styles.retryButton, pressed && styles.rowPressed]}
+          >
+            <Text style={styles.retryButtonText}>{SavedPlaceLabel.RETRY}</Text>
+          </Pressable>
+        </View>
+      )}
 
       {canAdd && (
         <Pressable

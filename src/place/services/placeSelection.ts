@@ -5,7 +5,7 @@ import { OriginSource } from "../../common/enums/route";
 import { notify } from "../../common/lib/notify";
 import { PlaceResultMessages, SavePlaceResult } from "../enums/place";
 import { setSelectedDestination } from "../api/placeStorage";
-import type { SavedPlacesOutcome } from "../types/place";
+import type { SavedPlace, SavedPlacesOutcome } from "../types/place";
 import { setPlace } from "./savedPlaces";
 
 export interface PlaceSelectionNavigation {
@@ -57,4 +57,11 @@ export async function selectSearchedPlace(
       return unhandled;
     }
   }
+}
+
+export async function selectSavedPlace(
+  savedPlace: SavedPlace, onSelected: (place: NativeDestination) => void
+): Promise<void> {
+  await setSelectedDestination(savedPlace.place);
+  onSelected(savedPlace.place);
 }
