@@ -16,7 +16,6 @@ import { useGuardianForm, type GuardianForm } from "../hooks/useGuardianForm";
 import { useGuardianList, type GuardianList as GuardianListState } from "../hooks/useGuardianList";
 import { useGuardianRegistration, type GuardianRegistration } from "../hooks/useGuardianRegistration";
 import { MAX_GUARDIANS } from "../services/guardianRegistration";
-import type { Guardian } from "../types/emergency";
 import { FormModal } from "../../common/components/modal/FormModal";
 import { AdBanner } from "../../common/components/ads/AdBanner";
 
@@ -63,11 +62,8 @@ export function GuardianScreen({ navigation }: Props): ReactElement {
   const {
     guardianName, guardianPhone, changeGuardianName, changeGuardianPhone, clearGuardianForm
   }: GuardianForm = useGuardianForm();
-  const { isAddFormOpen, openAddForm, closeAddForm }: GuardianAddForm = useGuardianAddForm(clearGuardianForm);
-  const finishAdding = (registered: Guardian[]): void => {
-    replaceGuardians(registered);
-    closeAddForm();
-  };
+  const { isAddFormOpen, openAddForm, closeAddForm, finishAdding }: GuardianAddForm =
+    useGuardianAddForm(clearGuardianForm, replaceGuardians);
   const { registerGuardian }: GuardianRegistration =
     useGuardianRegistration(guardianName, guardianPhone, finishAdding);
   const goBack = (): void => navigation.goBack();

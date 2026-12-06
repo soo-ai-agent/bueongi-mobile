@@ -80,7 +80,11 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }): Re
 
           {!isIntroStep && (
             <View style={styles.footerActions}>
-              <PrimaryButton label={OnboardingLabel.REGISTER_AND_START} onPress={registerGuardian} />
+              <PrimaryButton
+                label={OnboardingLabel.REGISTER_AND_START}
+                onPress={registerGuardian}
+                isDisabled={isRegistering}
+              />
               <Pressable onPress={completeOnboarding} disabled={isRegistering} accessibilityRole="button">
                 <Text style={styles.textLink}>{OnboardingLabel.SKIP_AND_START}</Text>
               </Pressable>

@@ -7,8 +7,8 @@ import { useLocationPermission, type LocationPermission } from "../hooks/useLoca
 import { styles } from "./LocationPermissionScreen.styles";
 
 export function LocationPermissionScreen({ onDone }: { onDone: () => void }): ReactElement {
-  const permission: LocationPermission = useLocationPermission(onDone);
-  const { buttonLabel, isButtonDisabled, settingsHint, pressButton }: LocationPermission = permission;
+  const { buttonLabel, isButtonDisabled, settingsHint, pressButton }: LocationPermission =
+    useLocationPermission(onDone);
 
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>

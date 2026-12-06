@@ -34,7 +34,7 @@ export function useAdBanner(): AdBannerState {
     return { status: AdBannerStatus.HIDDEN };
   }
   const adUnitId: string = pickAdUnitId(ADMOB_BANNER_ID, admob.TestIds.BANNER);
-  if (!adUnitId) {
+  if (adUnitId === "") {
     return { status: AdBannerStatus.HIDDEN };
   }
 

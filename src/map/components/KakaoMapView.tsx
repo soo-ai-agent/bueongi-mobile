@@ -4,13 +4,12 @@ import { Pressable, Text, View } from "react-native";
 import type { PressableStateCallbackType, StyleProp, ViewStyle } from "react-native";
 import { WebView } from "react-native-webview";
 import type { WebViewMessageEvent } from "react-native-webview";
-import { KAKAO_JS_KEY, WEB_APP_URL } from "../../common/lib/config";
+import { WEB_APP_URL } from "../../common/lib/config";
 import { MapControlLabel } from "../enums/map";
 import { useMapCommands, type MapCommands } from "../hooks/useMapCommands";
 import { useMapMessages } from "../hooks/useMapMessages";
 import { useMapRenderSync, type MapRenderSync } from "../hooks/useMapRenderSync";
 import { useMapRotation, type MapRotation } from "../hooks/useMapRotation";
-import { isCurrentLocation } from "../lib/currentLocationMarker";
 import { styles } from "./KakaoMapView.styles";
 import type { MapMarker } from "../../common/types/map";
 import type { LatLng } from "../../common/types/types";
@@ -55,15 +54,16 @@ export function KakaoMapView({
   style,
 }: Props): ReactElement {
   const webViewRef: RefObject<WebView | null> = useRef<WebView>(null);
-  const { html, payload, handleWebViewLoadEnd }: MapRenderSync = useMapRenderSync(webViewRef, {
+  const { isKeyMissing, html, payload, handleWebViewLoadEnd }: MapRenderSync = useMapRenderSync(webViewRef, {
     center, level, markers, path, isCurrentLocationMoving, shouldShowHeadingIndicator,
     currentLocationBubbleTitle, currentLocationBubbleText, markerCardTopInset, fitPathBottomInset
   });
   const { isHeadingEnabled, toggleHeading }: MapRotation = useMapRotation(webViewRef, deviceDirection);
-  const { zoomIn, zoomOut, moveToCurrentLocation }: MapCommands = useMapCommands(webViewRef, markers);
+  const { zoomIn, zoomOut, moveToCurrentLocation, canMoveToCurrentLocation }: MapCommands =
+    useMapCommands(webViewRef, markers);
   const handleWebViewMessage: (event: WebViewMessageEvent) => void = useMapMessages(onMarkerCardHeightChange);
 
-  if (KAKAO_JS_KEY === "") {
+  if (isKeyMissing) {
     return (
       <View style={[styles.fallback, style]}>
         <Text style={styles.fallbackText}>{MapControlLabel.KEY_MISSING}</Text>
@@ -113,7 +113,7 @@ export function KakaoMapView({
               <Text style={styles.zoomText}>{MapControlLabel.ZOOM_OUT_ICON}</Text>
             </Pressable>
           </View>
-          {markers.some(isCurrentLocation) && (
+          {canMoveToCurrentLocation && (
             <>
               <MapControlButton label={MapControlLabel.MOVE_TO_CURRENT_LOCATION} onPress={moveToCurrentLocation}>
                 <View style={styles.crosshairWrap}>

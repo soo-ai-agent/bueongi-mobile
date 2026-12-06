@@ -10,6 +10,7 @@ export interface MapCommands {
   zoomIn: () => void;
   zoomOut: () => void;
   moveToCurrentLocation: () => void;
+  canMoveToCurrentLocation: boolean;
 }
 
 export function useMapCommands(webViewRef: RefObject<WebView | null>, markers: MapMarker[]): MapCommands {
@@ -22,16 +23,12 @@ export function useMapCommands(webViewRef: RefObject<WebView | null>, markers: M
   }, [webViewRef]);
 
   const moveToCurrentLocation: () => void = useCallback(() => {
-    const currentLocationMarker: MapMarker | undefined = markers.find(isCurrentLocation);
-    if (!currentLocationMarker) {
+    for (const marker of markers.filter(isCurrentLocation)) {
+      const currentLocation: LatLng = { lat: marker.lat, lng: marker.lng };
+      runInWebView(webViewRef, `window.__centerOn && window.__centerOn(${JSON.stringify(currentLocation)});`);
       return;
     }
-    const currentLocation: LatLng = { lat: currentLocationMarker.lat, lng: currentLocationMarker.lng };
-    runInWebView(
-      webViewRef,
-      `window.__centerOn && window.__centerOn(${JSON.stringify(currentLocation)});`,
-    );
   }, [webViewRef, markers]);
 
-  return { zoomIn, zoomOut, moveToCurrentLocation };
+  return { zoomIn, zoomOut, moveToCurrentLocation, canMoveToCurrentLocation: markers.some(isCurrentLocation) };
 }

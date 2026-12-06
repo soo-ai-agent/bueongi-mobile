@@ -7,6 +7,7 @@ import { runInWebView } from "../lib/runInWebView";
 import type { MapRenderPayload } from "../types/map";
 
 export interface MapRenderSync {
+  isKeyMissing: boolean;
   html: string;
   payload: string;
   handleWebViewLoadEnd: () => void;
@@ -37,5 +38,5 @@ export function useMapRenderSync(webViewRef: RefObject<WebView | null>, params: 
 
   useEffect(pushPayload, [pushPayload]);
 
-  return { html, payload, handleWebViewLoadEnd: pushPayload };
+  return { isKeyMissing: KAKAO_JS_KEY === "", html, payload, handleWebViewLoadEnd: pushPayload };
 }
