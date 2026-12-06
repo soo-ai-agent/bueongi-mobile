@@ -23,13 +23,16 @@
   안내 문구를 띄우지 않습니다. 한국 밖이거나 서버에 닿지 못해 들어갈 수 없을 때만 이유와 다시 시도 버튼을 보여
   줍니다. 버전 판정과 업데이트 안내도 여기에서 끝냅니다. 지원이 끝난 버전이면 업데이트 알림 뒤에 앱을 끄고, 권장
   업데이트는 안내 창에 답한 뒤에 넘어갑니다.
-- `src/<도메인>`: `home`, `place`, `route`, `map`, `share`, `emergency`, `onboarding`, `legal`, `splash`입니다. 도메인마다
+- `src/<도메인>`: `home`, `place`, `route`, `map`, `share`, `onboarding`, `legal`, `splash`입니다. 도메인마다
   `screens`, `components`, `hooks`, `services`, `api`, `lib`, `types`, `enums`를 필요한 만큼 갖습니다. 기기
   저장(AsyncStorage)도 그 도메인의 `api/*Storage.ts`에 있습니다.
 - `src/map`: Kakao 지도입니다. `KakaoMapView`와 WebView에 명령을 보내고 메시지를 받는 훅이 있습니다.
-- `src/common`: 여러 도메인이 쓰는 것만 둡니다(위치, HTTP 클라이언트, 알림, 테마, 광고, 하단 탭, 순서 큐).
-- 기기 저장을 읽고 고쳐 쓰는 일은 `src/common/lib/serialQueue.ts`의 순서 큐로 하나씩 처리합니다. 저장분을 읽지
-  못하면 덮어쓰지 않고 읽지 못했다고 안내합니다(저장한 장소, 보호자).
+- `src/common`: 여러 도메인이 쓰는 것만 둡니다(위치, HTTP 클라이언트, 알림, 테마, 광고, 순서 큐).
+- 기기 저장을 읽고 고쳐 쓰는 일(최근 목적지)은 `src/common/lib/serialQueue.ts`의 순서 큐로 하나씩 처리합니다. 집
+  주소는 한 곳만 통째로 덮어쓰고, 저장분을 읽지 못하면 등록 전으로 봅니다.
+- 화면 흐름: 홈 -> 장소 검색 -> 경로 비교 -> 안내 -> 도착입니다. 홈의 집 카드와 최근 목적지는 검색을 건너뛰고
+  경로 비교로 갑니다. 경로 비교의 "{이름}로 출발"이 바로 안내를 시작합니다. 권한/라이선스 안내는 홈 시트 아래 링크로
+  엽니다.
 - 계층이 맡는 일: `screens`는 그리기, `hooks`는 상태와 부수 효과 잇기, `services`는 React 없는 판단과 변환, `api`는
   서버 요청과 기기 저장, `lib`은 작은 도구입니다.
 - 의존 방향은 `screens -> hooks -> services -> api -> lib`입니다. 다른 도메인은 같은 계층이나 `types`,

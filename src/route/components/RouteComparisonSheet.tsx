@@ -8,7 +8,7 @@ import { IconName } from "../../common/enums/icon";
 import type { RouteType } from "../../common/enums/route";
 import { colors } from "../../common/lib/theme";
 import type { RouteOption } from "../../common/types/types";
-import { openDetailLabelOf, RouteComparisonLabel, RouteSheetStatus } from "../enums/routeComparison";
+import { startLabelOf, RouteComparisonLabel, RouteSheetStatus } from "../enums/routeComparison";
 import type { PreviewRoute, RouteCard, RouteSheet } from "../types/routeComparison";
 import { mapSheetStyles } from "./MapChrome.styles";
 import { RouteOptionCard } from "./RouteOptionCard";
@@ -24,7 +24,7 @@ interface Props {
   changeDestination: () => void;
   reload: () => void;
   selectPreviewType: (routeType: RouteType) => void;
-  selectRoute: (option: RouteOption) => Promise<void>;
+  startRoute: (option: RouteOption) => Promise<void>;
 }
 
 const SKELETON_CARD: ReactElement = (
@@ -58,7 +58,7 @@ const FAILED_ICON: ReactElement = (
 
 export function RouteComparisonSheet({
   sheet, routeCards, previewRoute, requestOrigin, pickOrigin, changeDestination, reload, selectPreviewType,
-  selectRoute
+  startRoute
 }: Props): ReactElement {
   switch (sheet.status) {
     case RouteSheetStatus.ORIGIN_NEEDED:
@@ -130,8 +130,8 @@ export function RouteComparisonSheet({
           <View accessibilityRole="radiogroup" style={styles.cards}>{cards}</View>
           {previewRoute.hasRoute ? (
             <Button
-              label={openDetailLabelOf(previewRoute.route.name)}
-              onPress={(): void => void selectRoute(previewRoute.route)}
+              label={startLabelOf(previewRoute.route.name)}
+              onPress={(): void => void startRoute(previewRoute.route)}
             />
           ) : null}
         </>

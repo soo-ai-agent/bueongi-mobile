@@ -1,7 +1,8 @@
 import { StyleSheet } from "react-native";
-import { colors, fontSize, PRESSED_OPACITY, radius, spacing } from "../../common/lib/theme";
+import { colors, fontSize, PRESSED_OPACITY, radius, spacing, TOUCH_TARGET } from "../../common/lib/theme";
 
 export const SHORTCUT_CHEVRON_SIZE: number = 22;
+export const SHORTCUT_ICON_SIZE: number = 24;
 export const RECENT_ICON_SIZE: number = 20;
 
 export const styles = StyleSheet.create({
@@ -15,7 +16,6 @@ export const styles = StyleSheet.create({
     width: 48, height: 48, borderRadius: radius.full, backgroundColor: colors.onPrimaryTint,
     alignItems: "center", justifyContent: "center"
   },
-  shortcutEmoji: { fontSize: fontSize.title },
   shortcutBody: { flex: 1, minWidth: 0 },
   shortcutTitle: { color: colors.primaryInk, fontSize: fontSize.subtitle, lineHeight: 27, fontWeight: "700" },
   shortcutSubtitle: { color: colors.primaryInkSoft, fontSize: 14, lineHeight: 21 },
@@ -28,5 +28,7 @@ export const styles = StyleSheet.create({
     justifyContent: "center"
   },
   recentName: { flex: 1, minWidth: 0, color: colors.text, fontSize: fontSize.label, fontWeight: "600" },
+  legalLink: { minHeight: TOUCH_TARGET, alignSelf: "center", justifyContent: "center" },
+  legalLinkText: { color: colors.textDim, fontSize: fontSize.caption },
   pressed: { opacity: PRESSED_OPACITY },
 });

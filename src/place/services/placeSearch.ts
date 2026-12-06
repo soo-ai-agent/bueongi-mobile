@@ -2,7 +2,7 @@ import { PlaceSearchMode } from "../../common/enums/navigation";
 import type { PlaceSearchParams } from "../../common/types/navigationTypes";
 import type { NativeDestination } from "../../common/types/types";
 import { searchPlaces } from "../api/places";
-import { PlaceSearchLabel, PlaceSearchStatus, savePlaceholderOf } from "../enums/placeSearch";
+import { PlaceSearchLabel, PlaceSearchStatus } from "../enums/placeSearch";
 import { placeKeyOf } from "../lib/placeKey";
 import type { PlaceResponseDto } from "../types/dto";
 import type { PlaceSearchModeView } from "../types/place";
@@ -62,17 +62,12 @@ export async function searchPlaceList(keyword: string, signal: AbortSignal): Pro
 export function placeSearchModeViewOf(params: PlaceSearchParams): PlaceSearchModeView {
   switch (params.mode) {
     case PlaceSearchMode.ORIGIN:
-      return {
-        placeholder: PlaceSearchLabel.ORIGIN_PLACEHOLDER, saveLabel: "", isSavingPlace: false, initialKeyword: ""
-      };
-    case PlaceSearchMode.SAVE_AS:
-      return {
-        placeholder: savePlaceholderOf(params.label), saveLabel: params.label, isSavingPlace: true, initialKeyword: ""
-      };
+      return { placeholder: PlaceSearchLabel.ORIGIN_PLACEHOLDER, isSavingHome: false, initialKeyword: "" };
+    case PlaceSearchMode.HOME:
+      return { placeholder: PlaceSearchLabel.HOME_PLACEHOLDER, isSavingHome: true, initialKeyword: "" };
     case PlaceSearchMode.DESTINATION:
       return {
-        placeholder: PlaceSearchLabel.DESTINATION_PLACEHOLDER, saveLabel: "", isSavingPlace: false,
-        initialKeyword: params.keyword
+        placeholder: PlaceSearchLabel.DESTINATION_PLACEHOLDER, isSavingHome: false, initialKeyword: params.keyword
       };
     default: {
       const unhandled: never = params;

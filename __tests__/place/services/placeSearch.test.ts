@@ -57,21 +57,16 @@ describe("장소 검색 상태 판정", () => {
 });
 
 describe("검색창 안내 문구", () => {
-  it("출발지 검색이 저장할 이름보다 앞선다", () => {
+  it("출발지 검색은 출발지 문구다", () => {
     expect(placeSearchModeViewOf({ mode: PlaceSearchMode.ORIGIN }).placeholder)
       .toBe("출발지로 지정할 장소 검색");
   });
 
-  it("저장할 이름이 있으면 그 이름으로 안내한다", () => {
-    expect(placeSearchModeViewOf({ mode: PlaceSearchMode.SAVE_AS, savedPlaceId: "home", label: "집" }).placeholder)
-      .toBe("집(으)로 등록할 장소 검색");
-  });
-
-  it("저장할 장소 검색일 때만 저장 안내를 띄우고, 목적지 검색일 때만 넘겨받은 검색어로 시작한다", () => {
-    expect(placeSearchModeViewOf({ mode: PlaceSearchMode.SAVE_AS, savedPlaceId: "home", label: "집" }))
-      .toMatchObject({ saveLabel: "집", isSavingPlace: true, initialKeyword: "" });
+  it("집 주소 검색일 때만 저장 안내를 띄우고, 목적지 검색일 때만 넘겨받은 검색어로 시작한다", () => {
+    expect(placeSearchModeViewOf({ mode: PlaceSearchMode.HOME }))
+      .toEqual({ placeholder: "집 주소 검색", isSavingHome: true, initialKeyword: "" });
     expect(placeSearchModeViewOf({ mode: PlaceSearchMode.DESTINATION, origin: NO_ORIGIN, keyword: "강남" }))
-      .toMatchObject({ saveLabel: "", isSavingPlace: false, initialKeyword: "강남" });
+      .toMatchObject({ isSavingHome: false, initialKeyword: "강남" });
   });
 
   it("둘 다 아니면 기본 문구다", () => {

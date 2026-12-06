@@ -31,5 +31,4 @@ export const styles = StyleSheet.create({
     borderRadius: radius.md
   },
   saveNoticeText: { flex: 1, color: colors.textSoft, fontSize: 14, lineHeight: 21 },
-  saveNoticeStrong: { color: colors.blue, fontWeight: "700" },
 });

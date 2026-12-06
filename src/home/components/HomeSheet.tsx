@@ -8,17 +8,23 @@ import type { NativeDestination } from "../../common/types/types";
 import { placeKeyOf } from "../../place/lib/placeKey";
 import { HomeSheetLabel, HomeShortcutKind } from "../enums/homeSheet";
 import type { HomeShortcut } from "../services/homeShortcut";
-import { RECENT_ICON_SIZE, SHORTCUT_CHEVRON_SIZE, styles } from "./HomeSheet.styles";
+import { RECENT_ICON_SIZE, SHORTCUT_CHEVRON_SIZE, SHORTCUT_ICON_SIZE, styles } from "./HomeSheet.styles";
 
 interface Props {
   shortcut: HomeShortcut;
   recents: NativeDestination[];
   onOpenShortcut: () => void;
   onOpenRecent: (place: NativeDestination) => void;
+  onOpenLegal: () => void;
 }
 
 const SHORTCUT_CHEVRON: ReactElement = (
   <Icon name={IconName.FORWARD} size={SHORTCUT_CHEVRON_SIZE} color={colors.primaryInk} />
+);
+const SHORTCUT_ICON: ReactElement = (
+  <View style={styles.shortcutIcon}>
+    <Icon name={IconName.HOME} size={SHORTCUT_ICON_SIZE} color={colors.primaryInk} />
+  </View>
 );
 const RECENT_ICON: ReactElement = (
   <View style={styles.recentIcon}>
@@ -37,9 +43,7 @@ function HomeShortcutCard({ shortcut, onPress }: { shortcut: HomeShortcut; onPre
       accessibilityLabel={shortcut.title}
       style={({ pressed }: PressableStateCallbackType) => [styles.shortcut, pressed ? styles.pressed : null]}
     >
-      <View style={styles.shortcutIcon}>
-        <Text style={styles.shortcutEmoji}>{shortcut.savedPlace.icon}</Text>
-      </View>
+      {SHORTCUT_ICON}
       <View style={styles.shortcutBody}>
         <Text style={styles.shortcutTitle} numberOfLines={1}>{shortcut.title}</Text>
         <Text style={styles.shortcutSubtitle} numberOfLines={1}>{shortcut.subtitle}</Text>
@@ -78,7 +82,7 @@ function HomeRecents({ recents, onOpen }: {
   );
 }
 
-export function HomeSheet({ shortcut, recents, onOpenShortcut, onOpenRecent }: Props): ReactElement {
+export function HomeSheet({ shortcut, recents, onOpenShortcut, onOpenRecent, onOpenLegal }: Props): ReactElement {
   return (
     <BottomSheet>
       <View>
@@ -87,6 +91,13 @@ export function HomeSheet({ shortcut, recents, onOpenShortcut, onOpenRecent }: P
       </View>
       <HomeShortcutCard shortcut={shortcut} onPress={onOpenShortcut} />
       <HomeRecents recents={recents} onOpen={onOpenRecent} />
+      <Pressable
+        onPress={onOpenLegal}
+        accessibilityRole="link"
+        style={({ pressed }: PressableStateCallbackType) => [styles.legalLink, pressed ? styles.pressed : null]}
+      >
+        <Text style={styles.legalLinkText}>{HomeSheetLabel.LEGAL_LINK}</Text>
+      </Pressable>
     </BottomSheet>
   );
 }

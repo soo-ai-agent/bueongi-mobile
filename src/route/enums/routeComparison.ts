@@ -31,8 +31,8 @@ export function spotCountOf(label: string, count: number): string {
   return `${label} ${count}`;
 }
 
-export function openDetailLabelOf(routeName: string): string {
-  return `${routeName} 보기`;
+export function startLabelOf(routeName: string): string {
+  return `${routeName}로 출발`;
 }
 
 export function originFromOf(originName: string): string {

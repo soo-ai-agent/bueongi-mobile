@@ -3,11 +3,9 @@ import { colors, fontSize, radius, spacing, TOUCH_TARGET } from "../../common/li
 
 const HERO_HALO_SIZE: number = 240;
 const HERO_CIRCLE_SIZE: number = 128;
-const GUARDIAN_CIRCLE_SIZE: number = 64;
 const DESCRIPTION_MIN_HEIGHT: number = 45;
 
 export const HERO_ICON_SIZE: number = 60;
-export const GUARDIAN_ICON_SIZE: number = 30;
 export const BACK_ICON_SIZE: number = 24;
 
 export const styles = StyleSheet.create({
@@ -37,10 +35,6 @@ export const styles = StyleSheet.create({
     width: HERO_CIRCLE_SIZE, height: HERO_CIRCLE_SIZE, borderRadius: radius.full, backgroundColor: colors.panel,
     alignItems: "center", justifyContent: "center"
   },
-  guardianCircle: {
-    width: GUARDIAN_CIRCLE_SIZE, height: GUARDIAN_CIRCLE_SIZE, borderRadius: radius.full,
-    backgroundColor: colors.bgElevated, alignItems: "center", justifyContent: "center", marginTop: spacing(7)
-  },
   textBlock: { gap: 10, paddingTop: spacing(5), paddingBottom: spacing(6) },
   title: {
     color: colors.text, fontSize: fontSize.display, lineHeight: 35, fontWeight: "700", letterSpacing: -0.5
@@ -48,5 +42,4 @@ export const styles = StyleSheet.create({
   description: {
     color: colors.textDim, fontSize: fontSize.body, lineHeight: 22, minHeight: DESCRIPTION_MIN_HEIGHT
   },
-  footer: { gap: spacing(2) },
 });

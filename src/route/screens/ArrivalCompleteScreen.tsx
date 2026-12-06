@@ -3,16 +3,11 @@ import { Image, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Button } from "../../common/components/Button";
-import { ButtonVariant } from "../../common/enums/button";
-import { IconName } from "../../common/enums/icon";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
-import { usePrimaryGuardian } from "../../emergency/hooks/usePrimaryGuardian";
-import type { PrimaryGuardian } from "../../emergency/types/emergency";
 import { NativeAdCard } from "../components/NativeAdCard";
 import { ArrivalLabel } from "../enums/arrivalComplete";
 import { useArrivalComplete } from "../hooks/useArrivalComplete";
-import type { ArrivalComplete } from "../hooks/useArrivalComplete";
 import { styles } from "./ArrivalCompleteScreen.styles";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Arrived">;
@@ -24,15 +19,9 @@ const OWL_BADGE: ReactElement = (
   </View>
 );
 
-export function ArrivalCompleteScreen({ navigation, route }: Props): ReactElement {
-  const destinationName: string = route.params.destinationName;
+export function ArrivalCompleteScreen({ navigation }: Props): ReactElement {
   const goHome = (): void => navigation.reset({ index: 0, routes: [{ name: "Home" }] });
-  const primaryGuardian: PrimaryGuardian = usePrimaryGuardian();
-  const { subtitle, canNotifyGuardian, notifyArrival, leave }: ArrivalComplete = useArrivalComplete(
-    primaryGuardian,
-    destinationName,
-    goHome,
-  );
+  const leave: () => void = useArrivalComplete(goHome);
 
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
@@ -40,14 +29,8 @@ export function ArrivalCompleteScreen({ navigation, route }: Props): ReactElemen
         {OWL_BADGE}
         <View style={styles.texts}>
           <Text style={styles.title} accessibilityRole="header">{ArrivalLabel.TITLE}</Text>
-          <Text style={styles.subtitle}>{subtitle}</Text>
+          <Text style={styles.subtitle}>{ArrivalLabel.SUBTITLE}</Text>
         </View>
-        {canNotifyGuardian ? (
-          <Button
-            label={ArrivalLabel.NOTIFY_GUARDIAN} variant={ButtonVariant.SECONDARY} icon={IconName.SHARE}
-            onPress={notifyArrival}
-          />
-        ) : null}
         <View style={styles.adSlot}>
           <NativeAdCard />
         </View>

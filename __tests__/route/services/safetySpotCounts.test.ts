@@ -1,4 +1,4 @@
-import { countSafetySpots, totalSafetySpots } from "../../../src/route/services/safetySpotCounts";
+import { countSafetySpots } from "../../../src/route/services/safetySpotCounts";
 import type { SafetySpotCount } from "../../../src/route/types/safetySpot";
 import { MapMarkerType } from "../../../src/common/enums/map";
 import type { RouteMarker } from "../../../src/common/types/types";
@@ -27,12 +27,11 @@ describe("경로 주변 안심시설 개수", () => {
 
     expect(counts.find((spot) => spot.type === MapMarkerType.CCTV)?.count).toBe(2);
     expect(counts.find((spot) => spot.type === MapMarkerType.LAMP)?.count).toBe(1);
-    expect(totalSafetySpots(counts)).toBe(3);
   });
 
   it("출발·도착 마커는 세지 않는다", () => {
     const counts: SafetySpotCount[] = countSafetySpots([marker(MapMarkerType.START), marker(MapMarkerType.END)]);
 
-    expect(totalSafetySpots(counts)).toBe(0);
+    expect(counts.every((spot) => spot.count === 0)).toBe(true);
   });
 });

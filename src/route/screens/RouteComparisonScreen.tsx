@@ -61,7 +61,7 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
     originState,
     userLocation,
   );
-  const { selectRoute, searchDestination, changeDestination, pickOrigin }: RouteComparisonNavigation =
+  const { startRoute, searchDestination, changeDestination, pickOrigin }: RouteComparisonNavigation =
     useRouteComparisonNavigation({ originState, destination, commitRecent, clearSelected });
 
   if (!destination.isSelected) {
@@ -117,7 +117,7 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
               changeDestination={changeDestination}
               reload={reload}
               selectPreviewType={selectPreviewType}
-              selectRoute={selectRoute}
+              startRoute={startRoute}
             />
           </ScrollView>
         </SafeAreaView>

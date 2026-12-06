@@ -8,7 +8,7 @@ import type { RootStackParamList } from "../../common/types/navigationTypes";
 import type { NativeDestination, RouteOption } from "../../common/types/types";
 import type { DestinationSelection } from "../../place/types/place";
 import { OriginStatus } from "../enums/origin";
-import { originNameOf, toCarriedOrigin } from "../lib/origin";
+import { toCarriedOrigin } from "../lib/origin";
 import { destinationNameOf } from "../services/routeComparison";
 import type { OriginState } from "../types/origin";
 
@@ -20,7 +20,7 @@ interface RouteComparisonNavigationParams {
 }
 
 export interface RouteComparisonNavigation {
-  selectRoute: (option: RouteOption) => Promise<void>;
+  startRoute: (option: RouteOption) => Promise<void>;
   searchDestination: () => Promise<void>;
   changeDestination: () => void;
   pickOrigin: () => void;
@@ -32,16 +32,15 @@ export function useRouteComparisonNavigation(params: RouteComparisonNavigationPa
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const isSelectingRef: RefObject<boolean> = useRef<boolean>(false);
 
-  const selectRoute = async (option: RouteOption): Promise<void> => {
+  const startRoute = async (option: RouteOption): Promise<void> => {
     if (originState.status !== OriginStatus.READY || !destination.isSelected || isSelectingRef.current) {
       return;
     }
     isSelectingRef.current = true;
     try {
       await commitRecent(destination.destination);
-      navigation.navigate("RouteDetail", {
-        route: option, origin: originState.origin.position, originName: originNameOf(originState.origin),
-        destination: destination.destination
+      navigation.navigate("Navigation", {
+        route: option, origin: originState.origin.position, destination: destination.destination
       });
     } finally {
       isSelectingRef.current = false;
@@ -64,5 +63,5 @@ export function useRouteComparisonNavigation(params: RouteComparisonNavigationPa
 
   const pickOrigin = (): void => navigation.navigate("PlaceSearch", { mode: PlaceSearchMode.ORIGIN });
 
-  return { selectRoute, searchDestination, changeDestination, pickOrigin };
+  return { startRoute, searchDestination, changeDestination, pickOrigin };
 }

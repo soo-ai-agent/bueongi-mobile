@@ -25,11 +25,3 @@ export function countSafetySpots(markers: RouteMarker[]): SafetySpotCount[] {
   }
   return counts;
 }
-
-export function totalSafetySpots(counts: SafetySpotCount[]): number {
-  let total: number = 0;
-  for (const spot of counts) {
-    total += spot.count;
-  }
-  return total;
-}

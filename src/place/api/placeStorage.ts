@@ -1,15 +1,13 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { NativeDestination } from "../../common/types/types";
-import type {
-  DestinationSelection, LegacyPlace, SavedPlace, StoredLegacyPlaces, StoredRecentDestinations, StoredSavedPlaces
-} from "../types/place";
-import { StoredSavedPlacesStatus } from "../enums/place";
+import type { DestinationSelection, StoredHomeAddress, StoredRecentDestinations } from "../types/place";
+import { HomeAddressStatus } from "../enums/place";
 import { NO_DESTINATION } from "../lib/destinationSelection";
 
-const SAVED_PLACES_V1_KEY: string = "bueongi-saved-places-v1";
-const SAVED_PLACES_KEY: string = "bueongi-saved-places-v2";
+const HOME_ADDRESS_KEY: string = "bueongi-home-address-v1";
 const RECENTS_KEY: string = "bueongi-recent-destinations-v1";
 const SELECTED_DESTINATION_KEY: string = "bueongi-selected-destination-v1";
+const NO_HOME_ADDRESS: StoredHomeAddress = { status: HomeAddressStatus.NONE };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -24,15 +22,6 @@ function isPlaceList(value: unknown): value is NativeDestination[] {
   return Array.isArray(value) && value.every(isPlace);
 }
 
-function isSavedPlace(value: unknown): value is SavedPlace {
-  return isRecord(value) && typeof value.id === "string" && typeof value.icon === "string"
-    && typeof value.label === "string" && isPlace(value.place);
-}
-
-function isSavedPlaceList(value: unknown): value is SavedPlace[] {
-  return Array.isArray(value) && value.every(isSavedPlace);
-}
-
 async function setItem(key: string, value: object): Promise<boolean> {
   try {
     await AsyncStorage.setItem(key, JSON.stringify(value));
@@ -42,63 +31,24 @@ async function setItem(key: string, value: object): Promise<boolean> {
   }
 }
 
-export async function readSavedPlaces(): Promise<StoredSavedPlaces> {
-  let raw: string | null;
+export async function readHomeAddress(): Promise<StoredHomeAddress> {
   try {
-    raw = await AsyncStorage.getItem(SAVED_PLACES_KEY);
-  } catch {
-    return { status: StoredSavedPlacesStatus.UNREADABLE };
-  }
-  if (!raw) {
-    return { status: StoredSavedPlacesStatus.MISSING };
-  }
-  try {
-    const savedPlaces: unknown = JSON.parse(raw);
-    if (isSavedPlaceList(savedPlaces)) {
-      return { status: StoredSavedPlacesStatus.STORED, savedPlaces };
+    const raw: string | null = await AsyncStorage.getItem(HOME_ADDRESS_KEY);
+    if (!raw) {
+      return NO_HOME_ADDRESS;
     }
-    return { status: StoredSavedPlacesStatus.UNREADABLE };
-  } catch {
-    return { status: StoredSavedPlacesStatus.UNREADABLE };
-  }
-}
-
-export function writeSavedPlaces(savedPlaces: SavedPlace[]): Promise<boolean> {
-  return setItem(SAVED_PLACES_KEY, savedPlaces);
-}
-
-export async function readLegacyPlaces(): Promise<StoredLegacyPlaces> {
-  const legacyPlaces: LegacyPlace[] = [];
-  let raw: string | null;
-  try {
-    raw = await AsyncStorage.getItem(SAVED_PLACES_V1_KEY);
-  } catch {
-    return { isReadable: false };
-  }
-  if (!raw) {
-    return { isReadable: true, legacyPlaces };
-  }
-  try {
-    const v1: unknown = JSON.parse(raw);
-    if (isRecord(v1)) {
-      for (const [id, place] of Object.entries(v1)) {
-        if (isPlace(place)) {
-          legacyPlaces.push({ id, place });
-        }
-      }
+    const place: unknown = JSON.parse(raw);
+    if (!isPlace(place)) {
+      return NO_HOME_ADDRESS;
     }
+    return { status: HomeAddressStatus.REGISTERED, place };
   } catch {
-    return { isReadable: true, legacyPlaces: [] };
+    return NO_HOME_ADDRESS;
   }
-  return { isReadable: true, legacyPlaces };
 }
 
-export async function removeLegacyPlaces(): Promise<void> {
-  try {
-    await AsyncStorage.removeItem(SAVED_PLACES_V1_KEY);
-  } catch {
-    return;
-  }
+export function writeHomeAddress(place: NativeDestination): Promise<boolean> {
+  return setItem(HOME_ADDRESS_KEY, place);
 }
 
 export async function readRecentDestinations(): Promise<StoredRecentDestinations> {

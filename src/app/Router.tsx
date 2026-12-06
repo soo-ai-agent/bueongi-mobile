@@ -3,13 +3,9 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
 import { LocationPermissionScreen } from "../onboarding/screens/LocationPermissionScreen";
 import { HomeScreen } from "../home/screens/HomeScreen";
-import { GuardianScreen } from "../emergency/screens/GuardianScreen";
-import { SavedPlacesScreen } from "../place/screens/SavedPlacesScreen";
 import { ArrivalCompleteScreen } from "../route/screens/ArrivalCompleteScreen";
-import { ConfirmLocationScreen } from "../route/screens/ConfirmLocationScreen";
 import { PlaceSearchScreen } from "../place/screens/PlaceSearchScreen";
 import { RouteComparisonScreen } from "../route/screens/RouteComparisonScreen";
-import { RouteDetailScreen } from "../route/screens/RouteDetailScreen";
 import { NavigationScreen } from "../route/screens/NavigationScreen";
 import { AppLegalScreen } from "../legal/screens/AppLegalScreen";
 
@@ -47,14 +43,10 @@ export function Router({ shouldAskLocation }: { shouldAskLocation: boolean }): R
         <>
           <Stack.Screen name="Home" component={HomeScreen} />
           <Stack.Screen name="Navigation" component={NavigationScreen} />
-          <Stack.Screen name="Guardians" component={GuardianScreen} />
-          <Stack.Screen name="SavedPlaces" component={SavedPlacesScreen} />
           <Stack.Screen name="AppLegal" component={AppLegalScreen} />
           <Stack.Screen name="Arrived" component={ArrivalCompleteScreen} />
-          <Stack.Screen name="ConfirmLocation" component={ConfirmLocationScreen} />
           <Stack.Screen name="PlaceSearch" component={PlaceSearchScreen} />
           <Stack.Screen name="RouteComparison" component={RouteComparisonScreen} />
-          <Stack.Screen name="RouteDetail" component={RouteDetailScreen} />
         </>
       )}
     </Stack.Navigator>

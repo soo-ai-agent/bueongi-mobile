@@ -5,6 +5,4 @@ export enum SafetyFacilityLabel {
   POLICE = "지구대",
   LAMP = "가로등",
   SECURITY_LAMP = "보안등",
-  LIGHTING = "조명",
-  SAFE_PATH = "안심귀갓길",
 }

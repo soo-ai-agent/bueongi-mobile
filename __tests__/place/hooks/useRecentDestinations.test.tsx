@@ -7,7 +7,7 @@ import type { NavigationContainerRefWithCurrent } from "@react-navigation/native
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../../../src/common/types/navigationTypes";
 import type { NativeDestination } from "../../../src/common/types/types";
-import { commitRecentDestination } from "../../../src/place/services/savedPlaces";
+import { commitRecentDestination } from "../../../src/place/services/recentDestinations";
 import { useRecentDestinations } from "../../../src/place/hooks/useRecentDestinations";
 
 const GANGNAM: NativeDestination = { name: "강남역", address: "서울 강남구", lat: 37.498, lng: 127.028 };
@@ -33,7 +33,7 @@ function SearchScreenUnderAnotherScreen({ navigationRef }: {
     <NavigationContainer ref={navigationRef}>
       <Stack.Navigator>
         <Stack.Screen name="PlaceSearch" component={RecentsHost} />
-        <Stack.Screen name="SavedPlaces" component={Blank} />
+        <Stack.Screen name="AppLegal" component={Blank} />
       </Stack.Navigator>
     </NavigationContainer>
   );
@@ -61,7 +61,7 @@ describe("최근 목적지 목록", () => {
     expect(seen).toEqual([]);
 
     await act(async () => {
-      navigationRef.navigate("SavedPlaces");
+      navigationRef.navigate("AppLegal");
     });
     await commitRecentDestination(GANGNAM);
     await act(async () => {

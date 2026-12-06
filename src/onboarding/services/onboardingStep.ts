@@ -1,21 +1,17 @@
-import { GUARDIAN_SLIDE, INTRO_SLIDES, type IntroSlide } from "../lib/onboardingSlides";
-
-const GUARDIAN_STEP_COUNT: number = 1;
+import { INTRO_SLIDES, type IntroSlide } from "../lib/onboardingSlides";
 
 export interface OnboardingStep {
   slide: IntroSlide;
   totalSteps: number;
-  isIntroStep: boolean;
+  isLastStep: boolean;
   canGoBack: boolean;
 }
 
 export function onboardingStepOf(step: number): OnboardingStep {
-  const isIntroStep: boolean = step < INTRO_SLIDES.length;
-
   return {
-    slide: isIntroStep ? INTRO_SLIDES[step] : GUARDIAN_SLIDE,
-    totalSteps: INTRO_SLIDES.length + GUARDIAN_STEP_COUNT,
-    isIntroStep,
+    slide: INTRO_SLIDES[step],
+    totalSteps: INTRO_SLIDES.length,
+    isLastStep: step === INTRO_SLIDES.length - 1,
     canGoBack: step > 0,
   };
 }

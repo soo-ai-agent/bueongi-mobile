@@ -17,10 +17,6 @@ import { ButtonVariant } from "../../common/enums/button";
 import { IconName } from "../../common/enums/icon";
 import { colors, spacing } from "../../common/lib/theme";
 import type { RootStackParamList, SelectedRouteParams } from "../../common/types/navigationTypes";
-import { usePhoneCall } from "../../emergency/hooks/usePhoneCall";
-import type { PhoneCall } from "../../emergency/hooks/usePhoneCall";
-import { usePrimaryGuardian } from "../../emergency/hooks/usePrimaryGuardian";
-import type { PrimaryGuardian } from "../../emergency/types/emergency";
 import { useBackgroundSharing } from "../../share/hooks/useBackgroundSharing";
 import type { BackgroundSharing } from "../../share/hooks/useBackgroundSharing";
 import { useGuardianWatching } from "../../share/hooks/useGuardianWatching";
@@ -32,8 +28,8 @@ import type { ShareStatus } from "../../share/enums/share";
 import { isShareActive, judgeShareStatus, shareUrlOf } from "../../share/lib/shareStatus";
 import type { ShareRoute } from "../../share/types/share";
 
-import { EmergencySheet } from "../components/EmergencySheet";
 import { Confirm112Modal } from "../components/Confirm112Modal";
+import { useCall112 } from "../hooks/useCall112";
 import { useKeepScreenAwake } from "../hooks/useKeepScreenAwake";
 import { useConfirmOpen } from "../hooks/useConfirmOpen";
 import type { ConfirmOpen } from "../hooks/useConfirmOpen";
@@ -52,8 +48,6 @@ import type { OffRouteReroute } from "../hooks/useOffRouteReroute";
 import { useShareRoute } from "../hooks/useShareRoute";
 import { useMarkerCard } from "../hooks/useMarkerCard";
 import type { MarkerCard } from "../hooks/useMarkerCard";
-import { useEmergencySheet } from "../hooks/useEmergencySheet";
-import type { EmergencySheetState } from "../hooks/useEmergencySheet";
 import { useLateArrivalCard } from "../hooks/useLateArrivalCard";
 import type { LateArrivalCardState } from "../hooks/useLateArrivalCard";
 import { useArrivalDetection } from "../hooks/useArrivalDetection";
@@ -136,7 +130,7 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
     fixCount,
     destination,
     endOnce,
-    onArrived: () => navigation.replace("Arrived", { destinationName: destination.name }),
+    onArrived: () => navigation.replace("Arrived"),
   });
   const confirmArrival = (): void => {
     arrivalConfirm.close();
@@ -146,12 +140,12 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
   const banners: NavigationBanner[] = useNavigationBanners(shareStatus, hasRerouteFailed);
   const shareNotice: ShareNotice = shareNoticeOf(shareStatus, isGuardianWatching);
 
-  const primaryGuardian: PrimaryGuardian = usePrimaryGuardian();
-  const { callPhone }: PhoneCall = usePhoneCall();
-  const {
-    guardianAction, isEmergencyOpen, openEmergency, closeEmergency, is112ConfirmOpen, open112Confirm,
-    close112Confirm, handleCall112
-  }: EmergencySheetState = useEmergencySheet(primaryGuardian, callPhone, () => navigation.navigate("Guardians"));
+  const call112: () => Promise<void> = useCall112();
+  const emergencyConfirm: ConfirmOpen = useConfirmOpen();
+  const confirmCall112 = (): void => {
+    emergencyConfirm.close();
+    void call112();
+  };
 
   useKeepScreenAwake();
   const exitConfirm: ConfirmOpen = useConfirmOpen();
@@ -203,7 +197,7 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
                 </Text>
               </View>
               <Pressable
-                onPress={openEmergency}
+                onPress={emergencyConfirm.open}
                 accessibilityRole="button"
                 accessibilityLabel={NavigationLabel.EMERGENCY}
                 style={({ pressed }: PressableStateCallbackType) => [
@@ -295,14 +289,9 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
         </View>
       </View>
 
-      <EmergencySheet
-        visible={isEmergencyOpen}
-        onClose={closeEmergency}
-        guardianAction={guardianAction}
-        onCall112={open112Confirm}
-      />
       <Confirm112Modal
-        visible={is112ConfirmOpen} isSharing={isShareActive(link)} onCancel={close112Confirm} onCall={handleCall112}
+        visible={emergencyConfirm.isOpen} isSharing={isShareActive(link)} onCancel={emergencyConfirm.close}
+        onCall={confirmCall112}
       />
       <ConfirmSheet
         visible={arrivalConfirm.isOpen} title={remainingDisplay.arrivalConfirmTitle}

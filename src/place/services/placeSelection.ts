@@ -3,33 +3,13 @@ import type { PlaceSearchParams } from "../../common/types/navigationTypes";
 import { PlaceSearchMode } from "../../common/enums/navigation";
 import { OriginSource } from "../../common/enums/route";
 import { notify } from "../../common/lib/notify";
-import { PlaceResultMessages, SavePlaceResult } from "../enums/place";
-import { setSelectedDestination } from "../api/placeStorage";
-import type { SavedPlace, SavedPlacesOutcome } from "../types/place";
-import { setPlace } from "./savedPlaces";
+import { PlaceResultMessages } from "../enums/place";
+import { setSelectedDestination, writeHomeAddress } from "../api/placeStorage";
 
 export interface PlaceSelectionNavigation {
   goToRouteComparisonWithOrigin: (origin: RouteOrigin) => void;
-  goToConfirmLocation: (destination: NativeDestination, origin: CarriedOrigin) => void;
+  goToRouteComparison: (destination: NativeDestination, origin: CarriedOrigin) => void;
   goBack: () => void;
-}
-
-function isPlaceSaved(outcome: SavedPlacesOutcome): boolean {
-  switch (outcome.result) {
-    case SavePlaceResult.SAVED:
-    case SavePlaceResult.LIMIT_REACHED:
-      return true;
-    case SavePlaceResult.CHANGED_NOT_SAVED:
-      notify.info(PlaceResultMessages.SAVE_FAILED);
-      return false;
-    case SavePlaceResult.LIST_UNREADABLE:
-      notify.info(PlaceResultMessages.LIST_UNREADABLE);
-      return false;
-    default: {
-      const unhandled: never = outcome;
-      return unhandled;
-    }
-  }
 }
 
 export async function selectSearchedPlace(
@@ -43,14 +23,16 @@ export async function selectSearchedPlace(
         source: OriginSource.CHOSEN, position: { lat: place.lat, lng: place.lng }, name: place.name
       });
       return;
-    case PlaceSearchMode.SAVE_AS:
-      if (isPlaceSaved(await setPlace(params.savedPlaceId, place))) {
+    case PlaceSearchMode.HOME:
+      if (await writeHomeAddress(place)) {
         navigation.goBack();
+        return;
       }
+      notify.info(PlaceResultMessages.SAVE_FAILED);
       return;
     case PlaceSearchMode.DESTINATION:
       await setSelectedDestination(place);
-      navigation.goToConfirmLocation(place, params.origin);
+      navigation.goToRouteComparison(place, params.origin);
       return;
     default: {
       const unhandled: never = params;
@@ -64,10 +46,4 @@ export async function selectDestination(
 ): Promise<void> {
   await setSelectedDestination(place);
   onSelected(place);
-}
-
-export function selectSavedPlace(
-  savedPlace: SavedPlace, onSelected: (place: NativeDestination) => void
-): Promise<void> {
-  return selectDestination(savedPlace.place, onSelected);
 }
