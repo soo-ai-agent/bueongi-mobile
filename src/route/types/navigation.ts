@@ -12,13 +12,6 @@ export interface RemainingDisplay {
   arrivalConfirmTitle: string;
 }
 
-export interface GuardianAction {
-  isVisible: boolean;
-  title: string;
-  description: string;
-  onPress: () => void;
-}
-
 export interface ShareNotice {
   isShared: boolean;
   text: string;

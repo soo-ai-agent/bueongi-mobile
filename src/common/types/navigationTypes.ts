@@ -4,23 +4,13 @@ import type { CarriedOrigin, LatLng, NativeDestination, RouteOption } from "./ty
 export interface SelectedRouteParams {
   route: RouteOption;
   origin: LatLng;
-  originName: string;
   destination: NativeDestination;
-}
-
-interface ArrivedParams {
-  destinationName: string;
-}
-
-interface ConfirmLocationParams {
-  destination: NativeDestination;
-  origin: CarriedOrigin;
 }
 
 export type PlaceSearchParams =
   | { mode: PlaceSearchMode.DESTINATION; origin: CarriedOrigin; keyword: string }
   | { mode: PlaceSearchMode.ORIGIN }
-  | { mode: PlaceSearchMode.SAVE_AS; savedPlaceId: string; label: string };
+  | { mode: PlaceSearchMode.HOME };
 
 export interface RouteComparisonParams {
   destination?: NativeDestination;
@@ -32,14 +22,10 @@ export interface RouteComparisonParams {
 export type RootStackParamList = {
   LocationPermission: undefined;
   Home: undefined;
-  Guardians: undefined;
   AppLegal: undefined;
-  SavedPlaces: undefined;
+  Arrived: undefined;
 
   Navigation: SelectedRouteParams;
-  RouteDetail: SelectedRouteParams;
-  Arrived: ArrivedParams;
-  ConfirmLocation: ConfirmLocationParams;
   PlaceSearch: PlaceSearchParams;
   RouteComparison: RouteComparisonParams;
 };

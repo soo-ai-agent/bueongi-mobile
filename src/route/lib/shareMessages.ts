@@ -10,8 +10,3 @@ export function composeLateArrivalMessage(destinationName: string, shareUrl: str
   }
   return `${text}\n${url}`;
 }
-
-export function composeArrivalMessage(destinationName: string): string {
-  const where: string = destinationName.trim() || UNNAMED_DESTINATION;
-  return `${MESSAGE_HEADER} ${where}에 안전하게 도착했습니다.`;
-}

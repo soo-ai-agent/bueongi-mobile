@@ -8,7 +8,7 @@ import { Icon } from "../../common/components/Icon";
 import { ButtonVariant } from "../../common/enums/button";
 import { IconName } from "../../common/enums/icon";
 import { colors } from "../../common/lib/theme";
-import { EmergencyLabel } from "../enums/emergencySheet";
+import { EmergencyLabel } from "../enums/emergency";
 import { styles } from "./Confirm112Modal.styles";
 
 interface Props {

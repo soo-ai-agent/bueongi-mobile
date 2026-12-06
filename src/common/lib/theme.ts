@@ -116,5 +116,3 @@ export function spacing(step: number): number {
 
 export const TOUCH_TARGET: number = 44;
 export const PRESSED_OPACITY: number = 0.85;
-export const TAB_ITEM_HEIGHT: number = 54;
-export const TAB_BAR_HEIGHT: number = TAB_ITEM_HEIGHT + spacing(1) * 2;

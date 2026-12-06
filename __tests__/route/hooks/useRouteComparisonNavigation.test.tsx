@@ -38,17 +38,17 @@ function Host(): null {
   return null;
 }
 
-test("경로를 연달아 눌러도 경로 상세로 한 번만 간다", async () => {
+test("출발을 연달아 눌러도 안내 화면으로 한 번만 간다", async () => {
   act(() => {
     create(<Host />);
   });
 
-  const first: Promise<void> = comparisonNavigation.selectRoute(ROUTE);
-  const second: Promise<void> = comparisonNavigation.selectRoute(ROUTE);
+  const first: Promise<void> = comparisonNavigation.startRoute(ROUTE);
+  const second: Promise<void> = comparisonNavigation.startRoute(ROUTE);
   finishCommit();
   await Promise.all([first, second]);
 
   expect(commitRecent).toHaveBeenCalledTimes(1);
   expect(mockNavigate).toHaveBeenCalledTimes(1);
-  expect(mockNavigate).toHaveBeenCalledWith("RouteDetail", expect.objectContaining({ route: ROUTE }));
+  expect(mockNavigate).toHaveBeenCalledWith("Navigation", expect.objectContaining({ route: ROUTE, destination: HOME }));
 });

@@ -39,7 +39,7 @@ export enum NavigationLabel {
   LATE_NOTIFY = "보호자에게 알리기",
   LATE_CLOSE_LABEL = "알림 닫기",
   LATE_CLOSE = "닫기",
-  EMERGENCY = "긴급 도움",
+  EMERGENCY = "112 신고",
   EMERGENCY_NUMBER = "112",
   EMERGENCY_REPORT = "신고",
   ALMOST_THERE = "거의 다 왔어요",

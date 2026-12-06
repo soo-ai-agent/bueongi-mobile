@@ -13,13 +13,13 @@ jest.mock("../../../src/place/services/placeSelection", () => ({
 }));
 
 const navigation: PlaceSelectionNavigation = {
-  goToRouteComparisonWithOrigin: () => {}, goToConfirmLocation: () => {}, goBack: () => {}
+  goToRouteComparisonWithOrigin: () => {}, goToRouteComparison: () => {}, goBack: () => {}
 };
 type SelectPlace = (place: NativeDestination) => Promise<void>;
 const seen: SelectPlace[] = [];
 
 function Host(): null {
-  seen.push(usePlaceSelection({ mode: PlaceSearchMode.SAVE_AS, savedPlaceId: "home", label: "집" }, navigation));
+  seen.push(usePlaceSelection({ mode: PlaceSearchMode.HOME }, navigation));
   return null;
 }
 

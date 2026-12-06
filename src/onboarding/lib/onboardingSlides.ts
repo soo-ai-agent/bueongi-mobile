@@ -23,9 +23,3 @@ export const INTRO_SLIDES: IntroSlide[] = [
     description: "앱 설치나 로그인 없이 내 위치와 남은 시간을 볼 수 있어요. 귀가 완료를 누르면 공유가 끝나요.",
   },
 ];
-
-export const GUARDIAN_SLIDE: IntroSlide = {
-  icon: IconName.PERSON,
-  title: "보호자 한 명을 등록해 주세요",
-  description: "도착이 늦어질 때 번호를 찾을 필요 없이 한 번에 알릴 수 있어요.",
-};

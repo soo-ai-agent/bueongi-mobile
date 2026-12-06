@@ -30,7 +30,7 @@ function barButtonStyleOf({ pressed }: PressableStateCallbackType): StyleProp<Vi
 
 export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
   const goBack = (): void => navigation.goBack();
-  const { placeholder, saveLabel, isSavingPlace, initialKeyword }: PlaceSearchModeView =
+  const { placeholder, isSavingHome, initialKeyword }: PlaceSearchModeView =
     placeSearchModeViewOf(route.params);
   const { keyword, trimmedKeyword, canClearKeyword, changeKeyword, clearKeyword }: PlaceKeyword =
     usePlaceKeyword(initialKeyword);
@@ -39,7 +39,7 @@ export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
   const selectPlace: (place: NativeDestination) => Promise<void> = usePlaceSelection(route.params, {
     goToRouteComparisonWithOrigin: (origin) =>
       navigation.navigate("RouteComparison", { origin }, { merge: true, pop: true }),
-    goToConfirmLocation: (destination, origin) => navigation.navigate("ConfirmLocation", { destination, origin }),
+    goToRouteComparison: (destination, origin) => navigation.navigate("RouteComparison", { destination, origin }),
     goBack,
   });
 
@@ -77,13 +77,10 @@ export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
-        {isSavingPlace ? (
+        {isSavingHome ? (
           <View style={styles.saveNotice}>
             {NOTICE_ICON}
-            <Text style={styles.saveNoticeText}>
-              <Text style={styles.saveNoticeStrong}>{saveLabel}</Text>
-              {PlaceSearchLabel.SAVE_NOTICE}
-            </Text>
+            <Text style={styles.saveNoticeText}>{PlaceSearchLabel.HOME_NOTICE}</Text>
           </View>
         ) : null}
 
