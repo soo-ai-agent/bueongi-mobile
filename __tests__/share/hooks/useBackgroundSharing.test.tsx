@@ -1,11 +1,18 @@
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { AppState, type AppStateStatus } from "react-native";
+import { ShareDisclosureResultMessages } from "../../../src/share/enums/share";
 import { useBackgroundSharing } from "../../../src/share/hooks/useBackgroundSharing";
+import type { BackgroundSharing } from "../../../src/share/hooks/useBackgroundSharing";
 
 let mockCalls: string[] = [];
+let mockIsGranted: boolean = false;
 let mockPendingStart: Promise<void> = Promise.resolve();
 
 jest.mock("../../../src/share/api/backgroundShareLocation", () => ({
+  requestBackgroundShareLocationPermission: (): Promise<boolean> => {
+    mockCalls.push("request");
+    return Promise.resolve(true);
+  },
   startBackgroundShareLocation: async (): Promise<boolean> => {
     mockCalls.push("start");
     await mockPendingStart;
@@ -18,14 +25,19 @@ jest.mock("../../../src/share/api/backgroundShareLocation", () => ({
   },
 }));
 jest.mock("../../../src/share/services/backgroundShareDisclosure", () => ({
-  ensureBackgroundShareLocationPermission: (): Promise<boolean> => Promise.resolve(true),
+  isBackgroundShareGranted: (): Promise<boolean> => Promise.resolve(mockIsGranted),
+}));
+jest.mock("../../../src/common/lib/notify", () => ({
+  notify: { info: (message: string): void => void mockCalls.push(`info:${message}`) },
 }));
 
 let tree: ReactTestRenderer | undefined;
 let changeAppState: (state: AppStateStatus) => void = () => undefined;
 
+let sharing: BackgroundSharing;
+
 function Host(): null {
-  useBackgroundSharing(true);
+  sharing = useBackgroundSharing(true);
   return null;
 }
 
@@ -37,6 +49,7 @@ async function appBecomes(state: AppStateStatus): Promise<void> {
 
 beforeEach(async () => {
   mockCalls = [];
+  mockIsGranted = false;
   mockPendingStart = Promise.resolve();
   jest.spyOn(AppState, "addEventListener").mockImplementation((_type, listener) => {
     changeAppState = listener;
@@ -82,5 +95,44 @@ describe("화면 상태에 따른 백그라운드 위치 전환", () => {
     });
 
     expect(mockCalls).toEqual(["start", "started", "stop"]);
+  });
+});
+
+describe("화면 꺼짐 뒤 전송 고지", () => {
+  it("백그라운드 권한이 없으면 고지를 열고, 동의하면 닫은 뒤 OS 권한을 요청한다", async () => {
+    await act(async () => {
+      await sharing.askBackgroundSharing();
+    });
+    expect(sharing.isDisclosureOpen).toBe(true);
+
+    await act(async () => {
+      sharing.acceptBackgroundSharing();
+    });
+
+    expect(sharing.isDisclosureOpen).toBe(false);
+    expect(mockCalls).toEqual(["request"]);
+  });
+
+  it("거절하면 OS 권한을 묻지 않고 화면이 켜진 동안만 공유된다고 알린다", async () => {
+    await act(async () => {
+      await sharing.askBackgroundSharing();
+    });
+
+    await act(async () => {
+      sharing.declineBackgroundSharing();
+    });
+
+    expect(sharing.isDisclosureOpen).toBe(false);
+    expect(mockCalls).toEqual([`info:${ShareDisclosureResultMessages.FOREGROUND_ONLY}`]);
+  });
+
+  it("이미 권한이 있으면 고지를 열지 않는다", async () => {
+    mockIsGranted = true;
+
+    await act(async () => {
+      await sharing.askBackgroundSharing();
+    });
+
+    expect(sharing.isDisclosureOpen).toBe(false);
   });
 });

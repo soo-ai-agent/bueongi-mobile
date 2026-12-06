@@ -1,5 +1,5 @@
-import type { ButtonVariant } from "../../common/enums/button";
-import type { BannerTone } from "../enums/navigation";
+import type { MapMarkerType } from "../../common/enums/map";
+import type { BannerTone, ShareNoticeTone } from "../enums/navigation";
 
 export interface NavigationBanner {
   tone: BannerTone;
@@ -9,12 +9,25 @@ export interface NavigationBanner {
 export interface RemainingDisplay {
   headline: string;
   metaText: string;
-  arrivalConfirmTitle: string;
+  nearText: string;
+  farArrivalTitle: string;
+  awayText: string;
 }
 
 export interface ShareNotice {
-  isShared: boolean;
+  tone: ShareNoticeTone;
   text: string;
   shareLabel: string;
-  shareVariant: ButtonVariant;
+}
+
+export interface SafetySpotChip {
+  type: MapMarkerType;
+  label: string;
+  countText: string;
+  isUnknown: boolean;
+}
+
+export interface SafetySpotChips {
+  chips: SafetySpotChip[];
+  unknownNotice: string;
 }

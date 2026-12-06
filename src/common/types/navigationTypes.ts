@@ -16,6 +16,12 @@ export interface HomeSetupParams {
   place?: NativeDestination;
 }
 
+export interface ArrivalStats {
+  durationMinutes: number;
+  walkedMeters: number;
+  safetySpotCount: number;
+}
+
 export interface RouteComparisonParams {
   destination?: NativeDestination;
   origin: CarriedOrigin;
@@ -29,7 +35,7 @@ export type RootStackParamList = {
   AdTracking: undefined;
   Home: undefined;
   AppLegal: undefined;
-  Arrived: undefined;
+  Arrived: ArrivalStats;
 
   Navigation: SelectedRouteParams;
   HomeSetup: HomeSetupParams;

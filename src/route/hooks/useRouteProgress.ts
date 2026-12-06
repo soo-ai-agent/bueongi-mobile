@@ -4,10 +4,10 @@ import type { MapMarker } from "../../common/types/map";
 import { pathLengthMeters, remainingPath } from "../lib/pathGeometry";
 import { buildNavigationMarkers, pickSafetySpotMarkers } from "../lib/navigationMarkers";
 import {
-  computeRouteRemaining, guideToNextStep, remainingDisplayOf, remainingDistanceText, remainingMinutes,
+  computeRouteRemaining, countPassedSafetySpots, remainingDisplayOf, remainingDistanceText, remainingMinutes,
   stepIndexAtProgress, stepPathIndexes, sumSteps
 } from "../services/routeProgress";
-import type { RouteRemaining, StepGuide } from "../services/routeProgress";
+import type { RouteRemaining } from "../services/routeProgress";
 import type { RemainingDisplay } from "../types/navigation";
 
 interface RouteProgressParams {
@@ -27,7 +27,8 @@ export interface RouteProgress {
   remaining: RouteRemaining;
   minutesLeft: number;
   remainingDisplay: RemainingDisplay;
-  guide: StepGuide;
+  walkedMeters: number;
+  passedSafetySpotCount: number;
 }
 
 export function useRouteProgress(params: RouteProgressParams): RouteProgress {
@@ -62,12 +63,19 @@ export function useRouteProgress(params: RouteProgressParams): RouteProgress {
     [routeOrigin, destination, livePosition, safetySpotMarkers],
   );
 
+  const passedSafetySpotCount: number = useMemo<number>(
+    (): number => countPassedSafetySpots(routePath, safetySpotMarkers, pathProgressIndex),
+    [routePath, safetySpotMarkers, pathProgressIndex],
+  );
+
   const minutesLeft: number = remainingMinutes(remaining.timeSeconds, countdownMinutes);
   const distanceText: string = remainingDistanceText(remaining.distanceMeters, routeOption.dist);
 
   return {
     safetySpotMarkers, mapMarkers, displayPath, routeTotal, remaining, minutesLeft,
-    remainingDisplay: remainingDisplayOf(minutesLeft, distanceText),
-    guide: guideToNextStep(steps, currentStepIndex, livePosition),
+    remainingDisplay: remainingDisplayOf(minutesLeft, distanceText, destination.name),
+    // TODO: 재탐색하면 그 전에 걸은 거리는 빠진다. 필요해지면 재탐색 때 누적한다.
+    walkedMeters: Math.max(0, pathLengthMeters(routePath) - pathLengthMeters(displayPath)),
+    passedSafetySpotCount,
   };
 }

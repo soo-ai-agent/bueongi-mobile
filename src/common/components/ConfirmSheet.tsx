@@ -13,6 +13,7 @@ interface Props {
   onPrimary: () => void;
   onSecondary: () => void;
   primaryVariant?: ButtonVariant;
+  onDismiss?: () => void;
 }
 
 export function ConfirmSheet({
@@ -24,9 +25,10 @@ export function ConfirmSheet({
   onPrimary,
   onSecondary,
   primaryVariant = ButtonVariant.ACCENT,
+  onDismiss = onSecondary,
 }: Props): ReactElement {
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onSecondary}>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onDismiss}>
       <View style={styles.scrim}>
         <View style={styles.dialog} accessibilityViewIsModal>
           <View style={styles.texts}>

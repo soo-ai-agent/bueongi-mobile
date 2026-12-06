@@ -83,9 +83,9 @@ jest.mock("../../../src/share/api/backgroundShareLocation", () => ({
   stopBackgroundShareLocation: () => Promise.resolve(),
 }));
 jest.mock("../../../src/share/services/backgroundShareDisclosure", () => ({
-  ensureBackgroundShareLocationPermission: () => {
+  isBackgroundShareGranted: () => {
     mockDisclosureAsked += 1;
-    return Promise.resolve(true);
+    return Promise.resolve(false);
   },
 }));
 
@@ -93,7 +93,7 @@ interface ShareSession {
   shareUrl: string;
   shareStatus: ShareStatus;
   isGuardianWatching: boolean;
-  confirmBackgroundSharing: () => Promise<void>;
+  askBackgroundSharing: () => Promise<void>;
   endShareSession: () => void;
 }
 
@@ -117,11 +117,11 @@ function Host({ route }: { route: ShareRoute }): null {
     (dead: CreateShareResponse): void => void renewAfterExpiry(dead), stopAfterRejection,
   );
   const isGuardianWatching: boolean = useGuardianWatching(link);
-  const { confirmBackgroundSharing }: BackgroundSharing = useBackgroundSharing(isShareActive(link));
+  const { askBackgroundSharing }: BackgroundSharing = useBackgroundSharing(isShareActive(link));
   useShareRouteRegistration(link, route);
   session = {
     shareUrl: shareUrlOf(link), shareStatus: judgeShareStatus(link, isSendingDelayed), isGuardianWatching,
-    confirmBackgroundSharing, endShareSession: endShare
+    askBackgroundSharing, endShareSession: endShare
   };
   return null;
 }
@@ -210,8 +210,8 @@ describe("화면 꺼짐 뒤 전송 고지", () => {
     await startSharing();
 
     await act(async () => {
-      await session.confirmBackgroundSharing();
-      await session.confirmBackgroundSharing();
+      await session.askBackgroundSharing();
+      await session.askBackgroundSharing();
     });
 
     expect(mockDisclosureAsked).toBe(1);

@@ -6,17 +6,19 @@ import type { EdgeInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 import { KakaoMapView } from "../../map/components/KakaoMapView";
+import type { MapRoutePlace } from "../../map/types/map";
 import { useSheetInset } from "../../common/hooks/useSheetInset";
 import type { SheetInset } from "../../common/hooks/useSheetInset";
 import { useDeviceDirection } from "../../common/hooks/useDeviceDirection";
-import { Button } from "../../common/components/Button";
 import { ConfirmSheet } from "../../common/components/ConfirmSheet";
 import { Icon } from "../../common/components/Icon";
 import { OwlSprite } from "../../common/components/OwlSprite";
 import { ButtonVariant } from "../../common/enums/button";
 import { IconName } from "../../common/enums/icon";
+import { OriginSource } from "../../common/enums/route";
 import { colors, spacing } from "../../common/lib/theme";
 import type { RootStackParamList, SelectedRouteParams } from "../../common/types/navigationTypes";
+import { ShareSheet } from "../../share/components/ShareSheet";
 import { useBackgroundSharing } from "../../share/hooks/useBackgroundSharing";
 import type { BackgroundSharing } from "../../share/hooks/useBackgroundSharing";
 import { useGuardianWatching } from "../../share/hooks/useGuardianWatching";
@@ -24,15 +26,20 @@ import { useShareLink } from "../../share/hooks/useShareLink";
 import type { ShareLink } from "../../share/hooks/useShareLink";
 import { useShareLocationSending } from "../../share/hooks/useShareLocationSending";
 import { useShareRouteRegistration } from "../../share/hooks/useShareRouteRegistration";
+import { ShareDisclosureMessages } from "../../share/enums/share";
 import type { ShareStatus } from "../../share/enums/share";
 import { isShareActive, judgeShareStatus, shareUrlOf } from "../../share/lib/shareStatus";
 import type { ShareRoute } from "../../share/types/share";
 
 import { Confirm112Modal } from "../components/Confirm112Modal";
+import { NavigationSheet } from "../components/NavigationSheet";
+import { NavigationStatusCard } from "../components/NavigationStatusCard";
+import { SafetySpotChips } from "../components/SafetySpotChips";
 import { useCall112 } from "../hooks/useCall112";
 import { useKeepScreenAwake } from "../hooks/useKeepScreenAwake";
 import { useConfirmOpen } from "../hooks/useConfirmOpen";
 import type { ConfirmOpen } from "../hooks/useConfirmOpen";
+import { useElapsedWhile } from "../hooks/useElapsedWhile";
 import { useEndOnce } from "../hooks/useEndOnce";
 import type { EndOnce } from "../hooks/useEndOnce";
 import { useNavigationExit } from "../hooks/useNavigationExit";
@@ -48,22 +55,24 @@ import type { OffRouteReroute } from "../hooks/useOffRouteReroute";
 import { useShareRoute } from "../hooks/useShareRoute";
 import { useMarkerCard } from "../hooks/useMarkerCard";
 import type { MarkerCard } from "../hooks/useMarkerCard";
-import { useLateArrivalCard } from "../hooks/useLateArrivalCard";
-import type { LateArrivalCardState } from "../hooks/useLateArrivalCard";
 import { useArrivalDetection } from "../hooks/useArrivalDetection";
 import type { ArrivalDetection } from "../hooks/useArrivalDetection";
 import { useNavigationBanners } from "../hooks/useNavigationBanners";
-import { shareLinkOrNotify, shareNoticeOf, shareRemainingOf } from "../services/shareLink";
-import type { NavigationBanner, ShareNotice } from "../types/navigation";
+import { arrivalStatsOf } from "../services/arrivalStats";
+import { isGpsWeak, minutesOfElapsed, navigationModeOf } from "../services/navigationMode";
+import { safetySpotChipsOf } from "../services/safetySpotChips";
+import { sendShareLink, shareNoticeOf, shareRemainingOf } from "../services/shareLink";
+import type { NavigationBanner, SafetySpotChips as SafetySpotChipsData, ShareNotice } from "../types/navigation";
 import {
-  ArrivalConfirmMessages, BannerTone, NAVIGATION_MAP_LEVEL, NavigationExitMessages, NavigationLabel
+  ArrivalConfirmMessages, BannerTone, NAVIGATION_MAP_LEVEL, NavigationExitMessages, NavigationLabel,
+  NavigationMode, lastSentAgoOf
 } from "../enums/navigation";
 import { styles } from "./NavigationScreen.styles";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Navigation">;
 
 const BANNER_ICON_SIZE: number = 22;
-const SMALL_ICON_SIZE: number = 18;
+const MARKER_CARD_GAP: number = 10;
 
 const BANNER_STYLES: Record<BannerTone, { iconWrap: ViewStyle; iconColor: string }> = {
   [BannerTone.DANGER]: { iconWrap: styles.dangerIcon, iconColor: colors.dangerText },
@@ -71,11 +80,7 @@ const BANNER_STYLES: Record<BannerTone, { iconWrap: ViewStyle; iconColor: string
 };
 
 const EXIT_ICON: ReactElement = <Icon name={IconName.CLOSE} size={BANNER_ICON_SIZE} color={colors.text} />;
-const NOT_SHARED_ICON: ReactElement = <Icon name={IconName.INFO} size={SMALL_ICON_SIZE} color={colors.textDim} />;
-const LATE_NOTIFY_ICON: ReactElement = (
-  <Icon name={IconName.SHARE} size={SMALL_ICON_SIZE} color={colors.primaryInk} />
-);
-const SHARED_DOT: ReactElement = <View style={styles.sharedDot} />;
+const TOAST_CLOSE_ICON: ReactElement = <Icon name={IconName.CLOSE} size={BANNER_ICON_SIZE} color={colors.textDim} />;
 
 export function NavigationScreen({ navigation, route }: Props): ReactElement {
   const { route: initialRoute, origin, destination }: SelectedRouteParams = route.params;
@@ -87,13 +92,14 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
 
   const {
     routeOption, routeOrigin, pathProgressIndex, hasRerouteFailed, initialEtaMinutes, countdownMinutes,
-    arrivalDueAtMs, applyReroute, failReroute, clearRerouteFailure, advanceProgress
+    startedAtMs, isRerouting, applyReroute, startReroute, stopReroute, failReroute, clearRerouteFailure,
+    advanceProgress
   }: NavigationRoute = useNavigationRoute(initialRoute, origin);
-  const rerouteIfOffRoute: OffRouteReroute = useOffRouteReroute({
-    destination, routePath: routeOption.path, currentType: routeOption.type,
+  const { rerouteIfOffRoute, cancelReroute }: OffRouteReroute = useOffRouteReroute({
+    destination, routePath: routeOption.path, currentType: routeOption.type, onRerouteStarted: startReroute,
     onRerouted: applyReroute, onRerouteFailed: failReroute, onBackOnRoute: clearRerouteFailure,
   });
-  const { livePosition, fixCount }: NavigationGps = useNavigationGps({
+  const { livePosition, fixCount, accuracyMeters }: NavigationGps = useNavigationGps({
     initialPosition: origin,
     onGeoFix: (current, info) => {
       rerouteIfOffRoute(current, info, pathProgressIndex);
@@ -101,10 +107,12 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
     },
   });
   const {
-    safetySpotMarkers, mapMarkers, displayPath, routeTotal, remaining, remainingDisplay, guide
+    safetySpotMarkers, mapMarkers, displayPath, routeTotal, remaining, remainingDisplay, walkedMeters,
+    passedSafetySpotCount
   }: RouteProgress = useRouteProgress({
     routeOption, routeOrigin, destination, livePosition, pathProgressIndex, countdownMinutes
   });
+  const chips: SafetySpotChipsData = safetySpotChipsOf(safetySpotMarkers, routeOption.scoreDetail.unscoredItems);
 
   const { link, renewAfterExpiry, stopAfterRejection, endShare }: ShareLink = useShareLink(initialEtaMinutes);
   const isSendingDelayed: boolean = useShareLocationSending(
@@ -112,33 +120,50 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
     (dead) => void renewAfterExpiry(dead), stopAfterRejection,
   );
   const isGuardianWatching: boolean = useGuardianWatching(link);
-  const { confirmBackgroundSharing }: BackgroundSharing = useBackgroundSharing(isShareActive(link));
+  const {
+    isDisclosureOpen, askBackgroundSharing, acceptBackgroundSharing, declineBackgroundSharing
+  }: BackgroundSharing = useBackgroundSharing(isShareActive(link));
   const shareRoute: ShareRoute = useShareRoute(destination, routeOption, safetySpotMarkers, routeTotal);
   useShareRouteRegistration(link, shareRoute);
   const shareUrl: string = shareUrlOf(link);
-  const shareLink = (): Promise<void> => shareLinkOrNotify(shareUrl, confirmBackgroundSharing);
+  const shareSheet: ConfirmOpen = useConfirmOpen();
+  const sentLink: ConfirmOpen = useConfirmOpen();
+  const sendLink = async (): Promise<void> => {
+    const hasSent: boolean = await sendShareLink(shareUrl);
+    if (!hasSent) {
+      return;
+    }
+    shareSheet.close();
+    sentLink.open();
+    await askBackgroundSharing();
+  };
 
-  const {
-    isLateArrivalCardOpen, closeLateArrivalCard, handleLateArrivalNotify
-  }: LateArrivalCardState = useLateArrivalCard({
-    arrivalDueAtMs, destinationName: destination.name, shareUrl
-  });
   const endOnce: EndOnce = useEndOnce(endShare);
-  const arrivalConfirm: ConfirmOpen = useConfirmOpen();
-  const { arrive }: ArrivalDetection = useArrivalDetection({
+  const farArrivalConfirm: ConfirmOpen = useConfirmOpen();
+  const nearPromptDismissal: ConfirmOpen = useConfirmOpen();
+  const { isNear, arrive }: ArrivalDetection = useArrivalDetection({
     livePosition,
     fixCount,
     destination,
     endOnce,
-    onArrived: () => navigation.replace("Arrived"),
+    onArrived: () => navigation.replace(
+      "Arrived", arrivalStatsOf(startedAtMs, Date.now(), walkedMeters, passedSafetySpotCount),
+    ),
   });
-  const confirmArrival = (): void => {
-    arrivalConfirm.close();
+  const endFromFar = (): void => {
+    farArrivalConfirm.close();
     arrive();
   };
   const shareStatus: ShareStatus = judgeShareStatus(link, isSendingDelayed);
   const banners: NavigationBanner[] = useNavigationBanners(shareStatus, hasRerouteFailed);
-  const shareNotice: ShareNotice = shareNoticeOf(shareStatus, isGuardianWatching);
+  const shareNotice: ShareNotice = shareNoticeOf(shareStatus, sentLink.isOpen, isGuardianWatching);
+  const mode: NavigationMode = navigationModeOf({
+    isNearPromptOpen: isNear && !nearPromptDismissal.isOpen, isRerouting, accuracyMeters
+  });
+  const weakGpsMs: number = useElapsedWhile(isGpsWeak(accuracyMeters));
+  const watchingToastDismissal: ConfirmOpen = useConfirmOpen();
+  const isWatchingToastOpen: boolean =
+    isGuardianWatching && !markerCard.isOpen && !watchingToastDismissal.isOpen && mode === NavigationMode.GUIDING;
 
   const call112: () => Promise<void> = useCall112();
   const emergencyConfirm: ConfirmOpen = useConfirmOpen();
@@ -155,6 +180,15 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
   const confirmExit = (): void => {
     exitConfirm.close();
     exit();
+  };
+  const backToRoute = (): void => {
+    cancelReroute();
+    stopReroute();
+  };
+  const routeToMarker = (place: MapRoutePlace): void => {
+    endOnce(() => navigation.replace("RouteComparison", {
+      destination: place, origin: { source: OriginSource.GPS, position: livePosition }
+    }));
   };
 
   const bannerViews: ReactElement[] = [];
@@ -182,121 +216,74 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
         shouldShowLocationControls
         locationControlsBottomInset={sheetHeight + spacing(3)}
         markerCardTopInset={insets.top + statusHeight + spacing(2)}
+        markerCardBottomInset={sheetHeight + MARKER_CARD_GAP}
         onMarkerCardHeightChange={markerCard.changeHeight}
+        onRouteToMarker={routeToMarker}
         style={styles.map}
       />
       <SafeAreaView pointerEvents="box-none" style={styles.topSafe} edges={["top"]}>
-        <View style={styles.statusWrap} onLayout={measureStatus}>
-          <View style={styles.statusCard}>
-            <View style={styles.statusRow}>
-              <OwlSprite style={styles.statusOwl} active />
-              <View style={styles.statusTexts}>
-                <Text style={styles.statusCaption}>{NavigationLabel.OWL_WITH}</Text>
-                <Text style={styles.statusHeadline} numberOfLines={1} adjustsFontSizeToFit>
-                  {remainingDisplay.headline}
-                </Text>
-              </View>
-              <Pressable
-                onPress={emergencyConfirm.open}
-                accessibilityRole="button"
-                accessibilityLabel={NavigationLabel.EMERGENCY}
-                style={({ pressed }: PressableStateCallbackType) => [
-                  styles.emergencyButton, pressed ? styles.pressed : null
-                ]}
-              >
-                <Text style={styles.emergencyNumber}>{NavigationLabel.EMERGENCY_NUMBER}</Text>
-                <Text style={styles.emergencyReport}>{NavigationLabel.EMERGENCY_REPORT}</Text>
-              </Pressable>
-            </View>
-            <View style={styles.statusDivider} />
-            <Text style={styles.statusMeta}>{remainingDisplay.metaText}</Text>
+        <View pointerEvents="box-none" onLayout={measureStatus} style={styles.statusWrap}>
+          <View style={styles.statusInset}>
+            <NavigationStatusCard mode={mode} remainingDisplay={remainingDisplay} onEmergency={emergencyConfirm.open} />
           </View>
+          {mode === NavigationMode.GUIDING ? <SafetySpotChips data={chips} /> : null}
         </View>
 
-        <View
-          pointerEvents="box-none"
-          style={[styles.notices, markerCard.isOpen ? { marginTop: markerCard.height + spacing(4) } : null]}
-        >
-          {markerCard.isOpen ? null : (
-            <Pressable
-              onPress={exitConfirm.open}
-              accessibilityRole="button"
-              accessibilityLabel={NavigationLabel.EXIT}
-              style={({ pressed }: PressableStateCallbackType) => [styles.exitButton, pressed ? styles.pressed : null]}
-            >
-              {EXIT_ICON}
-            </Pressable>
-          )}
-
-          {isGuardianWatching ? (
-            <View style={styles.watchingBanner}>
-              <OwlSprite style={styles.watchingOwl} active />
-              <View style={styles.watchingTexts}>
-                <Text style={styles.watchingTitle}>{NavigationLabel.GUARDIAN_WATCHING}</Text>
-                <Text style={styles.watchingDesc}>{NavigationLabel.GUARDIAN_WATCHING_DESCRIPTION}</Text>
-              </View>
-            </View>
-          ) : null}
-
+        <View pointerEvents="box-none" style={styles.notices}>
+          <Pressable
+            onPress={exitConfirm.open}
+            accessibilityRole="button"
+            accessibilityLabel={NavigationLabel.EXIT}
+            style={({ pressed }: PressableStateCallbackType) => [styles.exitButton, pressed ? styles.pressed : null]}
+          >
+            {EXIT_ICON}
+          </Pressable>
           {bannerViews}
-
-          {isLateArrivalCardOpen ? (
-            <View style={styles.lateArrivalCard}>
-              <Text style={styles.lateArrivalTitle}>{NavigationLabel.LATE_TITLE}</Text>
-              <Text style={styles.lateArrivalDesc}>{NavigationLabel.LATE_DESCRIPTION}</Text>
-              <View style={styles.lateArrivalActions}>
-                <Pressable
-                  onPress={handleLateArrivalNotify}
-                  accessibilityRole="button"
-                  style={({ pressed }: PressableStateCallbackType) => [
-                    styles.lateArrivalNotify, pressed ? styles.pressed : null
-                  ]}
-                >
-                  {LATE_NOTIFY_ICON}
-                  <Text style={styles.lateArrivalNotifyText}>{NavigationLabel.LATE_NOTIFY}</Text>
-                </Pressable>
-                <Pressable
-                  onPress={closeLateArrivalCard}
-                  accessibilityRole="button"
-                  accessibilityLabel={NavigationLabel.LATE_CLOSE_LABEL}
-                  style={({ pressed }: PressableStateCallbackType) => [
-                    styles.lateArrivalClose, pressed ? styles.pressed : null
-                  ]}
-                >
-                  <Text style={styles.lateArrivalCloseText}>{NavigationLabel.LATE_CLOSE}</Text>
-                </Pressable>
-              </View>
-            </View>
-          ) : null}
         </View>
       </SafeAreaView>
       <View pointerEvents="box-none" style={styles.bottomSafe} onLayout={measureSheet}>
-        {guide.text === "" ? null : (
-          <View style={styles.guideCard}>
-            <Text style={styles.guideDistance}>{guide.distanceText}</Text>
-            <Text style={styles.guideText} numberOfLines={3} textBreakStrategy="balanced">
-              {guide.text}
-            </Text>
+        {isWatchingToastOpen ? (
+          <View style={styles.watchingToast} accessibilityRole="alert">
+            <OwlSprite style={styles.watchingOwl} active />
+            <View style={styles.watchingTexts}>
+              <Text style={styles.watchingTitle}>{NavigationLabel.GUARDIAN_WATCHING}</Text>
+              <Text style={styles.watchingDesc}>{NavigationLabel.GUARDIAN_WATCHING_DESCRIPTION}</Text>
+            </View>
+            <Pressable
+              onPress={watchingToastDismissal.open}
+              accessibilityRole="button"
+              accessibilityLabel={NavigationLabel.WATCHING_CLOSE}
+              style={({ pressed }: PressableStateCallbackType) => [
+                styles.watchingClose, pressed ? styles.pressed : null
+              ]}
+            >
+              {TOAST_CLOSE_ICON}
+            </Pressable>
           </View>
-        )}
-        <View style={[styles.bottomBar, { paddingBottom: spacing(6) + insets.bottom }]}>
-          <View style={styles.shareNotice}>
-            {shareNotice.isShared ? SHARED_DOT : NOT_SHARED_ICON}
-            <Text style={shareNotice.isShared ? styles.sharedText : styles.notSharedText}>{shareNotice.text}</Text>
-          </View>
-          <Button label={shareNotice.shareLabel} variant={shareNotice.shareVariant} onPress={shareLink} />
-          <Button label={NavigationLabel.ARRIVED} variant={ButtonVariant.SECONDARY} onPress={arrivalConfirm.open} />
-        </View>
+        ) : null}
+        <NavigationSheet
+          mode={mode} shareNotice={shareNotice} lastSentText={lastSentAgoOf(minutesOfElapsed(weakGpsMs))}
+          nearText={remainingDisplay.nearText} bottomInset={insets.bottom} onShare={shareSheet.open}
+          onArrive={isNear ? arrive : farArrivalConfirm.open} onConfirmArrival={arrive}
+          onNotYet={nearPromptDismissal.open} onBackToRoute={backToRoute} onEmergency={emergencyConfirm.open}
+        />
       </View>
 
+      <ShareSheet visible={shareSheet.isOpen} shareUrl={shareUrl} onSend={sendLink} onLater={shareSheet.close} />
       <Confirm112Modal
-        visible={emergencyConfirm.isOpen} isSharing={isShareActive(link)} onCancel={emergencyConfirm.close}
-        onCall={confirmCall112}
+        visible={emergencyConfirm.isOpen} isSharing={isShareActive(link)} locationText={remainingDisplay.awayText}
+        onCancel={emergencyConfirm.close} onCall={confirmCall112}
       />
       <ConfirmSheet
-        visible={arrivalConfirm.isOpen} title={remainingDisplay.arrivalConfirmTitle}
-        body={ArrivalConfirmMessages.BODY} primaryText={ArrivalConfirmMessages.CONFIRM}
-        secondaryText={ArrivalConfirmMessages.CANCEL} onPrimary={confirmArrival} onSecondary={arrivalConfirm.close}
+        visible={farArrivalConfirm.isOpen} title={remainingDisplay.farArrivalTitle}
+        body={ArrivalConfirmMessages.FAR_BODY} primaryText={ArrivalConfirmMessages.FAR_STAY}
+        secondaryText={ArrivalConfirmMessages.FAR_END} onPrimary={farArrivalConfirm.close} onSecondary={endFromFar}
+        onDismiss={farArrivalConfirm.close}
+      />
+      <ConfirmSheet
+        visible={isDisclosureOpen} title={ShareDisclosureMessages.TITLE} body={ShareDisclosureMessages.BODY}
+        primaryText={ShareDisclosureMessages.ACCEPT} secondaryText={ShareDisclosureMessages.DECLINE}
+        onPrimary={acceptBackgroundSharing} onSecondary={declineBackgroundSharing}
       />
       <ConfirmSheet
         visible={exitConfirm.isOpen} title={NavigationExitMessages.TITLE} body={NavigationExitMessages.BODY}

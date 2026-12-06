@@ -18,6 +18,7 @@ interface NavigationGpsParams {
 export interface NavigationGps {
   livePosition: LatLng;
   fixCount: number;
+  accuracyMeters: number;
 }
 
 export function useNavigationGps({ initialPosition, onGeoFix }: NavigationGpsParams): NavigationGps {
@@ -26,6 +27,7 @@ export function useNavigationGps({ initialPosition, onGeoFix }: NavigationGpsPar
     return last.isKnown ? last.position : initialPosition;
   });
   const [fixCount, setFixCount] = useState<number>(0);
+  const [accuracyMeters, setAccuracyMeters] = useState<number>(0);
   const onGeoFixRef: RefObject<LocationHandler["onFix"]> = useRef<LocationHandler["onFix"]>(onGeoFix);
   const hasWarnedGpsRef: RefObject<boolean> = useRef<boolean>(false);
 
@@ -60,6 +62,7 @@ export function useNavigationGps({ initialPosition, onGeoFix }: NavigationGpsPar
           return current;
         });
         setFixCount((count: number): number => count + 1);
+        setAccuracyMeters(info.accuracy);
         onGeoFixRef.current(current, info);
       },
       onError: notifyOnce,
@@ -68,5 +71,5 @@ export function useNavigationGps({ initialPosition, onGeoFix }: NavigationGpsPar
     return unsubscribe;
   }, []);
 
-  return { livePosition, fixCount };
+  return { livePosition, fixCount, accuracyMeters };
 }

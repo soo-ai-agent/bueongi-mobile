@@ -51,3 +51,20 @@ export enum ShareResultMessages {
   SHEET_FAILED = "공유 화면을 열지 못했어요. 다시 시도해 주세요.",
   NOTIFY_FAILED = "알림 전송에 실패했어요. 다시 시도해 주세요.",
 }
+
+export enum ShareSheetLabel {
+  TITLE = "보호자에게 내 위치를 보여 줄까요?",
+  DESCRIPTION = "링크를 받은 사람은 앱을 깔거나 로그인하지 않아도 내 위치, 목적지, 남은 시간을 볼 수 있어요.",
+  POINT_INTERVAL = "위치는 5초마다 새로 보내요.",
+  POINT_END = "귀가 완료를 누르면 공유가 바로 끝나요.",
+  POINT_TRUST = "링크가 있으면 누구나 볼 수 있으니 믿는 사람에게만 보내 주세요.",
+  LINK = "공유 링크",
+  LINK_PREPARING = "링크를 만들고 있어요",
+  SEND = "링크 보내기",
+  LATER = "나중에 할게요",
+}
+
+export enum ShareNotificationLabel {
+  TITLE = "부엉이 동행 중",
+  BODY = "보호자에게 위치를 공유하고 있어요",
+}

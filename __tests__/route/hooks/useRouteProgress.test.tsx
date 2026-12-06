@@ -21,7 +21,6 @@ const LAT_DEGREES_PER_METER: number = 1 / 111_320;
 const LNG_DEGREES_PER_METER: number = 1 / (111_320 * Math.cos((START.lat * Math.PI) / 180));
 const PATH_POINT_GAP_METERS: number = 50;
 const STRAIGHT_PATH_METERS: number = 600;
-const REROUTE_ETA_GAP_MS: number = (30 - 9) * 60_000;
 const GPS_INFO: LocationInfo = { accuracy: 10, speed: 1.2 };
 
 function northOfStart(meters: number, eastMeters: number = 0): LatLng {
@@ -52,9 +51,10 @@ let locationHandler: LocationHandler;
 function Host(): null {
   navigationRoute = useNavigationRoute(STRAIGHT_ROUTE, START);
   const { routeOption, routeOrigin, pathProgressIndex, countdownMinutes }: NavigationRoute = navigationRoute;
-  const rerouteIfOffRoute: OffRouteReroute = useOffRouteReroute({
+  const { rerouteIfOffRoute }: OffRouteReroute = useOffRouteReroute({
     destination: DESTINATION, routePath: routeOption.path, currentType: routeOption.type,
-    onRerouted: navigationRoute.applyReroute, onRerouteFailed: navigationRoute.failReroute,
+    onRerouteStarted: navigationRoute.startReroute, onRerouted: navigationRoute.applyReroute,
+    onRerouteFailed: navigationRoute.failReroute,
     onBackOnRoute: navigationRoute.clearRerouteFailure,
   });
   const { livePosition }: NavigationGps = useNavigationGps({
@@ -120,13 +120,10 @@ describe("길 안내 진행", () => {
     expect(searchSafeRoutes).toHaveBeenCalledTimes(1);
   });
 
-  it("다음 안내 지점 15m 안에서 위치가 잡히지 않고 지나쳐도 그다음 안내로 넘어간다", () => {
-    moveTo(northOfStart(150));
-    expect(progress.guide.text).toBe("좌회전");
-
+  it("걸어온 만큼 걸은 거리가 늘어난다", () => {
     moveTo(northOfStart(300));
 
-    expect(progress.guide.text).toBe("도착");
+    expect(Math.round(progress.walkedMeters / 10)).toBe(30);
   });
 
   it("재탐색 실패 안내는 경로 위 위치가 두 번 이어져야 사라진다", async () => {
@@ -143,15 +140,21 @@ describe("길 안내 진행", () => {
     expect(navigationRoute.hasRerouteFailed).toBe(false);
   });
 
-  it("재탐색되면 도착 예정 시각이 새 경로의 소요 시간(30분)만큼 뒤로 밀린다", async () => {
-    const initialDueAtMs: number = navigationRoute.arrivalDueAtMs;
-    jest.mocked(searchSafeRoutes).mockResolvedValue([{ ...STRAIGHT_ROUTE, time: "30분", steps: [] }]);
+  it("새 경로를 찾는 동안에는 재탐색 중이고, 새 경로를 받으면 끝난다", async () => {
+    let finishSearch: (routes: RouteOption[]) => void = (): void => {};
+    jest.mocked(searchSafeRoutes).mockReturnValue(new Promise<RouteOption[]>((resolve) => {
+      finishSearch = resolve;
+    }));
 
     moveTo(northOfStart(400, 100));
     await act(async () => {
       locationHandler.onFix(northOfStart(405, 100), GPS_INFO);
     });
+    expect(navigationRoute.isRerouting).toBe(true);
 
-    expect(navigationRoute.arrivalDueAtMs - initialDueAtMs).toBeGreaterThanOrEqual(REROUTE_ETA_GAP_MS);
+    await act(async () => {
+      finishSearch([{ ...STRAIGHT_ROUTE, time: "30분", steps: [] }]);
+    });
+    expect(navigationRoute.isRerouting).toBe(false);
   });
 });
