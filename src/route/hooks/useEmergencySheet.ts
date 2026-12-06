@@ -3,11 +3,13 @@ import { usePrimaryGuardian } from "../../emergency/hooks/usePrimaryGuardian";
 import { usePhoneCall } from "../../emergency/hooks/usePhoneCall";
 import type { PhoneCall } from "../../emergency/hooks/usePhoneCall";
 import type { PrimaryGuardian } from "../../emergency/types/emergency";
+import { EmergencyLabel } from "../enums/emergencySheet";
+import type { GuardianAction } from "../types/navigation";
 
 const EMERGENCY_NUMBER: string = "112";
 
 export interface EmergencySheetState {
-  primaryGuardian: PrimaryGuardian;
+  guardianAction: GuardianAction;
   isEmergencyOpen: boolean;
   openEmergency: () => void;
   closeEmergency: () => void;
@@ -15,8 +17,6 @@ export interface EmergencySheetState {
   open112Confirm: () => void;
   close112Confirm: () => void;
   handleCall112: () => Promise<void>;
-  handleCallGuardian: () => Promise<void>;
-  handleRegisterGuardian: () => void;
 }
 
 export function useEmergencySheet(goToGuardians: () => void): EmergencySheetState {
@@ -48,20 +48,20 @@ export function useEmergencySheet(goToGuardians: () => void): EmergencySheetStat
     await callPhone(EMERGENCY_NUMBER);
   };
 
-  const handleCallGuardian = async (): Promise<void> => {
-    if (!primaryGuardian.isRegistered) {
-      return;
-    }
-    await callPhone(primaryGuardian.guardian.phone);
-  };
-
-  const handleRegisterGuardian = (): void => {
+  const registerGuardian = (): void => {
     setIsEmergencyOpen(false);
     goToGuardians();
   };
 
+  const guardianAction: GuardianAction = primaryGuardian.isRegistered
+    ? {
+      title: EmergencyLabel.CALL_GUARDIAN, description: primaryGuardian.guardian.name,
+      onPress: (): void => void callPhone(primaryGuardian.guardian.phone)
+    }
+    : { title: EmergencyLabel.REGISTER_GUARDIAN, description: EmergencyLabel.NO_GUARDIAN, onPress: registerGuardian };
+
   return {
-    primaryGuardian, isEmergencyOpen, openEmergency, closeEmergency, is112ConfirmOpen, open112Confirm,
-    close112Confirm, handleCall112, handleCallGuardian, handleRegisterGuardian
+    guardianAction, isEmergencyOpen, openEmergency, closeEmergency, is112ConfirmOpen, open112Confirm,
+    close112Confirm, handleCall112
   };
 }

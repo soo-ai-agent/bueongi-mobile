@@ -9,7 +9,7 @@ let arrivedCalls: number = 0;
 
 function Host({ livePosition }: { livePosition: LatLng }): null {
   useArrivalDetection({
-    livePosition, destination: DESTINATION,
+    livePosition, destination: DESTINATION, endShareSession: () => {},
     onArrived: () => {
       arrivedCalls += 1;
     },

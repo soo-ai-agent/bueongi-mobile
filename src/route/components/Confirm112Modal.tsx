@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import { Modal, Pressable, Text, View } from "react-native";
 import type { PressableStateCallbackType } from "react-native";
+import { EmergencyLabel } from "../enums/emergencySheet";
 import { styles } from "./Confirm112Modal.styles";
 
 interface Props {
@@ -17,28 +18,28 @@ export function Confirm112Modal({ visible, onCancel, onCall }: Props): ReactElem
           style={styles.dialog}
           onPress={() => {}}
           accessibilityRole="alert"
-          accessibilityLabel="112 전화 확인"
+          accessibilityLabel={EmergencyLabel.CONFIRM_112_LABEL}
         >
           <View style={styles.icon}>
-            <Text style={styles.iconText}>📞</Text>
+            <Text style={styles.iconText}>{EmergencyLabel.CALL_ICON}</Text>
           </View>
-          <Text style={styles.title}>112에 전화를 걸까요?</Text>
+          <Text style={styles.title}>{EmergencyLabel.CONFIRM_112_TITLE}</Text>
           <View style={styles.actions}>
             <Pressable
               onPress={onCancel}
               accessibilityRole="button"
-              accessibilityLabel="112 전화 취소"
+              accessibilityLabel={EmergencyLabel.CANCEL_112_LABEL}
               style={({ pressed }: PressableStateCallbackType) => [styles.cancelButton, pressed && styles.pressed]}
             >
-              <Text style={styles.cancelText}>취소</Text>
+              <Text style={styles.cancelText}>{EmergencyLabel.CANCEL}</Text>
             </Pressable>
             <Pressable
               onPress={onCall}
               accessibilityRole="button"
-              accessibilityLabel="112 전화 걸기"
+              accessibilityLabel={EmergencyLabel.DIAL_112_LABEL}
               style={({ pressed }: PressableStateCallbackType) => [styles.callButton, pressed && styles.pressed]}
             >
-              <Text style={styles.callText}>📞 전화 걸기</Text>
+              <Text style={styles.callText}>{EmergencyLabel.DIAL_112}</Text>
             </Pressable>
           </View>
         </Pressable>

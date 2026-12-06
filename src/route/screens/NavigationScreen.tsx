@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { Image, Pressable, Text, View } from "react-native";
-import type { PressableStateCallbackType } from "react-native";
+import type { PressableStateCallbackType, TextStyle, ViewStyle } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import type { EdgeInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -12,8 +12,6 @@ import { useDeviceDirection } from "../../common/hooks/useDeviceDirection";
 import { spacing } from "../../common/lib/theme";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 import type { RootStackParamList, SelectedRouteParams } from "../../common/types/navigationTypes";
-
-import { ShareBannerMessages, ShareStatus } from "../../share/enums/share";
 
 import { EmergencySheet } from "../components/EmergencySheet";
 import { Confirm112Modal } from "../components/Confirm112Modal";
@@ -32,10 +30,17 @@ import { useLateArrivalCard } from "../hooks/useLateArrivalCard";
 import type { LateArrivalCardState } from "../hooks/useLateArrivalCard";
 import { useArrivalDetection } from "../hooks/useArrivalDetection";
 import type { ArrivalDetection } from "../hooks/useArrivalDetection";
-import { RouteBannerMessages } from "../enums/navigation";
+import { useNavigationBanners } from "../hooks/useNavigationBanners";
+import type { NavigationBanner } from "../types/navigation";
+import { BannerTone, NAVIGATION_MAP_LEVEL, NavigationLabel } from "../enums/navigation";
 import { styles } from "./NavigationScreen.styles";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Navigation">;
+
+const BANNER_STYLES: Record<BannerTone, { box: ViewStyle; text: TextStyle }> = {
+  [BannerTone.DANGER]: { box: styles.dangerBanner, text: styles.dangerBannerText },
+  [BannerTone.WARNING]: { box: styles.warningBanner, text: styles.warningBannerText },
+};
 
 export function NavigationScreen({ navigation, route }: Props): ReactElement {
   const { route: initialRoute, origin, destination }: SelectedRouteParams = route.params;
@@ -46,7 +51,7 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
 
   const {
     routeOption, safetySpotMarkers, mapMarkers, hasRerouteFailed, livePosition, displayPath, routeTotal, remaining,
-    initialEtaMinutes, minutesLeft, distanceText, guide
+    initialEtaMinutes, minutesLeft, remainingDisplay, guide
   }: RouteProgress = useRouteProgress(initialRoute, origin, destination);
 
   const {
@@ -63,16 +68,14 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
   const { confirmArrived }: ArrivalDetection = useArrivalDetection({
     livePosition,
     destination,
-    onArrived: () => {
-      endShareSession();
-      closeLateArrivalCard();
-      navigation.replace("Arrived", { destinationName: destination.name });
-    },
+    endShareSession,
+    onArrived: () => navigation.replace("Arrived", { destinationName: destination.name }),
   });
+  const banners: NavigationBanner[] = useNavigationBanners(shareStatus, hasRerouteFailed);
 
   const {
-    primaryGuardian, isEmergencyOpen, openEmergency, closeEmergency, is112ConfirmOpen, open112Confirm,
-    close112Confirm, handleCall112, handleCallGuardian, handleRegisterGuardian
+    guardianAction, isEmergencyOpen, openEmergency, closeEmergency, is112ConfirmOpen, open112Confirm,
+    close112Confirm, handleCall112
   }: EmergencySheetState = useEmergencySheet(() => navigation.navigate("Guardians"));
 
   useKeepScreenAwake();
@@ -81,11 +84,20 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
     () => navigation.reset({ index: 0, routes: [{ name: "Home" }] }),
   );
 
+  const bannerViews: ReactElement[] = [];
+  for (const banner of banners) {
+    bannerViews.push(
+      <View key={banner.text} style={BANNER_STYLES[banner.tone].box}>
+        <Text style={BANNER_STYLES[banner.tone].text}>{banner.text}</Text>
+      </View>,
+    );
+  }
+
   return (
     <View style={styles.root}>
       <KakaoMapView
         center={livePosition}
-        level={1}
+        level={NAVIGATION_MAP_LEVEL}
         markers={mapMarkers}
         path={displayPath}
         isCurrentLocationMoving
@@ -103,10 +115,10 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
             <Pressable
               onPress={confirmExit}
               accessibilityRole="button"
-              accessibilityLabel="길 안내 종료"
+              accessibilityLabel={NavigationLabel.EXIT}
               style={styles.backButton}
             >
-              <Text style={styles.backButtonText}>‹</Text>
+              <Text style={styles.backButtonText}>{NavigationLabel.EXIT_ICON}</Text>
             </Pressable>
           </View>
         )}
@@ -115,38 +127,16 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
           {isGuardianWatching && (
             <View style={styles.watchingBanner}>
               <Image source={{ uri: OWL_STATIC_DATA_URI }} style={styles.watchingOwl} />
-              <Text style={styles.watchingText}>부엉이 동행 중 · 보호자가 위치를 보고 있어요</Text>
+              <Text style={styles.watchingText}>{NavigationLabel.GUARDIAN_WATCHING}</Text>
             </View>
           )}
 
-          {shareStatus === ShareStatus.EXPIRED && (
-            <View style={styles.shareExpiredBanner}>
-              <Text style={styles.shareExpiredText}>{ShareBannerMessages.EXPIRED}</Text>
-            </View>
-          )}
-
-          {shareStatus === ShareStatus.FAILED && (
-            <View style={styles.shareExpiredBanner}>
-              <Text style={styles.shareExpiredText}>{ShareBannerMessages.FAILED}</Text>
-            </View>
-          )}
-
-          {hasRerouteFailed && (
-            <View style={styles.shareExpiredBanner}>
-              <Text style={styles.shareExpiredText}>{RouteBannerMessages.REROUTE_FAILED}</Text>
-            </View>
-          )}
-
-          {shareStatus === ShareStatus.DELAYED && (
-            <View style={styles.shareDelayedBanner}>
-              <Text style={styles.shareDelayedText}>{ShareBannerMessages.DELAYED}</Text>
-            </View>
-          )}
+          {bannerViews}
 
           {isLateArrivalCardOpen && (
             <View style={styles.lateArrivalCard}>
-              <Text style={styles.lateArrivalTitle}>도착 예정 시간이 지났어요</Text>
-              <Text style={styles.lateArrivalDesc}>아직 이동 중이라면 보호자에게 상황을 알려 주세요.</Text>
+              <Text style={styles.lateArrivalTitle}>{NavigationLabel.LATE_TITLE}</Text>
+              <Text style={styles.lateArrivalDesc}>{NavigationLabel.LATE_DESCRIPTION}</Text>
               <View style={styles.lateArrivalActions}>
                 <Pressable
                   onPress={handleLateArrivalNotify}
@@ -155,17 +145,17 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
                     styles.lateArrivalNotify, pressed && styles.lateArrivalPressed
                   ]}
                 >
-                  <Text style={styles.lateArrivalNotifyText}>↗ 보호자에게 알리기</Text>
+                  <Text style={styles.lateArrivalNotifyText}>{NavigationLabel.LATE_NOTIFY}</Text>
                 </Pressable>
                 <Pressable
                   onPress={closeLateArrivalCard}
                   accessibilityRole="button"
-                  accessibilityLabel="알림 닫기"
+                  accessibilityLabel={NavigationLabel.LATE_CLOSE_LABEL}
                   style={({ pressed }: PressableStateCallbackType) => [
                     styles.lateArrivalClose, pressed && styles.lateArrivalPressed
                   ]}
                 >
-                  <Text style={styles.lateArrivalCloseText}>닫기</Text>
+                  <Text style={styles.lateArrivalCloseText}>{NavigationLabel.LATE_CLOSE}</Text>
                 </Pressable>
               </View>
             </View>
@@ -176,12 +166,12 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
         <Pressable
           onPress={openEmergency}
           accessibilityRole="button"
-          accessibilityLabel="긴급 도움"
+          accessibilityLabel={NavigationLabel.EMERGENCY}
           style={({ pressed }: PressableStateCallbackType) => [
             styles.emergencyButton, pressed && styles.emergencyPressed
           ]}
         >
-          <Text style={styles.emergencyButtonText}>!</Text>
+          <Text style={styles.emergencyButtonText}>{NavigationLabel.EMERGENCY_ICON}</Text>
         </Pressable>
         {guide.text !== "" && (
           <View style={styles.guideCard}>
@@ -193,37 +183,32 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
         )}
         <View style={[styles.bottomBar, { paddingBottom: spacing(6) + insets.bottom }]}>
           <View style={styles.remainingRow}>
-            {minutesLeft > 0 ? (
-              <>
-                <Text style={styles.minutes}>
-                  {minutesLeft}
-                  <Text style={styles.minutesUnit}>분</Text>
-                </Text>
-                <Text style={styles.remainingMeta}>남음 ({distanceText})</Text>
-              </>
+            {remainingDisplay.isAlmostThere ? (
+              <Text style={styles.almost}>{NavigationLabel.ALMOST_THERE}</Text>
             ) : (
-              <>
-                <Text style={styles.almost}>거의 다 왔어요</Text>
-                <Text style={styles.remainingMeta}>({distanceText})</Text>
-              </>
+              <Text style={styles.minutes}>
+                {minutesLeft}
+                <Text style={styles.minutesUnit}>{NavigationLabel.MINUTES_UNIT}</Text>
+              </Text>
             )}
+            <Text style={styles.remainingMeta}>{remainingDisplay.metaText}</Text>
           </View>
 
           <View style={styles.buttonRow}>
             <Pressable
               onPress={shareLink}
               accessibilityRole="button"
-              accessibilityLabel="보호자에게 위치 링크 공유"
+              accessibilityLabel={NavigationLabel.SHARE_LABEL}
               style={({ pressed }: PressableStateCallbackType) => [styles.shareButton, pressed && styles.pressed]}
             >
-              <Text style={styles.shareButtonText}>↗ 공유</Text>
+              <Text style={styles.shareButtonText}>{NavigationLabel.SHARE}</Text>
             </Pressable>
             <Pressable
               onPress={confirmArrived}
               accessibilityRole="button"
               style={({ pressed }: PressableStateCallbackType) => [styles.arriveButton, pressed && styles.pressed]}
             >
-              <Text style={styles.arriveButtonText}>⌂ 도착 완료</Text>
+              <Text style={styles.arriveButtonText}>{NavigationLabel.ARRIVED}</Text>
             </Pressable>
           </View>
         </View>
@@ -232,10 +217,8 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
       <EmergencySheet
         visible={isEmergencyOpen}
         onClose={closeEmergency}
-        primaryGuardian={primaryGuardian}
+        guardianAction={guardianAction}
         onCall112={open112Confirm}
-        onCallGuardian={handleCallGuardian}
-        onRegisterGuardian={handleRegisterGuardian}
       />
       <Confirm112Modal visible={is112ConfirmOpen} onCancel={close112Confirm} onCall={handleCall112} />
     </View>

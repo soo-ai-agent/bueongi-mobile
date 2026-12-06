@@ -1,6 +1,8 @@
 import type { LatLng, NavigationStep, RouteOption } from "../../common/types/types";
 import type { RouteType } from "../../common/enums/route";
 import { metersBetween } from "../../common/utils/geo";
+import { almostMetaOf, minutesMetaOf } from "../enums/navigation";
+import type { RemainingDisplay } from "../types/navigation";
 
 const METERS_PER_KM: number = 1000;
 const SECONDS_PER_MINUTE: number = 60;
@@ -121,4 +123,17 @@ export function stepIndexAtProgress(stepIndexesOnPath: number[], pathProgressInd
     }
   }
   return stepIndex;
+}
+
+export function remainingDisplayOf(minutesLeft: number, distanceText: string): RemainingDisplay {
+  if (minutesLeft > 0) {
+    return { isAlmostThere: false, metaText: minutesMetaOf(distanceText) };
+  }
+  return { isAlmostThere: true, metaText: almostMetaOf(distanceText) };
+}
+
+const ARRIVAL_METERS: number = 30;
+
+export function isNearDestination(livePosition: LatLng, destination: LatLng): boolean {
+  return metersBetween(livePosition, destination) <= ARRIVAL_METERS;
 }

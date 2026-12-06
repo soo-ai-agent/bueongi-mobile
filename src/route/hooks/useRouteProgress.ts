@@ -4,10 +4,11 @@ import type { MapMarker } from "../../common/types/map";
 import { pathLengthMeters, remainingPath } from "../lib/pathGeometry";
 import { buildNavigationMarkers, pickSafetySpotMarkers } from "../lib/navigationMarkers";
 import {
-  computeRouteRemaining, guideToNextStep, remainingDistanceText, remainingMinutes, routeEtaMinutes,
-  stepIndexAtProgress, stepPathIndexes, sumSteps
+  computeRouteRemaining, guideToNextStep, remainingDisplayOf, remainingDistanceText, remainingMinutes,
+  routeEtaMinutes, stepIndexAtProgress, stepPathIndexes, sumSteps
 } from "../services/routeProgress";
 import type { RouteRemaining, StepGuide } from "../services/routeProgress";
+import type { RemainingDisplay } from "../types/navigation";
 import { useNavigationGps } from "./useNavigationGps";
 import type { NavigationGps } from "./useNavigationGps";
 import { useOffRouteReroute } from "./useOffRouteReroute";
@@ -27,7 +28,7 @@ export interface RouteProgress {
   remaining: RouteRemaining;
   initialEtaMinutes: number;
   minutesLeft: number;
-  distanceText: string;
+  remainingDisplay: RemainingDisplay;
   guide: StepGuide;
 }
 
@@ -103,11 +104,14 @@ export function useRouteProgress(
     [routeOrigin, destination, livePosition, safetySpotMarkers],
   );
 
+  const minutesLeft: number = remainingMinutes(remaining.timeSeconds, countdownMinutes);
+  const distanceText: string = remainingDistanceText(remaining.distanceMeters, routeOption.dist);
+
   return {
     routeOption, safetySpotMarkers, mapMarkers, hasRerouteFailed, livePosition, displayPath, routeTotal, remaining,
     initialEtaMinutes,
-    minutesLeft: remainingMinutes(remaining.timeSeconds, countdownMinutes),
-    distanceText: remainingDistanceText(remaining.distanceMeters, routeOption.dist),
+    minutesLeft,
+    remainingDisplay: remainingDisplayOf(minutesLeft, distanceText),
     guide: guideToNextStep(steps, currentStepIndex, livePosition),
   };
 }
