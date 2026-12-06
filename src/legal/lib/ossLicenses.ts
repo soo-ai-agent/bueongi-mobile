@@ -8,6 +8,7 @@ export interface OssLicense {
 export const OSS_LICENSES: OssLicense[] = [
   { name: "@expo-google-fonts/gowun-dodum", version: "0.4.1", license: "MIT AND OFL-1.1" },
   { name: "@expo-google-fonts/jua", version: "0.4.1", license: "MIT AND OFL-1.1" },
+  { name: "@expo/vector-icons", version: "15.1.1", license: "MIT" },
   { name: "@react-native-async-storage/async-storage", version: "2.2.0", license: "MIT" },
   { name: "@tanstack/react-query", version: "5.103.2", license: "MIT" },
   { name: "@react-navigation/native", version: "7.4.1", license: "MIT" },

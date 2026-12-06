@@ -6,3 +6,9 @@ process.env.EXPO_PUBLIC_KAKAO_JS_KEY = "test-kakao-key";
 jest.mock("@react-native-async-storage/async-storage", () =>
   require("@react-native-async-storage/async-storage/jest/async-storage-mock"),
 );
+
+// Ionicons 는 글꼴을 비동기로 불러온 뒤 상태를 바꾸므로, 테스트에서는 글리프 표만 남긴 빈 컴포넌트로 대체한다.
+jest.mock("@expo/vector-icons/Ionicons", () => {
+  const actual = jest.requireActual("@expo/vector-icons/Ionicons");
+  return { __esModule: true, default: Object.assign(() => null, { glyphMap: actual.default.glyphMap }) };
+});
