@@ -97,11 +97,15 @@ export interface FontSize {
   title: number;
   headline: number;
   display: number;
+  note: number;
+  large: number;
+  hero: number;
 }
 
 export const fontSize: FontSize = {
   tiny: 11, caption: 12, small: 13, body: 15, label: 16, button: 17, heading: 18, subtitle: 20, title: 22,
-  headline: 24, display: 26
+  headline: 24, display: 26,
+  note: 14, large: 28, hero: 30
 };
 
 export function spacing(step: number): number {

@@ -7,18 +7,15 @@ export interface OnboardingStep {
   totalSteps: number;
   isIntroStep: boolean;
   canGoBack: boolean;
-  hasPoints: boolean;
 }
 
 export function onboardingStepOf(step: number): OnboardingStep {
   const isIntroStep: boolean = step < INTRO_SLIDES.length;
-  const slide: IntroSlide = isIntroStep ? INTRO_SLIDES[step] : GUARDIAN_SLIDE;
 
   return {
-    slide,
+    slide: isIntroStep ? INTRO_SLIDES[step] : GUARDIAN_SLIDE,
     totalSteps: INTRO_SLIDES.length + GUARDIAN_STEP_COUNT,
     isIntroStep,
     canGoBack: step > 0,
-    hasPoints: slide.points.length > 0,
   };
 }

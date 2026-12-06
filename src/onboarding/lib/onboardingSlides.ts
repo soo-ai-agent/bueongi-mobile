@@ -1,74 +1,31 @@
-import { colors } from "../../common/lib/theme";
-
-export interface IntroPoint {
-  emoji: string;
-  color: string;
-  title: string;
-  text: string;
-}
+import { IconName } from "../../common/enums/icon";
 
 export interface IntroSlide {
-  emoji: string;
-  shouldShowOwlImage: boolean;
+  icon: IconName;
   title: string;
   description: string;
-  points: IntroPoint[];
 }
 
 export const INTRO_SLIDES: IntroSlide[] = [
   {
-    emoji: "🦉",
-    shouldShowOwlImage: true,
-    title: "늦은 밤 귀갓길,\n부엉이가 함께해요",
-    description: "가장 빠른 길보다,\n밝고 안전한 길로 안내해요.",
-    points: [],
+    icon: IconName.SAFEHOUSE,
+    title: "CCTV와 비상벨이 많은 길로",
+    description: "안심·큰길·빠른 길 세 경로를 걸리는 시간과 주변 안전시설 수로 비교해 골라요.",
   },
   {
-    emoji: "🛡️",
-    shouldShowOwlImage: false,
-    title: "안전한 길,\n이렇게 찾아요",
-    description: "믿을 수 있는 공공데이터로\n꼼꼼하게 따져 봐요.",
-    points: [
-      {
-        emoji: "📹",
-        color: colors.blue,
-        title: "길 주변을 살펴요",
-        text: "CCTV, 가로등 같은 안전시설이 얼마나 있는지 세어 봐요.",
-      },
-      {
-        emoji: "🚦",
-        color: colors.amber,
-        title: "여러 길을 비교해요",
-        text: "같은 기준으로 점수를 매겨 더 안심되는 길을 골라요.",
-      },
-      {
-        emoji: "✅",
-        color: colors.primary,
-        title: "이유까지 알려드려요",
-        text: "경로 카드에서 바로 확인할 수 있어요.",
-      },
-    ],
+    icon: IconName.NAVIGATE,
+    title: "부엉이가 집까지 같이 가요",
+    description: "길 주변 시설을 지도에 보여 주고, 위급하면 112를 바로 누를 수 있어요.",
   },
   {
-    emoji: "📍",
-    shouldShowOwlImage: false,
-    title: "보호자에게\n내 위치를 공유해요",
-    description: "어디쯤 가는지, 언제 도착하는지\n소중한 사람이 볼 수 있어요.",
-    points: [],
-  },
-  {
-    emoji: "🔔",
-    shouldShowOwlImage: false,
-    title: "위급할 땐\n버튼 하나로",
-    description: "112 신고도, 보호자 연락도\n망설임 없이 할 수 있어요.",
-    points: [],
+    icon: IconName.PEOPLE,
+    title: "보호자는 링크로 지켜봐요",
+    description: "앱 설치나 로그인 없이 내 위치와 남은 시간을 볼 수 있어요. 귀가 완료를 누르면 공유가 끝나요.",
   },
 ];
 
 export const GUARDIAN_SLIDE: IntroSlide = {
-  emoji: "🙋",
-  shouldShowOwlImage: false,
+  icon: IconName.PERSON,
   title: "보호자 한 명을 등록해 주세요",
-  description: "도착이 늦어질 때 번호를 찾을 필요 없이\n한 번에 알릴 수 있어요.",
-  points: [],
+  description: "도착이 늦어질 때 번호를 찾을 필요 없이 한 번에 알릴 수 있어요.",
 };

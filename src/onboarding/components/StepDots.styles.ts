@@ -1,11 +1,13 @@
 import { StyleSheet } from "react-native";
-import { colors, radius, spacing } from "../../common/lib/theme";
+import { colors, radius } from "../../common/lib/theme";
+
+const DOT_SIZE: number = 6;
+const ACTIVE_DOT_WIDTH: number = 20;
 
 export const styles = StyleSheet.create({
-  dots: { flexDirection: "row", gap: spacing(2) },
+  dots: { flexDirection: "row", gap: DOT_SIZE },
   dot: {
-    height: 8, width: 8, borderRadius: radius.full, backgroundColor: colors.textMuted
+    height: DOT_SIZE, width: DOT_SIZE, borderRadius: radius.full, backgroundColor: colors.panelSoft
   },
-  dotActive: { width: 24, backgroundColor: colors.blue },
-  dotPast: { backgroundColor: "rgba(96,165,250,0.4)" },
+  dotActive: { width: ACTIVE_DOT_WIDTH, backgroundColor: colors.primary },
 });

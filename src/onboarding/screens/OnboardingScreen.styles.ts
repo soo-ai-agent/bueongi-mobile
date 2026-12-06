@@ -1,42 +1,52 @@
 import { StyleSheet } from "react-native";
-import { colors, radius, spacing } from "../../common/lib/theme";
+import { colors, fontSize, radius, spacing, TOUCH_TARGET } from "../../common/lib/theme";
+
+const HERO_HALO_SIZE: number = 240;
+const HERO_CIRCLE_SIZE: number = 128;
+const GUARDIAN_CIRCLE_SIZE: number = 64;
+const DESCRIPTION_MIN_HEIGHT: number = 45;
+
+export const HERO_ICON_SIZE: number = 60;
+export const GUARDIAN_ICON_SIZE: number = 30;
+export const BACK_ICON_SIZE: number = 24;
 
 export const styles = StyleSheet.create({
   root: {
-    flex: 1, backgroundColor: colors.bgElevated, paddingHorizontal: spacing(6)
-  },
-  body: { flex: 1 },
-  backButton: {
-    position: "absolute", top: spacing(8), left: spacing(3), zIndex: 10, padding: spacing(2)
-  },
-  backText: {
-    color: colors.textDim, fontSize: 34, lineHeight: 34, fontWeight: "600"
-  },
-  skipButton: {
-    position: "absolute", top: spacing(9), right: spacing(4), zIndex: 10, padding: spacing(1)
-  },
-  skipText: { color: colors.textDim, fontSize: 14, fontWeight: "500" },
-  scrollContent: {
-    flexGrow: 1, alignItems: "center", justifyContent: "center", paddingTop: spacing(20),
+    flex: 1, backgroundColor: colors.bg, paddingHorizontal: spacing(5), paddingTop: spacing(3),
     paddingBottom: spacing(6)
   },
+  topBar: {
+    height: TOUCH_TARGET, flexDirection: "row", alignItems: "center", justifyContent: "space-between"
+  },
+  backButton: {
+    width: TOUCH_TARGET, height: TOUCH_TARGET, alignItems: "center", justifyContent: "center"
+  },
+  backSpacer: { width: TOUCH_TARGET },
+  skipButton: { height: TOUCH_TARGET, paddingHorizontal: spacing(2), justifyContent: "center" },
+  skipText: { color: colors.textDim, fontSize: fontSize.body, fontWeight: "600" },
+  body: { flex: 1 },
+  scrollContent: { flexGrow: 1 },
+  hero: {
+    flex: 1, minHeight: HERO_HALO_SIZE, alignItems: "center", justifyContent: "center"
+  },
+  heroHalo: {
+    width: HERO_HALO_SIZE, height: HERO_HALO_SIZE, borderRadius: radius.full, backgroundColor: colors.sheet,
+    alignItems: "center", justifyContent: "center"
+  },
   heroCircle: {
-    padding: spacing(6), borderRadius: radius.full, backgroundColor: colors.panel, borderWidth: 1,
-    borderColor: colors.panelSoft, marginBottom: spacing(8)
+    width: HERO_CIRCLE_SIZE, height: HERO_CIRCLE_SIZE, borderRadius: radius.full, backgroundColor: colors.panel,
+    alignItems: "center", justifyContent: "center"
   },
-  heroCircleCompact: { padding: spacing(4), marginBottom: spacing(5) },
-  heroEmoji: { fontSize: 56, textAlign: "center" },
-  heroOwl: { width: 72, height: 72 },
+  guardianCircle: {
+    width: GUARDIAN_CIRCLE_SIZE, height: GUARDIAN_CIRCLE_SIZE, borderRadius: radius.full,
+    backgroundColor: colors.bgElevated, alignItems: "center", justifyContent: "center", marginTop: spacing(7)
+  },
+  textBlock: { gap: 10, paddingTop: spacing(5), paddingBottom: spacing(6) },
   title: {
-    color: colors.text, fontSize: 24, fontWeight: "800", textAlign: "center", lineHeight: 30,
-    marginBottom: spacing(4)
+    color: colors.text, fontSize: fontSize.display, lineHeight: 35, fontWeight: "700", letterSpacing: -0.5
   },
-  description: { color: colors.textSoft, fontSize: 17, textAlign: "center", lineHeight: 26 },
-  footer: {
-    alignItems: "center", gap: spacing(6), paddingTop: spacing(4), paddingBottom: spacing(4)
+  description: {
+    color: colors.textDim, fontSize: fontSize.body, lineHeight: 22, minHeight: DESCRIPTION_MIN_HEIGHT
   },
-  footerActions: { width: "100%", alignItems: "center", gap: spacing(3) },
-  textLink: {
-    color: colors.textDim, fontSize: 14, fontWeight: "500", paddingVertical: spacing(1)
-  },
+  footer: { gap: spacing(2) },
 });

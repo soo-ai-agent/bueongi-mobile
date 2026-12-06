@@ -1,6 +1,6 @@
 export enum SplashLabel {
-  TITLE = "부엉이",
-  DESCRIPTION = "늦은 밤에도 안심할 수 있도록\n밝고 안전한 귀갓길을 안내해요",
+  TITLE = "부엉이 안심귀가",
+  DESCRIPTION = "밤길, 부엉이가 같이 걸어요",
 }
 
 export enum StartupMessages {

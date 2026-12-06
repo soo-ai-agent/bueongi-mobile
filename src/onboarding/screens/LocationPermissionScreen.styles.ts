@@ -1,30 +1,42 @@
 import { StyleSheet } from "react-native";
-import { colors, radius, spacing } from "../../common/lib/theme";
+import { colors, fontSize, radius, spacing } from "../../common/lib/theme";
+
+const HERO_CIRCLE_SIZE: number = 64;
+const USE_CIRCLE_SIZE: number = 36;
+
+export const HERO_ICON_SIZE: number = 30;
+export const USE_ICON_SIZE: number = 20;
 
 export const styles = StyleSheet.create({
   root: {
-    flex: 1, backgroundColor: colors.bgElevated, paddingHorizontal: spacing(6)
+    flex: 1, backgroundColor: colors.bg, paddingHorizontal: spacing(5), paddingTop: spacing(10),
+    paddingBottom: spacing(6), gap: spacing(6)
   },
-  content: {
-    flex: 1, alignItems: "center", justifyContent: "center"
-  },
+  header: { gap: 14 },
   heroCircle: {
-    padding: spacing(6), borderRadius: radius.full, backgroundColor: colors.panel, borderWidth: 1,
-    borderColor: colors.panelSoft, marginBottom: spacing(8)
+    width: HERO_CIRCLE_SIZE, height: HERO_CIRCLE_SIZE, borderRadius: radius.full, backgroundColor: colors.bgElevated,
+    alignItems: "center", justifyContent: "center"
   },
-  heroEmoji: { fontSize: 56, textAlign: "center" },
   title: {
-    color: colors.text, fontSize: 24, fontWeight: "800", textAlign: "center", lineHeight: 30,
-    marginBottom: spacing(4)
+    color: colors.text, fontSize: fontSize.large, lineHeight: 38, fontWeight: "700", letterSpacing: -0.5
   },
-  description: { color: colors.textSoft, fontSize: 17, textAlign: "center", lineHeight: 26 },
-  settingsHint: {
-    marginTop: spacing(6), color: colors.textDim, fontSize: 14, lineHeight: 20, textAlign: "center"
+  description: { color: colors.textDim, fontSize: fontSize.label, lineHeight: 24 },
+  card: {
+    gap: 14, paddingVertical: 18, paddingHorizontal: spacing(4), backgroundColor: colors.bgElevated,
+    borderRadius: radius.lg
   },
-  footer: {
-    alignItems: "center", gap: spacing(3), paddingTop: spacing(4), paddingBottom: spacing(4)
+  use: { flexDirection: "row", alignItems: "flex-start", gap: spacing(3) },
+  useCircle: {
+    width: USE_CIRCLE_SIZE, height: USE_CIRCLE_SIZE, borderRadius: radius.full, backgroundColor: colors.panel,
+    alignItems: "center", justifyContent: "center"
   },
-  textLink: {
-    color: colors.textDim, fontSize: 14, fontWeight: "500", paddingVertical: spacing(1)
+  useTexts: { flex: 1 },
+  useTitle: { color: colors.text, fontSize: fontSize.label, lineHeight: 24, fontWeight: "600" },
+  useText: { color: colors.textDim, fontSize: fontSize.note, lineHeight: 21 },
+  footnote: {
+    color: colors.textDim, fontSize: fontSize.small, lineHeight: 20, borderTopWidth: 1,
+    borderTopColor: colors.border, paddingTop: spacing(3)
   },
+  settingsHint: { color: colors.amberLight, fontSize: fontSize.note, lineHeight: 21 },
+  footer: { marginTop: "auto", gap: spacing(2) },
 });

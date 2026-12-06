@@ -1,24 +1,28 @@
 import { StyleSheet } from "react-native";
-import { colors } from "../../common/lib/theme";
+import { colors, fontSize, radius, spacing } from "../../common/lib/theme";
+
+const OWL_CIRCLE_SIZE: number = 232;
+const OWL_SIZE: number = 160;
 
 export const styles = StyleSheet.create({
   container: {
     flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.bg
   },
-  logo: {
-    width: 110, height: 110,
+  owlCircle: {
+    width: OWL_CIRCLE_SIZE, height: OWL_CIRCLE_SIZE, borderRadius: radius.full, backgroundColor: colors.bgElevated,
+    alignItems: "center", justifyContent: "center"
   },
+  owl: { width: OWL_SIZE, height: OWL_SIZE },
+  textBlock: { marginTop: spacing(5), alignItems: "center", gap: 6 },
   title: {
-    marginTop: 20, color: colors.text, fontSize: 34, fontWeight: "800", letterSpacing: 1
+    color: colors.text, fontSize: fontSize.hero, lineHeight: 40, fontWeight: "800", letterSpacing: -0.6
   },
-  titleFont: { fontFamily: "Jua_400Regular", fontWeight: "normal", letterSpacing: 2 },
+  titleFont: { fontFamily: "Jua_400Regular", fontWeight: "normal", letterSpacing: 0 },
   description: {
-    marginTop: 14, color: colors.textDim, fontSize: 15, fontWeight: "400", lineHeight: 24,
-    letterSpacing: 0.2, textAlign: "center"
+    color: colors.textDim, fontSize: fontSize.label, lineHeight: 24, textAlign: "center"
   },
-  descriptionFont: { fontFamily: "GowunDodum_400Regular", letterSpacing: 0.4 },
+  descriptionFont: { fontFamily: "GowunDodum_400Regular" },
   version: {
-    position: "absolute", bottom: 48, color: colors.textMuted, fontSize: 12, fontWeight: "500",
-    letterSpacing: 0.4
+    position: "absolute", bottom: spacing(12), color: colors.textMuted, fontSize: fontSize.caption, fontWeight: "500"
   },
 });

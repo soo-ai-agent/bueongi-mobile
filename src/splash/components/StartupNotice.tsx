@@ -5,7 +5,7 @@ import { styles } from "./StartupNotice.styles";
 interface Props {
   title: string;
   body: string;
-  children?: ReactNode;
+  children: ReactNode;
 }
 
 export function StartupNotice({ title, body, children }: Props): ReactElement {
@@ -13,7 +13,7 @@ export function StartupNotice({ title, body, children }: Props): ReactElement {
     <View style={styles.container}>
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.body}>{body}</Text>
-      {children}
+      <View style={styles.actions}>{children}</View>
     </View>
   );
 }

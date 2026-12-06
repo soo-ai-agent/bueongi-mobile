@@ -1,10 +1,29 @@
 import type { ReactElement } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { PrimaryButton } from "../components/PrimaryButton";
+import { Button } from "../../common/components/Button";
+import { Icon } from "../../common/components/Icon";
+import { ButtonVariant } from "../../common/enums/button";
+import { IconName } from "../../common/enums/icon";
+import { colors } from "../../common/lib/theme";
 import { LocationPermissionLabel } from "../enums/locationPermission";
 import { useLocationPermission, type LocationPermission } from "../hooks/useLocationPermission";
-import { styles } from "./LocationPermissionScreen.styles";
+import { LOCATION_USES } from "../lib/locationUses";
+import { HERO_ICON_SIZE, USE_ICON_SIZE, styles } from "./LocationPermissionScreen.styles";
+
+const HERO_ICON: ReactElement = <Icon name={IconName.NAVIGATE} size={HERO_ICON_SIZE} color={colors.primary} />;
+
+const USE_ROWS: ReactElement[] = LOCATION_USES.map((use) => (
+  <View key={use.title} style={styles.use}>
+    <View style={styles.useCircle}>
+      <Icon name={use.icon} size={USE_ICON_SIZE} color={colors.primary} />
+    </View>
+    <View style={styles.useTexts}>
+      <Text style={styles.useTitle}>{use.title}</Text>
+      <Text style={styles.useText}>{use.text}</Text>
+    </View>
+  </View>
+));
 
 export function LocationPermissionScreen({ onDone }: { onDone: () => void }): ReactElement {
   const { buttonLabel, isButtonDisabled, settingsHint, pressButton }: LocationPermission =
@@ -12,20 +31,22 @@ export function LocationPermissionScreen({ onDone }: { onDone: () => void }): Re
 
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
-      <View style={styles.content}>
-        <View style={styles.heroCircle}>
-          <Text style={styles.heroEmoji}>{LocationPermissionLabel.EMOJI}</Text>
-        </View>
+      <View style={styles.header}>
+        <View style={styles.heroCircle}>{HERO_ICON}</View>
         <Text style={styles.title}>{LocationPermissionLabel.TITLE}</Text>
         <Text style={styles.description}>{LocationPermissionLabel.DESCRIPTION}</Text>
-        {settingsHint !== "" && <Text style={styles.settingsHint}>{settingsHint}</Text>}
       </View>
 
+      <View style={styles.card}>
+        {USE_ROWS}
+        <Text style={styles.footnote}>{LocationPermissionLabel.FOOTNOTE}</Text>
+      </View>
+
+      {settingsHint !== "" ? <Text style={styles.settingsHint}>{settingsHint}</Text> : null}
+
       <View style={styles.footer}>
-        <PrimaryButton label={buttonLabel} onPress={pressButton} isDisabled={isButtonDisabled} />
-        <Pressable onPress={onDone} accessibilityRole="button">
-          <Text style={styles.textLink}>{LocationPermissionLabel.LATER}</Text>
-        </Pressable>
+        <Button label={buttonLabel} onPress={pressButton} disabled={isButtonDisabled} />
+        <Button label={LocationPermissionLabel.LATER} variant={ButtonVariant.TEXT} onPress={onDone} />
       </View>
     </SafeAreaView>
   );
