@@ -21,7 +21,7 @@ export function GuardianFormFields({
       <TextInput
         autoFocus={shouldFocusName}
         placeholder={GuardianLabel.NAME_PLACEHOLDER}
-        placeholderTextColor={colors.textMuted}
+        placeholderTextColor={colors.textDim}
         value={guardianName}
         onChangeText={onChangeName}
         maxLength={GUARDIAN_NAME_MAX_LENGTH}
@@ -29,7 +29,7 @@ export function GuardianFormFields({
       />
       <TextInput
         placeholder={GuardianLabel.PHONE_PLACEHOLDER}
-        placeholderTextColor={colors.textMuted}
+        placeholderTextColor={colors.textDim}
         value={guardianPhone}
         onChangeText={onChangePhone}
         keyboardType="phone-pad"

@@ -6,6 +6,10 @@ import {
 } from "./kakaoMapMarkers";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 
+const MAP_SHADOW: string = colors.mapShadow;
+const CLOSE_GLYPH: string = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"'
+  + ' stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
 export function buildKakaoMapHtml(jsKey: string): string {
   return `<!DOCTYPE html>
 <html>
@@ -18,24 +22,27 @@ export function buildKakaoMapHtml(jsKey: string): string {
     #map{position:absolute;top:50%;left:50%;width:150vmax;height:150vmax;transform:translate(-50%,-50%);
       background:${colors.bg};transform-origin:center center;transition:transform .6s ease-out;}
 
-    #poi-card{display:none;position:absolute;z-index:100;top:12px;left:12px;right:12px;padding:14px 16px;
-      background:rgba(30,41,59,.97);border:1px solid #475569;border-radius:16px;
-      box-shadow:0 8px 24px rgba(0,0,0,.35);color:#f8fafc;}
+    #poi-card{display:none;position:absolute;z-index:100;top:12px;left:12px;right:12px;padding:16px;
+      box-sizing:border-box;background:${colors.sheet};border-radius:20px;
+      box-shadow:0 8px 24px ${MAP_SHADOW};color:${colors.text};}
     #poi-card.visible{display:flex;gap:12px;align-items:flex-start;}
-    #poi-dot{width:12px;height:12px;border-radius:9999px;margin-top:5px;flex:none;}
+    #poi-dot{display:flex;align-items:center;justify-content:center;width:48px;height:48px;box-sizing:border-box;
+      border-radius:9999px;flex:none;background:${colors.markerFill};border:3px solid ${colors.outline};}
     #poi-content{min-width:0;flex:1;}
-    #poi-label{font-size:11px;font-weight:800;letter-spacing:.03em;}
-    #poi-name{font-size:15px;font-weight:800;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-    #poi-purpose{display:none;font-size:12px;font-weight:700;color:#e2e8f0;margin-top:3px;}
-    #poi-address,#poi-hint{font-size:11px;line-height:1.45;color:#cbd5e1;margin-top:5px;}
-    #poi-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;}
-    .poi-chip{font-size:11px;font-weight:700;border-radius:6px;padding:3px 6px;background:rgba(71,85,105,.8);}
-    #poi-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
-    .poi-action{display:none;align-items:center;padding:6px 10px;border-radius:8px;font-size:12px;font-weight:800;}
-    #poi-phone{background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.35);color:#93c5fd;}
-    #poi-map-link{background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.4);color:#6ee7b7;}
-    #poi-close{width:28px;height:28px;border:0;border-radius:9999px;background:transparent;color:#94a3b8;
-      font-size:20px;line-height:24px;}
+    #poi-label{font-size:18px;line-height:1.35;font-weight:700;}
+    #poi-name{font-size:13px;color:${colors.textDim};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    #poi-purpose{display:none;font-size:14px;font-weight:600;color:${colors.text};margin-top:8px;}
+    #poi-address{font-size:14px;line-height:1.5;color:${colors.textDim};margin-top:4px;}
+    #poi-hint{font-size:15px;line-height:1.5;color:${colors.textLight};margin-top:10px;}
+    #poi-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+    .poi-chip{font-size:13px;font-weight:600;border-radius:9999px;padding:4px 10px;background:${colors.panel};}
+    #poi-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+    .poi-action{display:none;align-items:center;justify-content:center;height:44px;padding:0 16px;box-sizing:border-box;
+      border-radius:16px;font-size:15px;font-weight:700;font-family:inherit;}
+    #poi-phone{background:transparent;border:1.5px solid ${colors.outline};color:${colors.text};}
+    #poi-map-link{background:${colors.primary};border:0;color:${colors.primaryInk};}
+    #poi-close{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;margin:-8px;
+      padding:0;border:0;border-radius:12px;background:transparent;color:${colors.textDim};}
 
     @keyframes owl-float{0%,100%{transform:translateY(0) rotate(-3deg);}50%{transform:translateY(-6px) rotate(3deg);}}
     @keyframes owl-fly{0%,100%{transform:translateY(0) rotate(-2deg);}50%{transform:translateY(-10px) rotate(2deg);}}
@@ -50,7 +57,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
     .owl-wrap{position:relative;width:56px;height:62px;}
     .owl-fly{position:absolute;top:0;left:0;width:56px;height:56px;animation:owl-float 2.2s ease-in-out infinite;}
     .owl-shadow{position:absolute;bottom:2px;left:14px;width:28px;height:6px;border-radius:9999px;
-      background:#0b1220;filter:blur(2px);animation:owl-shadow 2.2s ease-in-out infinite;}
+      background:${colors.shadow};filter:blur(2px);animation:owl-shadow 2.2s ease-in-out infinite;}
     .owl-wing{display:none;position:absolute;top:22px;width:24px;height:16px;box-sizing:border-box;
       background:#6e4f44;border:2px solid #5a3d34;}
     .owl-wing-l{left:-12px;border-radius:100% 30% 85% 25%/95% 35% 80% 30%;transform-origin:100% 50%;
@@ -62,22 +69,23 @@ export function buildKakaoMapHtml(jsKey: string): string {
     .owl-wrap.moving .owl-bubble{animation:owl-bubble-fly 1s ease-in-out infinite;}
     .owl-dir{position:absolute;left:50%;top:28px;width:0;height:0;transform-origin:0 0;transition:transform .5s ease-out;}
     .owl-dir-arrow{position:absolute;left:-8px;top:-38px;width:0;height:0;
-      border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:13px solid rgba(255,255,255,.92);
-      filter:drop-shadow(0 1px 2px rgba(15,23,42,.35));}
+      border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:13px solid ${colors.text};
+      filter:drop-shadow(0 1px 2px ${MAP_SHADOW});}
     .owl-dir-arrow:after{content:"";position:absolute;left:-5px;top:3px;width:0;height:0;
-      border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:8px solid #10b981;}
+      border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:8px solid ${colors.primary};}
     .owl-body{position:absolute;inset:0;transform-origin:50% 45%;transition:transform .6s ease-out;}
     .path-arrow{width:0;height:0;border-left:3px solid transparent;border-right:3px solid transparent;
-      border-bottom:7px solid #ffffff;}
+      border-bottom:7px solid ${colors.mapBase};}
 
     .owl-bubble{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);
       width:max-content;max-width:280px;padding:12px 16px;text-align:center;
-      background:rgba(15,23,42,.95);border:1px solid rgba(16,185,129,.5);border-radius:14px;
-      box-shadow:0 6px 16px rgba(0,0,0,.35);color:#f8fafc;font-size:15px;line-height:1.45;
+      background:${colors.mapSurface};border:1px solid ${colors.primaryBorder};border-radius:16px;
+      box-shadow:0 6px 18px ${MAP_SHADOW};color:${colors.text};font-size:15px;line-height:1.45;
       animation:owl-bubble-float 2.2s ease-in-out infinite;}
-    .owl-bubble b{display:block;font-size:16px;font-weight:800;margin-bottom:2px;}
+    .owl-bubble b{display:block;font-size:16px;font-weight:700;margin-bottom:2px;}
     .owl-bubble:after{content:"";position:absolute;left:50%;top:100%;width:0;height:0;margin-left:-6px;
-      border-left:6px solid transparent;border-right:6px solid transparent;border-top:7px solid rgba(16,185,129,.5);}
+      border-left:6px solid transparent;border-right:6px solid transparent;
+      border-top:7px solid ${colors.primaryBorder};}
   </style>
 </head>
 <body>
@@ -96,7 +104,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
         <button id="poi-map-link" class="poi-action" type="button">카카오맵에서 보기</button>
       </div>
     </div>
-    <button id="poi-close" type="button" aria-label="정보 닫기">×</button>
+    <button id="poi-close" type="button" aria-label="정보 닫기">${CLOSE_GLYPH}</button>
   </div>
   <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=${jsKey}&autoload=false" onerror="window.__sdkLoadFailed = true"></script>
   <script>
@@ -150,11 +158,11 @@ export function buildKakaoMapHtml(jsKey: string): string {
         && marker.type !== '${MapMarkerType.CURRENT_LOCATION}';
     }
 
-    function labelPin(text, bg) {
-      return '<div style="transform:translate(-50%,calc(-100% + 6px));display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))">'
-        + '<div style="background:' + bg + ';color:#fff;font-size:12px;font-weight:800;letter-spacing:.04em;padding:4px 11px;border-radius:9999px;white-space:nowrap">' + text + '</div>'
+    function labelPin(text, bg, ink) {
+      return '<div style="transform:translate(-50%,calc(-100% + 6px));display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 2px 4px ${MAP_SHADOW})">'
+        + '<div style="background:' + bg + ';color:' + ink + ';font-size:12px;font-weight:700;padding:4px 11px;border-radius:9999px;white-space:nowrap">' + text + '</div>'
         + '<div style="width:2px;height:7px;background:' + bg + '"></div>'
-        + '<div style="width:8px;height:8px;border-radius:9999px;background:#fff;border:2.5px solid ' + bg + '"></div>'
+        + '<div style="width:8px;height:8px;border-radius:9999px;background:${colors.markerFill};border:2.5px solid ' + bg + '"></div>'
         + '</div>';
     }
 
@@ -169,17 +177,17 @@ export function buildKakaoMapHtml(jsKey: string): string {
           + '</div></div>';
       }
       if (type === '${MapMarkerType.START}') {
-        return labelPin('출발', '#10b981');
+        return labelPin('출발', BORDER[type], '${colors.text}');
       }
       if (type === '${MapMarkerType.END}') {
-        return labelPin('도착', '#3b82f6');
+        return labelPin('도착', BORDER[type], '${colors.primaryInk}');
       }
-      var color = BORDER[type] || '#475569';
+      var color = BORDER[type] || '${colors.outline}';
       var glyph = GLYPH[type];
       if (!glyph) {
-        return '<div style="width:18px;height:18px;border-radius:9999px;background:#e2e8f0;border:3px solid ' + color + ';box-shadow:0 1px 4px rgba(0,0,0,.4);transform:translate(-50%,-50%)"></div>';
+        return '<div style="width:18px;height:18px;box-sizing:border-box;border-radius:9999px;background:${colors.markerFill};border:3px solid ' + color + ';box-shadow:0 2px 6px ${MAP_SHADOW};transform:translate(-50%,-50%)"></div>';
       }
-      return '<div style="display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:9999px;background:#475569;border:2px solid ' + color + ';box-shadow:0 1px 4px rgba(0,0,0,.4);transform:translate(-50%,-50%)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="' + color + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + glyph + '</svg></div>';
+      return '<div style="display:flex;align-items:center;justify-content:center;width:30px;height:30px;box-sizing:border-box;border-radius:9999px;background:${colors.markerFill};border:3px solid ' + color + ';box-shadow:0 2px 6px ${MAP_SHADOW};transform:translate(-50%,-50%)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="${colors.primaryDeep}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + glyph + '</svg></div>';
     }
 
     function syncMeMarker(marker, payload) {
@@ -260,11 +268,11 @@ export function buildKakaoMapHtml(jsKey: string): string {
 
     function showPopup(marker) {
       selectedMarkerKey = markerKey(marker);
-      var color = BORDER[marker.type] || '#94a3b8';
-      document.getElementById('poi-dot').style.backgroundColor = color;
-      var label = document.getElementById('poi-label');
-      label.textContent = LABEL[marker.type] || marker.type;
-      label.style.color = color;
+      var dot = document.getElementById('poi-dot');
+      dot.style.borderColor = BORDER[marker.type] || '${colors.outline}';
+      dot.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="${colors.primaryDeep}"'
+        + ' stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (GLYPH[marker.type] || '') + '</svg>';
+      document.getElementById('poi-label').textContent = LABEL[marker.type] || marker.type;
       var poiName = marker.name.trim();
       document.getElementById('poi-name').textContent = poiName || '관리기관 정보 없음';
       var address = document.getElementById('poi-address');
