@@ -6,6 +6,7 @@ import { IntroPoints } from "../components/IntroPoints";
 import { OnboardingGuardianForm } from "../components/OnboardingGuardianForm";
 import { PrimaryButton } from "../components/PrimaryButton";
 import { StepDots } from "../components/StepDots";
+import { OnboardingLabel } from "../enums/onboardingLabel";
 import { useOnboarding, type Onboarding } from "../hooks/useOnboarding";
 import { styles } from "./OnboardingScreen.styles";
 
@@ -14,7 +15,8 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }): Re
     step,
     slide,
     isIntroStep,
-    shouldShowOwlImage,
+    canGoBack,
+    hasPoints,
     guardianName,
     guardianPhone,
     changeGuardianName,
@@ -27,28 +29,28 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }): Re
 
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
-      {step > 0 && (
+      {canGoBack && (
         <Pressable
           onPress={goBack}
           accessibilityRole="button"
-          accessibilityLabel="이전 단계"
+          accessibilityLabel={OnboardingLabel.BACK}
           style={styles.backButton}
         >
-          <Text style={styles.backText}>‹</Text>
+          <Text style={styles.backText}>{OnboardingLabel.BACK_ICON}</Text>
         </Pressable>
       )}
       <Pressable
         onPress={completeOnboarding}
         accessibilityRole="button"
-        accessibilityLabel="건너뛰기"
+        accessibilityLabel={OnboardingLabel.SKIP}
         style={styles.skipButton}
       >
-        <Text style={styles.skipText}>건너뛰기</Text>
+        <Text style={styles.skipText}>{OnboardingLabel.SKIP}</Text>
       </Pressable>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        <View style={[styles.heroCircle, slide.points.length > 0 && styles.heroCircleCompact]}>
-          {shouldShowOwlImage ? (
+        <View style={[styles.heroCircle, hasPoints && styles.heroCircleCompact]}>
+          {slide.shouldShowOwlImage ? (
             <Image source={{ uri: OWL_STATIC_DATA_URI }} style={styles.heroOwl} />
           ) : (
             <Text style={styles.heroEmoji}>{slide.emoji}</Text>
@@ -57,7 +59,7 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }): Re
         <Text style={styles.title}>{slide.title}</Text>
         <Text style={styles.description}>{slide.description}</Text>
 
-        {slide.points.length > 0 && <IntroPoints points={slide.points} />}
+        {hasPoints && <IntroPoints points={slide.points} />}
 
         {!isIntroStep && (
           <OnboardingGuardianForm
@@ -72,13 +74,13 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }): Re
       <View style={styles.footer}>
         <StepDots step={step} />
 
-        {isIntroStep && <PrimaryButton label="다음  ›" onPress={goNextIntro} />}
+        {isIntroStep && <PrimaryButton label={OnboardingLabel.NEXT} onPress={goNextIntro} />}
 
         {!isIntroStep && (
           <View style={styles.footerActions}>
-            <PrimaryButton label="등록하고 시작하기" onPress={registerGuardian} />
+            <PrimaryButton label={OnboardingLabel.REGISTER_AND_START} onPress={registerGuardian} />
             <Pressable onPress={completeOnboarding} accessibilityRole="button">
-              <Text style={styles.textLink}>건너뛰고 시작하기</Text>
+              <Text style={styles.textLink}>{OnboardingLabel.SKIP_AND_START}</Text>
             </Pressable>
           </View>
         )}
