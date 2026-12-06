@@ -20,8 +20,8 @@ import { useMarkerCard } from "../hooks/useMarkerCard";
 import type { MarkerCard } from "../hooks/useMarkerCard";
 import { useOriginRequest } from "../hooks/useOriginRequest";
 import type { OriginRequest } from "../hooks/useOriginRequest";
-import { useRouteComparisonActions } from "../hooks/useRouteComparisonActions";
-import type { RouteComparisonActions } from "../hooks/useRouteComparisonActions";
+import { useRouteComparisonNavigation } from "../hooks/useRouteComparisonNavigation";
+import type { RouteComparisonNavigation } from "../hooks/useRouteComparisonNavigation";
 import { useRoutePreview } from "../hooks/useRoutePreview";
 import type { RoutePreview } from "../hooks/useRoutePreview";
 import { useSafeRoutes } from "../hooks/useSafeRoutes";
@@ -53,12 +53,8 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
     originState,
     userLocation,
   );
-  const { selectRoute, searchDestination, changeDestination, pickOrigin }: RouteComparisonActions =
-    useRouteComparisonActions({
-      originState, destination, commitRecent, clearSelected,
-      onRouteSelected: (selected) => navigation.navigate("RouteDetail", selected),
-      goToPlaceSearch: (params) => navigation.navigate("PlaceSearch", params),
-    });
+  const { selectRoute, searchDestination, changeDestination, pickOrigin }: RouteComparisonNavigation =
+    useRouteComparisonNavigation({ originState, destination, commitRecent, clearSelected });
 
   if (!destination.isSelected) {
     return (
