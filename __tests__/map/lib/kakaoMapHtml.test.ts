@@ -5,7 +5,7 @@ import { buildKakaoMapHtml } from "../../../src/map/lib/kakaoMapHtml";
 import { MapMarkerType } from "../../../src/common/enums/map";
 import { positionMarker } from "../../../src/common/lib/mapMarker";
 import { parseMapMessage } from "../../../src/map/lib/mapWebViewMessage";
-import { MapWebViewMessageType } from "../../../src/map/enums/map";
+import { MapWebViewMessageType, MarkerCardLabel } from "../../../src/map/enums/map";
 import type { MapRenderPayload, MapWebViewMessage } from "../../../src/map/types/map";
 import type { MapMarker } from "../../../src/common/types/map";
 import type { LatLng } from "../../../src/common/types/types";
@@ -154,7 +154,8 @@ const HERE: LatLng = { lat: 37.4981, lng: 127.0276 };
 function payloadWithMe(overrides: Partial<MapRenderPayload> = {}): MapRenderPayload {
   return {
     center: HERE, level: 3, isCurrentLocationMoving: true, shouldShowHeadingIndicator: true, path: [],
-    markerCardTopInset: 0, fitPathBottomInset: 0, currentLocationBubbleTitle: "", currentLocationBubbleText: "",
+    markerCardTopInset: 0, markerCardBottomInset: 0, isMarkerCardDocked: false, fitPathBottomInset: 0,
+    currentLocationBubbleTitle: "", currentLocationBubbleText: "",
     markers: [positionMarker(MapMarkerType.CURRENT_LOCATION, HERE)],
     ...overrides,
   };
@@ -289,7 +290,7 @@ describe("경로 선", () => {
   it("화살표가 선보다 좁다 — 선 밖으로 삐져나오면 안 된다", () => {
     const html: string = buildKakaoMapHtml("test-key");
     const halfWidth: number = Number(/\.path-arrow\{[^}]*border-left:(\d+)px/.exec(html)?.[1]);
-    const strokes: number[] = [...html.matchAll(/strokeWeight: (\d+)/g)].map((m) => Number(m[1]));
+    const strokes: number[] = [...html.matchAll(/drawLine\(ahead, (\d+)/g)].map((m) => Number(m[1]));
 
     expect(halfWidth * 2).toBeLessThan(Math.max(...strokes));
   });
@@ -456,69 +457,134 @@ describe("경로 전체 보기", () => {
   });
 });
 
-describe("안심시설 팝업", () => {
-  const SAFEHOUSE: MapMarker = {
-    type: MapMarkerType.SAFEHOUSE, lat: 37.4982, lng: 127.0277, name: "GS25 강남점", purpose: "", cameraCount: 0,
+describe("경로 위 진행", () => {
+  const STRAIGHT: LatLng[] = [
+    { lat: 37.4990, lng: 127.0280 }, { lat: 37.5010, lng: 127.0280 }, { lat: 37.5030, lng: 127.0280 }
+  ];
+  const HALFWAY: LatLng = { lat: 37.5010, lng: 127.0280 };
+
+  it("지나온 길은 점선으로, 남은 길은 테두리 선과 노란 선으로 그린다", () => {
+    window.__update(payloadWithMe({
+      path: STRAIGHT, markers: [positionMarker(MapMarkerType.CURRENT_LOCATION, HALFWAY)],
+    }));
+
+    expect(polylines.filter((line) => line.strokeStyle === "shortdot")).toHaveLength(1);
+    expect(polylines.filter((line) => line.strokeStyle === "solid")).toHaveLength(2);
+    expect(polylines.filter((line) => line.strokeStyle === "shortdash")).toHaveLength(0);
+  });
+
+  it("출발점에 서 있으면 지나온 길을 그리지 않는다", () => {
+    window.__update(payloadWithMe({
+      path: STRAIGHT, markers: [positionMarker(MapMarkerType.CURRENT_LOCATION, STRAIGHT[0])],
+    }));
+
+    expect(polylines.filter((line) => line.strokeStyle === "shortdot")).toHaveLength(0);
+  });
+});
+
+describe("지도 바탕", () => {
+  it("타일 그림에만 어둡게 하는 필터를 건다 — 마커와 부엉이는 제 색으로 보여야 한다", () => {
+    const html: string = buildKakaoMapHtml("test-key");
+
+    expect(html).toContain('#map img[src*="daumcdn"]:not([src*="mapjsapi"]){filter:');
+    expect(html).not.toMatch(/#map\{[^}]*filter:/);
+  });
+});
+
+describe("안심시설 카드", () => {
+  const STORE: MapMarker = {
+    type: MapMarkerType.STORE, lat: 37.4990, lng: 127.0276, name: "GS25 강남점", purpose: "", cameraCount: 0,
     address: "서울특별시 강남구 테헤란로 1", phone: "02-123-4567",
   };
+  const CCTV: MapMarker = {
+    ...positionMarker(MapMarkerType.CCTV, { lat: 37.4990, lng: 127.0276 }), name: "강남구청",
+  };
+  const ME: MapMarker = positionMarker(MapMarkerType.CURRENT_LOCATION, HERE);
 
-  function lastOpenedLinkUrl(): string {
-    const message: MapWebViewMessage = parseMapMessage(posted[posted.length - 1]);
-    if (message.type !== MapWebViewMessageType.OPEN_LINK) {
-      throw new Error("링크 열기 메시지가 아님");
+  function element(selector: string): HTMLElement {
+    const found: HTMLElement | null = document.querySelector<HTMLElement>(selector);
+    if (!found) {
+      throw new Error(`${selector} 없음`);
     }
-    return message.url;
+    return found;
   }
 
-  function openSafehousePopup(): void {
-    window.__update(payloadWithMe({ markers: [SAFEHOUSE] }));
-    const marker: HTMLElement = overlays[overlays.length - 1].content;
-    marker.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  function tapLastMarker(): void {
+    element(".spot").dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
   }
 
-  it("시설을 누르면 용도·전화·지도 링크를 채워 보여 준다", () => {
-    window.__update(payloadWithMe({ markers: [{ ...SAFEHOUSE, purpose: "편의점" }] }));
-    overlays[overlays.length - 1].content.dispatchEvent(
-      new window.MouseEvent("click", { bubbles: true }),
-    );
+  it("찾아갈 수 있는 시설은 이름·주소 표와 길안내 버튼을 보여 준다", () => {
+    window.__update(payloadWithMe({ markers: [ME, STORE] }));
+    tapLastMarker();
 
-    const purpose: HTMLElement | null = document.querySelector<HTMLElement>("#poi-purpose");
-    expect(purpose?.textContent).toBe("편의점");
-    expect(purpose?.style.display).toBe("block");
-    expect(document.querySelector<HTMLElement>("#poi-phone")?.textContent).toBe("전화 02-123-4567");
-    expect(document.querySelector<HTMLElement>("#poi-map-link")?.style.display).toBe("inline-flex");
+    expect(element("#poi-card").className).toContain("visible");
+    expect(element("#poi-facts").style.display).toBe("flex");
+    expect(element("#poi-name").textContent).toBe("GS25 강남점");
+    expect(element("#poi-address").textContent).toBe("서울특별시 강남구 테헤란로 1");
+    expect(element("#poi-go").style.display).toBe("flex");
+    expect(element("#poi-note").textContent).toBe(MarkerCardLabel.SOURCE_NOTE);
   });
 
-  it("지도 링크는 지역과 이름으로 카카오맵을 열도록 RN 에 올려보낸다", () => {
-    openSafehousePopup();
+  it("찾아갈 곳이 아닌 시설(CCTV)에는 표와 길안내 버튼을 주지 않는다", () => {
+    window.__update(payloadWithMe({ markers: [ME, CCTV] }));
+    tapLastMarker();
+
+    expect(element("#poi-facts").style.display).toBe("none");
+    expect(element("#poi-go").style.display).toBe("none");
+  });
+
+  it("내 위치에서 얼마나 떨어졌는지 10m 단위로 알려 준다", () => {
+    window.__update(payloadWithMe({ markers: [ME, STORE] }));
+    tapLastMarker();
+
+    expect(element("#poi-meta").textContent).toBe("내 위치에서 100m");
+  });
+
+  it("경로를 걷는 중이면 앞에 남은 거리나 지나온 길이라고 알려 준다", () => {
+    const path: LatLng[] = [{ lat: 37.4972, lng: 127.0276 }, HERE, { lat: 37.5008, lng: 127.0276 }];
+    window.__update(payloadWithMe({ path, markers: [ME, STORE] }));
+    tapLastMarker();
+    expect(element("#poi-meta").textContent).toBe("경로 옆 · 약 100m 앞");
+
+    window.__update(payloadWithMe({
+      path, markers: [positionMarker(MapMarkerType.CURRENT_LOCATION, { lat: 37.5000, lng: 127.0276 }), STORE],
+    }));
+    expect(element("#poi-meta").textContent).toBe(MarkerCardLabel.PASSED);
+  });
+
+  it("길안내 버튼은 그 시설의 이름·주소·좌표를 RN 에 올려보낸다", () => {
+    window.__update(payloadWithMe({ markers: [ME, STORE] }));
+    tapLastMarker();
     posted.length = 0;
 
-    document.querySelector<HTMLElement>("#poi-map-link")?.click();
+    element("#poi-go").click();
 
-    expect(decodeURIComponent(lastOpenedLinkUrl())).toBe(
-      "https://map.kakao.com/?q=서울특별시 강남구 GS25 강남점",
-    );
+    const message: MapWebViewMessage = parseMapMessage(posted[posted.length - 1]);
+    expect(message).toEqual({
+      type: MapWebViewMessageType.ROUTE_TO_MARKER,
+      place: { name: "GS25 강남점", address: "서울특별시 강남구 테헤란로 1", lat: 37.4990, lng: 127.0276 },
+    });
   });
 
-  it("전화도 같은 창구로 넘긴다 — WebView 안에서 tel: 을 열면 지도 문서가 대체된다", () => {
-    openSafehousePopup();
-    posted.length = 0;
+  it("고른 마커는 크게 그리고, 다시 누르거나 닫으면 카드를 접는다", () => {
+    window.__update(payloadWithMe({ markers: [ME, STORE] }));
+    tapLastMarker();
+    expect(element(".spot").style.width).toBe("40px");
 
-    document.querySelector<HTMLElement>("#poi-phone")?.click();
+    element("#poi-close").click();
 
-    expect(lastOpenedLinkUrl()).toBe("tel:021234567");
+    expect(element(".spot").style.width).toBe("30px");
+    expect(element("#poi-card").className).not.toContain("visible");
   });
 
-  it("찾아갈 곳이 아닌 시설(CCTV)에는 지도 링크를 주지 않는다", () => {
-    window.__update(
-      payloadWithMe({
-        markers: [{ ...positionMarker(MapMarkerType.CCTV, { lat: 37.4982, lng: 127.0277 }), name: "강남구청" }],
-      }),
-    );
-    overlays[overlays.length - 1].content.dispatchEvent(
-      new window.MouseEvent("click", { bubbles: true }),
-    );
+  it("화면이 넘긴 아래 여백만큼 띄우고, 붙는 시트 모양은 화면이 고른다", () => {
+    window.__update(payloadWithMe({ markers: [ME, STORE], markerCardBottomInset: 214 }));
+    tapLastMarker();
+    expect(element("#poi-card").style.bottom).toBe("214px");
+    expect(element("#poi-card").className).not.toContain("docked");
 
-    expect(document.querySelector<HTMLElement>("#poi-map-link")?.style.display).toBe("none");
+    window.__update(payloadWithMe({ markers: [ME, STORE], markerCardBottomInset: 62, isMarkerCardDocked: true }));
+    expect(element("#poi-card").style.bottom).toBe("62px");
+    expect(element("#poi-card").className).toContain("docked");
   });
 });

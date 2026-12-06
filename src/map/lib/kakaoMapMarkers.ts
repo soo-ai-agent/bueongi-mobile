@@ -1,6 +1,9 @@
 import { MapMarkerType } from "../../common/enums/map";
 import { colors } from "../../common/lib/theme";
 
+// https://developer.mozilla.org/en-US/docs/Web/CSS/filter
+export const MAP_TILE_DARK_FILTER: string = "invert(0.92) hue-rotate(200deg) saturate(0.7) brightness(0.95)";
+
 export const MARKER_BORDER: Record<MapMarkerType, string> = {
   [MapMarkerType.CCTV]: colors.success,
   [MapMarkerType.BELL]: colors.rose,

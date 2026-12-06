@@ -16,7 +16,8 @@ export interface MapRenderSync {
 export function useMapRenderSync(webViewRef: RefObject<WebView | null>, params: MapRenderPayload): MapRenderSync {
   const {
     center, level, markers, path, isCurrentLocationMoving, shouldShowHeadingIndicator,
-    currentLocationBubbleTitle, currentLocationBubbleText, markerCardTopInset, fitPathBottomInset
+    currentLocationBubbleTitle, currentLocationBubbleText, markerCardTopInset, markerCardBottomInset,
+    isMarkerCardDocked, fitPathBottomInset
   }: MapRenderPayload = params;
 
   const html: string = useMemo<string>(() => buildKakaoMapHtml(KAKAO_JS_KEY), []);
@@ -24,12 +25,14 @@ export function useMapRenderSync(webViewRef: RefObject<WebView | null>, params: 
   const payload: string = useMemo<string>(() => {
     const renderPayload: MapRenderPayload = {
       center, level, markers, path, isCurrentLocationMoving, shouldShowHeadingIndicator,
-      currentLocationBubbleTitle, currentLocationBubbleText, markerCardTopInset, fitPathBottomInset
+      currentLocationBubbleTitle, currentLocationBubbleText, markerCardTopInset, markerCardBottomInset,
+      isMarkerCardDocked, fitPathBottomInset
     };
     return JSON.stringify(renderPayload);
   }, [
     center, level, markers, path, isCurrentLocationMoving, shouldShowHeadingIndicator,
-    currentLocationBubbleTitle, currentLocationBubbleText, markerCardTopInset, fitPathBottomInset
+    currentLocationBubbleTitle, currentLocationBubbleText, markerCardTopInset, markerCardBottomInset,
+    isMarkerCardDocked, fitPathBottomInset
   ]);
 
   const pushPayload: () => void = useCallback(() => {

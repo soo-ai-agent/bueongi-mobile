@@ -11,6 +11,7 @@ import { useMapMessages } from "../hooks/useMapMessages";
 import { useMapRenderSync, type MapRenderSync } from "../hooks/useMapRenderSync";
 import { useMapRotation, type MapRotation } from "../hooks/useMapRotation";
 import { CONTROL_ICON_SIZE, styles } from "./KakaoMapView.styles";
+import type { MapRoutePlace } from "../types/map";
 import type { MapMarker } from "../../common/types/map";
 import type { LatLng } from "../../common/types/types";
 import { Icon } from "../../common/components/Icon";
@@ -30,8 +31,11 @@ interface Props {
   shouldShowLocationControls?: boolean;
   locationControlsBottomInset?: number;
   markerCardTopInset?: number;
+  markerCardBottomInset?: number;
+  isMarkerCardDocked?: boolean;
   fitPathBottomInset?: number;
   onMarkerCardHeightChange?: (height: number) => void;
+  onRouteToMarker?: (place: MapRoutePlace) => void;
   style: StyleProp<ViewStyle>;
 }
 
@@ -43,6 +47,8 @@ const LOCATE_ICON: ReactElement = (
 );
 
 function ignoreMarkerCardHeight(): void {}
+
+function ignoreRouteToMarker(): void {}
 
 export function KakaoMapView({
   center,
@@ -57,19 +63,24 @@ export function KakaoMapView({
   shouldShowLocationControls = false,
   locationControlsBottomInset = 0,
   markerCardTopInset = 0,
+  markerCardBottomInset = 0,
+  isMarkerCardDocked = false,
   fitPathBottomInset = 0,
   onMarkerCardHeightChange = ignoreMarkerCardHeight,
+  onRouteToMarker = ignoreRouteToMarker,
   style,
 }: Props): ReactElement {
   const webViewRef: RefObject<WebView | null> = useRef<WebView>(null);
   const { isKeyMissing, html, payload, handleWebViewLoadEnd }: MapRenderSync = useMapRenderSync(webViewRef, {
     center, level, markers, path, isCurrentLocationMoving, shouldShowHeadingIndicator,
-    currentLocationBubbleTitle, currentLocationBubbleText, markerCardTopInset, fitPathBottomInset
+    currentLocationBubbleTitle, currentLocationBubbleText, markerCardTopInset, markerCardBottomInset,
+    isMarkerCardDocked, fitPathBottomInset
   });
   const { isHeadingEnabled, toggleHeading }: MapRotation = useMapRotation(webViewRef, deviceDirection);
   const { zoomIn, zoomOut, moveToCurrentLocation, canMoveToCurrentLocation }: MapCommands =
     useMapCommands(webViewRef, markers);
-  const handleWebViewMessage: (event: WebViewMessageEvent) => void = useMapMessages(onMarkerCardHeightChange);
+  const handleWebViewMessage: (event: WebViewMessageEvent) => void =
+    useMapMessages(onMarkerCardHeightChange, onRouteToMarker);
 
   if (isKeyMissing) {
     return (

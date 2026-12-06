@@ -1,12 +1,16 @@
 import { MapWebViewMessageType } from "../enums/map";
-import type { MapWebViewMessage } from "../types/map";
+import type { MapRoutePlace, MapWebViewMessage } from "../types/map";
 
 const UNRECOGNIZED_MESSAGE: MapWebViewMessage = { type: MapWebViewMessageType.UNRECOGNIZED };
-const PHONE_CALL_URL: RegExp = /^tel:[0-9+]+$/;
-const KAKAO_MAP_SEARCH_URL_PREFIX: string = "https://map.kakao.com/?q=";
 
-function isLinkSentByMapDocument(url: string): boolean {
-  return PHONE_CALL_URL.test(url) || url.startsWith(KAKAO_MAP_SEARCH_URL_PREFIX);
+function isRoutePlace(place: unknown): place is MapRoutePlace {
+  return (
+    typeof place === "object" && place !== null &&
+    "name" in place && typeof place.name === "string" && place.name !== "" &&
+    "address" in place && typeof place.address === "string" &&
+    "lat" in place && typeof place.lat === "number" && Number.isFinite(place.lat) &&
+    "lng" in place && typeof place.lng === "number" && Number.isFinite(place.lng)
+  );
 }
 
 export function parseMapMessage(raw: string): MapWebViewMessage {
@@ -22,13 +26,9 @@ export function parseMapMessage(raw: string): MapWebViewMessage {
   if (parsed.type === MapWebViewMessageType.MAP_LOAD_FAILED) {
     return { type: MapWebViewMessageType.MAP_LOAD_FAILED };
   }
-  if (
-    parsed.type === MapWebViewMessageType.OPEN_LINK &&
-    "url" in parsed &&
-    typeof parsed.url === "string" &&
-    isLinkSentByMapDocument(parsed.url)
-  ) {
-    return { type: MapWebViewMessageType.OPEN_LINK, url: parsed.url };
+  if (parsed.type === MapWebViewMessageType.ROUTE_TO_MARKER && "place" in parsed && isRoutePlace(parsed.place)) {
+    const { name, address, lat, lng }: MapRoutePlace = parsed.place;
+    return { type: MapWebViewMessageType.ROUTE_TO_MARKER, place: { name, address, lat, lng } };
   }
   if (
     parsed.type === MapWebViewMessageType.MARKER_CARD_HEIGHT &&

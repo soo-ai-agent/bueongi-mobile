@@ -1,14 +1,18 @@
-import { DEFAULT_MAP_CENTER, MapWebViewMessageType } from "../enums/map";
+import { DEFAULT_MAP_CENTER, MapWebViewMessageType, MarkerCardLabel } from "../enums/map";
 import { MapMarkerType } from "../../common/enums/map";
 import { colors } from "../../common/lib/theme";
 import {
-  MARKER_BORDER, MARKER_GLYPH, MARKER_HINT, MARKER_LABEL, MARKER_SEARCHABLE
+  MAP_TILE_DARK_FILTER, MARKER_BORDER, MARKER_GLYPH, MARKER_HINT, MARKER_LABEL, MARKER_SEARCHABLE
 } from "./kakaoMapMarkers";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 
 const MAP_SHADOW: string = colors.mapShadow;
-const CLOSE_GLYPH: string = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"'
-  + ' stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const CLOSE_GLYPH: string = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"'
+  + ' stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const END_PIN: string = '<svg width="28" height="36" viewBox="0 0 28 36" style="display:block">'
+  + '<path d="M14 34s-12-10.5-12-19a12 12 0 0 1 24 0c0 8.5-12 19-12 19z"'
+  + ` fill="${colors.primary}" stroke="${colors.mapBase}" stroke-width="2"/>`
+  + `<circle cx="14" cy="15" r="5" fill="${colors.mapBase}"/></svg>`;
 
 export function buildKakaoMapHtml(jsKey: string): string {
   return `<!DOCTYPE html>
@@ -17,32 +21,39 @@ export function buildKakaoMapHtml(jsKey: string): string {
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <style>
-    html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:${colors.bg};
+    html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:${colors.mapBase};
       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
     #map{position:absolute;top:50%;left:50%;width:150vmax;height:150vmax;transform:translate(-50%,-50%);
-      background:${colors.bg};transform-origin:center center;transition:transform .6s ease-out;}
+      background:${colors.mapBase};transform-origin:center center;transition:transform .6s ease-out;}
+    #map img[src*="daumcdn"]:not([src*="mapjsapi"]){filter:${MAP_TILE_DARK_FILTER};}
 
-    #poi-card{display:none;position:absolute;z-index:100;top:12px;left:12px;right:12px;padding:16px;
-      box-sizing:border-box;background:${colors.sheet};border-radius:20px;
-      box-shadow:0 8px 24px ${MAP_SHADOW};color:${colors.text};}
-    #poi-card.visible{display:flex;gap:12px;align-items:flex-start;}
+    #poi-card{display:none;position:absolute;z-index:100;left:12px;right:12px;bottom:0;box-sizing:border-box;
+      flex-direction:column;gap:10px;padding:12px 8px 14px 14px;background:${colors.bgElevated};
+      border:1px solid ${colors.border};border-radius:20px;box-shadow:0 12px 32px ${MAP_SHADOW};
+      color:${colors.text};}
+    #poi-card.docked{left:0;right:0;gap:14px;padding:12px 20px 20px;background:${colors.sheet};border:0;
+      border-radius:24px 24px 0 0;box-shadow:0 -12px 32px ${MAP_SHADOW};}
+    #poi-card.visible{display:flex;}
+    #poi-handle{display:none;align-self:center;width:40px;height:4px;border-radius:9999px;
+      background:${colors.outline};}
+    #poi-card.docked #poi-handle{display:block;}
+    #poi-head{display:flex;align-items:center;gap:12px;}
     #poi-dot{display:flex;align-items:center;justify-content:center;width:48px;height:48px;box-sizing:border-box;
       border-radius:9999px;flex:none;background:${colors.markerFill};border:3px solid ${colors.outline};}
-    #poi-content{min-width:0;flex:1;}
-    #poi-label{font-size:18px;line-height:1.35;font-weight:700;}
-    #poi-name{font-size:13px;color:${colors.textDim};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-    #poi-purpose{display:none;font-size:14px;font-weight:600;color:${colors.text};margin-top:8px;}
-    #poi-address{font-size:14px;line-height:1.5;color:${colors.textDim};margin-top:4px;}
-    #poi-hint{font-size:15px;line-height:1.5;color:${colors.textLight};margin-top:10px;}
-    #poi-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
-    .poi-chip{font-size:13px;font-weight:600;border-radius:9999px;padding:4px 10px;background:${colors.panel};}
-    #poi-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
-    .poi-action{display:none;align-items:center;justify-content:center;height:44px;padding:0 16px;box-sizing:border-box;
-      border-radius:16px;font-size:15px;font-weight:700;font-family:inherit;}
-    #poi-phone{background:transparent;border:1.5px solid ${colors.outline};color:${colors.text};}
-    #poi-map-link{background:${colors.primary};border:0;color:${colors.primaryInk};}
-    #poi-close{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;margin:-8px;
+    #poi-title{flex:1;min-width:0;display:flex;flex-direction:column;}
+    #poi-label{margin:0;font-size:18px;line-height:1.35;font-weight:700;}
+    #poi-meta{font-size:13px;color:${colors.textDim};}
+    #poi-close{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;
       padding:0;border:0;border-radius:12px;background:transparent;color:${colors.textDim};}
+    #poi-hint{margin:0;font-size:15px;line-height:1.5;color:${colors.textLight};}
+    #poi-facts{display:none;flex-direction:column;margin:0;border-top:1px solid ${colors.border};}
+    .poi-fact{display:flex;justify-content:space-between;gap:12px;padding:10px 0;font-size:14px;
+      border-bottom:1px solid ${colors.border};}
+    .poi-fact dt{flex:none;color:${colors.textDim};}
+    .poi-fact dd{margin:0;font-weight:600;text-align:right;}
+    #poi-go{display:none;align-items:center;justify-content:center;height:52px;border:0;border-radius:16px;
+      background:${colors.primary};color:${colors.primaryInk};font-size:16px;font-weight:700;font-family:inherit;}
+    #poi-note{margin:0;font-size:12px;color:${colors.textMuted};}
 
     @keyframes owl-float{0%,100%{transform:translateY(0) rotate(-3deg);}50%{transform:translateY(-6px) rotate(3deg);}}
     @keyframes owl-fly{0%,100%{transform:translateY(0) rotate(-2deg);}50%{transform:translateY(-10px) rotate(2deg);}}
@@ -58,6 +69,8 @@ export function buildKakaoMapHtml(jsKey: string): string {
     .owl-fly{position:absolute;top:0;left:0;width:56px;height:56px;animation:owl-float 2.2s ease-in-out infinite;}
     .owl-shadow{position:absolute;bottom:2px;left:14px;width:28px;height:6px;border-radius:9999px;
       background:${colors.shadow};filter:blur(2px);animation:owl-shadow 2.2s ease-in-out infinite;}
+    .owl-halo{position:absolute;top:0;left:0;width:56px;height:56px;border-radius:9999px;
+      background:${colors.purple};opacity:.5;}
     .owl-wing{display:none;position:absolute;top:22px;width:24px;height:16px;box-sizing:border-box;
       background:#6e4f44;border:2px solid #5a3d34;}
     .owl-wing-l{left:-12px;border-radius:100% 30% 85% 25%/95% 35% 80% 30%;transform-origin:100% 50%;
@@ -90,33 +103,35 @@ export function buildKakaoMapHtml(jsKey: string): string {
 </head>
 <body>
   <div id="map"></div>
-  <div id="poi-card">
-    <span id="poi-dot"></span>
-    <div id="poi-content">
-      <div id="poi-label"></div>
-      <div id="poi-name"></div>
-      <div id="poi-purpose"></div>
-      <div id="poi-address"></div>
-      <div id="poi-meta"></div>
-      <div id="poi-hint"></div>
-      <div id="poi-actions">
-        <button id="poi-phone" class="poi-action" type="button"></button>
-        <button id="poi-map-link" class="poi-action" type="button">카카오맵에서 보기</button>
+  <div id="poi-card" role="dialog" aria-labelledby="poi-label">
+    <span id="poi-handle"></span>
+    <div id="poi-head">
+      <span id="poi-dot"></span>
+      <div id="poi-title">
+        <h2 id="poi-label"></h2>
+        <span id="poi-meta"></span>
       </div>
+      <button id="poi-close" type="button" aria-label="${MarkerCardLabel.CLOSE}">${CLOSE_GLYPH}</button>
     </div>
-    <button id="poi-close" type="button" aria-label="정보 닫기">${CLOSE_GLYPH}</button>
+    <p id="poi-hint"></p>
+    <dl id="poi-facts">
+      <div class="poi-fact"><dt>${MarkerCardLabel.NAME}</dt><dd id="poi-name"></dd></div>
+      <div class="poi-fact" id="poi-address-row"><dt>${MarkerCardLabel.ADDRESS}</dt><dd id="poi-address"></dd></div>
+    </dl>
+    <button id="poi-go" type="button">${MarkerCardLabel.ROUTE_HERE}</button>
+    <p id="poi-note">${MarkerCardLabel.SOURCE_NOTE}</p>
   </div>
   <script src="https://dapi.kakao.com/v2/maps/sdk.js?appkey=${jsKey}&autoload=false" onerror="window.__sdkLoadFailed = true"></script>
   <script>
     var map = null;
     var overlays = [];
-    var line = null;
     var selectedMarkerKey = null;
     var meOverlay = null;
     var meEl = null;
     var directionDeg = 0;
     var mapHeadingDeg = 0;
     var LINK_MIN_M = 8;
+    var ON_PATH_M = 40;
     var PATH_ARROW_GAP_M = 55;
     var MAX_PATH_ARROWS = 90;
     var MIN_MAP_LEVEL = 1;
@@ -158,36 +173,32 @@ export function buildKakaoMapHtml(jsKey: string): string {
         && marker.type !== '${MapMarkerType.CURRENT_LOCATION}';
     }
 
-    function labelPin(text, bg, ink) {
-      return '<div style="transform:translate(-50%,calc(-100% + 6px));display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 2px 4px ${MAP_SHADOW})">'
-        + '<div style="background:' + bg + ';color:' + ink + ';font-size:12px;font-weight:700;padding:4px 11px;border-radius:9999px;white-space:nowrap">' + text + '</div>'
-        + '<div style="width:2px;height:7px;background:' + bg + '"></div>'
-        + '<div style="width:8px;height:8px;border-radius:9999px;background:${colors.markerFill};border:2.5px solid ' + bg + '"></div>'
-        + '</div>';
-    }
-
-    function markerHtml(type) {
+    function markerHtml(type, isSelected) {
       if (type === '${MapMarkerType.CURRENT_LOCATION}') {
         return '<div class="owl-wrap" style="transform:translate(-50%,-72%)">'
           + '<div class="owl-dir"><div class="owl-dir-arrow"></div></div>'
           + '<div class="owl-body">'
-          + '<div class="owl-bubble"></div>'
-          + '<div class="owl-shadow"></div><div class="owl-wing owl-wing-l"></div><div class="owl-wing owl-wing-r"></div>'
+          + '<div class="owl-bubble"></div><div class="owl-halo"></div><div class="owl-shadow"></div>'
+          + '<div class="owl-wing owl-wing-l"></div><div class="owl-wing owl-wing-r"></div>'
           + '<img class="owl-fly" src="${OWL_STATIC_DATA_URI}" alt="현재 위치"/>'
           + '</div></div>';
       }
       if (type === '${MapMarkerType.START}') {
-        return labelPin('출발', BORDER[type], '${colors.text}');
+        return '<div style="width:22px;height:22px;box-sizing:border-box;border-radius:9999px;'
+          + 'background:${colors.text};border:5px solid ' + BORDER[type] + ';transform:translate(-50%,-50%)"></div>';
       }
       if (type === '${MapMarkerType.END}') {
-        return labelPin('도착', BORDER[type], '${colors.primaryInk}');
+        return '<div style="transform:translate(-50%,-100%)">${END_PIN}</div>';
       }
       var color = BORDER[type] || '${colors.outline}';
-      var glyph = GLYPH[type];
-      if (!glyph) {
-        return '<div style="width:18px;height:18px;box-sizing:border-box;border-radius:9999px;background:${colors.markerFill};border:3px solid ' + color + ';box-shadow:0 2px 6px ${MAP_SHADOW};transform:translate(-50%,-50%)"></div>';
-      }
-      return '<div style="display:flex;align-items:center;justify-content:center;width:30px;height:30px;box-sizing:border-box;border-radius:9999px;background:${colors.markerFill};border:3px solid ' + color + ';box-shadow:0 2px 6px ${MAP_SHADOW};transform:translate(-50%,-50%)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="${colors.primaryDeep}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + glyph + '</svg></div>';
+      var size = isSelected ? 40 : 30;
+      var shadow = isSelected
+        ? '0 0 0 4px ${colors.primaryBorder},0 6px 14px ${MAP_SHADOW}' : '0 2px 6px ${MAP_SHADOW}';
+      return '<div class="spot" style="display:flex;align-items:center;justify-content:center;width:' + size
+        + 'px;height:' + size + 'px;box-sizing:border-box;border-radius:9999px;background:${colors.markerFill};'
+        + 'border:3px solid ' + color + ';box-shadow:' + shadow + ';transform:translate(-50%,-50%)">'
+        + '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="${colors.primaryDeep}"'
+        + ' stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (GLYPH[type] || '') + '</svg></div>';
     }
 
     function syncMeMarker(marker, payload) {
@@ -239,79 +250,109 @@ export function buildKakaoMapHtml(jsKey: string): string {
       }
     }
 
-    function openLink(url) {
+    function post(message) {
       if (!window.ReactNativeWebView) { return; }
-      window.ReactNativeWebView.postMessage(JSON.stringify({ type: '${MapWebViewMessageType.OPEN_LINK}', url: url }));
-    }
-
-    function placeQuery(marker) {
-      if (SEARCHABLE.indexOf(marker.type) < 0) { return ''; }
-      var name = marker.name.trim();
-      if (!name) { return ''; }
-      var address = marker.address.trim();
-      var region = address ? address.split(' ').slice(0, 2).join(' ') : '';
-      return region ? region + ' ' + name : name;
+      window.ReactNativeWebView.postMessage(JSON.stringify(message));
     }
 
     function notifyPoiCardHeight() {
-      if (!window.ReactNativeWebView) { return; }
       var card = document.getElementById('poi-card');
       var height = card.classList.contains('visible') ? card.offsetHeight : 0;
-      window.ReactNativeWebView.postMessage(JSON.stringify({ type: '${MapWebViewMessageType.MARKER_CARD_HEIGHT}', height: height }));
+      post({ type: '${MapWebViewMessageType.MARKER_CARD_HEIGHT}', height: height });
     }
 
-    function hidePopup() {
-      selectedMarkerKey = null;
-      document.getElementById('poi-card').classList.remove('visible');
+    function formatMeters(meters) {
+      if (meters >= 1000) { return (meters / 1000).toFixed(1) + 'km'; }
+      return Math.max(10, Math.round(meters / 10) * 10) + 'm';
+    }
+
+    function pathProgress(path, point) {
+      var best = { along: 0, off: Infinity, index: 0, lat: point.lat, lng: point.lng };
+      var walked = 0;
+      var mPerLat = 111320;
+      var mPerLng = mPerLat * Math.cos(point.lat * Math.PI / 180);
+      for (var i = 1; i < path.length; i++) {
+        var bx = (path[i].lng - path[i - 1].lng) * mPerLng;
+        var by = (path[i].lat - path[i - 1].lat) * mPerLat;
+        var px = (point.lng - path[i - 1].lng) * mPerLng;
+        var py = (point.lat - path[i - 1].lat) * mPerLat;
+        var lengthSq = bx * bx + by * by;
+        var t = lengthSq > 0 ? Math.min(1, Math.max(0, (px * bx + py * by) / lengthSq)) : 0;
+        var off = Math.hypot(px - bx * t, py - by * t);
+        var length = Math.sqrt(lengthSq);
+        if (off < best.off) {
+          best = {
+            along: walked + length * t, off: off, index: i,
+            lat: path[i - 1].lat + (path[i].lat - path[i - 1].lat) * t,
+            lng: path[i - 1].lng + (path[i].lng - path[i - 1].lng) * t
+          };
+        }
+        walked += length;
+      }
+      return best;
+    }
+
+    function cardMeta(marker, payload) {
+      var me = findMarker(payload.markers || [], '${MapMarkerType.CURRENT_LOCATION}');
+      if (!me) { return ''; }
+      var path = payload.path || [];
+      if (path.length > 1) {
+        var mine = pathProgress(path, me);
+        if (mine.off <= ON_PATH_M) {
+          var ahead = pathProgress(path, marker).along - mine.along;
+          return ahead < 0 ? '${MarkerCardLabel.PASSED}'
+            : '${MarkerCardLabel.AHEAD_PREFIX}' + formatMeters(ahead) + '${MarkerCardLabel.AHEAD_SUFFIX}';
+        }
+      }
+      return '${MarkerCardLabel.FROM_ME_PREFIX}' + formatMeters(metersBetween(me, marker));
+    }
+
+    function hideCard() {
+      var card = document.getElementById('poi-card');
+      if (!card.classList.contains('visible')) { return; }
+      card.classList.remove('visible');
       notifyPoiCardHeight();
     }
 
-    function showPopup(marker) {
-      selectedMarkerKey = markerKey(marker);
+    function showCard(marker, payload) {
       var dot = document.getElementById('poi-dot');
       dot.style.borderColor = BORDER[marker.type] || '${colors.outline}';
       dot.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="${colors.primaryDeep}"'
         + ' stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (GLYPH[marker.type] || '') + '</svg>';
       document.getElementById('poi-label').textContent = LABEL[marker.type] || marker.type;
-      var poiName = marker.name.trim();
-      document.getElementById('poi-name').textContent = poiName || '관리기관 정보 없음';
-      var address = document.getElementById('poi-address');
-      address.textContent = marker.address;
-      address.style.display = marker.address ? 'block' : 'none';
-      var purpose = document.getElementById('poi-purpose');
-      purpose.textContent = marker.purpose;
-      purpose.style.display = marker.purpose ? 'block' : 'none';
-      var meta = document.getElementById('poi-meta');
-      meta.replaceChildren();
-      if (marker.cameraCount > 0) {
-        var count = document.createElement('span');
-        count.className = 'poi-chip';
-        count.textContent = '카메라 ' + marker.cameraCount + '대';
-        meta.appendChild(count);
-      }
-      meta.style.display = meta.childElementCount > 0 ? 'flex' : 'none';
-      var hint = document.getElementById('poi-hint');
-      hint.textContent = HINT[marker.type] || '';
-      hint.style.display = hint.textContent ? 'block' : 'none';
-      var phoneNumber = marker.phone.trim();
-      var phone = document.getElementById('poi-phone');
-      phone.textContent = phoneNumber ? '전화 ' + phoneNumber : '';
-      phone.style.display = phoneNumber ? 'inline-flex' : 'none';
-      phone.onclick = function () { openLink('tel:' + phoneNumber.replace(/[^0-9+]/g, '')); };
-      var query = placeQuery(marker);
-      var mapLink = document.getElementById('poi-map-link');
-      mapLink.style.display = query ? 'inline-flex' : 'none';
-      mapLink.onclick = function () { openLink('https://map.kakao.com/?q=' + encodeURIComponent(query)); };
-      document.getElementById('poi-card').classList.add('visible');
+      document.getElementById('poi-meta').textContent = cardMeta(marker, payload);
+      document.getElementById('poi-hint').textContent = HINT[marker.type] || '';
+      var name = marker.name.trim();
+      var isPlace = SEARCHABLE.indexOf(marker.type) >= 0 && name !== '';
+      document.getElementById('poi-facts').style.display = isPlace ? 'flex' : 'none';
+      document.getElementById('poi-name').textContent = name;
+      document.getElementById('poi-address').textContent = marker.address;
+      document.getElementById('poi-address-row').style.display = marker.address ? 'flex' : 'none';
+      var go = document.getElementById('poi-go');
+      go.style.display = isPlace ? 'flex' : 'none';
+      go.onclick = function () {
+        post({
+          type: '${MapWebViewMessageType.ROUTE_TO_MARKER}',
+          place: { name: name, address: marker.address, lat: marker.lat, lng: marker.lng }
+        });
+      };
+      var card = document.getElementById('poi-card');
+      card.classList.toggle('docked', !!payload.isMarkerCardDocked);
+      card.style.bottom = (payload.markerCardBottomInset || 0) + 'px';
+      card.classList.add('visible');
       notifyPoiCardHeight();
     }
 
-    document.getElementById('poi-close').addEventListener('click', hidePopup);
+    function selectMarker(key) {
+      selectedMarkerKey = key === selectedMarkerKey ? null : key;
+      if (pendingPayload) { render(pendingPayload); }
+    }
+
+    document.getElementById('poi-close').addEventListener('click', function () { selectMarker(selectedMarkerKey); });
 
     function clear() {
       overlays.forEach(function (o) { o.setMap(null); });
       overlays = [];
-      if (line) { line.setMap(null); line = null; }
     }
 
     function metersBetween(a, b) {
@@ -353,8 +394,36 @@ export function buildKakaoMapHtml(jsKey: string): string {
       var markers = payload.markers || [];
       var start = findMarker(markers, '${MapMarkerType.CURRENT_LOCATION}')
         || findMarker(markers, '${MapMarkerType.START}');
-      drawDashedLink(start, path[0]);
+      var progress = start ? pathProgress(path, start) : null;
+      var isWalkingOnPath = !!progress && progress.off <= ON_PATH_M && progress.along >= LINK_MIN_M;
+      if (!isWalkingOnPath) { drawDashedLink(start, path[0]); }
       drawDashedLink(path[path.length - 1], findMarker(markers, '${MapMarkerType.END}'));
+    }
+
+    function drawLine(points, weight, color, opacity, style) {
+      if (points.length < 2) { return; }
+      var polyline = new kakao.maps.Polyline({
+        path: points.map(function (p) { return new kakao.maps.LatLng(p.lat, p.lng); }),
+        strokeWeight: weight, strokeColor: color, strokeOpacity: opacity, strokeStyle: style
+      });
+      polyline.setMap(map);
+      overlays.push(polyline);
+    }
+
+    function drawRoute(payload) {
+      var path = payload.path || [];
+      if (path.length < 2) { return; }
+      var ahead = path;
+      var me = findMarker(payload.markers || [], '${MapMarkerType.CURRENT_LOCATION}');
+      var mine = me ? pathProgress(path, me) : null;
+      if (mine && mine.off <= ON_PATH_M && mine.along >= LINK_MIN_M) {
+        var here = { lat: mine.lat, lng: mine.lng };
+        drawLine(path.slice(0, mine.index).concat([here]), 6, '${colors.textMuted}', 0.8, 'shortdot');
+        ahead = [here].concat(path.slice(mine.index));
+      }
+      drawLine(ahead, 14, '${colors.mapBase}', 1, 'solid');
+      drawLine(ahead, 8, '${colors.primary}', 1, 'solid');
+      drawPathArrows(ahead);
     }
 
     function drawPathArrows(path) {
@@ -441,9 +510,6 @@ export function buildKakaoMapHtml(jsKey: string): string {
 
     function render(payload) {
       pendingPayload = payload;
-      if (payload.markerCardTopInset) {
-        document.getElementById('poi-card').style.top = payload.markerCardTopInset + 'px';
-      }
       if (!map) { return; }
       clear();
       if (!fitToPath(payload) && followsUser) {
@@ -463,18 +529,19 @@ export function buildKakaoMapHtml(jsKey: string): string {
           syncMeMarker(m, payload);
           return;
         }
+        var isSelected = markerKey(m) === selectedMarkerKey;
         var el = document.createElement('div');
-        el.innerHTML = markerHtml(m.type);
+        el.innerHTML = markerHtml(m.type, isSelected);
         if (isSafetySpot(m)) {
           el.style.cursor = 'pointer';
-          el.addEventListener('click', function () { showPopup(m); });
+          el.addEventListener('click', function () { selectMarker(markerKey(m)); });
         }
-        if (markerKey(m) === selectedMarkerKey) {
+        if (isSelected) {
           selectedMarker = m;
         }
         var overlay = new kakao.maps.CustomOverlay({
           position: new kakao.maps.LatLng(m.lat, m.lng), content: el, yAnchor: 0.5, xAnchor: 0.5,
-          clickable: isSafetySpot(m)
+          clickable: isSafetySpot(m), zIndex: isSelected ? 3 : 1
         });
         overlay.setMap(map);
         overlays.push(overlay);
@@ -483,19 +550,13 @@ export function buildKakaoMapHtml(jsKey: string): string {
         meOverlay.setMap(null);
       }
       if (selectedMarker) {
-        showPopup(selectedMarker);
-      } else if (selectedMarkerKey) {
-        hidePopup();
+        showCard(selectedMarker, payload);
+      } else {
+        selectedMarkerKey = null;
+        hideCard();
       }
 
-      if (payload.path && payload.path.length > 1) {
-        var pts = payload.path.map(function (p) { return new kakao.maps.LatLng(p.lat, p.lng); });
-        line = new kakao.maps.Polyline({
-          path: pts, strokeWeight: 8, strokeColor: '${colors.primary}', strokeOpacity: 0.9
-        });
-        line.setMap(map);
-        drawPathArrows(payload.path);
-      }
+      drawRoute(payload);
       drawEndpointLinks(payload);
     }
 
