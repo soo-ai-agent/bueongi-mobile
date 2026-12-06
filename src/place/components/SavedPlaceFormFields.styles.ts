@@ -17,5 +17,5 @@ export const styles = StyleSheet.create({
     paddingHorizontal: spacing(4), color: colors.text, fontSize: fontSize.label
   },
   iconInput: { width: 76, textAlign: "center", paddingHorizontal: spacing(2) },
-  labelInput: { flex: 1 },
+  labelInput: { flex: 1, minWidth: 0 },
 });
