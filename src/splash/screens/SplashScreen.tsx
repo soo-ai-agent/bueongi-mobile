@@ -9,34 +9,6 @@ import { useStartup, type Startup } from "../hooks/useStartup";
 import type { StartupResult } from "../types/startup";
 import { styles } from "./SplashScreen.styles";
 
-function StartupStatus({ startupState, onRetry }: {
-  startupState: StartupState;
-  onRetry: () => void;
-}): ReactElement | null {
-  switch (startupState) {
-    case StartupState.ABROAD:
-      return <StartupNotice title={StartupMessages.ABROAD_TITLE} body={StartupMessages.ABROAD_BODY} />;
-    case StartupState.SERVER_UNREACHABLE:
-      return (
-        <StartupNotice
-          title={StartupMessages.SERVER_UNREACHABLE_TITLE}
-          body={StartupMessages.SERVER_UNREACHABLE_BODY}
-        >
-          <RetryButton onRetry={onRetry} />
-        </StartupNotice>
-      );
-    case StartupState.CONNECTING_SERVER:
-    case StartupState.CHECKING_LOCATION:
-    case StartupState.PASSED:
-    case StartupState.UPDATE_REQUIRED:
-      return null;
-    default: {
-      const unhandled: never = startupState;
-      return unhandled;
-    }
-  }
-}
-
 export function SplashScreen({ onReady }: { onReady: (startup: StartupResult) => void }): ReactElement {
   const { startupState, versionLine, retry }: Startup = useStartup(onReady);
   const hasLoadedFonts: boolean = useSplashFonts();
@@ -49,7 +21,17 @@ export function SplashScreen({ onReady }: { onReady: (startup: StartupResult) =>
         늦은 밤에도 안심할 수 있도록{"\n"}밝고 안전한 귀갓길을 안내해요
       </Text>
 
-      <StartupStatus startupState={startupState} onRetry={retry} />
+      {startupState === StartupState.ABROAD && (
+        <StartupNotice title={StartupMessages.ABROAD_TITLE} body={StartupMessages.ABROAD_BODY} />
+      )}
+      {startupState === StartupState.SERVER_UNREACHABLE && (
+        <StartupNotice
+          title={StartupMessages.SERVER_UNREACHABLE_TITLE}
+          body={StartupMessages.SERVER_UNREACHABLE_BODY}
+        >
+          <RetryButton onRetry={retry} />
+        </StartupNotice>
+      )}
 
       {versionLine !== "" && <Text style={styles.version}>{versionLine}</Text>}
     </View>
