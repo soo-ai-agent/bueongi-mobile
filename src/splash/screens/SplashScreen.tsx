@@ -11,12 +11,17 @@ import { useLoadAppInfo, type LoadAppInfo } from "../hooks/useLoadAppInfo";
 import { useSplashDelay } from "../hooks/useSplashDelay";
 import { useSplashFonts } from "../hooks/useSplashFonts";
 import { useUpdateNotice } from "../hooks/useUpdateNotice";
-import { isBlockedOutsideKorea, isServerFailed, startupResultOf, updateRequirementOf } from "../services/startup";
+import {
+  isBlockedOutsideKorea,
+  isServerFailed,
+  isStartupReady,
+  needsLocationPermission,
+  updateRequirementOf,
+} from "../services/startup";
 import { getVersionLine } from "../services/versionLine";
-import type { StartupResult } from "../types/startup";
 import { styles } from "./SplashScreen.styles";
 
-export function SplashScreen({ onReady }: { onReady: (startup: StartupResult) => void }): ReactElement {
+export function SplashScreen({ onReady }: { onReady: (shouldAskLocation: boolean) => void }): ReactElement {
   const { appInfo, loadAppInfo }: LoadAppInfo = useLoadAppInfo();
   const { gpsRegion, recheckGpsRegion }: GpsRegionCheck = useGpsRegion();
   const isSplashDelayDone: boolean = useSplashDelay();
@@ -24,8 +29,8 @@ export function SplashScreen({ onReady }: { onReady: (startup: StartupResult) =>
   const hasLoadedFonts: boolean = useSplashFonts();
 
   const versionLine: string = getVersionLine(appInfo);
-  const { isReady, shouldAskLocation }: StartupResult =
-    startupResultOf(appInfo, gpsRegion, isUpdateCleared, isSplashDelayDone);
+  const isReady: boolean = isStartupReady(appInfo, gpsRegion, isUpdateCleared, isSplashDelayDone);
+  const shouldAskLocation: boolean = needsLocationPermission(gpsRegion);
 
   const retry: () => void = useCallback((): void => {
     void loadAppInfo();
@@ -41,7 +46,7 @@ export function SplashScreen({ onReady }: { onReady: (startup: StartupResult) =>
 
   useEffect(() => {
     if (isReady) {
-      onReady({ isReady, shouldAskLocation });
+      onReady(shouldAskLocation);
     }
   }, [isReady, shouldAskLocation, onReady]);
 

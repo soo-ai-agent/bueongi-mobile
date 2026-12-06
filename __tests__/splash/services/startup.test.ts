@@ -1,6 +1,11 @@
 import { AppInfoStatus, AppUpdateRequirement } from "../../../src/splash/enums/appInfo";
 import { GpsRegion } from "../../../src/splash/enums/startup";
-import { isBlockedOutsideKorea, isServerFailed, startupResultOf } from "../../../src/splash/services/startup";
+import {
+  isBlockedOutsideKorea,
+  isServerFailed,
+  isStartupReady,
+  needsLocationPermission,
+} from "../../../src/splash/services/startup";
 import type { AppInfoResult } from "../../../src/splash/types/appInfo";
 
 function loaded(updateRequirement: AppUpdateRequirement, ipCountryCode: string): AppInfoResult {
@@ -42,11 +47,11 @@ describe("시작 결과", () => {
     ["업데이트 안내에 답하기 전", loaded(AppUpdateRequirement.FORCE, "KR"), GpsRegion.KOREA, false, true, false],
     ["최소 노출 시간 전", loaded(NONE, "KR"), GpsRegion.KOREA, true, false, false],
   ])("%s", (_name, appInfo, gpsRegion, isUpdateCleared, isSplashDelayDone, expected) => {
-    expect(startupResultOf(appInfo, gpsRegion, isUpdateCleared, isSplashDelayDone).isReady).toBe(expected);
+    expect(isStartupReady(appInfo, gpsRegion, isUpdateCleared, isSplashDelayDone)).toBe(expected);
   });
 
   it("위치 권한이 없을 때만 권한을 묻는다", () => {
-    expect(startupResultOf(loaded(NONE, "KR"), GpsRegion.NO_PERMISSION, true, true).shouldAskLocation).toBe(true);
-    expect(startupResultOf(loaded(NONE, "KR"), GpsRegion.KOREA, true, true).shouldAskLocation).toBe(false);
+    expect(needsLocationPermission(GpsRegion.NO_PERMISSION)).toBe(true);
+    expect(needsLocationPermission(GpsRegion.KOREA)).toBe(false);
   });
 });

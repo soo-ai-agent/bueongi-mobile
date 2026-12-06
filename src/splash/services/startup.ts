@@ -1,7 +1,6 @@
 import { AppInfoStatus, AppUpdateRequirement } from "../enums/appInfo";
 import { GpsRegion } from "../enums/startup";
 import type { AppInfoResult } from "../types/appInfo";
-import type { StartupResult } from "../types/startup";
 import { isOutsideKorea } from "./region";
 
 export function updateRequirementOf(appInfo: AppInfoResult): AppUpdateRequirement {
@@ -21,16 +20,17 @@ function hasStartupIssue(appInfo: AppInfoResult, gpsRegion: GpsRegion): boolean 
   return isBlockedOutsideKorea(appInfo, gpsRegion) || isServerFailed(appInfo, gpsRegion);
 }
 
-export function startupResultOf(
+export function isStartupReady(
   appInfo: AppInfoResult,
   gpsRegion: GpsRegion,
   isUpdateCleared: boolean,
   isSplashDelayDone: boolean
-): StartupResult {
+): boolean {
   const isChecking: boolean = appInfo.status === AppInfoStatus.LOADING || gpsRegion === GpsRegion.CHECKING;
   const isWaiting: boolean = isChecking || !isUpdateCleared || !isSplashDelayDone;
-  return {
-    isReady: !isWaiting && !hasStartupIssue(appInfo, gpsRegion),
-    shouldAskLocation: gpsRegion === GpsRegion.NO_PERMISSION,
-  };
+  return !isWaiting && !hasStartupIssue(appInfo, gpsRegion);
+}
+
+export function needsLocationPermission(gpsRegion: GpsRegion): boolean {
+  return gpsRegion === GpsRegion.NO_PERMISSION;
 }
