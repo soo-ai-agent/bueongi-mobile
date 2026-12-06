@@ -1,5 +1,5 @@
 import { AppInfoStatus, AppUpdateRequirement } from "../enums/appInfo";
-import { GpsRegion, StartupState } from "../enums/startup";
+import { GpsRegion } from "../enums/startup";
 import type { AppInfoResult } from "../types/appInfo";
 import type { StartupResult } from "../types/startup";
 import { isOutsideKorea } from "./region";
@@ -8,35 +8,24 @@ export function updateRequirementOf(appInfo: AppInfoResult): AppUpdateRequiremen
   return appInfo.status === AppInfoStatus.SUCCESS ? appInfo.updateRequirement : AppUpdateRequirement.NONE;
 }
 
-export function judgeStartupState(appInfo: AppInfoResult, gpsRegion: GpsRegion): StartupState {
+export function isBlockedOutsideKorea(appInfo: AppInfoResult, gpsRegion: GpsRegion): boolean {
   const ipCountryCode: string = appInfo.status === AppInfoStatus.SUCCESS ? appInfo.ipCountryCode : "";
+  return isOutsideKorea(gpsRegion, ipCountryCode);
+}
 
-  if (updateRequirementOf(appInfo) === AppUpdateRequirement.FORCE) {
-    return StartupState.UPDATE_REQUIRED;
-  }
-  if (isOutsideKorea(gpsRegion, ipCountryCode)) {
-    return StartupState.OUTSIDE_KOREA;
-  }
-  if (appInfo.status === AppInfoStatus.FAILED) {
-    return StartupState.SERVER_FAILED;
-  }
-  if (appInfo.status === AppInfoStatus.LOADING) {
-    return StartupState.CONNECTING_SERVER;
-  }
-  if (gpsRegion === GpsRegion.CHECKING) {
-    return StartupState.CHECKING_LOCATION;
-  }
-  return StartupState.PASSED;
+export function isServerFailed(appInfo: AppInfoResult, gpsRegion: GpsRegion): boolean {
+  return appInfo.status === AppInfoStatus.FAILED && !isBlockedOutsideKorea(appInfo, gpsRegion);
 }
 
 export function startupResultOf(
-  startupState: StartupState,
+  appInfo: AppInfoResult,
   gpsRegion: GpsRegion,
   isUpdateCleared: boolean,
   isSplashDelayDone: boolean
 ): StartupResult {
+  const isChecked: boolean = appInfo.status === AppInfoStatus.SUCCESS && gpsRegion !== GpsRegion.CHECKING;
   return {
-    isReady: startupState === StartupState.PASSED && isUpdateCleared && isSplashDelayDone,
+    isReady: isChecked && !isBlockedOutsideKorea(appInfo, gpsRegion) && isUpdateCleared && isSplashDelayDone,
     shouldAskLocation: gpsRegion === GpsRegion.NO_PERMISSION,
   };
 }

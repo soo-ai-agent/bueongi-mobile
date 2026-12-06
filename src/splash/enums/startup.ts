@@ -6,15 +6,6 @@ export enum StartupMessages {
   RETRY = "다시 시도",
 }
 
-export enum StartupState {
-  CONNECTING_SERVER = "CONNECTING_SERVER",
-  CHECKING_LOCATION = "CHECKING_LOCATION",
-  PASSED = "PASSED",
-  OUTSIDE_KOREA = "OUTSIDE_KOREA",
-  SERVER_FAILED = "SERVER_FAILED",
-  UPDATE_REQUIRED = "UPDATE_REQUIRED",
-}
-
 export enum GpsRegion {
   CHECKING = "CHECKING",
   KOREA = "KOREA",
