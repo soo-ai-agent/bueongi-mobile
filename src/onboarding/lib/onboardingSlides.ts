@@ -65,19 +65,10 @@ export const INTRO_SLIDES: IntroSlide[] = [
   },
 ];
 
-export const TOTAL_STEPS: number = INTRO_SLIDES.length + 1;
-
-const GUARDIAN_SLIDE: IntroSlide = {
+export const GUARDIAN_SLIDE: IntroSlide = {
   emoji: "🙋",
   shouldShowOwlImage: false,
   title: "보호자 한 명을 등록해 주세요",
   description: "도착이 늦어질 때 번호를 찾을 필요 없이\n한 번에 알릴 수 있어요.",
   points: [],
 };
-
-export function slideFor(step: number): IntroSlide {
-  if (step < INTRO_SLIDES.length) {
-    return INTRO_SLIDES[step];
-  }
-  return GUARDIAN_SLIDE;
-}

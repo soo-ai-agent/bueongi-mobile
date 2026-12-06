@@ -1,11 +1,10 @@
 import type { ReactElement } from "react";
 import { View } from "react-native";
-import { TOTAL_STEPS } from "../lib/onboardingSlides";
 import { styles } from "./StepDots.styles";
 
-export function StepDots({ step }: { step: number }): ReactElement {
+export function StepDots({ step, totalSteps }: { step: number; totalSteps: number }): ReactElement {
   const dots: ReactElement[] = [];
-  for (let index: number = 0; index < TOTAL_STEPS; index += 1) {
+  for (let index: number = 0; index < totalSteps; index += 1) {
     const isActive: boolean = index === step;
     const isPast: boolean = index < step;
     dots.push(

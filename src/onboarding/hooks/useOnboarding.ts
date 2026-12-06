@@ -1,4 +1,3 @@
-import { useRef, type RefObject } from "react";
 import { useGuardianForm, type GuardianForm } from "../../emergency/hooks/useGuardianForm";
 import { useGuardianRegistration, type GuardianRegistration } from "../../emergency/hooks/useGuardianRegistration";
 import { markOnboardingSeen } from "../api/onboardingStorage";
@@ -19,19 +18,8 @@ export function useOnboarding(onComplete: () => void): Onboarding {
   };
 
   const registration: GuardianRegistration = useGuardianRegistration(completeOnboarding);
-  const isRegistering: RefObject<boolean> = useRef<boolean>(false);
 
-  const registerGuardian = async (): Promise<void> => {
-    if (isRegistering.current) {
-      return;
-    }
-    isRegistering.current = true;
-    try {
-      await registration.registerGuardian(form.guardianName, form.guardianPhone);
-    } finally {
-      isRegistering.current = false;
-    }
-  };
+  const registerGuardian = (): Promise<void> => registration.registerGuardian(form.guardianName, form.guardianPhone);
 
   return { ...steps, ...form, registerGuardian, completeOnboarding };
 }

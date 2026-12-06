@@ -1,41 +1,77 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { AppState, type NativeEventSubscription } from "react-native";
-import { hasLocationPermission } from "../../common/lib/userLocationManager";
 import { LocationPermissionStatus } from "../enums/locationPermission";
 import {
-  openLocationSettings,
-  readLocationPermissionStatus,
-  requestLocationPermission,
+  locationPermissionViewOf, openLocationSettings, readLocationPermissionStatus, requestLocationPermission
 } from "../services/locationPermission";
+import type { LocationPermissionView } from "../services/locationPermission";
 
 export interface LocationPermission {
   status: LocationPermissionStatus;
-  requestPermission: () => Promise<void>;
-  openSettings: () => void;
+  buttonLabel: string;
+  isButtonDisabled: boolean;
+  settingsHint: string;
+  pressButton: () => Promise<void>;
 }
 
 export function useLocationPermission(onDone: () => void): LocationPermission {
   const [status, setStatus] = useState<LocationPermissionStatus>(LocationPermissionStatus.CHECKING);
+  const isMountedRef: RefObject<boolean> = useRef<boolean>(true);
+  const isRequestingRef: RefObject<boolean> = useRef<boolean>(false);
 
   useEffect(() => {
-    void readLocationPermissionStatus().then(setStatus);
+    isMountedRef.current = true;
+    const refreshStatus = async (): Promise<void> => {
+      const next: LocationPermissionStatus = await readLocationPermissionStatus();
+      if (!isMountedRef.current) {
+        return;
+      }
+      if (next === LocationPermissionStatus.GRANTED) {
+        onDone();
+        return;
+      }
+      setStatus(next);
+    };
+    void refreshStatus();
 
     const subscription: NativeEventSubscription = AppState.addEventListener("change", (state) => {
       if (state === "active") {
-        void hasLocationPermission().then((isGranted) => {
-          if (isGranted) {
-            onDone();
-          }
-        });
+        void refreshStatus();
       }
     });
-    return () => subscription.remove();
+    return () => {
+      isMountedRef.current = false;
+      subscription.remove();
+    };
   }, [onDone]);
 
   const requestPermission = async (): Promise<void> => {
-    await requestLocationPermission();
+    if (isRequestingRef.current) {
+      return;
+    }
+    isRequestingRef.current = true;
+    const next: LocationPermissionStatus = await requestLocationPermission();
+    isRequestingRef.current = false;
+    if (!isMountedRef.current) {
+      return;
+    }
+    if (next === LocationPermissionStatus.NEEDS_SETTINGS) {
+      setStatus(next);
+      return;
+    }
     onDone();
   };
 
-  return { status, requestPermission, openSettings: openLocationSettings };
+  const { buttonLabel, isButtonDisabled, shouldOpenSettings, settingsHint }: LocationPermissionView =
+    locationPermissionViewOf(status);
+
+  const pressButton = async (): Promise<void> => {
+    if (shouldOpenSettings) {
+      openLocationSettings();
+      return;
+    }
+    await requestPermission();
+  };
+
+  return { status, buttonLabel, isButtonDisabled, settingsHint, pressButton };
 }

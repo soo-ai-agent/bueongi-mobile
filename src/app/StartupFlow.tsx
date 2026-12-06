@@ -15,13 +15,20 @@ export function StartupFlow(): ReactElement {
     setIsStartupDone(true);
   }, []);
 
-  if (!isStartupDone || onboardingStatus === OnboardingStatus.CHECKING) {
+  if (!isStartupDone) {
     return <SplashScreen onReady={finishStartup} />;
   }
 
-  if (onboardingStatus === OnboardingStatus.NOT_SEEN) {
-    return <OnboardingScreen onComplete={finishOnboarding} />;
+  switch (onboardingStatus) {
+    case OnboardingStatus.CHECKING:
+      return <SplashScreen onReady={finishStartup} />;
+    case OnboardingStatus.NOT_SEEN:
+      return <OnboardingScreen onComplete={finishOnboarding} />;
+    case OnboardingStatus.SEEN:
+      return <Router shouldAskLocation={shouldAskLocation} />;
+    default: {
+      const unhandled: never = onboardingStatus;
+      return unhandled;
+    }
   }
-
-  return <Router shouldAskLocation={shouldAskLocation} />;
 }

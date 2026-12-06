@@ -14,6 +14,7 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }): Re
   const {
     step,
     slide,
+    totalSteps,
     isIntroStep,
     canGoBack,
     hasPoints,
@@ -72,7 +73,7 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }): Re
       </ScrollView>
 
       <View style={styles.footer}>
-        <StepDots step={step} />
+        <StepDots step={step} totalSteps={totalSteps} />
 
         {isIntroStep && <PrimaryButton label={OnboardingLabel.NEXT} onPress={goNextIntro} />}
 

@@ -10,6 +10,7 @@ export enum LocationPermissionLabel {
 
 export enum LocationPermissionStatus {
   CHECKING = "CHECKING",
+  GRANTED = "GRANTED",
   CAN_ASK = "CAN_ASK",
   NEEDS_SETTINGS = "NEEDS_SETTINGS",
 }
