@@ -68,8 +68,5 @@ export function useDraggableSheet(isOpen: boolean, onClose: () => void): Draggab
     inputRange: [0, BACKDROP_FADE_DISTANCE], outputRange: [1, 0], extrapolate: "clamp"
   });
 
-  return {
-    translateY, backdropOpacity, panHandlers: panResponder.panHandlers, measureSheet,
-    closeWithAnimation
-  };
+  return { translateY, backdropOpacity, panHandlers: panResponder.panHandlers, measureSheet, closeWithAnimation };
 }
