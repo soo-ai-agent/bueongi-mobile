@@ -30,3 +30,33 @@ export enum RemoveGuardianResult {
   REMOVED_NOT_SAVED = "REMOVED_NOT_SAVED",
   LIST_UNREADABLE = "LIST_UNREADABLE",
 }
+
+export const GUARDIAN_NAME_MAX_LENGTH: number = 20;
+
+export enum GuardianLabel {
+  BACK = "뒤로 가기",
+  BACK_ICON = "‹",
+  TITLE = "내 정보",
+  SECTION_TITLE = "보호자",
+  NOTICE_ICON = "ⓘ",
+  EMPTY = "등록된 보호자가 없어요.",
+  AVATAR = "👤",
+  PHONE_ICON = "☎",
+  REMOVE_ICON = "✕",
+  ADD_ICON = "＋",
+  ADD = "보호자 추가",
+  ADD_FORM_SUBMIT = "등록",
+  CANCEL = "취소",
+  LEGAL_LINK = "권한·오픈소스 라이선스 안내 ›",
+  NAME_PLACEHOLDER = "이름 (예: 엄마)",
+  PHONE_PLACEHOLDER = "전화번호 (예: 010-1234-5678)",
+}
+
+export function guardianNoticeOf(maxGuardians: number): string {
+  return "위급 상황에서 길안내 화면의 '긴급 도움'을 누르면 112 전화, 보호자에게 바로 전화, 위치 링크가 담긴 긴급 메시지 공유를"
+    + ` 한 번에 할 수 있어요. 여기에 보호자를 등록해 두세요. (최대 ${maxGuardians}명)`;
+}
+
+export function removeGuardianLabelOf(guardianName: string): string {
+  return `${guardianName} 삭제`;
+}

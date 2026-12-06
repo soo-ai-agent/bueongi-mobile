@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { guardianNoticeOf } from "../enums/emergency";
 import { MAX_GUARDIANS } from "../services/guardianRegistration";
 import { useGuardianList, type GuardianList } from "./useGuardianList";
 import { useGuardianForm, type GuardianForm } from "./useGuardianForm";
@@ -8,7 +9,8 @@ import type { Guardian } from "../types/emergency";
 
 export interface Guardians extends GuardianForm {
   guardians: Guardian[];
-  maxGuardians: number;
+  noticeText: string;
+  isGuardianListEmpty: boolean;
   canAddGuardian: boolean;
   isAddFormOpen: boolean;
   openAddForm: () => void;
@@ -18,7 +20,7 @@ export interface Guardians extends GuardianForm {
 }
 
 export function useGuardians(): Guardians {
-  const { guardians, replaceGuardians }: GuardianList = useGuardianList();
+  const { guardians, isLoaded, replaceGuardians }: GuardianList = useGuardianList();
   const [isAddFormOpen, setIsAddFormOpen] = useState<boolean>(false);
   const form: GuardianForm = useGuardianForm();
 
@@ -45,7 +47,8 @@ export function useGuardians(): Guardians {
   return {
     ...form,
     guardians,
-    maxGuardians: MAX_GUARDIANS,
+    noticeText: guardianNoticeOf(MAX_GUARDIANS),
+    isGuardianListEmpty: isLoaded && guardians.length === 0,
     canAddGuardian: guardians.length < MAX_GUARDIANS,
     isAddFormOpen,
     openAddForm,

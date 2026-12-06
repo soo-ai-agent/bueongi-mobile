@@ -6,11 +6,18 @@ import type { Guardian } from "../types/emergency";
 
 export interface GuardianList {
   guardians: Guardian[];
+  isLoaded: boolean;
   replaceGuardians: (guardians: Guardian[]) => void;
 }
 
 export function useGuardianList(): GuardianList {
   const [guardians, setGuardians] = useState<Guardian[]>([]);
+  const [isLoaded, setIsLoaded] = useState<boolean>(false);
+
+  const replaceGuardians = (replaced: Guardian[]): void => {
+    setGuardians(replaced);
+    setIsLoaded(true);
+  };
 
   useEffect(() => {
     let isActive: boolean = true;
@@ -22,12 +29,12 @@ export function useGuardianList(): GuardianList {
         notify.info(GuardianResultMessages.LIST_UNREADABLE);
         return;
       }
-      setGuardians(loaded.guardians);
+      replaceGuardians(loaded.guardians);
     });
     return () => {
       isActive = false;
     };
   }, []);
 
-  return { guardians, replaceGuardians: setGuardians };
+  return { guardians, isLoaded, replaceGuardians };
 }

@@ -8,12 +8,20 @@ export async function removeGuardianWithNotice(
   onRemoved: (guardians: Guardian[]) => void,
 ): Promise<void> {
   const outcome: RemoveGuardianOutcome = await removeGuardian(guardianId);
-  if (outcome.result === RemoveGuardianResult.LIST_UNREADABLE) {
-    notify.info(GuardianResultMessages.LIST_UNREADABLE);
-    return;
-  }
-  onRemoved(outcome.guardians);
-  if (outcome.result === RemoveGuardianResult.REMOVED_NOT_SAVED) {
-    notify.info(GuardianResultMessages.REMOVE_NOT_SAVED);
+  switch (outcome.result) {
+    case RemoveGuardianResult.LIST_UNREADABLE:
+      notify.info(GuardianResultMessages.LIST_UNREADABLE);
+      return;
+    case RemoveGuardianResult.REMOVED_NOT_SAVED:
+      onRemoved(outcome.guardians);
+      notify.info(GuardianResultMessages.REMOVE_NOT_SAVED);
+      return;
+    case RemoveGuardianResult.REMOVED:
+      onRemoved(outcome.guardians);
+      return;
+    default: {
+      const unhandled: never = outcome;
+      return unhandled;
+    }
   }
 }

@@ -7,6 +7,7 @@ import { styles } from "./GuardianScreen.styles";
 import { BottomTabBar } from "../../common/components/layout/BottomTabBar";
 import { AppTab } from "../../common/enums/navigation";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
+import { GUARDIAN_NAME_MAX_LENGTH, GuardianLabel, removeGuardianLabelOf } from "../enums/emergency";
 import { useGuardians, type Guardians } from "../hooks/useGuardians";
 import { FormModal } from "../../common/components/modal/FormModal";
 import { AdBanner } from "../../common/components/ads/AdBanner";
@@ -15,9 +16,11 @@ type Props = NativeStackScreenProps<RootStackParamList, "Guardians">;
 
 export function GuardianScreen({ navigation }: Props): ReactElement {
   const {
-    guardians, maxGuardians, canAddGuardian, isAddFormOpen, guardianName, guardianPhone, changeGuardianName,
-    changeGuardianPhone, openAddForm, closeAddForm, submitGuardian, removeGuardianById
+    guardians, noticeText, isGuardianListEmpty, canAddGuardian, isAddFormOpen, guardianName, guardianPhone,
+    changeGuardianName, changeGuardianPhone, openAddForm, closeAddForm, submitGuardian, removeGuardianById
   }: Guardians = useGuardians();
+  const goBack = (): void => navigation.goBack();
+  const openAppLegal = (): void => navigation.navigate("AppLegal");
 
   const guardianCards: ReactElement[] = [];
   for (const guardian of guardians) {
@@ -25,19 +28,19 @@ export function GuardianScreen({ navigation }: Props): ReactElement {
       <View key={guardian.id} style={styles.guardianCard}>
         <View style={styles.guardianAccent} />
         <View style={styles.avatar}>
-          <Text style={styles.avatarText}>👤</Text>
+          <Text style={styles.avatarText}>{GuardianLabel.AVATAR}</Text>
         </View>
         <View style={styles.guardianBody}>
           <Text style={styles.guardianName}>{guardian.name}</Text>
-          <Text style={styles.guardianPhone}>☎ {guardian.phone}</Text>
+          <Text style={styles.guardianPhone}>{GuardianLabel.PHONE_ICON} {guardian.phone}</Text>
         </View>
         <Pressable
           onPress={() => void removeGuardianById(guardian.id)}
           accessibilityRole="button"
-          accessibilityLabel={`${guardian.name} 삭제`}
+          accessibilityLabel={removeGuardianLabelOf(guardian.name)}
           style={styles.removeButton}
         >
-          <Text style={styles.removeButtonText}>✕</Text>
+          <Text style={styles.removeButtonText}>{GuardianLabel.REMOVE_ICON}</Text>
         </Pressable>
       </View>,
     );
@@ -47,29 +50,25 @@ export function GuardianScreen({ navigation }: Props): ReactElement {
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
       <View style={styles.header}>
         <Pressable
-          onPress={() => navigation.goBack()}
+          onPress={goBack}
           accessibilityRole="button"
-          accessibilityLabel="뒤로 가기"
+          accessibilityLabel={GuardianLabel.BACK}
           style={styles.headerButton}
         >
-          <Text style={styles.headerButtonText}>‹</Text>
+          <Text style={styles.headerButtonText}>{GuardianLabel.BACK_ICON}</Text>
         </Pressable>
-        <Text style={styles.headerTitle}>내 정보</Text>
+        <Text style={styles.headerTitle}>{GuardianLabel.TITLE}</Text>
         <View style={styles.headerButton} />
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        <Text style={styles.sectionTitle}>보호자</Text>
+        <Text style={styles.sectionTitle}>{GuardianLabel.SECTION_TITLE}</Text>
         <View style={styles.notice}>
-          <Text style={styles.noticeIcon}>ⓘ</Text>
-          <Text style={styles.noticeText}>
-            위급 상황에서 길안내 화면의 '긴급 도움'을 누르면 112 전화, 보호자에게 바로 전화, 위치
-            링크가 담긴 긴급 메시지 공유를 한 번에 할 수 있어요. 여기에 보호자를 등록해 두세요.
-            (최대 {maxGuardians}명)
-          </Text>
+          <Text style={styles.noticeIcon}>{GuardianLabel.NOTICE_ICON}</Text>
+          <Text style={styles.noticeText}>{noticeText}</Text>
         </View>
 
-        {guardians.length === 0 && <Text style={styles.emptyText}>등록된 보호자가 없어요.</Text>}
+        {isGuardianListEmpty && <Text style={styles.emptyText}>{GuardianLabel.EMPTY}</Text>}
 
         {guardianCards}
 
@@ -80,40 +79,40 @@ export function GuardianScreen({ navigation }: Props): ReactElement {
             style={styles.addButton}
           >
             <View style={styles.addButtonIcon}>
-              <Text style={styles.addButtonPlus}>＋</Text>
+              <Text style={styles.addButtonPlus}>{GuardianLabel.ADD_ICON}</Text>
             </View>
-            <Text style={styles.addButtonLabel}>보호자 추가</Text>
+            <Text style={styles.addButtonLabel}>{GuardianLabel.ADD}</Text>
           </Pressable>
         )}
 
         <Pressable
-          onPress={() => navigation.navigate("AppLegal")}
+          onPress={openAppLegal}
           accessibilityRole="button"
           style={styles.legalLink}
         >
-          <Text style={styles.legalLinkText}>권한·오픈소스 라이선스 안내 ›</Text>
+          <Text style={styles.legalLinkText}>{GuardianLabel.LEGAL_LINK}</Text>
         </Pressable>
       </ScrollView>
 
       <FormModal
         visible={isAddFormOpen}
-        title="보호자 추가"
-        submitText="등록"
-        cancelText="취소"
+        title={GuardianLabel.ADD}
+        submitText={GuardianLabel.ADD_FORM_SUBMIT}
+        cancelText={GuardianLabel.CANCEL}
         onCancel={closeAddForm}
         onSubmit={submitGuardian}
       >
         <TextInput
           autoFocus
-          placeholder="이름 (예: 엄마)"
+          placeholder={GuardianLabel.NAME_PLACEHOLDER}
           placeholderTextColor={colors.textMuted}
           value={guardianName}
           onChangeText={changeGuardianName}
-          maxLength={20}
+          maxLength={GUARDIAN_NAME_MAX_LENGTH}
           style={styles.input}
         />
         <TextInput
-          placeholder="전화번호 (예: 010-1234-5678)"
+          placeholder={GuardianLabel.PHONE_PLACEHOLDER}
           placeholderTextColor={colors.textMuted}
           value={guardianPhone}
           onChangeText={changeGuardianPhone}

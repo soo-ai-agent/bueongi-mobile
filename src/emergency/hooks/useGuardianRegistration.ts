@@ -17,18 +17,25 @@ export function useGuardianRegistration(onRegistered: (guardians: Guardian[]) =>
       return;
     }
     const outcome: AddGuardianOutcome = await addGuardian(validation.name, validation.phone);
-    if (outcome.result === AddGuardianResult.LIST_UNREADABLE) {
-      notify.info(GuardianResultMessages.LIST_UNREADABLE);
-      return;
+    switch (outcome.result) {
+      case AddGuardianResult.LIST_UNREADABLE:
+        notify.info(GuardianResultMessages.LIST_UNREADABLE);
+        return;
+      case AddGuardianResult.LIMIT_EXCEEDED:
+        notify.info(guardianLimitMessage(MAX_GUARDIANS));
+        return;
+      case AddGuardianResult.ADDED_NOT_SAVED:
+        notify.info(GuardianResultMessages.REGISTER_NOT_SAVED);
+        onRegistered(outcome.guardians);
+        return;
+      case AddGuardianResult.ADDED:
+        onRegistered(outcome.guardians);
+        return;
+      default: {
+        const unhandled: never = outcome;
+        return unhandled;
+      }
     }
-    if (outcome.result === AddGuardianResult.LIMIT_EXCEEDED) {
-      notify.info(guardianLimitMessage(MAX_GUARDIANS));
-      return;
-    }
-    if (outcome.result === AddGuardianResult.ADDED_NOT_SAVED) {
-      notify.info(GuardianResultMessages.REGISTER_NOT_SAVED);
-    }
-    onRegistered(outcome.guardians);
   };
 
   return { registerGuardian };
