@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, fontSize, radius, spacing } from "../../common/lib/theme";
+import { colors, font, fontSize, radius, spacing } from "../../common/lib/theme";
 
 const HERO_CIRCLE_SIZE: number = 64;
 const USE_CIRCLE_SIZE: number = 36;
@@ -18,9 +18,9 @@ export const styles = StyleSheet.create({
     alignItems: "center", justifyContent: "center"
   },
   title: {
-    color: colors.text, fontSize: fontSize.large, lineHeight: 38, fontWeight: "700", letterSpacing: -0.5
+    color: colors.text, fontSize: fontSize.large, lineHeight: 38, ...font.bold, letterSpacing: -0.5
   },
-  description: { color: colors.textDim, fontSize: fontSize.label, lineHeight: 24 },
+  description: { color: colors.textDim, ...font.regular, fontSize: fontSize.label, lineHeight: 24 },
   card: {
     gap: 14, paddingVertical: 18, paddingHorizontal: spacing(4), backgroundColor: colors.bgElevated,
     borderRadius: radius.lg
@@ -31,13 +31,13 @@ export const styles = StyleSheet.create({
     alignItems: "center", justifyContent: "center"
   },
   useTexts: { flex: 1 },
-  useTitle: { color: colors.text, fontSize: fontSize.label, lineHeight: 24, fontWeight: "600" },
-  useText: { color: colors.textDim, fontSize: fontSize.note, lineHeight: 21 },
-  useEmphasis: { color: colors.primary, fontWeight: "700" },
+  useTitle: { color: colors.text, fontSize: fontSize.label, lineHeight: 24, ...font.semibold },
+  useText: { color: colors.textDim, ...font.regular, fontSize: fontSize.note, lineHeight: 21 },
+  useEmphasis: { color: colors.primary, ...font.bold },
   footnote: {
-    color: colors.textDim, fontSize: fontSize.small, lineHeight: 20, borderTopWidth: 1,
+    color: colors.textDim, ...font.regular, fontSize: fontSize.small, lineHeight: 20, borderTopWidth: 1,
     borderTopColor: colors.border, paddingTop: spacing(3)
   },
-  settingsHint: { color: colors.amberLight, fontSize: fontSize.note, lineHeight: 21 },
+  settingsHint: { color: colors.amberLight, ...font.regular, fontSize: fontSize.note, lineHeight: 21 },
   footer: { marginTop: "auto", gap: spacing(2) },
 });

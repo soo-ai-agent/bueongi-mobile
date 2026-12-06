@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, fontSize, radius, spacing } from "../lib/theme";
+import { colors, font, fontSize, radius, spacing } from "../lib/theme";
 
 export const styles = StyleSheet.create({
   scrim: {
@@ -11,7 +11,7 @@ export const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 16 }, elevation: 24
   },
   texts: { gap: spacing(2) },
-  title: { color: colors.text, fontSize: fontSize.title, lineHeight: 30, fontWeight: "700" },
-  body: { color: colors.textDim, fontSize: fontSize.body, lineHeight: 22 },
+  title: { color: colors.text, fontSize: fontSize.title, lineHeight: 30, ...font.bold },
+  body: { color: colors.textDim, ...font.regular, fontSize: fontSize.body, lineHeight: 22 },
   actions: { gap: 10 },
 });

@@ -1,6 +1,6 @@
 import { StyleSheet, type TextStyle, type ViewStyle } from "react-native";
 import { ButtonVariant } from "../enums/button";
-import { colors, fontSize, PRESSED_OPACITY, radius, spacing } from "../lib/theme";
+import { colors, font, fontSize, PRESSED_OPACITY, radius, spacing } from "../lib/theme";
 
 export const BUTTON_ICON_SIZE: number = 20;
 
@@ -10,13 +10,13 @@ export const styles = StyleSheet.create({
     borderRadius: radius.md, paddingHorizontal: spacing(4)
   },
   accent: { height: 56, backgroundColor: colors.primary },
-  accentText: { color: colors.primaryInk, fontSize: fontSize.button, fontWeight: "700" },
+  accentText: { color: colors.primaryInk, fontSize: fontSize.button, ...font.bold },
   secondary: { height: 52, borderWidth: 1.5, borderColor: colors.outline },
-  secondaryText: { color: colors.text, fontSize: fontSize.label, fontWeight: "600" },
+  secondaryText: { color: colors.text, fontSize: fontSize.label, ...font.semibold },
   danger: { height: 60, backgroundColor: colors.danger },
-  dangerText: { color: colors.white, fontSize: fontSize.heading, fontWeight: "800" },
+  dangerText: { color: colors.white, fontSize: fontSize.heading, ...font.extrabold },
   text: { height: 48 },
-  textText: { color: colors.textDim, fontSize: fontSize.label, fontWeight: "600" },
+  textText: { color: colors.textDim, fontSize: fontSize.label, ...font.semibold },
   pressed: { opacity: PRESSED_OPACITY },
   disabled: { opacity: 0.5 },
 });

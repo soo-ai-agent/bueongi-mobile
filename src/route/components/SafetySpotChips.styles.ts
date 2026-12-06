@@ -1,11 +1,11 @@
 import { StyleSheet, type TextStyle, type ViewStyle } from "react-native";
-import { colors, fontSize, radius, spacing } from "../../common/lib/theme";
+import { colors, font, fontSize, radius, spacing } from "../../common/lib/theme";
 
 const chip: ViewStyle = {
   height: 32, flexDirection: "row", alignItems: "center", gap: 6, paddingLeft: spacing(1), paddingRight: 10,
   borderRadius: radius.full, backgroundColor: colors.bgElevated
 };
-const text: TextStyle = { fontSize: fontSize.small, fontWeight: "600", color: colors.text };
+const text: TextStyle = { fontSize: fontSize.small, ...font.semibold, color: colors.text };
 
 export const styles = StyleSheet.create({
   root: { gap: 10 },
@@ -27,5 +27,5 @@ export const styles = StyleSheet.create({
     borderColor: colors.outline, borderRadius: radius.sm, shadowColor: colors.shadow, shadowOpacity: 0.45,
     shadowRadius: 18, shadowOffset: { width: 0, height: 6 }, elevation: 6
   },
-  noticeText: { color: colors.textLight, fontSize: fontSize.small },
+  noticeText: { color: colors.textLight, ...font.regular, fontSize: fontSize.small },
 });

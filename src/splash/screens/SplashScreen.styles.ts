@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, fontSize, radius, spacing } from "../../common/lib/theme";
+import { colors, font, fontSize, radius, spacing } from "../../common/lib/theme";
 
 const OWL_CIRCLE_SIZE: number = 232;
 const OWL_SIZE: number = 160;
@@ -15,9 +15,9 @@ export const styles = StyleSheet.create({
   owl: { width: OWL_SIZE, height: OWL_SIZE },
   textBlock: { marginTop: spacing(5), alignItems: "center", gap: 6 },
   title: {
-    color: colors.text, fontSize: fontSize.hero, lineHeight: 40, fontWeight: "800", letterSpacing: -0.6
+    color: colors.text, fontSize: fontSize.hero, lineHeight: 40, ...font.extrabold, letterSpacing: -0.6
   },
   description: {
-    color: colors.textDim, fontSize: fontSize.label, lineHeight: 24, textAlign: "center"
+    color: colors.textDim, ...font.regular, fontSize: fontSize.label, lineHeight: 24, textAlign: "center"
   },
 });

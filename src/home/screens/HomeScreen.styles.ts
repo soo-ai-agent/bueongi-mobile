@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, fontSize, PRESSED_OPACITY, radius, spacing } from "../../common/lib/theme";
+import { colors, font, fontSize, PRESSED_OPACITY, radius, spacing } from "../../common/lib/theme";
 
 export const SEARCH_ICON_SIZE: number = 22;
 
@@ -14,7 +14,7 @@ export const styles = StyleSheet.create({
     borderRadius: radius.md, shadowColor: colors.shadow, shadowOpacity: 0.5, shadowRadius: 24,
     shadowOffset: { width: 0, height: 8 }, elevation: 8
   },
-  searchTriggerText: { flex: 1, color: colors.textDim, fontSize: fontSize.button },
+  searchTriggerText: { flex: 1, color: colors.textDim, ...font.regular, fontSize: fontSize.button },
   pressed: { opacity: PRESSED_OPACITY },
   dock: { position: "absolute", left: 0, right: 0 },
 });

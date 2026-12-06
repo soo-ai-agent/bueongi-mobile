@@ -1,7 +1,7 @@
 import { StyleSheet, type TextStyle, type ViewStyle } from "react-native";
 import { IconName } from "../../common/enums/icon";
 import { MapMarkerType } from "../../common/enums/map";
-import { colors, fontSize, radius } from "../../common/lib/theme";
+import { colors, font, fontSize, radius } from "../../common/lib/theme";
 
 export const SPOT_ICON_SIZE: number = 11;
 
@@ -12,7 +12,7 @@ const circle: ViewStyle = {
 
 const circleNoData: ViewStyle = { ...circle, borderStyle: "dashed", opacity: 0.55 };
 
-const count: TextStyle = { fontSize: fontSize.small, fontWeight: "700", fontVariant: ["tabular-nums"] };
+const count: TextStyle = { fontSize: fontSize.small, ...font.bold, fontVariant: ["tabular-nums"] };
 
 export const styles = StyleSheet.create({
   badge: { flexDirection: "row", alignItems: "center", gap: 3 },

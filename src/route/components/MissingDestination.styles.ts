@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, fontSize, radius, spacing } from "../../common/lib/theme";
+import { colors, font, fontSize, radius, spacing } from "../../common/lib/theme";
 
 export const MISSING_ICON_SIZE: number = 32;
 
@@ -12,9 +12,10 @@ export const styles = StyleSheet.create({
     width: 64, height: 64, borderRadius: radius.full, backgroundColor: colors.panel, alignItems: "center",
     justifyContent: "center", marginBottom: spacing(1)
   },
-  title: { color: colors.text, fontSize: fontSize.title, lineHeight: 30, fontWeight: "700", textAlign: "center" },
+  title: { color: colors.text, fontSize: fontSize.title, lineHeight: 30, ...font.bold, textAlign: "center" },
   description: {
-    color: colors.textDim, fontSize: fontSize.body, lineHeight: 22, textAlign: "center", marginBottom: spacing(5)
+    color: colors.textDim, ...font.regular, fontSize: fontSize.body, lineHeight: 22,
+    textAlign: "center", marginBottom: spacing(5)
   },
   action: { width: "100%" },
 });

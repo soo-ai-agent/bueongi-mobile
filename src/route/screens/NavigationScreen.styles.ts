@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, fontSize, PRESSED_OPACITY, radius, spacing, TOUCH_TARGET } from "../../common/lib/theme";
+import { colors, font, fontSize, PRESSED_OPACITY, radius, spacing, TOUCH_TARGET } from "../../common/lib/theme";
 
 const card = {
   backgroundColor: colors.bgElevated, borderRadius: radius.lg, shadowColor: colors.shadow, shadowOpacity: 0.5,
@@ -25,7 +25,7 @@ export const styles = StyleSheet.create({
   banner: { ...card, flexDirection: "row", alignItems: "center", gap: 14, padding: spacing(4) },
   dangerIcon: { ...bannerIcon, backgroundColor: colors.dangerTint },
   warningIcon: { ...bannerIcon, backgroundColor: colors.amberTint },
-  bannerText: { flex: 1, minWidth: 0, color: colors.text, fontSize: fontSize.body, lineHeight: 21, fontWeight: "600" },
+  bannerText: { flex: 1, minWidth: 0, color: colors.text, fontSize: fontSize.body, lineHeight: 21, ...font.semibold },
   bottomSafe: { position: "absolute", left: 0, right: 0, bottom: 0 },
   watchingToast: {
     flexDirection: "row", alignItems: "center", gap: spacing(3), marginHorizontal: spacing(3), marginBottom: 10,
@@ -35,8 +35,8 @@ export const styles = StyleSheet.create({
   },
   watchingOwl: { width: 48, height: 48 },
   watchingTexts: { flex: 1, minWidth: 0 },
-  watchingTitle: { color: colors.primary, fontSize: fontSize.label, lineHeight: 22, fontWeight: "700" },
-  watchingDesc: { color: colors.textLight, fontSize: fontSize.small },
+  watchingTitle: { color: colors.primary, fontSize: fontSize.label, lineHeight: 22, ...font.bold },
+  watchingDesc: { color: colors.textLight, ...font.regular, fontSize: fontSize.small },
   watchingClose: {
     width: TOUCH_TARGET, height: TOUCH_TARGET, borderRadius: radius.sm, alignItems: "center",
     justifyContent: "center",

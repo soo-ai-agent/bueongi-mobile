@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, fontSize, PRESSED_OPACITY, radius, spacing } from "../../common/lib/theme";
+import { colors, font, fontSize, PRESSED_OPACITY, radius, spacing } from "../../common/lib/theme";
 
 export const RESULT_ICON_SIZE: number = 20;
 
@@ -14,8 +14,8 @@ export const styles = StyleSheet.create({
     justifyContent: "center"
   },
   resultBody: { flex: 1, minWidth: 0 },
-  resultName: { color: colors.text, fontSize: fontSize.label, fontWeight: "600" },
+  resultName: { color: colors.text, fontSize: fontSize.label, ...font.semibold },
   resultNameMatch: { color: colors.primary },
-  resultAddress: { color: colors.textDim, fontSize: fontSize.small },
-  resultDistance: { color: colors.textDim, fontSize: fontSize.small, fontVariant: ["tabular-nums"] },
+  resultAddress: { color: colors.textDim, ...font.regular, fontSize: fontSize.small },
+  resultDistance: { color: colors.textDim, ...font.regular, fontSize: fontSize.small, fontVariant: ["tabular-nums"] },
 });

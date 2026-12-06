@@ -113,6 +113,27 @@ export const fontSize: FontSize = {
   note: 14, large: 28, hero: 30
 };
 
+export interface FontFace {
+  fontFamily: string;
+}
+
+export interface Font {
+  regular: FontFace;
+  medium: FontFace;
+  semibold: FontFace;
+  bold: FontFace;
+  extrabold: FontFace;
+}
+
+// https://docs.expo.dev/develop/user-interface/fonts/#with-expo-font-config-plugin
+export const font: Font = {
+  regular: { fontFamily: "Pretendard-Regular" },
+  medium: { fontFamily: "Pretendard-Medium" },
+  semibold: { fontFamily: "Pretendard-SemiBold" },
+  bold: { fontFamily: "Pretendard-Bold" },
+  extrabold: { fontFamily: "Pretendard-ExtraBold" },
+};
+
 export function spacing(step: number): number {
   return step * 4;
 }

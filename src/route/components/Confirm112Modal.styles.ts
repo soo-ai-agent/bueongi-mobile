@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, fontSize, radius, spacing } from "../../common/lib/theme";
+import { colors, font, fontSize, radius, spacing } from "../../common/lib/theme";
 
 export const styles = StyleSheet.create({
   scrim: { flex: 1, backgroundColor: colors.scrim, justifyContent: "flex-end" },
@@ -9,14 +9,14 @@ export const styles = StyleSheet.create({
     width: 56, height: 56, borderRadius: radius.full, backgroundColor: colors.dangerTint, alignItems: "center",
     justifyContent: "center"
   },
-  title: { color: colors.text, fontSize: fontSize.headline, lineHeight: 32, fontWeight: "700" },
-  body: { color: colors.textDim, fontSize: fontSize.body, lineHeight: 22 },
+  title: { color: colors.text, fontSize: fontSize.headline, lineHeight: 32, ...font.bold },
+  body: { color: colors.textDim, ...font.regular, fontSize: fontSize.body, lineHeight: 22 },
   location: { gap: spacing(1), padding: spacing(4), backgroundColor: colors.panelInner, borderRadius: radius.md },
-  locationLabel: { color: colors.textDim, fontSize: fontSize.small, fontWeight: "600" },
-  locationText: { color: colors.text, fontSize: fontSize.button, lineHeight: 24, fontWeight: "700" },
+  locationLabel: { color: colors.textDim, fontSize: fontSize.small, ...font.semibold },
+  locationText: { color: colors.text, fontSize: fontSize.button, lineHeight: 24, ...font.bold },
   shareNotice: { flexDirection: "row", alignItems: "center", gap: spacing(2) },
   shareDot: { width: 8, height: 8, borderRadius: radius.full, backgroundColor: colors.successSoft },
-  shareText: { flex: 1, color: colors.textLight, fontSize: fontSize.body, lineHeight: 22 },
+  shareText: { flex: 1, color: colors.textLight, ...font.regular, fontSize: fontSize.body, lineHeight: 22 },
   actions: { gap: 10 },
   bottomInset: { backgroundColor: colors.sheet },
 });

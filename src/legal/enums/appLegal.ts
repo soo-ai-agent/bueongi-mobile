@@ -20,6 +20,7 @@ const SOURCE_NOTICES: readonly string[] = [
   "• 아동안전지킴이집: 안전Dream 안전지도 [자료 출처: 경찰청]",
   "• 광고: Google AdMob — 광고 식별자가 광고 제공에 사용될 수 있어요.",
   "• 부엉이 그림: Google Noto Animated Emoji (CC BY 4.0)",
+  "• 글꼴: Pretendard 1.3.9 (SIL Open Font License 1.1)",
   "• 위치 공유 시 현재 위치가 부엉이 서버로 전송되며, 공유 만료 후 조회할 수 없어요.",
 ];
 

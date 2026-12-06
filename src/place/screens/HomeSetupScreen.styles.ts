@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, fontSize, PRESSED_OPACITY, radius, spacing, TOUCH_TARGET } from "../../common/lib/theme";
+import { colors, font, fontSize, PRESSED_OPACITY, radius, spacing, TOUCH_TARGET } from "../../common/lib/theme";
 
 export const BACK_ICON_SIZE: number = 22;
 export const SEARCH_ICON_SIZE: number = 22;
@@ -21,10 +21,10 @@ export const styles = StyleSheet.create({
     borderRadius: radius.sm
   },
   searchTrigger: { flex: 1, minWidth: 0, height: "100%", flexDirection: "row", alignItems: "center", gap: spacing(2) },
-  searchText: { flex: 1, minWidth: 0, color: colors.textDim, fontSize: fontSize.button, fontWeight: "500" },
+  searchText: { flex: 1, minWidth: 0, color: colors.textDim, fontSize: fontSize.button, ...font.medium },
   mapHint: {
     paddingVertical: 6, paddingHorizontal: spacing(3), borderRadius: radius.full, backgroundColor: colors.markerFill,
-    color: colors.bg, fontSize: fontSize.small, fontWeight: "700", overflow: "hidden"
+    color: colors.bg, fontSize: fontSize.small, ...font.bold, overflow: "hidden"
   },
   pressed: { opacity: PRESSED_OPACITY },
   keyboardAvoider: { flex: 1, justifyContent: "flex-end" },
@@ -34,7 +34,7 @@ export const styles = StyleSheet.create({
     shadowColor: colors.shadow, shadowOpacity: 0.45, shadowRadius: 32, shadowOffset: { width: 0, height: -12 },
     elevation: 16
   },
-  title: { color: colors.text, fontSize: fontSize.subtitle, lineHeight: 27, fontWeight: "700" },
+  title: { color: colors.text, fontSize: fontSize.subtitle, lineHeight: 27, ...font.bold },
   addressRow: {
     flexDirection: "row", alignItems: "center", gap: spacing(3), paddingVertical: spacing(3), paddingHorizontal: 14,
     backgroundColor: colors.panelInner, borderRadius: radius.md
@@ -44,12 +44,12 @@ export const styles = StyleSheet.create({
     justifyContent: "center"
   },
   addressBody: { flex: 1, minWidth: 0 },
-  address: { color: colors.text, fontSize: fontSize.label, fontWeight: "600" },
-  addressHint: { color: colors.textDim, fontSize: fontSize.small },
+  address: { color: colors.text, fontSize: fontSize.label, ...font.semibold },
+  addressHint: { color: colors.textDim, ...font.regular, fontSize: fontSize.small },
   detailField: { gap: 6 },
-  detailLabel: { color: colors.textDim, fontSize: fontSize.small, fontWeight: "600" },
+  detailLabel: { color: colors.textDim, fontSize: fontSize.small, ...font.semibold },
   detailInput: {
     height: 52, paddingHorizontal: spacing(4), borderWidth: 1, borderColor: colors.border, borderRadius: 14,
-    backgroundColor: colors.bg, color: colors.text, fontSize: fontSize.label
+    backgroundColor: colors.bg, color: colors.text, ...font.regular, fontSize: fontSize.label
   },
 });

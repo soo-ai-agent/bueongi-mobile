@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, fontSize, radius, spacing } from "../../common/lib/theme";
+import { colors, font, fontSize, radius, spacing } from "../../common/lib/theme";
 
 export const styles = StyleSheet.create({
   container: {
@@ -7,10 +7,11 @@ export const styles = StyleSheet.create({
     borderRadius: radius.lg, backgroundColor: colors.bgElevated, alignItems: "center"
   },
   title: {
-    color: colors.text, fontSize: fontSize.heading, fontWeight: "700", textAlign: "center"
+    color: colors.text, fontSize: fontSize.heading, ...font.bold, textAlign: "center"
   },
   body: {
-    marginTop: spacing(2), color: colors.textDim, fontSize: fontSize.body, lineHeight: 22, textAlign: "center"
+    marginTop: spacing(2), color: colors.textDim, ...font.regular, fontSize: fontSize.body, lineHeight: 22,
+    textAlign: "center"
   },
   actions: { alignSelf: "stretch", marginTop: spacing(4) },
 });

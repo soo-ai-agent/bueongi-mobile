@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, fontSize, PRESSED_OPACITY, radius, spacing, TOUCH_TARGET } from "../../common/lib/theme";
+import { colors, font, fontSize, PRESSED_OPACITY, radius, spacing, TOUCH_TARGET } from "../../common/lib/theme";
 
 export const styles = StyleSheet.create({
   card: {
@@ -15,20 +15,20 @@ export const styles = StyleSheet.create({
     alignItems: "center", justifyContent: "center"
   },
   texts: { flex: 1, minWidth: 0 },
-  caption: { color: colors.primary, fontSize: fontSize.note, fontWeight: "700" },
+  caption: { color: colors.primary, fontSize: fontSize.note, ...font.bold },
   headline: {
-    color: colors.text, fontSize: fontSize.headline, lineHeight: 31, fontWeight: "700",
+    color: colors.text, fontSize: fontSize.headline, lineHeight: 31, ...font.bold,
     fontVariant: ["tabular-nums"]
   },
-  warningCaption: { color: colors.amberLight, fontSize: fontSize.note, fontWeight: "700" },
-  warningHeadline: { color: colors.text, fontSize: fontSize.button, lineHeight: 24, fontWeight: "600" },
+  warningCaption: { color: colors.amberLight, fontSize: fontSize.note, ...font.bold },
+  warningHeadline: { color: colors.text, fontSize: fontSize.button, lineHeight: 24, ...font.semibold },
   emergencyButton: {
     width: 52, height: 52, borderRadius: 14, borderWidth: 1.5, borderColor: colors.dangerBorder,
     alignItems: "center", justifyContent: "center"
   },
-  emergencyNumber: { color: colors.dangerText, fontSize: fontSize.label, lineHeight: 18, fontWeight: "800" },
-  emergencyReport: { color: colors.dangerText, fontSize: fontSize.tiny, lineHeight: 13, fontWeight: "600" },
+  emergencyNumber: { color: colors.dangerText, fontSize: fontSize.label, lineHeight: 18, ...font.extrabold },
+  emergencyReport: { color: colors.dangerText, fontSize: fontSize.tiny, lineHeight: 13, ...font.semibold },
   divider: { height: 1, backgroundColor: colors.border },
-  meta: { color: colors.textDim, fontSize: fontSize.note, fontVariant: ["tabular-nums"] },
+  meta: { color: colors.textDim, ...font.regular, fontSize: fontSize.note, fontVariant: ["tabular-nums"] },
   pressed: { opacity: PRESSED_OPACITY },
 });

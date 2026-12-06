@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, fontSize, PRESSED_OPACITY, radius, spacing, TOUCH_TARGET } from "../../common/lib/theme";
+import { colors, font, fontSize, PRESSED_OPACITY, radius, spacing, TOUCH_TARGET } from "../../common/lib/theme";
 
 export const BACK_ICON_SIZE: number = 24;
 export const CLEAR_ICON_SIZE: number = 22;
@@ -18,7 +18,7 @@ export const styles = StyleSheet.create({
   },
   pressed: { opacity: PRESSED_OPACITY },
   searchInput: {
-    flex: 1, minWidth: 0, height: "100%", color: colors.text, fontSize: fontSize.button, fontWeight: "500",
+    flex: 1, minWidth: 0, height: "100%", color: colors.text, fontSize: fontSize.button, ...font.medium,
     padding: 0
   },
   scrollContent: {

@@ -1,5 +1,5 @@
 import { StyleSheet, type StyleProp, type ViewStyle } from "react-native";
-import { colors, fontSize, PRESSED_OPACITY, spacing } from "../../common/lib/theme";
+import { colors, font, fontSize, PRESSED_OPACITY, spacing } from "../../common/lib/theme";
 
 export const CONTROL_ICON_SIZE: number = 22;
 const CONTROL_SIZE: number = 48;
@@ -13,9 +13,9 @@ const sheet = StyleSheet.create({
     backgroundColor: colors.mapBase, padding: spacing(5)
   },
   fallbackText: {
-    color: colors.text, fontSize: fontSize.body, fontWeight: "600", textAlign: "center"
+    color: colors.text, fontSize: fontSize.body, ...font.semibold, textAlign: "center"
   },
-  fallbackHint: { color: colors.textDim, fontSize: fontSize.small, textAlign: "center" },
+  fallbackHint: { color: colors.textDim, ...font.regular, fontSize: fontSize.small, textAlign: "center" },
   controls: {
     position: "absolute", right: spacing(4), gap: spacing(3), alignItems: "flex-end"
   },

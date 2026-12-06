@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, fontSize, PRESSED_OPACITY, radius, spacing, TOUCH_TARGET } from "../../common/lib/theme";
+import { colors, font, fontSize, PRESSED_OPACITY, radius, spacing, TOUCH_TARGET } from "../../common/lib/theme";
 
 export const LOCATION_OFF_ICON_SIZE: number = 20;
 
@@ -15,12 +15,12 @@ export const styles = StyleSheet.create({
     justifyContent: "center"
   },
   body: { flex: 1, minWidth: 0, gap: 2 },
-  title: { color: colors.text, fontSize: fontSize.label, lineHeight: 22, fontWeight: "700" },
-  description: { color: colors.textDim, fontSize: fontSize.note, lineHeight: 21 },
+  title: { color: colors.text, fontSize: fontSize.label, lineHeight: 22, ...font.bold },
+  description: { color: colors.textDim, ...font.regular, fontSize: fontSize.note, lineHeight: 21 },
   settingsButton: {
     height: TOUCH_TARGET, alignItems: "center", justifyContent: "center", borderWidth: 1.5,
     borderColor: colors.primary, borderRadius: radius.sm
   },
-  settingsText: { color: colors.primary, fontSize: fontSize.body, fontWeight: "700" },
+  settingsText: { color: colors.primary, fontSize: fontSize.body, ...font.bold },
   pressed: { opacity: PRESSED_OPACITY },
 });

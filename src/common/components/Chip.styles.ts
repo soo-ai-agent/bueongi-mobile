@@ -1,6 +1,6 @@
 import { StyleSheet, type ViewStyle } from "react-native";
 import { ChipTone } from "../enums/chip";
-import { colors, fontSize, PRESSED_OPACITY, radius, spacing } from "../lib/theme";
+import { colors, font, fontSize, PRESSED_OPACITY, radius, spacing } from "../lib/theme";
 
 export const CHIP_ICON_SIZE: number = 14;
 
@@ -21,7 +21,7 @@ export const styles = StyleSheet.create({
   red: { ...iconCircle, borderColor: colors.rose },
   blue: { ...iconCircle, borderColor: colors.blue },
   purple: { ...iconCircle, borderColor: colors.purple },
-  label: { color: colors.text, fontSize: fontSize.small, fontWeight: "600" },
+  label: { color: colors.text, fontSize: fontSize.small, ...font.semibold },
   pressed: { opacity: PRESSED_OPACITY },
 });
 

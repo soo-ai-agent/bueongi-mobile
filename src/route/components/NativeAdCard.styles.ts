@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, fontSize, radius, spacing } from "../../common/lib/theme";
+import { colors, font, fontSize, radius, spacing } from "../../common/lib/theme";
 
 export const styles = StyleSheet.create({
   reserved: { minHeight: 74 },
@@ -11,14 +11,14 @@ export const styles = StyleSheet.create({
   textCol: { flex: 1, minWidth: 0, gap: 2 },
   headlineRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   badge: {
-    color: colors.bg, backgroundColor: colors.text, fontSize: fontSize.tiny, fontWeight: "700",
+    color: colors.bg, backgroundColor: colors.text, fontSize: fontSize.tiny, ...font.bold,
     paddingHorizontal: 6, paddingVertical: 1, borderRadius: 4, overflow: "hidden"
   },
-  headline: { flexShrink: 1, color: colors.text, fontSize: fontSize.body, fontWeight: "700" },
-  body: { color: colors.textDim, fontSize: fontSize.small },
+  headline: { flexShrink: 1, color: colors.text, fontSize: fontSize.body, ...font.bold },
+  body: { color: colors.textDim, ...font.regular, fontSize: fontSize.small },
   cta: {
     height: 40, paddingHorizontal: 14, borderWidth: 1, borderColor: colors.outline, borderRadius: radius.sm,
     alignItems: "center", justifyContent: "center"
   },
-  ctaText: { color: colors.text, fontSize: 14, fontWeight: "600" },
+  ctaText: { color: colors.text, fontSize: 14, ...font.semibold },
 });
