@@ -1,23 +1,26 @@
 import type { ReactElement } from "react";
-import { Pressable, Text } from "react-native";
-import { styles } from "./MapBackButton.styles";
-import { MapBackButtonLabel, MapBackButtonSize } from "../enums/mapBackButton";
+import { Pressable, type PressableStateCallbackType } from "react-native";
+import { Icon } from "../../common/components/Icon";
+import { IconName } from "../../common/enums/icon";
+import { colors } from "../../common/lib/theme";
+import { MapBackButtonLabel } from "../enums/mapBackButton";
+import { BACK_ICON_SIZE, styles } from "./MapBackButton.styles";
 
 interface Props {
   onPress: () => void;
-  size?: MapBackButtonSize;
 }
 
-export function MapBackButton({ onPress, size = MapBackButtonSize.REGULAR }: Props): ReactElement {
-  const isLarge: boolean = size === MapBackButtonSize.LARGE;
+const BACK_ICON: ReactElement = <Icon name={IconName.BACK} size={BACK_ICON_SIZE} color={colors.text} />;
+
+export function MapBackButton({ onPress }: Props): ReactElement {
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={MapBackButtonLabel.BACK}
-      style={[styles.button, isLarge && styles.largeButton]}
+      style={({ pressed }: PressableStateCallbackType) => [styles.button, pressed ? styles.pressed : null]}
     >
-      <Text style={[styles.text, isLarge && styles.largeText]}>{MapBackButtonLabel.ICON}</Text>
+      {BACK_ICON}
     </Pressable>
   );
 }

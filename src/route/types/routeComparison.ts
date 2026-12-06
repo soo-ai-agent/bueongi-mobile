@@ -13,6 +13,7 @@ export type PreviewRoute = { hasRoute: true; route: RouteOption } | { hasRoute: 
 export interface RouteCard {
   option: RouteOption;
   isActive: boolean;
+  isRecommended: boolean;
   hasScore: boolean;
   safetySpots: SafetySpotCount[];
 }

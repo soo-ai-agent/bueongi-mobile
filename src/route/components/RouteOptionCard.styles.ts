@@ -1,44 +1,29 @@
-import { StyleSheet } from "react-native";
-import { colors, radius, spacing } from "../../common/lib/theme";
+import { StyleSheet, type ViewStyle } from "react-native";
+import { colors, fontSize, radius, spacing } from "../../common/lib/theme";
+
+const card: ViewStyle = {
+  borderRadius: radius.md, borderWidth: 2, paddingHorizontal: spacing(4), paddingVertical: 14, gap: 6
+};
 
 export const styles = StyleSheet.create({
-  optionCard: {
-    backgroundColor: colors.panel, borderWidth: 1, borderColor: colors.panelSoft,
-    borderRadius: radius.lg, padding: spacing(4), gap: spacing(2)
+  card: { ...card, backgroundColor: colors.panelInner, borderColor: colors.panelInner },
+  cardActive: { ...card, backgroundColor: colors.panel, borderColor: colors.primary },
+  header: { flexDirection: "row", alignItems: "center", gap: spacing(2) },
+  name: { flexShrink: 1, color: colors.text, fontSize: fontSize.button, fontWeight: "700" },
+  recommended: {
+    backgroundColor: colors.primary, borderRadius: radius.full, paddingHorizontal: spacing(2), paddingVertical: 2
   },
-  optionCardActive: { borderColor: "rgba(96,165,250,0.5)" },
-  optionHeader: {
-    flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing(3)
+  recommendedText: { color: colors.primaryInk, fontSize: fontSize.caption, fontWeight: "700" },
+  dist: { marginLeft: "auto", color: colors.textDim, fontSize: fontSize.small, fontVariant: ["tabular-nums"] },
+  time: {
+    color: colors.text, fontSize: fontSize.title, lineHeight: 26, fontWeight: "700", fontVariant: ["tabular-nums"]
   },
-  optionTitleWrap: { flex: 1, minWidth: 0 },
-  optionName: { color: colors.text, fontSize: 18, fontWeight: "700" },
-  optionNameActive: { color: colors.blue },
-  optionMeta: { color: colors.textDim, fontSize: 14, marginTop: 2 },
-  detailButton: {
-    backgroundColor: colors.primary, borderRadius: radius.md, paddingHorizontal: spacing(4),
-    paddingVertical: spacing(2)
-  },
-  detailButtonText: {
-    color: colors.primaryInk, fontSize: 14, fontWeight: "800"
-  },
-  scoreLine: { marginTop: spacing(1) },
-  scoreLabel: { color: colors.textDim, fontSize: 14 },
-  scoreValue: { color: colors.primary, fontSize: 16, fontWeight: "800" },
-  tagRow: {
-    flexDirection: "row", flexWrap: "wrap", gap: spacing(2), marginTop: spacing(1)
-  },
+  spotRow: { flexDirection: "row", justifyContent: "space-between" },
+  scoreLabel: { color: colors.textDim, fontSize: fontSize.small },
+  scoreValue: { color: colors.primary, fontWeight: "700" },
+  tagRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing(2) },
   tag: {
-    backgroundColor: colors.bgElevated, borderRadius: radius.sm, paddingHorizontal: spacing(2),
-    paddingVertical: 4
+    backgroundColor: colors.sheet, borderRadius: radius.full, paddingHorizontal: spacing(2), paddingVertical: 2
   },
-  tagText: { color: colors.textSoft, fontSize: 12, fontWeight: "600" },
-  safetySpotRow: {
-    flexDirection: "row", flexWrap: "wrap", gap: spacing(2), marginTop: spacing(1)
-  },
-  safetySpotChip: {
-    backgroundColor: "rgba(71,85,105,0.5)", borderRadius: radius.sm, paddingHorizontal: spacing(2),
-    paddingVertical: 4
-  },
-  safetySpotChipText: { color: colors.textLight, fontSize: 11, fontWeight: "600" },
-  pressed: { opacity: 0.85 },
+  tagText: { color: colors.textSoft, fontSize: fontSize.caption, fontWeight: "600" },
 });

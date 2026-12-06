@@ -10,8 +10,6 @@ export enum RouteScoreMessages {
 export enum RouteScoreLabel {
   TITLE = "안전 점수",
   BULLET = "·",
-  CHEVRON_OPEN = "▼",
-  CHEVRON_CLOSE = "▲",
 }
 
 export function scorePointsOf(score: number): string {

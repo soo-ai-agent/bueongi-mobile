@@ -1,19 +1,27 @@
 import type { ReactElement } from "react";
-import { Pressable, Text, View } from "react-native";
-import type { PressableStateCallbackType } from "react-native";
-import { openDetailLabelOf, RouteComparisonLabel, spotCountOf } from "../enums/routeComparison";
+import { Pressable, Text, View, type AccessibilityState } from "react-native";
+import { RouteComparisonLabel, routeCardLabelOf, spotCountOf } from "../enums/routeComparison";
 import { RouteScoreLabel, scorePointsOf } from "../enums/routeScore";
 import { routeMetaOf } from "../enums/routeText";
 import type { RouteCard } from "../types/routeComparison";
+import { SafetySpotBadge } from "./SafetySpotBadge";
 import { styles } from "./RouteOptionCard.styles";
 
 interface Props extends RouteCard {
   onPreview: () => void;
-  onOpenDetail: () => void;
 }
 
+const UNSELECTED_STATE: AccessibilityState = { selected: false };
+const SELECTED_STATE: AccessibilityState = { selected: true };
+
+const RECOMMENDED_BADGE: ReactElement = (
+  <View style={styles.recommended}>
+    <Text style={styles.recommendedText}>{RouteComparisonLabel.RECOMMENDED}</Text>
+  </View>
+);
+
 export function RouteOptionCard({
-  option, isActive, hasScore, safetySpots, onPreview, onOpenDetail
+  option, isActive, isRecommended, hasScore, safetySpots, onPreview
 }: Props): ReactElement {
   const tagChips: ReactElement[] = [];
   for (const [index, tag] of option.tags.entries()) {
@@ -24,46 +32,36 @@ export function RouteOptionCard({
     );
   }
 
-  const safetySpotChips: ReactElement[] = [];
+  const spotBadges: ReactElement[] = [];
+  const spotTexts: string[] = [];
   for (const spot of safetySpots) {
-    safetySpotChips.push(
-      <View key={spot.type} style={styles.safetySpotChip}>
-        <Text style={styles.safetySpotChipText}>{spotCountOf(spot.label, spot.count)}</Text>
-      </View>,
-    );
+    spotBadges.push(<SafetySpotBadge key={spot.type} type={spot.type} count={spot.count} />);
+    spotTexts.push(spotCountOf(spot.label, spot.count));
   }
 
   return (
     <Pressable
       onPress={onPreview}
-      accessibilityRole="button"
-      style={[styles.optionCard, isActive && styles.optionCardActive]}
+      accessibilityRole="radio"
+      accessibilityState={isActive ? SELECTED_STATE : UNSELECTED_STATE}
+      accessibilityLabel={routeCardLabelOf(option.name, routeMetaOf(option.time, option.dist), spotTexts)}
+      style={isActive ? styles.cardActive : styles.card}
     >
-      <View style={styles.optionHeader}>
-        <View style={styles.optionTitleWrap}>
-          <Text style={[styles.optionName, isActive && styles.optionNameActive]}>{option.name}</Text>
-          <Text style={styles.optionMeta}>{routeMetaOf(option.time, option.dist)}</Text>
-        </View>
-        <Pressable
-          onPress={onOpenDetail}
-          accessibilityRole="button"
-          accessibilityLabel={openDetailLabelOf(option.name)}
-          style={({ pressed }: PressableStateCallbackType) => [styles.detailButton, pressed && styles.pressed]}
-        >
-          <Text style={styles.detailButtonText}>{RouteComparisonLabel.OPEN_DETAIL}</Text>
-        </Pressable>
+      <View style={styles.header}>
+        <Text style={styles.name} numberOfLines={1}>{option.name}</Text>
+        {isRecommended ? RECOMMENDED_BADGE : null}
+        <Text style={styles.dist}>{option.dist}</Text>
+        <Text style={styles.time}>{option.time}</Text>
       </View>
 
-      {hasScore ? (
-        <Text style={styles.scoreLine}>
-          <Text style={styles.scoreLabel}>{RouteScoreLabel.TITLE} </Text>
-          <Text style={styles.scoreValue}>{scorePointsOf(option.score)}</Text>
-        </Text>
-      ) : (
-        option.tags.length > 0 && <View style={styles.tagRow}>{tagChips}</View>
-      )}
+      <View style={styles.spotRow}>{spotBadges}</View>
 
-      {safetySpotChips.length > 0 && <View style={styles.safetySpotRow}>{safetySpotChips}</View>}
+      {hasScore ? (
+        <Text style={styles.scoreLabel}>
+          {RouteScoreLabel.TITLE} <Text style={styles.scoreValue}>{scorePointsOf(option.score)}</Text>
+        </Text>
+      ) : null}
+      {!hasScore && tagChips.length > 0 ? <View style={styles.tagRow}>{tagChips}</View> : null}
     </Pressable>
   );
 }

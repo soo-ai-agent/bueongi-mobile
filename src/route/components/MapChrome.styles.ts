@@ -1,0 +1,31 @@
+import { StyleSheet } from "react-native";
+import { colors, fontSize, radius, spacing } from "../../common/lib/theme";
+
+export const mapHeaderStyles = StyleSheet.create({
+  safe: { position: "absolute", top: 0, left: 0, right: 0 },
+  card: {
+    height: 56, flexDirection: "row", alignItems: "center", gap: spacing(1), marginHorizontal: spacing(4),
+    marginTop: spacing(4), paddingLeft: 6, paddingRight: spacing(4), backgroundColor: colors.bgElevated,
+    borderRadius: radius.md, shadowColor: colors.shadow, shadowOpacity: 0.5, shadowRadius: 24,
+    shadowOffset: { width: 0, height: 8 }, elevation: 8
+  },
+  backOnlyCard: { alignSelf: "flex-start", paddingRight: 6 },
+  body: { flex: 1, minWidth: 0 },
+  caption: { color: colors.textDim, fontSize: fontSize.small, lineHeight: 17 },
+  title: { color: colors.text, fontSize: fontSize.label, lineHeight: 21, fontWeight: "600" },
+});
+
+export const mapSheetStyles = StyleSheet.create({
+  dock: { ...StyleSheet.absoluteFillObject, justifyContent: "flex-end" },
+  sheet: {
+    backgroundColor: colors.sheet, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl,
+    shadowColor: colors.shadow, shadowOpacity: 0.45, shadowRadius: 32, shadowOffset: { width: 0, height: -12 },
+    elevation: 16
+  },
+  handle: {
+    alignSelf: "center", width: 40, height: 4, borderRadius: radius.full, backgroundColor: colors.panelSoft,
+    marginTop: spacing(3)
+  },
+  content: { paddingHorizontal: spacing(5), paddingTop: 14, paddingBottom: spacing(6), gap: 14 },
+  title: { color: colors.text, fontSize: fontSize.subtitle, lineHeight: 27, fontWeight: "700" },
+});

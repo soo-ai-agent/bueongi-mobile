@@ -1,18 +1,11 @@
 import { StyleSheet } from "react-native";
-import { colors, radius } from "../../common/lib/theme";
+import { PRESSED_OPACITY, radius, TOUCH_TARGET } from "../../common/lib/theme";
+
+export const BACK_ICON_SIZE: number = 22;
 
 export const styles = StyleSheet.create({
   button: {
-    width: 44, height: 44, borderRadius: radius.full, backgroundColor: "rgba(30,41,59,0.92)",
-    alignItems: "center", justifyContent: "center"
+    width: TOUCH_TARGET, height: TOUCH_TARGET, borderRadius: radius.sm, alignItems: "center", justifyContent: "center"
   },
-  largeButton: {
-    width: 48, height: 48, backgroundColor: "rgba(51,65,85,0.9)"
-  },
-  text: {
-    color: colors.textLight, fontSize: 28, lineHeight: 28, fontWeight: "600"
-  },
-  largeText: {
-    fontSize: 30, lineHeight: 30
-  },
+  pressed: { opacity: PRESSED_OPACITY },
 });
