@@ -11,16 +11,16 @@ import { useUserLocation } from "../../common/hooks/useUserLocation";
 import { colors } from "../../common/lib/theme";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import type { MapMarker } from "../../common/types/map";
-import type { LatLng, UserLocation } from "../../common/types/types";
+import type { LatLng, UserLocation, DestinationSelection } from "../../common/types/types";
 import { KakaoMapView } from "../../map/components/KakaoMapView";
 import { HomeSetupLabel } from "../enums/homeSetup";
 import { useHomeSetupForm, type HomeSetupForm } from "../hooks/useHomeSetupForm";
 import { useHomeSetupPick, type HomeSetupPickState } from "../hooks/useHomeSetupPick";
-import { destinationSelectionOf } from "../lib/destinationSelection";
+import { destinationSelectionOf } from "../../common/lib/destinationSelection";
 import {
   homeSetupCenterOf, homeSetupMapKeyOf, homeSetupSearchTextOf, homeSetupViewOf
 } from "../services/homeSetup";
-import type { DestinationSelection, HomeSetupView } from "../types/place";
+import type { HomeSetupView } from "../types/place";
 import {
   ADDRESS_ICON_SIZE, BACK_ICON_SIZE, HOME_SETUP_MAP_LEVEL, PIN_ICON_SIZE, SEARCH_ICON_SIZE, styles
 } from "./HomeSetupScreen.styles";

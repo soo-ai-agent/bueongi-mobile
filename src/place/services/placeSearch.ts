@@ -6,7 +6,7 @@ import { metersBetween } from "../../common/utils/geo";
 import { formatDistanceKo } from "../../route/services/routeProgress";
 import { searchPlaces } from "../api/places";
 import { PlaceSearchLabel, PlaceSearchStatus } from "../enums/placeSearch";
-import { placeKeyOf } from "../lib/placeKey";
+import { placeKeyOf } from "../../common/lib/placeKey";
 import type { PlaceResponseDto } from "../types/dto";
 import type { PlaceSearchModeView } from "../types/place";
 

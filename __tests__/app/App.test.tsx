@@ -16,7 +16,7 @@ let mockHasLocationPermission: boolean = true;
 let mockOnboardingRead: Promise<boolean> = Promise.resolve(true);
 let mockHasAgreedConsent: boolean = true;
 let mockNeedsAdTracking: boolean = false;
-let mockRouterProps: EntryFlowStart | undefined;
+let mockEntryStart: EntryFlowStart | undefined;
 let mockCompleteOnboarding: (() => void) | undefined;
 
 jest.mock("../../src/splash/services/appInfo", () => ({
@@ -38,8 +38,11 @@ jest.mock("../../src/app/Providers", () => ({
   Providers: ({ children }: { children: ReactNode }) => children,
 }));
 jest.mock("../../src/app/Router", () => ({
-  Router: (props: EntryFlowStart) => {
-    mockRouterProps = props;
+  Router: () => null,
+}));
+jest.mock("../../src/onboarding/screens/EntryStack", () => ({
+  EntryStack: ({ shouldAskLocation, needsConsent, needsAdTracking }: EntryFlowStart) => {
+    mockEntryStart = { shouldAskLocation, needsConsent, needsAdTracking };
     return null;
   },
 }));
@@ -90,7 +93,7 @@ beforeEach(() => {
   mockHasLocationPermission = true;
   mockHasAgreedConsent = true;
   mockNeedsAdTracking = false;
-  mockRouterProps = undefined;
+  mockEntryStart = undefined;
   mockCompleteOnboarding = undefined;
 });
 
@@ -108,7 +111,7 @@ describe("앱 진입 관문", () => {
 
     await bootApp();
 
-    expect(mockRouterProps).toBeDefined();
+    expect(mockEntryStart).toBeDefined();
   });
 
   it("서버 응답을 기다리는 동안에는 들어가지 않는다", async () => {
@@ -116,7 +119,7 @@ describe("앱 진입 관문", () => {
 
     await bootApp();
 
-    expect(mockRouterProps).toBeUndefined();
+    expect(mockEntryStart).toBeUndefined();
   });
 
   it("서버에 못 닿으면 들어가지 않고 접속 불량으로 남는다", async () => {
@@ -124,7 +127,7 @@ describe("앱 진입 관문", () => {
 
     const renderer: ReactTestRenderer = await bootApp();
 
-    expect(mockRouterProps).toBeUndefined();
+    expect(mockEntryStart).toBeUndefined();
     expect(findRetryButton(renderer)).toBeDefined();
   });
 
@@ -132,7 +135,7 @@ describe("앱 진입 관문", () => {
     mockResult = { status: AppInfoStatus.FAILED };
     const renderer: ReactTestRenderer = await bootApp();
 
-    if (mockRouterProps) {
+    if (mockEntryStart) {
       throw new Error("재시도 전에 이미 준비 상태가 되었다");
     }
     mockResult = {
@@ -144,7 +147,7 @@ describe("앱 진입 관문", () => {
       findRetryButton(renderer).props.onPress();
     });
 
-    expect(mockRouterProps).toBeDefined();
+    expect(mockEntryStart).toBeDefined();
   });
 
   it("지원이 끝난 버전이면 들어가지 않고 업데이트 알림을 띄운다", async () => {
@@ -159,7 +162,7 @@ describe("앱 진입 관문", () => {
 
     await bootApp();
 
-    expect(mockRouterProps).toBeUndefined();
+    expect(mockEntryStart).toBeUndefined();
     expect(requireNotice).toHaveBeenCalledTimes(1);
     requireNotice.mockRestore();
   });
@@ -178,12 +181,12 @@ describe("앱 진입 관문", () => {
 
     await bootApp();
     expect(confirm).toHaveBeenCalledTimes(1);
-    expect(mockRouterProps).toBeUndefined();
+    expect(mockEntryStart).toBeUndefined();
 
     await act(async () => {
       answer(false);
     });
-    expect(mockRouterProps).toBeDefined();
+    expect(mockEntryStart).toBeDefined();
     confirm.mockRestore();
   });
 
@@ -199,12 +202,12 @@ describe("앱 진입 관문", () => {
     });
 
     await bootApp();
-    expect(mockRouterProps).toBeUndefined();
+    expect(mockEntryStart).toBeUndefined();
 
     await act(async () => {
       finishRead(true);
     });
-    expect(mockRouterProps).toBeDefined();
+    expect(mockEntryStart).toBeDefined();
   });
 
   it("현재 위치가 한국 밖이면 들어가지 않고 다시 시도를 준다", async () => {
@@ -217,7 +220,7 @@ describe("앱 진입 관문", () => {
 
     const renderer: ReactTestRenderer = await bootApp();
 
-    expect(mockRouterProps).toBeUndefined();
+    expect(mockEntryStart).toBeUndefined();
     expect(renderer.root.findAllByProps({ children: StartupMessages.OUTSIDE_KOREA_TITLE }).length).toBeGreaterThan(0);
     expect(renderer.root.findAllByProps({ accessibilityLabel: StartupMessages.RETRY }).length).toBeGreaterThan(0);
   });
@@ -232,7 +235,7 @@ describe("앱 진입 관문", () => {
 
     await bootApp();
 
-    expect(mockRouterProps).toBeDefined();
+    expect(mockEntryStart).toBeDefined();
   });
 
   it("온보딩을 안 했으면 온보딩을 마친 뒤에 들어간다", async () => {
@@ -244,12 +247,12 @@ describe("앱 진입 관문", () => {
     mockOnboardingRead = Promise.resolve(false);
 
     await bootApp();
-    expect(mockRouterProps).toBeUndefined();
+    expect(mockEntryStart).toBeUndefined();
 
     await act(async () => {
       mockCompleteOnboarding?.();
     });
-    expect(mockRouterProps).toBeDefined();
+    expect(mockEntryStart).toBeDefined();
   });
 
   it("위치 권한이 없으면 서버가 본 접속 국가로 막는다", async () => {
@@ -262,7 +265,7 @@ describe("앱 진입 관문", () => {
 
     const renderer: ReactTestRenderer = await bootApp();
 
-    expect(mockRouterProps).toBeUndefined();
+    expect(mockEntryStart).toBeUndefined();
     expect(renderer.root.findAllByProps({ children: StartupMessages.OUTSIDE_KOREA_TITLE }).length).toBeGreaterThan(0);
   });
 
@@ -276,7 +279,7 @@ describe("앱 진입 관문", () => {
 
     await bootApp();
 
-    expect(mockRouterProps?.shouldAskLocation).toBe(true);
+    expect(mockEntryStart?.shouldAskLocation).toBe(true);
   });
 
   it("위치 권한이 있으면 위치 권한 화면을 건너뛴다", async () => {
@@ -288,7 +291,7 @@ describe("앱 진입 관문", () => {
 
     await bootApp();
 
-    expect(mockRouterProps?.shouldAskLocation).toBe(false);
+    expect(mockEntryStart?.shouldAskLocation).toBe(false);
   });
 
   it("동의했고 추적 안내가 필요 없으면 동의와 광고 추적 안내를 건너뛴다", async () => {
@@ -300,7 +303,7 @@ describe("앱 진입 관문", () => {
 
     await bootApp();
 
-    expect(mockRouterProps).toMatchObject({ needsConsent: false, needsAdTracking: false });
+    expect(mockEntryStart).toMatchObject({ needsConsent: false, needsAdTracking: false });
   });
 
   it("동의한 적이 없으면 동의 화면이, 추적을 아직 묻지 않았으면 광고 추적 안내가 필요하다", async () => {
@@ -314,6 +317,6 @@ describe("앱 진입 관문", () => {
 
     await bootApp();
 
-    expect(mockRouterProps).toMatchObject({ needsConsent: true, needsAdTracking: true });
+    expect(mockEntryStart).toMatchObject({ needsConsent: true, needsAdTracking: true });
   });
 });

@@ -13,7 +13,6 @@ import { KakaoMapView } from "../../map/components/KakaoMapView";
 import type { MapRoutePlace } from "../../map/types/map";
 import { useRecentDestinations } from "../../place/hooks/useRecentDestinations";
 import { useHomeAddress } from "../../place/hooks/useHomeAddress";
-import { selectDestination } from "../../place/services/placeSelection";
 import type { HomeAddress, RecentPlace } from "../../place/types/place";
 import { HomeLocationOffCard } from "../components/HomeLocationOffCard";
 import { HomeSheet } from "../components/HomeSheet";
@@ -27,7 +26,9 @@ import { homeInsetsOf, type HomeInsets } from "../services/homeInsets";
 import {
   isLocationPermissionOff, locationFailureMessageOf, openAppSettings, type HomeMap
 } from "../services/homeMap";
-import { homeRecentsOf, homeShortcutOf, openHomeShortcut, type HomeShortcut } from "../services/homeShortcut";
+import {
+  homeRecentsOf, homeShortcutOf, openHomeDestination, openHomeShortcut, type HomeShortcut
+} from "../services/homeShortcut";
 import { SEARCH_ICON_SIZE, styles } from "./HomeScreen.styles";
 
 const SEARCH_ICON: ReactElement = <Icon name={IconName.SEARCH} size={SEARCH_ICON_SIZE} color={colors.textDim} />;
@@ -46,7 +47,7 @@ export function HomeScreen(): ReactElement {
   const homeAddress: HomeAddress = useHomeAddress();
   const recents: RecentPlace[] = useRecentDestinations();
   const shortcut: HomeShortcut = homeShortcutOf(homeAddress);
-  const openPlace = (place: NativeDestination): void => void selectDestination(place, openRoute);
+  const openPlace = (place: NativeDestination): void => openHomeDestination(place, openRoute);
   const openMarkerPlace = ({ name, address, lat, lng }: MapRoutePlace): void => openPlace({ name, address, lat, lng });
   const openShortcut = (): void => {
     openHomeShortcut(shortcut, { onGo: openPlace, onRegister: openHomeRegistration });

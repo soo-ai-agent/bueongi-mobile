@@ -9,7 +9,6 @@ import { useGuardianWatching } from "../../../src/share/hooks/useGuardianWatchin
 import { useShareLink, type ShareLink } from "../../../src/share/hooks/useShareLink";
 import { useShareLocationSending } from "../../../src/share/hooks/useShareLocationSending";
 import { useShareRouteRegistration } from "../../../src/share/hooks/useShareRouteRegistration";
-import { isShareActive, judgeShareStatus, shareUrlOf } from "../../../src/share/lib/shareStatus";
 import type { ShareLocationLoopOptions } from "../../../src/share/services/shareLocationLoop";
 
 const HOUR_MS: number = 60 * 60 * 1000;
@@ -111,17 +110,18 @@ function shareRoute(type: RouteType): ShareRoute {
 const SAFE_ROUTE: ShareRoute = shareRoute(RouteType.SAFE);
 
 function Host({ route }: { route: ShareRoute }): null {
-  const { link, renewAfterExpiry, stopAfterRejection, endShare }: ShareLink = useShareLink(20);
-  const isSendingDelayed: boolean = useShareLocationSending(
+  const {
+    link, isShareActive, shareUrl, renewAfterExpiry, stopAfterRejection, endShare
+  }: ShareLink = useShareLink(20);
+  const shareStatus: ShareStatus = useShareLocationSending(
     link, { lat: 37.5, lng: 127.03 }, { remainingMeters: 500, remainingSeconds: 400 },
     (dead: CreateShareResponse): void => void renewAfterExpiry(dead), stopAfterRejection,
   );
   const isGuardianWatching: boolean = useGuardianWatching(link);
-  const { askBackgroundSharing }: BackgroundSharing = useBackgroundSharing(isShareActive(link));
+  const { askBackgroundSharing }: BackgroundSharing = useBackgroundSharing(isShareActive);
   useShareRouteRegistration(link, route);
   session = {
-    shareUrl: shareUrlOf(link), shareStatus: judgeShareStatus(link, isSendingDelayed), isGuardianWatching,
-    askBackgroundSharing, endShareSession: endShare
+    shareUrl, shareStatus, isGuardianWatching, askBackgroundSharing, endShareSession: endShare
   };
   return null;
 }

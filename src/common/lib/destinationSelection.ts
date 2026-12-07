@@ -1,5 +1,4 @@
-import type { NativeDestination } from "../../common/types/types";
-import type { DestinationSelection } from "../types/place";
+import type { DestinationSelection, NativeDestination } from "../types/types";
 
 export const NO_DESTINATION: DestinationSelection = { isSelected: false };
 

@@ -15,8 +15,7 @@ import { useSheetInset } from "../../common/hooks/useSheetInset";
 import type { SheetInset } from "../../common/hooks/useSheetInset";
 import { useUserLocation } from "../../common/hooks/useUserLocation";
 import { useSelectedDestination } from "../../place/hooks/useSelectedDestination";
-import { destinationSelectionOf } from "../../place/lib/destinationSelection";
-import type { DestinationSelection } from "../../place/types/place";
+import { destinationSelectionOf } from "../../common/lib/destinationSelection";
 import type { SelectedDestination } from "../../place/hooks/useSelectedDestination";
 import { useOriginRequest } from "../hooks/useOriginRequest";
 import type { OriginRequest } from "../hooks/useOriginRequest";
@@ -34,7 +33,7 @@ import {
 } from "../services/routeComparison";
 import type { MapAlternativeRoute } from "../../map/types/map";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
-import type { UserLocation } from "../../common/types/types";
+import type { UserLocation, DestinationSelection } from "../../common/types/types";
 import { ROUTE_COMPARISON_MAP_LEVEL, RouteComparisonLabel } from "../enums/routeComparison";
 
 type Props = NativeStackScreenProps<RootStackParamList, "RouteComparison">;

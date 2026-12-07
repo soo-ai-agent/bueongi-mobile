@@ -4,7 +4,7 @@ import { BottomSheet } from "../../common/components/BottomSheet";
 import { Icon } from "../../common/components/Icon";
 import { IconName } from "../../common/enums/icon";
 import { colors } from "../../common/lib/theme";
-import { placeKeyOf } from "../../place/lib/placeKey";
+import { placeKeyOf } from "../../common/lib/placeKey";
 import type { RecentPlace } from "../../place/types/place";
 import { HomeSheetLabel, HomeShortcutKind } from "../enums/homeSheet";
 import type { HomeShortcut } from "../services/homeShortcut";

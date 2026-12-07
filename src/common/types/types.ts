@@ -66,3 +66,5 @@ export interface RouteOption {
   scoreDetail: RouteScoreDetail;
   source: RouteSource;
 }
+
+export type DestinationSelection = { isSelected: false } | { isSelected: true; destination: NativeDestination };

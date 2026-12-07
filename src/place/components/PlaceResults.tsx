@@ -7,7 +7,7 @@ import { IconName } from "../../common/enums/icon";
 import { colors } from "../../common/lib/theme";
 import type { NativeDestination, UserLocation } from "../../common/types/types";
 import { notFoundTitleOf, PlaceSearchLabel, PlaceSearchStatus, resultCountOf } from "../enums/placeSearch";
-import { placeKeyOf } from "../lib/placeKey";
+import { placeKeyOf } from "../../common/lib/placeKey";
 import { placeDistanceOf } from "../services/placeSearch";
 import { PlaceResultRow } from "./PlaceResultRow";
 import { STATE_ICON_SIZE, styles } from "./PlaceResults.styles";

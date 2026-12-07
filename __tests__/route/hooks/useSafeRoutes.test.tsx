@@ -1,9 +1,8 @@
 import type { ReactElement } from "react";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { LatLng, NativeDestination, RouteOption } from "../../../src/common/types/types";
+import type { LatLng, NativeDestination, RouteOption, DestinationSelection } from "../../../src/common/types/types";
 import { OriginSource } from "../../../src/common/enums/route";
-import type { DestinationSelection } from "../../../src/place/types/place";
 import { OriginStatus } from "../../../src/route/enums/origin";
 import type { OriginState } from "../../../src/route/types/origin";
 import { useSafeRoutes } from "../../../src/route/hooks/useSafeRoutes";

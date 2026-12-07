@@ -1,9 +1,8 @@
-import type { LatLng, UserLocation } from "../../common/types/types";
+import type { LatLng, UserLocation, DestinationSelection } from "../../common/types/types";
 import type { MapMarker } from "../../common/types/map";
 import { MapMarkerType } from "../../common/enums/map";
 import { positionMarker } from "../../common/lib/mapMarker";
 import { UserLocationStatus } from "../../common/enums/location";
-import type { DestinationSelection } from "../../place/types/place";
 import { DEFAULT_MAP_CENTER } from "../../map/enums/map";
 import { OriginStatus } from "../enums/origin";
 import type { OriginState } from "../types/origin";

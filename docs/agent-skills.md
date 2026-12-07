@@ -14,6 +14,7 @@
 | `principle-minimal-change`   | 요청이 지목한 범위만 고치기, 리팩터링과 동작 변경 분리                 |
 | `principle-change-points`    | 고칠 곳을 한 곳으로 모으기, enum 분기의 빠짐 검사                      |
 | `principle-data-flow`        | 경계 양쪽의 자료형 일치, 단일 원본과 파생값                            |
+| `import-boundaries`          | 계층과 도메인의 import 경계, `src/app`과 `src/common`의 규칙           |
 | `frontend-fundamentals`      | 변경하기 쉬운 코드의 4가지 기준(가독성, 예측 가능성, 응집도, 결합도)   |
 | `ts-types`                   | 타입 선언: `unknown`, `type`/`interface`, enum, `Record`               |
 | `ts-narrowing`               | 분기에서 타입 좁히기, 판별 유니온, `never` 검사                        |

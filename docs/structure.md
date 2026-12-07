@@ -11,11 +11,14 @@
 - `src/app`: 어떤 도메인에도 속하지 않는 앱 조립 파일을 둡니다.
   - `Providers.tsx`: 앱 전체를 감싸는 provider(React Query, 안전 영역, 내비게이션)와 상태 표시줄입니다.
   - `providerConfig.ts`: provider에 넘기는 `queryClient`와 `navigationTheme`입니다.
-  - `StartupFlow.tsx`: 스플래시, 온보딩(처음일 때), 화면 스택 순서로 띄웁니다. 온보딩을 봤는지는 여기서 읽고
-    판단합니다.
-  - `Router.tsx`: 네이티브 화면 스택(`<Stack.Screen>`)을 구성합니다. 위치 권한 화면(권한이 없을 때), 이용 동의(동의한
-    적이 없을 때), 광고 추적 안내(iOS에서 아직 묻지 않았을 때), 홈 순서로 시작합니다. 순서는
-    `src/onboarding/services/entryStep.ts`가 정하고, 동의 여부와 추적 안내 필요 여부는 `StartupFlow`가 읽어 넘깁니다.
+  - `StartupFlow.tsx`: `OnboardingGate` 안에 `Router`를 넣고, 기다리는 동안 보일 `SplashScreen`을 넘깁니다. 시작
+    준비가 끝났는지만 갖고, 도메인의 훅은 부르지 않습니다.
+  - `Router.tsx`: 본 화면의 네이티브 스택(`<Stack.Screen>`)을 등록합니다. 훅도 props도 없습니다.
+- `src/onboarding`: 본 화면에 들어가기 전 단계를 맡습니다. `screens/OnboardingGate.tsx`가 온보딩을 봤는지, 동의했는지,
+  광고 추적 안내가 필요한지를 스플래시와 함께 읽습니다. 처음이면 온보딩을, 아니면 `screens/EntryStack.tsx`를
+  그립니다. `EntryStack`은 위치 권한 화면(권한이 없을 때), 이용 동의(동의한 적이 없을 때), 광고 추적 안내(iOS에서
+  아직 묻지 않았을 때)를 차례로 띄우고, 끝나면 넘겨받은 본 화면을 그립니다. 순서는 `services/entryStep.ts`가
+  정합니다.
 - `src/splash`: 시작 준비를 맡습니다. 위치 예열과 광고 초기화를 시작합니다. `SplashScreen`이 훅을 각각 부릅니다.
   `useStartupCheck`는 서버 앱 정보와 현재 위치의 국가를 확인하고, `useSplashDelay`는 최소 노출 시간을,
   `useUpdateNotice`는 업데이트 안내를 맡습니다. 모두 끝나면 `useStartupReady`가 `StartupFlow`에 알립니다.
@@ -41,8 +44,14 @@
   위치에서의 직선 거리를 적습니다.
 - 계층이 맡는 일: `screens`는 그리기, `hooks`는 상태와 부수 효과 잇기, `services`는 React 없는 판단과 변환, `api`는
   서버 요청과 기기 저장, `lib`은 작은 도구입니다.
-- 의존 방향은 `screens -> hooks -> services -> api -> lib`입니다. 다른 도메인은 같은 계층이나 `types`,
-  `enums`로만 가져옵니다. 훅은 다른 훅을 부르지 않으므로, 다른 도메인의 훅은 화면이 불러 결과를 인자로 넘깁니다.
+- 의존 방향은 `screens -> components -> hooks -> services -> api -> lib`입니다. 아래 계층은 위 계층을 가져오지
+  않습니다. `types`와 `enums`는 모든 계층이 가져오고, 둘은 다른 계층을 가져오지 않습니다.
+- 다른 도메인은 같은 계층이나 `types`, `enums`로만 가져옵니다. 화면만 다른 도메인의 `components`와 `hooks`도
+  씁니다. 훅은 다른 훅을 부르지 않으므로, 다른 도메인의 훅은 화면이 불러 결과를 인자로 넘깁니다.
+- `src/app`은 도메인의 `screens`, `types`, `enums`와 `src/common`만 가져옵니다. `src/common`은 도메인을 가져오지
+  않습니다.
+- 위 세 규칙은 `__tests__/common/lib/importBoundaries.test.ts`가 검사합니다. 예외 목록은 없습니다. 고치는 방법은
+  `import-boundaries` 스킬에 있습니다.
 - 아이콘/스플래시: `assets/`(부엉이 브랜드, `app.json`에 배선)에 있습니다.
 - 디자인 토큰과 공용 조각: 색, 모서리, 글자 크기는 `src/common/lib/theme.ts`에 있습니다. 아이콘은
   `src/common/enums/icon.ts`의 `IconName`과 `src/common/components/Icon.tsx`로만 그립니다(Ionicons, 값이 `mci:`로

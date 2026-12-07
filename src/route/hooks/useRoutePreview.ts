@@ -1,8 +1,7 @@
 import { useMemo, useState } from "react";
 import { RouteType } from "../../common/enums/route";
 import type { MapMarker } from "../../common/types/map";
-import type { LatLng, RouteOption, UserLocation } from "../../common/types/types";
-import type { DestinationSelection } from "../../place/types/place";
+import type { LatLng, RouteOption, UserLocation, DestinationSelection } from "../../common/types/types";
 import { buildComparisonMarkers, pickComparisonMapCenter } from "../lib/comparisonMarkers";
 import { pickPreviewRoute } from "../services/routeComparison";
 import type { OriginState } from "../types/origin";

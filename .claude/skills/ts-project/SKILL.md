@@ -91,5 +91,5 @@ declare module "legacy-geo" {
 - 기본은 **함수와 평범한 객체**다. 판단과 계산은 `services` 의 순수 함수로 쓴다.
 - 클래스는 필요한 곳에만 쓴다. 이 프로젝트에서는 `instanceof` 로 가를 오류(`Error` 하위 클래스)가 그 경우다.
 - 구현이 하나뿐인 인터페이스, 한 번만 쓰는 상속 구조를 만들지 않는다. 두 번째 구현이 생길 때 뽑는다.
-- 층마다 맡은 일이 하나다. 의존 방향은 `screens -> hooks -> services -> api -> lib` 한쪽으로만 흐르고,
-  아래층이 위층을 가져오지 않는다. (`README.md` 규칙)
+- 층마다 맡은 일이 하나다. 의존 방향은 `screens -> components -> hooks -> services -> api -> lib`
+  한쪽으로만 흐르고, 아래층이 위층을 가져오지 않는다. (`import-boundaries` 스킬)

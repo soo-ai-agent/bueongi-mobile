@@ -2,7 +2,7 @@ import { createSerialQueue, type SerialQueue } from "../../common/lib/serialQueu
 import type { NativeDestination } from "../../common/types/types";
 import { NEVER_VISITED, readRecentDestinations, writeRecentDestinations } from "../api/placeStorage";
 import { RecentDateLabel, visitedDateOf } from "../enums/place";
-import { placeKeyOf } from "../lib/placeKey";
+import { placeKeyOf } from "../../common/lib/placeKey";
 import type { RecentDestination, RecentPlace, StoredRecentDestinations } from "../types/place";
 
 const MAX_RECENTS: number = 10;

@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
 import { clearSelectedDestination, loadSelectedDestination } from "../api/placeStorage";
 import { commitRecentDestination } from "../services/recentDestinations";
-import type { NativeDestination } from "../../common/types/types";
-import { NO_DESTINATION } from "../lib/destinationSelection";
-import type { DestinationSelection } from "../types/place";
+import type { NativeDestination, DestinationSelection } from "../../common/types/types";
+import { NO_DESTINATION } from "../../common/lib/destinationSelection";
 
 export interface SelectedDestination {
   destination: DestinationSelection;

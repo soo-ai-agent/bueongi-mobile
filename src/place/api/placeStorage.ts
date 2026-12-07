@@ -1,10 +1,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import type { NativeDestination } from "../../common/types/types";
-import type {
-  DestinationSelection, RecentDestination, StoredHomeAddress, StoredRecentDestinations
-} from "../types/place";
+import type { NativeDestination, DestinationSelection } from "../../common/types/types";
+import type { RecentDestination, StoredHomeAddress, StoredRecentDestinations } from "../types/place";
 import { HomeAddressStatus } from "../enums/place";
-import { NO_DESTINATION } from "../lib/destinationSelection";
+import { NO_DESTINATION } from "../../common/lib/destinationSelection";
 
 const HOME_ADDRESS_KEY: string = "bueongi-home-address-v1";
 const RECENTS_KEY: string = "bueongi-recent-destinations-v1";

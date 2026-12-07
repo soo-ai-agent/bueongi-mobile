@@ -28,7 +28,6 @@ import { useShareLocationSending } from "../../share/hooks/useShareLocationSendi
 import { useShareRouteRegistration } from "../../share/hooks/useShareRouteRegistration";
 import { ShareDisclosureMessages } from "../../share/enums/share";
 import type { ShareStatus } from "../../share/enums/share";
-import { isShareActive, judgeShareStatus, shareUrlOf } from "../../share/lib/shareStatus";
 import type { ShareRoute } from "../../share/types/share";
 
 import { Confirm112Modal } from "../components/Confirm112Modal";
@@ -120,18 +119,19 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
   });
   const chips: SafetySpotChipsData = safetySpotChipsOf(safetySpotMarkers, routeOption.scoreDetail.unscoredItems);
 
-  const { link, renewAfterExpiry, stopAfterRejection, endShare }: ShareLink = useShareLink(initialEtaMinutes);
-  const isSendingDelayed: boolean = useShareLocationSending(
+  const {
+    link, isShareActive, shareUrl, renewAfterExpiry, stopAfterRejection, endShare
+  }: ShareLink = useShareLink(initialEtaMinutes);
+  const shareStatus: ShareStatus = useShareLocationSending(
     link, livePosition, shareRemainingOf(remaining),
     (dead) => void renewAfterExpiry(dead), stopAfterRejection,
   );
   const isGuardianWatching: boolean = useGuardianWatching(link);
   const {
     isDisclosureOpen, askBackgroundSharing, acceptBackgroundSharing, declineBackgroundSharing
-  }: BackgroundSharing = useBackgroundSharing(isShareActive(link));
+  }: BackgroundSharing = useBackgroundSharing(isShareActive);
   const shareRoute: ShareRoute = useShareRoute(destination, routeOption, safetySpotMarkers, routeTotal);
   useShareRouteRegistration(link, shareRoute);
-  const shareUrl: string = shareUrlOf(link);
   const shareSheet: ConfirmOpen = useConfirmOpen();
   const sentLink: ConfirmOpen = useConfirmOpen();
   const sendLink = async (): Promise<void> => {
@@ -160,7 +160,6 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
     farArrivalConfirm.close();
     arrive();
   };
-  const shareStatus: ShareStatus = judgeShareStatus(link, isSendingDelayed);
   const banners: NavigationBanner[] = useNavigationBanners(shareStatus, hasRerouteFailed);
   const shareNotice: ShareNotice = shareNoticeOf(shareStatus, sentLink.isOpen, isGuardianWatching);
   const mode: NavigationMode = navigationModeOf({
@@ -280,7 +279,7 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
 
       <ShareSheet visible={shareSheet.isOpen} shareUrl={shareUrl} onSend={sendLink} onLater={shareSheet.close} />
       <Confirm112Modal
-        visible={emergencyConfirm.isOpen} isSharing={isShareActive(link)} address={address}
+        visible={emergencyConfirm.isOpen} isSharing={isShareActive} address={address}
         awayText={remainingDisplay.awayText} onCancel={emergencyConfirm.close} onCall={confirmCall112}
       />
       <ConfirmSheet

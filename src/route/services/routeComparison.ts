@@ -1,7 +1,6 @@
-import type { RouteOption } from "../../common/types/types";
+import type { RouteOption, DestinationSelection } from "../../common/types/types";
 import { RouteType } from "../../common/enums/route";
 import type { MapAlternativeRoute } from "../../map/types/map";
-import type { DestinationSelection } from "../../place/types/place";
 import { RouteSearchUnavailableError } from "../api/routes";
 import { OriginStatus } from "../enums/origin";
 import { originFromOf, routeNameOf, RouteSheetStatus, RouteTimeUnit } from "../enums/routeComparison";

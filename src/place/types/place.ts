@@ -18,8 +18,6 @@ export interface RecentPlace extends NativeDestination {
 
 export type StoredRecentDestinations = { isReadable: false } | { isReadable: true; destinations: RecentDestination[] };
 
-export type DestinationSelection = { isSelected: false } | { isSelected: true; destination: NativeDestination };
-
 export interface PlaceSearchModeView {
   placeholder: string;
   initialKeyword: string;

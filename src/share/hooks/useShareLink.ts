@@ -4,10 +4,13 @@ import { clearActiveShare } from "../api/shareStorage";
 import { ShareIssueStatus, ShareLinkStatus } from "../enums/share";
 import { endShareOrLeaveItToServerExpiry } from "../services/shareEnd";
 import { reissueLostShare, startShare, type ShareIssue } from "../services/shareIssue";
+import { isShareActive, shareUrlOf } from "../lib/shareStatus";
 import type { CreateShareResponse, ShareLinkState } from "../types/share";
 
 export interface ShareLink {
   link: ShareLinkState;
+  isShareActive: boolean;
+  shareUrl: string;
   renewAfterExpiry: (dead: CreateShareResponse) => Promise<void>;
   stopAfterRejection: () => void;
   endShare: () => void;
@@ -83,5 +86,8 @@ export function useShareLink(etaMinutes: number): ShareLink {
     void clearActiveShare();
   }, []);
 
-  return { link, renewAfterExpiry, stopAfterRejection, endShare };
+  return {
+    link, isShareActive: isShareActive(link), shareUrl: shareUrlOf(link), renewAfterExpiry, stopAfterRejection,
+    endShare
+  };
 }

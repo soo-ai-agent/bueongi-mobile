@@ -1,12 +1,12 @@
 import { UserLocationStatus } from "../../common/enums/location";
 import { notify } from "../../common/lib/notify";
-import type { LatLng, NativeDestination, UserLocation } from "../../common/types/types";
+import type { LatLng, NativeDestination, UserLocation, DestinationSelection } from "../../common/types/types";
 import { DEFAULT_MAP_CENTER } from "../../map/enums/map";
 import type { MapCenterPick } from "../../map/types/map";
 import { writeHomeAddress } from "../api/placeStorage";
 import { HomeSetupLabel } from "../enums/homeSetup";
 import { PlaceResultMessages } from "../enums/place";
-import type { DestinationSelection, HomeSetupPick, HomeSetupView } from "../types/place";
+import type { HomeSetupPick, HomeSetupView } from "../types/place";
 
 const CURRENT_LOCATION_MAP_KEY: string = "current";
 
