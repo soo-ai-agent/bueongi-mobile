@@ -15,6 +15,7 @@
 | `principle-change-points`    | 고칠 곳을 한 곳으로 모으기, enum 분기의 빠짐 검사                      |
 | `principle-data-flow`        | 경계 양쪽의 자료형 일치, 단일 원본과 파생값                            |
 | `import-boundaries`          | 계층과 도메인의 import 경계, `src/app`과 `src/common`의 규칙           |
+| `commit-convention`          | 커밋 메시지 형식, 커밋 단위, 커밋 전 검증                              |
 | `frontend-fundamentals`      | 변경하기 쉬운 코드의 4가지 기준(가독성, 예측 가능성, 응집도, 결합도)   |
 | `ts-types`                   | 타입 선언: `unknown`, `type`/`interface`, enum, `Record`               |
 | `ts-narrowing`               | 분기에서 타입 좁히기, 판별 유니온, `never` 검사                        |
