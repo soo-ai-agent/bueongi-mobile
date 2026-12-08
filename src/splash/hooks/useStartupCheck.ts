@@ -1,4 +1,5 @@
-import { useQuery, type UseQueryResult } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
+import type { UseQueryResult } from "@tanstack/react-query";
 import { AppInfoStatus } from "../enums/appInfo";
 import { GpsRegion } from "../enums/startup";
 import { getAppInfo } from "../services/appInfo";

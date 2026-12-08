@@ -1,6 +1,7 @@
 import type { NativeDestination } from "../../common/types/types";
+import type { RecentPlace } from "../../place/types/place";
 import { HomeAddressStatus } from "../../place/enums/place";
-import type { HomeAddress, RecentPlace } from "../../place/types/place";
+import type { HomeAddress } from "../../place/types/place";
 import { selectDestination } from "../../place/services/placeSelection";
 import { HOME_RECENT_LIMIT, HomeSheetLabel, HomeShortcutKind } from "../enums/homeSheet";
 

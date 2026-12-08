@@ -23,15 +23,21 @@ export function useHomeDestinations(userLocation: UserLocation): HomeDestination
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const origin: CarriedOrigin = toGpsOrigin(userLocation);
 
-  const openRoute = (destination: NativeDestination): void =>
+  const openRoute = (destination: NativeDestination): void => {
     navigation.navigate("RouteComparison", { destination, origin });
+  };
 
-  const openPlaceSearch = (): void =>
+  const openPlaceSearch = (): void => {
     navigation.navigate("PlaceSearch", { mode: PlaceSearchMode.DESTINATION, origin, keyword: "" });
+  };
 
-  const openHomeRegistration = (): void => navigation.navigate("HomeSetup", {});
+  const openHomeRegistration = (): void => {
+    navigation.navigate("HomeSetup", {});
+  };
 
-  const openLegal = (): void => navigation.navigate("AppLegal");
+  const openLegal = (): void => {
+    navigation.navigate("AppLegal");
+  };
 
   return { openRoute, openPlaceSearch, openHomeRegistration, openLegal };
 }

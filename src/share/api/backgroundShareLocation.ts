@@ -76,7 +76,10 @@ export async function requestBackgroundPermission(): Promise<boolean> {
     if (!isForegroundGranted) {
       return false;
     }
-    return (await Location.requestBackgroundPermissionsAsync()).status === Location.PermissionStatus.GRANTED;
+    const isBackgroundGranted: boolean =
+      (await Location.requestBackgroundPermissionsAsync()).status ===
+      Location.PermissionStatus.GRANTED;
+    return isBackgroundGranted;
   } catch {
     return false;
   }

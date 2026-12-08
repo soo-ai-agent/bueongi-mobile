@@ -15,6 +15,8 @@ export function useRouteRegistration(link: ShareLinkState, route: ShareRoute): v
       return;
     }
     const registration: ShareRouteRegistration = registerShareRoute(link.share, route);
-    return () => registration.stop();
+    return () => {
+      registration.stop();
+    };
   }, [link, route]);
 }

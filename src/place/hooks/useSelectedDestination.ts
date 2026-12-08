@@ -39,7 +39,7 @@ export function useSelectedDestination(paramDestination: DestinationSelection): 
     await clearSelectedDestination();
   };
 
-  const destination: DestinationSelection = hasParamDestination ? paramDestination : storedDestination;
+  const destination: DestinationSelection = paramDestination.isSelected ? paramDestination : storedDestination;
 
   return { destination, commitRecent: commitRecentDestination, clearSelected };
 }

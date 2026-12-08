@@ -69,7 +69,9 @@ export function useShareSending(
       onError: () => {
         setIsSendingDelayed(true);
         cancelDelayedClear();
-        clearDelayedTimer = setTimeout(() => setIsSendingDelayed(false), SENDING_DELAYED_CLEAR_MS);
+        clearDelayedTimer = setTimeout(() => {
+          setIsSendingDelayed(false);
+        }, SENDING_DELAYED_CLEAR_MS);
       },
     });
     return () => {

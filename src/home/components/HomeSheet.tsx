@@ -65,18 +65,21 @@ function HomeRecents({ recents, onOpen }: {
   if (recents.length === 0) {
     return null;
   }
-  const rows: ReactElement[] = recents.map((place: RecentPlace): ReactElement => (
-    <Pressable
-      key={placeKeyOf(place)}
-      onPress={() => onOpen(place)}
-      accessibilityRole="button"
-      style={({ pressed }: PressableStateCallbackType) => [styles.recentRow, pressed ? styles.pressed : null]}
-    >
-      {RECENT_ICON}
-      <Text style={styles.recentName} numberOfLines={1}>{place.name}</Text>
-      {place.visitedLabel.length > 0 ? <Text style={styles.recentDate}>{place.visitedLabel}</Text> : null}
-    </Pressable>
-  ));
+  const rows: ReactElement[] = [];
+  for (const place of recents) {
+    rows.push(
+      <Pressable
+        key={placeKeyOf(place)}
+        onPress={() => onOpen(place)}
+        accessibilityRole="button"
+        style={({ pressed }: PressableStateCallbackType) => [styles.recentRow, pressed ? styles.pressed : null]}
+      >
+        {RECENT_ICON}
+        <Text style={styles.recentName} numberOfLines={1}>{place.name}</Text>
+        {place.visitedLabel.length > 0 ? <Text style={styles.recentDate}>{place.visitedLabel}</Text> : null}
+      </Pressable>,
+    );
+  }
   return (
     <View>
       <Text style={styles.recentTitle}>{HomeSheetLabel.RECENT_TITLE}</Text>

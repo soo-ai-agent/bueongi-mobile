@@ -1,4 +1,5 @@
-import { useCallback, useRef, type EffectCallback, type RefObject } from "react";
+import type { EffectCallback } from "react";
+import { useCallback, useRef, type RefObject } from "react";
 import { BackHandler, Platform, type NativeEventSubscription } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { notify } from "../../common/lib/notify";

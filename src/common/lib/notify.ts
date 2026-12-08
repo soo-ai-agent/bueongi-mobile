@@ -72,7 +72,10 @@ export const notify: Notify = {
   },
 
   confirm(options: ConfirmOptions): Promise<boolean> {
-    const confirmStyle: AlertButton["style"] = options.isDestructive ? "destructive" : "default";
+    let confirmStyle: AlertButton["style"] = "default";
+    if (options.isDestructive) {
+      confirmStyle = "destructive";
+    }
     return new Promise((resolve: (value: boolean | PromiseLike<boolean>) => void) => {
       Alert.alert(options.title, options.body, [
         { text: options.cancelText, style: "cancel", onPress: () => resolve(false) },

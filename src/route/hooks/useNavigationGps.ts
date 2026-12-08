@@ -61,7 +61,10 @@ export function useNavigationGps({ initialPosition, onGeoFix }: NavigationGpsPar
       onFix: (current: LatLng, info: LocationInfo) => {
         setLivePosition((previous: LatLng) => {
           const isSamePosition: boolean = previous.lat === current.lat && previous.lng === current.lng;
-          return isSamePosition ? previous : current;
+          if (isSamePosition) {
+            return previous;
+          }
+          return current;
         });
         setAccuracyMeters(info.accuracy);
         onGeoFixRef.current(current, info);

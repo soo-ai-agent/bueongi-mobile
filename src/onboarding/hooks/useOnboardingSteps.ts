@@ -17,7 +17,9 @@ export function useOnboardingSteps(): OnboardingSteps {
   const current: OnboardingStep = onboardingStepOf(step);
   const canGoBack: boolean = current.canGoBack;
 
-  const goNext = (): void => setStep(step + 1);
+  const goNext = (): void => {
+    setStep(step + 1);
+  };
 
   useEffect(() => {
     if (Platform.OS !== "android" || !canGoBack) {

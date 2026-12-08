@@ -34,8 +34,12 @@ export function useOriginRequest(carriedOrigin: CarriedOrigin): OriginRequest {
         status: OriginStatus.READY, origin: { source: OriginSource.GPS, position: await getFreshLocation() }
       });
     } catch (error) {
-      const message: string =
-        error instanceof Error ? getOriginErrorMessage(error) : LocationResultMessages.ORIGIN_RETRY_LATER;
+      let message: string;
+      if (error instanceof Error) {
+        message = getOriginErrorMessage(error);
+      } else {
+        message = LocationResultMessages.ORIGIN_RETRY_LATER;
+      }
       setGpsState({ status: OriginStatus.FAILED, message });
     }
   }, []);

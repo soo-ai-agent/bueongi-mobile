@@ -107,7 +107,10 @@ export function useOffRouteReroute(params: OffRouteRerouteParams): OffRouteRerou
     if (offRouteSampleCountRef.current < ROUTE_CONFIRM_SAMPLES) {
       return;
     }
-    if (isRequestingRef.current || Date.now() - lastRequestAtRef.current < REROUTE_COOLDOWN_MS) {
+    if (isRequestingRef.current) {
+      return;
+    }
+    if (Date.now() - lastRequestAtRef.current < REROUTE_COOLDOWN_MS) {
       return;
     }
 

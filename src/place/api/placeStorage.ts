@@ -53,7 +53,10 @@ export async function readHomeAddress(): Promise<StoredHomeAddress> {
       return NO_HOME_ADDRESS;
     }
     const place: unknown = JSON.parse(raw);
-    return isPlace(place) ? { status: HomeAddressStatus.REGISTERED, place } : NO_HOME_ADDRESS;
+    if (!isPlace(place)) {
+      return NO_HOME_ADDRESS;
+    }
+    return { status: HomeAddressStatus.REGISTERED, place };
   } catch {
     return NO_HOME_ADDRESS;
   }
@@ -83,7 +86,10 @@ export async function readRecentDestinations(): Promise<StoredRecentDestinations
 
 export async function loadRecentDestinations(): Promise<RecentDestination[]> {
   const stored: StoredRecentDestinations = await readRecentDestinations();
-  return stored.isReadable ? stored.destinations : [];
+  if (!stored.isReadable) {
+    return [];
+  }
+  return stored.destinations;
 }
 
 export function writeRecentDestinations(destinations: RecentDestination[]): Promise<boolean> {
@@ -97,13 +103,16 @@ export async function loadSelectedDestination(): Promise<DestinationSelection> {
       return NO_DESTINATION;
     }
     const destination: unknown = JSON.parse(raw);
-    return isPlace(destination) ? { isSelected: true, destination } : NO_DESTINATION;
+    if (!isPlace(destination)) {
+      return NO_DESTINATION;
+    }
+    return { isSelected: true, destination };
   } catch {
     return NO_DESTINATION;
   }
 }
 
-export function setSelectedDestination(destination: NativeDestination): Promise<boolean> {
+export async function setSelectedDestination(destination: NativeDestination): Promise<boolean> {
   return setItem(SELECTED_DESTINATION_KEY, destination);
 }
 
