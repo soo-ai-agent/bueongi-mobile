@@ -16,8 +16,9 @@ export function judgeStartup(
   const isServerFailed: boolean = appInfo.status === AppInfoStatus.FAILED && !isOutside;
   const isChecking: boolean = appInfo.status === AppInfoStatus.LOADING || gpsRegion === GpsRegion.CHECKING;
   const isWaiting: boolean = isChecking || !isUpdateCleared || !isSplashDelayDone;
+  const isReady: boolean = !isWaiting && !isOutside && !isServerFailed;
 
-  return { isOutsideKorea: isOutside, isServerFailed, isReady: !isWaiting && !isOutside && !isServerFailed };
+  return { isOutsideKorea: isOutside, isServerFailed, isReady };
 }
 
 export function needsLocationPermission(gpsRegion: GpsRegion): boolean {

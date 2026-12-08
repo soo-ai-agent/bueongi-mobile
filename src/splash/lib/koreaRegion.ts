@@ -12,13 +12,13 @@ const JAPAN_CORNER_MAX_LAT: number = 34.9;
 const JAPAN_CORNER_MIN_LNG: number = 129.0;
 
 export function isInKorea(point: LatLng): boolean {
-  if (point.lat < JAPAN_CORNER_MAX_LAT && point.lng > JAPAN_CORNER_MIN_LNG) {
+  const isInJapanCorner: boolean = point.lat < JAPAN_CORNER_MAX_LAT && point.lng > JAPAN_CORNER_MIN_LNG;
+  if (isInJapanCorner) {
     return false;
   }
-  return (
-    SOUTH_KOREA_BOUNDING_BOX.minLat <= point.lat &&
-    point.lat <= SOUTH_KOREA_BOUNDING_BOX.maxLat &&
-    SOUTH_KOREA_BOUNDING_BOX.minLng <= point.lng &&
-    point.lng <= SOUTH_KOREA_BOUNDING_BOX.maxLng
-  );
+  const isLatInside: boolean =
+    SOUTH_KOREA_BOUNDING_BOX.minLat <= point.lat && point.lat <= SOUTH_KOREA_BOUNDING_BOX.maxLat;
+  const isLngInside: boolean =
+    SOUTH_KOREA_BOUNDING_BOX.minLng <= point.lng && point.lng <= SOUTH_KOREA_BOUNDING_BOX.maxLng;
+  return isLatInside && isLngInside;
 }

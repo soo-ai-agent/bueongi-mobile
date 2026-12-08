@@ -10,9 +10,9 @@ export function isVersionBefore(version: string, target: string): boolean {
   }
 
   const partCount: number = Math.max(versionParts.length, targetParts.length);
-  for (let i: number = 0; i < partCount; i += 1) {
-    const versionPart: number = versionParts[i] ?? 0;
-    const targetPart: number = targetParts[i] ?? 0;
+  for (let index: number = 0; index < partCount; index += 1) {
+    const versionPart: number = versionParts[index] ?? 0;
+    const targetPart: number = targetParts[index] ?? 0;
     if (versionPart < targetPart) {
       return true;
     }
@@ -26,14 +26,17 @@ export function isVersionBefore(version: string, target: string): boolean {
 const VERSION_SUFFIX_START: RegExp = /[-+]/;
 
 function toVersionNumbers(version: string): number[] {
-  const trimmed: string = version.trim().split(VERSION_SUFFIX_START)[0];
-  if (trimmed === "") {
+  const trimmed: string = version.trim();
+  const withoutSuffix: string = trimmed.split(VERSION_SUFFIX_START)[0];
+  if (withoutSuffix === "") {
     return [];
   }
+  const parts: string[] = withoutSuffix.split(".");
   const numbers: number[] = [];
-  for (const part of trimmed.split(".")) {
+  for (const part of parts) {
     const value: number = Number(part);
-    if (!Number.isInteger(value) || value < 0) {
+    const isValidPart: boolean = Number.isInteger(value) && value >= 0;
+    if (!isValidPart) {
       return [];
     }
     numbers.push(value);

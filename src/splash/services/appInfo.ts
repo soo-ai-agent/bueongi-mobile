@@ -15,22 +15,22 @@ export function appInfoValuesOf(appInfo: AppInfoResult): AppInfoValues {
 
 export async function getAppInfo(): Promise<AppInfoResult> {
   try {
-    const data: AppInfoResponseDto = await requestAppInfo();
+    const dto: AppInfoResponseDto = await requestAppInfo();
     return {
       status: AppInfoStatus.SUCCESS,
-      updateRequirement: judgeUpdateRequirement(data),
-      ipCountryCode: data.ipCountryCode ?? "",
+      updateRequirement: judgeUpdateRequirement(dto),
+      ipCountryCode: dto.ipCountryCode ?? "",
     };
   } catch {
     return { status: AppInfoStatus.FAILED };
   }
 }
 
-function judgeUpdateRequirement(info: AppInfoResponseDto): AppUpdateRequirement {
-  if (isVersionBefore(APP_VERSION, info.minVersion ?? "")) {
+function judgeUpdateRequirement(dto: AppInfoResponseDto): AppUpdateRequirement {
+  if (isVersionBefore(APP_VERSION, dto.minVersion ?? "")) {
     return AppUpdateRequirement.FORCE;
   }
-  if (isVersionBefore(APP_VERSION, info.latestVersion ?? "")) {
+  if (isVersionBefore(APP_VERSION, dto.latestVersion ?? "")) {
     return AppUpdateRequirement.RECOMMEND;
   }
   return AppUpdateRequirement.NONE;

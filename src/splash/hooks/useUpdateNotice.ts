@@ -4,6 +4,16 @@ import { AppUpdateRequirement } from "../enums/appInfo";
 import { UpdateMessages } from "../enums/startup";
 import { openStore, requireUpdate } from "../services/openStore";
 
+function askRecommendedUpdate(): Promise<boolean> {
+  return notify.confirm({
+    title: UpdateMessages.RECOMMEND_TITLE,
+    body: UpdateMessages.RECOMMEND_BODY,
+    confirmText: UpdateMessages.RECOMMEND_CONFIRM,
+    cancelText: UpdateMessages.RECOMMEND_LATER,
+    isDestructive: false,
+  });
+}
+
 /**
  * 업데이트가 필요하면 한 번 알립니다.
  *
@@ -27,13 +37,7 @@ export function useUpdateNotice(updateRequirement: AppUpdateRequirement): boolea
         return;
       case AppUpdateRequirement.RECOMMEND:
         hasAsked.current = true;
-        void notify.confirm({
-          title: UpdateMessages.RECOMMEND_TITLE,
-          body: UpdateMessages.RECOMMEND_BODY,
-          confirmText: UpdateMessages.RECOMMEND_CONFIRM,
-          cancelText: UpdateMessages.RECOMMEND_LATER,
-          isDestructive: false,
-        }).then((isConfirmed: boolean) => {
+        void askRecommendedUpdate().then((isConfirmed: boolean) => {
           if (isConfirmed) {
             void openStore();
           }
