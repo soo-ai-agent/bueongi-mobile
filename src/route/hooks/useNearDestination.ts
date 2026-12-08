@@ -1,0 +1,30 @@
+import { useRef, useState } from "react";
+import type { RefObject } from "react";
+import type { LatLng } from "../../common/types/types";
+import { isNearDestination } from "../services/routeProgress";
+
+const ARRIVAL_CONFIRM_SAMPLES: number = 2;
+
+export interface NearDestination {
+  isNear: boolean;
+  countFix: (current: LatLng) => void;
+}
+
+export function useNearDestination(destination: LatLng): NearDestination {
+  const [isNear, setIsNear] = useState<boolean>(false);
+  const nearbySampleCountRef: RefObject<number> = useRef<number>(0);
+
+  const countFix = (current: LatLng): void => {
+    if (!isNearDestination(current, destination)) {
+      nearbySampleCountRef.current = 0;
+      setIsNear(false);
+      return;
+    }
+    nearbySampleCountRef.current += 1;
+    if (nearbySampleCountRef.current >= ARRIVAL_CONFIRM_SAMPLES) {
+      setIsNear(true);
+    }
+  };
+
+  return { isNear, countFix };
+}

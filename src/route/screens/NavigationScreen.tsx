@@ -61,8 +61,9 @@ import { usePositionAddress } from "../hooks/usePositionAddress";
 import type { PositionAddress } from "../hooks/usePositionAddress";
 import { useMarkerCard } from "../hooks/useMarkerCard";
 import type { MarkerCard } from "../hooks/useMarkerCard";
-import { useArrivalDetection } from "../hooks/useArrivalDetection";
-import type { ArrivalDetection } from "../hooks/useArrivalDetection";
+import { useArrive } from "../hooks/useArrive";
+import { useNearDestination } from "../hooks/useNearDestination";
+import type { NearDestination } from "../hooks/useNearDestination";
 import { useNavigationBanners } from "../hooks/useNavigationBanners";
 import { arrivalStatsOf } from "../services/arrivalStats";
 import { isGpsWeak, minutesOfElapsed, navigationModeOf } from "../services/navigationMode";
@@ -107,11 +108,13 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
     destination, routePath: routeOption.path, currentType: routeOption.type, onRerouteStarted: startReroute,
     onRerouted: applyReroute, onRerouteFailed: failReroute, onBackOnRoute: clearRerouteFailure,
   });
-  const { livePosition, fixCount, accuracyMeters }: NavigationGps = useNavigationGps({
+  const { isNear, countFix }: NearDestination = useNearDestination(destination);
+  const { livePosition, accuracyMeters }: NavigationGps = useNavigationGps({
     initialPosition: origin,
     onGeoFix: (current, info) => {
       rerouteIfOffRoute(current, info, pathProgressIndex);
       advanceProgress(current);
+      countFix(current);
     },
   });
   const {
@@ -151,15 +154,9 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
   const endOnce: EndOnce = useEndOnce(endShare);
   const farArrivalConfirm: ConfirmOpen = useConfirmOpen();
   const nearPromptDismissal: ConfirmOpen = useConfirmOpen();
-  const { isNear, arrive }: ArrivalDetection = useArrivalDetection({
-    livePosition,
-    fixCount,
-    destination,
-    endOnce,
-    onArrived: () => navigation.replace(
-      "Arrived", arrivalStatsOf(startedAtMs, Date.now(), walkedMeters, passedSafetySpotCount),
-    ),
-  });
+  const arrive: () => void = useArrive(endOnce, () => navigation.replace(
+    "Arrived", arrivalStatsOf(startedAtMs, Date.now(), walkedMeters, passedSafetySpotCount),
+  ));
   const endFromFar = (): void => {
     farArrivalConfirm.close();
     arrive();
