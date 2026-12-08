@@ -57,8 +57,8 @@ export function useNavigationGps({ initialPosition, onGeoFix }: NavigationGpsPar
     void measureAndCacheLocation();
 
     const unsubscribe: () => void = watchLocation({
-      onFix: (current, info) => {
-        setLivePosition((previous) => {
+      onFix: (current: LatLng, info: LocationInfo) => {
+        setLivePosition((previous: LatLng) => {
           const isSamePosition: boolean = previous.lat === current.lat && previous.lng === current.lng;
           if (isSamePosition) {
             return previous;

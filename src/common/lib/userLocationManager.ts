@@ -67,7 +67,7 @@ export async function hasLocationPermission(): Promise<boolean> {
 }
 
 export function warmUpLocation(): void {
-  void hasLocationPermission().then((isGranted) => {
+  void hasLocationPermission().then((isGranted: boolean) => {
     if (isGranted) {
       loadInitialLocation();
     }
@@ -142,7 +142,7 @@ function loadInitialLocation(): void {
   isWarmedUp = true;
 
   void Location.getLastKnownPositionAsync({ maxAge: WARM_UP_MAX_AGE_MS })
-    .then((position) => {
+    .then((position: Location.LocationObject | null) => {
       if (position && !lastLocation) {
         applyLocationFix(toLatLng(position), UNREPORTED_INFO, position.timestamp);
         isHoldingOnlyLastKnown = true;
@@ -151,7 +151,7 @@ function loadInitialLocation(): void {
     .catch(keepLastLocation);
 
   void Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low })
-    .then((position) => {
+    .then((position: Location.LocationObject) => {
       if (!lastLocation || isHoldingOnlyLastKnown) {
         applyLocationFix(toLatLng(position), UNREPORTED_INFO, position.timestamp);
       }
@@ -175,7 +175,7 @@ async function startWatch(): Promise<void> {
         timeInterval: WATCH_INTERVAL_MS,
         distanceInterval: WATCH_DISTANCE_METERS,
       },
-      (position) => {
+      (position: Location.LocationObject) => {
         applyLocationFix(
           { lat: position.coords.latitude, lng: position.coords.longitude },
           {

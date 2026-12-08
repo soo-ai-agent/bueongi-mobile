@@ -1,4 +1,5 @@
-import axios, { AxiosError, type AxiosInstance, type AxiosRequestConfig, type AxiosResponse } from "axios";
+import axios, { AxiosError } from "axios";
+import type { AxiosInstance, AxiosRequestConfig, AxiosResponse, InternalAxiosRequestConfig } from "axios";
 import { API_BASE_URL } from "../lib/config";
 import { loadClientId } from "./clientIdStorage";
 import { clientPlatform } from "../lib/clientPlatform";
@@ -22,13 +23,13 @@ export function createHttpClient(config: AxiosRequestConfig = {}): AxiosInstance
     headers: { Accept: "application/json" },
     ...config,
   });
-  instance.interceptors.request.use(async (requestConfig) => {
+  instance.interceptors.request.use(async (requestConfig: InternalAxiosRequestConfig) => {
     requestConfig.headers.set("X-Client-Id", await loadClientId());
     requestConfig.headers.set("X-Client-Platform", clientPlatform());
     return requestConfig;
   });
   instance.interceptors.response.use(
-    (response) => response,
+    (response: AxiosResponse) => response,
     (error: AxiosError) => {
       const serverResponse: AxiosResponse | undefined = error.response;
       if (serverResponse) {

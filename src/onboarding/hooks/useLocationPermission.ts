@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { AppState, type NativeEventSubscription } from "react-native";
+import { AppState, type AppStateStatus, type NativeEventSubscription } from "react-native";
 import { LocationPermissionStatus } from "../enums/locationPermission";
 import {
   locationPermissionViewOf, openLocationSettings, readLocationPermissionStatus, requestLocationPermission
@@ -40,7 +40,7 @@ export function useLocationPermission(onDone: () => void): LocationPermission {
     };
     void refreshStatus();
 
-    const subscription: NativeEventSubscription = AppState.addEventListener("change", (state) => {
+    const subscription: NativeEventSubscription = AppState.addEventListener("change", (state: AppStateStatus) => {
       if (state === "active") {
         void refreshStatus();
       }

@@ -30,7 +30,7 @@ export function useOnboardingSteps(): OnboardingSteps {
      * https://reactnative.dev/docs/backhandler
      */
     const subscription: NativeEventSubscription = BackHandler.addEventListener("hardwareBackPress", () => {
-      setStep((previous) => previous - 1);
+      setStep((previous: number) => previous - 1);
       return true;
     });
     return () => subscription.remove();

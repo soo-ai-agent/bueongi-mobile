@@ -25,7 +25,7 @@ export function useSelectedDestination(paramDestination: DestinationSelection): 
       return;
     }
     let isActive: boolean = true;
-    void loadSelectedDestination().then((loaded) => {
+    void loadSelectedDestination().then((loaded: DestinationSelection) => {
       if (isActive && loaded.isSelected) {
         setStoredDestination(loaded);
       }

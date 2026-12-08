@@ -66,7 +66,7 @@ export const notify: Notify = {
   },
 
   require(title: string, body: string, confirmText: string): Promise<void> {
-    return new Promise((resolve) => {
+    return new Promise((resolve: (value: void | PromiseLike<void>) => void) => {
       Alert.alert(title, body, [{ text: confirmText, onPress: () => resolve() }], { cancelable: false });
     });
   },
@@ -76,7 +76,7 @@ export const notify: Notify = {
     if (options.isDestructive) {
       confirmStyle = "destructive";
     }
-    return new Promise((resolve) => {
+    return new Promise((resolve: (value: boolean | PromiseLike<boolean>) => void) => {
       Alert.alert(options.title, options.body, [
         { text: options.cancelText, style: "cancel", onPress: () => resolve(false) },
         { text: options.confirmText, style: confirmStyle, onPress: () => resolve(true) },

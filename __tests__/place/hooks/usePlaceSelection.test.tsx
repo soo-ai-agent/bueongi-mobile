@@ -37,7 +37,7 @@ describe("검색한 장소 고르기", () => {
 
     expect(mockSelectSearchedPlace).toHaveBeenCalledTimes(1);
     await act(async () => {
-      renderers.forEach((renderer) => renderer.unmount());
+      renderers.forEach((renderer: ReactTestRenderer) => renderer.unmount());
     });
   });
 });

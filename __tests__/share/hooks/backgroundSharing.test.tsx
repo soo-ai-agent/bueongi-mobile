@@ -1,5 +1,5 @@
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
-import { AppState, type AppStateStatus } from "react-native";
+import { AppState, type AppStateEvent, type AppStateStatus } from "react-native";
 import { ShareDisclosureResultMessages } from "../../../src/share/enums/share";
 import { useBackgroundShareDisclosure } from "../../../src/share/hooks/useBackgroundShareDisclosure";
 import type { BackgroundShareDisclosure } from "../../../src/share/hooks/useBackgroundShareDisclosure";
@@ -53,7 +53,9 @@ beforeEach(async () => {
   mockCalls = [];
   mockIsGranted = false;
   mockPendingStart = Promise.resolve();
-  jest.spyOn(AppState, "addEventListener").mockImplementation((_type, listener) => {
+  jest.spyOn(AppState, "addEventListener").mockImplementation((
+    _type: AppStateEvent, listener: (state: AppStateStatus) => void,
+  ) => {
     changeAppState = listener;
     return { remove: () => undefined };
   });
@@ -85,7 +87,7 @@ describe("화면 상태에 따른 백그라운드 위치 전환", () => {
 
   it("켜는 중에 화면으로 돌아오면 다 켜진 뒤에 끈다 — 끄기가 먼저 끝나 추적이 남는 일이 없다", async () => {
     let finishStart: () => void = () => {};
-    mockPendingStart = new Promise<void>((resolve) => {
+    mockPendingStart = new Promise<void>((resolve: (value: void | PromiseLike<void>) => void) => {
       finishStart = resolve;
     });
     await appBecomes("background");

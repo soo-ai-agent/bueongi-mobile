@@ -66,29 +66,31 @@ beforeEach(() => {
 describe("KakaoMapView (지도 payload 전달)", () => {
   it("마운트 시 중심·배율을 담은 갱신 스크립트를 지도 문서로 보낸다", () => {
     renderMap();
-    const update: string | undefined = injected.find((script) => script.includes("__update"));
+    const update: string | undefined = injected.find((script: string) => script.includes("__update"));
     expect(update).toContain('"lat":37.5045');
     expect(update).toContain('"level":2');
   });
 
   it("문서 로드가 끝나면 payload 를 한 번 더 보낸다 — 로드 전 주입이 빠진 Android 에서 지도가 기본 중심에 머물지 않게", () => {
     renderMap();
-    const before: number = injected.filter((script) => script.includes("__update")).length;
+    const before: number = injected.filter((script: string) => script.includes("__update")).length;
     act(() => {
       webViewProps.onLoadEnd();
     });
-    const after: number = injected.filter((script) => script.includes("__update")).length;
+    const after: number = injected.filter((script: string) => script.includes("__update")).length;
     expect(after).toBe(before + 1);
     expect(injected[injected.length - 1]).toContain('"lat":37.5045');
   });
 
   it("방향 삼각형은 켠 화면(길안내)만 payload 에 담는다 — 홈에서는 뜨지 않는다", () => {
     renderMap({ deviceDirection: 45 });
-    expect(injected.find((script) => script.includes("__update"))).toContain('"shouldShowHeadingIndicator":false');
+    expect(injected.find((
+      script: string,
+    ) => script.includes("__update"))).toContain('"shouldShowHeadingIndicator":false');
 
     injected.length = 0;
     renderMap({ deviceDirection: 45, shouldShowHeadingIndicator: true });
-    const update: string | undefined = injected.find((script) => script.includes("__update"));
+    const update: string | undefined = injected.find((script: string) => script.includes("__update"));
     expect(update).toContain('"shouldShowHeadingIndicator":true');
   });
 
@@ -103,7 +105,7 @@ describe("KakaoMapView (지도 payload 전달)", () => {
       }));
     });
 
-    expect(injected.filter((script) => script.includes("__update"))).toHaveLength(0);
+    expect(injected.filter((script: string) => script.includes("__update"))).toHaveLength(0);
     expect(injected).toContainEqual(expect.stringContaining("__setOwlDirection(90)"));
   });
 
@@ -119,7 +121,7 @@ describe("KakaoMapView (지도 payload 전달)", () => {
       }));
     });
 
-    expect(injected.filter((script) => script.includes("__setHeading("))).toHaveLength(0);
+    expect(injected.filter((script: string) => script.includes("__setHeading("))).toHaveLength(0);
   });
 
   it("콘텐츠 로드 전 주입에도 같은 payload 를 실어 빠른 경로를 유지한다", () => {

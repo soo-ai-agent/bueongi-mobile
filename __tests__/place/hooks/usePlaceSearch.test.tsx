@@ -43,7 +43,7 @@ describe("장소 검색", () => {
     expect(seen.searchStatus).toBe(PlaceSearchStatus.KEYWORD_TOO_SHORT);
 
     await act(async () => {
-      renderers.forEach((renderer) => renderer.unmount());
+      renderers.forEach((renderer: ReactTestRenderer) => renderer.unmount());
     });
     queryClient.clear();
   });

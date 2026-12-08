@@ -5,7 +5,7 @@ describe("createSerialQueue", () => {
     const inOrder: SerialQueue = createSerialQueue();
     const log: string[] = [];
     const slow: Promise<void> = inOrder(async (): Promise<void> => {
-      await new Promise<void>((resolve) => setTimeout(resolve, 10));
+      await new Promise<void>((resolve: (value: void | PromiseLike<void>) => void) => setTimeout(resolve, 10));
       log.push("slow");
     });
     const fast: Promise<void> = inOrder(async (): Promise<void> => {

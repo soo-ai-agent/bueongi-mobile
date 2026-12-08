@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "fs";
+import { readdirSync, readFileSync, type Dirent } from "fs";
 import { dirname, join, normalize, relative, sep } from "path";
 
 const SRC_ROOT: string = join(__dirname, "../../../src");
@@ -21,7 +21,7 @@ interface ImportEdge {
 }
 
 function sourceFilesIn(directory: string): string[] {
-  return readdirSync(directory, { withFileTypes: true }).flatMap((entry): string[] => {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry: Dirent<string>): string[] => {
     const path: string = join(directory, entry.name);
     if (entry.isDirectory()) {
       return sourceFilesIn(path);
@@ -42,9 +42,9 @@ function isInsideSrc(path: string): boolean {
 function importEdgesOf(file: string): ImportEdge[] {
   const source: string = readFileSync(file, "utf8");
   return [...source.matchAll(IMPORT_PATTERN)]
-    .map((match): string => match[1])
-    .filter((specifier): boolean => isInsideSrc(normalize(join(dirname(file), specifier))))
-    .map((specifier): ImportEdge => ({
+    .map((match: RegExpExecArray): string => match[1])
+    .filter((specifier: string): boolean => isInsideSrc(normalize(join(dirname(file), specifier))))
+    .map((specifier: string): ImportEdge => ({
       file: relative(SRC_ROOT, file),
       specifier,
       from: locationOf(file),
@@ -93,7 +93,7 @@ describe("import 경계", () => {
   });
 
   it("층과 도메인 경계를 넘는 import 가 없다", () => {
-    const violations: string[] = edges.filter((edge): boolean => !isAllowed(edge)).map(describeEdge);
+    const violations: string[] = edges.filter((edge: ImportEdge): boolean => !isAllowed(edge)).map(describeEdge);
 
     expect(violations).toEqual([]);
   });

@@ -78,7 +78,7 @@ const mounted: ReactTestRenderer[] = [];
 
 afterEach(async () => {
   await act(async () => {
-    mounted.splice(0).forEach((renderer) => renderer.unmount());
+    mounted.splice(0).forEach((renderer: ReactTestRenderer) => renderer.unmount());
   });
 });
 
@@ -95,7 +95,7 @@ describe("출발지 검색에서 장소를 고른 뒤", () => {
     });
 
     const routes: { name: string; params?: object }[] = navigationRef.getRootState()?.routes ?? [];
-    expect(routes.map((route) => route.name)).toEqual(["Home", "RouteComparison"]);
+    expect(routes.map((route: { name: string; params?: object; }) => route.name)).toEqual(["Home", "RouteComparison"]);
     expect(routes[1].params).toEqual({ destination: DESTINATION, origin: PICKED_ORIGIN });
   });
 

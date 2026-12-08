@@ -42,7 +42,9 @@ export function routeEtaMinutes(route: RouteOption): number {
 
 export function pickRerouteRoute(routes: RouteOption[], currentType: RouteType): RouteOption | undefined {
   const hasPath = (route: RouteOption): boolean => route.path.length >= 2;
-  const sameType: RouteOption | undefined = routes.find((route) => route.type === currentType && hasPath(route));
+  const sameType: RouteOption | undefined = routes.find(
+    (route: RouteOption) => route.type === currentType && hasPath(route),
+  );
   if (sameType) {
     return sameType;
   }

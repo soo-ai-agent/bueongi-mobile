@@ -7,12 +7,12 @@ import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 import { colors } from "../../common/lib/theme";
 import { AdTrackingLabel } from "../enums/adTracking";
 import { useAdTrackingRequest, type AdTrackingRequest } from "../hooks/useAdTrackingRequest";
-import { AD_TRACKING_POINTS } from "../lib/adTrackingPoints";
+import { AD_TRACKING_POINTS, type AdTrackingPoint } from "../lib/adTrackingPoints";
 import { POINT_ICON_SIZE, styles } from "./AdTrackingScreen.styles";
 
 const OWL_SOURCE: { uri: string } = { uri: OWL_STATIC_DATA_URI };
 
-const POINT_ROWS: ReactElement[] = AD_TRACKING_POINTS.map((point) => (
+const POINT_ROWS: ReactElement[] = AD_TRACKING_POINTS.map((point: AdTrackingPoint) => (
   <View key={point.text} style={styles.point}>
     <View style={styles.pointIcon}>
       <Icon name={point.icon} size={POINT_ICON_SIZE} color={colors.primary} />

@@ -1,4 +1,4 @@
-import { AppState, Linking, type AppStateStatus } from "react-native";
+import { AppState, Linking, type AppStateEvent, type AppStateStatus } from "react-native";
 import { act, create } from "react-test-renderer";
 import { LocationPermissionStatus } from "../../../src/onboarding/enums/locationPermission";
 import {
@@ -48,7 +48,9 @@ beforeEach(() => {
   mockRequest.mockClear();
   onDone.mockClear();
   jest.spyOn(Linking, "openSettings").mockResolvedValue(undefined);
-  jest.spyOn(AppState, "addEventListener").mockImplementation((_type, listener) => {
+  jest.spyOn(AppState, "addEventListener").mockImplementation((
+    _type: AppStateEvent, listener: (state: AppStateStatus) => void,
+  ) => {
     changeAppState = listener;
     return { remove: () => undefined };
   });

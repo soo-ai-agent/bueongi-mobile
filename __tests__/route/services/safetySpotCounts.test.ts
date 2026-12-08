@@ -15,10 +15,10 @@ describe("경로 주변 안심시설 개수", () => {
   it("한 종류도 빠뜨리지 않는다 — 0 도 자리를 지킨다", () => {
     const counts: SafetySpotCount[] = countSafetySpots([marker(MapMarkerType.BELL)], []);
 
-    expect(counts.map((spot) => spot.label)).toEqual([
+    expect(counts.map((spot: SafetySpotCount) => spot.label)).toEqual([
       "CCTV", "안전 비상벨", "편의점", "지구대·파출소", "여성안심지킴이집", "가로등", "보안등"
     ]);
-    expect(counts.find((spot) => spot.type === MapMarkerType.LAMP)?.count).toBe(0);
+    expect(counts.find((spot: SafetySpotCount) => spot.type === MapMarkerType.LAMP)?.count).toBe(0);
   });
 
   it("종류별로 센다", () => {
@@ -26,8 +26,8 @@ describe("경로 주변 안심시설 개수", () => {
       marker(MapMarkerType.CCTV), marker(MapMarkerType.CCTV), marker(MapMarkerType.LAMP)
     ], []);
 
-    expect(counts.find((spot) => spot.type === MapMarkerType.CCTV)?.count).toBe(2);
-    expect(counts.find((spot) => spot.type === MapMarkerType.LAMP)?.count).toBe(1);
+    expect(counts.find((spot: SafetySpotCount) => spot.type === MapMarkerType.CCTV)?.count).toBe(2);
+    expect(counts.find((spot: SafetySpotCount) => spot.type === MapMarkerType.LAMP)?.count).toBe(1);
   });
 
   it("출발·도착 마커는 세지 않는다", () => {
@@ -36,13 +36,13 @@ describe("경로 주변 안심시설 개수", () => {
       [],
     );
 
-    expect(counts.every((spot) => spot.count === 0)).toBe(true);
+    expect(counts.every((spot: SafetySpotCount) => spot.count === 0)).toBe(true);
   });
 
   it("정보가 없는 종류는 세지 않았다고 표시한다 — 조명은 가로등과 보안등 둘 다다", () => {
     const counts: SafetySpotCount[] = countSafetySpots([marker(MapMarkerType.BELL)], [SafetyItemName.LAMP]);
 
-    expect(counts.filter((spot) => !spot.hasData).map((spot) => spot.type)).toEqual([
+    expect(counts.filter((spot: SafetySpotCount) => !spot.hasData).map((spot: SafetySpotCount) => spot.type)).toEqual([
       MapMarkerType.LAMP, MapMarkerType.SECURITY_LAMP
     ]);
   });

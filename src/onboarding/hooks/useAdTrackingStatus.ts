@@ -11,7 +11,7 @@ export function useAdTrackingStatus(): AdTrackingStatus {
   const [adTrackingStatus, setAdTrackingStatus] = useState<AdTrackingStatus>(AdTrackingStatus.CHECKING);
 
   useEffect(() => {
-    void needsAdTrackingNotice().then((isNeeded) => {
+    void needsAdTrackingNotice().then((isNeeded: boolean) => {
       setAdTrackingStatus(isNeeded ? AdTrackingStatus.NEEDED : AdTrackingStatus.DONE);
     });
   }, []);

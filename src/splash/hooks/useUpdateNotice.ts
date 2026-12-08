@@ -33,7 +33,7 @@ export function useUpdateNotice(updateRequirement: AppUpdateRequirement): boolea
           confirmText: UpdateMessages.RECOMMEND_CONFIRM,
           cancelText: UpdateMessages.RECOMMEND_LATER,
           isDestructive: false,
-        }).then((isConfirmed) => {
+        }).then((isConfirmed: boolean) => {
           if (isConfirmed) {
             void openStore();
           }

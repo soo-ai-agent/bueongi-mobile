@@ -5,7 +5,9 @@ import type { LatLng, RouteMarker } from "../../common/types/types";
 import { toMapMarker } from "./toMapMarker";
 
 export function pickSafetySpotMarkers(markers: RouteMarker[]): RouteMarker[] {
-  return markers.filter((marker) => marker.type !== MapMarkerType.START && marker.type !== MapMarkerType.END);
+  return markers.filter(
+    (marker: RouteMarker) => marker.type !== MapMarkerType.START && marker.type !== MapMarkerType.END,
+  );
 }
 
 export function buildNavigationMarkers(

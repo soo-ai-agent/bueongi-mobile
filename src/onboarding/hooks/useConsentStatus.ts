@@ -11,7 +11,7 @@ export function useConsentStatus(): ConsentStatus {
   const [consentStatus, setConsentStatus] = useState<ConsentStatus>(ConsentStatus.CHECKING);
 
   useEffect(() => {
-    void hasAgreedConsent().then((hasAgreed) => {
+    void hasAgreedConsent().then((hasAgreed: boolean) => {
       setConsentStatus(hasAgreed ? ConsentStatus.AGREED : ConsentStatus.REQUIRED);
     });
   }, []);

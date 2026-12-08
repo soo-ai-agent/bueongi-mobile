@@ -296,7 +296,7 @@ describe("경로 선", () => {
   it("서 있는 자리와 경로 첫 점을 점선으로 잇는다", () => {
     window.__update(payloadWithMe({ path: PATH }));
 
-    const dashed: FakePolyline[] = polylines.filter((line) => line.strokeStyle === "shortdash");
+    const dashed: FakePolyline[] = polylines.filter((line: FakePolyline) => line.strokeStyle === "shortdash");
     expect(dashed).toHaveLength(1);
     expect(dashed[0].points).toHaveLength(2);
   });
@@ -312,7 +312,7 @@ describe("경로 선", () => {
       }),
     );
 
-    expect(polylines.filter((line) => line.strokeStyle === "shortdash")).toHaveLength(2);
+    expect(polylines.filter((line: FakePolyline) => line.strokeStyle === "shortdash")).toHaveLength(2);
   });
 
   it("붙어 있으면 점선을 그리지 않는다 — 선이 겹쳐 지저분해진다", () => {
@@ -322,13 +322,13 @@ describe("경로 선", () => {
       ] }),
     );
 
-    expect(polylines.filter((line) => line.strokeStyle === "shortdash")).toHaveLength(0);
+    expect(polylines.filter((line: FakePolyline) => line.strokeStyle === "shortdash")).toHaveLength(0);
   });
 
   it("화살표가 선보다 좁다 — 선 밖으로 삐져나오면 안 된다", () => {
     const html: string = buildKakaoMapHtml("test-key");
     const halfWidth: number = Number(/\.path-arrow\{[^}]*border-left:(\d+)px/.exec(html)?.[1]);
-    const strokes: number[] = [...html.matchAll(/drawLine\(ahead, (\d+)/g)].map((m) => Number(m[1]));
+    const strokes: number[] = [...html.matchAll(/drawLine\(ahead, (\d+)/g)].map((m: RegExpExecArray) => Number(m[1]));
 
     expect(halfWidth * 2).toBeLessThan(Math.max(...strokes));
   });
@@ -341,7 +341,7 @@ describe("경로 선", () => {
 
     window.__update(payloadWithMe({ path: long }));
 
-    const arrows: FakeOverlay[] = overlays.filter((overlay) => overlay.content.className === "path-arrow");
+    const arrows: FakeOverlay[] = overlays.filter((overlay: FakeOverlay) => overlay.content.className === "path-arrow");
     const lastArrowLat: number = arrows[arrows.length - 1].lat;
     const routeSpan: number = long[long.length - 1].lat - long[0].lat;
     expect(lastArrowLat).toBeGreaterThan(long[0].lat + routeSpan * 0.8);
@@ -355,7 +355,7 @@ describe("경로 선", () => {
 
     window.__update(payloadWithMe({ path: dense }));
 
-    const arrows: FakeOverlay[] = overlays.filter((overlay) => overlay.content.className === "path-arrow");
+    const arrows: FakeOverlay[] = overlays.filter((overlay: FakeOverlay) => overlay.content.className === "path-arrow");
     expect(arrows.length).toBeGreaterThanOrEqual(10);
   });
 
@@ -368,7 +368,7 @@ describe("경로 선", () => {
     window.__update(payloadWithMe({ path: eastward }));
 
     const arrows: FakeOverlay[] = overlays.filter(
-      (overlay) => overlay.content.className === "path-arrow",
+      (overlay: FakeOverlay) => overlay.content.className === "path-arrow",
     );
     expect(arrows[0].content.style.transform).toBe("rotate(90deg)");
   });
@@ -506,9 +506,9 @@ describe("경로 위 진행", () => {
       path: STRAIGHT, markers: [positionMarker(MapMarkerType.CURRENT_LOCATION, HALFWAY)],
     }));
 
-    expect(polylines.filter((line) => line.strokeStyle === "shortdot")).toHaveLength(1);
-    expect(polylines.filter((line) => line.strokeStyle === "solid")).toHaveLength(2);
-    expect(polylines.filter((line) => line.strokeStyle === "shortdash")).toHaveLength(0);
+    expect(polylines.filter((line: FakePolyline) => line.strokeStyle === "shortdot")).toHaveLength(1);
+    expect(polylines.filter((line: FakePolyline) => line.strokeStyle === "solid")).toHaveLength(2);
+    expect(polylines.filter((line: FakePolyline) => line.strokeStyle === "shortdash")).toHaveLength(0);
   });
 
   it("출발점에 서 있으면 지나온 길을 그리지 않는다", () => {
@@ -516,7 +516,7 @@ describe("경로 위 진행", () => {
       path: STRAIGHT, markers: [positionMarker(MapMarkerType.CURRENT_LOCATION, STRAIGHT[0])],
     }));
 
-    expect(polylines.filter((line) => line.strokeStyle === "shortdot")).toHaveLength(0);
+    expect(polylines.filter((line: FakePolyline) => line.strokeStyle === "shortdot")).toHaveLength(0);
   });
 });
 

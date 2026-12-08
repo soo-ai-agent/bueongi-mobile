@@ -16,7 +16,7 @@ jest.mock("../../../src/share/api/share", () => {
   return {
     ...actual,
     updateShareLocation: (): Promise<void> =>
-      new Promise<void>((resolve, reject) => {
+      new Promise<void>((resolve: (value: void | PromiseLike<void>) => void, reject: (reason?: unknown) => void) => {
         mockPendingSends.push({ succeed: resolve, fail: reject });
       }),
   };

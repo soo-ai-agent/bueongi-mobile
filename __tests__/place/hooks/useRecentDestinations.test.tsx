@@ -48,7 +48,7 @@ const mounted: ReactTestRenderer[] = [];
 
 afterEach(async () => {
   await act(async () => {
-    mounted.splice(0).forEach((renderer) => renderer.unmount());
+    mounted.splice(0).forEach((renderer: ReactTestRenderer) => renderer.unmount());
   });
 });
 

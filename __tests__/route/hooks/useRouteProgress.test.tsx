@@ -143,7 +143,9 @@ describe("길 안내 진행", () => {
 
   it("새 경로를 찾는 동안에는 재탐색 중이고, 새 경로를 받으면 끝난다", async () => {
     let finishSearch: (routes: RouteOption[]) => void = (): void => {};
-    jest.mocked(searchSafeRoutes).mockReturnValue(new Promise<RouteOption[]>((resolve) => {
+    jest.mocked(searchSafeRoutes).mockReturnValue(new Promise<RouteOption[]>((
+      resolve: (value: RouteOption[] | PromiseLike<RouteOption[]>) => void,
+    ) => {
       finishSearch = resolve;
     }));
 

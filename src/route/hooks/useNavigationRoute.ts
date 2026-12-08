@@ -48,7 +48,7 @@ export function useNavigationRoute(initialRoute: RouteOption, origin: LatLng): N
       return;
     }
     const timer: ReturnType<typeof setInterval> = setInterval(() => {
-      setCountdownMinutes((previous) => Math.max(0, previous - 1));
+      setCountdownMinutes((previous: number) => Math.max(0, previous - 1));
     }, COUNTDOWN_INTERVAL_MS);
     return () => clearInterval(timer);
   }, [hasSteps]);
@@ -65,7 +65,7 @@ export function useNavigationRoute(initialRoute: RouteOption, origin: LatLng): N
   };
 
   const advanceProgress = (current: LatLng): void => {
-    setPathProgressIndex((previous) => remainingPath(routePath, current, previous).segmentIndex);
+    setPathProgressIndex((previous: number) => remainingPath(routePath, current, previous).segmentIndex);
   };
 
   const failReroute = (): void => {

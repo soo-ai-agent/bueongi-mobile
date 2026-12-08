@@ -16,7 +16,7 @@ export async function checkGpsRegion(): Promise<GpsRegion> {
     (): GpsRegion => GpsRegion.UNKNOWN,
   );
 
-  return new Promise<GpsRegion>((resolve) => {
+  return new Promise<GpsRegion>((resolve: (value: GpsRegion | PromiseLike<GpsRegion>) => void) => {
     const timer: ReturnType<typeof setTimeout> = setTimeout(() => resolve(GpsRegion.UNKNOWN), GPS_TIMEOUT_MS);
     void located.then((region: GpsRegion): void => {
       clearTimeout(timer);

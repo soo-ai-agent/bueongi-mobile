@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { createNativeStackNavigator, type NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { AppLegalScreen } from "../../legal/screens/AppLegalScreen";
 import { EntryStep } from "../enums/entryStep";
@@ -37,7 +37,7 @@ export function EntryStack({ children, ...start }: Props): ReactElement {
         return (
           <>
             <Stack.Screen name="Consent">
-              {(screen) => (
+              {(screen: NativeStackScreenProps<RootStackParamList, "Consent">) => (
                 <ConsentScreen
                   canGoBack={canReturnToLocation}
                   onBack={returnToLocation}

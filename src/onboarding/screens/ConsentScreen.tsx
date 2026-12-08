@@ -9,7 +9,7 @@ import { ConsentCheckbox } from "../components/ConsentCheckbox";
 import { ConsentItemRow } from "../components/ConsentItemRow";
 import { ConsentLabel } from "../enums/consent";
 import { useConsentForm, type ConsentForm } from "../hooks/useConsentForm";
-import { CONSENT_ITEMS } from "../lib/consentItems";
+import { CONSENT_ITEMS, type ConsentItem } from "../lib/consentItems";
 import { BACK_ICON_SIZE, styles } from "./ConsentScreen.styles";
 
 const BACK_ICON: ReactElement = <Icon name={IconName.BACK} size={BACK_ICON_SIZE} color={colors.text} />;
@@ -60,7 +60,7 @@ export function ConsentScreen({ canGoBack, onBack, onAgree, onViewTerms }: Props
         </Pressable>
 
         <View style={styles.items}>
-          {CONSENT_ITEMS.map((item) => (
+          {CONSENT_ITEMS.map((item: ConsentItem) => (
             <ConsentItemRow
               key={item.key}
               item={item}

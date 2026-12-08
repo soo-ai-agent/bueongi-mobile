@@ -5,10 +5,11 @@ import {
   type AxiosRequestConfig,
   type AxiosResponse,
 } from "axios";
+import type { InternalAxiosRequestConfig } from "axios";
 import { api, ApiError, createHttpClient, httpClient } from "../../../src/common/api/httpClient";
 
 function respondLikeXhrAdapter(status: number, data: unknown): AxiosAdapter {
-  return async (config) => {
+  return async (config: InternalAxiosRequestConfig) => {
     const response: AxiosResponse = {
       status, statusText: "", data, headers: {}, config
     };
@@ -42,7 +43,7 @@ describe("api (get/post/put/delete)", () => {
   const sentMethods: string[] = [];
 
   beforeEach(() => {
-    httpClient.defaults.adapter = async (config) => {
+    httpClient.defaults.adapter = async (config: InternalAxiosRequestConfig) => {
       sentMethods.push(config.method ?? "");
       return { status: 200, statusText: "", data: { ok: true }, headers: {}, config };
     };

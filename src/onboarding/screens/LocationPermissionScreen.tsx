@@ -8,12 +8,12 @@ import { IconName } from "../../common/enums/icon";
 import { colors } from "../../common/lib/theme";
 import { LocationPermissionLabel } from "../enums/locationPermission";
 import { useLocationPermission, type LocationPermission } from "../hooks/useLocationPermission";
-import { LOCATION_USES } from "../lib/locationUses";
+import { LOCATION_USES, type LocationUse } from "../lib/locationUses";
 import { HERO_ICON_SIZE, USE_ICON_SIZE, styles } from "./LocationPermissionScreen.styles";
 
 const HERO_ICON: ReactElement = <Icon name={IconName.NAVIGATE} size={HERO_ICON_SIZE} color={colors.primary} />;
 
-const USE_ROWS: ReactElement[] = LOCATION_USES.map((use) => (
+const USE_ROWS: ReactElement[] = LOCATION_USES.map((use: LocationUse) => (
   <View key={use.title} style={styles.use}>
     <View style={styles.useCircle}>
       <Icon name={use.icon} size={USE_ICON_SIZE} color={colors.primary} />

@@ -26,6 +26,7 @@ export default tseslint.config(
           variableDeclaration: true,
           variableDeclarationIgnoreFunction: true,
           objectDestructuring: true,
+          arrowParameter: true,
           memberVariableDeclaration: true,
           parameter: true,
           propertyDeclaration: true,

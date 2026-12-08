@@ -61,7 +61,7 @@ async function settlePromises(): Promise<void> {
 }
 
 function answerCurrentPosition(lowAccuracy: Promise<Location.LocationObject>): void {
-  jest.mocked(Location.getCurrentPositionAsync).mockImplementation((options) => {
+  jest.mocked(Location.getCurrentPositionAsync).mockImplementation((options: Location.LocationOptions | undefined) => {
     if (options?.accuracy === Location.Accuracy.Low) {
       return lowAccuracy;
     }
@@ -101,12 +101,16 @@ describe("userLocationManager (위치 캐시)", () => {
   it("늦게 도착한 저정확도 측정은 이미 받은 watch 위치를 덮어쓰지 않는다", async () => {
     let resolveLowAccuracy: (position: Location.LocationObject) => void = () => {};
     answerCurrentPosition(
-      new Promise<Location.LocationObject>((resolve) => {
+      new Promise<Location.LocationObject>((
+        resolve: (value: Location.LocationObject | PromiseLike<Location.LocationObject>) => void,
+      ) => {
         resolveLowAccuracy = resolve;
       }),
     );
     let emitWatched: WatchCallback = () => {};
-    jest.mocked(Location.watchPositionAsync).mockImplementation(async (_options, callback) => {
+    jest.mocked(Location.watchPositionAsync).mockImplementation(async (
+      _options: Location.LocationOptions, callback: Location.LocationCallback,
+    ) => {
       emitWatched = callback;
       return { remove: (): void => {} };
     });
@@ -138,7 +142,9 @@ describe("userLocationManager (위치 캐시)", () => {
   it("watch 가 멈춘 지 오래된 위치는 현재 위치로 주지 않는다", async () => {
     answerCurrentPosition(neverAnswers());
     let emitWatched: WatchCallback = () => {};
-    jest.mocked(Location.watchPositionAsync).mockImplementation(async (_options, callback) => {
+    jest.mocked(Location.watchPositionAsync).mockImplementation(async (
+      _options: Location.LocationOptions, callback: Location.LocationCallback,
+    ) => {
       emitWatched = callback;
       return { remove: (): void => {} };
     });

@@ -8,7 +8,7 @@ import { IconName } from "../../common/enums/icon";
 import { colors } from "../../common/lib/theme";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { useUserLocation } from "../../common/hooks/useUserLocation";
-import type { NativeDestination, UserLocation } from "../../common/types/types";
+import type { CarriedOrigin, NativeDestination, RouteOrigin, UserLocation } from "../../common/types/types";
 import { PlaceResults } from "../components/PlaceResults";
 import { PlaceSearchLabel } from "../enums/placeSearch";
 import { usePlaceKeyword, type PlaceKeyword } from "../hooks/usePlaceKeyword";
@@ -35,10 +35,12 @@ export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
   const { results, searchStatus, retry, searchNow }: PlaceSearch = usePlaceSearch(trimmedKeyword);
   const userLocation: UserLocation = useUserLocation();
   const selectPlace: (place: NativeDestination) => Promise<void> = usePlaceSelection(route.params, {
-    goToRouteComparisonWithOrigin: (origin) =>
+    goToRouteComparisonWithOrigin: (origin: RouteOrigin) =>
       navigation.navigate("RouteComparison", { origin }, { merge: true, pop: true }),
-    goToRouteComparison: (destination, origin) => navigation.navigate("RouteComparison", { destination, origin }),
-    goToHomeSetup: (place) => navigation.navigate("HomeSetup", { place }, { merge: true, pop: true }),
+    goToRouteComparison: (destination: NativeDestination, origin: CarriedOrigin) =>
+      navigation.navigate("RouteComparison", { destination, origin }),
+    goToHomeSetup: (place: NativeDestination) =>
+      navigation.navigate("HomeSetup", { place }, { merge: true, pop: true }),
   });
 
   return (

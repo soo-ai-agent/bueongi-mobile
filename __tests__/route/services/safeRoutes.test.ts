@@ -5,7 +5,7 @@ import { MapMarkerType } from "../../../src/common/enums/map";
 import { RouteType } from "../../../src/common/enums/route";
 import { SafetyPreference } from "../../../src/route/enums/routeSearch";
 import type { RouteMarkerResponseDto, SafeRouteResponseDto } from "../../../src/route/types/dto";
-import type { LatLng, NativeDestination, RouteOption } from "../../../src/common/types/types";
+import type { LatLng, NativeDestination, RouteMarker, RouteOption } from "../../../src/common/types/types";
 
 const realAdapter: AxiosRequestConfig["adapter"] = httpClient.defaults.adapter;
 const sentBodies: unknown[] = [];
@@ -43,7 +43,7 @@ describe("경로 마커 좁히기", () => {
 
     const routes: RouteOption[] = await searchSafeRoutes(HERE, THERE);
 
-    expect(routes[0].markers.map((marker) => marker.type)).toEqual([MapMarkerType.CCTV]);
+    expect(routes[0].markers.map((marker: RouteMarker) => marker.type)).toEqual([MapMarkerType.CCTV]);
   });
 
   it("카메라 대수가 없는 시설은 0 으로 내려 배지를 숨긴다", async () => {

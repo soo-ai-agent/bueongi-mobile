@@ -1,11 +1,12 @@
 import { useCallback, useState } from "react";
 import { AppState, type AppStateStatus, type NativeEventSubscription } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
-import type { UserLocation } from "../types/types";
+import type { LatLng, UserLocation } from "../types/types";
 import { UserLocationStatus } from "../enums/location";
 import { getOriginErrorMessage } from "../lib/location";
 import { pickIsMoving } from "../lib/motion";
-import { getLastLocation, retryWatchLocation, watchLocation, type LastLocation } from "../lib/userLocationManager";
+import { getLastLocation, retryWatchLocation, watchLocation } from "../lib/userLocationManager";
+import type { LastLocation, LocationInfo } from "../lib/userLocationManager";
 
 function lastUserLocation(): UserLocation {
   const last: LastLocation = getLastLocation();
@@ -26,8 +27,8 @@ export function useUserLocation(): UserLocation {
   useFocusEffect(
     useCallback(() => {
       const unwatchLocation: () => void = watchLocation({
-        onFix: (location, info) => {
-          setUserLocation((previous) => {
+        onFix: (location: LatLng, info: LocationInfo) => {
+          setUserLocation((previous: UserLocation) => {
             const wasMoving: boolean = previous.status === UserLocationStatus.LOCATED && previous.isMoving;
             return {
               status: UserLocationStatus.LOCATED,
@@ -37,9 +38,9 @@ export function useUserLocation(): UserLocation {
             };
           });
         },
-        onError: (error) => {
+        onError: (error: Error) => {
           const failureMessage: string = getOriginErrorMessage(error);
-          setUserLocation((previous) => {
+          setUserLocation((previous: UserLocation) => {
             if (previous.status === UserLocationStatus.LOCATED) {
               return { ...previous, failureMessage };
             }

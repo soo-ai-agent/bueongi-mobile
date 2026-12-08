@@ -23,7 +23,9 @@ describe("글꼴 적용", () => {
     .map((path: string): [string, string] => [path, readFileSync(path, "utf8")]);
 
   it("fontWeight 를 직접 쓰지 않고 font 토큰을 쓴다", () => {
-    const offenders: string[] = sources.filter(([, text]) => /fontWeight:/.test(text)).map(([path]) => path);
+    const offenders: string[] = sources.filter((
+      [, text]: [string, string],
+    ) => /fontWeight:/.test(text)).map(([path]: [string, string]) => path);
 
     expect(offenders).toEqual([]);
   });

@@ -18,7 +18,9 @@ describe("시작 판단", () => {
     ["서버 접속 실패", FAILED, GpsRegion.KOREA, false, true],
     ["서버 응답 대기", LOADING, GpsRegion.KOREA, false, false],
     ["서버에 못 닿아도 GPS가 해외면 해외 안내만", FAILED, GpsRegion.OUTSIDE_KOREA, true, false],
-  ])("%s", (_name, appInfo, gpsRegion, isOutsideKorea, isServerFailed) => {
+  ])("%s", (
+    _name: string, appInfo: AppInfoResult, gpsRegion: GpsRegion, isOutsideKorea: boolean, isServerFailed: boolean,
+  ) => {
     expect(judgeStartup(appInfo, gpsRegion, true, true)).toMatchObject({ isOutsideKorea, isServerFailed });
   });
 
@@ -31,7 +33,14 @@ describe("시작 판단", () => {
     ["해외", loaded(NONE, "KR"), GpsRegion.OUTSIDE_KOREA, true, true, false],
     ["업데이트 안내에 답하기 전", loaded(AppUpdateRequirement.FORCE, "KR"), GpsRegion.KOREA, false, true, false],
     ["최소 노출 시간 전", loaded(NONE, "KR"), GpsRegion.KOREA, true, false, false],
-  ])("%s", (_name, appInfo, gpsRegion, isUpdateCleared, isSplashDelayDone, isReady) => {
+  ])("%s", (
+    _name: string,
+    appInfo: AppInfoResult,
+    gpsRegion: GpsRegion,
+    isUpdateCleared: boolean,
+    isSplashDelayDone: boolean,
+    isReady: boolean,
+  ) => {
     expect(judgeStartup(appInfo, gpsRegion, isUpdateCleared, isSplashDelayDone).isReady).toBe(isReady);
   });
 

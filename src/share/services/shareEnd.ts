@@ -5,7 +5,7 @@ export const END_SHARE_MAX_ATTEMPTS: number = 3;
 export const END_SHARE_RETRY_MS: number = 3000;
 
 function waitBeforeRetry(): Promise<void> {
-  return new Promise<void>((resolve) => {
+  return new Promise<void>((resolve: (value: void | PromiseLike<void>) => void) => {
     setTimeout(resolve, END_SHARE_RETRY_MS);
   });
 }

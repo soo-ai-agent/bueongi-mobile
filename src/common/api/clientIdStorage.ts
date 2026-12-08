@@ -16,7 +16,7 @@ async function createClientId(): Promise<string> {
 
 export function loadClientId(): Promise<string> {
   if (pending === undefined) {
-    pending = readStoredClientId().then((stored) => (stored === "" ? createClientId() : stored));
+    pending = readStoredClientId().then((stored: string) => (stored === "" ? createClientId() : stored));
   }
   return pending;
 }

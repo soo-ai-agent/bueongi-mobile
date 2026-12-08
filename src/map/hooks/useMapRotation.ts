@@ -30,7 +30,7 @@ export function useMapRotation(webViewRef: RefObject<WebView | null>, deviceDire
   }, [webViewRef, mapHeading]);
 
   const toggleHeading: () => void = useCallback(() => {
-    setIsHeadingEnabled((previous) => !previous);
+    setIsHeadingEnabled((previous: boolean) => !previous);
   }, []);
 
   return { isHeadingEnabled, toggleHeading };

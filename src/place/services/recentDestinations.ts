@@ -16,7 +16,9 @@ export function commitRecentDestination(destination: NativeDestination): Promise
       return;
     }
     const destinationKey: string = placeKeyOf(destination);
-    const others: RecentDestination[] = stored.destinations.filter((recent) => placeKeyOf(recent) !== destinationKey);
+    const others: RecentDestination[] = stored.destinations.filter(
+      (recent: RecentDestination) => placeKeyOf(recent) !== destinationKey,
+    );
     const visited: RecentDestination = {
       name: destination.name, address: destination.address, lat: destination.lat, lng: destination.lng,
       visitedAt: Date.now()

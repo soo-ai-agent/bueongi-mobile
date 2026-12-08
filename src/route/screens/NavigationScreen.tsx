@@ -17,7 +17,9 @@ import { ButtonVariant } from "../../common/enums/button";
 import { IconName } from "../../common/enums/icon";
 import { OriginSource } from "../../common/enums/route";
 import { colors, spacing } from "../../common/lib/theme";
+import type { LocationInfo } from "../../common/lib/userLocationManager";
 import type { RootStackParamList, SelectedRouteParams } from "../../common/types/navigationTypes";
+import type { LatLng } from "../../common/types/types";
 import { ShareSheet } from "../../share/components/ShareSheet";
 import { useBackgroundShareDisclosure } from "../../share/hooks/useBackgroundShareDisclosure";
 import type { BackgroundShareDisclosure } from "../../share/hooks/useBackgroundShareDisclosure";
@@ -29,7 +31,7 @@ import { useShareLocationSending } from "../../share/hooks/useShareLocationSendi
 import { useShareRouteRegistration } from "../../share/hooks/useShareRouteRegistration";
 import { ShareDisclosureMessages } from "../../share/enums/share";
 import type { ShareStatus } from "../../share/enums/share";
-import type { ShareRoute } from "../../share/types/share";
+import type { CreateShareResponse, ShareRoute } from "../../share/types/share";
 
 import { Confirm112Modal } from "../components/Confirm112Modal";
 import { NavigationSheet } from "../components/NavigationSheet";
@@ -111,7 +113,7 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
   const { isNear, countFix }: NearDestination = useNearDestination(destination);
   const { livePosition, accuracyMeters }: NavigationGps = useNavigationGps({
     initialPosition: origin,
-    onGeoFix: (current, info) => {
+    onGeoFix: (current: LatLng, info: LocationInfo) => {
       rerouteIfOffRoute(current, info, pathProgressIndex);
       advanceProgress(current);
       countFix(current);
@@ -130,7 +132,7 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
   }: ShareLink = useShareLink(initialEtaMinutes);
   const shareStatus: ShareStatus = useShareLocationSending(
     link, livePosition, shareRemainingOf(remaining),
-    (dead) => void renewAfterExpiry(dead), stopAfterRejection,
+    (dead: CreateShareResponse) => void renewAfterExpiry(dead), stopAfterRejection,
   );
   const isGuardianWatching: boolean = useGuardianWatching(link);
   const {

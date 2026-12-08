@@ -199,7 +199,7 @@ afterEach(unmountSoGuardianPollingTimerDoesNotKeepJestRunning);
 describe("공유 링크를 만드는 동안", () => {
   it("정상이 아니라 준비 중으로 알리고 링크를 내주지 않는다", async () => {
     let finishCreate: () => void = () => {};
-    mockPendingCreate = new Promise<void>((resolve) => {
+    mockPendingCreate = new Promise<void>((resolve: (value: void | PromiseLike<void>) => void) => {
       finishCreate = resolve;
     });
 
@@ -300,7 +300,7 @@ describe("공유 세션이 서버에서 사라졌을 때", () => {
     mockStored = storedShareExpiringIn(HOUR_MS);
     await startSharing();
     let finishCreate: () => void = () => {};
-    mockPendingCreate = new Promise<void>((resolve) => {
+    mockPendingCreate = new Promise<void>((resolve: (value: void | PromiseLike<void>) => void) => {
       finishCreate = resolve;
     });
     await serverAnswersSessionNotFound();
@@ -319,7 +319,7 @@ describe("공유 세션이 서버에서 사라졌을 때", () => {
 
   it("링크를 받는 사이 안내를 끝냈으면 늦게 온 링크로 공유를 시작하지 않고 서버에서 끝낸다", async () => {
     let finishCreate: () => void = () => {};
-    mockPendingCreate = new Promise<void>((resolve) => {
+    mockPendingCreate = new Promise<void>((resolve: (value: void | PromiseLike<void>) => void) => {
       finishCreate = resolve;
     });
     await startSharing();
@@ -384,7 +384,9 @@ describe("보호자 지도용 경로 등록", () => {
       tree?.update(hostOf(rerouted));
     });
 
-    expect(mockSavedRoutes.map((saved) => saved.route)).toEqual([SAFE_ROUTE, rerouted]);
+    expect(mockSavedRoutes.map((
+      saved: { token: string; route: ShareRoute; },
+    ) => saved.route)).toEqual([SAFE_ROUTE, rerouted]);
   });
 
   it("등록에 실패하면 잠시 뒤 다시 등록한다 — 보호자 지도에 경로선이 끝내 빠지지 않게", async () => {

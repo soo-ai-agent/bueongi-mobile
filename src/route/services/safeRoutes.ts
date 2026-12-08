@@ -9,7 +9,9 @@ const DRAWN_MARKER_TYPES: MapMarkerType[] = Object.values(MapMarkerType);
 function toRouteMarkers(markers: RouteMarkerResponseDto[]): RouteMarker[] {
   const routeMarkers: RouteMarker[] = [];
   for (const marker of markers) {
-    const type: MapMarkerType | undefined = DRAWN_MARKER_TYPES.find((drawnType) => drawnType === marker.type);
+    const type: MapMarkerType | undefined = DRAWN_MARKER_TYPES.find(
+      (drawnType: MapMarkerType) => drawnType === marker.type,
+    );
     if (!type) {
       continue;
     }

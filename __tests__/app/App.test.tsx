@@ -180,7 +180,7 @@ describe("앱 진입 관문", () => {
     };
     let answer: (isConfirmed: boolean) => void = () => undefined;
     const confirm: jest.SpiedFunction<typeof notify.confirm> = jest.spyOn(notify, "confirm").mockReturnValue(
-      new Promise((resolve) => {
+      new Promise((resolve: (value: boolean | PromiseLike<boolean>) => void) => {
         answer = resolve;
       }),
     );
@@ -203,7 +203,7 @@ describe("앱 진입 관문", () => {
       ipCountryCode: "KR",
     };
     let finishRead: (isSeen: boolean) => void = () => undefined;
-    mockOnboardingRead = new Promise((resolve) => {
+    mockOnboardingRead = new Promise((resolve: (value: boolean | PromiseLike<boolean>) => void) => {
       finishRead = resolve;
     });
 
