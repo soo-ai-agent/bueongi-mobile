@@ -9,7 +9,8 @@ interface StoredConsent {
 
 export async function hasAgreedConsent(): Promise<boolean> {
   try {
-    return (await AsyncStorage.getItem(CONSENT_KEY)) !== null;
+    const raw: string | null = await AsyncStorage.getItem(CONSENT_KEY);
+    return raw !== null;
   } catch {
     return false;
   }
@@ -32,7 +33,7 @@ export async function saveConsent(isAdsAgreed: boolean): Promise<boolean> {
   const consent: StoredConsent = { agreedAt: new Date().toISOString(), isAdsAgreed };
   try {
     const json: string = JSON.stringify(consent);
-  await AsyncStorage.setItem(CONSENT_KEY, json);
+    await AsyncStorage.setItem(CONSENT_KEY, json);
     return true;
   } catch {
     return false;

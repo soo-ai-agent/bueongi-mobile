@@ -8,5 +8,8 @@ import { CHECK_ICON_SIZE, styles } from "./ConsentCheckbox.styles";
 const CHECK_ICON: ReactElement = <Icon name={IconName.CHECK} size={CHECK_ICON_SIZE} color={colors.primaryInk} />;
 
 export function ConsentCheckbox({ isChecked }: { isChecked: boolean }): ReactElement {
-  return <View style={isChecked ? styles.boxChecked : styles.box}>{isChecked ? CHECK_ICON : null}</View>;
+  if (isChecked) {
+    return <View style={styles.boxChecked}>{CHECK_ICON}</View>;
+  }
+  return <View style={styles.box} />;
 }

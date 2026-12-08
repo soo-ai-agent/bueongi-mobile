@@ -5,7 +5,8 @@ const ONBOARDED_VALUE: string = "1";
 
 export async function hasSeenOnboarding(): Promise<boolean> {
   try {
-    return (await AsyncStorage.getItem(ONBOARDED_KEY)) === ONBOARDED_VALUE;
+    const stored: string | null = await AsyncStorage.getItem(ONBOARDED_KEY);
+    return stored === ONBOARDED_VALUE;
   } catch {
     return false;
   }

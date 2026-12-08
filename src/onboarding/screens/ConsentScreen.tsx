@@ -14,6 +14,22 @@ import { BACK_ICON_SIZE, styles } from "./ConsentScreen.styles";
 
 const BACK_ICON: ReactElement = <Icon name={IconName.BACK} size={BACK_ICON_SIZE} color={colors.text} />;
 
+function backButtonOf(canGoBack: boolean, onBack: () => void): ReactElement {
+  if (!canGoBack) {
+    return <View style={styles.backSpacer} />;
+  }
+  return (
+    <Pressable
+      onPress={onBack}
+      accessibilityRole="button"
+      accessibilityLabel={ConsentLabel.BACK}
+      style={styles.backButton}
+    >
+      {BACK_ICON}
+    </Pressable>
+  );
+}
+
 interface Props {
   canGoBack: boolean;
   onBack: () => void;
@@ -23,21 +39,11 @@ interface Props {
 
 export function ConsentScreen({ canGoBack, onBack, onAgree, onViewTerms }: Props): ReactElement {
   const { checkedKeys, isAllChecked, canAgree, toggle, toggleAll, agree }: ConsentForm = useConsentForm(onAgree);
+  const backButton: ReactElement = backButtonOf(canGoBack, onBack);
 
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
-      {canGoBack ? (
-        <Pressable
-          onPress={onBack}
-          accessibilityRole="button"
-          accessibilityLabel={ConsentLabel.BACK}
-          style={styles.backButton}
-        >
-          {BACK_ICON}
-        </Pressable>
-      ) : (
-        <View style={styles.backSpacer} />
-      )}
+      {backButton}
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.header}>

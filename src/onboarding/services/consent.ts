@@ -6,7 +6,12 @@ export function isAllConsentChecked(checkedKeys: ConsentItemKey[]): boolean {
 }
 
 export function canAgreeConsent(checkedKeys: ConsentItemKey[]): boolean {
-  return CONSENT_ITEMS.every((item: ConsentItem) => !item.isRequired || checkedKeys.includes(item.key));
+  return CONSENT_ITEMS.every((item: ConsentItem) => {
+    if (!item.isRequired) {
+      return true;
+    }
+    return checkedKeys.includes(item.key);
+  });
 }
 
 export function toggleConsent(checkedKeys: ConsentItemKey[], key: ConsentItemKey): ConsentItemKey[] {

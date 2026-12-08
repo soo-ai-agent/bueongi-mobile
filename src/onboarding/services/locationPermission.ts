@@ -21,7 +21,8 @@ function statusOf(permission: Location.LocationPermissionResponse): LocationPerm
 
 export async function readPermissionStatus(): Promise<LocationPermissionStatus> {
   try {
-    return statusOf(await Location.getForegroundPermissionsAsync());
+    const permission: Location.LocationPermissionResponse = await Location.getForegroundPermissionsAsync();
+    return statusOf(permission);
   } catch {
     return LocationPermissionStatus.CAN_ASK;
   }
@@ -29,7 +30,8 @@ export async function readPermissionStatus(): Promise<LocationPermissionStatus> 
 
 export async function requestLocationPermission(): Promise<LocationPermissionStatus> {
   try {
-    return statusOf(await Location.requestForegroundPermissionsAsync());
+    const permission: Location.LocationPermissionResponse = await Location.requestForegroundPermissionsAsync();
+    return statusOf(permission);
   } catch {
     return LocationPermissionStatus.CAN_ASK;
   }

@@ -22,7 +22,9 @@ export function useOnboardingStatus(): OnboardingStatusState {
     });
   }, []);
 
-  const finishOnboarding = (): void => setOnboardingStatus(OnboardingStatus.SEEN);
+  const finishOnboarding = (): void => {
+    setOnboardingStatus(OnboardingStatus.SEEN);
+  };
 
   return { onboardingStatus, finishOnboarding };
 }

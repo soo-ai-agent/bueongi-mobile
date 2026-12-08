@@ -8,10 +8,13 @@ export interface OnboardingStep {
 }
 
 export function onboardingStepOf(step: number): OnboardingStep {
+  const totalSteps: number = INTRO_SLIDES.length;
+  const lastStep: number = totalSteps - 1;
+
   return {
     slide: INTRO_SLIDES[step],
-    totalSteps: INTRO_SLIDES.length,
-    isLastStep: step === INTRO_SLIDES.length - 1,
+    totalSteps,
+    isLastStep: step === lastStep,
     canGoBack: step > 0,
   };
 }

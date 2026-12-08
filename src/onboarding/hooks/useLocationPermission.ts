@@ -40,8 +40,8 @@ export function useLocationPermission(onDone: () => void): LocationPermission {
     };
     void refreshStatus();
 
-    const subscription: NativeEventSubscription = AppState.addEventListener("change", (state: AppStateStatus) => {
-      if (state === "active") {
+    const subscription: NativeEventSubscription = AppState.addEventListener("change", (appState: AppStateStatus) => {
+      if (appState === "active") {
         void refreshStatus();
       }
     });

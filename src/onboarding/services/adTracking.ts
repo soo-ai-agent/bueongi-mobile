@@ -2,6 +2,7 @@ import { Platform } from "react-native";
 import {
   getTrackingPermissionsAsync, PermissionStatus, requestTrackingPermissionsAsync
 } from "expo-tracking-transparency";
+import type { PermissionResponse } from "expo-tracking-transparency";
 import { setAdPersonalization } from "../../common/lib/ads/adRequest";
 import { hasAgreedToAds } from "../api/consentStorage";
 
@@ -14,7 +15,8 @@ export async function needsAdTrackingNotice(): Promise<boolean> {
     return false;
   }
   try {
-    return (await getTrackingPermissionsAsync()).status === PermissionStatus.UNDETERMINED;
+    const permission: PermissionResponse = await getTrackingPermissionsAsync();
+    return permission.status === PermissionStatus.UNDETERMINED;
   } catch {
     return false;
   }
@@ -25,14 +27,25 @@ async function isTrackingAllowed(): Promise<boolean> {
     return true;
   }
   try {
-    return (await getTrackingPermissionsAsync()).status === PermissionStatus.GRANTED;
+    const permission: PermissionResponse = await getTrackingPermissionsAsync();
+    return permission.status === PermissionStatus.GRANTED;
   } catch {
     return false;
   }
 }
 
+async function canPersonalizeAds(): Promise<boolean> {
+  const hasAgreed: boolean = await hasAgreedToAds();
+  if (!hasAgreed) {
+    return false;
+  }
+  const isAllowed: boolean = await isTrackingAllowed();
+  return isAllowed;
+}
+
 export async function syncAdPersonalization(): Promise<void> {
-  setAdPersonalization((await hasAgreedToAds()) && (await isTrackingAllowed()));
+  const canPersonalize: boolean = await canPersonalizeAds();
+  setAdPersonalization(canPersonalize);
 }
 
 export async function requestAdTracking(): Promise<void> {
