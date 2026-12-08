@@ -56,11 +56,14 @@ export function useNavigationRoute(initialRoute: RouteOption, origin: LatLng): N
   const applyReroute = (next: RouteOption, current: LatLng): void => {
     setHasRerouteFailed(false);
     setIsRerouting(false);
+
     const walkedOnRoute: number = walkedMetersOnPath(routePath, current, pathProgressIndex);
     setWalkedBeforeMeters((previous: number): number => previous + walkedOnRoute);
+
     setRouteOption(next);
     setRouteOrigin(current);
     setPathProgressIndex(0);
+
     const etaMinutes: number = routeEtaMinutes(next);
     setCountdownMinutes(etaMinutes);
   };
@@ -88,8 +91,20 @@ export function useNavigationRoute(initialRoute: RouteOption, origin: LatLng): N
   };
 
   return {
-    routeOption, routeOrigin, pathProgressIndex, walkedBeforeMeters, hasRerouteFailed, initialEtaMinutes,
-    countdownMinutes, startedAtMs, isRerouting, applyReroute, startReroute, stopReroute, failReroute,
-    clearRerouteFailure, advanceProgress
+    routeOption,
+    routeOrigin,
+    pathProgressIndex,
+    walkedBeforeMeters,
+    hasRerouteFailed,
+    initialEtaMinutes,
+    countdownMinutes,
+    startedAtMs,
+    isRerouting,
+    applyReroute,
+    startReroute,
+    stopReroute,
+    failReroute,
+    clearRerouteFailure,
+    advanceProgress,
   };
 }

@@ -22,6 +22,7 @@ export async function hasAgreedToAds(): Promise<boolean> {
     if (raw === null) {
       return false;
     }
+
     const consent: Partial<StoredConsent> = JSON.parse(raw) as Partial<StoredConsent>;
     return consent.isAdsAgreed === true;
   } catch {
@@ -31,6 +32,7 @@ export async function hasAgreedToAds(): Promise<boolean> {
 
 export async function saveConsent(isAdsAgreed: boolean): Promise<boolean> {
   const consent: StoredConsent = { agreedAt: new Date().toISOString(), isAdsAgreed };
+
   try {
     const json: string = JSON.stringify(consent);
     await AsyncStorage.setItem(CONSENT_KEY, json);

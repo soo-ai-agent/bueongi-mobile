@@ -21,10 +21,12 @@ export interface StartupCheck {
  */
 export function useStartupCheck(): StartupCheck {
   const appInfoQuery: UseQueryResult<AppInfoResult, Error> = useQuery({
-    queryKey: ["app-info"], queryFn: getAppInfo
+    queryKey: ["app-info"],
+    queryFn: getAppInfo,
   });
   const gpsRegionQuery: UseQueryResult<GpsRegion, Error> = useQuery({
-    queryKey: ["gps-region"], queryFn: checkGpsRegion
+    queryKey: ["gps-region"],
+    queryFn: checkGpsRegion,
   });
 
   const checkStartup = (): void => {

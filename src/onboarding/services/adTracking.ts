@@ -14,6 +14,7 @@ export async function needsAdTrackingNotice(): Promise<boolean> {
   if (Platform.OS !== "ios") {
     return false;
   }
+
   try {
     const permission: PermissionResponse = await getTrackingPermissionsAsync();
     return permission.status === PermissionStatus.UNDETERMINED;
@@ -26,6 +27,7 @@ async function isTrackingAllowed(): Promise<boolean> {
   if (Platform.OS !== "ios") {
     return true;
   }
+
   try {
     const permission: PermissionResponse = await getTrackingPermissionsAsync();
     return permission.status === PermissionStatus.GRANTED;
@@ -39,6 +41,7 @@ async function canPersonalizeAds(): Promise<boolean> {
   if (!hasAgreed) {
     return false;
   }
+
   const isAllowed: boolean = await isTrackingAllowed();
   return isAllowed;
 }
@@ -54,5 +57,6 @@ export async function requestAdTracking(): Promise<void> {
   } catch {
     return;
   }
+
   await syncAdPersonalization();
 }

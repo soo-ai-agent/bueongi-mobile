@@ -27,11 +27,13 @@ export function useLocationPermission(onDone: () => void): LocationPermission {
 
   useEffect(() => {
     isMountedRef.current = true;
+
     const refreshStatus = async (): Promise<void> => {
       const next: LocationPermissionStatus = await readPermissionStatus();
       if (!isMountedRef.current) {
         return;
       }
+
       if (next === LocationPermissionStatus.GRANTED) {
         onDone();
         return;
@@ -45,6 +47,7 @@ export function useLocationPermission(onDone: () => void): LocationPermission {
         void refreshStatus();
       }
     });
+
     return () => {
       isMountedRef.current = false;
       subscription.remove();
@@ -55,12 +58,14 @@ export function useLocationPermission(onDone: () => void): LocationPermission {
     if (isRequestingRef.current) {
       return;
     }
+
     isRequestingRef.current = true;
     const next: LocationPermissionStatus = await requestLocationPermission();
     isRequestingRef.current = false;
     if (!isMountedRef.current) {
       return;
     }
+
     if (next === LocationPermissionStatus.NEEDS_SETTINGS) {
       setStatus(next);
       return;

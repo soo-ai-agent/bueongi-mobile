@@ -6,8 +6,13 @@ import { colors, font, fontSize, radius } from "../../common/lib/theme";
 export const SPOT_ICON_SIZE: number = 11;
 
 const circle: ViewStyle = {
-  width: 20, height: 20, borderRadius: radius.full, borderWidth: 2, backgroundColor: colors.markerFill,
-  alignItems: "center", justifyContent: "center"
+  width: 20,
+  height: 20,
+  borderRadius: radius.full,
+  borderWidth: 2,
+  backgroundColor: colors.markerFill,
+  alignItems: "center",
+  justifyContent: "center",
 };
 
 const circleNoData: ViewStyle = { ...circle, borderStyle: "dashed", opacity: 0.55 };
@@ -48,12 +53,12 @@ export const SPOT_LOOKS: Record<MapMarkerType, SpotLook> = {
   [MapMarkerType.POLICE]: { icon: IconName.POLICE, circle: styles.blueDeep, circleNoData: styles.blueDeepNoData },
   [MapMarkerType.SAFEHOUSE]: { icon: IconName.HOME, circle: styles.purple, circleNoData: styles.purpleNoData },
   [MapMarkerType.LAMP]: { icon: IconName.LAMP, circle: styles.amberLight, circleNoData: styles.amberLightNoData },
-  [MapMarkerType.SECURITY_LAMP]: {
-    icon: IconName.LAMP, circle: styles.amber, circleNoData: styles.amberNoData
-  },
+  [MapMarkerType.SECURITY_LAMP]: { icon: IconName.LAMP, circle: styles.amber, circleNoData: styles.amberNoData },
   [MapMarkerType.START]: { icon: IconName.PIN, circle: styles.neutral, circleNoData: styles.neutral },
   [MapMarkerType.END]: { icon: IconName.PIN, circle: styles.neutral, circleNoData: styles.neutral },
   [MapMarkerType.CURRENT_LOCATION]: {
-    icon: IconName.CURRENT_LOCATION, circle: styles.neutral, circleNoData: styles.neutral
+    icon: IconName.CURRENT_LOCATION,
+    circle: styles.neutral,
+    circleNoData: styles.neutral,
   },
 };

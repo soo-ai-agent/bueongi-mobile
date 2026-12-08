@@ -26,7 +26,9 @@ export interface EntryFlow {
  */
 export function useEntryFlow({ shouldAskLocation, needsConsent, needsAdTracking }: EntryFlowStart): EntryFlow {
   const [needs, setNeeds] = useState<EntryNeeds>({
-    isAskingLocation: shouldAskLocation, needsConsent, needsAdTracking
+    isAskingLocation: shouldAskLocation,
+    needsConsent,
+    needsAdTracking,
   });
   const [canReturnToLocation, setCanReturnToLocation] = useState<boolean>(false);
 
@@ -53,7 +55,12 @@ export function useEntryFlow({ shouldAskLocation, needsConsent, needsAdTracking 
   }, []);
 
   return {
-    entryStep: entryStepOf(needs), canReturnToLocation, finishLocation, postponeLocation, returnToLocation,
-    finishConsent, finishAdTracking
+    entryStep: entryStepOf(needs),
+    canReturnToLocation,
+    finishLocation,
+    postponeLocation,
+    returnToLocation,
+    finishConsent,
+    finishAdTracking,
   };
 }

@@ -18,6 +18,7 @@ export function useAdTrackingRequest(onDone: () => void): AdTrackingRequest {
     if (isAskingRef.current) {
       return;
     }
+
     isAskingRef.current = true;
     await requestAdTracking();
     onDone();

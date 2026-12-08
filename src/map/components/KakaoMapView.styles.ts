@@ -9,40 +9,67 @@ const sheet = StyleSheet.create({
   container: { overflow: "hidden", backgroundColor: colors.mapBase },
   web: { ...StyleSheet.absoluteFillObject, backgroundColor: colors.mapBase },
   fallback: {
-    flex: 1, alignItems: "center", justifyContent: "center", gap: spacing(2),
-    backgroundColor: colors.mapBase, padding: spacing(5)
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing(2),
+    backgroundColor: colors.mapBase,
+    padding: spacing(5),
   },
-  fallbackText: {
-    color: colors.text, fontSize: fontSize.body, ...font.semibold, textAlign: "center"
-  },
+  fallbackText: { color: colors.text, fontSize: fontSize.body, ...font.semibold, textAlign: "center" },
   fallbackHint: { color: colors.textDim, ...font.regular, fontSize: fontSize.small, textAlign: "center" },
-  controls: {
-    position: "absolute", right: spacing(4), gap: spacing(3), alignItems: "flex-end"
-  },
+  controls: { position: "absolute", right: spacing(4), gap: spacing(3), alignItems: "flex-end" },
   zoomGroup: {
-    width: CONTROL_SIZE, borderRadius: CONTROL_RADIUS, overflow: "hidden", backgroundColor: colors.bgElevated,
-    shadowColor: colors.shadow, shadowOpacity: 0.5, shadowRadius: 18, shadowOffset: { width: 0, height: 6 },
-    elevation: 6
+    width: CONTROL_SIZE,
+    borderRadius: CONTROL_RADIUS,
+    overflow: "hidden",
+    backgroundColor: colors.bgElevated,
+    shadowColor: colors.shadow,
+    shadowOpacity: 0.5,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 6,
   },
   zoomButton: { height: CONTROL_SIZE, alignItems: "center", justifyContent: "center" },
   zoomDivider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
   controlButton: {
-    width: CONTROL_SIZE, height: CONTROL_SIZE, borderRadius: CONTROL_RADIUS, alignItems: "center",
-    justifyContent: "center", backgroundColor: colors.bgElevated, borderWidth: 1.5, borderColor: colors.bgElevated,
-    shadowColor: colors.shadow, shadowOpacity: 0.5, shadowRadius: 18, shadowOffset: { width: 0, height: 6 },
-    elevation: 6
+    width: CONTROL_SIZE,
+    height: CONTROL_SIZE,
+    borderRadius: CONTROL_RADIUS,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.bgElevated,
+    borderWidth: 1.5,
+    borderColor: colors.bgElevated,
+    shadowColor: colors.shadow,
+    shadowOpacity: 0.5,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 6,
   },
   controlButtonActive: { borderColor: colors.primary },
   controlButtonPressed: { opacity: PRESSED_OPACITY },
 
   needleWrap: { alignItems: "center" },
   needleNorth: {
-    width: 0, height: 0, borderLeftWidth: 6, borderRightWidth: 6, borderBottomWidth: 11,
-    borderLeftColor: "transparent", borderRightColor: "transparent", borderBottomColor: colors.rose
+    width: 0,
+    height: 0,
+    borderLeftWidth: 6,
+    borderRightWidth: 6,
+    borderBottomWidth: 11,
+    borderLeftColor: "transparent",
+    borderRightColor: "transparent",
+    borderBottomColor: colors.rose,
   },
   needleSouth: {
-    width: 0, height: 0, borderLeftWidth: 6, borderRightWidth: 6, borderTopWidth: 11,
-    borderLeftColor: "transparent", borderRightColor: "transparent", borderTopColor: colors.text
+    width: 0,
+    height: 0,
+    borderLeftWidth: 6,
+    borderRightWidth: 6,
+    borderTopWidth: 11,
+    borderLeftColor: "transparent",
+    borderRightColor: "transparent",
+    borderTopColor: colors.text,
   },
 });
 

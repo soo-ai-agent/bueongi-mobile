@@ -1,25 +1,31 @@
 import type { UserLocationStatus } from "../enums/location";
 import type { MapMarkerType } from "../enums/map";
 import type { OriginSource, RouteType, SafetyItemName } from "../enums/route";
+
 export interface LatLng {
   lat: number;
   lng: number;
 }
+
 export type UserLocation =
   | { status: UserLocationStatus.WAITING }
   | { status: UserLocationStatus.LOCATED; position: LatLng; isMoving: boolean; failureMessage: string }
   | { status: UserLocationStatus.FAILED; failureMessage: string };
+
 export type CarriedOrigin =
   | { source: OriginSource.NONE }
   | { source: OriginSource.GPS; position: LatLng }
   | { source: OriginSource.CHOSEN; position: LatLng; name: string };
+
 export type RouteOrigin = Exclude<CarriedOrigin, { source: OriginSource.NONE }>;
+
 export interface NativeDestination {
   name: string;
   address: string;
   lat: number;
   lng: number;
 }
+
 export interface NavigationStep {
   lat: number;
   lng: number;
@@ -31,6 +37,7 @@ export interface NavigationStep {
 interface RouteOptionTag {
   text: string;
 }
+
 export interface RouteMarker {
   type: MapMarkerType;
   x: number;
@@ -48,10 +55,12 @@ interface RouteScoreDetail {
   safePathOverlap: number;
   unscoredItems: SafetyItemName[];
 }
+
 interface RouteSource {
   basedOn: string;
   origin: string;
 }
+
 export interface RouteOption {
   id: string;
   name: string;

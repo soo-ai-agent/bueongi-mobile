@@ -85,7 +85,10 @@ export function ShareSheet({ visible, shareUrl, onSend, onLater }: Props): React
                 <Pressable
                   onPress={() => void copy()} disabled={isLinkPreparing} accessibilityRole="button"
                   accessibilityLabel={copyLabel}
-                  style={({ pressed }: PressableStateCallbackType) => [styles.copy, styleWhen(pressed, styles.pressed)]}
+                  style={({ pressed }: PressableStateCallbackType) => [
+                    styles.copy,
+                    styleWhen(pressed, styles.pressed),
+                  ]}
                 >
                   <Text style={styles.copyText}>{copyLabel}</Text>
                 </Pressable>

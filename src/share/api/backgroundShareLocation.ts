@@ -7,6 +7,7 @@ import { isShareExpired } from "../lib/shareExpiry";
 import type { LatLng } from "../../common/types/types";
 import type { ActiveShareLoad, CreateShareResponse } from "../types/share";
 import { updateShareLocation, ShareExpiredError, ShareRejectedError, SHARE_LOCATION_INTERVAL_MS } from "./share";
+
 const BACKGROUND_SHARE_LOCATION_TASK: string = "bueongi-share-location";
 const SHARE_DISTANCE_INTERVAL_METERS: number = 5;
 
@@ -44,6 +45,7 @@ async function sendLatestLocation(latest: Location.LocationObject): Promise<void
     case ActiveShareStatus.ACTIVE:
       break;
   }
+
   const position: LatLng = { lat: latest.coords.latitude, lng: latest.coords.longitude };
   try {
     await updateShareLocation(stored.share.token, position, stored.share.ownerSecret);
@@ -62,39 +64,46 @@ export function defineBackgroundTask(): void {
       if (error) {
         throw new Error(`${BACKGROUND_SHARE_LOCATION_TASK} (${error.code}): ${error.message}`);
       }
+
       const locations: Location.LocationObject[] = data?.locations ?? [];
       if (locations.length === 0) {
         return;
       }
+
       const latest: Location.LocationObject = locations[locations.length - 1];
       await sendLatestLocation(latest);
     },
   );
 }
+
 export async function requestBackgroundPermission(): Promise<boolean> {
   try {
     const foreground: Location.PermissionResponse = await Location.getForegroundPermissionsAsync();
     if (!isGranted(foreground)) {
       return false;
     }
+
     const background: Location.PermissionResponse = await Location.requestBackgroundPermissionsAsync();
     return isGranted(background);
   } catch {
     return false;
   }
 }
+
 export async function startBackgroundShare(): Promise<boolean> {
   try {
     const background: Location.PermissionResponse = await Location.getBackgroundPermissionsAsync();
     if (!isGranted(background)) {
       return false;
     }
+
     const hasAlreadyStarted: boolean = await Location.hasStartedLocationUpdatesAsync(
       BACKGROUND_SHARE_LOCATION_TASK,
     );
     if (hasAlreadyStarted) {
       return true;
     }
+
     await Location.startLocationUpdatesAsync(BACKGROUND_SHARE_LOCATION_TASK, {
       accuracy: Location.Accuracy.Balanced,
       timeInterval: SHARE_LOCATION_INTERVAL_MS,
@@ -102,8 +111,9 @@ export async function startBackgroundShare(): Promise<boolean> {
       pausesUpdatesAutomatically: false,
       showsBackgroundLocationIndicator: true,
       foregroundService: {
-        notificationTitle: ShareNotificationLabel.TITLE, notificationBody: ShareNotificationLabel.BODY,
-        notificationColor: colors.bg
+        notificationTitle: ShareNotificationLabel.TITLE,
+        notificationBody: ShareNotificationLabel.BODY,
+        notificationColor: colors.bg,
       },
     });
     return true;
@@ -111,6 +121,7 @@ export async function startBackgroundShare(): Promise<boolean> {
     return false;
   }
 }
+
 export async function stopBackgroundShare(): Promise<void> {
   try {
     const hasStarted: boolean = await Location.hasStartedLocationUpdatesAsync(

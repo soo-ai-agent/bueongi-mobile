@@ -18,6 +18,7 @@ function isPlace(value: unknown): value is NativeDestination {
   if (!isRecord(value)) {
     return false;
   }
+
   const hasName: boolean = typeof value.name === "string";
   const hasAddress: boolean = typeof value.address === "string";
   const hasPosition: boolean = typeof value.lat === "number" && typeof value.lng === "number";
@@ -35,6 +36,7 @@ function toRecentDestinations(value: unknown): RecentDestination[] {
   if (!Array.isArray(value)) {
     return [];
   }
+
   const recents: RecentDestination[] = [];
   for (const item of value) {
     if (isRecord(item) && isPlace(item)) {
@@ -61,10 +63,12 @@ export async function readHomeAddress(): Promise<StoredHomeAddress> {
     if (!raw) {
       return NO_HOME_ADDRESS;
     }
+
     const place: unknown = JSON.parse(raw);
     if (!isPlace(place)) {
       return NO_HOME_ADDRESS;
     }
+
     return { status: HomeAddressStatus.REGISTERED, place };
   } catch {
     return NO_HOME_ADDRESS;
@@ -85,6 +89,7 @@ export async function readRecentDestinations(): Promise<StoredRecentDestinations
   if (!raw) {
     return { isReadable: true, destinations: [] };
   }
+
   try {
     const parsed: unknown = JSON.parse(raw);
     return { isReadable: true, destinations: toRecentDestinations(parsed) };
@@ -111,10 +116,12 @@ export async function loadSelectedDestination(): Promise<DestinationSelection> {
     if (!raw) {
       return NO_DESTINATION;
     }
+
     const destination: unknown = JSON.parse(raw);
     if (!isPlace(destination)) {
       return NO_DESTINATION;
     }
+
     return { isSelected: true, destination };
   } catch {
     return NO_DESTINATION;

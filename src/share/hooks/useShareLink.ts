@@ -62,6 +62,7 @@ export function useShareLink(etaMinutes: number): ShareLink {
         showIssue(issue);
       }
     };
+
     void ensureShare();
     return () => {
       isEffectCancelled = true;
@@ -71,6 +72,7 @@ export function useShareLink(etaMinutes: number): ShareLink {
 
   const renewAfterExpiry: ShareLink["renewAfterExpiry"] = useCallback(async (dead: CreateShareResponse) => {
     setLink({ status: ShareLinkStatus.PREPARING });
+
     const isCancelled = (): boolean => isStoppedRef.current;
     const issue: ShareIssue = await reissueLostShare(dead, initialEtaMinutesRef.current, isCancelled);
     if (!isCancelled()) {
@@ -85,15 +87,21 @@ export function useShareLink(etaMinutes: number): ShareLink {
 
   const endShare: () => void = useCallback((): void => {
     isStoppedRef.current = true;
+
     const currentLink: ShareLinkState = linkRef.current;
     if (currentLink.status === ShareLinkStatus.ACTIVE) {
       void endShareSafely(currentLink.share);
     }
+
     void clearActiveShare();
   }, []);
 
   return {
-    link, isShareActive: isShareActive(link), shareUrl: shareUrlOf(link), renewAfterExpiry, stopAfterRejection,
-    endShare
+    link,
+    isShareActive: isShareActive(link),
+    shareUrl: shareUrlOf(link),
+    renewAfterExpiry,
+    stopAfterRejection,
+    endShare,
   };
 }

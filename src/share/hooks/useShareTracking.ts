@@ -12,6 +12,7 @@ export function useShareTracking(isShareActive: boolean): void {
     if (!isShareActive) {
       return;
     }
+
     let lastTransition: Promise<void> = Promise.resolve();
     const startAfterLastTransition = (): void => {
       lastTransition = lastTransition.then(async (): Promise<void> => {
@@ -28,6 +29,7 @@ export function useShareTracking(isShareActive: boolean): void {
         stopAfterLastTransition();
       }
     };
+
     const subscription: NativeEventSubscription = AppState.addEventListener("change", syncBackgroundTracking);
     return () => {
       subscription.remove();

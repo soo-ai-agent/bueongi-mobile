@@ -32,10 +32,23 @@ export function useMapRenderSync(webViewRef: RefObject<WebView | null>, params: 
 
   const payload: string = useMemo<string>(() => {
     const renderPayload: MapRenderPayload = {
-      center, level, markers, path, isCurrentLocationMoving, shouldShowHeadingIndicator,
-      currentLocationBubbleTitle, currentLocationBubbleText, markerCardTopInset, markerCardBottomInset,
-      isMarkerCardDocked, fitPathBottomInset, alternativeRoutes, selectedRouteLabel, isCenterPickEnabled,
-      isPositionAddressEnabled, focusedMarkerType
+      center,
+      level,
+      markers,
+      path,
+      isCurrentLocationMoving,
+      shouldShowHeadingIndicator,
+      currentLocationBubbleTitle,
+      currentLocationBubbleText,
+      markerCardTopInset,
+      markerCardBottomInset,
+      isMarkerCardDocked,
+      fitPathBottomInset,
+      alternativeRoutes,
+      selectedRouteLabel,
+      isCenterPickEnabled,
+      isPositionAddressEnabled,
+      focusedMarkerType,
     };
     return JSON.stringify(renderPayload);
   }, [

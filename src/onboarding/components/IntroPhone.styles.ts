@@ -17,31 +17,48 @@ function percentOf(value: number, total: number): DimensionValue {
 
 function highlightOf(left: number, top: number, width: number, height: number): ViewStyle {
   return {
-    left: percentOf(left, FRAME_WIDTH), top: percentOf(top, FRAME_HEIGHT), width: percentOf(width, FRAME_WIDTH),
-    height: percentOf(height, FRAME_HEIGHT)
+    left: percentOf(left, FRAME_WIDTH),
+    top: percentOf(top, FRAME_HEIGHT),
+    width: percentOf(width, FRAME_WIDTH),
+    height: percentOf(height, FRAME_HEIGHT),
   };
 }
 
 export const styles = StyleSheet.create({
   hero: { flex: 1, minHeight: 0, alignItems: "center", justifyContent: "center" },
   halo: {
-    position: "absolute", width: HALO_SIZE, height: HALO_SIZE, borderRadius: radius.full,
-    backgroundColor: colors.sheet
+    position: "absolute",
+    width: HALO_SIZE,
+    height: HALO_SIZE,
+    borderRadius: radius.full,
+    backgroundColor: colors.sheet,
   },
   frame: {
-    height: "100%", maxHeight: FRAME_HEIGHT, aspectRatio: FRAME_WIDTH / FRAME_HEIGHT, padding: FRAME_PADDING,
-    backgroundColor: colors.panel, borderRadius: FRAME_RADIUS, shadowColor: colors.shadow, shadowOpacity: 0.6,
-    shadowRadius: 24, shadowOffset: { width: 0, height: 24 }, elevation: 12
+    height: "100%",
+    maxHeight: FRAME_HEIGHT,
+    aspectRatio: FRAME_WIDTH / FRAME_HEIGHT,
+    padding: FRAME_PADDING,
+    backgroundColor: colors.panel,
+    borderRadius: FRAME_RADIUS,
+    shadowColor: colors.shadow,
+    shadowOpacity: 0.6,
+    shadowRadius: 24,
+    shadowOffset: { width: 0, height: 24 },
+    elevation: 12,
   },
   screen: { width: "100%", height: "100%", borderRadius: SCREEN_RADIUS },
   highlight: { position: "absolute" },
   highlightGlow: {
-    position: "absolute", top: -GLOW_WIDTH, right: -GLOW_WIDTH, bottom: -GLOW_WIDTH, left: -GLOW_WIDTH,
-    borderWidth: GLOW_WIDTH, borderColor: colors.primaryTint, borderRadius: HIGHLIGHT_RADIUS + GLOW_WIDTH
+    position: "absolute",
+    top: -GLOW_WIDTH,
+    right: -GLOW_WIDTH,
+    bottom: -GLOW_WIDTH,
+    left: -GLOW_WIDTH,
+    borderWidth: GLOW_WIDTH,
+    borderColor: colors.primaryTint,
+    borderRadius: HIGHLIGHT_RADIUS + GLOW_WIDTH,
   },
-  highlightBorder: {
-    flex: 1, borderWidth: 2, borderColor: colors.primary, borderRadius: HIGHLIGHT_RADIUS
-  },
+  highlightBorder: { flex: 1, borderWidth: 2, borderColor: colors.primary, borderRadius: HIGHLIGHT_RADIUS },
 });
 
 export const HIGHLIGHT_STYLES: Record<IntroSlideKey, ViewStyle> = StyleSheet.create({

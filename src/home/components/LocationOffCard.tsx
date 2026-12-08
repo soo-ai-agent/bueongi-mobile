@@ -30,7 +30,10 @@ export function LocationOffCard({ onOpenSettings }: Props): ReactElement {
       <Pressable
         onPress={onOpenSettings}
         accessibilityRole="button"
-        style={({ pressed }: PressableStateCallbackType) => [styles.settingsButton, styleWhen(pressed, styles.pressed)]}
+        style={({ pressed }: PressableStateCallbackType) => [
+          styles.settingsButton,
+          styleWhen(pressed, styles.pressed),
+        ]}
       >
         <Text style={styles.settingsText}>{HomeLocationOffLabel.OPEN_SETTINGS}</Text>
       </Pressable>

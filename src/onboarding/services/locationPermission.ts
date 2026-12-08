@@ -46,16 +46,24 @@ export function permissionViewOf(status: LocationPermissionStatus): LocationPerm
     case LocationPermissionStatus.CHECKING:
     case LocationPermissionStatus.GRANTED:
       return {
-        buttonLabel: LocationPermissionLabel.ALLOW, isButtonDisabled: true, shouldOpenSettings: false, settingsHint: ""
+        buttonLabel: LocationPermissionLabel.ALLOW,
+        isButtonDisabled: true,
+        shouldOpenSettings: false,
+        settingsHint: "",
       };
     case LocationPermissionStatus.CAN_ASK:
       return {
-        buttonLabel: LocationPermissionLabel.ALLOW, isButtonDisabled: false, shouldOpenSettings: false, settingsHint: ""
+        buttonLabel: LocationPermissionLabel.ALLOW,
+        isButtonDisabled: false,
+        shouldOpenSettings: false,
+        settingsHint: "",
       };
     case LocationPermissionStatus.NEEDS_SETTINGS:
       return {
-        buttonLabel: LocationPermissionLabel.OPEN_SETTINGS, isButtonDisabled: false, shouldOpenSettings: true,
-        settingsHint: LocationPermissionLabel.SETTINGS_HINT
+        buttonLabel: LocationPermissionLabel.OPEN_SETTINGS,
+        isButtonDisabled: false,
+        shouldOpenSettings: true,
+        settingsHint: LocationPermissionLabel.SETTINGS_HINT,
       };
     default: {
       const unhandled: never = status;

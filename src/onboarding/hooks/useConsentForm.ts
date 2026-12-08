@@ -37,6 +37,7 @@ export function useConsentForm(onAgree: () => void): ConsentForm {
     if (!canAgree) {
       return;
     }
+
     const isAdsAgreed: boolean = checkedKeys.includes(ConsentItemKey.ADS);
     await saveConsent(isAdsAgreed);
     await syncAdPersonalization();

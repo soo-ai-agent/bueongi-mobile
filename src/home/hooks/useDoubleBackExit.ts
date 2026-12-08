@@ -12,10 +12,12 @@ const EXIT_WINDOW_MS: number = 2_000;
  */
 export function useDoubleBackExit(): void {
   const lastPressAtRef: RefObject<number> = useRef<number>(0);
+
   const focusEffect: EffectCallback = useCallback(() => {
     if (Platform.OS !== "android") {
       return;
     }
+
     /**
      * 공식문서: true 를 돌려주면 뒤로가기를 막고, false 를 돌려주면 기본 동작(홈에서는 앱 종료)에 맡깁니다
      * https://reactnavigation.org/docs/custom-android-back-button-handling/
@@ -26,10 +28,12 @@ export function useDoubleBackExit(): void {
       if (isPressedAgainInTime) {
         return false;
       }
+
       lastPressAtRef.current = now;
       notify.bottomHint(AppExitMessages.BACK_AGAIN_TO_EXIT);
       return true;
     });
+
     return () => subscription.remove();
   }, []);
   useFocusEffect(focusEffect);

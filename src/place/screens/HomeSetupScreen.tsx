@@ -19,7 +19,7 @@ import { useHomeSetupForm, type HomeSetupForm } from "../hooks/useHomeSetupForm"
 import { useHomeSetupPick, type HomeSetupPickState } from "../hooks/useHomeSetupPick";
 import { destinationSelectionOf } from "../../common/lib/destinationSelection";
 import {
-  homeSetupCenterOf, homeSetupMapKeyOf, homeSetupSearchTextOf, homeSetupViewOf
+  homeSetupCenterOf, homeSetupMapKeyOf, homeSetupSearchTextOf, homeSetupViewOf,
 } from "../services/homeSetup";
 import type { HomeSetupView } from "../types/place";
 import {
@@ -29,6 +29,7 @@ import {
 const NO_MARKERS: MapMarker[] = [];
 
 type Props = NativeStackScreenProps<RootStackParamList, "HomeSetup">;
+
 type KeyboardBehavior = "padding" | "height";
 
 const BACK_ICON: ReactElement = <Icon name={IconName.BACK} size={BACK_ICON_SIZE} color={colors.text} />;

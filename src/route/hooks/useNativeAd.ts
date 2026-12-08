@@ -54,6 +54,7 @@ export function useNativeAd(): NativeAdState {
     const { admob, adUnitId }: { admob: AdMobModule; adUnitId: string } = source;
     let isCancelled: boolean = false;
     let destroyAd: () => void = (): void => {};
+
     const options: RequestOptions = adRequestOptions();
     admob.NativeAd.createForAdRequest(adUnitId, options)
       .then((nativeAd: NativeAd) => {
@@ -69,6 +70,7 @@ export function useNativeAd(): NativeAdState {
           setAd(UNAVAILABLE);
         }
       });
+
     return () => {
       isCancelled = true;
       destroyAd();

@@ -5,11 +5,20 @@ const ROW_MIN_HEIGHT: number = 56;
 
 export const styles = StyleSheet.create({
   row: {
-    flexDirection: "row", alignItems: "center", gap: spacing(2), minHeight: ROW_MIN_HEIGHT, borderBottomWidth: 1,
-    borderBottomColor: colors.adBandBorder
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing(2),
+    minHeight: ROW_MIN_HEIGHT,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.adBandBorder,
   },
   check: {
-    flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: spacing(3), paddingVertical: spacing(2)
+    flex: 1,
+    minWidth: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing(3),
+    paddingVertical: spacing(2),
   },
   texts: { flex: 1 },
   label: { color: colors.text, ...font.regular, fontSize: fontSize.body, lineHeight: 22 },

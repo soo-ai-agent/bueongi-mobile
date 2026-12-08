@@ -11,6 +11,7 @@ function notifyMapLoadFailureOnce(): void {
   if (hasNotifiedMapLoadFailureThisAppRun) {
     return;
   }
+
   hasNotifiedMapLoadFailureThisAppRun = true;
   notify.mapLoadFailed(MapResultMessages.LOAD_FAILED);
 }

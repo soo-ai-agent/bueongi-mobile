@@ -88,7 +88,14 @@ export function useRouteProgress(params: RouteProgressParams): RouteProgress {
   const walkedMeters: number = walkedBeforeMeters + walkedOnRoute;
 
   return {
-    safetySpotMarkers, mapMarkers, displayPath, routeTotal, remaining, minutesLeft, remainingDisplay, walkedMeters,
+    safetySpotMarkers,
+    mapMarkers,
+    displayPath,
+    routeTotal,
+    remaining,
+    minutesLeft,
+    remainingDisplay,
+    walkedMeters,
     passedSafetySpotCount,
   };
 }

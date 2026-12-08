@@ -1,10 +1,4 @@
-import {
-  AxiosError,
-  type AxiosAdapter,
-  type AxiosInstance,
-  type AxiosRequestConfig,
-  type AxiosResponse,
-} from "axios";
+import { AxiosError, type AxiosAdapter, type AxiosInstance, type AxiosRequestConfig, type AxiosResponse } from "axios";
 import type { InternalAxiosRequestConfig } from "axios";
 import { api, ApiError, createHttpClient, httpClient } from "../../../src/common/api/httpClient";
 

@@ -2,24 +2,34 @@ import { StyleSheet, type TextStyle, type ViewStyle } from "react-native";
 import { colors, font, fontSize, PRESSED_OPACITY, radius, spacing } from "../../common/lib/theme";
 
 const sheet = {
-  backgroundColor: colors.sheet, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl,
-  paddingHorizontal: spacing(5), paddingTop: spacing(5), paddingBottom: spacing(6), gap: 10,
-  shadowColor: colors.shadow, shadowOpacity: 0.45, shadowRadius: 32, shadowOffset: { width: 0, height: -12 },
+  backgroundColor: colors.sheet,
+  borderTopLeftRadius: radius.xl,
+  borderTopRightRadius: radius.xl,
+  paddingHorizontal: spacing(5),
+  paddingTop: spacing(5),
+  paddingBottom: spacing(6),
+  gap: 10,
+  shadowColor: colors.shadow,
+  shadowOpacity: 0.45,
+  shadowRadius: 32,
+  shadowOffset: { width: 0, height: -12 },
   elevation: 16,
 };
 const button: ViewStyle = { height: 56, borderRadius: radius.md, alignItems: "center", justifyContent: "center" };
 const buttonText: TextStyle = { color: colors.text, fontSize: fontSize.button, ...font.semibold };
 const noticeText: TextStyle = {
-  flex: 1, ...font.regular, fontSize: fontSize.body, lineHeight: 22, color: colors.textLight
+  flex: 1,
+  ...font.regular,
+  fontSize: fontSize.body,
+  lineHeight: 22,
+  color: colors.textLight,
 };
 const dot: ViewStyle = { width: 8, height: 8, borderRadius: radius.full };
 
 export const styles = StyleSheet.create({
   sheet,
   nearSheet: { ...sheet, paddingTop: spacing(3), gap: spacing(4) },
-  handle: {
-    alignSelf: "center", width: 40, height: 4, borderRadius: radius.full, backgroundColor: colors.panelSoft
-  },
+  handle: { alignSelf: "center", width: 40, height: 4, borderRadius: radius.full, backgroundColor: colors.panelSoft },
   notice: { flexDirection: "row", alignItems: "center", gap: spacing(2), paddingBottom: 2 },
   noticeText,
   noticeTextDim: { ...noticeText, color: colors.textDim },

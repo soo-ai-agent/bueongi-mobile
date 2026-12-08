@@ -21,6 +21,7 @@ export function usePlaceSelection(
     if (isSelectingRef.current) {
       return;
     }
+
     isSelectingRef.current = true;
     try {
       await selectSearchedPlace(place, params, navigation);

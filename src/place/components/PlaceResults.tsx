@@ -64,6 +64,7 @@ function FoundPlaces({ keyword, userLocation, results, onSelect }: {
       />
     );
   }
+
   return (
     <View style={styles.resultList}>
       <Text style={styles.resultCount}>{resultCountOf(results.length)}</Text>

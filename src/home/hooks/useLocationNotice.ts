@@ -33,9 +33,11 @@ export function useLocationNotice(isLocated: boolean, failureMessage: string): v
     if (isLocated || hasNotifiedLocationFailureThisAppRun) {
       return;
     }
+
     const watchdog: ReturnType<typeof setTimeout> = setTimeout(() => {
       notifyFailureOnce(LocationResultMessages.TRACKING_FAILED);
     }, NO_FIX_TIMEOUT_MS);
+
     return () => clearTimeout(watchdog);
   }, [isLocated]);
   useFocusEffect(focusEffect);

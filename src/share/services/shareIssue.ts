@@ -20,16 +20,19 @@ async function issueAndSaveShare(etaMinutes: number, isCancelled: IsShareCancell
   if (isCancelled()) {
     return { status: ShareIssueStatus.CANCELLED };
   }
+
   let share: CreateShareResponse;
   try {
     share = await createShare(SHARE_EXPIRES_HOURS, etaMinutes * SECONDS_PER_MINUTE);
   } catch {
     return { status: ShareIssueStatus.FAILED };
   }
+
   if (isCancelled()) {
     void endShareSafely(share);
     return { status: ShareIssueStatus.CANCELLED };
   }
+
   await saveActiveShare(share);
   return { status: ShareIssueStatus.READY, share };
 }
@@ -50,6 +53,7 @@ export async function reissueLostShare(
   if (isShareExpired(dead)) {
     return { status: ShareIssueStatus.EXPIRED };
   }
+
   await clearActiveShare();
   return issueAndSaveShare(etaMinutes, isCancelled);
 }

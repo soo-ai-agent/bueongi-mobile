@@ -49,6 +49,7 @@ export function judgePlaceSearchStatus(progress: PlaceSearchProgress): PlaceSear
 
 export async function searchPlaceList(keyword: string, signal: AbortSignal): Promise<NativeDestination[]> {
   const dtos: PlaceResponseDto[] = await searchPlaces(keyword, signal);
+
   const seen: Set<string> = new Set<string>();
   const places: NativeDestination[] = [];
   for (const dto of dtos) {
@@ -81,6 +82,7 @@ export function placeDistanceOf(userLocation: UserLocation, place: NativeDestina
   if (userLocation.status !== UserLocationStatus.LOCATED) {
     return "";
   }
+
   const meters: number = metersBetween(userLocation.position, place);
   return formatDistanceKo(meters);
 }

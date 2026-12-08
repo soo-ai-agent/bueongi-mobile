@@ -24,6 +24,7 @@ export function useHomeSetupForm(pick: HomeSetupPick, onSaved: () => void): Home
     if (isSavingRef.current) {
       return;
     }
+
     isSavingRef.current = true;
     try {
       await saveHomeAddress(pick, detail, onSaved);

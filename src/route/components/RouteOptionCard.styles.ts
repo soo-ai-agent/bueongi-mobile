@@ -2,7 +2,11 @@ import { StyleSheet, type ViewStyle } from "react-native";
 import { colors, font, fontSize, radius, spacing } from "../../common/lib/theme";
 
 const card: ViewStyle = {
-  borderRadius: radius.md, borderWidth: 2, paddingHorizontal: spacing(4), paddingVertical: 14, gap: 6
+  borderRadius: radius.md,
+  borderWidth: 2,
+  paddingHorizontal: spacing(4),
+  paddingVertical: 14,
+  gap: 6,
 };
 
 export const styles = StyleSheet.create({
@@ -11,15 +15,20 @@ export const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", gap: spacing(2) },
   name: { flexShrink: 1, color: colors.text, fontSize: fontSize.button, ...font.bold },
   recommended: {
-    backgroundColor: colors.primary, borderRadius: radius.full, paddingHorizontal: spacing(2), paddingVertical: 2
+    backgroundColor: colors.primary,
+    borderRadius: radius.full,
+    paddingHorizontal: spacing(2),
+    paddingVertical: 2,
   },
   recommendedText: { color: colors.primaryInk, fontSize: fontSize.caption, ...font.bold },
   dist: {
-    marginLeft: "auto", color: colors.textDim, ...font.regular, fontSize: fontSize.small, fontVariant: ["tabular-nums"]
+    marginLeft: "auto",
+    color: colors.textDim,
+    ...font.regular,
+    fontSize: fontSize.small,
+    fontVariant: ["tabular-nums"],
   },
-  time: {
-    color: colors.text, fontSize: fontSize.title, lineHeight: 26, ...font.bold, fontVariant: ["tabular-nums"]
-  },
+  time: { color: colors.text, fontSize: fontSize.title, lineHeight: 26, ...font.bold, fontVariant: ["tabular-nums"] },
   timeUnit: { fontSize: fontSize.body, ...font.semibold },
   spotRow: { flexDirection: "row", justifyContent: "space-between" },
 });

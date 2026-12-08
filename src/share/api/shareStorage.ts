@@ -35,9 +35,12 @@ function readStoredShare(raw: string): ActiveShareLoad {
   if (!isOldShare(stored)) {
     return { status: ActiveShareStatus.UNREADABLE };
   }
+
   const share: CreateShareResponse = {
-    token: stored.token, ownerSecret: stored.ownerSecret, shareUrl: stored.shareUrl,
-    expiresAt: storedExpiresAt(stored)
+    token: stored.token,
+    ownerSecret: stored.ownerSecret,
+    shareUrl: stored.shareUrl,
+    expiresAt: storedExpiresAt(stored),
   };
   if (isShareExpired(share)) {
     return { status: ActiveShareStatus.EXPIRED };
@@ -52,11 +55,13 @@ export async function loadActiveShare(): Promise<ActiveShareLoad> {
   } catch {
     return { status: ActiveShareStatus.UNREADABLE };
   }
+
   if (!raw) {
     return { status: ActiveShareStatus.NONE };
   }
   return readStoredShare(raw);
 }
+
 export async function saveActiveShare(share: CreateShareResponse): Promise<boolean> {
   try {
     const json: string = JSON.stringify(share);
@@ -66,6 +71,7 @@ export async function saveActiveShare(share: CreateShareResponse): Promise<boole
     return false;
   }
 }
+
 export async function clearActiveShare(): Promise<boolean> {
   try {
     await AsyncStorage.removeItem(ACTIVE_SHARE_KEY);

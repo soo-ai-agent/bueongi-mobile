@@ -5,7 +5,11 @@ export const BACK_ICON_SIZE: number = 22;
 
 export const styles = StyleSheet.create({
   button: {
-    width: TOUCH_TARGET, height: TOUCH_TARGET, borderRadius: radius.sm, alignItems: "center", justifyContent: "center"
+    width: TOUCH_TARGET,
+    height: TOUCH_TARGET,
+    borderRadius: radius.sm,
+    alignItems: "center",
+    justifyContent: "center",
   },
   pressed: { opacity: PRESSED_OPACITY },
 });

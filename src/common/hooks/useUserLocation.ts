@@ -49,11 +49,13 @@ export function useUserLocation(): UserLocation {
         setUserLocation((previous: UserLocation) => failedWith(previous, failureMessage));
       },
     });
+
     const subscription: NativeEventSubscription = AppState.addEventListener("change", (state: AppStateStatus) => {
       if (state === "active") {
         retryWatchLocation();
       }
     });
+
     return () => {
       subscription.remove();
       unwatchLocation();

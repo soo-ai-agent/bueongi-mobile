@@ -9,12 +9,21 @@ export const POINT_ICON_SIZE: number = 20;
 
 export const styles = StyleSheet.create({
   root: {
-    flex: 1, backgroundColor: colors.bg, paddingHorizontal: spacing(5), paddingTop: spacing(14),
-    paddingBottom: spacing(6), gap: spacing(6)
+    flex: 1,
+    backgroundColor: colors.bg,
+    paddingHorizontal: spacing(5),
+    paddingTop: spacing(14),
+    paddingBottom: spacing(6),
+    gap: spacing(6),
   },
   owlCircle: {
-    alignSelf: "center", width: OWL_CIRCLE_SIZE, height: OWL_CIRCLE_SIZE, borderRadius: radius.full,
-    backgroundColor: colors.bgElevated, alignItems: "center", justifyContent: "center"
+    alignSelf: "center",
+    width: OWL_CIRCLE_SIZE,
+    height: OWL_CIRCLE_SIZE,
+    borderRadius: radius.full,
+    backgroundColor: colors.bgElevated,
+    alignItems: "center",
+    justifyContent: "center",
   },
   owl: { width: OWL_SIZE, height: OWL_SIZE },
   header: { gap: spacing(2) },

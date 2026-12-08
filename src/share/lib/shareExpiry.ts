@@ -4,6 +4,7 @@ export function isShareExpired(share: Pick<CreateShareResponse, "expiresAt">, no
   if (!share.expiresAt) {
     return false;
   }
+
   const expiresAtMs: number = Date.parse(share.expiresAt);
   return Number.isFinite(expiresAtMs) && expiresAtMs <= nowMs;
 }

@@ -6,8 +6,13 @@ export const BUTTON_ICON_SIZE: number = 20;
 
 export const styles = StyleSheet.create({
   base: {
-    width: "100%", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing(2),
-    borderRadius: radius.md, paddingHorizontal: spacing(4)
+    width: "100%",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing(2),
+    borderRadius: radius.md,
+    paddingHorizontal: spacing(4),
   },
   accent: { height: 56, backgroundColor: colors.primary },
   accentText: { color: colors.primaryInk, fontSize: fontSize.button, ...font.bold },

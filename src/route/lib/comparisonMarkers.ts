@@ -18,6 +18,7 @@ export function buildComparisonMarkers(
   if (!destination.isSelected) {
     return [];
   }
+
   const markers: MapMarker[] = [];
   if (previewRoute.hasRoute) {
     for (const marker of previewRoute.route.markers) {
@@ -25,6 +26,7 @@ export function buildComparisonMarkers(
       markers.push(mapMarker);
     }
   }
+
   if (markers.length === 0) {
     if (originState.status === OriginStatus.READY) {
       const start: MapMarker = positionMarker(MapMarkerType.START, originState.origin.position);
@@ -33,10 +35,12 @@ export function buildComparisonMarkers(
     const end: MapMarker = positionMarker(MapMarkerType.END, destination.destination);
     markers.push(end);
   }
+
   if (userLocation.status === UserLocationStatus.LOCATED) {
     const current: MapMarker = positionMarker(MapMarkerType.CURRENT_LOCATION, userLocation.position);
     markers.push(current);
   }
+
   return markers;
 }
 

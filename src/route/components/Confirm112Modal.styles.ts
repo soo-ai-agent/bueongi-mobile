@@ -6,8 +6,12 @@ export const styles = StyleSheet.create({
   scrimTouch: StyleSheet.absoluteFillObject,
   intro: { alignItems: "flex-start", gap: spacing(3), marginTop: spacing(1) },
   icon: {
-    width: 56, height: 56, borderRadius: radius.full, backgroundColor: colors.dangerTint, alignItems: "center",
-    justifyContent: "center"
+    width: 56,
+    height: 56,
+    borderRadius: radius.full,
+    backgroundColor: colors.dangerTint,
+    alignItems: "center",
+    justifyContent: "center",
   },
   title: { color: colors.text, fontSize: fontSize.headline, lineHeight: 32, ...font.bold },
   body: { color: colors.textDim, ...font.regular, fontSize: fontSize.body, lineHeight: 22 },

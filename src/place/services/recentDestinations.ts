@@ -30,6 +30,7 @@ export function commitRecentDestination(destination: NativeDestination): Promise
     if (!stored.isReadable) {
       return;
     }
+
     const others: RecentDestination[] = otherRecentsOf(stored.destinations, destination);
     const visited: RecentDestination = visitedNowOf(destination);
     const recents: RecentDestination[] = [visited, ...others].slice(0, MAX_RECENTS);
@@ -55,6 +56,7 @@ export function visitedLabelOf(visitedAt: number, now: number): string {
   if (visitedAt === NEVER_VISITED) {
     return "";
   }
+
   const daysAgo: number = daysBetween(visitedAt, now);
   if (daysAgo <= 0) {
     return RecentDateLabel.TODAY;
@@ -62,6 +64,7 @@ export function visitedLabelOf(visitedAt: number, now: number): string {
   if (daysAgo === 1) {
     return RecentDateLabel.YESTERDAY;
   }
+
   const visitedDate: Date = new Date(visitedAt);
   const month: number = visitedDate.getMonth() + 1;
   const day: number = visitedDate.getDate();
@@ -70,7 +73,10 @@ export function visitedLabelOf(visitedAt: number, now: number): string {
 
 export function recentPlacesOf(recents: RecentDestination[], now: number): RecentPlace[] {
   return recents.map((recent: RecentDestination): RecentPlace => ({
-    name: recent.name, address: recent.address, lat: recent.lat, lng: recent.lng,
-    visitedLabel: visitedLabelOf(recent.visitedAt, now)
+    name: recent.name,
+    address: recent.address,
+    lat: recent.lat,
+    lng: recent.lng,
+    visitedLabel: visitedLabelOf(recent.visitedAt, now),
   }));
 }

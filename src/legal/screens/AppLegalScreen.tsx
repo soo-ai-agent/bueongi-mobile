@@ -12,6 +12,7 @@ type Props = NativeStackScreenProps<RootStackParamList, "AppLegal">;
 
 export function AppLegalScreen({ navigation }: Props): ReactElement {
   const goBack = (): void => navigation.goBack();
+
   const licenseRows: ReactElement[] = [];
   for (const row of OSS_LICENSES) {
     licenseRows.push(

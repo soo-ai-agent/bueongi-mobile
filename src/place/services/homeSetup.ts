@@ -43,9 +43,7 @@ export function homeSetupViewOf(pick: HomeSetupPick): HomeSetupView {
     return { address: HomeSetupLabel.ADDRESS_LOADING, addressHint: HomeSetupLabel.ADDRESS_HINT, canSave: false };
   }
   if (!canSavePick(pick)) {
-    return {
-      address: HomeSetupLabel.ADDRESS_FAILED, addressHint: HomeSetupLabel.ADDRESS_FAILED_HINT, canSave: false
-    };
+    return { address: HomeSetupLabel.ADDRESS_FAILED, addressHint: HomeSetupLabel.ADDRESS_FAILED_HINT, canSave: false };
   }
   return { address: pick.center.address, addressHint: HomeSetupLabel.ADDRESS_HINT, canSave: true };
 }
@@ -71,8 +69,10 @@ export async function saveHomeAddress(pick: HomeSetupPick, detail: string, onSav
   if (!canSavePick(pick)) {
     return;
   }
+
   const home: NativeDestination = homeAddressOf(pick.center, detail);
   const isSaved: boolean = await writeHomeAddress(home);
+
   if (isSaved) {
     onSaved();
     return;

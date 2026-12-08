@@ -1,10 +1,7 @@
 import { AppState, Linking, type AppStateEvent, type AppStateStatus } from "react-native";
 import { act, create } from "react-test-renderer";
 import { LocationPermissionStatus } from "../../../src/onboarding/enums/locationPermission";
-import {
-  useLocationPermission,
-  type LocationPermission,
-} from "../../../src/onboarding/hooks/useLocationPermission";
+import { useLocationPermission, type LocationPermission } from "../../../src/onboarding/hooks/useLocationPermission";
 
 interface PermissionAnswer {
   granted: boolean;

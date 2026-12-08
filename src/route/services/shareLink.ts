@@ -25,13 +25,19 @@ export async function sendShareLink(shareUrl: string): Promise<boolean> {
 }
 
 const NOT_SHARED_NOTICE: ShareNotice = {
-  tone: ShareNoticeTone.NOT_SHARED, text: NavigationLabel.NOT_SHARED, shareLabel: NavigationLabel.SHARE
+  tone: ShareNoticeTone.NOT_SHARED,
+  text: NavigationLabel.NOT_SHARED,
+  shareLabel: NavigationLabel.SHARE,
 };
 const SHARED_NOTICE: ShareNotice = {
-  tone: ShareNoticeTone.SHARED, text: NavigationLabel.SHARED, shareLabel: NavigationLabel.SHARE_AGAIN
+  tone: ShareNoticeTone.SHARED,
+  text: NavigationLabel.SHARED,
+  shareLabel: NavigationLabel.SHARE_AGAIN,
 };
 const WATCHED_NOTICE: ShareNotice = {
-  tone: ShareNoticeTone.WATCHED, text: NavigationLabel.WATCHED, shareLabel: NavigationLabel.SHARE_AGAIN
+  tone: ShareNoticeTone.WATCHED,
+  text: NavigationLabel.WATCHED,
+  shareLabel: NavigationLabel.SHARE_AGAIN,
 };
 
 export function shareNoticeOf(

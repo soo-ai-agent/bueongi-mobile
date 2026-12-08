@@ -19,8 +19,10 @@ export class ApiError extends Error {
 async function addClientHeaders(requestConfig: InternalAxiosRequestConfig): Promise<InternalAxiosRequestConfig> {
   const clientId: string = await loadClientId();
   requestConfig.headers.set("X-Client-Id", clientId);
+
   const platform: string = clientPlatform();
   requestConfig.headers.set("X-Client-Platform", platform);
+
   return requestConfig;
 }
 

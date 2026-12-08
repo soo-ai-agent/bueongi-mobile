@@ -5,14 +5,27 @@ import { colors, font, fontSize, PRESSED_OPACITY, radius, spacing } from "../lib
 export const CHIP_ICON_SIZE: number = 14;
 
 const iconCircle: ViewStyle = {
-  width: 24, height: 24, borderRadius: radius.full, borderWidth: 2, backgroundColor: colors.markerFill,
-  alignItems: "center", justifyContent: "center"
+  width: 24,
+  height: 24,
+  borderRadius: radius.full,
+  borderWidth: 2,
+  backgroundColor: colors.markerFill,
+  alignItems: "center",
+  justifyContent: "center",
 };
 
 export const styles = StyleSheet.create({
   chip: {
-    height: 32, flexDirection: "row", alignItems: "center", gap: 6, paddingLeft: spacing(1), paddingRight: 10,
-    borderRadius: radius.full, backgroundColor: colors.bgElevated, borderWidth: 1, borderColor: colors.bgElevated
+    height: 32,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingLeft: spacing(1),
+    paddingRight: 10,
+    borderRadius: radius.full,
+    backgroundColor: colors.bgElevated,
+    borderWidth: 1,
+    borderColor: colors.bgElevated,
   },
   chipSelected: { borderColor: colors.primary },
   neutral: { ...iconCircle, borderColor: colors.outline },

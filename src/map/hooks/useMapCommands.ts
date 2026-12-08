@@ -34,6 +34,7 @@ export function useMapCommands(webViewRef: RefObject<WebView | null>, markers: M
     if (currentLocationMarkers.length === 0) {
       return;
     }
+
     const marker: MapMarker = currentLocationMarkers[0];
     const currentLocation: LatLng = { lat: marker.lat, lng: marker.lng };
     runInWebView(webViewRef, `window.__centerOn && window.__centerOn(${JSON.stringify(currentLocation)});`);

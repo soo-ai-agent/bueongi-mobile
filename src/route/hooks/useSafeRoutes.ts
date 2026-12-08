@@ -32,6 +32,7 @@ function routeQueryOf(
   if (!canRequestRoute) {
     return skipToken;
   }
+
   const origin: LatLng = originState.origin.position;
   const selected: NativeDestination = destination.destination;
   const isSafeBasis: boolean = searchRequest.basis === RouteSearchBasis.SAFE;

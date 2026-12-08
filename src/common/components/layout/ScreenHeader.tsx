@@ -22,7 +22,10 @@ export function ScreenHeader({ title, onBack }: Props): ReactElement {
         onPress={onBack}
         accessibilityRole="button"
         accessibilityLabel={ScreenHeaderLabel.BACK}
-        style={({ pressed }: PressableStateCallbackType) => [styles.headerButton, styleWhen(pressed, styles.pressed)]}
+        style={({ pressed }: PressableStateCallbackType) => [
+          styles.headerButton,
+          styleWhen(pressed, styles.pressed),
+        ]}
       >
         {BACK_ICON}
       </Pressable>

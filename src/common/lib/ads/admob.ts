@@ -31,10 +31,12 @@ export function initializeAds(): void {
     return;
   }
   isInitialized = true;
+
   const loaded: AdMobLoad = getAdMob();
   if (!loaded.isAvailable) {
     return;
   }
+
   void loaded.admob
     .default()
     .initialize()

@@ -17,9 +17,11 @@ export function useSpriteFrame(active: boolean, frameCount: number): number {
     if (!active) {
       return;
     }
+
     const timer: ReturnType<typeof setInterval> = setInterval(() => {
       setFrame((current: number): number => (current + 1) % frameCount);
     }, FRAME_DURATION_MS);
+
     return (): void => clearInterval(timer);
   }, [active, frameCount]);
 

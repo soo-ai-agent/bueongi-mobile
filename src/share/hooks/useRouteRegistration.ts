@@ -14,6 +14,7 @@ export function useRouteRegistration(link: ShareLinkState, route: ShareRoute): v
     if (link.status !== ShareLinkStatus.ACTIVE) {
       return;
     }
+
     const registration: ShareRouteRegistration = registerShareRoute(link.share, route);
     return () => {
       registration.stop();

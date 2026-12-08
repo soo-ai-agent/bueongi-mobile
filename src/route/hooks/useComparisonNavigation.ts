@@ -48,11 +48,14 @@ export function useComparisonNavigation(params: RouteComparisonNavigationParams)
     if (isSelectingRef.current) {
       return;
     }
+
     isSelectingRef.current = true;
     try {
       await commitRecent(destination.destination);
       navigation.navigate("Navigation", {
-        route: option, origin: originState.origin.position, destination: destination.destination
+        route: option,
+        origin: originState.origin.position,
+        destination: destination.destination,
       });
     } finally {
       isSelectingRef.current = false;
@@ -62,14 +65,17 @@ export function useComparisonNavigation(params: RouteComparisonNavigationParams)
   const searchDestination = async (): Promise<void> => {
     await clearSelected();
     navigation.navigate("PlaceSearch", {
-      mode: PlaceSearchMode.DESTINATION, origin: { source: OriginSource.NONE }, keyword: ""
+      mode: PlaceSearchMode.DESTINATION,
+      origin: { source: OriginSource.NONE },
+      keyword: "",
     });
   };
 
   const changeDestination = (): void => {
     navigation.navigate("PlaceSearch", {
-      mode: PlaceSearchMode.DESTINATION, origin: toCarriedOrigin(originState),
-      keyword: destinationNameOf(destination)
+      mode: PlaceSearchMode.DESTINATION,
+      origin: toCarriedOrigin(originState),
+      keyword: destinationNameOf(destination),
     });
   };
 

@@ -25,6 +25,7 @@ export function useShareDisclosure(): BackgroundShareDisclosure {
     if (hasAskedBackgroundRef.current) {
       return;
     }
+
     hasAskedBackgroundRef.current = true;
     const isAlreadyGranted: boolean = await isBackgroundShareGranted();
     setIsDisclosureOpen(!isAlreadyGranted);

@@ -5,13 +5,22 @@ export const RESULT_ICON_SIZE: number = 20;
 
 export const styles = StyleSheet.create({
   resultRow: {
-    flexDirection: "row", alignItems: "center", gap: 14, minHeight: 64, paddingVertical: spacing(2),
-    paddingHorizontal: spacing(1), borderRadius: 14
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+    minHeight: 64,
+    paddingVertical: spacing(2),
+    paddingHorizontal: spacing(1),
+    borderRadius: 14,
   },
   resultRowPressed: { opacity: PRESSED_OPACITY },
   resultIcon: {
-    width: 40, height: 40, borderRadius: radius.full, backgroundColor: colors.panel, alignItems: "center",
-    justifyContent: "center"
+    width: 40,
+    height: 40,
+    borderRadius: radius.full,
+    backgroundColor: colors.panel,
+    alignItems: "center",
+    justifyContent: "center",
   },
   resultBody: { flex: 1, minWidth: 0 },
   resultName: { color: colors.text, fontSize: fontSize.label, ...font.semibold },

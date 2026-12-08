@@ -5,17 +5,30 @@ export const MISSING_ICON_SIZE: number = 32;
 
 export const styles = StyleSheet.create({
   root: {
-    flex: 1, backgroundColor: colors.bg, alignItems: "center", justifyContent: "center",
-    paddingHorizontal: spacing(5), gap: spacing(3)
+    flex: 1,
+    backgroundColor: colors.bg,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: spacing(5),
+    gap: spacing(3),
   },
   iconCircle: {
-    width: 64, height: 64, borderRadius: radius.full, backgroundColor: colors.panel, alignItems: "center",
-    justifyContent: "center", marginBottom: spacing(1)
+    width: 64,
+    height: 64,
+    borderRadius: radius.full,
+    backgroundColor: colors.panel,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: spacing(1),
   },
   title: { color: colors.text, fontSize: fontSize.title, lineHeight: 30, ...font.bold, textAlign: "center" },
   description: {
-    color: colors.textDim, ...font.regular, fontSize: fontSize.body, lineHeight: 22,
-    textAlign: "center", marginBottom: spacing(5)
+    color: colors.textDim,
+    ...font.regular,
+    fontSize: fontSize.body,
+    lineHeight: 22,
+    textAlign: "center",
+    marginBottom: spacing(5),
   },
   action: { width: "100%" },
 });
