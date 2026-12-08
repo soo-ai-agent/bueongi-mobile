@@ -1,11 +1,9 @@
 import * as Location from "expo-location";
 import { LocationResultMessages } from "../enums/messages";
 import { assertLocationPermission } from "./location";
-import {
-  addLocationListener, applyLocationFix, hasLocationListeners, markWatchStarted, markWatchStopped,
-  notifyLocationError, removeLocationListener, UNKNOWN_ACCURACY, type LocationHandler
-} from "./locationCache";
-import { loadInitialLocation } from "./locationMeasure";
+import { addListener, hasListeners, notifyError, removeListener, setWatching, updateLocation } from "./locationCache";
+import { UNKNOWN_ACCURACY, type LocationHandler } from "./locationCache";
+import { loadFirstLocation } from "./locationMeasure";
 
 const WATCH_INTERVAL_MS: number = 3_000;
 const WATCH_DISTANCE_METERS: number = 5;
@@ -14,18 +12,18 @@ let watch: Location.LocationSubscription | undefined;
 let isStarting: boolean = false;
 
 export function watchLocation(handler: LocationHandler): () => void {
-  addLocationListener(handler);
+  addListener(handler);
 
   void startWatch();
 
-  return function unwatchLocation() {
-    removeLocationListener(handler);
-    stopWatchIfIdle();
+  return function unwatch() {
+    removeListener(handler);
+    stopWatch();
   };
 }
 
 export function retryWatchLocation(): void {
-  if (hasLocationListeners()) {
+  if (hasListeners()) {
     void startWatch();
   }
 }
@@ -38,7 +36,7 @@ async function startWatch(): Promise<void> {
 
   try {
     await assertLocationPermission();
-    loadInitialLocation();
+    loadFirstLocation();
 
     const subscription: Location.LocationSubscription = await Location.watchPositionAsync(
       {
@@ -47,7 +45,7 @@ async function startWatch(): Promise<void> {
         distanceInterval: WATCH_DISTANCE_METERS,
       },
       (position: Location.LocationObject) => {
-        applyLocationFix(
+        updateLocation(
           { lat: position.coords.latitude, lng: position.coords.longitude },
           {
             speed: position.coords.speed ?? 0,
@@ -57,24 +55,24 @@ async function startWatch(): Promise<void> {
       },
     );
 
-    if (!hasLocationListeners()) {
+    if (!hasListeners()) {
       subscription.remove();
       return;
     }
 
     watch = subscription;
-    markWatchStarted();
+    setWatching(true);
   } catch (error) {
-    notifyLocationError(error instanceof Error ? error : new Error(LocationResultMessages.LOCATION_UNAVAILABLE));
+    notifyError(error instanceof Error ? error : new Error(LocationResultMessages.LOCATION_UNAVAILABLE));
   } finally {
     isStarting = false;
   }
 }
 
-function stopWatchIfIdle(): void {
-  if (!hasLocationListeners() && watch) {
+function stopWatch(): void {
+  if (!hasListeners() && watch) {
     watch.remove();
     watch = undefined;
-    markWatchStopped();
+    setWatching(false);
   }
 }

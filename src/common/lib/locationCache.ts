@@ -13,100 +13,98 @@ export interface LocationHandler {
 
 export type LastLocation = { isKnown: true; position: LatLng } | { isKnown: false };
 
-const LAST_LOCATION_MAX_AGE_MS: number = 600_000;
+const MAX_AGE_MS: number = 600_000;
 const MS_PER_SECOND: number = 1_000;
-const NO_LAST_LOCATION: LastLocation = { isKnown: false };
+const UNKNOWN: LastLocation = { isKnown: false };
 
 export const UNKNOWN_ACCURACY: number = 0;
-export const UNREPORTED_INFO: LocationInfo = { accuracy: UNKNOWN_ACCURACY, speed: 0 };
+export const NO_INFO: LocationInfo = { accuracy: UNKNOWN_ACCURACY, speed: 0 };
 
 let lastLocation: LatLng | undefined;
-let lastLocationTime: number = 0;
-let lastLocationInfo: LocationInfo = UNREPORTED_INFO;
-let isHoldingOnlyLastKnown: boolean = false;
+let lastTime: number = 0;
+let lastInfo: LocationInfo = NO_INFO;
+let isTemporary: boolean = false;
 let isWatching: boolean = false;
-let watchStoppedTime: number = 0;
+let stoppedTime: number = 0;
 
 const listeners: Set<LocationHandler> = new Set<LocationHandler>();
 
 export function getLastLocation(): LastLocation {
-  const lastConfirmedTime: number = Math.max(lastLocationTime, watchStoppedTime);
-  const isStale: boolean = !isWatching && Date.now() - lastConfirmedTime > LAST_LOCATION_MAX_AGE_MS;
+  const confirmedTime: number = Math.max(lastTime, stoppedTime);
+  const isStale: boolean = !isWatching && Date.now() - confirmedTime > MAX_AGE_MS;
   if (isStale || !lastLocation) {
-    return NO_LAST_LOCATION;
+    return UNKNOWN;
   }
   return { isKnown: true, position: lastLocation };
 }
 
-export function getLocationWithin(maxAgeMs: number): LastLocation {
-  if (lastLocation && Date.now() - lastLocationTime <= maxAgeMs) {
+export function getRecentLocation(maxAgeMs: number): LastLocation {
+  if (lastLocation && Date.now() - lastTime <= maxAgeMs) {
     return { isKnown: true, position: lastLocation };
   }
-  return NO_LAST_LOCATION;
+  return UNKNOWN;
 }
 
-export function applyLocationFix(
-  location: LatLng, reported: LocationInfo = UNREPORTED_INFO, now: number = Date.now()
+export function updateLocation(
+  location: LatLng, reported: LocationInfo = NO_INFO, now: number = Date.now()
 ): void {
-  lastLocationInfo = {
+  lastInfo = {
     speed: pickSpeedMetersPerSecond({
       reportedMetersPerSecond: reported.speed,
       previous: lastLocation,
       current: location,
-      elapsedSeconds: (now - lastLocationTime) / MS_PER_SECOND,
+      elapsedSeconds: (now - lastTime) / MS_PER_SECOND,
     }),
     accuracy: reported.accuracy,
   };
 
   lastLocation = location;
-  lastLocationTime = now;
-  isHoldingOnlyLastKnown = false;
+  lastTime = now;
+  isTemporary = false;
 
   for (const listener of listeners) {
-    listener.onFix(location, lastLocationInfo);
+    listener.onFix(location, lastInfo);
   }
 }
 
-export function holdLastKnownLocation(location: LatLng, timestamp: number): void {
+export function setTemporaryLocation(location: LatLng, timestamp: number): void {
   if (!lastLocation) {
-    applyLocationFix(location, UNREPORTED_INFO, timestamp);
-    isHoldingOnlyLastKnown = true;
+    updateLocation(location, NO_INFO, timestamp);
+    isTemporary = true;
   }
 }
 
-export function replaceLastKnownLocation(location: LatLng, timestamp: number): void {
-  if (!lastLocation || isHoldingOnlyLastKnown) {
-    applyLocationFix(location, UNREPORTED_INFO, timestamp);
+export function replaceTemporaryLocation(location: LatLng, timestamp: number): void {
+  if (!lastLocation || isTemporary) {
+    updateLocation(location, NO_INFO, timestamp);
   }
 }
 
-export function addLocationListener(handler: LocationHandler): void {
+export function addListener(handler: LocationHandler): void {
   listeners.add(handler);
   const cached: LastLocation = getLastLocation();
   if (cached.isKnown) {
-    handler.onFix(cached.position, lastLocationInfo);
+    handler.onFix(cached.position, lastInfo);
   }
 }
 
-export function removeLocationListener(handler: LocationHandler): void {
+export function removeListener(handler: LocationHandler): void {
   listeners.delete(handler);
 }
 
-export function hasLocationListeners(): boolean {
+export function hasListeners(): boolean {
   return listeners.size > 0;
 }
 
-export function notifyLocationError(error: Error): void {
+export function notifyError(error: Error): void {
   for (const listener of listeners) {
     listener.onError(error);
   }
 }
 
-export function markWatchStarted(): void {
-  isWatching = true;
-}
-
-export function markWatchStopped(): void {
-  isWatching = false;
-  watchStoppedTime = Date.now();
+export function setWatching(isOn: boolean): void {
+  isWatching = isOn;
+  if (!isOn) {
+    stoppedTime = Date.now();
+  }
 }

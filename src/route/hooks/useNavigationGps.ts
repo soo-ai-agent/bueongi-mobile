@@ -6,7 +6,7 @@ import { OriginFailureCode } from "../../common/enums/location";
 import { CurrentOriginError, getOriginErrorMessage } from "../../common/lib/location";
 import { getLastLocation } from "../../common/lib/locationCache";
 import type { LastLocation, LocationHandler, LocationInfo } from "../../common/lib/locationCache";
-import { measureAndCacheLocation } from "../../common/lib/locationMeasure";
+import { measureLocation } from "../../common/lib/locationMeasure";
 import { watchLocation } from "../../common/lib/locationWatch";
 import type { LatLng } from "../../common/types/types";
 
@@ -54,7 +54,7 @@ export function useNavigationGps({ initialPosition, onGeoFix }: NavigationGpsPar
       notify.locationError(getOriginErrorMessage(error));
     };
 
-    void measureAndCacheLocation();
+    void measureLocation();
 
     const unsubscribe: () => void = watchLocation({
       onFix: (current: LatLng, info: LocationInfo) => {

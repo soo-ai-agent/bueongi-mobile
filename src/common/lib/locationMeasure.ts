@@ -1,34 +1,33 @@
 import * as Location from "expo-location";
 import type { LatLng } from "../types/types";
 import { assertLocationPermission, getCurrentOrigin, hasLocationPermission } from "./location";
-import {
-  applyLocationFix, getLocationWithin, holdLastKnownLocation, replaceLastKnownLocation, type LastLocation
-} from "./locationCache";
+import { getRecentLocation, replaceTemporaryLocation, setTemporaryLocation, updateLocation } from "./locationCache";
+import type { LastLocation } from "./locationCache";
 
 const FRESH_AGE_MS: number = 30_000;
 const WARM_UP_MAX_AGE_MS: number = 600_000;
 
 let isWarmedUp: boolean = false;
 
-function keepLastLocation(): void {}
+function ignore(): void {}
 
 function toLatLng(position: Location.LocationObject): LatLng {
   return { lat: position.coords.latitude, lng: position.coords.longitude };
 }
 
 export async function getFreshLocation(): Promise<LatLng> {
-  const recent: LastLocation = getLocationWithin(FRESH_AGE_MS);
+  const recent: LastLocation = getRecentLocation(FRESH_AGE_MS);
   if (recent.isKnown) {
     return recent.position;
   }
 
   const location: LatLng = await getCurrentOrigin();
-  applyLocationFix(location);
+  updateLocation(location);
 
   return location;
 }
 
-export async function measureAndCacheLocation(): Promise<void> {
+export async function measureLocation(): Promise<void> {
   try {
     await assertLocationPermission();
 
@@ -36,7 +35,7 @@ export async function measureAndCacheLocation(): Promise<void> {
       accuracy: Location.Accuracy.High,
     });
 
-    applyLocationFix(toLatLng(position));
+    updateLocation(toLatLng(position));
   } catch {
     return;
   }
@@ -45,12 +44,12 @@ export async function measureAndCacheLocation(): Promise<void> {
 export function warmUpLocation(): void {
   void hasLocationPermission().then((isGranted: boolean) => {
     if (isGranted) {
-      loadInitialLocation();
+      loadFirstLocation();
     }
   });
 }
 
-export function loadInitialLocation(): void {
+export function loadFirstLocation(): void {
   if (isWarmedUp) {
     return;
   }
@@ -59,14 +58,14 @@ export function loadInitialLocation(): void {
   void Location.getLastKnownPositionAsync({ maxAge: WARM_UP_MAX_AGE_MS })
     .then((position: Location.LocationObject | null) => {
       if (position) {
-        holdLastKnownLocation(toLatLng(position), position.timestamp);
+        setTemporaryLocation(toLatLng(position), position.timestamp);
       }
     })
-    .catch(keepLastLocation);
+    .catch(ignore);
 
   void Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low })
     .then((position: Location.LocationObject) => {
-      replaceLastKnownLocation(toLatLng(position), position.timestamp);
+      replaceTemporaryLocation(toLatLng(position), position.timestamp);
     })
-    .catch(keepLastLocation);
+    .catch(ignore);
 }
