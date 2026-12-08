@@ -30,11 +30,13 @@ export function useMapCommands(webViewRef: RefObject<WebView | null>, markers: M
   }, [webViewRef]);
 
   const moveToCurrentLocation: () => void = useCallback(() => {
-    for (const marker of markers.filter(isCurrentLocation)) {
-      const currentLocation: LatLng = { lat: marker.lat, lng: marker.lng };
-      runInWebView(webViewRef, `window.__centerOn && window.__centerOn(${JSON.stringify(currentLocation)});`);
+    const currentLocationMarkers: MapMarker[] = markers.filter(isCurrentLocation);
+    if (currentLocationMarkers.length === 0) {
       return;
     }
+    const marker: MapMarker = currentLocationMarkers[0];
+    const currentLocation: LatLng = { lat: marker.lat, lng: marker.lng };
+    runInWebView(webViewRef, `window.__centerOn && window.__centerOn(${JSON.stringify(currentLocation)});`);
   }, [webViewRef, markers]);
 
   return { zoomIn, zoomOut, moveToCurrentLocation, canMoveToCurrentLocation: markers.some(isCurrentLocation) };

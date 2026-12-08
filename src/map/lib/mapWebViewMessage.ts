@@ -1,61 +1,103 @@
 import { MapWebViewMessageType } from "../enums/map";
 import type { MapCenterPick, MapRoutePlace, MapWebViewMessage } from "../types/map";
+import type { LatLng } from "../../common/types/types";
 
 const UNRECOGNIZED_MESSAGE: MapWebViewMessage = { type: MapWebViewMessageType.UNRECOGNIZED };
+const NOT_JSON: null = null;
+
+function parseJson(raw: string): unknown {
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return NOT_JSON;
+  }
+}
+
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value);
+}
+
+function isPoint(value: unknown): value is LatLng {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  if (!("lat" in value) || !("lng" in value)) {
+    return false;
+  }
+  return isFiniteNumber(value.lat) && isFiniteNumber(value.lng);
+}
 
 function isRoutePlace(place: unknown): place is MapRoutePlace {
-  return (
-    typeof place === "object" && place !== null &&
-    "name" in place && typeof place.name === "string" && place.name !== "" &&
-    "address" in place && typeof place.address === "string" &&
-    "lat" in place && typeof place.lat === "number" && Number.isFinite(place.lat) &&
-    "lng" in place && typeof place.lng === "number" && Number.isFinite(place.lng)
-  );
+  if (!isPoint(place)) {
+    return false;
+  }
+  if (!("name" in place) || !("address" in place)) {
+    return false;
+  }
+  const hasName: boolean = typeof place.name === "string" && place.name !== "";
+  const hasAddress: boolean = typeof place.address === "string";
+  return hasName && hasAddress;
 }
 
 function isCenterPick(center: unknown): center is MapCenterPick {
-  return (
-    typeof center === "object" && center !== null &&
-    "address" in center && typeof center.address === "string" &&
-    "lat" in center && typeof center.lat === "number" && Number.isFinite(center.lat) &&
-    "lng" in center && typeof center.lng === "number" && Number.isFinite(center.lng)
-  );
+  if (!isPoint(center)) {
+    return false;
+  }
+  if (!("address" in center)) {
+    return false;
+  }
+  return typeof center.address === "string";
+}
+
+function routeToMarkerMessage(message: object): MapWebViewMessage {
+  if (!("place" in message) || !isRoutePlace(message.place)) {
+    return UNRECOGNIZED_MESSAGE;
+  }
+  const { name, address, lat, lng }: MapRoutePlace = message.place;
+  return { type: MapWebViewMessageType.ROUTE_TO_MARKER, place: { name, address, lat, lng } };
+}
+
+function centerPickMessage(message: object): MapWebViewMessage {
+  if (!("center" in message) || !isCenterPick(message.center)) {
+    return UNRECOGNIZED_MESSAGE;
+  }
+  const { lat, lng, address }: MapCenterPick = message.center;
+  return { type: MapWebViewMessageType.CENTER_PICK, center: { lat, lng, address } };
+}
+
+function positionAddressMessage(message: object): MapWebViewMessage {
+  if (!("address" in message) || typeof message.address !== "string") {
+    return UNRECOGNIZED_MESSAGE;
+  }
+  return { type: MapWebViewMessageType.POSITION_ADDRESS, address: message.address };
+}
+
+function markerCardHeightMessage(message: object): MapWebViewMessage {
+  if (!("height" in message) || !isFiniteNumber(message.height)) {
+    return UNRECOGNIZED_MESSAGE;
+  }
+  return { type: MapWebViewMessageType.MARKER_CARD_HEIGHT, height: message.height };
 }
 
 export function parseMapMessage(raw: string): MapWebViewMessage {
-  let parsed: unknown = null;
-  try {
-    parsed = JSON.parse(raw);
-  } catch {
+  const message: unknown = parseJson(raw);
+  if (typeof message !== "object" || message === null || !("type" in message)) {
     return UNRECOGNIZED_MESSAGE;
   }
-  if (typeof parsed !== "object" || parsed === null || !("type" in parsed)) {
-    return UNRECOGNIZED_MESSAGE;
-  }
-  if (parsed.type === MapWebViewMessageType.MAP_LOAD_FAILED) {
+  if (message.type === MapWebViewMessageType.MAP_LOAD_FAILED) {
     return { type: MapWebViewMessageType.MAP_LOAD_FAILED };
   }
-  if (parsed.type === MapWebViewMessageType.ROUTE_TO_MARKER && "place" in parsed && isRoutePlace(parsed.place)) {
-    const { name, address, lat, lng }: MapRoutePlace = parsed.place;
-    return { type: MapWebViewMessageType.ROUTE_TO_MARKER, place: { name, address, lat, lng } };
+  if (message.type === MapWebViewMessageType.ROUTE_TO_MARKER) {
+    return routeToMarkerMessage(message);
   }
-  if (parsed.type === MapWebViewMessageType.CENTER_PICK && "center" in parsed && isCenterPick(parsed.center)) {
-    const { lat, lng, address }: MapCenterPick = parsed.center;
-    return { type: MapWebViewMessageType.CENTER_PICK, center: { lat, lng, address } };
+  if (message.type === MapWebViewMessageType.CENTER_PICK) {
+    return centerPickMessage(message);
   }
-  if (
-    parsed.type === MapWebViewMessageType.POSITION_ADDRESS && "address" in parsed &&
-    typeof parsed.address === "string"
-  ) {
-    return { type: MapWebViewMessageType.POSITION_ADDRESS, address: parsed.address };
+  if (message.type === MapWebViewMessageType.POSITION_ADDRESS) {
+    return positionAddressMessage(message);
   }
-  if (
-    parsed.type === MapWebViewMessageType.MARKER_CARD_HEIGHT &&
-    "height" in parsed &&
-    typeof parsed.height === "number" &&
-    Number.isFinite(parsed.height)
-  ) {
-    return { type: MapWebViewMessageType.MARKER_CARD_HEIGHT, height: parsed.height };
+  if (message.type === MapWebViewMessageType.MARKER_CARD_HEIGHT) {
+    return markerCardHeightMessage(message);
   }
   return UNRECOGNIZED_MESSAGE;
 }

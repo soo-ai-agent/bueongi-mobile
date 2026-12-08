@@ -7,6 +7,14 @@ import { notify } from "../../common/lib/notify";
 
 let hasNotifiedMapLoadFailureThisAppRun: boolean = false;
 
+function notifyMapLoadFailureOnce(): void {
+  if (hasNotifiedMapLoadFailureThisAppRun) {
+    return;
+  }
+  hasNotifiedMapLoadFailureThisAppRun = true;
+  notify.mapLoadFailed(MapResultMessages.LOAD_FAILED);
+}
+
 export interface MapMessageHandlers {
   onMarkerCardHeightChange: (height: number) => void;
   onRouteToMarker: (place: MapRoutePlace) => void;
@@ -28,10 +36,7 @@ export function useMapMessages(handlers: MapMessageHandlers): (event: WebViewMes
       case MapWebViewMessageType.UNRECOGNIZED:
         return;
       case MapWebViewMessageType.MAP_LOAD_FAILED:
-        if (!hasNotifiedMapLoadFailureThisAppRun) {
-          hasNotifiedMapLoadFailureThisAppRun = true;
-          notify.mapLoadFailed(MapResultMessages.LOAD_FAILED);
-        }
+        notifyMapLoadFailureOnce();
         return;
       case MapWebViewMessageType.ROUTE_TO_MARKER:
         onRouteToMarker(message.place);
