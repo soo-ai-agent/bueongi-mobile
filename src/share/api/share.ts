@@ -1,5 +1,5 @@
 import type { LatLng, RouteMarker } from "../../common/types/types";
-import { api, ApiError } from "../../common/api/httpClient";
+import { api, ApiError, NO_CONFIG } from "../../common/api/httpClient";
 import type {
   CreateShareRequestDto, CreateShareResponseDto, SaveShareRouteRequestDto,
   ShareRouteMarkerRequestDto, ShareWatchingResponseDto, UpdateShareLocationRequestDto
@@ -39,7 +39,7 @@ function isRetryRejected(status: number): boolean {
 
 async function sendToShare(path: string, body: object): Promise<void> {
   try {
-    await api.post<unknown>(path, body);
+    await api.post<unknown>(path, body, NO_CONFIG);
   } catch (error) {
     if (error instanceof ApiError && error.status === NOT_FOUND_STATUS) {
       throw new ShareExpiredError();
@@ -124,7 +124,7 @@ export async function createShare(expiresInHours: number, etaSeconds: number): P
     body.eta_seconds = eta;
   }
 
-  const dto: CreateShareResponseDto = await api.post<CreateShareResponseDto>("/share/create", body);
+  const dto: CreateShareResponseDto = await api.post<CreateShareResponseDto>("/share/create", body, NO_CONFIG);
   return { token: dto.token, ownerSecret: dto.owner_secret, shareUrl: dto.share_url, expiresAt: dto.expires_at };
 }
 
@@ -166,6 +166,7 @@ export async function getShareWatching(token: string, ownerSecret: string): Prom
   const dto: ShareWatchingResponseDto = await api.post<ShareWatchingResponseDto>(
     `/share/${encodeURIComponent(shareToken)}/watching`,
     { owner_secret: ownerSecret },
+    NO_CONFIG,
   );
   return dto.watching;
 }

@@ -22,10 +22,10 @@ function makeRouteMarkers(markers: RouteMarkerResponseDto[]): RouteMarker[] {
   return routeMarkers;
 }
 
-interface SafeRouteSearchOptions {
-  safetyPreference?: SafetyPreference;
-  signal?: AbortSignal;
-  reroute?: boolean;
+export interface SafeRouteSearchOptions {
+  isSafeFirst: boolean;
+  isReroute: boolean;
+  signal: AbortSignal;
 }
 
 function makeRequestBody(
@@ -41,10 +41,10 @@ function makeRequestBody(
   if (destinationName) {
     body.destination.name = destinationName;
   }
-  if (options.safetyPreference) {
-    body.safetyPreference = options.safetyPreference;
+  if (options.isSafeFirst) {
+    body.safetyPreference = SafetyPreference.SAFE;
   }
-  if (options.reroute) {
+  if (options.isReroute) {
     body.reroute = true;
   }
   return body;
@@ -65,7 +65,7 @@ function makeRouteOption(dto: SafeRouteResponseDto): RouteOption {
 export async function searchSafeRoutes(
   origin: LatLng,
   destination: NativeDestination,
-  options: SafeRouteSearchOptions = {},
+  options: SafeRouteSearchOptions,
 ): Promise<RouteOption[]> {
   const body: RouteRequestDto = makeRequestBody(origin, destination, options);
   const dtos: SafeRouteResponseDto[] = await requestSafeRoutes(body, options.signal);

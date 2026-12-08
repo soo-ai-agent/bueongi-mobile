@@ -1,6 +1,6 @@
 import { AxiosError, type AxiosAdapter, type AxiosInstance, type AxiosRequestConfig, type AxiosResponse } from "axios";
 import type { InternalAxiosRequestConfig } from "axios";
-import { api, ApiError, makeHttpClient, httpClient } from "../../../src/common/api/httpClient";
+import { api, ApiError, makeHttpClient, httpClient, NO_CONFIG } from "../../../src/common/api/httpClient";
 
 function respondLikeXhrAdapter(status: number, data: unknown): AxiosAdapter {
   return async (config: InternalAxiosRequestConfig) => {
@@ -49,7 +49,10 @@ describe("api (get/post/put/delete)", () => {
 
   it("메서드마다 맞는 요청을 보내고 응답 본문만 돌려준다", async () => {
     const bodies: unknown[] = [
-      await api.get("/x"), await api.post("/x", {}), await api.put("/x", {}), await api.delete("/x"),
+      await api.get("/x", NO_CONFIG),
+      await api.post("/x", {}, NO_CONFIG),
+      await api.put("/x", {}, NO_CONFIG),
+      await api.delete("/x", NO_CONFIG),
     ];
 
     expect(sentMethods).toEqual(["get", "post", "put", "delete"]);

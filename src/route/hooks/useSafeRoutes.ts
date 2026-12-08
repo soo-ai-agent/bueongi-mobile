@@ -4,7 +4,7 @@ import { getRoutesError } from "../services/routeComparison";
 import { searchSafeRoutes } from "../services/safeRoutes";
 import type { LatLng, NativeDestination, RouteOption, DestinationSelection } from "../../common/types/types";
 import { OriginStatus } from "../enums/origin";
-import { RouteSearchBasis, SafetyPreference } from "../enums/routeSearch";
+import { RouteSearchBasis } from "../enums/routeSearch";
 import type { OriginState } from "../types/origin";
 import type { RouteSearchRequest } from "../types/routeComparison";
 
@@ -35,12 +35,9 @@ function getRouteQuery(
 
   const origin: LatLng = originState.origin.position;
   const selected: NativeDestination = destination.destination;
-  const isSafeBasis: boolean = searchRequest.basis === RouteSearchBasis.SAFE;
+  const isSafeFirst: boolean = searchRequest.basis === RouteSearchBasis.SAFE;
   return ({ signal }: QueryFunctionContext): Promise<RouteOption[]> => {
-    if (isSafeBasis) {
-      return searchSafeRoutes(origin, selected, { safetyPreference: SafetyPreference.SAFE, signal });
-    }
-    return searchSafeRoutes(origin, selected, { signal });
+    return searchSafeRoutes(origin, selected, { isSafeFirst, isReroute: false, signal });
   };
 }
 

@@ -1,4 +1,5 @@
 export enum IconName {
+  NONE = "",
   BACK = "chevron-back",
   FORWARD = "chevron-forward",
   UP = "chevron-up",

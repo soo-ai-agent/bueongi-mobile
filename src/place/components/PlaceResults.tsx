@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import { ActivityIndicator, Text, View } from "react-native";
 import { Button } from "../../common/components/Button";
+import { BASIC_BUTTON } from "../../common/lib/basicButton";
 import { Icon } from "../../common/components/Icon";
 import { ButtonVariant } from "../../common/enums/button";
 import { IconName } from "../../common/enums/icon";
@@ -35,7 +36,7 @@ function PlaceSearchFailure({ title, description, onRetry }: {
       <Text style={styles.stateTitle}>{title}</Text>
       <Text style={styles.stateDesc}>{description}</Text>
       <View style={styles.retry}>
-        <Button
+        <Button {...BASIC_BUTTON}
           label={PlaceSearchLabel.RETRY}
           variant={ButtonVariant.SECONDARY}
           icon={IconName.REFRESH}

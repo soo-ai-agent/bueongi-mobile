@@ -6,88 +6,57 @@ import { WebView } from "react-native-webview";
 import type { WebViewMessageEvent } from "react-native-webview";
 import { WEB_APP_URL } from "../../common/lib/config";
 import { getStyleWhen } from "../../common/lib/styleWhen";
-import { MapControlLabel, NO_MARKER_FOCUS } from "../enums/map";
+import { MapControlLabel } from "../enums/map";
 import { useMapCommands, type MapCommands } from "../hooks/useMapCommands";
 import { useMapMessages } from "../hooks/useMapMessages";
 import { useMapRenderSync, type MapRenderSync } from "../hooks/useMapRenderSync";
 import { useMapRotation, type MapRotation } from "../hooks/useMapRotation";
 import { CONTROL_ICON_SIZE, styles } from "./KakaoMapView.styles";
-import type { MapAlternativeRoute, MapCenterPick, MapFocusTarget, MapRoutePlace } from "../types/map";
+import type { MapOptions } from "../types/map";
 import type { MapMarker } from "../../common/types/map";
 import type { LatLng } from "../../common/types/types";
 import { Icon } from "../../common/components/Icon";
 import { IconName } from "../../common/enums/icon";
 import { colors } from "../../common/lib/theme";
 
-interface Props {
+interface Props extends MapOptions {
   center: LatLng;
   level: number;
   markers: MapMarker[];
-  path?: LatLng[];
-  isCurrentLocationMoving?: boolean;
-  shouldShowHeadingIndicator?: boolean;
-  currentLocationBubbleTitle?: string;
-  currentLocationBubbleText?: string;
-  deviceDirection?: number;
-  shouldShowLocationControls?: boolean;
-  locationControlsBottomInset?: number;
-  markerCardTopInset?: number;
-  markerCardBottomInset?: number;
-  isMarkerCardDocked?: boolean;
-  fitPathBottomInset?: number;
-  onMarkerCardHeightChange?: (height: number) => void;
-  onRouteToMarker?: (place: MapRoutePlace) => void;
-  alternativeRoutes?: MapAlternativeRoute[];
-  selectedRouteLabel?: string;
-  isCenterPickEnabled?: boolean;
-  onCenterPick?: (center: MapCenterPick) => void;
-  isPositionAddressEnabled?: boolean;
-  onPositionAddress?: (address: string) => void;
-  focusedMarkerType?: MapFocusTarget;
   style: StyleProp<ViewStyle>;
 }
 
-const NO_PATH: LatLng[] = [];
-const NO_ALTERNATIVE_ROUTES: MapAlternativeRoute[] = [];
 const ZOOM_IN_ICON: ReactElement = <Icon name={IconName.ADD} size={CONTROL_ICON_SIZE} color={colors.text} />;
 const ZOOM_OUT_ICON: ReactElement = <Icon name={IconName.REMOVE} size={CONTROL_ICON_SIZE} color={colors.text} />;
 const LOCATE_ICON: ReactElement = (
   <Icon name={IconName.CURRENT_LOCATION} size={CONTROL_ICON_SIZE} color={colors.text} />
 );
 
-function ignoreMarkerCardHeight(): void {}
-
-function ignoreRouteToMarker(): void {}
-
-function ignoreCenterPick(): void {}
-
-function ignorePositionAddress(): void {}
-
 export function KakaoMapView({
   center,
   level,
   markers,
-  path = NO_PATH,
-  isCurrentLocationMoving = false,
-  shouldShowHeadingIndicator = false,
-  currentLocationBubbleTitle = "",
-  currentLocationBubbleText = "",
-  deviceDirection = 0,
-  shouldShowLocationControls = false,
-  locationControlsBottomInset = 0,
-  markerCardTopInset = 0,
-  markerCardBottomInset = 0,
-  isMarkerCardDocked = false,
-  fitPathBottomInset = 0,
-  onMarkerCardHeightChange = ignoreMarkerCardHeight,
-  onRouteToMarker = ignoreRouteToMarker,
-  alternativeRoutes = NO_ALTERNATIVE_ROUTES,
-  selectedRouteLabel = "",
-  isCenterPickEnabled = false,
-  onCenterPick = ignoreCenterPick,
-  isPositionAddressEnabled = false,
-  onPositionAddress = ignorePositionAddress,
-  focusedMarkerType = NO_MARKER_FOCUS,
+  path,
+  isCurrentLocationMoving,
+  shouldShowHeadingIndicator,
+  currentLocationBubbleTitle,
+  currentLocationBubbleText,
+  deviceDirection,
+  shouldShowLocationControls,
+  locationControlsBottomInset,
+  markerCardTopInset,
+  markerCardBottomInset,
+  isMarkerCardDocked,
+  fitPathBottomInset,
+  onMarkerCardHeightChange,
+  onRouteToMarker,
+  alternativeRoutes,
+  selectedRouteLabel,
+  isCenterPickEnabled,
+  onCenterPick,
+  isPositionAddressEnabled,
+  onPositionAddress,
+  focusedMarkerType,
   style,
 }: Props): ReactElement {
   const webViewRef: RefObject<WebView | null> = useRef<WebView>(null);

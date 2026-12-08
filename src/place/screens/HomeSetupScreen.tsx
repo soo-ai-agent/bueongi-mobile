@@ -4,6 +4,7 @@ import type { PlatformOSType, PressableStateCallbackType, StyleProp, TextStyle, 
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Button } from "../../common/components/Button";
+import { BASIC_BUTTON } from "../../common/lib/basicButton";
 import { Icon } from "../../common/components/Icon";
 import { IconName } from "../../common/enums/icon";
 import { PlaceSearchMode } from "../../common/enums/navigation";
@@ -14,10 +15,10 @@ import type { RootStackParamList } from "../../common/types/navigationTypes";
 import type { MapMarker } from "../../common/types/map";
 import type { LatLng, UserLocation, DestinationSelection } from "../../common/types/types";
 import { KakaoMapView } from "../../map/components/KakaoMapView";
+import { BASIC_MAP } from "../../map/enums/basicMap";
 import { HomeSetupLabel } from "../enums/homeSetup";
 import { useHomeSetupForm, type HomeSetupForm } from "../hooks/useHomeSetupForm";
 import { useHomeSetupPick, type HomeSetupPickState } from "../hooks/useHomeSetupPick";
-import { getDestinationSelection } from "../../common/lib/destinationSelection";
 import {
   getHomeSetupCenter, getHomeSetupMapKey, getHomeSetupSearchText, getHomeSetupView,
 } from "../services/homeSetup";
@@ -79,7 +80,7 @@ function getKeyboardBehavior(os: PlatformOSType): KeyboardBehavior {
 export function HomeSetupScreen({ navigation, route }: Props): ReactElement {
   const goBack = (): void => navigation.goBack();
   const openSearch = (): void => navigation.navigate("PlaceSearch", { mode: PlaceSearchMode.HOME });
-  const selection: DestinationSelection = getDestinationSelection(route.params.place);
+  const selection: DestinationSelection = route.params.place;
   const userLocation: UserLocation = useUserLocation();
   const center: LatLng = getHomeSetupCenter(selection, userLocation);
   const { pick, pickCenter }: HomeSetupPickState = useHomeSetupPick();
@@ -92,6 +93,7 @@ export function HomeSetupScreen({ navigation, route }: Props): ReactElement {
     <View style={styles.root}>
       <View style={styles.mapArea}>
         <KakaoMapView
+          {...BASIC_MAP}
           key={getHomeSetupMapKey(selection)}
           center={center}
           level={HOME_SETUP_MAP_LEVEL}
@@ -152,7 +154,7 @@ export function HomeSetupScreen({ navigation, route }: Props): ReactElement {
               style={styles.detailInput}
             />
           </View>
-          <Button label={HomeSetupLabel.SAVE} onPress={() => void save()} disabled={!canSave} />
+          <Button {...BASIC_BUTTON} label={HomeSetupLabel.SAVE} onPress={() => void save()} disabled={!canSave} />
         </SafeAreaView>
       </KeyboardAvoidingView>
     </View>

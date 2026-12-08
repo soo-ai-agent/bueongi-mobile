@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "../../common/components/Button";
+import { BASIC_BUTTON } from "../../common/lib/basicButton";
 import { Icon } from "../../common/components/Icon";
 import { IconName } from "../../common/enums/icon";
 import { colors } from "../../common/lib/theme";
@@ -78,7 +79,7 @@ export function ConsentScreen({ canGoBack, onBack, onAgree, onViewTerms }: Props
         </View>
       </ScrollView>
 
-      <Button label={ConsentLabel.AGREE} onPress={agree} disabled={!canAgree} />
+      <Button {...BASIC_BUTTON} label={ConsentLabel.AGREE} onPress={agree} disabled={!canAgree} />
     </SafeAreaView>
   );
 }

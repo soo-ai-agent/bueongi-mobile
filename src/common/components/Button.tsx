@@ -1,17 +1,14 @@
 import type { ReactElement } from "react";
 import { Pressable, Text, type AccessibilityState, type PressableStateCallbackType } from "react-native";
-import { ButtonVariant } from "../enums/button";
-import type { IconName } from "../enums/icon";
+import { IconName } from "../enums/icon";
+import type { ButtonLook } from "../types/button";
 import { getStyleWhen } from "../lib/styleWhen";
 import { Icon } from "./Icon";
 import { BUTTON_ICON_SIZE, VARIANT_STYLES, styles, type ButtonVariantStyle } from "./Button.styles";
 
-interface Props {
+interface Props extends ButtonLook {
   label: string;
   onPress: () => void;
-  variant?: ButtonVariant;
-  icon?: IconName;
-  disabled?: boolean;
 }
 
 const ENABLED_STATE: AccessibilityState = { disabled: false };
@@ -24,13 +21,8 @@ function getAccessibilityState(disabled: boolean): AccessibilityState {
   return ENABLED_STATE;
 }
 
-export function Button({
-  label,
-  onPress,
-  variant = ButtonVariant.ACCENT,
-  icon,
-  disabled = false,
-}: Props): ReactElement {
+export function Button({ label, onPress, variant, icon, disabled }: Props): ReactElement {
+  const hasIcon: boolean = icon !== IconName.NONE;
   const variantStyle: ButtonVariantStyle = VARIANT_STYLES[variant];
   const accessibilityState: AccessibilityState = getAccessibilityState(disabled);
 
@@ -48,7 +40,7 @@ export function Button({
         getStyleWhen(disabled, styles.disabled),
       ]}
     >
-      {icon ? <Icon name={icon} size={BUTTON_ICON_SIZE} color={variantStyle.iconColor} /> : <></>}
+      {hasIcon ? <Icon name={icon} size={BUTTON_ICON_SIZE} color={variantStyle.iconColor} /> : <></>}
       <Text style={variantStyle.text}>{label}</Text>
     </Pressable>
   );

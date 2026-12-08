@@ -5,8 +5,9 @@ import { IconName } from "../../../src/common/enums/icon";
 const COMMUNITY_PREFIX: string = "mci:";
 
 describe("IconName", () => {
-  it("모든 이름이 자기 아이콘 세트에 있다", () => {
-    const missing: string[] = Object.values(IconName).filter((name: string) => {
+  it("아이콘 없음을 뺀 모든 이름이 자기 아이콘 세트에 있다", () => {
+    const drawnNames: string[] = Object.values(IconName).filter((name: string) => name !== IconName.NONE);
+    const missing: string[] = drawnNames.filter((name: string) => {
       if (name.startsWith(COMMUNITY_PREFIX)) {
         return !(name.slice(COMMUNITY_PREFIX.length) in MaterialCommunityIcons.glyphMap);
       }

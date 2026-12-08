@@ -3,6 +3,7 @@ import { Image, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Button } from "../../common/components/Button";
+import { BASIC_BUTTON } from "../../common/lib/basicButton";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { NativeAdCard } from "../components/NativeAdCard";
@@ -56,7 +57,7 @@ export function ArrivalScreen({ navigation, route }: Props): ReactElement {
       </ScrollView>
 
       <View style={styles.footer}>
-        <Button label={ArrivalLabel.GO_HOME} onPress={leave} />
+        <Button {...BASIC_BUTTON} label={ArrivalLabel.GO_HOME} onPress={leave} />
       </View>
     </SafeAreaView>
   );

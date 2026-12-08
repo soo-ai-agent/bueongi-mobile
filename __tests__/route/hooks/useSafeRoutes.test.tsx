@@ -7,7 +7,7 @@ import { OriginStatus } from "../../../src/route/enums/origin";
 import type { OriginState } from "../../../src/route/types/origin";
 import { useSafeRoutes } from "../../../src/route/hooks/useSafeRoutes";
 import type { SafeRoutes } from "../../../src/route/hooks/useSafeRoutes";
-import { RouteSearchBasis, RouteSearchMessages, SafetyPreference } from "../../../src/route/enums/routeSearch";
+import { RouteSearchBasis, RouteSearchMessages } from "../../../src/route/enums/routeSearch";
 import type { RouteSearchRequest } from "../../../src/route/types/routeComparison";
 import { searchSafeRoutes } from "../../../src/route/services/safeRoutes";
 
@@ -77,7 +77,7 @@ describe("안심 경로 조회 상태", () => {
     await waitForFetchToFinish();
     expect(safeRoutes.isRoutesLoading).toBe(false);
     expect(safeRoutes.routesError).toBe(RouteSearchMessages.LOAD_FAILED);
-    expect(jest.mocked(searchSafeRoutes).mock.calls[0][2]).toMatchObject({ safetyPreference: SafetyPreference.SAFE });
+    expect(jest.mocked(searchSafeRoutes).mock.calls[0][2].isSafeFirst).toBe(true);
 
     jest.mocked(searchSafeRoutes).mockReturnValue(new Promise<RouteOption[]>((): void => {}));
     act(() => {
@@ -86,6 +86,6 @@ describe("안심 경로 조회 상태", () => {
     await flushQueryNotifications();
 
     expect(safeRoutes.isRoutesLoading).toBe(true);
-    expect(jest.mocked(searchSafeRoutes).mock.calls[1][2]).not.toHaveProperty("safetyPreference");
+    expect(jest.mocked(searchSafeRoutes).mock.calls[1][2].isSafeFirst).toBe(false);
   });
 });

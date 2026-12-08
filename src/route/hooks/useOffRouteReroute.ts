@@ -60,7 +60,11 @@ export function useOffRouteReroute(params: OffRouteRerouteParams): OffRouteRerou
     isRequestingRef.current = true;
     onRerouteStarted();
     try {
-      const routes: RouteOption[] = await searchSafeRoutes(current, destination, { reroute: true, signal });
+      const routes: RouteOption[] = await searchSafeRoutes(current, destination, {
+        isSafeFirst: false,
+        isReroute: true,
+        signal,
+      });
       const next: RerouteRoute = pickRerouteRoute(routes, currentType);
       if (next.hasRoute) {
         onRerouted(next.route, current);

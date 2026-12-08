@@ -17,6 +17,8 @@ describe("경로 검색 실패", () => {
       throw new AxiosError("failed", undefined, config, null, response);
     };
 
-    await expect(requestSafeRoutes(REQUEST)).rejects.toBeInstanceOf(RouteSearchUnavailableError);
+    const signal: AbortSignal = new AbortController().signal;
+
+    await expect(requestSafeRoutes(REQUEST, signal)).rejects.toBeInstanceOf(RouteSearchUnavailableError);
   });
 });

@@ -6,6 +6,7 @@ import type { EdgeInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 import { KakaoMapView } from "../../map/components/KakaoMapView";
+import { BASIC_MAP } from "../../map/enums/basicMap";
 import type { MapRoutePlace } from "../../map/types/map";
 import { useSheetInset } from "../../common/hooks/useSheetInset";
 import type { SheetInset } from "../../common/hooks/useSheetInset";
@@ -244,6 +245,7 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
   return (
     <View style={styles.root}>
       <KakaoMapView
+        {...BASIC_MAP}
         center={livePosition}
         level={NAVIGATION_MAP_LEVEL}
         markers={mapMarkers}
@@ -321,20 +323,37 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
         awayText={remainingDisplay.awayText} onCancel={emergencyConfirm.close} onCall={confirmCall112}
       />
       <ConfirmSheet
-        visible={farArrivalConfirm.isOpen} title={remainingDisplay.farArrivalTitle}
-        body={ArrivalConfirmMessages.FAR_BODY} primaryText={ArrivalConfirmMessages.FAR_STAY}
-        secondaryText={ArrivalConfirmMessages.FAR_END} onPrimary={farArrivalConfirm.close} onSecondary={endFromFar}
+        visible={farArrivalConfirm.isOpen}
+        title={remainingDisplay.farArrivalTitle}
+        body={ArrivalConfirmMessages.FAR_BODY}
+        primaryText={ArrivalConfirmMessages.FAR_STAY}
+        secondaryText={ArrivalConfirmMessages.FAR_END}
+        primaryVariant={ButtonVariant.ACCENT}
+        onPrimary={farArrivalConfirm.close}
+        onSecondary={endFromFar}
         onDismiss={farArrivalConfirm.close}
       />
       <ConfirmSheet
-        visible={isDisclosureOpen} title={ShareDisclosureMessages.TITLE} body={ShareDisclosureMessages.BODY}
-        primaryText={ShareDisclosureMessages.ACCEPT} secondaryText={ShareDisclosureMessages.DECLINE}
-        onPrimary={allowBackgroundSharing} onSecondary={denyBackgroundSharing}
+        visible={isDisclosureOpen}
+        title={ShareDisclosureMessages.TITLE}
+        body={ShareDisclosureMessages.BODY}
+        primaryText={ShareDisclosureMessages.ACCEPT}
+        secondaryText={ShareDisclosureMessages.DECLINE}
+        primaryVariant={ButtonVariant.ACCENT}
+        onPrimary={allowBackgroundSharing}
+        onSecondary={denyBackgroundSharing}
+        onDismiss={denyBackgroundSharing}
       />
       <ConfirmSheet
-        visible={exitConfirm.isOpen} title={NavigationExitMessages.TITLE} body={NavigationExitMessages.BODY}
-        primaryText={NavigationExitMessages.LEAVE} secondaryText={NavigationExitMessages.STAY}
-        onPrimary={confirmExit} onSecondary={exitConfirm.close} primaryVariant={ButtonVariant.DANGER}
+        visible={exitConfirm.isOpen}
+        title={NavigationExitMessages.TITLE}
+        body={NavigationExitMessages.BODY}
+        primaryText={NavigationExitMessages.LEAVE}
+        secondaryText={NavigationExitMessages.STAY}
+        primaryVariant={ButtonVariant.DANGER}
+        onPrimary={confirmExit}
+        onSecondary={exitConfirm.close}
+        onDismiss={exitConfirm.close}
       />
     </View>
   );

@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { EdgeInsets } from "react-native-safe-area-context";
 import { BottomSheet } from "../../common/components/BottomSheet";
 import { Button } from "../../common/components/Button";
+import { BASIC_BUTTON } from "../../common/lib/basicButton";
 import { Icon } from "../../common/components/Icon";
 import { ButtonVariant } from "../../common/enums/button";
 import { IconName } from "../../common/enums/icon";
@@ -67,10 +68,10 @@ export function Confirm112Modal({ visible, isSharing, address, awayText, onCance
             </View>
             {isSharing ? SHARE_NOTICE : <></>}
             <View style={styles.actions}>
-              <Button
+              <Button {...BASIC_BUTTON}
                 label={EmergencyLabel.DIAL_112} variant={ButtonVariant.DANGER} icon={IconName.PHONE} onPress={onCall}
               />
-              <Button label={EmergencyLabel.CANCEL} variant={ButtonVariant.TEXT} onPress={onCancel} />
+              <Button {...BASIC_BUTTON} label={EmergencyLabel.CANCEL} variant={ButtonVariant.TEXT} onPress={onCancel} />
             </View>
           </BottomSheet>
           <View style={[styles.bottomInset, { height: insets.bottom }]} />

@@ -50,3 +50,27 @@ export type MapWebViewMessage =
   | { type: MapWebViewMessageType.CENTER_PICK; center: MapCenterPick }
   | { type: MapWebViewMessageType.POSITION_ADDRESS; address: string }
   | { type: MapWebViewMessageType.UNRECOGNIZED };
+
+export interface MapOptions {
+  path: LatLng[];
+  isCurrentLocationMoving: boolean;
+  shouldShowHeadingIndicator: boolean;
+  currentLocationBubbleTitle: string;
+  currentLocationBubbleText: string;
+  deviceDirection: number;
+  shouldShowLocationControls: boolean;
+  locationControlsBottomInset: number;
+  markerCardTopInset: number;
+  markerCardBottomInset: number;
+  isMarkerCardDocked: boolean;
+  fitPathBottomInset: number;
+  onMarkerCardHeightChange: (height: number) => void;
+  onRouteToMarker: (place: MapRoutePlace) => void;
+  alternativeRoutes: MapAlternativeRoute[];
+  selectedRouteLabel: string;
+  isCenterPickEnabled: boolean;
+  onCenterPick: (center: MapCenterPick) => void;
+  isPositionAddressEnabled: boolean;
+  onPositionAddress: (address: string) => void;
+  focusedMarkerType: MapFocusTarget;
+}

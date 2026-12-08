@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 import { Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "../../common/components/Button";
+import { BASIC_BUTTON } from "../../common/lib/basicButton";
 import { Icon } from "../../common/components/Icon";
 import { ButtonVariant } from "../../common/enums/button";
 import { IconName } from "../../common/enums/icon";
@@ -54,8 +55,13 @@ export function PermissionScreen({ onDone, onLater }: Props): ReactElement {
       {settingsHint !== "" ? <Text style={styles.settingsHint}>{settingsHint}</Text> : <></>}
 
       <View style={styles.footer}>
-        <Button label={buttonLabel} onPress={pressButton} disabled={isButtonDisabled} />
-        <Button label={LocationPermissionLabel.LATER} variant={ButtonVariant.TEXT} onPress={onLater} />
+        <Button {...BASIC_BUTTON} label={buttonLabel} onPress={pressButton} disabled={isButtonDisabled} />
+        <Button
+          {...BASIC_BUTTON}
+          label={LocationPermissionLabel.LATER}
+          variant={ButtonVariant.TEXT}
+          onPress={onLater}
+        />
       </View>
     </SafeAreaView>
   );

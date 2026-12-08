@@ -5,7 +5,9 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import type { EdgeInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Button } from "../../common/components/Button";
+import { BASIC_BUTTON } from "../../common/lib/basicButton";
 import { KakaoMapView } from "../../map/components/KakaoMapView";
+import { BASIC_MAP } from "../../map/enums/basicMap";
 import { MapBackButton } from "../components/MapBackButton";
 import { MissingDestination } from "../components/MissingDestination";
 import { RouteComparisonSheet } from "../components/RouteComparisonSheet";
@@ -73,7 +75,7 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
     return (
       <MissingDestination
         action={
-          <Button
+          <Button {...BASIC_BUTTON}
             label={RouteComparisonLabel.SEARCH_DESTINATION}
             onPress={(): void => void comparisonNavigation.searchDestination()}
           />
@@ -85,6 +87,7 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
   return (
     <View style={styles.root}>
       <KakaoMapView
+        {...BASIC_MAP}
         center={mapCenter}
         level={ROUTE_COMPARISON_MAP_LEVEL}
         markers={mapMarkers}

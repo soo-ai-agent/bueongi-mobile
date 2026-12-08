@@ -3,6 +3,7 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { CarriedOrigin, NativeDestination, UserLocation } from "../../common/types/types";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { PlaceSearchMode } from "../../common/enums/navigation";
+import { NO_DESTINATION } from "../../common/lib/destinationSelection";
 import { makeGpsOrigin } from "../lib/gpsOrigin";
 
 export interface HomeDestinations {
@@ -32,7 +33,7 @@ export function useHomeDestinations(userLocation: UserLocation): HomeDestination
   };
 
   const openHomeRegistration = (): void => {
-    navigation.navigate("HomeSetup", {});
+    navigation.navigate("HomeSetup", { place: NO_DESTINATION });
   };
 
   const openLegal = (): void => {

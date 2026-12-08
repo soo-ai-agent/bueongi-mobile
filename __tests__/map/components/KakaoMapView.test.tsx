@@ -2,6 +2,7 @@ import { createElement } from "react";
 import type { ForwardedRef, ForwardRefExoticComponent, RefAttributes } from "react";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { KakaoMapView } from "../../../src/map/components/KakaoMapView";
+import { BASIC_MAP } from "../../../src/map/enums/basicMap";
 import { MapMarkerType } from "../../../src/common/enums/map";
 import { makePositionMarker } from "../../../src/common/lib/mapMarker";
 import type { MapMarker } from "../../../src/common/types/map";
@@ -44,6 +45,7 @@ function renderMap(extraProps: Record<string, unknown> = {}): ReactTestRenderer 
   act(() => {
     tree = create(
       createElement(KakaoMapView, {
+        ...BASIC_MAP,
         center: DESTINATION,
         level: 2,
         markers: [makePositionMarker(MapMarkerType.END, DESTINATION)],
@@ -101,6 +103,7 @@ describe("KakaoMapView (지도 payload 전달)", () => {
 
     act(() => {
       tree.update(createElement(KakaoMapView, {
+        ...BASIC_MAP,
         center: DESTINATION, level: 2, markers, style: {}, deviceDirection: 90
       }));
     });
@@ -117,6 +120,7 @@ describe("KakaoMapView (지도 payload 전달)", () => {
 
     act(() => {
       tree.update(createElement(KakaoMapView, {
+        ...BASIC_MAP,
         center: DESTINATION, level: 2, markers, style: {}, deviceDirection: 90
       }));
     });

@@ -1,5 +1,5 @@
 import type { PlaceSearchMode } from "../enums/navigation";
-import type { CarriedOrigin, LatLng, NativeDestination, RouteOption } from "./types";
+import type { CarriedOrigin, DestinationSelection, LatLng, NativeDestination, RouteOption } from "./types";
 
 export interface SelectedRouteParams {
   route: RouteOption;
@@ -13,7 +13,7 @@ export type PlaceSearchParams =
   | { mode: PlaceSearchMode.HOME };
 
 export interface HomeSetupParams {
-  place?: NativeDestination;
+  place: DestinationSelection;
 }
 
 export interface ArrivalStats {

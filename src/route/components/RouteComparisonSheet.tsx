@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import { Text, View, type ViewStyle } from "react-native";
 import { Button } from "../../common/components/Button";
+import { BASIC_BUTTON } from "../../common/lib/basicButton";
 import { Icon } from "../../common/components/Icon";
 import { OwlSprite } from "../../common/components/OwlSprite";
 import { ButtonVariant } from "../../common/enums/button";
@@ -81,12 +82,17 @@ export function RouteComparisonSheet({
             {sheet.errorMessage !== "" ? <Text style={styles.errorText}>{sheet.errorMessage}</Text> : <></>}
           </View>
           <View style={styles.buttons}>
-            <Button
+            <Button {...BASIC_BUTTON}
               label={requestLabel}
               onPress={(): void => void requestOrigin()}
               disabled={sheet.isLocating}
             />
-            <Button label={RouteComparisonLabel.PICK_ORIGIN} variant={ButtonVariant.TEXT} onPress={pickOrigin} />
+            <Button
+              {...BASIC_BUTTON}
+              label={RouteComparisonLabel.PICK_ORIGIN}
+              variant={ButtonVariant.TEXT}
+              onPress={pickOrigin}
+            />
           </View>
         </>
       );
@@ -113,9 +119,9 @@ export function RouteComparisonSheet({
             <Text style={styles.description}>{sheet.message}</Text>
           </View>
           <View style={styles.buttons}>
-            <Button label={RouteComparisonLabel.SEARCH_AGAIN} onPress={changeDestination} />
+            <Button {...BASIC_BUTTON} label={RouteComparisonLabel.SEARCH_AGAIN} onPress={changeDestination} />
             {sheet.canRetry ? (
-              <Button
+              <Button {...BASIC_BUTTON}
                 label={RouteComparisonLabel.SEARCH_BY_MAIN_ROAD}
                 variant={ButtonVariant.SECONDARY}
                 onPress={searchByMainRoad}
@@ -153,7 +159,7 @@ export function RouteComparisonSheet({
             {cards}
           </View>
           {previewRoute.hasRoute ? (
-            <Button
+            <Button {...BASIC_BUTTON}
               label={getStartLabel(previewRoute.route.type)}
               onPress={(): void => void startRoute(previewRoute.route)}
             />

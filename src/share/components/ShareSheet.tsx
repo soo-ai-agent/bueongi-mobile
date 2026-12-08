@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { EdgeInsets } from "react-native-safe-area-context";
 import { BottomSheet } from "../../common/components/BottomSheet";
 import { Button } from "../../common/components/Button";
+import { BASIC_BUTTON } from "../../common/lib/basicButton";
 import { Icon } from "../../common/components/Icon";
 import { ButtonVariant } from "../../common/enums/button";
 import { IconName } from "../../common/enums/icon";
@@ -95,8 +96,8 @@ export function ShareSheet({ visible, shareUrl, onSend, onLater }: Props): React
               </View>
             </View>
             <View style={styles.actions}>
-              <Button label={ShareSheetLabel.SEND} onPress={onSend} disabled={isLinkPreparing} />
-              <Button label={ShareSheetLabel.LATER} variant={ButtonVariant.TEXT} onPress={onLater} />
+              <Button {...BASIC_BUTTON} label={ShareSheetLabel.SEND} onPress={onSend} disabled={isLinkPreparing} />
+              <Button {...BASIC_BUTTON} label={ShareSheetLabel.LATER} variant={ButtonVariant.TEXT} onPress={onLater} />
             </View>
           </BottomSheet>
           <View style={[styles.bottomInset, { height: insets.bottom }]} />

@@ -1,5 +1,6 @@
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { Button } from "../../../src/common/components/Button";
+import { BASIC_BUTTON } from "../../../src/common/lib/basicButton";
 import { ConfirmSheet } from "../../../src/common/components/ConfirmSheet";
 import { ButtonVariant } from "../../../src/common/enums/button";
 import { IconName } from "../../../src/common/enums/icon";
@@ -20,6 +21,7 @@ describe("ConfirmSheet", () => {
           secondaryText="취소"
           onPrimary={onPrimary}
           onSecondary={onSecondary}
+          onDismiss={onSecondary}
           primaryVariant={ButtonVariant.DANGER}
         />
       );
@@ -36,7 +38,7 @@ describe("Button", () => {
     let renderer: ReactTestRenderer | undefined;
 
     act(() => {
-      renderer = create(<Button label="공유" icon={IconName.SHARE} onPress={jest.fn()} disabled />);
+      renderer = create(<Button {...BASIC_BUTTON} label="공유" icon={IconName.SHARE} onPress={jest.fn()} disabled />);
     });
 
     expect(renderer?.root.findByProps({ accessibilityLabel: "공유" }).props.accessibilityState).toEqual({

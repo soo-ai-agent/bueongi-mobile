@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 import { Pressable, Text, View } from "react-native";
 import type { PressableStateCallbackType, TextStyle, ViewStyle } from "react-native";
 import { Button } from "../../common/components/Button";
+import { BASIC_BUTTON } from "../../common/lib/basicButton";
 import { Icon } from "../../common/components/Icon";
 import { ButtonVariant } from "../../common/enums/button";
 import { IconName } from "../../common/enums/icon";
@@ -80,7 +81,7 @@ function getShareButton(shareNotice: ShareNotice, isShared: boolean, onShare: ()
       />
     );
   }
-  return <Button label={shareNotice.shareLabel} onPress={onShare} />;
+  return <Button {...BASIC_BUTTON} label={shareNotice.shareLabel} onPress={onShare} />;
 }
 
 function getNoticeTextStyle(isShared: boolean): TextStyle {
@@ -113,8 +114,13 @@ export function NavigationSheet({
             <Text style={styles.nearBody}>{ArrivalConfirmMessages.NEAR_BODY}</Text>
           </View>
           <View style={styles.actions}>
-            <Button label={ArrivalConfirmMessages.NEAR_CONFIRM} onPress={onConfirmArrival} />
-            <Button label={ArrivalConfirmMessages.NEAR_CANCEL} variant={ButtonVariant.SECONDARY} onPress={onNotYet} />
+            <Button {...BASIC_BUTTON} label={ArrivalConfirmMessages.NEAR_CONFIRM} onPress={onConfirmArrival} />
+            <Button
+              {...BASIC_BUTTON}
+              label={ArrivalConfirmMessages.NEAR_CANCEL}
+              variant={ButtonVariant.SECONDARY}
+              onPress={onNotYet}
+            />
           </View>
         </View>
       );

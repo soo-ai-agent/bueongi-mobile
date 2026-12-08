@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 import { Image, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "../../common/components/Button";
+import { BASIC_BUTTON } from "../../common/lib/basicButton";
 import { Icon } from "../../common/components/Icon";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 import { colors } from "../../common/lib/theme";
@@ -36,7 +37,7 @@ export function AdTrackingScreen({ onDone }: { onDone: () => void }): ReactEleme
       <View style={styles.card}>{POINT_ROWS}</View>
       <Text style={styles.note}>{AdTrackingLabel.SETTINGS_NOTE}</Text>
       <View style={styles.footer}>
-        <Button label={AdTrackingLabel.CONTINUE} onPress={askTracking} />
+        <Button {...BASIC_BUTTON} label={AdTrackingLabel.CONTINUE} onPress={askTracking} />
       </View>
     </SafeAreaView>
   );

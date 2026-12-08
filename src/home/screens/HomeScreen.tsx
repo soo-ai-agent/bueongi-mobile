@@ -11,6 +11,7 @@ import { colors } from "../../common/lib/theme";
 import { getStyleWhen } from "../../common/lib/styleWhen";
 import type { NativeDestination, UserLocation } from "../../common/types/types";
 import { KakaoMapView } from "../../map/components/KakaoMapView";
+import { BASIC_MAP } from "../../map/enums/basicMap";
 import type { MapRoutePlace } from "../../map/types/map";
 import { useRecentDestinations } from "../../place/hooks/useRecentDestinations";
 import { useHomeAddress } from "../../place/hooks/useHomeAddress";
@@ -68,6 +69,7 @@ export function HomeScreen(): ReactElement {
   return (
     <View style={styles.root}>
       <KakaoMapView
+        {...BASIC_MAP}
         center={homeMap.center}
         level={HOME_MAP_LEVEL}
         markers={homeMap.markers}

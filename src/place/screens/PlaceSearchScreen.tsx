@@ -9,7 +9,9 @@ import { getStyleWhen } from "../../common/lib/styleWhen";
 import { colors } from "../../common/lib/theme";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { useUserLocation } from "../../common/hooks/useUserLocation";
-import type { CarriedOrigin, NativeDestination, RouteOrigin, UserLocation } from "../../common/types/types";
+import type {
+  CarriedOrigin, DestinationSelection, NativeDestination, RouteOrigin, UserLocation,
+} from "../../common/types/types";
 import { PlaceResults } from "../components/PlaceResults";
 import { PlaceSearchLabel } from "../enums/placeSearch";
 import { usePlaceKeyword, type PlaceKeyword } from "../hooks/usePlaceKeyword";
@@ -40,8 +42,10 @@ export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
       navigation.navigate("RouteComparison", { origin }, { merge: true, pop: true }),
     goToRouteComparison: (destination: NativeDestination, origin: CarriedOrigin) =>
       navigation.navigate("RouteComparison", { destination, origin }),
-    goToHomeSetup: (place: NativeDestination) =>
-      navigation.navigate("HomeSetup", { place }, { merge: true, pop: true }),
+    goToHomeSetup: (destination: NativeDestination) => {
+      const place: DestinationSelection = { isSelected: true, destination };
+      navigation.navigate("HomeSetup", { place }, { merge: true, pop: true });
+    },
   });
 
   return (

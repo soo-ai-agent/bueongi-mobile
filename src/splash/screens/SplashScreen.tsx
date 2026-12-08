@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import { Text, View } from "react-native";
 import { Button } from "../../common/components/Button";
+import { BASIC_BUTTON } from "../../common/lib/basicButton";
 import { OwlSprite } from "../../common/components/OwlSprite";
 import { StartupNotice } from "../components/StartupNotice";
 import { SplashLabel, StartupMessages } from "../enums/startup";
@@ -41,13 +42,13 @@ export function SplashScreen({ onReady }: { onReady: (shouldAskLocation: boolean
 
       {startup.isOutsideKorea ? (
         <StartupNotice title={StartupMessages.OUTSIDE_KOREA_TITLE} body={StartupMessages.OUTSIDE_KOREA_BODY}>
-          <Button label={StartupMessages.RETRY} onPress={checkStartup} />
+          <Button {...BASIC_BUTTON} label={StartupMessages.RETRY} onPress={checkStartup} />
         </StartupNotice>
       ) : <></>}
 
       {startup.isServerFailed ? (
         <StartupNotice title={StartupMessages.SERVER_FAILED_TITLE} body={StartupMessages.SERVER_FAILED_BODY}>
-          <Button label={StartupMessages.RETRY} onPress={checkStartup} />
+          <Button {...BASIC_BUTTON} label={StartupMessages.RETRY} onPress={checkStartup} />
         </StartupNotice>
       ) : <></>}
     </View>

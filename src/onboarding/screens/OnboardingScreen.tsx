@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 import { Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "../../common/components/Button";
+import { BASIC_BUTTON } from "../../common/lib/basicButton";
 import { IntroPhone } from "../components/IntroPhone";
 import { StepDots } from "../components/StepDots";
 import { OnboardingLabel } from "../enums/onboardingLabel";
@@ -35,9 +36,9 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }): Re
       </View>
 
       {isLastStep ? (
-        <Button label={OnboardingLabel.START} onPress={saveAndFinishOnboarding} />
+        <Button {...BASIC_BUTTON} label={OnboardingLabel.START} onPress={saveAndFinishOnboarding} />
       ) : (
-        <Button label={OnboardingLabel.NEXT} onPress={goNext} />
+        <Button {...BASIC_BUTTON} label={OnboardingLabel.NEXT} onPress={goNext} />
       )}
     </SafeAreaView>
   );

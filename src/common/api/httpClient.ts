@@ -41,7 +41,7 @@ function failWithApiError(error: AxiosError): Promise<never> {
   return Promise.reject(error);
 }
 
-export function makeHttpClient(config: AxiosRequestConfig = {}): AxiosInstance {
+export function makeHttpClient(config: AxiosRequestConfig): AxiosInstance {
   const instance: AxiosInstance = axios.create({
     baseURL: API_BASE_URL,
     timeout: REQUEST_TIMEOUT_MS,
@@ -53,29 +53,31 @@ export function makeHttpClient(config: AxiosRequestConfig = {}): AxiosInstance {
   return instance;
 }
 
-export const httpClient: AxiosInstance = makeHttpClient();
+export const NO_CONFIG: AxiosRequestConfig = {};
+
+export const httpClient: AxiosInstance = makeHttpClient(NO_CONFIG);
 
 export interface Api {
-  get<Response>(path: string, config?: AxiosRequestConfig): Promise<Response>;
-  post<Response>(path: string, body: object, config?: AxiosRequestConfig): Promise<Response>;
-  put<Response>(path: string, body: object, config?: AxiosRequestConfig): Promise<Response>;
-  delete<Response>(path: string, config?: AxiosRequestConfig): Promise<Response>;
+  get<Response>(path: string, config: AxiosRequestConfig): Promise<Response>;
+  post<Response>(path: string, body: object, config: AxiosRequestConfig): Promise<Response>;
+  put<Response>(path: string, body: object, config: AxiosRequestConfig): Promise<Response>;
+  delete<Response>(path: string, config: AxiosRequestConfig): Promise<Response>;
 }
 
 export const api: Api = {
-  async get<Response>(path: string, config: AxiosRequestConfig = {}): Promise<Response> {
+  async get<Response>(path: string, config: AxiosRequestConfig): Promise<Response> {
     const response: AxiosResponse<Response> = await httpClient.get<Response>(path, config);
     return response.data;
   },
-  async post<Response>(path: string, body: object, config: AxiosRequestConfig = {}): Promise<Response> {
+  async post<Response>(path: string, body: object, config: AxiosRequestConfig): Promise<Response> {
     const response: AxiosResponse<Response> = await httpClient.post<Response>(path, body, config);
     return response.data;
   },
-  async put<Response>(path: string, body: object, config: AxiosRequestConfig = {}): Promise<Response> {
+  async put<Response>(path: string, body: object, config: AxiosRequestConfig): Promise<Response> {
     const response: AxiosResponse<Response> = await httpClient.put<Response>(path, body, config);
     return response.data;
   },
-  async delete<Response>(path: string, config: AxiosRequestConfig = {}): Promise<Response> {
+  async delete<Response>(path: string, config: AxiosRequestConfig): Promise<Response> {
     const response: AxiosResponse<Response> = await httpClient.delete<Response>(path, config);
     return response.data;
   },
