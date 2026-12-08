@@ -17,7 +17,7 @@ export interface BackgroundShareDisclosure {
  *
  * @returns 고지 창 열림 여부와 묻기, 동의, 거절 함수
  */
-export function useBackgroundShareDisclosure(): BackgroundShareDisclosure {
+export function useShareDisclosure(): BackgroundShareDisclosure {
   const [isDisclosureOpen, setIsDisclosureOpen] = useState<boolean>(false);
   const hasAskedBackgroundRef: RefObject<boolean> = useRef<boolean>(false);
 

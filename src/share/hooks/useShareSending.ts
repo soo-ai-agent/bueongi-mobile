@@ -21,7 +21,7 @@ type ShareExpiredHandler = (dead: CreateShareResponse) => void;
  * @param onRejected 서버가 거절했을 때 부를 함수
  * @returns 화면에 보일 공유 상태
  */
-export function useShareLocationSending(
+export function useShareSending(
   link: ShareLinkState,
   livePosition: LatLng,
   remaining: ShareRemaining,

@@ -32,7 +32,7 @@ export interface RouteComparisonNavigation {
  * @param params 출발지, 목적지와 목적지 저장 함수
  * @returns 안내 시작, 목적지 검색과 변경, 출발지 선택 함수
  */
-export function useRouteComparisonNavigation(params: RouteComparisonNavigationParams): RouteComparisonNavigation {
+export function useComparisonNavigation(params: RouteComparisonNavigationParams): RouteComparisonNavigation {
   const { originState, destination, commitRecent, clearSelected }: RouteComparisonNavigationParams = params;
   const navigation: NativeStackNavigationProp<RootStackParamList> =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();

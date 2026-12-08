@@ -6,7 +6,7 @@ import { EntryStep } from "../enums/entryStep";
 import { useEntryFlow, type EntryFlow, type EntryFlowStart } from "../hooks/useEntryFlow";
 import { AdTrackingScreen } from "./AdTrackingScreen";
 import { ConsentScreen } from "./ConsentScreen";
-import { LocationPermissionScreen } from "./LocationPermissionScreen";
+import { PermissionScreen } from "./PermissionScreen";
 
 /**
  * 공식문서: 조건에 따라 등록하는 화면을 바꾸면 수동 navigate 없이 자동으로 넘어갑니다
@@ -30,7 +30,7 @@ export function EntryStack({ children, ...start }: Props): ReactElement {
       case EntryStep.LOCATION_PERMISSION:
         return (
           <Stack.Screen name="LocationPermission">
-            {() => <LocationPermissionScreen onDone={finishLocation} onLater={postponeLocation} />}
+            {() => <PermissionScreen onDone={finishLocation} onLater={postponeLocation} />}
           </Stack.Screen>
         );
       case EntryStep.CONSENT:

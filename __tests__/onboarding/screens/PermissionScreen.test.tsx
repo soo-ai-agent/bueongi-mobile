@@ -1,6 +1,6 @@
 import { act, create, type ReactTestInstance, type ReactTestRenderer } from "react-test-renderer";
 import { LocationPermissionLabel } from "../../../src/onboarding/enums/locationPermission";
-import { LocationPermissionScreen } from "../../../src/onboarding/screens/LocationPermissionScreen";
+import { PermissionScreen } from "../../../src/onboarding/screens/PermissionScreen";
 
 let mockPermissionCheck: Promise<{ canAskAgain: boolean }> = Promise.resolve({ canAskAgain: true });
 
@@ -11,10 +11,10 @@ jest.mock("expo-location", () => ({
 async function renderAllowButton(): Promise<ReactTestInstance> {
   let renderer: ReactTestRenderer | undefined;
   await act(async () => {
-    renderer = create(<LocationPermissionScreen onDone={() => undefined} onLater={() => undefined} />);
+    renderer = create(<PermissionScreen onDone={() => undefined} onLater={() => undefined} />);
   });
   if (renderer === undefined) {
-    throw new Error("LocationPermissionScreen 이 렌더링되지 않았다");
+    throw new Error("PermissionScreen 이 렌더링되지 않았다");
   }
   const allowButton: ReactTestInstance = renderer.root.findByProps({ label: LocationPermissionLabel.ALLOW });
   return allowButton.findAllByProps({ accessibilityRole: "button" })[0];

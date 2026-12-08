@@ -21,14 +21,14 @@ import type { LocationInfo } from "../../common/types/location";
 import type { RootStackParamList, SelectedRouteParams } from "../../common/types/navigationTypes";
 import type { LatLng } from "../../common/types/types";
 import { ShareSheet } from "../../share/components/ShareSheet";
-import { useBackgroundShareDisclosure } from "../../share/hooks/useBackgroundShareDisclosure";
-import type { BackgroundShareDisclosure } from "../../share/hooks/useBackgroundShareDisclosure";
-import { useBackgroundShareTracking } from "../../share/hooks/useBackgroundShareTracking";
+import { useShareDisclosure } from "../../share/hooks/useShareDisclosure";
+import type { BackgroundShareDisclosure } from "../../share/hooks/useShareDisclosure";
+import { useShareTracking } from "../../share/hooks/useShareTracking";
 import { useGuardianWatching } from "../../share/hooks/useGuardianWatching";
 import { useShareLink } from "../../share/hooks/useShareLink";
 import type { ShareLink } from "../../share/hooks/useShareLink";
-import { useShareLocationSending } from "../../share/hooks/useShareLocationSending";
-import { useShareRouteRegistration } from "../../share/hooks/useShareRouteRegistration";
+import { useShareSending } from "../../share/hooks/useShareSending";
+import { useRouteRegistration } from "../../share/hooks/useRouteRegistration";
 import { ShareDisclosureMessages } from "../../share/enums/share";
 import type { ShareStatus } from "../../share/enums/share";
 import type { CreateShareResponse, ShareRoute } from "../../share/types/share";
@@ -44,7 +44,7 @@ import { useConfirmOpen } from "../hooks/useConfirmOpen";
 import type { ConfirmOpen } from "../hooks/useConfirmOpen";
 import { useElapsedWhile } from "../hooks/useElapsedWhile";
 import { useEndOnce } from "../hooks/useEndOnce";
-import { useInterstitialPreload } from "../hooks/useInterstitialPreload";
+import { useAdPreload } from "../hooks/useAdPreload";
 import type { EndOnce } from "../hooks/useEndOnce";
 import { useNavigationExit } from "../hooks/useNavigationExit";
 import type { NavigationExit } from "../hooks/useNavigationExit";
@@ -130,17 +130,17 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
   const {
     link, isShareActive, shareUrl, renewAfterExpiry, stopAfterRejection, endShare
   }: ShareLink = useShareLink(initialEtaMinutes);
-  const shareStatus: ShareStatus = useShareLocationSending(
+  const shareStatus: ShareStatus = useShareSending(
     link, livePosition, shareRemainingOf(remaining),
     (dead: CreateShareResponse) => void renewAfterExpiry(dead), stopAfterRejection,
   );
   const isGuardianWatching: boolean = useGuardianWatching(link);
   const {
     isDisclosureOpen, askBackgroundSharing, acceptBackgroundSharing, declineBackgroundSharing
-  }: BackgroundShareDisclosure = useBackgroundShareDisclosure();
-  useBackgroundShareTracking(isShareActive);
+  }: BackgroundShareDisclosure = useShareDisclosure();
+  useShareTracking(isShareActive);
   const shareRoute: ShareRoute = useShareRoute(destination, routeOption, safetySpotMarkers, routeTotal);
-  useShareRouteRegistration(link, shareRoute);
+  useRouteRegistration(link, shareRoute);
   const shareSheet: ConfirmOpen = useConfirmOpen();
   const sentLink: ConfirmOpen = useConfirmOpen();
   const sendLink = async (): Promise<void> => {
@@ -182,7 +182,7 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
 
   useKeepScreenAwake();
   const exitConfirm: ConfirmOpen = useConfirmOpen();
-  useInterstitialPreload();
+  useAdPreload();
   useBackPress(exitConfirm.open);
   const { exit }: NavigationExit = useNavigationExit(
     endOnce, () => navigation.reset({ index: 0, routes: [{ name: "Home" }] }),

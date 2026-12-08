@@ -7,7 +7,7 @@ import { startBackgroundShare, stopBackgroundShare } from "../api/backgroundShar
  *
  * @param isShareActive 공유가 활성인지
  */
-export function useBackgroundShareTracking(isShareActive: boolean): void {
+export function useShareTracking(isShareActive: boolean): void {
   useEffect(() => {
     if (!isShareActive) {
       return;

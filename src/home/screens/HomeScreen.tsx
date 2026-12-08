@@ -14,14 +14,14 @@ import type { MapRoutePlace } from "../../map/types/map";
 import { useRecentDestinations } from "../../place/hooks/useRecentDestinations";
 import { useHomeAddress } from "../../place/hooks/useHomeAddress";
 import type { HomeAddress, RecentPlace } from "../../place/types/place";
-import { HomeLocationOffCard } from "../components/HomeLocationOffCard";
+import { LocationOffCard } from "../components/LocationOffCard";
 import { HomeSheet } from "../components/HomeSheet";
 import { HomeSearchLabel } from "../enums/homeSearch";
 import { HOME_MAP_LEVEL } from "../enums/homeMap";
 import { useDoubleBackExit } from "../hooks/useDoubleBackExit";
 import { useHomeDestinations, type HomeDestinations } from "../hooks/useHomeDestinations";
 import { useHomeMap } from "../hooks/useHomeMap";
-import { useLocationFailureNotice } from "../hooks/useLocationFailureNotice";
+import { useLocationNotice } from "../hooks/useLocationNotice";
 import { homeInsetsOf, type HomeInsets } from "../services/homeInsets";
 import { isLocationPermissionOff, locationFailureOf, openAppSettings, type HomeMap } from "../services/homeMap";
 import { homeRecentsOf, homeShortcutOf, openHomeDestination, openHomeShortcut } from "../services/homeShortcut";
@@ -36,7 +36,7 @@ export function HomeScreen(): ReactElement {
   const userLocation: UserLocation = useUserLocation();
   const homeMap: HomeMap = useHomeMap(userLocation);
   const isPermissionOff: boolean = isLocationPermissionOff(userLocation);
-  useLocationFailureNotice(homeMap.isLocated || isPermissionOff, locationFailureOf(userLocation));
+  useLocationNotice(homeMap.isLocated || isPermissionOff, locationFailureOf(userLocation));
   const deviceDirection: number = useDeviceDirection();
 
   const destinations: HomeDestinations = useHomeDestinations(userLocation);
@@ -79,7 +79,7 @@ export function HomeScreen(): ReactElement {
           {SEARCH_ICON}
           <Text style={styles.searchTriggerText}>{HomeSearchLabel.PLACEHOLDER}</Text>
         </Pressable>
-        {isPermissionOff ? <HomeLocationOffCard onOpenSettings={openAppSettings} /> : null}
+        {isPermissionOff ? <LocationOffCard onOpenSettings={openAppSettings} /> : null}
       </SafeAreaView>
 
       <View style={[styles.dock, { bottom: insets.dockBottom }]} onLayout={measureDock}>

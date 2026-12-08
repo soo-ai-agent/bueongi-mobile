@@ -1,9 +1,9 @@
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { AppState, type AppStateEvent, type AppStateStatus } from "react-native";
 import { ShareDisclosureResultMessages } from "../../../src/share/enums/share";
-import { useBackgroundShareDisclosure } from "../../../src/share/hooks/useBackgroundShareDisclosure";
-import type { BackgroundShareDisclosure } from "../../../src/share/hooks/useBackgroundShareDisclosure";
-import { useBackgroundShareTracking } from "../../../src/share/hooks/useBackgroundShareTracking";
+import { useShareDisclosure } from "../../../src/share/hooks/useShareDisclosure";
+import type { BackgroundShareDisclosure } from "../../../src/share/hooks/useShareDisclosure";
+import { useShareTracking } from "../../../src/share/hooks/useShareTracking";
 
 let mockCalls: string[] = [];
 let mockIsGranted: boolean = false;
@@ -38,8 +38,8 @@ let changeAppState: (state: AppStateStatus) => void = () => undefined;
 let sharing: BackgroundShareDisclosure;
 
 function Host(): null {
-  sharing = useBackgroundShareDisclosure();
-  useBackgroundShareTracking(true);
+  sharing = useShareDisclosure();
+  useShareTracking(true);
   return null;
 }
 

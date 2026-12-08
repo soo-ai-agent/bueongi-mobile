@@ -9,7 +9,7 @@ import type { ShareLinkState, ShareRoute } from "../types/share";
  * @param link 공유 링크 상태
  * @param route 등록할 경로
  */
-export function useShareRouteRegistration(link: ShareLinkState, route: ShareRoute): void {
+export function useRouteRegistration(link: ShareLinkState, route: ShareRoute): void {
   useEffect(() => {
     if (link.status !== ShareLinkStatus.ACTIVE) {
       return;

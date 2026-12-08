@@ -4,7 +4,7 @@ import { Icon } from "../../common/components/Icon";
 import { IconName } from "../../common/enums/icon";
 import { colors } from "../../common/lib/theme";
 import { HomeLocationOffLabel } from "../enums/homeSheet";
-import { LOCATION_OFF_ICON_SIZE, styles } from "./HomeLocationOffCard.styles";
+import { LOCATION_OFF_ICON_SIZE, styles } from "./LocationOffCard.styles";
 
 interface Props {
   onOpenSettings: () => void;
@@ -16,7 +16,7 @@ const LOCATION_OFF_ICON: ReactElement = (
   </View>
 );
 
-export function HomeLocationOffCard({ onOpenSettings }: Props): ReactElement {
+export function LocationOffCard({ onOpenSettings }: Props): ReactElement {
   return (
     <View style={styles.card} accessibilityRole="alert">
       <View style={styles.head}>

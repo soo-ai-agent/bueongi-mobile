@@ -1,6 +1,6 @@
 import type { EffectCallback } from "react";
 import { act, create } from "react-test-renderer";
-import { useLocationFailureNotice } from "../../../src/home/hooks/useLocationFailureNotice";
+import { useLocationNotice } from "../../../src/home/hooks/useLocationNotice";
 import { UserLocationStatus } from "../../../src/common/enums/location";
 import type { UserLocation } from "../../../src/common/types/types";
 import { locationFailureOf } from "../../../src/home/services/homeMap";
@@ -25,7 +25,7 @@ jest.mock("@react-navigation/native", () => ({
 }));
 
 function Host(): null {
-  useLocationFailureNotice(true, locationFailureOf(LOCATED_THEN_FAILED));
+  useLocationNotice(true, locationFailureOf(LOCATED_THEN_FAILED));
   return null;
 }
 

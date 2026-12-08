@@ -3,8 +3,8 @@ import { OriginSource, RouteType } from "../../../src/common/enums/route";
 import type { NativeDestination, RouteOption } from "../../../src/common/types/types";
 import { OriginStatus } from "../../../src/route/enums/origin";
 import {
-  useRouteComparisonNavigation, type RouteComparisonNavigation
-} from "../../../src/route/hooks/useRouteComparisonNavigation";
+  useComparisonNavigation, type RouteComparisonNavigation
+} from "../../../src/route/hooks/useComparisonNavigation";
 import type { OriginState } from "../../../src/route/types/origin";
 
 const mockNavigate: jest.Mock = jest.fn();
@@ -32,7 +32,7 @@ const commitRecent: jest.Mock<Promise<void>, []> = jest.fn(
 );
 
 function Host(): null {
-  comparisonNavigation = useRouteComparisonNavigation({
+  comparisonNavigation = useComparisonNavigation({
     originState: ORIGIN, destination: { isSelected: true, destination: HOME }, commitRecent,
     clearSelected: async (): Promise<void> => {},
   });

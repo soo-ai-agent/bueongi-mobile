@@ -10,8 +10,8 @@ import { ArrivalLabel } from "../enums/arrivalComplete";
 import { arrivalStatTextsOf } from "../services/arrivalStats";
 import type { ArrivalStatTexts } from "../services/arrivalStats";
 import { useArrivalComplete } from "../hooks/useArrivalComplete";
-import { useInterstitialPreload } from "../hooks/useInterstitialPreload";
-import { styles } from "./ArrivalCompleteScreen.styles";
+import { useAdPreload } from "../hooks/useAdPreload";
+import { styles } from "./ArrivalScreen.styles";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Arrived">;
 
@@ -22,10 +22,10 @@ const OWL_BADGE: ReactElement = (
   </View>
 );
 
-export function ArrivalCompleteScreen({ navigation, route }: Props): ReactElement {
+export function ArrivalScreen({ navigation, route }: Props): ReactElement {
   const stats: ArrivalStatTexts = arrivalStatTextsOf(route.params);
   const goHome = (): void => navigation.reset({ index: 0, routes: [{ name: "Home" }] });
-  useInterstitialPreload();
+  useAdPreload();
   const leave: () => void = useArrivalComplete(goHome);
 
   return (

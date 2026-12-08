@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
 import { HomeScreen } from "../home/screens/HomeScreen";
-import { ArrivalCompleteScreen } from "../route/screens/ArrivalCompleteScreen";
+import { ArrivalScreen } from "../route/screens/ArrivalScreen";
 import { HomeSetupScreen } from "../place/screens/HomeSetupScreen";
 import { PlaceSearchScreen } from "../place/screens/PlaceSearchScreen";
 import { RouteComparisonScreen } from "../route/screens/RouteComparisonScreen";
@@ -30,7 +30,7 @@ export function Router(): ReactElement {
       <Stack.Screen name="Home" component={HomeScreen} />
       <Stack.Screen name="Navigation" component={NavigationScreen} />
       <Stack.Screen name="AppLegal" component={AppLegalScreen} />
-      <Stack.Screen name="Arrived" component={ArrivalCompleteScreen} />
+      <Stack.Screen name="Arrived" component={ArrivalScreen} />
       <Stack.Screen name="HomeSetup" component={HomeSetupScreen} />
       <Stack.Screen name="PlaceSearch" component={PlaceSearchScreen} />
       <Stack.Screen name="RouteComparison" component={RouteComparisonScreen} />

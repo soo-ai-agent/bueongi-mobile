@@ -1,6 +1,6 @@
 import type { EffectCallback } from "react";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
-import { useLocationFailureNotice } from "../../../src/home/hooks/useLocationFailureNotice";
+import { useLocationNotice } from "../../../src/home/hooks/useLocationNotice";
 import { LocationResultMessages } from "../../../src/common/enums/messages";
 import { UserLocationStatus } from "../../../src/common/enums/location";
 import type { UserLocation } from "../../../src/common/types/types";
@@ -31,7 +31,7 @@ interface HostProps {
 }
 
 function Host({ userLocation }: HostProps): null {
-  useLocationFailureNotice(homeMapOf(userLocation).isLocated, locationFailureOf(userLocation));
+  useLocationNotice(homeMapOf(userLocation).isLocated, locationFailureOf(userLocation));
   return null;
 }
 

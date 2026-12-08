@@ -7,12 +7,12 @@
 길안내 중 공유가 켜져 있으면, 앱이 백그라운드로 가거나 화면이 꺼져도 보호자에게 위치가 **계속** 전달됩니다.
 
 - **동작**: 포그라운드에서는 5초 전송 루프(`src/share/services/shareLocationLoop.ts`)가 잔여 거리/시간을 포함해
-  보냅니다. 앱이 백그라운드로 가면 `useBackgroundShareTracking`의 `AppState` 게이트가 OS 백그라운드 위치
+  보냅니다. 앱이 백그라운드로 가면 `useShareTracking`의 `AppState` 게이트가 OS 백그라운드 위치
   태스크(`src/share/api/backgroundShareLocation.ts`)로 전환해 좌표만 전송합니다. 포그라운드로 돌아오면 태스크를
   멈춰 다시 루프에 맡깁니다(이중 전송 방지). 헤드리스 태스크라 활성 공유는 저장소(`loadActiveShare`)에서 읽습니다.
 - **묻는 순서**: 안내 화면의 "보호자에게 링크 보내기"가 링크 보내기 시트(`ShareSheet`)를 엽니다. 시트에서 링크를
   보낸 뒤에 한 번, 백그라운드 권한이 없을 때만 앱 안 고지 창(`ConfirmSheet`)을 띄웁니다. 동의하면 OS 권한을
-  요청하고, 거절하면 화면이 켜진 동안만 공유된다고 알립니다. 고지 상태는 `useBackgroundShareDisclosure`가
+  요청하고, 거절하면 화면이 켜진 동안만 공유된다고 알립니다. 고지 상태는 `useShareDisclosure`가
   갖습니다.
 - **필수 조건**: 백그라운드 위치는 **Expo Go에서 동작하지 않습니다**. 광고와 마찬가지로 dev/EAS 빌드가 필요합니다.
   iOS는 위치 권한을 **'항상 허용'**으로 받아야 하고(공유 시작 시 프롬프트), Android는 추적 중 **지속

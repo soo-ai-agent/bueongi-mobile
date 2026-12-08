@@ -9,7 +9,7 @@ import { colors } from "../../common/lib/theme";
 import { LocationPermissionLabel } from "../enums/locationPermission";
 import { useLocationPermission, type LocationPermission } from "../hooks/useLocationPermission";
 import { LOCATION_USES, type LocationUse } from "../lib/locationUses";
-import { HERO_ICON_SIZE, USE_ICON_SIZE, styles } from "./LocationPermissionScreen.styles";
+import { HERO_ICON_SIZE, USE_ICON_SIZE, styles } from "./PermissionScreen.styles";
 
 const HERO_ICON: ReactElement = <Icon name={IconName.NAVIGATE} size={HERO_ICON_SIZE} color={colors.primary} />;
 
@@ -34,7 +34,7 @@ interface Props {
   onLater: () => void;
 }
 
-export function LocationPermissionScreen({ onDone, onLater }: Props): ReactElement {
+export function PermissionScreen({ onDone, onLater }: Props): ReactElement {
   const { buttonLabel, isButtonDisabled, settingsHint, pressButton }: LocationPermission =
     useLocationPermission(onDone);
 

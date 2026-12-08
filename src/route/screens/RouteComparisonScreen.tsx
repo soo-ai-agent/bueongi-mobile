@@ -19,8 +19,8 @@ import { destinationSelectionOf } from "../../common/lib/destinationSelection";
 import type { SelectedDestination } from "../../place/hooks/useSelectedDestination";
 import { useOriginRequest } from "../hooks/useOriginRequest";
 import type { OriginRequest } from "../hooks/useOriginRequest";
-import { useRouteComparisonNavigation } from "../hooks/useRouteComparisonNavigation";
-import type { RouteComparisonNavigation } from "../hooks/useRouteComparisonNavigation";
+import { useComparisonNavigation } from "../hooks/useComparisonNavigation";
+import type { RouteComparisonNavigation } from "../hooks/useComparisonNavigation";
 import { useRouteSearchBasis } from "../hooks/useRouteSearchBasis";
 import type { RouteSearchBasisControl } from "../hooks/useRouteSearchBasis";
 import { useRoutePreview } from "../hooks/useRoutePreview";
@@ -66,7 +66,7 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
     [routeOptions, previewRoute],
   );
   const comparisonNavigation: RouteComparisonNavigation =
-    useRouteComparisonNavigation({ originState, destination, commitRecent, clearSelected });
+    useComparisonNavigation({ originState, destination, commitRecent, clearSelected });
 
   if (!destination.isSelected) {
     return (
