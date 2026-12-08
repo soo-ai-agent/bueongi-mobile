@@ -13,28 +13,28 @@ interface LocationTaskData {
   locations?: Location.LocationObject[];
 }
 
-function canShareNeverBeSentAgain(share: CreateShareResponse, sendError: unknown): boolean {
+function isShareDead(share: CreateShareResponse, sendError: unknown): boolean {
   if (sendError instanceof ShareRejectedError) {
     return true;
   }
   return sendError instanceof ShareExpiredError && isShareExpired(share);
 }
 
-async function forgetShareAndStopTracking(): Promise<void> {
+async function forgetShare(): Promise<void> {
   await clearActiveShare();
-  await stopBackgroundShareLocation();
+  await stopBackgroundShare();
 }
 
-async function sendLatestLocationToActiveShare(latest: Location.LocationObject): Promise<void> {
+async function sendLatestLocation(latest: Location.LocationObject): Promise<void> {
   const stored: ActiveShareLoad = await loadActiveShare();
   switch (stored.status) {
     case ActiveShareStatus.UNREADABLE:
       return;
     case ActiveShareStatus.NONE:
-      await stopBackgroundShareLocation();
+      await stopBackgroundShare();
       return;
     case ActiveShareStatus.EXPIRED:
-      await forgetShareAndStopTracking();
+      await forgetShare();
       return;
     case ActiveShareStatus.ACTIVE:
       break;
@@ -46,14 +46,14 @@ async function sendLatestLocationToActiveShare(latest: Location.LocationObject):
       stored.share.ownerSecret,
     );
   } catch (sendError) {
-    if (canShareNeverBeSentAgain(stored.share, sendError)) {
-      await forgetShareAndStopTracking();
+    if (isShareDead(stored.share, sendError)) {
+      await forgetShare();
     }
     throw sendError;
   }
 }
 
-export function defineBackgroundShareLocationTask(): void {
+export function defineBackgroundTask(): void {
   TaskManager.defineTask<LocationTaskData>(
     BACKGROUND_SHARE_LOCATION_TASK,
     async ({ data, error }: TaskManager.TaskManagerTaskBody<LocationTaskData>) => {
@@ -64,11 +64,11 @@ export function defineBackgroundShareLocationTask(): void {
       if (locations.length === 0) {
         return;
       }
-      await sendLatestLocationToActiveShare(locations[locations.length - 1]);
+      await sendLatestLocation(locations[locations.length - 1]);
     },
   );
 }
-export async function requestBackgroundShareLocationPermission(): Promise<boolean> {
+export async function requestBackgroundPermission(): Promise<boolean> {
   try {
     const isForegroundGranted: boolean =
       (await Location.getForegroundPermissionsAsync()).status ===
@@ -84,7 +84,7 @@ export async function requestBackgroundShareLocationPermission(): Promise<boolea
     return false;
   }
 }
-export async function startBackgroundShareLocation(): Promise<boolean> {
+export async function startBackgroundShare(): Promise<boolean> {
   try {
     const isBackgroundGranted: boolean =
       (await Location.getBackgroundPermissionsAsync()).status === Location.PermissionStatus.GRANTED;
@@ -113,7 +113,7 @@ export async function startBackgroundShareLocation(): Promise<boolean> {
     return false;
   }
 }
-export async function stopBackgroundShareLocation(): Promise<void> {
+export async function stopBackgroundShare(): Promise<void> {
   try {
     const hasStarted: boolean = await Location.hasStartedLocationUpdatesAsync(
       BACKGROUND_SHARE_LOCATION_TASK,

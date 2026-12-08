@@ -3,7 +3,7 @@ import { MapMarkerType } from "../../../src/common/enums/map";
 import type { LatLng } from "../../../src/common/types/types";
 import { LocationResultMessages } from "../../../src/common/enums/messages";
 import {
-  homeMapOf, isLocationPermissionOff, locationFailureMessageOf, type HomeMap
+  homeMapOf, isLocationPermissionOff, locationFailureOf, type HomeMap
 } from "../../../src/home/services/homeMap";
 import { DEFAULT_MAP_CENTER } from "../../../src/map/enums/map";
 
@@ -35,7 +35,7 @@ describe("위치 권한이 꺼졌을 때", () => {
     };
 
     expect(isLocationPermissionOff(denied)).toBe(true);
-    expect(locationFailureMessageOf(denied)).toBe("");
+    expect(locationFailureOf(denied)).toBe("");
   });
 
   it("다른 이유로 못 받으면 꺼짐이 아니고 그 이유를 알린다", () => {
@@ -44,6 +44,6 @@ describe("위치 권한이 꺼졌을 때", () => {
     };
 
     expect(isLocationPermissionOff(failed)).toBe(false);
-    expect(locationFailureMessageOf(failed)).toBe("gps off");
+    expect(locationFailureOf(failed)).toBe("gps off");
   });
 });

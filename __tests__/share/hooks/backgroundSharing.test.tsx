@@ -10,17 +10,17 @@ let mockIsGranted: boolean = false;
 let mockPendingStart: Promise<void> = Promise.resolve();
 
 jest.mock("../../../src/share/api/backgroundShareLocation", () => ({
-  requestBackgroundShareLocationPermission: (): Promise<boolean> => {
+  requestBackgroundPermission: (): Promise<boolean> => {
     mockCalls.push("request");
     return Promise.resolve(true);
   },
-  startBackgroundShareLocation: async (): Promise<boolean> => {
+  startBackgroundShare: async (): Promise<boolean> => {
     mockCalls.push("start");
     await mockPendingStart;
     mockCalls.push("started");
     return true;
   },
-  stopBackgroundShareLocation: (): Promise<void> => {
+  stopBackgroundShare: (): Promise<void> => {
     mockCalls.push("stop");
     return Promise.resolve();
   },

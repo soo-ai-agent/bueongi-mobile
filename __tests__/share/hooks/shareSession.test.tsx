@@ -83,8 +83,8 @@ jest.mock("../../../src/share/api/shareStorage", () => ({
   clearActiveShare: () => Promise.resolve(true),
 }));
 jest.mock("../../../src/share/api/backgroundShareLocation", () => ({
-  startBackgroundShareLocation: () => Promise.resolve(true),
-  stopBackgroundShareLocation: () => Promise.resolve(),
+  startBackgroundShare: () => Promise.resolve(true),
+  stopBackgroundShare: () => Promise.resolve(),
 }));
 jest.mock("../../../src/share/services/backgroundShareDisclosure", () => ({
   isBackgroundShareGranted: () => {

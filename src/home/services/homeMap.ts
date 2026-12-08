@@ -23,7 +23,7 @@ export function openAppSettings(): void {
   void Linking.openSettings();
 }
 
-export function locationFailureMessageOf(userLocation: UserLocation): string {
+export function locationFailureOf(userLocation: UserLocation): string {
   if (isLocationPermissionOff(userLocation)) {
     return "";
   }

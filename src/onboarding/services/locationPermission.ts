@@ -19,7 +19,7 @@ function statusOf(permission: Location.LocationPermissionResponse): LocationPerm
   return LocationPermissionStatus.NEEDS_SETTINGS;
 }
 
-export async function readLocationPermissionStatus(): Promise<LocationPermissionStatus> {
+export async function readPermissionStatus(): Promise<LocationPermissionStatus> {
   try {
     return statusOf(await Location.getForegroundPermissionsAsync());
   } catch {
@@ -39,7 +39,7 @@ export function openLocationSettings(): void {
   void Linking.openSettings();
 }
 
-export function locationPermissionViewOf(status: LocationPermissionStatus): LocationPermissionView {
+export function permissionViewOf(status: LocationPermissionStatus): LocationPermissionView {
   switch (status) {
     case LocationPermissionStatus.CHECKING:
     case LocationPermissionStatus.GRANTED:

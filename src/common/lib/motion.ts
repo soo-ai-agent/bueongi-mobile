@@ -13,7 +13,7 @@ interface SpeedInput {
   elapsedSeconds: number;
 }
 
-export function pickSpeedMetersPerSecond(input: SpeedInput): number {
+export function pickSpeed(input: SpeedInput): number {
   if (input.reportedMetersPerSecond > ANDROID_UNKNOWN_SPEED) {
     return input.reportedMetersPerSecond;
   }

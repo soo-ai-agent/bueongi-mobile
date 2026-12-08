@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 import { clearActiveShare } from "../api/shareStorage";
 import { ShareIssueStatus, ShareLinkStatus } from "../enums/share";
-import { endShareOrLeaveItToServerExpiry } from "../services/shareEnd";
+import { endShareSafely } from "../services/shareEnd";
 import { reissueLostShare, startShare, type ShareIssue } from "../services/shareIssue";
 import { isShareActive, shareUrlOf } from "../lib/shareStatus";
 import type { CreateShareResponse, ShareLinkState } from "../types/share";
@@ -87,7 +87,7 @@ export function useShareLink(etaMinutes: number): ShareLink {
     isStoppedRef.current = true;
     const currentLink: ShareLinkState = linkRef.current;
     if (currentLink.status === ShareLinkStatus.ACTIVE) {
-      void endShareOrLeaveItToServerExpiry(currentLink.share);
+      void endShareSafely(currentLink.share);
     }
     void clearActiveShare();
   }, []);

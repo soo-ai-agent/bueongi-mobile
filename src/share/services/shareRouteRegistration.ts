@@ -11,7 +11,7 @@ function isRetryPointless(error: unknown): boolean {
   return error instanceof ShareExpiredError || error instanceof ShareRejectedError;
 }
 
-export function registerShareRouteUntilSaved(share: CreateShareResponse, route: ShareRoute): ShareRouteRegistration {
+export function registerShareRoute(share: CreateShareResponse, route: ShareRoute): ShareRouteRegistration {
   let isStopped: boolean = false;
   let retryTimer: ReturnType<typeof setTimeout> | undefined;
 

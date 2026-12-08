@@ -23,7 +23,7 @@ import { useHomeDestinations, type HomeDestinations } from "../hooks/useHomeDest
 import { useHomeMap } from "../hooks/useHomeMap";
 import { useLocationFailureNotice } from "../hooks/useLocationFailureNotice";
 import { homeInsetsOf, type HomeInsets } from "../services/homeInsets";
-import { isLocationPermissionOff, locationFailureMessageOf, openAppSettings, type HomeMap } from "../services/homeMap";
+import { isLocationPermissionOff, locationFailureOf, openAppSettings, type HomeMap } from "../services/homeMap";
 import { homeRecentsOf, homeShortcutOf, openHomeDestination, openHomeShortcut } from "../services/homeShortcut";
 import type { HomeShortcut } from "../services/homeShortcut";
 import { SEARCH_ICON_SIZE, styles } from "./HomeScreen.styles";
@@ -36,7 +36,7 @@ export function HomeScreen(): ReactElement {
   const userLocation: UserLocation = useUserLocation();
   const homeMap: HomeMap = useHomeMap(userLocation);
   const isPermissionOff: boolean = isLocationPermissionOff(userLocation);
-  useLocationFailureNotice(homeMap.isLocated || isPermissionOff, locationFailureMessageOf(userLocation));
+  useLocationFailureNotice(homeMap.isLocated || isPermissionOff, locationFailureOf(userLocation));
   const deviceDirection: number = useDeviceDirection();
 
   const destinations: HomeDestinations = useHomeDestinations(userLocation);

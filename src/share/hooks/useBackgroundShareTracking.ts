@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { AppState, type AppStateStatus, type NativeEventSubscription } from "react-native";
-import { startBackgroundShareLocation, stopBackgroundShareLocation } from "../api/backgroundShareLocation";
+import { startBackgroundShare, stopBackgroundShare } from "../api/backgroundShareLocation";
 
 /**
  * 공유 중 앱이 백그라운드로 가면 위치 전송을 켜고, 돌아오면 끕니다.
@@ -15,11 +15,11 @@ export function useBackgroundShareTracking(isShareActive: boolean): void {
     let lastTransition: Promise<void> = Promise.resolve();
     const startAfterLastTransition = (): void => {
       lastTransition = lastTransition.then(async (): Promise<void> => {
-        await startBackgroundShareLocation();
+        await startBackgroundShare();
       });
     };
     const stopAfterLastTransition = (): void => {
-      lastTransition = lastTransition.then(stopBackgroundShareLocation);
+      lastTransition = lastTransition.then(stopBackgroundShare);
     };
     const syncBackgroundTracking = (state: AppStateStatus): void => {
       if (state === "background") {

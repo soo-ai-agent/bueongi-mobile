@@ -1,5 +1,5 @@
 import {
-  findClosestPointOnPath,
+  findClosestPoint,
   remainingPath,
   walkedMetersOnPath,
   type ClosestPointOnPath,
@@ -25,12 +25,12 @@ function straightPath(points: number): LatLng[] {
   return path;
 }
 
-describe("findClosestPointOnPath", () => {
+describe("findClosestPoint", () => {
   it("fromIndex 이전 구간으로는 되돌아가지 않는다", () => {
     const path: LatLng[] = straightPath(10);
     const backwards: LatLng = path[1];
 
-    const closestPoint: ClosestPointOnPath | undefined = findClosestPointOnPath(path, backwards, 5);
+    const closestPoint: ClosestPointOnPath | undefined = findClosestPoint(path, backwards, 5);
 
     expect(closestPoint?.segmentIndex).toBeGreaterThanOrEqual(5);
   });
@@ -39,7 +39,7 @@ describe("findClosestPointOnPath", () => {
     const path: LatLng[] = straightPath(10);
     const farAhead: LatLng = path[8];
 
-    const closestPoint: ClosestPointOnPath | undefined = findClosestPointOnPath(path, farAhead, 0);
+    const closestPoint: ClosestPointOnPath | undefined = findClosestPoint(path, farAhead, 0);
 
     expect(closestPoint?.segmentIndex).toBeLessThanOrEqual(4);
   });
@@ -48,7 +48,7 @@ describe("findClosestPointOnPath", () => {
     const path: LatLng[] = straightPath(10);
     const onThirdSegment: LatLng = midOfSegmentAwayFromVertexTie(path, 3);
 
-    const closestPoint: ClosestPointOnPath | undefined = findClosestPointOnPath(path, onThirdSegment, 2);
+    const closestPoint: ClosestPointOnPath | undefined = findClosestPoint(path, onThirdSegment, 2);
 
     expect(closestPoint?.segmentIndex).toBe(3);
   });

@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { LocationObject } from "expo-location";
 import type { TaskManagerError, TaskManagerTaskExecutor } from "expo-task-manager";
-import { defineBackgroundShareLocationTask } from "../../../src/share/api/backgroundShareLocation";
+import { defineBackgroundTask } from "../../../src/share/api/backgroundShareLocation";
 import { ShareExpiredError, ShareRejectedError } from "../../../src/share/api/share";
 import { loadActiveShare, saveActiveShare } from "../../../src/share/api/shareStorage";
 import { ActiveShareStatus } from "../../../src/share/enums/share";
@@ -83,7 +83,7 @@ beforeEach(async () => {
   mockIsTracking = true;
   mockSentTokens = [];
   mockSendFailures = [];
-  defineBackgroundShareLocationTask();
+  defineBackgroundTask();
 });
 
 afterEach(() => {

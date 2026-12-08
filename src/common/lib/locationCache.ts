@@ -1,7 +1,7 @@
 import type { LastLocation, LocationHandler, LocationInfo } from "../types/location";
 import type { LatLng } from "../types/types";
 import { createListeners, type Listeners } from "./listeners";
-import { pickSpeedMetersPerSecond } from "./motion";
+import { pickSpeed } from "./motion";
 
 const MAX_AGE_MS: number = 600_000;
 const MS_PER_SECOND: number = 1_000;
@@ -39,7 +39,7 @@ export function updateLocation(
   location: LatLng, reported: LocationInfo = NO_INFO, now: number = Date.now()
 ): void {
   lastInfo = {
-    speed: pickSpeedMetersPerSecond({
+    speed: pickSpeed({
       reportedMetersPerSecond: reported.speed,
       previous: lastLocation,
       current: location,
@@ -55,14 +55,14 @@ export function updateLocation(
   listeners.each((listener: LocationHandler): void => listener.onFix(location, lastInfo));
 }
 
-export function setTemporaryLocation(location: LatLng, timestamp: number): void {
+export function setTemporary(location: LatLng, timestamp: number): void {
   if (!lastLocation) {
     updateLocation(location, NO_INFO, timestamp);
     isTemporary = true;
   }
 }
 
-export function replaceTemporaryLocation(location: LatLng, timestamp: number): void {
+export function replaceTemporary(location: LatLng, timestamp: number): void {
   if (!lastLocation || isTemporary) {
     updateLocation(location, NO_INFO, timestamp);
   }

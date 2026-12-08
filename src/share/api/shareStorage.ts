@@ -8,7 +8,7 @@ const NEVER_EXPIRES: string = "";
 
 type ShareStoredBeforeExpiresAt = Omit<CreateShareResponse, "expiresAt">;
 
-function isShareStoredBeforeExpiresAt(value: unknown): value is ShareStoredBeforeExpiresAt {
+function isOldShare(value: unknown): value is ShareStoredBeforeExpiresAt {
   return (
     typeof value === "object" && value !== null &&
     "token" in value && typeof value.token === "string" &&
@@ -31,7 +31,7 @@ function readStoredShare(raw: string): ActiveShareLoad {
   } catch {
     return { status: ActiveShareStatus.UNREADABLE };
   }
-  if (!isShareStoredBeforeExpiresAt(stored)) {
+  if (!isOldShare(stored)) {
     return { status: ActiveShareStatus.UNREADABLE };
   }
   const share: CreateShareResponse = {

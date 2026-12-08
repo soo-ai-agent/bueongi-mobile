@@ -19,7 +19,7 @@ async function hasServerAnsweredEnd(share: CreateShareResponse): Promise<boolean
   }
 }
 
-export async function endShareOrLeaveItToServerExpiry(share: CreateShareResponse): Promise<void> {
+export async function endShareSafely(share: CreateShareResponse): Promise<void> {
   for (let attempt: number = 1; attempt <= END_SHARE_MAX_ATTEMPTS; attempt += 1) {
     if (await hasServerAnsweredEnd(share)) {
       return;

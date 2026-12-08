@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { RefObject } from "react";
 import type { LatLng, NativeDestination, RouteOption } from "../../common/types/types";
-import { findClosestPointOnPath } from "../lib/pathGeometry";
+import { findClosestPoint } from "../lib/pathGeometry";
 import type { ClosestPointOnPath } from "../lib/pathGeometry";
 import { isOffRoute, pickRerouteRoute } from "../services/routeProgress";
 import { searchSafeRoutes } from "../services/safeRoutes";
@@ -87,7 +87,7 @@ export function useOffRouteReroute(params: OffRouteRerouteParams): OffRouteRerou
       return;
     }
 
-    const closestPoint: ClosestPointOnPath | undefined = findClosestPointOnPath(routePath, current, pathProgressIndex);
+    const closestPoint: ClosestPointOnPath | undefined = findClosestPoint(routePath, current, pathProgressIndex);
     if (!closestPoint) {
       return;
     }

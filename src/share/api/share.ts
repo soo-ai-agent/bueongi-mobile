@@ -28,7 +28,7 @@ export class ShareRejectedError extends Error {
   }
 }
 
-function isSameRequestRejectedOnRetry(status: number): boolean {
+function isRetryRejected(status: number): boolean {
   if (status === REQUEST_TIMEOUT_STATUS || status === TOO_MANY_REQUESTS_STATUS) {
     return false;
   }
@@ -42,7 +42,7 @@ async function postToShare(path: string, body: object): Promise<void> {
     if (error instanceof ApiError && error.status === NOT_FOUND_STATUS) {
       throw new ShareExpiredError();
     }
-    if (error instanceof ApiError && isSameRequestRejectedOnRetry(error.status)) {
+    if (error instanceof ApiError && isRetryRejected(error.status)) {
       throw new ShareRejectedError(error.message);
     }
     throw error;

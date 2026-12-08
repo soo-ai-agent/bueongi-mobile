@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import type { RefObject } from "react";
 import { notify } from "../../common/lib/notify";
-import { requestBackgroundShareLocationPermission } from "../api/backgroundShareLocation";
+import { requestBackgroundPermission } from "../api/backgroundShareLocation";
 import { ShareDisclosureResultMessages } from "../enums/share";
 import { isBackgroundShareGranted } from "../services/backgroundShareDisclosure";
 
@@ -32,7 +32,7 @@ export function useBackgroundShareDisclosure(): BackgroundShareDisclosure {
 
   const acceptBackgroundSharing: () => void = useCallback((): void => {
     setIsDisclosureOpen(false);
-    void requestBackgroundShareLocationPermission();
+    void requestBackgroundPermission();
   }, []);
 
   const declineBackgroundSharing: () => void = useCallback((): void => {

@@ -9,7 +9,7 @@ export interface ConfirmOptions {
   isDestructive: boolean;
 }
 
-function toastOrAlertWhereNoToast(title: NotifyTitle, message: string): void {
+function toastOrAlert(title: NotifyTitle, message: string): void {
   if (Platform.OS === "android") {
     ToastAndroid.show(message, ToastAndroid.LONG);
     return;
@@ -32,19 +32,19 @@ export interface Notify {
 
 export const notify: Notify = {
   info(message: string): void {
-    toastOrAlertWhereNoToast(NotifyTitle.INFO, message);
+    toastOrAlert(NotifyTitle.INFO, message);
   },
 
   locationError(message: string): void {
-    toastOrAlertWhereNoToast(NotifyTitle.LOCATION_ERROR, message);
+    toastOrAlert(NotifyTitle.LOCATION_ERROR, message);
   },
 
   locationPermission(message: string): void {
-    toastOrAlertWhereNoToast(NotifyTitle.LOCATION_PERMISSION, message);
+    toastOrAlert(NotifyTitle.LOCATION_PERMISSION, message);
   },
 
   sharePreparing(message: string): void {
-    toastOrAlertWhereNoToast(NotifyTitle.SHARE_PREPARING, message);
+    toastOrAlert(NotifyTitle.SHARE_PREPARING, message);
   },
 
   shareFailed(message: string): void {
@@ -56,7 +56,7 @@ export const notify: Notify = {
   },
 
   mapLoadFailed(message: string): void {
-    toastOrAlertWhereNoToast(NotifyTitle.MAP_LOAD_FAILED, message);
+    toastOrAlert(NotifyTitle.MAP_LOAD_FAILED, message);
   },
 
   bottomHint(message: string): void {

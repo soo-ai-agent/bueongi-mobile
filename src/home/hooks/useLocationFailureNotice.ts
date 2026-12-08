@@ -7,7 +7,7 @@ const NO_FIX_TIMEOUT_MS: number = 12_000;
 
 let hasNotifiedLocationFailureThisAppRun: boolean = false;
 
-function notifyLocationFailureOnce(message: string): void {
+function notifyFailureOnce(message: string): void {
   if (hasNotifiedLocationFailureThisAppRun) {
     return;
   }
@@ -24,7 +24,7 @@ function notifyLocationFailureOnce(message: string): void {
 export function useLocationFailureNotice(isLocated: boolean, failureMessage: string): void {
   useEffect(() => {
     if (failureMessage !== "") {
-      notifyLocationFailureOnce(failureMessage);
+      notifyFailureOnce(failureMessage);
     }
   }, [failureMessage]);
 
@@ -34,7 +34,7 @@ export function useLocationFailureNotice(isLocated: boolean, failureMessage: str
         return;
       }
       const watchdog: ReturnType<typeof setTimeout> = setTimeout(() => {
-        notifyLocationFailureOnce(LocationResultMessages.TRACKING_FAILED);
+        notifyFailureOnce(LocationResultMessages.TRACKING_FAILED);
       }, NO_FIX_TIMEOUT_MS);
       return () => clearTimeout(watchdog);
     }, [isLocated]),

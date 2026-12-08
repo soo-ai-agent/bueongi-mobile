@@ -34,7 +34,7 @@ interface MetersOffset {
   y: number;
 }
 
-export function findClosestPointOnPath(
+export function findClosestPoint(
   path: LatLng[],
   current: LatLng,
   fromIndex: number = 0,
@@ -42,10 +42,10 @@ export function findClosestPointOnPath(
   if (path.length === 0) {
     return undefined;
   }
-  return findClosestPointOnNonEmptyPath(path, current, fromIndex);
+  return closestPointOf(path, current, fromIndex);
 }
 
-function findClosestPointOnNonEmptyPath(path: LatLng[], current: LatLng, fromIndex: number): ClosestPointOnPath {
+function closestPointOf(path: LatLng[], current: LatLng, fromIndex: number): ClosestPointOnPath {
   const metersPerDegreeLng: number = METERS_PER_DEGREE_LAT * Math.cos(toRadians(current.lat));
   const toMetersFromCurrent = (point: LatLng): MetersOffset => ({
     x: (point.lng - current.lng) * metersPerDegreeLng,
@@ -100,7 +100,7 @@ export function remainingPath(path: LatLng[], current: LatLng, fromIndex: number
   if (path.length < 2) {
     return { points: path, segmentIndex: 0 };
   }
-  const closestPoint: ClosestPointOnPath = findClosestPointOnNonEmptyPath(path, current, fromIndex);
+  const closestPoint: ClosestPointOnPath = closestPointOf(path, current, fromIndex);
   const rest: LatLng[] = path.slice(closestPoint.segmentIndex + 1);
   const points: LatLng[] = [closestPoint.point, ...rest];
   return { points, segmentIndex: closestPoint.segmentIndex };
