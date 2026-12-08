@@ -25,13 +25,13 @@ export type AdBannerState = AdBannerEmpty | AdBannerAd;
  * @returns 배너 상태와, 광고일 때의 로드 결과 기록 함수
  */
 export function useAdBanner(): AdBannerState {
-  const loaded: AdMobLoad = getAdMob();
+  const admobLoad: AdMobLoad = getAdMob();
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
 
-  if (!loaded.isAvailable) {
+  if (!admobLoad.isAvailable) {
     return { status: __DEV__ ? AdBannerStatus.PLACEHOLDER : AdBannerStatus.HIDDEN };
   }
-  const admob: AdMobModule = loaded.admob;
+  const admob: AdMobModule = admobLoad.admob;
   const adUnitId: string = pickAdUnitId(ADMOB_BANNER_ID, admob.TestIds.BANNER);
   if (adUnitId === "") {
     return { status: AdBannerStatus.HIDDEN };

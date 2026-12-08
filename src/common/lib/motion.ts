@@ -17,10 +17,18 @@ export function pickSpeed(input: SpeedInput): number {
   if (input.reportedMetersPerSecond > ANDROID_UNKNOWN_SPEED) {
     return input.reportedMetersPerSecond;
   }
-  if (!input.previous || input.elapsedSeconds <= 0 || input.elapsedSeconds > MAX_GAP_SECONDS) {
+  if (!input.previous) {
     return 0;
   }
-  return metersBetween(input.previous, input.current) / input.elapsedSeconds;
+
+  const hasTimePassed: boolean = input.elapsedSeconds > 0;
+  const isGapTooLong: boolean = input.elapsedSeconds > MAX_GAP_SECONDS;
+  if (!hasTimePassed || isGapTooLong) {
+    return 0;
+  }
+
+  const movedMeters: number = metersBetween(input.previous, input.current);
+  return movedMeters / input.elapsedSeconds;
 }
 
 export function pickIsMoving(wasMoving: boolean, speedMetersPerSecond: number): boolean {

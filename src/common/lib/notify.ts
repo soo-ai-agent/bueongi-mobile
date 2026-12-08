@@ -17,6 +17,13 @@ function toastOrAlert(title: NotifyTitle, message: string): void {
   Alert.alert(title, message);
 }
 
+function confirmButtonStyle(isDestructive: boolean): AlertButton["style"] {
+  if (isDestructive) {
+    return "destructive";
+  }
+  return "default";
+}
+
 export interface Notify {
   info(message: string): void;
   locationError(message: string): void;
@@ -67,20 +74,28 @@ export const notify: Notify = {
 
   require(title: string, body: string, confirmText: string): Promise<void> {
     return new Promise((resolve: (value: void | PromiseLike<void>) => void) => {
-      Alert.alert(title, body, [{ text: confirmText, onPress: () => resolve() }], { cancelable: false });
+      const confirmButton: AlertButton = { text: confirmText, onPress: () => resolve() };
+      Alert.alert(title, body, [confirmButton], { cancelable: false });
     });
   },
 
   confirm(options: ConfirmOptions): Promise<boolean> {
-    let confirmStyle: AlertButton["style"] = "default";
-    if (options.isDestructive) {
-      confirmStyle = "destructive";
-    }
+    const confirmStyle: AlertButton["style"] = confirmButtonStyle(options.isDestructive);
     return new Promise((resolve: (value: boolean | PromiseLike<boolean>) => void) => {
-      Alert.alert(options.title, options.body, [
-        { text: options.cancelText, style: "cancel", onPress: () => resolve(false) },
-        { text: options.confirmText, style: confirmStyle, onPress: () => resolve(true) },
-      ], { cancelable: true, onDismiss: () => resolve(false) });
+      const cancelButton: AlertButton = {
+        text: options.cancelText,
+        style: "cancel",
+        onPress: () => resolve(false),
+      };
+      const confirmButton: AlertButton = {
+        text: options.confirmText,
+        style: confirmStyle,
+        onPress: () => resolve(true),
+      };
+      Alert.alert(options.title, options.body, [cancelButton, confirmButton], {
+        cancelable: true,
+        onDismiss: () => resolve(false),
+      });
     });
   },
 };

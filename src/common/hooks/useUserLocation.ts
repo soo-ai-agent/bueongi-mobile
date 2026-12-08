@@ -18,6 +18,19 @@ function lastUserLocation(): UserLocation {
   return { status: UserLocationStatus.LOCATED, position: last.position, isMoving: false, failureMessage: "" };
 }
 
+function locatedAt(previous: UserLocation, location: LatLng, info: LocationInfo): UserLocation {
+  const wasMoving: boolean = previous.status === UserLocationStatus.LOCATED && previous.isMoving;
+  const isMoving: boolean = pickIsMoving(wasMoving, info.speed);
+  return { status: UserLocationStatus.LOCATED, position: location, isMoving, failureMessage: "" };
+}
+
+function failedWith(previous: UserLocation, failureMessage: string): UserLocation {
+  if (previous.status === UserLocationStatus.LOCATED) {
+    return { ...previous, failureMessage };
+  }
+  return { status: UserLocationStatus.FAILED, failureMessage };
+}
+
 /**
  * 화면이 보이는 동안 사용자 위치를 구독합니다.
  *
@@ -29,24 +42,11 @@ export function useUserLocation(): UserLocation {
   const focusEffect: EffectCallback = useCallback(() => {
     const unwatchLocation: () => void = watchLocation({
       onFix: (location: LatLng, info: LocationInfo) => {
-        setUserLocation((previous: UserLocation) => {
-          const wasMoving: boolean = previous.status === UserLocationStatus.LOCATED && previous.isMoving;
-          return {
-            status: UserLocationStatus.LOCATED,
-            position: location,
-            isMoving: pickIsMoving(wasMoving, info.speed),
-            failureMessage: "",
-          };
-        });
+        setUserLocation((previous: UserLocation) => locatedAt(previous, location, info));
       },
       onError: (error: Error) => {
         const failureMessage: string = getOriginErrorMessage(error);
-        setUserLocation((previous: UserLocation) => {
-          if (previous.status === UserLocationStatus.LOCATED) {
-            return { ...previous, failureMessage };
-          }
-          return { status: UserLocationStatus.FAILED, failureMessage };
-        });
+        setUserLocation((previous: UserLocation) => failedWith(previous, failureMessage));
       },
     });
     const subscription: NativeEventSubscription = AppState.addEventListener("change", (state: AppStateStatus) => {

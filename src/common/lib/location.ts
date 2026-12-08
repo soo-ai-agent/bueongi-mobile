@@ -12,6 +12,7 @@ export class CurrentOriginError extends Error {
     this.code = code;
   }
 }
+
 export async function checkLocationPermission(): Promise<LocationPermissionCheck> {
   try {
     const permission: Location.LocationPermissionResponse = await Location.getForegroundPermissionsAsync();
@@ -32,7 +33,8 @@ export async function checkLocationPermission(): Promise<LocationPermissionCheck
 }
 
 export async function hasLocationPermission(): Promise<boolean> {
-  return (await checkLocationPermission()) === LocationPermissionCheck.GRANTED;
+  const check: LocationPermissionCheck = await checkLocationPermission();
+  return check === LocationPermissionCheck.GRANTED;
 }
 
 export async function assertLocationPermission(): Promise<void> {
@@ -62,6 +64,7 @@ export async function getCurrentOrigin(): Promise<LatLng> {
     throw new CurrentOriginError(OriginFailureCode.UNAVAILABLE, LocationResultMessages.ORIGIN_UNAVAILABLE);
   }
 }
+
 export function getOriginErrorMessage(error: Error): string {
   if (error instanceof CurrentOriginError) {
     return error.message;

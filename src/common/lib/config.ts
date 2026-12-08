@@ -16,15 +16,22 @@ function pickApiBaseUrl(): string {
   return url;
 }
 
+function pickByPlatform(iosValue: string | undefined, androidValue: string | undefined): string {
+  if (Platform.OS === "ios") {
+    return iosValue ?? "";
+  }
+  return androidValue ?? "";
+}
+
 export const API_BASE_URL: string = pickApiBaseUrl();
 export const WEB_APP_URL: string = process.env.EXPO_PUBLIC_WEB_APP_URL ?? "";
 export const KAKAO_JS_KEY: string = process.env.EXPO_PUBLIC_KAKAO_JS_KEY ?? "";
-export const ADMOB_INTERSTITIAL_ID: string = Platform.OS === "ios"
-  ? process.env.EXPO_PUBLIC_ADMOB_INTERSTITIAL_ID_IOS ?? ""
-  : process.env.EXPO_PUBLIC_ADMOB_INTERSTITIAL_ID_ANDROID ?? "";
-export const ADMOB_NATIVE_ID: string = Platform.OS === "ios"
-  ? process.env.EXPO_PUBLIC_ADMOB_NATIVE_ID_IOS ?? ""
-  : process.env.EXPO_PUBLIC_ADMOB_NATIVE_ID_ANDROID ?? "";
-export const ADMOB_BANNER_ID: string = Platform.OS === "ios"
-  ? process.env.EXPO_PUBLIC_ADMOB_BANNER_ID_IOS ?? ""
-  : process.env.EXPO_PUBLIC_ADMOB_BANNER_ID_ANDROID ?? "";
+export const ADMOB_INTERSTITIAL_ID: string = pickByPlatform(
+  process.env.EXPO_PUBLIC_ADMOB_INTERSTITIAL_ID_IOS, process.env.EXPO_PUBLIC_ADMOB_INTERSTITIAL_ID_ANDROID
+);
+export const ADMOB_NATIVE_ID: string = pickByPlatform(
+  process.env.EXPO_PUBLIC_ADMOB_NATIVE_ID_IOS, process.env.EXPO_PUBLIC_ADMOB_NATIVE_ID_ANDROID
+);
+export const ADMOB_BANNER_ID: string = pickByPlatform(
+  process.env.EXPO_PUBLIC_ADMOB_BANNER_ID_IOS, process.env.EXPO_PUBLIC_ADMOB_BANNER_ID_ANDROID
+);

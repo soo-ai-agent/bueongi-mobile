@@ -14,6 +14,18 @@ function isExpoGo(): boolean {
   return Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
 }
 
+function loadAdMob(): AdMobLoad {
+  if (isExpoGo()) {
+    return ADS_OFF;
+  }
+  try {
+    const admob: AdMobModule = require("react-native-google-mobile-ads") as AdMobModule;
+    return { isAvailable: true, admob };
+  } catch {
+    return ADS_OFF;
+  }
+}
+
 export function initializeAds(): void {
   if (isInitialized) {
     return;
@@ -34,13 +46,6 @@ export function getAdMob(): AdMobLoad {
     return cached;
   }
   isLoaded = true;
-  if (isExpoGo()) {
-    return ADS_OFF;
-  }
-  try {
-    cached = { isAvailable: true, admob: require("react-native-google-mobile-ads") as AdMobModule };
-  } catch {
-    cached = ADS_OFF;
-  }
+  cached = loadAdMob();
   return cached;
 }

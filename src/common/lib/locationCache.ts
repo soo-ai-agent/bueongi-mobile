@@ -20,33 +20,43 @@ let stoppedTime: number = 0;
 export const listeners: Listeners<LocationHandler> = createListeners<LocationHandler>();
 
 export function getLastLocation(): LastLocation {
+  if (!lastLocation) {
+    return UNKNOWN;
+  }
+
   const confirmedTime: number = Math.max(lastTime, stoppedTime);
-  const isStale: boolean = !isWatching && Date.now() - confirmedTime > MAX_AGE_MS;
-  if (isStale || !lastLocation) {
+  const ageMs: number = Date.now() - confirmedTime;
+  const isStale: boolean = !isWatching && ageMs > MAX_AGE_MS;
+  if (isStale) {
     return UNKNOWN;
   }
   return { isKnown: true, position: lastLocation };
 }
 
 export function getRecentLocation(maxAgeMs: number): LastLocation {
-  if (lastLocation && Date.now() - lastTime <= maxAgeMs) {
-    return { isKnown: true, position: lastLocation };
+  if (!lastLocation) {
+    return UNKNOWN;
   }
-  return UNKNOWN;
+
+  const ageMs: number = Date.now() - lastTime;
+  if (ageMs > maxAgeMs) {
+    return UNKNOWN;
+  }
+  return { isKnown: true, position: lastLocation };
 }
 
 export function updateLocation(
   location: LatLng, reported: LocationInfo = NO_INFO, now: number = Date.now()
 ): void {
-  lastInfo = {
-    speed: pickSpeed({
-      reportedMetersPerSecond: reported.speed,
-      previous: lastLocation,
-      current: location,
-      elapsedSeconds: (now - lastTime) / MS_PER_SECOND,
-    }),
-    accuracy: reported.accuracy,
-  };
+  const elapsedSeconds: number = (now - lastTime) / MS_PER_SECOND;
+  const speed: number = pickSpeed({
+    reportedMetersPerSecond: reported.speed,
+    previous: lastLocation,
+    current: location,
+    elapsedSeconds,
+  });
+
+  lastInfo = { speed, accuracy: reported.accuracy };
 
   lastLocation = location;
   lastTime = now;

@@ -3,8 +3,10 @@ const MIN_TURN_DEGREES: number = 2;
 
 export function pickDirectionDegrees(previousDegrees: number, headingDegrees: number): number {
   const nextDegrees: number = Math.round(headingDegrees) % FULL_TURN_DEGREES;
-  const turn: number = Math.abs(nextDegrees - previousDegrees);
-  if (Math.min(turn, FULL_TURN_DEGREES - turn) < MIN_TURN_DEGREES) {
+  const turnDegrees: number = Math.abs(nextDegrees - previousDegrees);
+  const shortestTurnDegrees: number = Math.min(turnDegrees, FULL_TURN_DEGREES - turnDegrees);
+  const isSmallTurn: boolean = shortestTurnDegrees < MIN_TURN_DEGREES;
+  if (isSmallTurn) {
     return previousDegrees;
   }
   return nextDegrees;

@@ -3,7 +3,8 @@ import { LocationResultMessages } from "../enums/messages";
 import { assertLocationPermission } from "./location";
 import { listeners, sendLastLocation, setWatching, updateLocation } from "./locationCache";
 import { UNKNOWN_ACCURACY } from "./locationCache";
-import type { LocationHandler } from "../types/location";
+import type { LocationHandler, LocationInfo } from "../types/location";
+import type { LatLng } from "../types/types";
 import { loadFirstLocation } from "./locationMeasure";
 
 const WATCH_INTERVAL_MS: number = 3_000;
@@ -46,15 +47,7 @@ async function startWatch(): Promise<void> {
         timeInterval: WATCH_INTERVAL_MS,
         distanceInterval: WATCH_DISTANCE_METERS,
       },
-      (position: Location.LocationObject) => {
-        updateLocation(
-          { lat: position.coords.latitude, lng: position.coords.longitude },
-          {
-            speed: position.coords.speed ?? 0,
-            accuracy: position.coords.accuracy ?? UNKNOWN_ACCURACY,
-          },
-        );
-      },
+      saveWatchedPosition,
     );
 
     if (!listeners.has()) {
@@ -65,11 +58,27 @@ async function startWatch(): Promise<void> {
     watch = subscription;
     setWatching(true);
   } catch (error) {
-    const failure: Error = error instanceof Error ? error : new Error(LocationResultMessages.LOCATION_UNAVAILABLE);
+    const failure: Error = toWatchError(error);
     listeners.each((listener: LocationHandler): void => listener.onError(failure));
   } finally {
     isStarting = false;
   }
+}
+
+function saveWatchedPosition(position: Location.LocationObject): void {
+  const location: LatLng = { lat: position.coords.latitude, lng: position.coords.longitude };
+  const reported: LocationInfo = {
+    speed: position.coords.speed ?? 0,
+    accuracy: position.coords.accuracy ?? UNKNOWN_ACCURACY,
+  };
+  updateLocation(location, reported);
+}
+
+function toWatchError(error: unknown): Error {
+  if (error instanceof Error) {
+    return error;
+  }
+  return new Error(LocationResultMessages.LOCATION_UNAVAILABLE);
 }
 
 function stopWatch(): void {
