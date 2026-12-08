@@ -1,10 +1,10 @@
 /**
  * @jest-environment jsdom
  */
-import { buildKakaoMapHtml } from "../../../src/map/lib/kakaoMapHtml";
+import { makeKakaoMapHtml } from "../../../src/map/lib/kakaoMapHtml";
 import { MapMarkerType } from "../../../src/common/enums/map";
-import { positionMarker } from "../../../src/common/lib/mapMarker";
-import { parseMapMessage } from "../../../src/map/lib/mapWebViewMessage";
+import { makePositionMarker } from "../../../src/common/lib/mapMarker";
+import { readMapMessage } from "../../../src/map/lib/mapWebViewMessage";
 import { MapWebViewMessageType, MarkerCardLabel, NO_MARKER_FOCUS } from "../../../src/map/enums/map";
 import type { MapRenderPayload, MapWebViewMessage } from "../../../src/map/types/map";
 import type { MapMarker } from "../../../src/common/types/map";
@@ -173,7 +173,7 @@ function installFakeKakao(): void {
 }
 
 function runMapDocument(): void {
-  const html: string = buildKakaoMapHtml("test-key");
+  const html: string = makeKakaoMapHtml("test-key");
   const body: string = html.slice(html.indexOf("<body>") + 6, html.indexOf("<script src="));
   const scriptStart: number = html.lastIndexOf("<script>") + "<script>".length;
   const source: string = html.slice(scriptStart, html.lastIndexOf("</script>"));
@@ -194,7 +194,7 @@ function payloadWithMe(overrides: Partial<MapRenderPayload> = {}): MapRenderPayl
     markerCardTopInset: 0, markerCardBottomInset: 0, isMarkerCardDocked: false, fitPathBottomInset: 0,
     currentLocationBubbleTitle: "", currentLocationBubbleText: "", alternativeRoutes: [], selectedRouteLabel: "",
     isCenterPickEnabled: false, isPositionAddressEnabled: false, focusedMarkerType: NO_MARKER_FOCUS,
-    markers: [positionMarker(MapMarkerType.CURRENT_LOCATION, HERE)],
+    markers: [makePositionMarker(MapMarkerType.CURRENT_LOCATION, HERE)],
     ...overrides,
   };
 }
@@ -272,7 +272,7 @@ describe("휴대폰 방향으로 지도 돌리기", () => {
   });
 
   it("크기를 CSS 로도 보장한다 — JS 가 못 재는 순간에도 0 이 되면 안 된다", () => {
-    expect(buildKakaoMapHtml("test-key")).toContain("width:150vmax;height:150vmax");
+    expect(makeKakaoMapHtml("test-key")).toContain("width:150vmax;height:150vmax");
   });
 
   it("돌려도 가운데 정렬을 잃지 않는다 — translate 를 지우면 지도가 화면 밖으로 밀린다", () => {
@@ -306,8 +306,8 @@ describe("경로 선", () => {
       payloadWithMe({
         path: PATH,
         markers: [
-          positionMarker(MapMarkerType.CURRENT_LOCATION, HERE),
-          positionMarker(MapMarkerType.END, { lat: 37.5070, lng: 127.0310 })
+          makePositionMarker(MapMarkerType.CURRENT_LOCATION, HERE),
+          makePositionMarker(MapMarkerType.END, { lat: 37.5070, lng: 127.0310 })
         ]
       }),
     );
@@ -318,7 +318,7 @@ describe("경로 선", () => {
   it("붙어 있으면 점선을 그리지 않는다 — 선이 겹쳐 지저분해진다", () => {
     window.__update(
       payloadWithMe({ path: [HERE, { lat: 37.5050, lng: 127.0295 }], markers: [
-        positionMarker(MapMarkerType.CURRENT_LOCATION, HERE)
+        makePositionMarker(MapMarkerType.CURRENT_LOCATION, HERE)
       ] }),
     );
 
@@ -326,7 +326,7 @@ describe("경로 선", () => {
   });
 
   it("화살표가 선보다 좁다 — 선 밖으로 삐져나오면 안 된다", () => {
-    const html: string = buildKakaoMapHtml("test-key");
+    const html: string = makeKakaoMapHtml("test-key");
     const halfWidth: number = Number(/\.path-arrow\{[^}]*border-left:(\d+)px/.exec(html)?.[1]);
     const strokes: number[] = [...html.matchAll(/drawLine\(ahead, (\d+)/g)].map((m: RegExpExecArray) => Number(m[1]));
 
@@ -478,7 +478,7 @@ describe("경로 전체 보기", () => {
 
     window.__update(payloadWithMe({
       path: ROUTE, fitPathBottomInset: SHEET_HEIGHT,
-      markers: [positionMarker(MapMarkerType.CURRENT_LOCATION, { lat: 37.4995, lng: 127.0281 })],
+      markers: [makePositionMarker(MapMarkerType.CURRENT_LOCATION, { lat: 37.4995, lng: 127.0281 })],
     }));
 
     expect(fitCount).toBe(1);
@@ -503,7 +503,7 @@ describe("경로 위 진행", () => {
 
   it("지나온 길은 점선으로, 남은 길은 테두리 선과 노란 선으로 그린다", () => {
     window.__update(payloadWithMe({
-      path: STRAIGHT, markers: [positionMarker(MapMarkerType.CURRENT_LOCATION, HALFWAY)],
+      path: STRAIGHT, markers: [makePositionMarker(MapMarkerType.CURRENT_LOCATION, HALFWAY)],
     }));
 
     expect(polylines.filter((line: FakePolyline) => line.strokeStyle === "shortdot")).toHaveLength(1);
@@ -513,7 +513,7 @@ describe("경로 위 진행", () => {
 
   it("출발점에 서 있으면 지나온 길을 그리지 않는다", () => {
     window.__update(payloadWithMe({
-      path: STRAIGHT, markers: [positionMarker(MapMarkerType.CURRENT_LOCATION, STRAIGHT[0])],
+      path: STRAIGHT, markers: [makePositionMarker(MapMarkerType.CURRENT_LOCATION, STRAIGHT[0])],
     }));
 
     expect(polylines.filter((line: FakePolyline) => line.strokeStyle === "shortdot")).toHaveLength(0);
@@ -522,7 +522,7 @@ describe("경로 위 진행", () => {
 
 describe("지도 바탕", () => {
   it("타일 그림에만 어둡게 하는 필터를 건다 — 마커와 부엉이는 제 색으로 보여야 한다", () => {
-    const html: string = buildKakaoMapHtml("test-key");
+    const html: string = makeKakaoMapHtml("test-key");
 
     expect(html).toContain('#map img[src*="daumcdn"]:not([src*="mapjsapi"]){filter:');
     expect(html).not.toMatch(/#map\{[^}]*filter:/);
@@ -535,9 +535,9 @@ describe("안심시설 카드", () => {
     address: "서울특별시 강남구 테헤란로 1", phone: "02-123-4567",
   };
   const CCTV: MapMarker = {
-    ...positionMarker(MapMarkerType.CCTV, { lat: 37.4990, lng: 127.0276 }), name: "강남구청",
+    ...makePositionMarker(MapMarkerType.CCTV, { lat: 37.4990, lng: 127.0276 }), name: "강남구청",
   };
-  const ME: MapMarker = positionMarker(MapMarkerType.CURRENT_LOCATION, HERE);
+  const ME: MapMarker = makePositionMarker(MapMarkerType.CURRENT_LOCATION, HERE);
 
   function element(selector: string): HTMLElement {
     const found: HTMLElement | null = document.querySelector<HTMLElement>(selector);
@@ -585,7 +585,7 @@ describe("안심시설 카드", () => {
     expect(element("#poi-meta").textContent).toBe("경로 옆 · 약 100m 앞");
 
     window.__update(payloadWithMe({
-      path, markers: [positionMarker(MapMarkerType.CURRENT_LOCATION, { lat: 37.5000, lng: 127.0276 }), STORE],
+      path, markers: [makePositionMarker(MapMarkerType.CURRENT_LOCATION, { lat: 37.5000, lng: 127.0276 }), STORE],
     }));
     expect(element("#poi-meta").textContent).toBe(MarkerCardLabel.PASSED);
   });
@@ -597,7 +597,7 @@ describe("안심시설 카드", () => {
 
     element("#poi-go").click();
 
-    const message: MapWebViewMessage = parseMapMessage(posted[posted.length - 1]);
+    const message: MapWebViewMessage = readMapMessage(posted[posted.length - 1]);
     expect(message).toEqual({
       type: MapWebViewMessageType.ROUTE_TO_MARKER,
       place: { name: "GS25 강남점", address: "서울특별시 강남구 테헤란로 1", lat: 37.4990, lng: 127.0276 },
@@ -628,7 +628,7 @@ describe("안심시설 카드", () => {
 });
 
 function postedOf(type: MapWebViewMessageType): MapWebViewMessage[] {
-  return posted.map(parseMapMessage).filter((message: MapWebViewMessage) => message.type === type);
+  return posted.map(readMapMessage).filter((message: MapWebViewMessage) => message.type === type);
 }
 
 describe("지도 가운데 고르기", () => {
@@ -675,7 +675,7 @@ describe("현재 위치 주소", () => {
     window.__update(payloadWithMe({ isPositionAddressEnabled: true }));
     window.__update(payloadWithMe({
       isPositionAddressEnabled: true,
-      markers: [positionMarker(MapMarkerType.CURRENT_LOCATION, { lat: HERE.lat + 0.0001, lng: HERE.lng })],
+      markers: [makePositionMarker(MapMarkerType.CURRENT_LOCATION, { lat: HERE.lat + 0.0001, lng: HERE.lng })],
     }));
     expect(postedOf(MapWebViewMessageType.POSITION_ADDRESS)).toEqual([
       { type: MapWebViewMessageType.POSITION_ADDRESS, address: "서울 강남구 테헤란로 1" },
@@ -683,7 +683,7 @@ describe("현재 위치 주소", () => {
 
     window.__update(payloadWithMe({
       isPositionAddressEnabled: true,
-      markers: [positionMarker(MapMarkerType.CURRENT_LOCATION, { lat: HERE.lat + 0.0005, lng: HERE.lng })],
+      markers: [makePositionMarker(MapMarkerType.CURRENT_LOCATION, { lat: HERE.lat + 0.0005, lng: HERE.lng })],
     }));
     expect(postedOf(MapWebViewMessageType.POSITION_ADDRESS)).toHaveLength(2);
   });
@@ -725,9 +725,9 @@ describe("다른 경로와 시간 배지", () => {
 });
 
 describe("칩으로 시설 고르기", () => {
-  const ME: MapMarker = positionMarker(MapMarkerType.CURRENT_LOCATION, HERE);
-  const NEAR: MapMarker = { ...positionMarker(MapMarkerType.CCTV, { lat: 37.4985, lng: 127.0276 }), name: "가까운" };
-  const FAR: MapMarker = { ...positionMarker(MapMarkerType.CCTV, { lat: 37.5020, lng: 127.0276 }), name: "먼" };
+  const ME: MapMarker = makePositionMarker(MapMarkerType.CURRENT_LOCATION, HERE);
+  const NEAR: MapMarker = { ...makePositionMarker(MapMarkerType.CCTV, { lat: 37.4985, lng: 127.0276 }), name: "가까운" };
+  const FAR: MapMarker = { ...makePositionMarker(MapMarkerType.CCTV, { lat: 37.5020, lng: 127.0276 }), name: "먼" };
 
   function isCardVisible(): boolean {
     return document.querySelector("#poi-card")?.className.includes("visible") ?? false;

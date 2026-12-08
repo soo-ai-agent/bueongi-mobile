@@ -2,9 +2,9 @@ import type { ReactElement } from "react";
 import { Text, View } from "react-native";
 import { AdBannerLabel, AdBannerStatus } from "../../enums/ads";
 import { useAdBanner, type AdBannerState } from "../../hooks/useAdBanner";
-import { adRequestOptions } from "../../lib/ads/adRequest";
+import { getAdRequestOptions } from "../../lib/ads/adRequest";
 import type { AdMobModule } from "../../lib/ads/admob";
-import { styleWhen } from "../../lib/styleWhen";
+import { getStyleWhen } from "../../lib/styleWhen";
 import { styles } from "./AdBanner.styles";
 
 export function AdBanner(): ReactElement {
@@ -24,7 +24,7 @@ export function AdBanner(): ReactElement {
     case AdBannerStatus.AD: {
       const { BannerAd, BannerAdSize }: AdMobModule = banner.admob;
       return (
-        <View style={styleWhen(banner.isLoaded, styles.fullWidthBand)}>
+        <View style={getStyleWhen(banner.isLoaded, styles.fullWidthBand)}>
           {banner.isLoaded ? (
             <View style={styles.labelRow}>
               <Text style={styles.label}>{AdBannerLabel.BADGE}</Text>
@@ -32,11 +32,11 @@ export function AdBanner(): ReactElement {
           ) : (
             <></>
           )}
-          <View style={styleWhen(banner.isLoaded, styles.frame)}>
+          <View style={getStyleWhen(banner.isLoaded, styles.frame)}>
             <BannerAd
               unitId={banner.adUnitId}
               size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER}
-              requestOptions={adRequestOptions()}
+              requestOptions={getAdRequestOptions()}
               onAdLoaded={banner.markLoaded}
               onAdFailedToLoad={banner.markLoadFailed}
             />

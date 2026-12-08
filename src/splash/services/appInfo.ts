@@ -6,7 +6,7 @@ import type { AppInfoResponseDto } from "../types/dto";
 
 const NO_APP_INFO: AppInfoValues = { updateRequirement: AppUpdateRequirement.NONE, ipCountryCode: "" };
 
-export function appInfoValuesOf(appInfo: AppInfoResult): AppInfoValues {
+export function getAppInfoValues(appInfo: AppInfoResult): AppInfoValues {
   if (appInfo.status === AppInfoStatus.SUCCESS) {
     return appInfo;
   }
@@ -18,7 +18,7 @@ export async function getAppInfo(): Promise<AppInfoResult> {
     const dto: AppInfoResponseDto = await requestAppInfo();
     return {
       status: AppInfoStatus.SUCCESS,
-      updateRequirement: judgeUpdateRequirement(dto),
+      updateRequirement: getUpdateRequirement(dto),
       ipCountryCode: dto.ipCountryCode ?? "",
     };
   } catch {
@@ -26,7 +26,7 @@ export async function getAppInfo(): Promise<AppInfoResult> {
   }
 }
 
-function judgeUpdateRequirement(dto: AppInfoResponseDto): AppUpdateRequirement {
+function getUpdateRequirement(dto: AppInfoResponseDto): AppUpdateRequirement {
   if (isVersionBefore(APP_VERSION, dto.minVersion ?? "")) {
     return AppUpdateRequirement.FORCE;
   }

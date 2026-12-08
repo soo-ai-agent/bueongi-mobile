@@ -9,7 +9,7 @@ import { Icon } from "../../common/components/Icon";
 import { ButtonVariant } from "../../common/enums/button";
 import { IconName } from "../../common/enums/icon";
 import { colors } from "../../common/lib/theme";
-import { styleWhen } from "../../common/lib/styleWhen";
+import { getStyleWhen } from "../../common/lib/styleWhen";
 import { ShareSheetLabel } from "../enums/share";
 import { useLinkCopy } from "../hooks/useLinkCopy";
 import type { LinkCopy } from "../hooks/useLinkCopy";
@@ -41,14 +41,14 @@ const POINTS: ReactElement = (
   </View>
 );
 
-function copyLabelOf(isCopied: boolean): string {
+function getCopyLabel(isCopied: boolean): string {
   if (isCopied) {
     return ShareSheetLabel.COPIED;
   }
   return ShareSheetLabel.COPY;
 }
 
-function linkTextOf(shareUrl: string): string {
+function getLinkText(shareUrl: string): string {
   if (shareUrl === "") {
     return ShareSheetLabel.LINK_PREPARING;
   }
@@ -58,9 +58,9 @@ function linkTextOf(shareUrl: string): string {
 export function ShareSheet({ visible, shareUrl, onSend, onLater }: Props): ReactElement {
   const insets: EdgeInsets = useSafeAreaInsets();
   const { isCopied, copy }: LinkCopy = useLinkCopy(shareUrl);
-  const copyLabel: string = copyLabelOf(isCopied);
+  const copyLabel: string = getCopyLabel(isCopied);
   const isLinkPreparing: boolean = shareUrl === "";
-  const linkText: string = linkTextOf(shareUrl);
+  const linkText: string = getLinkText(shareUrl);
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onLater}>
@@ -87,7 +87,7 @@ export function ShareSheet({ visible, shareUrl, onSend, onLater }: Props): React
                   accessibilityLabel={copyLabel}
                   style={({ pressed }: PressableStateCallbackType) => [
                     styles.copy,
-                    styleWhen(pressed, styles.pressed),
+                    getStyleWhen(pressed, styles.pressed),
                   ]}
                 >
                   <Text style={styles.copyText}>{copyLabel}</Text>

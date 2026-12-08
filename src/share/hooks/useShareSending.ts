@@ -4,7 +4,7 @@ import type { LatLng } from "../../common/types/types";
 import { SHARE_LOCATION_INTERVAL_MS } from "../api/share";
 import { startShareLocationLoop, type ShareLocationLoopHandle } from "../services/shareLocationLoop";
 import { ShareLinkStatus, ShareStatus } from "../enums/share";
-import { judgeShareStatus } from "../lib/shareStatus";
+import { getShareStatus } from "../lib/shareStatus";
 import type { CreateShareResponse, ShareLinkState, ShareRemaining, ShareTimer } from "../types/share";
 
 const SENDING_DELAYED_CLEAR_MS: number = SHARE_LOCATION_INTERVAL_MS * 2;
@@ -85,5 +85,5 @@ export function useShareSending(
     };
   }, [link]);
 
-  return judgeShareStatus(link, isSendingDelayed);
+  return getShareStatus(link, isSendingDelayed);
 }

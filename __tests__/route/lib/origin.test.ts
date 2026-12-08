@@ -1,7 +1,7 @@
 import { OriginSource } from "../../../src/common/enums/route";
 import type { CarriedOrigin, RouteOrigin } from "../../../src/common/types/types";
 import { OriginLabel, OriginStatus } from "../../../src/route/enums/origin";
-import { originLabelOf, originNameOf, pickOriginState, toCarriedOrigin } from "../../../src/route/lib/origin";
+import { getOriginLabel, getOriginName, pickOriginState, makeCarriedOrigin } from "../../../src/route/lib/origin";
 import type { OriginState } from "../../../src/route/types/origin";
 
 const NO_ORIGIN: CarriedOrigin = { source: OriginSource.NONE };
@@ -26,30 +26,30 @@ describe("출발지 상태 고르기", () => {
 
 describe("출발지 이름", () => {
   it("GPS 출발지는 현재 위치라고 부른다", () => {
-    expect(originNameOf(GPS_ORIGIN)).toBe(OriginLabel.GPS);
+    expect(getOriginName(GPS_ORIGIN)).toBe(OriginLabel.GPS);
   });
 
   it("직접 고른 출발지는 고른 장소의 이름으로 부른다", () => {
-    expect(originNameOf(CHOSEN_ORIGIN)).toBe("서울역");
+    expect(getOriginName(CHOSEN_ORIGIN)).toBe("서울역");
   });
 
   it("출발지가 준비되면 그 이름을 보여 준다", () => {
-    expect(originLabelOf({ status: OriginStatus.READY, origin: CHOSEN_ORIGIN })).toBe("서울역");
+    expect(getOriginLabel({ status: OriginStatus.READY, origin: CHOSEN_ORIGIN })).toBe("서울역");
   });
 
   it("출발지를 확인하는 중이거나 확인하지 못했으면 미확인이라고 보여 준다", () => {
-    expect(originLabelOf(LOCATING)).toBe(OriginLabel.NOT_READY);
-    expect(originLabelOf(FAILED)).toBe(OriginLabel.NOT_READY);
+    expect(getOriginLabel(LOCATING)).toBe(OriginLabel.NOT_READY);
+    expect(getOriginLabel(FAILED)).toBe(OriginLabel.NOT_READY);
   });
 });
 
 describe("다른 화면으로 넘기는 출발지", () => {
   it("준비된 출발지는 고른 이름까지 그대로 넘긴다", () => {
-    expect(toCarriedOrigin({ status: OriginStatus.READY, origin: CHOSEN_ORIGIN })).toEqual(CHOSEN_ORIGIN);
+    expect(makeCarriedOrigin({ status: OriginStatus.READY, origin: CHOSEN_ORIGIN })).toEqual(CHOSEN_ORIGIN);
   });
 
   it("준비되지 않았으면 출발지를 넘기지 않는다", () => {
-    expect(toCarriedOrigin(LOCATING)).toEqual(NO_ORIGIN);
-    expect(toCarriedOrigin(FAILED)).toEqual(NO_ORIGIN);
+    expect(makeCarriedOrigin(LOCATING)).toEqual(NO_ORIGIN);
+    expect(makeCarriedOrigin(FAILED)).toEqual(NO_ORIGIN);
   });
 });

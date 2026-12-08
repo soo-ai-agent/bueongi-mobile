@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, font, fontSize, PRESSED_OPACITY, radius, spacing, TOUCH_TARGET } from "../../common/lib/theme";
+import { colors, font, fontSize, PRESSED_OPACITY, radius, getSpacing, TOUCH_TARGET } from "../../common/lib/theme";
 
 const card = {
   backgroundColor: colors.bgElevated,
@@ -22,9 +22,9 @@ export const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.mapBase },
   map: { ...StyleSheet.absoluteFillObject },
   topSafe: { position: "absolute", top: 0, left: 0, right: 0 },
-  statusWrap: { paddingTop: spacing(4), gap: 10 },
-  statusInset: { paddingHorizontal: spacing(4) },
-  notices: { paddingHorizontal: spacing(4), paddingTop: 10, gap: 10 },
+  statusWrap: { paddingTop: getSpacing(4), gap: 10 },
+  statusInset: { paddingHorizontal: getSpacing(4) },
+  notices: { paddingHorizontal: getSpacing(4), paddingTop: 10, gap: 10 },
   exitButton: {
     width: TOUCH_TARGET,
     height: TOUCH_TARGET,
@@ -38,7 +38,7 @@ export const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     elevation: 6,
   },
-  banner: { ...card, flexDirection: "row", alignItems: "center", gap: 14, padding: spacing(4) },
+  banner: { ...card, flexDirection: "row", alignItems: "center", gap: 14, padding: getSpacing(4) },
   dangerIcon: { ...bannerIcon, backgroundColor: colors.dangerTint },
   warningIcon: { ...bannerIcon, backgroundColor: colors.amberTint },
   bannerText: { flex: 1, minWidth: 0, color: colors.text, fontSize: fontSize.body, lineHeight: 21, ...font.semibold },
@@ -46,12 +46,12 @@ export const styles = StyleSheet.create({
   watchingToast: {
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing(3),
-    marginHorizontal: spacing(3),
+    gap: getSpacing(3),
+    marginHorizontal: getSpacing(3),
     marginBottom: 10,
     paddingVertical: 10,
     paddingLeft: 10,
-    paddingRight: spacing(1),
+    paddingRight: getSpacing(1),
     backgroundColor: colors.panel,
     borderWidth: 1.5,
     borderColor: colors.primaryBorder,

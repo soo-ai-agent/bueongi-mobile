@@ -3,7 +3,7 @@ import { MapMarkerType } from "../../../src/common/enums/map";
 import type { LatLng } from "../../../src/common/types/types";
 import { LocationResultMessages } from "../../../src/common/enums/messages";
 import {
-  homeMapOf, isLocationPermissionOff, locationFailureOf, type HomeMap
+  getHomeMap, isLocationPermissionOff, getLocationFailure, type HomeMap
 } from "../../../src/home/services/homeMap";
 import { DEFAULT_MAP_CENTER } from "../../../src/map/enums/map";
 
@@ -11,7 +11,7 @@ const HERE: LatLng = { lat: 37.4981, lng: 127.0276 };
 
 describe("홈 지도", () => {
   it("위치를 알면 내 위치를 중심에 두고 마커를 찍는다", () => {
-    const homeMap: HomeMap = homeMapOf({
+    const homeMap: HomeMap = getHomeMap({
       status: UserLocationStatus.LOCATED, position: HERE, isMoving: true, failureMessage: "",
     });
 
@@ -23,8 +23,8 @@ describe("홈 지도", () => {
   it("위치를 모르면 기본 위치를 보여 주고 마커를 찍지 않는다", () => {
     const expected: HomeMap = { center: DEFAULT_MAP_CENTER, markers: [], isLocated: false, isMoving: false };
 
-    expect(homeMapOf({ status: UserLocationStatus.WAITING })).toEqual(expected);
-    expect(homeMapOf({ status: UserLocationStatus.FAILED, failureMessage: "gps off" })).toEqual(expected);
+    expect(getHomeMap({ status: UserLocationStatus.WAITING })).toEqual(expected);
+    expect(getHomeMap({ status: UserLocationStatus.FAILED, failureMessage: "gps off" })).toEqual(expected);
   });
 });
 
@@ -35,7 +35,7 @@ describe("위치 권한이 꺼졌을 때", () => {
     };
 
     expect(isLocationPermissionOff(denied)).toBe(true);
-    expect(locationFailureOf(denied)).toBe("");
+    expect(getLocationFailure(denied)).toBe("");
   });
 
   it("다른 이유로 못 받으면 꺼짐이 아니고 그 이유를 알린다", () => {
@@ -44,6 +44,6 @@ describe("위치 권한이 꺼졌을 때", () => {
     };
 
     expect(isLocationPermissionOff(failed)).toBe(false);
-    expect(locationFailureOf(failed)).toBe("gps off");
+    expect(getLocationFailure(failed)).toBe("gps off");
   });
 });

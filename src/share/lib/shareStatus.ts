@@ -1,7 +1,7 @@
 import { ShareLinkStatus, ShareStatus } from "../enums/share";
 import type { ShareLinkState } from "../types/share";
 
-export function judgeShareStatus(link: ShareLinkState, isSendingDelayed: boolean): ShareStatus {
+export function getShareStatus(link: ShareLinkState, isSendingDelayed: boolean): ShareStatus {
   switch (link.status) {
     case ShareLinkStatus.PREPARING:
       return ShareStatus.PREPARING;
@@ -25,7 +25,7 @@ export function isShareActive(link: ShareLinkState): boolean {
   return link.status === ShareLinkStatus.ACTIVE;
 }
 
-export function shareUrlOf(link: ShareLinkState): string {
+export function getShareUrl(link: ShareLinkState): string {
   if (link.status === ShareLinkStatus.ACTIVE) {
     return link.share.shareUrl;
   }

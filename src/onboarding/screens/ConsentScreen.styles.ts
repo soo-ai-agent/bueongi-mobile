@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, font, fontSize, radius, spacing, TOUCH_TARGET } from "../../common/lib/theme";
+import { colors, font, fontSize, radius, getSpacing, TOUCH_TARGET } from "../../common/lib/theme";
 
 const ALL_MIN_HEIGHT: number = 60;
 
@@ -9,10 +9,10 @@ export const styles = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: colors.bg,
-    paddingHorizontal: spacing(5),
-    paddingTop: spacing(2),
-    paddingBottom: spacing(6),
-    gap: spacing(5),
+    paddingHorizontal: getSpacing(5),
+    paddingTop: getSpacing(2),
+    paddingBottom: getSpacing(6),
+    gap: getSpacing(5),
   },
   backButton: {
     width: TOUCH_TARGET,
@@ -23,20 +23,20 @@ export const styles = StyleSheet.create({
     borderRadius: radius.sm,
   },
   backSpacer: { height: TOUCH_TARGET },
-  content: { gap: spacing(5) },
-  header: { gap: spacing(2) },
+  content: { gap: getSpacing(5) },
+  header: { gap: getSpacing(2) },
   title: { color: colors.text, fontSize: fontSize.headline, lineHeight: 32, ...font.bold },
   description: { color: colors.textDim, ...font.regular, fontSize: fontSize.body, lineHeight: 22 },
   all: {
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing(3),
+    gap: getSpacing(3),
     minHeight: ALL_MIN_HEIGHT,
-    paddingHorizontal: spacing(4),
+    paddingHorizontal: getSpacing(4),
     backgroundColor: colors.bgElevated,
     borderRadius: radius.md,
   },
   allTitle: { color: colors.text, fontSize: fontSize.button, lineHeight: 26, ...font.bold },
   allSub: { color: colors.textDim, ...font.regular, fontSize: fontSize.small, lineHeight: 20 },
-  items: { paddingHorizontal: spacing(1) },
+  items: { paddingHorizontal: getSpacing(1) },
 });

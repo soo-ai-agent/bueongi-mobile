@@ -10,7 +10,7 @@ export interface MapRotation {
   toggleHeading: () => void;
 }
 
-function mapHeadingOf(isHeadingEnabled: boolean, deviceDirection: number): number {
+function getMapHeading(isHeadingEnabled: boolean, deviceDirection: number): number {
   if (isHeadingEnabled) {
     return deviceDirection;
   }
@@ -26,7 +26,7 @@ function mapHeadingOf(isHeadingEnabled: boolean, deviceDirection: number): numbe
  */
 export function useMapRotation(webViewRef: RefObject<WebView | null>, deviceDirection: number): MapRotation {
   const [isHeadingEnabled, setIsHeadingEnabled] = useState<boolean>(false);
-  const mapHeading: number = mapHeadingOf(isHeadingEnabled, deviceDirection);
+  const mapHeading: number = getMapHeading(isHeadingEnabled, deviceDirection);
 
   useEffect(() => {
     runInWebView(webViewRef, `window.__setOwlDirection && window.__setOwlDirection(${deviceDirection});`);

@@ -23,10 +23,10 @@ export enum PlaceSearchLabel {
   KEYWORD_HINT = "역 이름, 건물 이름, 주소로 찾을 수 있어요.",
 }
 
-export function notFoundTitleOf(keyword: string): string {
+export function getNotFoundTitle(keyword: string): string {
   return `'${keyword}'에 맞는 곳을 찾지 못했어요`;
 }
 
-export function resultCountOf(count: number): string {
+export function getResultCount(count: number): string {
   return `검색 결과 ${count}곳`;
 }

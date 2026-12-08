@@ -64,7 +64,7 @@ function Host(): null {
     initialPosition: START,
     onGeoFix: (current: LatLng, info: LocationInfo): void => {
       rerouteIfOffRoute(current, info, pathProgressIndex);
-      navigationRoute.advanceProgress(current);
+      navigationRoute.moveProgress(current);
     },
   });
   progress = useRouteProgress({

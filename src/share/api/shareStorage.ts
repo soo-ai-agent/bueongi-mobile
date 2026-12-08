@@ -18,7 +18,7 @@ function isOldShare(value: unknown): value is ShareStoredBeforeExpiresAt {
   return hasToken && hasOwnerSecret && hasShareUrl;
 }
 
-function storedExpiresAt(stored: ShareStoredBeforeExpiresAt): string {
+function getStoredExpiresAt(stored: ShareStoredBeforeExpiresAt): string {
   if ("expiresAt" in stored && typeof stored.expiresAt === "string") {
     return stored.expiresAt;
   }
@@ -40,7 +40,7 @@ function readStoredShare(raw: string): ActiveShareLoad {
     token: stored.token,
     ownerSecret: stored.ownerSecret,
     shareUrl: stored.shareUrl,
-    expiresAt: storedExpiresAt(stored),
+    expiresAt: getStoredExpiresAt(stored),
   };
   if (isShareExpired(share)) {
     return { status: ActiveShareStatus.EXPIRED };

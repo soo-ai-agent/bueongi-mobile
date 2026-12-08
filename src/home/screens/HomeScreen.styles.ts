@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, font, fontSize, PRESSED_OPACITY, radius, spacing } from "../../common/lib/theme";
+import { colors, font, fontSize, PRESSED_OPACITY, radius, getSpacing } from "../../common/lib/theme";
 
 export const SEARCH_ICON_SIZE: number = 22;
 
@@ -13,9 +13,9 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-    marginTop: spacing(4),
-    marginHorizontal: spacing(4),
-    paddingHorizontal: spacing(4),
+    marginTop: getSpacing(4),
+    marginHorizontal: getSpacing(4),
+    paddingHorizontal: getSpacing(4),
     backgroundColor: colors.bgElevated,
     borderRadius: radius.md,
     shadowColor: colors.shadow,

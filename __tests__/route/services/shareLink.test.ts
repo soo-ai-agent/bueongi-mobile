@@ -2,7 +2,7 @@ import { Share } from "react-native";
 import { notify } from "../../../src/common/lib/notify";
 import { ShareResultMessages, ShareStatus } from "../../../src/share/enums/share";
 import { NavigationLabel, ShareNoticeTone } from "../../../src/route/enums/navigation";
-import { sendShareLink, shareNoticeOf } from "../../../src/route/services/shareLink";
+import { sendShareLink, getShareNotice } from "../../../src/route/services/shareLink";
 
 beforeEach(() => {
   jest.restoreAllMocks();
@@ -39,18 +39,18 @@ describe("공유 링크 보내기", () => {
 
 describe("안내 화면 아래 공유 상태 문구", () => {
   it("공유가 살아 있지 않으면 아직 보내지 않았다고 알린다", () => {
-    expect(shareNoticeOf(ShareStatus.PREPARING, false, false).text).toBe(NavigationLabel.NOT_SHARED);
-    expect(shareNoticeOf(ShareStatus.FAILED, true, true).tone).toBe(ShareNoticeTone.NOT_SHARED);
-    expect(shareNoticeOf(ShareStatus.EXPIRED, true, false).shareLabel).toBe(NavigationLabel.SHARE);
+    expect(getShareNotice(ShareStatus.PREPARING, false, false).text).toBe(NavigationLabel.NOT_SHARED);
+    expect(getShareNotice(ShareStatus.FAILED, true, true).tone).toBe(ShareNoticeTone.NOT_SHARED);
+    expect(getShareNotice(ShareStatus.EXPIRED, true, false).shareLabel).toBe(NavigationLabel.SHARE);
   });
 
   it("공유 중이어도 링크를 보내기 전에는 아직 보내지 않았다고 알린다", () => {
-    expect(shareNoticeOf(ShareStatus.OK, false, false).text).toBe(NavigationLabel.NOT_SHARED);
+    expect(getShareNotice(ShareStatus.OK, false, false).text).toBe(NavigationLabel.NOT_SHARED);
   });
 
   it("링크를 보냈으면 볼 수 있다고 알리고, 보호자가 보고 있으면 보고 있다고 알린다", () => {
-    expect(shareNoticeOf(ShareStatus.OK, true, false).text).toBe(NavigationLabel.SHARED);
-    expect(shareNoticeOf(ShareStatus.DELAYED, false, true).text).toBe(NavigationLabel.WATCHED);
-    expect(shareNoticeOf(ShareStatus.OK, true, true).shareLabel).toBe(NavigationLabel.SHARE_AGAIN);
+    expect(getShareNotice(ShareStatus.OK, true, false).text).toBe(NavigationLabel.SHARED);
+    expect(getShareNotice(ShareStatus.DELAYED, false, true).text).toBe(NavigationLabel.WATCHED);
+    expect(getShareNotice(ShareStatus.OK, true, true).shareLabel).toBe(NavigationLabel.SHARE_AGAIN);
   });
 });

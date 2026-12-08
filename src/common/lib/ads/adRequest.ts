@@ -6,6 +6,6 @@ export function setAdPersonalization(isAllowed: boolean): void {
   isPersonalizationAllowed = isAllowed;
 }
 
-export function adRequestOptions(): RequestOptions {
+export function getAdRequestOptions(): RequestOptions {
   return { requestNonPersonalizedAdsOnly: !isPersonalizationAllowed };
 }

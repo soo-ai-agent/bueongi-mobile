@@ -1,5 +1,5 @@
 import type { InterstitialAd, RequestOptions } from "react-native-google-mobile-ads";
-import { adRequestOptions } from "../../common/lib/ads/adRequest";
+import { getAdRequestOptions } from "../../common/lib/ads/adRequest";
 import { getAdMob, type AdMobLoad, type AdMobModule } from "../../common/lib/ads/admob";
 import { pickAdUnitId } from "../../common/lib/ads/adUnit";
 import { ADMOB_INTERSTITIAL_ID } from "../../common/lib/config";
@@ -12,11 +12,11 @@ let ad: CreatedAd = NOT_CREATED;
 let isLoaded: boolean = false;
 let isShowing: boolean = false;
 
-function releaseShowing(): void {
+function endShowing(): void {
   isShowing = false;
 }
 
-function trackAdEvents(created: InterstitialAd, admob: AdMobModule): void {
+function watchAdEvents(created: InterstitialAd, admob: AdMobModule): void {
   created.addAdEventListener(admob.AdEventType.LOADED, () => {
     isLoaded = true;
   });
@@ -35,7 +35,7 @@ function trackAdEvents(created: InterstitialAd, admob: AdMobModule): void {
   });
 }
 
-function ensureAd(): CreatedAd {
+function getOrMakeAd(): CreatedAd {
   if (ad.isCreated) {
     return ad;
   }
@@ -50,16 +50,16 @@ function ensureAd(): CreatedAd {
     return NOT_CREATED;
   }
 
-  const options: RequestOptions = adRequestOptions();
+  const options: RequestOptions = getAdRequestOptions();
   const created: InterstitialAd = admob.InterstitialAd.createForAdRequest(adUnitId, options);
-  trackAdEvents(created, admob);
+  watchAdEvents(created, admob);
   ad = { isCreated: true, interstitial: created };
   return ad;
 }
 
-export function preloadInterstitial(): void {
+export function loadInterstitial(): void {
   try {
-    const instance: CreatedAd = ensureAd();
+    const instance: CreatedAd = getOrMakeAd();
     if (instance.isCreated && !isLoaded) {
       instance.interstitial.load();
     }
@@ -72,9 +72,9 @@ export function showInterstitial(): void {
   try {
     if (isLoaded && ad.isCreated && !isShowing) {
       isShowing = true;
-      void ad.interstitial.show().catch(releaseShowing);
+      void ad.interstitial.show().catch(endShowing);
     }
   } catch {
-    releaseShowing();
+    endShowing();
   }
 }

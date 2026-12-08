@@ -2,7 +2,7 @@ import axios, { AxiosError } from "axios";
 import type { AxiosInstance, AxiosRequestConfig, AxiosResponse, InternalAxiosRequestConfig } from "axios";
 import { API_BASE_URL } from "../lib/config";
 import { loadClientId } from "./clientIdStorage";
-import { clientPlatform } from "../lib/clientPlatform";
+import { getClientPlatform } from "../lib/clientPlatform";
 
 const REQUEST_TIMEOUT_MS: number = 10_000;
 
@@ -20,7 +20,7 @@ async function addClientHeaders(requestConfig: InternalAxiosRequestConfig): Prom
   const clientId: string = await loadClientId();
   requestConfig.headers.set("X-Client-Id", clientId);
 
-  const platform: string = clientPlatform();
+  const platform: string = getClientPlatform();
   requestConfig.headers.set("X-Client-Platform", platform);
 
   return requestConfig;
@@ -30,7 +30,7 @@ function keepResponse(response: AxiosResponse): AxiosResponse {
   return response;
 }
 
-function rejectWithApiError(error: AxiosError): Promise<never> {
+function failWithApiError(error: AxiosError): Promise<never> {
   const serverResponse: AxiosResponse | undefined = error.response;
   if (serverResponse) {
     const url: string = error.config?.url ?? "";
@@ -41,7 +41,7 @@ function rejectWithApiError(error: AxiosError): Promise<never> {
   return Promise.reject(error);
 }
 
-export function createHttpClient(config: AxiosRequestConfig = {}): AxiosInstance {
+export function makeHttpClient(config: AxiosRequestConfig = {}): AxiosInstance {
   const instance: AxiosInstance = axios.create({
     baseURL: API_BASE_URL,
     timeout: REQUEST_TIMEOUT_MS,
@@ -49,11 +49,11 @@ export function createHttpClient(config: AxiosRequestConfig = {}): AxiosInstance
     ...config,
   });
   instance.interceptors.request.use(addClientHeaders);
-  instance.interceptors.response.use(keepResponse, rejectWithApiError);
+  instance.interceptors.response.use(keepResponse, failWithApiError);
   return instance;
 }
 
-export const httpClient: AxiosInstance = createHttpClient();
+export const httpClient: AxiosInstance = makeHttpClient();
 
 export interface Api {
   get<Response>(path: string, config?: AxiosRequestConfig): Promise<Response>;

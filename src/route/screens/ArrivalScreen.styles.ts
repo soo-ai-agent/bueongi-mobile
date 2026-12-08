@@ -1,15 +1,15 @@
 import { StyleSheet } from "react-native";
-import { colors, font, fontSize, radius, spacing } from "../../common/lib/theme";
+import { colors, font, fontSize, radius, getSpacing } from "../../common/lib/theme";
 
 export const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   scrollContent: {
     flexGrow: 1,
     alignItems: "center",
-    paddingHorizontal: spacing(5),
-    paddingTop: spacing(6),
-    paddingBottom: spacing(6),
-    gap: spacing(7),
+    paddingHorizontal: getSpacing(5),
+    paddingTop: getSpacing(6),
+    paddingBottom: getSpacing(6),
+    gap: getSpacing(7),
   },
   owlBadge: {
     width: 232,
@@ -20,15 +20,15 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
   },
   owl: { width: 200, height: 200 },
-  texts: { alignItems: "center", gap: spacing(2) },
+  texts: { alignItems: "center", gap: getSpacing(2) },
   title: { color: colors.text, fontSize: 28, lineHeight: 38, ...font.bold, textAlign: "center" },
   subtitle: { color: colors.textDim, ...font.regular, fontSize: fontSize.label, lineHeight: 24, textAlign: "center" },
   stats: {
     alignSelf: "stretch",
     flexDirection: "row",
-    gap: spacing(2),
-    paddingVertical: spacing(4),
-    paddingHorizontal: spacing(2),
+    gap: getSpacing(2),
+    paddingVertical: getSpacing(4),
+    paddingHorizontal: getSpacing(2),
     backgroundColor: colors.bgElevated,
     borderRadius: radius.lg,
   },
@@ -36,5 +36,5 @@ export const styles = StyleSheet.create({
   statValue: { color: colors.text, fontSize: fontSize.subtitle, ...font.bold, fontVariant: ["tabular-nums"] },
   statLabel: { color: colors.textDim, ...font.regular, fontSize: fontSize.small },
   adSlot: { alignSelf: "stretch" },
-  footer: { paddingHorizontal: spacing(5), paddingBottom: spacing(6), paddingTop: spacing(2) },
+  footer: { paddingHorizontal: getSpacing(5), paddingBottom: getSpacing(6), paddingTop: getSpacing(2) },
 });

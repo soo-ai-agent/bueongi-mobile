@@ -14,7 +14,7 @@ export function isGpsWeak(accuracyMeters: number): boolean {
   return accuracyMeters > WEAK_GPS_ACCURACY_METERS;
 }
 
-export function navigationModeOf(
+export function getNavigationMode(
   { isNearPromptOpen, isRerouting, accuracyMeters }: NavigationModeParams,
 ): NavigationMode {
   if (isNearPromptOpen) {
@@ -29,7 +29,7 @@ export function navigationModeOf(
   return NavigationMode.GUIDING;
 }
 
-export function minutesOfElapsed(elapsedMs: number): number {
+export function getElapsedMinutes(elapsedMs: number): number {
   const minutes: number = Math.round(elapsedMs / MS_PER_MINUTE);
   return Math.max(MIN_MINUTES, minutes);
 }

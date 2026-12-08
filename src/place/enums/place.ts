@@ -13,6 +13,6 @@ export enum RecentDateLabel {
   YESTERDAY = "어제",
 }
 
-export function visitedDateOf(month: number, day: number): string {
+export function getVisitedDate(month: number, day: number): string {
   return `${month}월 ${day}일`;
 }

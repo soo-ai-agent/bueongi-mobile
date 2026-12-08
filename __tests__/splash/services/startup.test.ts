@@ -1,6 +1,6 @@
 import { AppInfoStatus, AppUpdateRequirement } from "../../../src/splash/enums/appInfo";
 import { GpsRegion } from "../../../src/splash/enums/startup";
-import { judgeStartup, needsLocationPermission } from "../../../src/splash/services/startup";
+import { getStartupResult, needsLocationPermission } from "../../../src/splash/services/startup";
 import type { AppInfoResult } from "../../../src/splash/types/appInfo";
 
 function loaded(updateRequirement: AppUpdateRequirement, ipCountryCode: string): AppInfoResult {
@@ -21,7 +21,7 @@ describe("시작 판단", () => {
   ])("%s", (
     _name: string, appInfo: AppInfoResult, gpsRegion: GpsRegion, isOutsideKorea: boolean, isServerFailed: boolean,
   ) => {
-    expect(judgeStartup(appInfo, gpsRegion, true, true)).toMatchObject({ isOutsideKorea, isServerFailed });
+    expect(getStartupResult(appInfo, gpsRegion, true, true)).toMatchObject({ isOutsideKorea, isServerFailed });
   });
 
   it.each<[string, AppInfoResult, GpsRegion, boolean, boolean, boolean]>([
@@ -41,7 +41,7 @@ describe("시작 판단", () => {
     isSplashDelayDone: boolean,
     isReady: boolean,
   ) => {
-    expect(judgeStartup(appInfo, gpsRegion, isUpdateCleared, isSplashDelayDone).isReady).toBe(isReady);
+    expect(getStartupResult(appInfo, gpsRegion, isUpdateCleared, isSplashDelayDone).isReady).toBe(isReady);
   });
 
   it("위치 권한이 없을 때만 권한을 묻는다", () => {

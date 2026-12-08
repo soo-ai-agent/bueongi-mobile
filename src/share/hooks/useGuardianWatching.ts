@@ -6,14 +6,14 @@ import type { ShareLinkState } from "../types/share";
 
 const WATCHING_CHECK_INTERVAL_MS: number = 5000;
 
-function tokenOf(link: ShareLinkState): string {
+function getToken(link: ShareLinkState): string {
   if (link.status === ShareLinkStatus.ACTIVE) {
     return link.share.token;
   }
   return "";
 }
 
-function ownerSecretOf(link: ShareLinkState): string {
+function getOwnerSecret(link: ShareLinkState): string {
   if (link.status === ShareLinkStatus.ACTIVE) {
     return link.share.ownerSecret;
   }
@@ -28,8 +28,8 @@ function ownerSecretOf(link: ShareLinkState): string {
  */
 export function useGuardianWatching(link: ShareLinkState): boolean {
   const isActive: boolean = link.status === ShareLinkStatus.ACTIVE;
-  const token: string = tokenOf(link);
-  const ownerSecret: string = ownerSecretOf(link);
+  const token: string = getToken(link);
+  const ownerSecret: string = getOwnerSecret(link);
 
   const { data, isError }: UseQueryResult<boolean, Error> = useQuery({
     queryKey: ["share-watching", token],

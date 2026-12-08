@@ -20,7 +20,7 @@ const END_PIN: string = '<svg width="28" height="36" viewBox="0 0 28 36" style="
  */
 const SDK_LIBRARIES: string = "services";
 
-export function buildKakaoMapHtml(jsKey: string): string {
+export function makeKakaoMapHtml(jsKey: string): string {
   return `<!DOCTYPE html>
 <html>
 <head>

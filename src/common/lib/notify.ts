@@ -9,7 +9,7 @@ export interface ConfirmOptions {
   isDestructive: boolean;
 }
 
-function toastOrAlert(title: NotifyTitle, message: string): void {
+function showToastOrAlert(title: NotifyTitle, message: string): void {
   if (Platform.OS === "android") {
     ToastAndroid.show(message, ToastAndroid.LONG);
     return;
@@ -17,7 +17,7 @@ function toastOrAlert(title: NotifyTitle, message: string): void {
   Alert.alert(title, message);
 }
 
-function confirmButtonStyle(isDestructive: boolean): AlertButton["style"] {
+function getConfirmButtonStyle(isDestructive: boolean): AlertButton["style"] {
   if (isDestructive) {
     return "destructive";
   }
@@ -39,19 +39,19 @@ export interface Notify {
 
 export const notify: Notify = {
   info(message: string): void {
-    toastOrAlert(NotifyTitle.INFO, message);
+    showToastOrAlert(NotifyTitle.INFO, message);
   },
 
   locationError(message: string): void {
-    toastOrAlert(NotifyTitle.LOCATION_ERROR, message);
+    showToastOrAlert(NotifyTitle.LOCATION_ERROR, message);
   },
 
   locationPermission(message: string): void {
-    toastOrAlert(NotifyTitle.LOCATION_PERMISSION, message);
+    showToastOrAlert(NotifyTitle.LOCATION_PERMISSION, message);
   },
 
   sharePreparing(message: string): void {
-    toastOrAlert(NotifyTitle.SHARE_PREPARING, message);
+    showToastOrAlert(NotifyTitle.SHARE_PREPARING, message);
   },
 
   shareFailed(message: string): void {
@@ -63,7 +63,7 @@ export const notify: Notify = {
   },
 
   mapLoadFailed(message: string): void {
-    toastOrAlert(NotifyTitle.MAP_LOAD_FAILED, message);
+    showToastOrAlert(NotifyTitle.MAP_LOAD_FAILED, message);
   },
 
   bottomHint(message: string): void {
@@ -80,7 +80,7 @@ export const notify: Notify = {
   },
 
   confirm(options: ConfirmOptions): Promise<boolean> {
-    const confirmStyle: AlertButton["style"] = confirmButtonStyle(options.isDestructive);
+    const confirmStyle: AlertButton["style"] = getConfirmButtonStyle(options.isDestructive);
     return new Promise((resolve: (value: boolean | PromiseLike<boolean>) => void) => {
       const cancelButton: AlertButton = {
         text: options.cancelText,

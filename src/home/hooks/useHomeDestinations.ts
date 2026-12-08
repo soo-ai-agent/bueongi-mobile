@@ -3,7 +3,7 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import type { CarriedOrigin, NativeDestination, UserLocation } from "../../common/types/types";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { PlaceSearchMode } from "../../common/enums/navigation";
-import { toGpsOrigin } from "../lib/gpsOrigin";
+import { makeGpsOrigin } from "../lib/gpsOrigin";
 
 export interface HomeDestinations {
   openRoute: (destination: NativeDestination) => void;
@@ -21,7 +21,7 @@ export interface HomeDestinations {
 export function useHomeDestinations(userLocation: UserLocation): HomeDestinations {
   const navigation: NativeStackNavigationProp<RootStackParamList> =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const origin: CarriedOrigin = toGpsOrigin(userLocation);
+  const origin: CarriedOrigin = makeGpsOrigin(userLocation);
 
   const openRoute = (destination: NativeDestination): void => {
     navigation.navigate("RouteComparison", { destination, origin });

@@ -1,14 +1,14 @@
 import { StyleSheet } from "react-native";
-import { colors, font, fontSize, PRESSED_OPACITY, radius, spacing, TOUCH_TARGET } from "../../common/lib/theme";
+import { colors, font, fontSize, PRESSED_OPACITY, radius, getSpacing, TOUCH_TARGET } from "../../common/lib/theme";
 
 export const LOCATION_OFF_ICON_SIZE: number = 20;
 
 export const styles = StyleSheet.create({
   card: {
-    gap: spacing(3),
-    marginHorizontal: spacing(4),
+    gap: getSpacing(3),
+    marginHorizontal: getSpacing(4),
     paddingVertical: 14,
-    paddingHorizontal: spacing(4),
+    paddingHorizontal: getSpacing(4),
     backgroundColor: colors.bgElevated,
     borderRadius: radius.md,
     shadowColor: colors.shadow,
@@ -17,7 +17,7 @@ export const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 8 },
     elevation: 8,
   },
-  head: { flexDirection: "row", alignItems: "flex-start", gap: spacing(3) },
+  head: { flexDirection: "row", alignItems: "flex-start", gap: getSpacing(3) },
   icon: {
     width: 36,
     height: 36,

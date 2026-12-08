@@ -1,6 +1,6 @@
 import type { LastLocation, LocationHandler, LocationInfo } from "../types/location";
 import type { LatLng } from "../types/types";
-import { createListeners, type Listeners } from "./listeners";
+import { makeListeners, type Listeners } from "./listeners";
 import { pickSpeed } from "./motion";
 
 const MAX_AGE_MS: number = 600_000;
@@ -17,7 +17,7 @@ let isTemporary: boolean = false;
 let isWatching: boolean = false;
 let stoppedTime: number = 0;
 
-export const listeners: Listeners<LocationHandler> = createListeners<LocationHandler>();
+export const listeners: Listeners<LocationHandler> = makeListeners<LocationHandler>();
 
 export function getLastLocation(): LastLocation {
   if (!lastLocation.isKnown) {
@@ -62,7 +62,7 @@ export function updateLocation(
   lastTime = now;
   isTemporary = false;
 
-  listeners.each((listener: LocationHandler): void => listener.onFix(location, lastInfo));
+  listeners.callEach((listener: LocationHandler): void => listener.onFix(location, lastInfo));
 }
 
 export function setTemporary(location: LatLng, timestamp: number): void {

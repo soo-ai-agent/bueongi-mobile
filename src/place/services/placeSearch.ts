@@ -2,11 +2,11 @@ import { PlaceSearchMode } from "../../common/enums/navigation";
 import type { PlaceSearchParams } from "../../common/types/navigationTypes";
 import { UserLocationStatus } from "../../common/enums/location";
 import type { NativeDestination, UserLocation } from "../../common/types/types";
-import { metersBetween } from "../../common/utils/geo";
-import { formatDistanceKo } from "../../route/services/routeProgress";
+import { getMetersBetween } from "../../common/utils/geo";
+import { makeDistanceText } from "../../route/services/routeProgress";
 import { searchPlaces } from "../api/places";
 import { PlaceSearchLabel, PlaceSearchStatus } from "../enums/placeSearch";
-import { placeKeyOf } from "../../common/lib/placeKey";
+import { getPlaceKey } from "../../common/lib/placeKey";
 import type { PlaceResponseDto } from "../types/dto";
 import type { PlaceSearchModeView } from "../types/place";
 
@@ -25,7 +25,7 @@ export function isKeywordSearchable(keyword: string): boolean {
   return keyword.length >= MIN_KEYWORD_LENGTH_WORTH_API_CALL;
 }
 
-export function judgePlaceSearchStatus(progress: PlaceSearchProgress): PlaceSearchStatus {
+export function getPlaceSearchStatus(progress: PlaceSearchProgress): PlaceSearchStatus {
   if (!isKeywordSearchable(progress.keyword)) {
     return PlaceSearchStatus.KEYWORD_TOO_SHORT;
   }
@@ -53,7 +53,7 @@ export async function searchPlaceList(keyword: string, signal: AbortSignal): Pro
   const seen: Set<string> = new Set<string>();
   const places: NativeDestination[] = [];
   for (const dto of dtos) {
-    const key: string = placeKeyOf(dto);
+    const key: string = getPlaceKey(dto);
     if (seen.has(key)) {
       continue;
     }
@@ -63,7 +63,7 @@ export async function searchPlaceList(keyword: string, signal: AbortSignal): Pro
   return places;
 }
 
-export function placeSearchModeViewOf(params: PlaceSearchParams): PlaceSearchModeView {
+export function getPlaceSearchModeView(params: PlaceSearchParams): PlaceSearchModeView {
   switch (params.mode) {
     case PlaceSearchMode.ORIGIN:
       return { placeholder: PlaceSearchLabel.ORIGIN_PLACEHOLDER, initialKeyword: "" };
@@ -78,11 +78,11 @@ export function placeSearchModeViewOf(params: PlaceSearchParams): PlaceSearchMod
   }
 }
 
-export function placeDistanceOf(userLocation: UserLocation, place: NativeDestination): string {
+export function getPlaceDistance(userLocation: UserLocation, place: NativeDestination): string {
   if (userLocation.status !== UserLocationStatus.LOCATED) {
     return "";
   }
 
-  const meters: number = metersBetween(userLocation.position, place);
-  return formatDistanceKo(meters);
+  const meters: number = getMetersBetween(userLocation.position, place);
+  return makeDistanceText(meters);
 }

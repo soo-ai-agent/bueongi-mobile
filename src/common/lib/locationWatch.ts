@@ -1,6 +1,6 @@
 import * as Location from "expo-location";
 import { LocationResultMessages } from "../enums/messages";
-import { assertLocationPermission } from "./location";
+import { stopIfNoLocationPermission } from "./location";
 import { listeners, sendLastLocation, setWatching, updateLocation } from "./locationCache";
 import { UNKNOWN_ACCURACY } from "./locationCache";
 import type { LocationHandler, LocationInfo } from "../types/location";
@@ -41,7 +41,7 @@ async function startWatch(): Promise<void> {
   isStarting = true;
 
   try {
-    await assertLocationPermission();
+    await stopIfNoLocationPermission();
     loadFirstLocation();
 
     const subscription: Location.LocationSubscription = await Location.watchPositionAsync(
@@ -61,8 +61,8 @@ async function startWatch(): Promise<void> {
     watch = { isOn: true, subscription };
     setWatching(true);
   } catch (error) {
-    const failure: Error = toWatchError(error);
-    listeners.each((listener: LocationHandler): void => listener.onError(failure));
+    const failure: Error = makeWatchError(error);
+    listeners.callEach((listener: LocationHandler): void => listener.onError(failure));
   } finally {
     isStarting = false;
   }
@@ -77,7 +77,7 @@ function saveWatchedPosition(position: Location.LocationObject): void {
   updateLocation(location, reported);
 }
 
-function toWatchError(error: unknown): Error {
+function makeWatchError(error: unknown): Error {
   if (error instanceof Error) {
     return error;
   }

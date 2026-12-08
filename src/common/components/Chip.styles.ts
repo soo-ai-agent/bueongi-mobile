@@ -1,6 +1,6 @@
 import { StyleSheet, type ViewStyle } from "react-native";
 import { ChipTone } from "../enums/chip";
-import { colors, font, fontSize, PRESSED_OPACITY, radius, spacing } from "../lib/theme";
+import { colors, font, fontSize, PRESSED_OPACITY, radius, getSpacing } from "../lib/theme";
 
 export const CHIP_ICON_SIZE: number = 14;
 
@@ -20,7 +20,7 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    paddingLeft: spacing(1),
+    paddingLeft: getSpacing(1),
     paddingRight: 10,
     borderRadius: radius.full,
     backgroundColor: colors.bgElevated,

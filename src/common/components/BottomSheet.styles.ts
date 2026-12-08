@@ -1,15 +1,15 @@
 import { StyleSheet } from "react-native";
-import { colors, radius, spacing } from "../lib/theme";
+import { colors, radius, getSpacing } from "../lib/theme";
 
 export const styles = StyleSheet.create({
   sheet: {
     backgroundColor: colors.sheet,
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
-    paddingTop: spacing(3),
-    paddingHorizontal: spacing(5),
-    paddingBottom: spacing(6),
-    gap: spacing(4),
+    paddingTop: getSpacing(3),
+    paddingHorizontal: getSpacing(5),
+    paddingBottom: getSpacing(6),
+    gap: getSpacing(4),
     shadowColor: colors.shadow,
     shadowOpacity: 0.45,
     shadowRadius: 32,

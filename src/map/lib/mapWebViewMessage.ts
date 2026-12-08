@@ -7,7 +7,7 @@ type ParsedJson = { isJson: false } | { isJson: true; value: unknown };
 const UNRECOGNIZED_MESSAGE: MapWebViewMessage = { type: MapWebViewMessageType.UNRECOGNIZED };
 const NOT_JSON: ParsedJson = { isJson: false };
 
-function parseJson(raw: string): ParsedJson {
+function readJson(raw: string): ParsedJson {
   try {
     const value: unknown = JSON.parse(raw);
     return { isJson: true, value };
@@ -53,7 +53,7 @@ function isCenterPick(center: unknown): center is MapCenterPick {
   return typeof center.address === "string";
 }
 
-function routeToMarkerMessage(message: object): MapWebViewMessage {
+function readRouteToMarkerMessage(message: object): MapWebViewMessage {
   if (!("place" in message) || !isRoutePlace(message.place)) {
     return UNRECOGNIZED_MESSAGE;
   }
@@ -62,7 +62,7 @@ function routeToMarkerMessage(message: object): MapWebViewMessage {
   return { type: MapWebViewMessageType.ROUTE_TO_MARKER, place: { name, address, lat, lng } };
 }
 
-function centerPickMessage(message: object): MapWebViewMessage {
+function readCenterPickMessage(message: object): MapWebViewMessage {
   if (!("center" in message) || !isCenterPick(message.center)) {
     return UNRECOGNIZED_MESSAGE;
   }
@@ -71,22 +71,22 @@ function centerPickMessage(message: object): MapWebViewMessage {
   return { type: MapWebViewMessageType.CENTER_PICK, center: { lat, lng, address } };
 }
 
-function positionAddressMessage(message: object): MapWebViewMessage {
+function readPositionAddressMessage(message: object): MapWebViewMessage {
   if (!("address" in message) || typeof message.address !== "string") {
     return UNRECOGNIZED_MESSAGE;
   }
   return { type: MapWebViewMessageType.POSITION_ADDRESS, address: message.address };
 }
 
-function markerCardHeightMessage(message: object): MapWebViewMessage {
+function readMarkerCardHeightMessage(message: object): MapWebViewMessage {
   if (!("height" in message) || !isFiniteNumber(message.height)) {
     return UNRECOGNIZED_MESSAGE;
   }
   return { type: MapWebViewMessageType.MARKER_CARD_HEIGHT, height: message.height };
 }
 
-export function parseMapMessage(raw: string): MapWebViewMessage {
-  const parsed: ParsedJson = parseJson(raw);
+export function readMapMessage(raw: string): MapWebViewMessage {
+  const parsed: ParsedJson = readJson(raw);
   if (!parsed.isJson) {
     return UNRECOGNIZED_MESSAGE;
   }
@@ -100,16 +100,16 @@ export function parseMapMessage(raw: string): MapWebViewMessage {
     return { type: MapWebViewMessageType.MAP_LOAD_FAILED };
   }
   if (message.type === MapWebViewMessageType.ROUTE_TO_MARKER) {
-    return routeToMarkerMessage(message);
+    return readRouteToMarkerMessage(message);
   }
   if (message.type === MapWebViewMessageType.CENTER_PICK) {
-    return centerPickMessage(message);
+    return readCenterPickMessage(message);
   }
   if (message.type === MapWebViewMessageType.POSITION_ADDRESS) {
-    return positionAddressMessage(message);
+    return readPositionAddressMessage(message);
   }
   if (message.type === MapWebViewMessageType.MARKER_CARD_HEIGHT) {
-    return markerCardHeightMessage(message);
+    return readMarkerCardHeightMessage(message);
   }
   return UNRECOGNIZED_MESSAGE;
 }

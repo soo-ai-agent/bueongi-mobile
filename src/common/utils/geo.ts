@@ -2,15 +2,15 @@ import type { LatLng } from "../types/types";
 
 const EARTH_RADIUS_METERS: number = 6_371_000;
 
-export function toRadians(degrees: number): number {
+export function getRadians(degrees: number): number {
   return (degrees * Math.PI) / 180;
 }
 
-export function metersBetween(from: LatLng, to: LatLng): number {
-  const latDelta: number = toRadians(to.lat - from.lat);
-  const lngDelta: number = toRadians(to.lng - from.lng);
-  const fromLat: number = toRadians(from.lat);
-  const toLat: number = toRadians(to.lat);
+export function getMetersBetween(from: LatLng, to: LatLng): number {
+  const latDelta: number = getRadians(to.lat - from.lat);
+  const lngDelta: number = getRadians(to.lng - from.lng);
+  const fromLat: number = getRadians(from.lat);
+  const toLat: number = getRadians(to.lat);
 
   const latPart: number = Math.sin(latDelta / 2) ** 2;
   const lngPart: number = Math.cos(fromLat) * Math.cos(toLat) * Math.sin(lngDelta / 2) ** 2;

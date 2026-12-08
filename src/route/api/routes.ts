@@ -10,7 +10,7 @@ export class RouteSearchUnavailableError extends Error {
   }
 }
 
-export async function fetchSafeRoutes(body: RouteRequestDto, signal?: AbortSignal): Promise<SafeRouteResponseDto[]> {
+export async function requestSafeRoutes(body: RouteRequestDto, signal?: AbortSignal): Promise<SafeRouteResponseDto[]> {
   try {
     return await api.post<SafeRouteResponseDto[]>("/api/routes", body, { signal });
   } catch (error) {

@@ -35,13 +35,13 @@ export function useStartupCheck(): StartupCheck {
   };
 
   return {
-    appInfo: appInfoOf(appInfoQuery),
-    gpsRegion: gpsRegionOf(gpsRegionQuery),
+    appInfo: readAppInfo(appInfoQuery),
+    gpsRegion: getGpsRegion(gpsRegionQuery),
     checkStartup
   };
 }
 
-function appInfoOf(query: UseQueryResult<AppInfoResult, Error>): AppInfoResult {
+function readAppInfo(query: UseQueryResult<AppInfoResult, Error>): AppInfoResult {
   if (query.isFetching) {
     return APP_INFO_LOADING;
   }
@@ -51,7 +51,7 @@ function appInfoOf(query: UseQueryResult<AppInfoResult, Error>): AppInfoResult {
   return query.data;
 }
 
-function gpsRegionOf(query: UseQueryResult<GpsRegion, Error>): GpsRegion {
+function getGpsRegion(query: UseQueryResult<GpsRegion, Error>): GpsRegion {
   if (query.isFetching) {
     return GpsRegion.CHECKING;
   }

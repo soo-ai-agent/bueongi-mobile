@@ -15,7 +15,7 @@ export interface HomeShortcutActions {
   onRegister: () => void;
 }
 
-export function homeShortcutOf(homeAddress: HomeAddress): HomeShortcut {
+export function getHomeShortcut(homeAddress: HomeAddress): HomeShortcut {
   switch (homeAddress.status) {
     case HomeAddressStatus.LOADING:
       return { kind: HomeShortcutKind.NONE };
@@ -56,7 +56,7 @@ export function openHomeShortcut(shortcut: HomeShortcut, actions: HomeShortcutAc
   }
 }
 
-export function homeRecentsOf(recents: RecentPlace[]): RecentPlace[] {
+export function getHomeRecents(recents: RecentPlace[]): RecentPlace[] {
   return recents.slice(0, HOME_RECENT_LIMIT);
 }
 

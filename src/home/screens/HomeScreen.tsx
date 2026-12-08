@@ -8,7 +8,7 @@ import { useDeviceDirection } from "../../common/hooks/useDeviceDirection";
 import { useSheetInset, type SheetInset } from "../../common/hooks/useSheetInset";
 import { useUserLocation } from "../../common/hooks/useUserLocation";
 import { colors } from "../../common/lib/theme";
-import { styleWhen } from "../../common/lib/styleWhen";
+import { getStyleWhen } from "../../common/lib/styleWhen";
 import type { NativeDestination, UserLocation } from "../../common/types/types";
 import { KakaoMapView } from "../../map/components/KakaoMapView";
 import type { MapRoutePlace } from "../../map/types/map";
@@ -23,9 +23,9 @@ import { useDoubleBackExit } from "../hooks/useDoubleBackExit";
 import { useHomeDestinations, type HomeDestinations } from "../hooks/useHomeDestinations";
 import { useHomeMap } from "../hooks/useHomeMap";
 import { useLocationNotice } from "../hooks/useLocationNotice";
-import { homeInsetsOf, type HomeInsets } from "../services/homeInsets";
-import { isLocationPermissionOff, locationFailureOf, openAppSettings, type HomeMap } from "../services/homeMap";
-import { homeRecentsOf, homeShortcutOf, openHomeDestination, openHomeShortcut } from "../services/homeShortcut";
+import { getHomeInsets, type HomeInsets } from "../services/homeInsets";
+import { isLocationPermissionOff, getLocationFailure, openAppSettings, type HomeMap } from "../services/homeMap";
+import { getHomeRecents, getHomeShortcut, openHomeDestination, openHomeShortcut } from "../services/homeShortcut";
 import type { HomeShortcut } from "../services/homeShortcut";
 import { SEARCH_ICON_SIZE, styles } from "./HomeScreen.styles";
 
@@ -37,7 +37,7 @@ export function HomeScreen(): ReactElement {
   const userLocation: UserLocation = useUserLocation();
   const homeMap: HomeMap = useHomeMap(userLocation);
   const isPermissionOff: boolean = isLocationPermissionOff(userLocation);
-  const failureMessage: string = locationFailureOf(userLocation);
+  const failureMessage: string = getLocationFailure(userLocation);
   const needsNoLocationNotice: boolean = homeMap.isLocated || isPermissionOff;
   useLocationNotice(needsNoLocationNotice, failureMessage);
   const deviceDirection: number = useDeviceDirection();
@@ -45,8 +45,8 @@ export function HomeScreen(): ReactElement {
   const destinations: HomeDestinations = useHomeDestinations(userLocation);
   const homeAddress: HomeAddress = useHomeAddress();
   const recents: RecentPlace[] = useRecentDestinations();
-  const homeRecents: RecentPlace[] = homeRecentsOf(recents);
-  const shortcut: HomeShortcut = homeShortcutOf(homeAddress);
+  const homeRecents: RecentPlace[] = getHomeRecents(recents);
+  const shortcut: HomeShortcut = getHomeShortcut(homeAddress);
 
   const openPlace = (place: NativeDestination): void => {
     openHomeDestination(place, destinations.openRoute);
@@ -62,8 +62,8 @@ export function HomeScreen(): ReactElement {
   };
 
   const safeArea: EdgeInsets = useSafeAreaInsets();
-  const { sheetHeight: dockHeight, measureSheet: measureDock }: SheetInset = useSheetInset();
-  const insets: HomeInsets = homeInsetsOf(safeArea.bottom, dockHeight);
+  const { sheetHeight: dockHeight, saveSheetHeight: measureDock }: SheetInset = useSheetInset();
+  const insets: HomeInsets = getHomeInsets(safeArea.bottom, dockHeight);
 
   return (
     <View style={styles.root}>
@@ -87,7 +87,7 @@ export function HomeScreen(): ReactElement {
           accessibilityRole="button"
           accessibilityLabel={HomeSearchLabel.ACCESSIBILITY}
           style={({ pressed }: PressableStateCallbackType) => [
-            styles.searchTrigger, styleWhen(pressed, styles.pressed),
+            styles.searchTrigger, getStyleWhen(pressed, styles.pressed),
           ]}
         >
           {SEARCH_ICON}

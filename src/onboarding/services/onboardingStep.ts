@@ -7,7 +7,7 @@ export interface OnboardingStep {
   canGoBack: boolean;
 }
 
-export function onboardingStepOf(step: number): OnboardingStep {
+export function getOnboardingStep(step: number): OnboardingStep {
   const totalSteps: number = INTRO_SLIDES.length;
   const lastStep: number = totalSteps - 1;
 
@@ -19,6 +19,6 @@ export function onboardingStepOf(step: number): OnboardingStep {
   };
 }
 
-export function stepProgressLabelOf(step: number, totalSteps: number): string {
+export function getStepProgressLabel(step: number, totalSteps: number): string {
   return `${totalSteps}장 중 ${step + 1}장`;
 }

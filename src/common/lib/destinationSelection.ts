@@ -2,7 +2,7 @@ import type { DestinationSelection, NativeDestination } from "../types/types";
 
 export const NO_DESTINATION: DestinationSelection = { isSelected: false };
 
-export function destinationSelectionOf(destination?: NativeDestination): DestinationSelection {
+export function getDestinationSelection(destination?: NativeDestination): DestinationSelection {
   if (!destination) {
     return NO_DESTINATION;
   }

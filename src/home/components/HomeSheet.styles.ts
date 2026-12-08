@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, font, fontSize, PRESSED_OPACITY, radius, spacing, TOUCH_TARGET } from "../../common/lib/theme";
+import { colors, font, fontSize, PRESSED_OPACITY, radius, getSpacing, TOUCH_TARGET } from "../../common/lib/theme";
 
 export const SHORTCUT_CHEVRON_SIZE: number = 22;
 export const SHORTCUT_ICON_SIZE: number = 26;
@@ -12,9 +12,9 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 14,
-    paddingVertical: spacing(4),
+    paddingVertical: getSpacing(4),
     paddingLeft: 18,
-    paddingRight: spacing(4),
+    paddingRight: getSpacing(4),
     backgroundColor: colors.primary,
     borderRadius: radius.lg,
   },
@@ -30,7 +30,7 @@ export const styles = StyleSheet.create({
   shortcutTitle: { color: colors.primaryInk, fontSize: fontSize.subtitle, lineHeight: 27, ...font.bold },
   shortcutSubtitle: { color: colors.primaryInkSoft, ...font.regular, fontSize: 14, lineHeight: 21 },
   recentTitle: { color: colors.textDim, fontSize: 14, ...font.semibold, paddingBottom: 2 },
-  recentRow: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 56, padding: spacing(1) },
+  recentRow: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 56, padding: getSpacing(1) },
   recentIcon: {
     width: 40,
     height: 40,

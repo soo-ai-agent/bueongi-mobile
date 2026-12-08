@@ -110,7 +110,7 @@ describe("화면 꺼짐 뒤 전송 고지", () => {
     expect(sharing.isDisclosureOpen).toBe(true);
 
     await act(async () => {
-      sharing.acceptBackgroundSharing();
+      sharing.allowBackgroundSharing();
     });
 
     expect(sharing.isDisclosureOpen).toBe(false);
@@ -123,7 +123,7 @@ describe("화면 꺼짐 뒤 전송 고지", () => {
     });
 
     await act(async () => {
-      sharing.declineBackgroundSharing();
+      sharing.denyBackgroundSharing();
     });
 
     expect(sharing.isDisclosureOpen).toBe(false);

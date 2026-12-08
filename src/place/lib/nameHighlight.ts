@@ -4,20 +4,20 @@ export interface NameHighlight {
   after: string;
 }
 
-function noHighlightOf(name: string): NameHighlight {
+function getNoHighlight(name: string): NameHighlight {
   return { before: name, match: "", after: "" };
 }
 
-export function nameHighlightOf(name: string, keyword: string): NameHighlight {
+export function getNameHighlight(name: string, keyword: string): NameHighlight {
   if (keyword === "") {
-    return noHighlightOf(name);
+    return getNoHighlight(name);
   }
 
   const lowerName: string = name.toLowerCase();
   const lowerKeyword: string = keyword.toLowerCase();
   const matchStart: number = lowerName.indexOf(lowerKeyword);
   if (matchStart < 0) {
-    return noHighlightOf(name);
+    return getNoHighlight(name);
   }
 
   const matchEnd: number = matchStart + keyword.length;

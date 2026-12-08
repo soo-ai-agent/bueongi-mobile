@@ -10,7 +10,7 @@ import type { HomeSetupPick, HomeSetupView } from "../types/place";
 
 const CURRENT_LOCATION_MAP_KEY: string = "current";
 
-export function homeSetupCenterOf(selection: DestinationSelection, userLocation: UserLocation): LatLng {
+export function getHomeSetupCenter(selection: DestinationSelection, userLocation: UserLocation): LatLng {
   if (selection.isSelected) {
     return selection.destination;
   }
@@ -20,14 +20,14 @@ export function homeSetupCenterOf(selection: DestinationSelection, userLocation:
   return DEFAULT_MAP_CENTER;
 }
 
-export function homeSetupMapKeyOf(selection: DestinationSelection): string {
+export function getHomeSetupMapKey(selection: DestinationSelection): string {
   if (!selection.isSelected) {
     return CURRENT_LOCATION_MAP_KEY;
   }
   return `${selection.destination.lat},${selection.destination.lng}`;
 }
 
-export function homeSetupSearchTextOf(selection: DestinationSelection): string {
+export function getHomeSetupSearchText(selection: DestinationSelection): string {
   if (selection.isSelected) {
     return selection.destination.name;
   }
@@ -38,7 +38,7 @@ function canSavePick(pick: HomeSetupPick): pick is { isPicked: true; center: Map
   return pick.isPicked && pick.center.address.length > 0;
 }
 
-export function homeSetupViewOf(pick: HomeSetupPick): HomeSetupView {
+export function getHomeSetupView(pick: HomeSetupPick): HomeSetupView {
   if (!pick.isPicked) {
     return { address: HomeSetupLabel.ADDRESS_LOADING, addressHint: HomeSetupLabel.ADDRESS_HINT, canSave: false };
   }
@@ -48,7 +48,7 @@ export function homeSetupViewOf(pick: HomeSetupPick): HomeSetupView {
   return { address: pick.center.address, addressHint: HomeSetupLabel.ADDRESS_HINT, canSave: true };
 }
 
-function addressWithDetailOf(address: string, detail: string): string {
+function getAddressWithDetail(address: string, detail: string): string {
   const trimmedDetail: string = detail.trim();
   if (trimmedDetail.length > 0) {
     return `${address} ${trimmedDetail}`;
@@ -56,10 +56,10 @@ function addressWithDetailOf(address: string, detail: string): string {
   return address;
 }
 
-export function homeAddressOf(center: MapCenterPick, detail: string): NativeDestination {
+export function getHomeAddress(center: MapCenterPick, detail: string): NativeDestination {
   return {
     name: HomeSetupLabel.HOME_NAME,
-    address: addressWithDetailOf(center.address, detail),
+    address: getAddressWithDetail(center.address, detail),
     lat: center.lat,
     lng: center.lng,
   };
@@ -70,7 +70,7 @@ export async function saveHomeAddress(pick: HomeSetupPick, detail: string, onSav
     return;
   }
 
-  const home: NativeDestination = homeAddressOf(pick.center, detail);
+  const home: NativeDestination = getHomeAddress(pick.center, detail);
   const isSaved: boolean = await writeHomeAddress(home);
 
   if (isSaved) {

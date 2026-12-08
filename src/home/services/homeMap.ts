@@ -2,7 +2,7 @@ import { Linking } from "react-native";
 import { UserLocationStatus } from "../../common/enums/location";
 import { LocationResultMessages } from "../../common/enums/messages";
 import { MapMarkerType } from "../../common/enums/map";
-import { positionMarker } from "../../common/lib/mapMarker";
+import { makePositionMarker } from "../../common/lib/mapMarker";
 import type { MapMarker } from "../../common/types/map";
 import type { LatLng, UserLocation } from "../../common/types/types";
 import { DEFAULT_MAP_CENTER } from "../../map/enums/map";
@@ -23,7 +23,7 @@ export function openAppSettings(): void {
   void Linking.openSettings();
 }
 
-export function locationFailureOf(userLocation: UserLocation): string {
+export function getLocationFailure(userLocation: UserLocation): string {
   if (isLocationPermissionOff(userLocation)) {
     return "";
   }
@@ -40,14 +40,14 @@ export function locationFailureOf(userLocation: UserLocation): string {
   }
 }
 
-export function homeMapOf(userLocation: UserLocation): HomeMap {
+export function getHomeMap(userLocation: UserLocation): HomeMap {
   if (userLocation.status !== UserLocationStatus.LOCATED) {
     return { center: DEFAULT_MAP_CENTER, markers: [], isLocated: false, isMoving: false };
   }
 
   return {
     center: userLocation.position,
-    markers: [positionMarker(MapMarkerType.CURRENT_LOCATION, userLocation.position)],
+    markers: [makePositionMarker(MapMarkerType.CURRENT_LOCATION, userLocation.position)],
     isLocated: true,
     isMoving: userLocation.isMoving,
   };

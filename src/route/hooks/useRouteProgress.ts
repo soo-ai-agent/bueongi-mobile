@@ -1,11 +1,11 @@
 import { useMemo } from "react";
 import type { LatLng, NativeDestination, NavigationStep, RouteMarker, RouteOption } from "../../common/types/types";
 import type { MapMarker } from "../../common/types/map";
-import { pathLengthMeters, remainingPath, walkedMetersOnPath } from "../lib/pathGeometry";
-import { buildNavigationMarkers, pickSafetySpotMarkers } from "../lib/navigationMarkers";
+import { getPathLengthMeters, getRemainingPath, getWalkedMeters } from "../lib/pathGeometry";
+import { makeNavigationMarkers, pickSafetySpotMarkers } from "../lib/navigationMarkers";
 import {
-  computeRouteRemaining, countPassedSafetySpots, remainingDisplayOf, remainingDistanceText, remainingMinutes,
-  stepIndexAtProgress, stepPathIndexes, sumSteps
+  getRouteRemaining, countPassedSafetySpots, getRemainingDisplay, getRemainingDistanceText, getRemainingMinutes,
+  findStepIndex, getStepPathIndexes, sumSteps
 } from "../services/routeProgress";
 import type { RouteRemaining } from "../services/routeProgress";
 import type { RemainingDisplay } from "../types/navigation";
@@ -45,13 +45,13 @@ export function useRouteProgress(params: RouteProgressParams): RouteProgress {
   const { steps, path: routePath }: RouteOption = routeOption;
 
   const stepIndexesOnPath: number[] = useMemo<number[]>(
-    (): number[] => stepPathIndexes(routePath, steps),
+    (): number[] => getStepPathIndexes(routePath, steps),
     [routePath, steps],
   );
-  const currentStepIndex: number = stepIndexAtProgress(stepIndexesOnPath, pathProgressIndex);
+  const currentStepIndex: number = findStepIndex(stepIndexesOnPath, pathProgressIndex);
 
   const displayPath: LatLng[] = useMemo<LatLng[]>(
-    (): LatLng[] => remainingPath(routePath, livePosition, pathProgressIndex).points,
+    (): LatLng[] => getRemainingPath(routePath, livePosition, pathProgressIndex).points,
     [routePath, livePosition, pathProgressIndex],
   );
   const stepRemaining: RouteRemaining = useMemo<RouteRemaining>(
@@ -62,15 +62,15 @@ export function useRouteProgress(params: RouteProgressParams): RouteProgress {
     [steps, currentStepIndex],
   );
   const routeTotal: RouteRemaining = useMemo<RouteRemaining>((): RouteRemaining => sumSteps(steps), [steps]);
-  const pathMeters: number = pathLengthMeters(displayPath);
-  const remaining: RouteRemaining = computeRouteRemaining(pathMeters, stepRemaining, routeTotal);
+  const pathMeters: number = getPathLengthMeters(displayPath);
+  const remaining: RouteRemaining = getRouteRemaining(pathMeters, stepRemaining, routeTotal);
 
   const safetySpotMarkers: RouteMarker[] = useMemo<RouteMarker[]>(
     (): RouteMarker[] => pickSafetySpotMarkers(routeOption.markers),
     [routeOption.markers],
   );
   const mapMarkers: MapMarker[] = useMemo<MapMarker[]>(
-    (): MapMarker[] => buildNavigationMarkers(routeOrigin, destination, livePosition, safetySpotMarkers),
+    (): MapMarker[] => makeNavigationMarkers(routeOrigin, destination, livePosition, safetySpotMarkers),
     [routeOrigin, destination, livePosition, safetySpotMarkers],
   );
 
@@ -79,12 +79,12 @@ export function useRouteProgress(params: RouteProgressParams): RouteProgress {
     [routePath, safetySpotMarkers, pathProgressIndex],
   );
 
-  const minutesLeft: number = remainingMinutes(remaining.timeSeconds, countdownMinutes);
-  const distanceText: string = remainingDistanceText(remaining.distanceMeters, routeOption.dist);
+  const minutesLeft: number = getRemainingMinutes(remaining.timeSeconds, countdownMinutes);
+  const distanceText: string = getRemainingDistanceText(remaining.distanceMeters, routeOption.dist);
 
-  const remainingDisplay: RemainingDisplay = remainingDisplayOf(minutesLeft, distanceText, destination.name);
+  const remainingDisplay: RemainingDisplay = getRemainingDisplay(minutesLeft, distanceText, destination.name);
 
-  const walkedOnRoute: number = walkedMetersOnPath(routePath, livePosition, pathProgressIndex);
+  const walkedOnRoute: number = getWalkedMeters(routePath, livePosition, pathProgressIndex);
   const walkedMeters: number = walkedBeforeMeters + walkedOnRoute;
 
   return {

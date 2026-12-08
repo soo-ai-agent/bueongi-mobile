@@ -1,6 +1,6 @@
 import type { LastLocation } from "../types/location";
 import type { LatLng } from "../types/types";
-import { metersBetween } from "../utils/geo";
+import { getMetersBetween } from "../utils/geo";
 
 const MAX_GAP_SECONDS: number = 30;
 const ANDROID_UNKNOWN_SPEED: number = 0;
@@ -28,7 +28,7 @@ export function pickSpeed(input: SpeedInput): number {
     return 0;
   }
 
-  const movedMeters: number = metersBetween(input.previous.position, input.current);
+  const movedMeters: number = getMetersBetween(input.previous.position, input.current);
   return movedMeters / input.elapsedSeconds;
 }
 

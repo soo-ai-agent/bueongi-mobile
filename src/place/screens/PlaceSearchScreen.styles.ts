@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, font, fontSize, PRESSED_OPACITY, radius, spacing, TOUCH_TARGET } from "../../common/lib/theme";
+import { colors, font, fontSize, PRESSED_OPACITY, radius, getSpacing, TOUCH_TARGET } from "../../common/lib/theme";
 
 export const BACK_ICON_SIZE: number = 24;
 export const CLEAR_ICON_SIZE: number = 22;
@@ -10,9 +10,9 @@ export const styles = StyleSheet.create({
     height: 56,
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing(1),
-    marginTop: spacing(4),
-    marginHorizontal: spacing(4),
+    gap: getSpacing(1),
+    marginTop: getSpacing(4),
+    marginHorizontal: getSpacing(4),
     paddingRight: 6,
     backgroundColor: colors.bgElevated,
     borderWidth: 1.5,
@@ -42,9 +42,9 @@ export const styles = StyleSheet.create({
     padding: 0,
   },
   scrollContent: {
-    paddingHorizontal: spacing(4),
-    paddingTop: spacing(5),
-    paddingBottom: spacing(6),
-    gap: spacing(5),
+    paddingHorizontal: getSpacing(4),
+    paddingTop: getSpacing(5),
+    paddingBottom: getSpacing(6),
+    gap: getSpacing(5),
   },
 });

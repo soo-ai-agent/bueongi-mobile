@@ -1,13 +1,13 @@
 import { StyleSheet, type TextStyle, type ViewStyle } from "react-native";
-import { colors, font, fontSize, PRESSED_OPACITY, radius, spacing } from "../../common/lib/theme";
+import { colors, font, fontSize, PRESSED_OPACITY, radius, getSpacing } from "../../common/lib/theme";
 
 const sheet = {
   backgroundColor: colors.sheet,
   borderTopLeftRadius: radius.xl,
   borderTopRightRadius: radius.xl,
-  paddingHorizontal: spacing(5),
-  paddingTop: spacing(5),
-  paddingBottom: spacing(6),
+  paddingHorizontal: getSpacing(5),
+  paddingTop: getSpacing(5),
+  paddingBottom: getSpacing(6),
   gap: 10,
   shadowColor: colors.shadow,
   shadowOpacity: 0.45,
@@ -28,9 +28,9 @@ const dot: ViewStyle = { width: 8, height: 8, borderRadius: radius.full };
 
 export const styles = StyleSheet.create({
   sheet,
-  nearSheet: { ...sheet, paddingTop: spacing(3), gap: spacing(4) },
+  nearSheet: { ...sheet, paddingTop: getSpacing(3), gap: getSpacing(4) },
   handle: { alignSelf: "center", width: 40, height: 4, borderRadius: radius.full, backgroundColor: colors.panelSoft },
-  notice: { flexDirection: "row", alignItems: "center", gap: spacing(2), paddingBottom: 2 },
+  notice: { flexDirection: "row", alignItems: "center", gap: getSpacing(2), paddingBottom: 2 },
   noticeText,
   noticeTextDim: { ...noticeText, color: colors.textDim },
   sharedDot: { ...dot, backgroundColor: colors.successSoft },

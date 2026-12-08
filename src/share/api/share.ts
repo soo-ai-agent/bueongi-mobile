@@ -37,7 +37,7 @@ function isRetryRejected(status: number): boolean {
   return status >= CLIENT_ERROR_MIN_STATUS && status < SERVER_ERROR_MIN_STATUS;
 }
 
-async function postToShare(path: string, body: object): Promise<void> {
+async function sendToShare(path: string, body: object): Promise<void> {
   try {
     await api.post<unknown>(path, body);
   } catch (error) {
@@ -51,7 +51,7 @@ async function postToShare(path: string, body: object): Promise<void> {
   }
 }
 
-function resolveToken(token: string): string {
+function checkToken(token: string): string {
   const trimmed: string = token.trim();
   if (!trimmed) {
     throw new ShareRejectedError("위치 공유 토큰이 없습니다");
@@ -65,7 +65,7 @@ function isOutsideEarth(location: LatLng): boolean {
   return isLatitudeTooBig || isLongitudeTooBig;
 }
 
-function toLocationBody(
+function makeLocationBody(
   location: LatLng,
   ownerSecret: string,
   remaining: ShareRemaining,
@@ -80,7 +80,7 @@ function toLocationBody(
   return body;
 }
 
-function toMarkerDto(marker: RouteMarker): ShareRouteMarkerRequestDto {
+function makeMarkerDto(marker: RouteMarker): ShareRouteMarkerRequestDto {
   return {
     type: marker.type,
     lat: marker.lat,
@@ -95,17 +95,17 @@ function toMarkerDto(marker: RouteMarker): ShareRouteMarkerRequestDto {
   };
 }
 
-function toMarkerDtos(markers: RouteMarker[]): ShareRouteMarkerRequestDto[] {
+function makeMarkerDtos(markers: RouteMarker[]): ShareRouteMarkerRequestDto[] {
   const markerDtos: ShareRouteMarkerRequestDto[] = [];
   for (const marker of markers) {
-    const markerDto: ShareRouteMarkerRequestDto = toMarkerDto(marker);
+    const markerDto: ShareRouteMarkerRequestDto = makeMarkerDto(marker);
     markerDtos.push(markerDto);
   }
   return markerDtos;
 }
 
-function toRouteBody(ownerSecret: string, route: ShareRoute): SaveShareRouteRequestDto {
-  const markers: ShareRouteMarkerRequestDto[] = toMarkerDtos(route.safetySpotMarkers);
+function makeRouteBody(ownerSecret: string, route: ShareRoute): SaveShareRouteRequestDto {
+  const markers: ShareRouteMarkerRequestDto[] = makeMarkerDtos(route.safetySpotMarkers);
   return {
     owner_secret: ownerSecret,
     destination: { name: route.destination.name, lat: route.destination.lat, lng: route.destination.lng },
@@ -134,25 +134,25 @@ export async function updateShareLocation(
   ownerSecret: string,
   remaining: ShareRemaining = NO_REMAINING,
 ): Promise<void> {
-  const shareToken: string = resolveToken(token);
+  const shareToken: string = checkToken(token);
   if (isOutsideEarth(location)) {
     throw new Error("위치 갱신에 유효한 좌표가 필요합니다");
   }
 
-  const body: UpdateShareLocationRequestDto = toLocationBody(location, ownerSecret, remaining);
-  await postToShare(`/share/${encodeURIComponent(shareToken)}/location`, body);
+  const body: UpdateShareLocationRequestDto = makeLocationBody(location, ownerSecret, remaining);
+  await sendToShare(`/share/${encodeURIComponent(shareToken)}/location`, body);
 }
 
 export async function saveShareRoute(token: string, ownerSecret: string, route: ShareRoute): Promise<void> {
-  const shareToken: string = resolveToken(token);
-  const body: SaveShareRouteRequestDto = toRouteBody(ownerSecret, route);
-  await postToShare(`/share/${encodeURIComponent(shareToken)}/route`, body);
+  const shareToken: string = checkToken(token);
+  const body: SaveShareRouteRequestDto = makeRouteBody(ownerSecret, route);
+  await sendToShare(`/share/${encodeURIComponent(shareToken)}/route`, body);
 }
 
 export async function endShare(token: string, ownerSecret: string): Promise<void> {
-  const shareToken: string = resolveToken(token);
+  const shareToken: string = checkToken(token);
   try {
-    await postToShare(`/share/${encodeURIComponent(shareToken)}/end`, { owner_secret: ownerSecret });
+    await sendToShare(`/share/${encodeURIComponent(shareToken)}/end`, { owner_secret: ownerSecret });
   } catch (error) {
     if (error instanceof ShareExpiredError) {
       return;
@@ -162,7 +162,7 @@ export async function endShare(token: string, ownerSecret: string): Promise<void
 }
 
 export async function getShareWatching(token: string, ownerSecret: string): Promise<boolean> {
-  const shareToken: string = resolveToken(token);
+  const shareToken: string = checkToken(token);
   const dto: ShareWatchingResponseDto = await api.post<ShareWatchingResponseDto>(
     `/share/${encodeURIComponent(shareToken)}/watching`,
     { owner_secret: ownerSecret },

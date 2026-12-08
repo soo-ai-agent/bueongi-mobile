@@ -1,6 +1,6 @@
 import { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from "axios";
 import { httpClient } from "../../../src/common/api/httpClient";
-import { fetchSafeRoutes, RouteSearchUnavailableError } from "../../../src/route/api/routes";
+import { requestSafeRoutes, RouteSearchUnavailableError } from "../../../src/route/api/routes";
 import type { RouteRequestDto } from "../../../src/route/types/dto";
 
 const realAdapter: typeof httpClient.defaults.adapter = httpClient.defaults.adapter;
@@ -17,6 +17,6 @@ describe("경로 검색 실패", () => {
       throw new AxiosError("failed", undefined, config, null, response);
     };
 
-    await expect(fetchSafeRoutes(REQUEST)).rejects.toBeInstanceOf(RouteSearchUnavailableError);
+    await expect(requestSafeRoutes(REQUEST)).rejects.toBeInstanceOf(RouteSearchUnavailableError);
   });
 });

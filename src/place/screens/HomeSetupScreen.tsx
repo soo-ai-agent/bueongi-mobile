@@ -8,7 +8,7 @@ import { Icon } from "../../common/components/Icon";
 import { IconName } from "../../common/enums/icon";
 import { PlaceSearchMode } from "../../common/enums/navigation";
 import { useUserLocation } from "../../common/hooks/useUserLocation";
-import { styleWhen } from "../../common/lib/styleWhen";
+import { getStyleWhen } from "../../common/lib/styleWhen";
 import { colors } from "../../common/lib/theme";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import type { MapMarker } from "../../common/types/map";
@@ -17,9 +17,9 @@ import { KakaoMapView } from "../../map/components/KakaoMapView";
 import { HomeSetupLabel } from "../enums/homeSetup";
 import { useHomeSetupForm, type HomeSetupForm } from "../hooks/useHomeSetupForm";
 import { useHomeSetupPick, type HomeSetupPickState } from "../hooks/useHomeSetupPick";
-import { destinationSelectionOf } from "../../common/lib/destinationSelection";
+import { getDestinationSelection } from "../../common/lib/destinationSelection";
 import {
-  homeSetupCenterOf, homeSetupMapKeyOf, homeSetupSearchTextOf, homeSetupViewOf,
+  getHomeSetupCenter, getHomeSetupMapKey, getHomeSetupSearchText, getHomeSetupView,
 } from "../services/homeSetup";
 import type { HomeSetupView } from "../types/place";
 import {
@@ -54,22 +54,22 @@ const HOME_PIN: ReactElement = (
   </View>
 );
 
-function backButtonStyleOf({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
-  return [styles.backButton, styleWhen(pressed, styles.pressed)];
+function getBackButtonStyle({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
+  return [styles.backButton, getStyleWhen(pressed, styles.pressed)];
 }
 
-function searchTriggerStyleOf({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
-  return [styles.searchTrigger, styleWhen(pressed, styles.pressed)];
+function getSearchTriggerStyle({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
+  return [styles.searchTrigger, getStyleWhen(pressed, styles.pressed)];
 }
 
-function searchTextStyleOf(isSelected: boolean): TextStyle {
+function getSearchTextStyle(isSelected: boolean): TextStyle {
   if (isSelected) {
     return styles.searchTextFilled;
   }
   return styles.searchText;
 }
 
-function keyboardBehaviorOf(os: PlatformOSType): KeyboardBehavior {
+function getKeyboardBehavior(os: PlatformOSType): KeyboardBehavior {
   if (os === "ios") {
     return "padding";
   }
@@ -79,20 +79,20 @@ function keyboardBehaviorOf(os: PlatformOSType): KeyboardBehavior {
 export function HomeSetupScreen({ navigation, route }: Props): ReactElement {
   const goBack = (): void => navigation.goBack();
   const openSearch = (): void => navigation.navigate("PlaceSearch", { mode: PlaceSearchMode.HOME });
-  const selection: DestinationSelection = destinationSelectionOf(route.params.place);
+  const selection: DestinationSelection = getDestinationSelection(route.params.place);
   const userLocation: UserLocation = useUserLocation();
-  const center: LatLng = homeSetupCenterOf(selection, userLocation);
+  const center: LatLng = getHomeSetupCenter(selection, userLocation);
   const { pick, pickCenter }: HomeSetupPickState = useHomeSetupPick();
-  const { address, addressHint, canSave }: HomeSetupView = homeSetupViewOf(pick);
+  const { address, addressHint, canSave }: HomeSetupView = getHomeSetupView(pick);
   const { detail, changeDetail, save }: HomeSetupForm = useHomeSetupForm(pick, goBack);
-  const searchTextStyle: TextStyle = searchTextStyleOf(selection.isSelected);
-  const keyboardBehavior: KeyboardBehavior = keyboardBehaviorOf(Platform.OS);
+  const searchTextStyle: TextStyle = getSearchTextStyle(selection.isSelected);
+  const keyboardBehavior: KeyboardBehavior = getKeyboardBehavior(Platform.OS);
 
   return (
     <View style={styles.root}>
       <View style={styles.mapArea}>
         <KakaoMapView
-          key={homeSetupMapKeyOf(selection)}
+          key={getHomeSetupMapKey(selection)}
           center={center}
           level={HOME_SETUP_MAP_LEVEL}
           markers={NO_MARKERS}
@@ -109,7 +109,7 @@ export function HomeSetupScreen({ navigation, route }: Props): ReactElement {
             onPress={goBack}
             accessibilityRole="button"
             accessibilityLabel={HomeSetupLabel.BACK}
-            style={backButtonStyleOf}
+            style={getBackButtonStyle}
           >
             {BACK_ICON}
           </Pressable>
@@ -117,10 +117,10 @@ export function HomeSetupScreen({ navigation, route }: Props): ReactElement {
             onPress={openSearch}
             accessibilityRole="button"
             accessibilityLabel={HomeSetupLabel.SEARCH}
-            style={searchTriggerStyleOf}
+            style={getSearchTriggerStyle}
           >
             <Text style={searchTextStyle} numberOfLines={1}>
-              {homeSetupSearchTextOf(selection)}
+              {getHomeSetupSearchText(selection)}
             </Text>
             {SEARCH_ICON}
           </Pressable>

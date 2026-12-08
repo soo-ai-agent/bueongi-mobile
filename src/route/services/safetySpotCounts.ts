@@ -1,7 +1,7 @@
 import { MapMarkerType } from "../../common/enums/map";
 import { SafetyItemName } from "../../common/enums/route";
 import type { RouteMarker } from "../../common/types/types";
-import { noDataNoteOf, SafetyFacilityLabel } from "../enums/safetyFacility";
+import { getNoDataNote, SafetyFacilityLabel } from "../enums/safetyFacility";
 import type { SafetySpotCount } from "../types/safetySpot";
 
 const COUNTED_SPOTS: { type: MapMarkerType; label: string }[] = [
@@ -23,7 +23,7 @@ const UNSCORED_TYPES: Record<SafetyItemName, MapMarkerType[]> = {
   [SafetyItemName.SAFE_PATH]: [],
 };
 
-function typesWithoutData(unscoredItems: SafetyItemName[]): MapMarkerType[] {
+function getTypesWithoutData(unscoredItems: SafetyItemName[]): MapMarkerType[] {
   const types: MapMarkerType[] = [];
   for (const item of unscoredItems) {
     types.push(...UNSCORED_TYPES[item]);
@@ -42,7 +42,7 @@ function countMarkersOfType(markers: RouteMarker[], type: MapMarkerType): number
 }
 
 export function countSafetySpots(markers: RouteMarker[], unscoredItems: SafetyItemName[]): SafetySpotCount[] {
-  const noDataTypes: MapMarkerType[] = typesWithoutData(unscoredItems);
+  const noDataTypes: MapMarkerType[] = getTypesWithoutData(unscoredItems);
   const counts: SafetySpotCount[] = [];
   for (const spot of COUNTED_SPOTS) {
     const count: number = countMarkersOfType(markers, spot.type);
@@ -52,8 +52,8 @@ export function countSafetySpots(markers: RouteMarker[], unscoredItems: SafetyIt
   return counts;
 }
 
-export function safetyNoDataNoteOf(unscoredItems: SafetyItemName[]): string {
-  const noDataTypes: MapMarkerType[] = typesWithoutData(unscoredItems);
+export function getSafetyNoDataNote(unscoredItems: SafetyItemName[]): string {
+  const noDataTypes: MapMarkerType[] = getTypesWithoutData(unscoredItems);
   const labels: string[] = [];
   for (const spot of COUNTED_SPOTS) {
     if (noDataTypes.includes(spot.type)) {
@@ -63,5 +63,5 @@ export function safetyNoDataNoteOf(unscoredItems: SafetyItemName[]): string {
   if (labels.length === 0) {
     return "";
   }
-  return noDataNoteOf(labels);
+  return getNoDataNote(labels);
 }

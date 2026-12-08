@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { NativeAd, RequestOptions } from "react-native-google-mobile-ads";
-import { adRequestOptions } from "../../common/lib/ads/adRequest";
+import { getAdRequestOptions } from "../../common/lib/ads/adRequest";
 import { getAdMob } from "../../common/lib/ads/admob";
 import type { AdMobLoad, AdMobModule } from "../../common/lib/ads/admob";
 import { pickAdUnitId } from "../../common/lib/ads/adUnit";
@@ -30,7 +30,7 @@ function findNativeAdSource(): NativeAdSource {
   return { isAvailable: true, admob, adUnitId };
 }
 
-function firstAdStateOf(source: NativeAdSource): NativeAdState {
+function getFirstAdState(source: NativeAdSource): NativeAdState {
   if (source.isAvailable) {
     return LOADING;
   }
@@ -44,7 +44,7 @@ function firstAdStateOf(source: NativeAdSource): NativeAdState {
  */
 export function useNativeAd(): NativeAdState {
   const [source] = useState<NativeAdSource>(findNativeAdSource);
-  const firstAdState: NativeAdState = firstAdStateOf(source);
+  const firstAdState: NativeAdState = getFirstAdState(source);
   const [ad, setAd] = useState<NativeAdState>(firstAdState);
 
   useEffect(() => {
@@ -55,7 +55,7 @@ export function useNativeAd(): NativeAdState {
     let isCancelled: boolean = false;
     let destroyAd: () => void = (): void => {};
 
-    const options: RequestOptions = adRequestOptions();
+    const options: RequestOptions = getAdRequestOptions();
     admob.NativeAd.createForAdRequest(adUnitId, options)
       .then((nativeAd: NativeAd) => {
         if (isCancelled) {

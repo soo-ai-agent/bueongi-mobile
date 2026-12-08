@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, font, fontSize, PRESSED_OPACITY, radius, spacing } from "../../common/lib/theme";
+import { colors, font, fontSize, PRESSED_OPACITY, radius, getSpacing } from "../../common/lib/theme";
 
 export const RESULT_ICON_SIZE: number = 20;
 
@@ -9,8 +9,8 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     gap: 14,
     minHeight: 64,
-    paddingVertical: spacing(2),
-    paddingHorizontal: spacing(1),
+    paddingVertical: getSpacing(2),
+    paddingHorizontal: getSpacing(1),
     borderRadius: 14,
   },
   resultRowPressed: { opacity: PRESSED_OPACITY },

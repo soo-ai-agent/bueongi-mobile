@@ -7,7 +7,7 @@ import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { NativeAdCard } from "../components/NativeAdCard";
 import { ArrivalLabel } from "../enums/arrivalComplete";
-import { arrivalStatTextsOf } from "../services/arrivalStats";
+import { getArrivalStatTexts } from "../services/arrivalStats";
 import type { ArrivalStatTexts } from "../services/arrivalStats";
 import { useArrivalComplete } from "../hooks/useArrivalComplete";
 import { useAdPreload } from "../hooks/useAdPreload";
@@ -23,7 +23,7 @@ const OWL_BADGE: ReactElement = (
 );
 
 export function ArrivalScreen({ navigation, route }: Props): ReactElement {
-  const stats: ArrivalStatTexts = arrivalStatTextsOf(route.params);
+  const stats: ArrivalStatTexts = getArrivalStatTexts(route.params);
   const goHome = (): void => navigation.reset({ index: 0, routes: [{ name: "Home" }] });
   useAdPreload();
   const leave: () => void = useArrivalComplete(goHome);

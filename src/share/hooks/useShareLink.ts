@@ -3,15 +3,15 @@ import type { RefObject } from "react";
 import { clearActiveShare } from "../api/shareStorage";
 import { ShareIssueStatus, ShareLinkStatus } from "../enums/share";
 import { endShareSafely } from "../services/shareEnd";
-import { reissueLostShare, startShare, type ShareIssue } from "../services/shareIssue";
-import { isShareActive, shareUrlOf } from "../lib/shareStatus";
+import { makeLostShareAgain, startShare, type ShareIssue } from "../services/shareIssue";
+import { isShareActive, getShareUrl } from "../lib/shareStatus";
 import type { CreateShareResponse, ShareLinkState } from "../types/share";
 
 export interface ShareLink {
   link: ShareLinkState;
   isShareActive: boolean;
   shareUrl: string;
-  renewAfterExpiry: (dead: CreateShareResponse) => Promise<void>;
+  startAgainAfterExpiry: (dead: CreateShareResponse) => Promise<void>;
   stopAfterRejection: () => void;
   endShare: () => void;
 }
@@ -56,25 +56,25 @@ export function useShareLink(etaMinutes: number): ShareLink {
     let isEffectCancelled: boolean = false;
     isStoppedRef.current = false;
     const isCancelled = (): boolean => isEffectCancelled || isStoppedRef.current;
-    const ensureShare = async (): Promise<void> => {
+    const startAndShowShare = async (): Promise<void> => {
       const issue: ShareIssue = await startShare(initialEtaMinutesRef.current, isCancelled);
       if (!isCancelled()) {
         showIssue(issue);
       }
     };
 
-    void ensureShare();
+    void startAndShowShare();
     return () => {
       isEffectCancelled = true;
       isStoppedRef.current = true;
     };
   }, [showIssue]);
 
-  const renewAfterExpiry: ShareLink["renewAfterExpiry"] = useCallback(async (dead: CreateShareResponse) => {
+  const startAgainAfterExpiry: ShareLink["startAgainAfterExpiry"] = useCallback(async (dead: CreateShareResponse) => {
     setLink({ status: ShareLinkStatus.PREPARING });
 
     const isCancelled = (): boolean => isStoppedRef.current;
-    const issue: ShareIssue = await reissueLostShare(dead, initialEtaMinutesRef.current, isCancelled);
+    const issue: ShareIssue = await makeLostShareAgain(dead, initialEtaMinutesRef.current, isCancelled);
     if (!isCancelled()) {
       showIssue(issue);
     }
@@ -99,8 +99,8 @@ export function useShareLink(etaMinutes: number): ShareLink {
   return {
     link,
     isShareActive: isShareActive(link),
-    shareUrl: shareUrlOf(link),
-    renewAfterExpiry,
+    shareUrl: getShareUrl(link),
+    startAgainAfterExpiry,
     stopAfterRejection,
     endShare,
   };

@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import { Pressable, type PressableStateCallbackType } from "react-native";
 import { Icon } from "../../common/components/Icon";
 import { IconName } from "../../common/enums/icon";
-import { styleWhen } from "../../common/lib/styleWhen";
+import { getStyleWhen } from "../../common/lib/styleWhen";
 import { colors } from "../../common/lib/theme";
 import { MapBackButtonLabel } from "../enums/mapBackButton";
 import { BACK_ICON_SIZE, styles } from "./MapBackButton.styles";
@@ -19,7 +19,7 @@ export function MapBackButton({ onPress }: Props): ReactElement {
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={MapBackButtonLabel.BACK}
-      style={({ pressed }: PressableStateCallbackType) => [styles.button, styleWhen(pressed, styles.pressed)]}
+      style={({ pressed }: PressableStateCallbackType) => [styles.button, getStyleWhen(pressed, styles.pressed)]}
     >
       {BACK_ICON}
     </Pressable>

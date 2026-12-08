@@ -6,7 +6,7 @@ export interface EntryNeeds {
   needsAdTracking: boolean;
 }
 
-export function entryStepOf({ isAskingLocation, needsConsent, needsAdTracking }: EntryNeeds): EntryStep {
+export function getEntryStep({ isAskingLocation, needsConsent, needsAdTracking }: EntryNeeds): EntryStep {
   if (isAskingLocation) {
     return EntryStep.LOCATION_PERMISSION;
   }

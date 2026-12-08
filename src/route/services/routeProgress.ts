@@ -1,10 +1,10 @@
 import type { LatLng, NavigationStep, RouteMarker, RouteOption } from "../../common/types/types";
 import type { RouteType } from "../../common/enums/route";
-import { metersBetween } from "../../common/utils/geo";
+import { getMetersBetween } from "../../common/utils/geo";
 import {
-  NavigationLabel, awayFromDestinationOf, etaTextOf, farArrivalTitleOf, nearDistanceOf, remainingMetaOf
+  NavigationLabel, getAwayFromDestination, getEtaText, getFarArrivalTitle, getNearDistance, getRemainingMeta
 } from "../enums/navigation";
-import { pathLengthMeters } from "../lib/pathGeometry";
+import { getPathLengthMeters } from "../lib/pathGeometry";
 import type { RemainingDisplay } from "../types/navigation";
 
 const METERS_PER_KM: number = 1000;
@@ -15,7 +15,7 @@ const MIN_MINUTES: number = 1;
 const ARRIVAL_METERS: number = 30;
 const OFF_ROUTE_METERS: number = 40;
 
-export function formatDistanceKo(distanceMeters: number): string {
+export function makeDistanceText(distanceMeters: number): string {
   if (distanceMeters < METERS_PER_KM) {
     return `${Math.round(distanceMeters)}m`;
   }
@@ -23,19 +23,19 @@ export function formatDistanceKo(distanceMeters: number): string {
   return `${kilometers.toFixed(1)}km`;
 }
 
-function minutesOfSeconds(seconds: number): number {
+function getMinutesFromSeconds(seconds: number): number {
   const minutes: number = Math.round(seconds / SECONDS_PER_MINUTE);
   return Math.max(MIN_MINUTES, minutes);
 }
 
-function numberOfMatch(match: string[], groupIndex: number): number {
+function getMatchNumber(match: string[], groupIndex: number): number {
   if (match.length === 0) {
     return 0;
   }
   return parseInt(match[groupIndex], 10);
 }
 
-export function parseEtaMinutes(time: string, fallback: number): number {
+export function readEtaMinutes(time: string, fallback: number): number {
   const hoursMatch: string[] = time.match(/(\d+)\s*시간/) ?? [];
   const timeWithoutHours: string = time.replace(/\d+\s*시간/, "");
   const minutesMatch: string[] = timeWithoutHours.match(/\d+/) ?? [];
@@ -43,17 +43,17 @@ export function parseEtaMinutes(time: string, fallback: number): number {
     return fallback;
   }
 
-  const hours: number = numberOfMatch(hoursMatch, 1);
-  const minutes: number = numberOfMatch(minutesMatch, 0);
+  const hours: number = getMatchNumber(hoursMatch, 1);
+  const minutes: number = getMatchNumber(minutesMatch, 0);
   return hours * MINUTES_PER_HOUR + minutes;
 }
 
-export function routeEtaMinutes(route: RouteOption): number {
-  const pathMeters: number = pathLengthMeters(route.path);
-  const walkingMinutes: number = minutesOfSeconds(pathMeters * DEFAULT_PACE_SECONDS_PER_METER);
+export function getRouteEtaMinutes(route: RouteOption): number {
+  const pathMeters: number = getPathLengthMeters(route.path);
+  const walkingMinutes: number = getMinutesFromSeconds(pathMeters * DEFAULT_PACE_SECONDS_PER_METER);
   const stepsTotal: RouteRemaining = sumSteps(route.steps);
-  const etaMinutes: number = parseEtaMinutes(route.time, walkingMinutes);
-  return remainingMinutes(stepsTotal.timeSeconds, etaMinutes);
+  const etaMinutes: number = readEtaMinutes(route.time, walkingMinutes);
+  return getRemainingMinutes(stepsTotal.timeSeconds, etaMinutes);
 }
 
 export type RerouteRoute = { hasRoute: true; route: RouteOption } | { hasRoute: false };
@@ -88,70 +88,70 @@ export function sumSteps(steps: NavigationStep[]): RouteRemaining {
   return { distanceMeters, timeSeconds };
 }
 
-function remainingMetersOf(pathRemainingMeters: number, stepRemaining: RouteRemaining): number {
+function getRemainingMeters(pathRemainingMeters: number, stepRemaining: RouteRemaining): number {
   if (pathRemainingMeters > 0) {
     return pathRemainingMeters;
   }
   return stepRemaining.distanceMeters;
 }
 
-function paceSecondsPerMeterOf(routeTotal: RouteRemaining): number {
+function getPaceSecondsPerMeter(routeTotal: RouteRemaining): number {
   if (routeTotal.distanceMeters > 0 && routeTotal.timeSeconds > 0) {
     return routeTotal.timeSeconds / routeTotal.distanceMeters;
   }
   return DEFAULT_PACE_SECONDS_PER_METER;
 }
 
-export function computeRouteRemaining(
+export function getRouteRemaining(
   pathRemainingMeters: number,
   stepRemaining: RouteRemaining,
   routeTotal: RouteRemaining,
 ): RouteRemaining {
-  const distanceMeters: number = remainingMetersOf(pathRemainingMeters, stepRemaining);
-  const paceSecondsPerMeter: number = paceSecondsPerMeterOf(routeTotal);
+  const distanceMeters: number = getRemainingMeters(pathRemainingMeters, stepRemaining);
+  const paceSecondsPerMeter: number = getPaceSecondsPerMeter(routeTotal);
   const timeSeconds: number = Math.round(distanceMeters * paceSecondsPerMeter);
   return { distanceMeters, timeSeconds };
 }
 
-export function remainingDistanceText(remainingDistanceMeters: number, fallbackText: string): string {
+export function getRemainingDistanceText(remainingDistanceMeters: number, fallbackText: string): string {
   if (remainingDistanceMeters > 0) {
-    return formatDistanceKo(remainingDistanceMeters);
+    return makeDistanceText(remainingDistanceMeters);
   }
   return fallbackText;
 }
 
-export function remainingMinutes(remainingTimeSeconds: number, fallbackMinutes: number): number {
+export function getRemainingMinutes(remainingTimeSeconds: number, fallbackMinutes: number): number {
   if (remainingTimeSeconds > 0) {
-    return minutesOfSeconds(remainingTimeSeconds);
+    return getMinutesFromSeconds(remainingTimeSeconds);
   }
   return fallbackMinutes;
 }
 
-function nearestPathIndex(path: LatLng[], point: LatLng, searchFrom: number): number {
+function findNearestPathIndex(path: LatLng[], point: LatLng, searchFrom: number): number {
   let nearestIndex: number = searchFrom;
   for (let i: number = searchFrom + 1; i < path.length; i += 1) {
-    if (metersBetween(point, path[i]) < metersBetween(point, path[nearestIndex])) {
+    if (getMetersBetween(point, path[i]) < getMetersBetween(point, path[nearestIndex])) {
       nearestIndex = i;
     }
   }
   return nearestIndex;
 }
 
-export function stepPathIndexes(path: LatLng[], steps: NavigationStep[]): number[] {
+export function getStepPathIndexes(path: LatLng[], steps: NavigationStep[]): number[] {
   if (path.length < 2) {
     return [];
   }
   const indexes: number[] = [];
   let searchFrom: number = 0;
   for (const step of steps) {
-    const nearestIndex: number = nearestPathIndex(path, step, searchFrom);
+    const nearestIndex: number = findNearestPathIndex(path, step, searchFrom);
     indexes.push(nearestIndex);
     searchFrom = nearestIndex;
   }
   return indexes;
 }
 
-export function stepIndexAtProgress(stepIndexesOnPath: number[], pathProgressIndex: number): number {
+export function findStepIndex(stepIndexesOnPath: number[], pathProgressIndex: number): number {
   let stepIndex: number = 0;
   for (let i: number = 0; i < stepIndexesOnPath.length; i += 1) {
     if (stepIndexesOnPath[i] <= pathProgressIndex) {
@@ -161,29 +161,29 @@ export function stepIndexAtProgress(stepIndexesOnPath: number[], pathProgressInd
   return stepIndex;
 }
 
-function headlineOf(minutesLeft: number): string {
+function getHeadline(minutesLeft: number): string {
   if (minutesLeft > 0) {
-    return etaTextOf(minutesLeft);
+    return getEtaText(minutesLeft);
   }
   return NavigationLabel.ALMOST_THERE;
 }
 
-export function remainingDisplayOf(
+export function getRemainingDisplay(
   minutesLeft: number,
   distanceText: string,
   destinationName: string,
 ): RemainingDisplay {
   return {
-    headline: headlineOf(minutesLeft),
-    metaText: remainingMetaOf(destinationName, distanceText),
-    nearText: nearDistanceOf(destinationName, distanceText),
-    farArrivalTitle: farArrivalTitleOf(distanceText),
-    awayText: awayFromDestinationOf(destinationName, distanceText),
+    headline: getHeadline(minutesLeft),
+    metaText: getRemainingMeta(destinationName, distanceText),
+    nearText: getNearDistance(destinationName, distanceText),
+    farArrivalTitle: getFarArrivalTitle(distanceText),
+    awayText: getAwayFromDestination(destinationName, distanceText),
   };
 }
 
 export function isNearDestination(livePosition: LatLng, destination: LatLng): boolean {
-  return metersBetween(livePosition, destination) <= ARRIVAL_METERS;
+  return getMetersBetween(livePosition, destination) <= ARRIVAL_METERS;
 }
 
 export function isOffRoute(distanceFromRouteMeters: number, accuracyMeters: number): boolean {
@@ -194,7 +194,7 @@ export function isOffRoute(distanceFromRouteMeters: number, accuracyMeters: numb
 export function countPassedSafetySpots(path: LatLng[], markers: RouteMarker[], pathProgressIndex: number): number {
   let passedCount: number = 0;
   for (const marker of markers) {
-    const nearestIndex: number = nearestPathIndex(path, marker, 0);
+    const nearestIndex: number = findNearestPathIndex(path, marker, 0);
     if (nearestIndex <= pathProgressIndex) {
       passedCount += 1;
     }

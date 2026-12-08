@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { notify } from "../../common/lib/notify";
 import { AppUpdateRequirement } from "../enums/appInfo";
 import { UpdateMessages } from "../enums/startup";
-import { openStore, requireUpdate } from "../services/openStore";
+import { openStore, askUpdate } from "../services/openStore";
 
 function askRecommendedUpdate(): Promise<boolean> {
   return notify.confirm({
@@ -33,7 +33,7 @@ export function useUpdateNotice(updateRequirement: AppUpdateRequirement): boolea
         return;
       case AppUpdateRequirement.FORCE:
         hasAsked.current = true;
-        void requireUpdate();
+        void askUpdate();
         return;
       case AppUpdateRequirement.RECOMMEND:
         hasAsked.current = true;

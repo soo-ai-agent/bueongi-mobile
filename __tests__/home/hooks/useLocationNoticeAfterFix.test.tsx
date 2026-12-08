@@ -3,7 +3,7 @@ import { act, create } from "react-test-renderer";
 import { useLocationNotice } from "../../../src/home/hooks/useLocationNotice";
 import { UserLocationStatus } from "../../../src/common/enums/location";
 import type { UserLocation } from "../../../src/common/types/types";
-import { locationFailureOf } from "../../../src/home/services/homeMap";
+import { getLocationFailure } from "../../../src/home/services/homeMap";
 
 const LOCATED_THEN_FAILED: UserLocation = {
   status: UserLocationStatus.LOCATED,
@@ -25,7 +25,7 @@ jest.mock("@react-navigation/native", () => ({
 }));
 
 function Host(): null {
-  useLocationNotice(true, locationFailureOf(LOCATED_THEN_FAILED));
+  useLocationNotice(true, getLocationFailure(LOCATED_THEN_FAILED));
   return null;
 }
 

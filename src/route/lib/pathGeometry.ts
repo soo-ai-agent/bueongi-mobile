@@ -1,5 +1,5 @@
 import type { LatLng } from "../../common/types/types";
-import { metersBetween, toRadians } from "../../common/utils/geo";
+import { getMetersBetween, getRadians } from "../../common/utils/geo";
 
 const METERS_PER_DEGREE_LAT: number = 111_320;
 const MAX_LATITUDE: number = 90;
@@ -12,10 +12,10 @@ export function hasValidCoordinates(point: LatLng): boolean {
   return isNumber && isLatInRange && isLngInRange;
 }
 
-export function pathLengthMeters(path: LatLng[]): number {
+export function getPathLengthMeters(path: LatLng[]): number {
   let total: number = 0;
   for (let i: number = 1; i < path.length; i += 1) {
-    total += metersBetween(path[i - 1], path[i]);
+    total += getMetersBetween(path[i - 1], path[i]);
   }
   return total;
 }
@@ -33,15 +33,15 @@ interface MetersOffset {
   y: number;
 }
 
-function metersFromCurrent(current: LatLng, point: LatLng): MetersOffset {
-  const latRadians: number = toRadians(current.lat);
+function getMetersFromCurrent(current: LatLng, point: LatLng): MetersOffset {
+  const latRadians: number = getRadians(current.lat);
   const metersPerDegreeLng: number = METERS_PER_DEGREE_LAT * Math.cos(latRadians);
   const x: number = (point.lng - current.lng) * metersPerDegreeLng;
   const y: number = (point.lat - current.lat) * METERS_PER_DEGREE_LAT;
   return { x, y };
 }
 
-function ratioAlongSegment(segmentStart: MetersOffset, segmentEnd: MetersOffset): number {
+function getRatioAlongSegment(segmentStart: MetersOffset, segmentEnd: MetersOffset): number {
   const segmentX: number = segmentEnd.x - segmentStart.x;
   const segmentY: number = segmentEnd.y - segmentStart.y;
   const lengthSquared: number = segmentX * segmentX + segmentY * segmentY;
@@ -53,12 +53,12 @@ function ratioAlongSegment(segmentStart: MetersOffset, segmentEnd: MetersOffset)
   return 0;
 }
 
-function closestPointOnSegment(path: LatLng[], segmentIndex: number, current: LatLng): ClosestPointOnPath {
+function findClosestPointOnSegment(path: LatLng[], segmentIndex: number, current: LatLng): ClosestPointOnPath {
   const from: LatLng = path[segmentIndex];
   const to: LatLng = path[segmentIndex + 1];
-  const segmentStart: MetersOffset = metersFromCurrent(current, from);
-  const segmentEnd: MetersOffset = metersFromCurrent(current, to);
-  const ratio: number = ratioAlongSegment(segmentStart, segmentEnd);
+  const segmentStart: MetersOffset = getMetersFromCurrent(current, from);
+  const segmentEnd: MetersOffset = getMetersFromCurrent(current, to);
+  const ratio: number = getRatioAlongSegment(segmentStart, segmentEnd);
   const closestX: number = segmentStart.x + ratio * (segmentEnd.x - segmentStart.x);
   const closestY: number = segmentStart.y + ratio * (segmentEnd.y - segmentStart.y);
   const point: LatLng = {
@@ -70,7 +70,7 @@ function closestPointOnSegment(path: LatLng[], segmentIndex: number, current: La
 
 export function findClosestPoint(path: LatLng[], current: LatLng, fromIndex: number): ClosestPointOnPath {
   if (path.length === 1) {
-    const only: MetersOffset = metersFromCurrent(current, path[0]);
+    const only: MetersOffset = getMetersFromCurrent(current, path[0]);
     return { segmentIndex: 0, point: path[0], distanceMeters: Math.hypot(only.x, only.y) };
   }
 
@@ -79,11 +79,11 @@ export function findClosestPoint(path: LatLng[], current: LatLng, fromIndex: num
   let best: ClosestPointOnPath = { segmentIndex: start, point: path[start], distanceMeters: Infinity };
   let scannedMeters: number = 0;
   for (let segmentIndex: number = start; segmentIndex < path.length - 1; segmentIndex += 1) {
-    const candidate: ClosestPointOnPath = closestPointOnSegment(path, segmentIndex, current);
+    const candidate: ClosestPointOnPath = findClosestPointOnSegment(path, segmentIndex, current);
     if (candidate.distanceMeters < best.distanceMeters) {
       best = candidate;
     }
-    scannedMeters += metersBetween(path[segmentIndex], path[segmentIndex + 1]);
+    scannedMeters += getMetersBetween(path[segmentIndex], path[segmentIndex + 1]);
     if (scannedMeters > FORWARD_WINDOW_METERS) {
       break;
     }
@@ -96,7 +96,7 @@ export interface RemainingPath {
   segmentIndex: number;
 }
 
-export function remainingPath(path: LatLng[], current: LatLng, fromIndex: number = 0): RemainingPath {
+export function getRemainingPath(path: LatLng[], current: LatLng, fromIndex: number = 0): RemainingPath {
   if (path.length < 2) {
     return { points: path, segmentIndex: 0 };
   }
@@ -106,9 +106,9 @@ export function remainingPath(path: LatLng[], current: LatLng, fromIndex: number
   return { points, segmentIndex: closestPoint.segmentIndex };
 }
 
-export function walkedMetersOnPath(path: LatLng[], current: LatLng, fromIndex: number = 0): number {
-  const remaining: RemainingPath = remainingPath(path, current, fromIndex);
-  const totalMeters: number = pathLengthMeters(path);
-  const remainingMeters: number = pathLengthMeters(remaining.points);
+export function getWalkedMeters(path: LatLng[], current: LatLng, fromIndex: number = 0): number {
+  const remaining: RemainingPath = getRemainingPath(path, current, fromIndex);
+  const totalMeters: number = getPathLengthMeters(path);
+  const remainingMeters: number = getPathLengthMeters(remaining.points);
   return Math.max(0, totalMeters - remainingMeters);
 }

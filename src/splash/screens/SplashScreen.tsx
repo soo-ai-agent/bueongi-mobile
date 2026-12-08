@@ -10,18 +10,18 @@ import { useStartupCheck, type StartupCheck } from "../hooks/useStartupCheck";
 import { useStartupReady } from "../hooks/useStartupReady";
 import { useStartupWarmUp } from "../hooks/useStartupWarmUp";
 import { useUpdateNotice } from "../hooks/useUpdateNotice";
-import { appInfoValuesOf } from "../services/appInfo";
-import { judgeStartup, needsLocationPermission } from "../services/startup";
+import { getAppInfoValues } from "../services/appInfo";
+import { getStartupResult, needsLocationPermission } from "../services/startup";
 import type { AppInfoValues } from "../types/appInfo";
-import type { StartupJudgment } from "../types/startup";
+import type { StartupResult } from "../types/startup";
 import { styles } from "./SplashScreen.styles";
 
 export function SplashScreen({ onReady }: { onReady: (shouldAskLocation: boolean) => void }): ReactElement {
   const { appInfo, gpsRegion, checkStartup }: StartupCheck = useStartupCheck();
   const isSplashDelayDone: boolean = useSplashDelay();
-  const appInfoValues: AppInfoValues = appInfoValuesOf(appInfo);
+  const appInfoValues: AppInfoValues = getAppInfoValues(appInfo);
   const isUpdateCleared: boolean = useUpdateNotice(appInfoValues.updateRequirement);
-  const startup: StartupJudgment = judgeStartup(appInfo, gpsRegion, isUpdateCleared, isSplashDelayDone);
+  const startup: StartupResult = getStartupResult(appInfo, gpsRegion, isUpdateCleared, isSplashDelayDone);
 
   useNativeSplashHide();
   useStartupWarmUp();

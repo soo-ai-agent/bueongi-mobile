@@ -1,5 +1,5 @@
 import { StyleSheet, type DimensionValue } from "react-native";
-import { colors, font, fontSize, PRESSED_OPACITY, radius, spacing, TOUCH_TARGET } from "../../common/lib/theme";
+import { colors, font, fontSize, PRESSED_OPACITY, radius, getSpacing, TOUCH_TARGET } from "../../common/lib/theme";
 
 export const BACK_ICON_SIZE: number = 22;
 export const SEARCH_ICON_SIZE: number = 22;
@@ -54,10 +54,10 @@ export const styles = StyleSheet.create({
     height: 56,
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing(1),
-    marginTop: spacing(4),
-    marginHorizontal: spacing(4),
-    paddingRight: spacing(3),
+    gap: getSpacing(1),
+    marginTop: getSpacing(4),
+    marginHorizontal: getSpacing(4),
+    paddingRight: getSpacing(3),
     backgroundColor: colors.bgElevated,
     borderRadius: radius.md,
     shadowColor: colors.shadow,
@@ -79,7 +79,7 @@ export const styles = StyleSheet.create({
     height: "100%",
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing(2),
+    gap: getSpacing(2),
   },
   searchText: { flex: 1, minWidth: 0, color: colors.textDim, fontSize: fontSize.button, ...font.medium },
   searchTextFilled: { flex: 1, minWidth: 0, color: colors.text, fontSize: fontSize.button, ...font.medium },
@@ -87,7 +87,7 @@ export const styles = StyleSheet.create({
     position: "absolute",
     top: -MAP_HINT_GAP,
     paddingVertical: 6,
-    paddingHorizontal: spacing(3),
+    paddingHorizontal: getSpacing(3),
     borderRadius: radius.full,
     backgroundColor: colors.markerFill,
     color: colors.bg,
@@ -98,9 +98,9 @@ export const styles = StyleSheet.create({
   pressed: { opacity: PRESSED_OPACITY },
   keyboardAvoider: { flex: 1, justifyContent: "flex-end" },
   sheet: {
-    paddingTop: spacing(5),
-    paddingHorizontal: spacing(5),
-    paddingBottom: spacing(6),
+    paddingTop: getSpacing(5),
+    paddingHorizontal: getSpacing(5),
+    paddingBottom: getSpacing(6),
     gap: 14,
     backgroundColor: colors.sheet,
     borderTopLeftRadius: radius.xl,
@@ -115,8 +115,8 @@ export const styles = StyleSheet.create({
   addressRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing(3),
-    paddingVertical: spacing(3),
+    gap: getSpacing(3),
+    paddingVertical: getSpacing(3),
     paddingHorizontal: 14,
     backgroundColor: colors.panelInner,
     borderRadius: radius.md,
@@ -136,7 +136,7 @@ export const styles = StyleSheet.create({
   detailLabel: { color: colors.textDim, fontSize: fontSize.small, ...font.semibold },
   detailInput: {
     height: 52,
-    paddingHorizontal: spacing(4),
+    paddingHorizontal: getSpacing(4),
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: 14,

@@ -10,7 +10,7 @@ import { getLastLocation } from "../lib/locationCache";
 import type { LastLocation, LocationInfo } from "../types/location";
 import { retryWatchLocation, watchLocation } from "../lib/locationWatch";
 
-function lastUserLocation(): UserLocation {
+function getLastUserLocation(): UserLocation {
   const last: LastLocation = getLastLocation();
   if (!last.isKnown) {
     return { status: UserLocationStatus.WAITING };
@@ -18,13 +18,13 @@ function lastUserLocation(): UserLocation {
   return { status: UserLocationStatus.LOCATED, position: last.position, isMoving: false, failureMessage: "" };
 }
 
-function locatedAt(previous: UserLocation, location: LatLng, info: LocationInfo): UserLocation {
+function makeLocated(previous: UserLocation, location: LatLng, info: LocationInfo): UserLocation {
   const wasMoving: boolean = previous.status === UserLocationStatus.LOCATED && previous.isMoving;
   const isMoving: boolean = pickIsMoving(wasMoving, info.speed);
   return { status: UserLocationStatus.LOCATED, position: location, isMoving, failureMessage: "" };
 }
 
-function failedWith(previous: UserLocation, failureMessage: string): UserLocation {
+function makeFailed(previous: UserLocation, failureMessage: string): UserLocation {
   if (previous.status === UserLocationStatus.LOCATED) {
     return { ...previous, failureMessage };
   }
@@ -37,16 +37,16 @@ function failedWith(previous: UserLocation, failureMessage: string): UserLocatio
  * @returns 위치 상태(대기, 확인됨, 실패)
  */
 export function useUserLocation(): UserLocation {
-  const [userLocation, setUserLocation] = useState<UserLocation>(lastUserLocation);
+  const [userLocation, setUserLocation] = useState<UserLocation>(getLastUserLocation);
 
   const focusEffect: EffectCallback = useCallback(() => {
     const unwatchLocation: () => void = watchLocation({
       onFix: (location: LatLng, info: LocationInfo) => {
-        setUserLocation((previous: UserLocation) => locatedAt(previous, location, info));
+        setUserLocation((previous: UserLocation) => makeLocated(previous, location, info));
       },
       onError: (error: Error) => {
         const failureMessage: string = getOriginErrorMessage(error);
-        setUserLocation((previous: UserLocation) => failedWith(previous, failureMessage));
+        setUserLocation((previous: UserLocation) => makeFailed(previous, failureMessage));
       },
     });
 

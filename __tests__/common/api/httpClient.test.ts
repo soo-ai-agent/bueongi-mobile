@@ -1,6 +1,6 @@
 import { AxiosError, type AxiosAdapter, type AxiosInstance, type AxiosRequestConfig, type AxiosResponse } from "axios";
 import type { InternalAxiosRequestConfig } from "axios";
-import { api, ApiError, createHttpClient, httpClient } from "../../../src/common/api/httpClient";
+import { api, ApiError, makeHttpClient, httpClient } from "../../../src/common/api/httpClient";
 
 function respondLikeXhrAdapter(status: number, data: unknown): AxiosAdapter {
   return async (config: InternalAxiosRequestConfig) => {
@@ -17,7 +17,7 @@ function respondLikeXhrAdapter(status: number, data: unknown): AxiosAdapter {
 
 describe("중앙 axios 클라이언트", () => {
   it("서버가 응답한 비2xx 는 상태 코드를 담은 ApiError 로 바뀐다", async () => {
-    const client: AxiosInstance = createHttpClient({ adapter: respondLikeXhrAdapter(503, { message: "down" }) });
+    const client: AxiosInstance = makeHttpClient({ adapter: respondLikeXhrAdapter(503, { message: "down" }) });
     await expect(client.get("/api/routes")).rejects.toBeInstanceOf(ApiError);
     await expect(client.get("/api/routes")).rejects.toMatchObject({ status: 503 });
   });
@@ -27,7 +27,7 @@ describe("중앙 axios 클라이언트", () => {
     const offline: AxiosAdapter = async () => {
       throw networkError;
     };
-    const client: AxiosInstance = createHttpClient({ adapter: offline });
+    const client: AxiosInstance = makeHttpClient({ adapter: offline });
     await expect(client.get("/api/app-info")).rejects.toBe(networkError);
   });
 });

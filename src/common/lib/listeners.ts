@@ -2,10 +2,10 @@ export interface Listeners<T> {
   add: (listener: T) => void;
   remove: (listener: T) => void;
   has: () => boolean;
-  each: (call: (listener: T) => void) => void;
+  callEach: (call: (listener: T) => void) => void;
 }
 
-export function createListeners<T>(): Listeners<T> {
+export function makeListeners<T>(): Listeners<T> {
   const set: Set<T> = new Set<T>();
   return {
     add: (listener: T): void => {
@@ -15,6 +15,6 @@ export function createListeners<T>(): Listeners<T> {
       set.delete(listener);
     },
     has: (): boolean => set.size > 0,
-    each: (call: (listener: T) => void): void => set.forEach(call),
+    callEach: (call: (listener: T) => void): void => set.forEach(call),
   };
 }

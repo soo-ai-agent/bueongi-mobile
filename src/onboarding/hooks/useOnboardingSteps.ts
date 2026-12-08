@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { BackHandler, Platform, type NativeEventSubscription } from "react-native";
-import { onboardingStepOf, type OnboardingStep } from "../services/onboardingStep";
+import { getOnboardingStep, type OnboardingStep } from "../services/onboardingStep";
 
 export interface OnboardingSteps extends OnboardingStep {
   step: number;
@@ -14,7 +14,7 @@ export interface OnboardingSteps extends OnboardingStep {
  */
 export function useOnboardingSteps(): OnboardingSteps {
   const [step, setStep] = useState<number>(0);
-  const current: OnboardingStep = onboardingStepOf(step);
+  const current: OnboardingStep = getOnboardingStep(step);
   const canGoBack: boolean = current.canGoBack;
 
   const goNext = (): void => {

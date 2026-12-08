@@ -1,4 +1,4 @@
-import { fetchSafeRoutes } from "../api/routes";
+import { requestSafeRoutes } from "../api/routes";
 import type { LatLng, NativeDestination, RouteMarker, RouteOption } from "../../common/types/types";
 import type { RouteMarkerResponseDto, RouteRequestDto, SafeRouteResponseDto } from "../types/dto";
 import { SafetyPreference } from "../enums/routeSearch";
@@ -11,7 +11,7 @@ function isDrawnType(type: string): type is MapMarkerType {
   return drawnTypes.includes(type);
 }
 
-function toRouteMarkers(markers: RouteMarkerResponseDto[]): RouteMarker[] {
+function makeRouteMarkers(markers: RouteMarkerResponseDto[]): RouteMarker[] {
   const routeMarkers: RouteMarker[] = [];
   for (const marker of markers) {
     const type: string = marker.type;
@@ -28,7 +28,7 @@ interface SafeRouteSearchOptions {
   reroute?: boolean;
 }
 
-function buildRequestBody(
+function makeRequestBody(
   origin: LatLng,
   destination: NativeDestination,
   options: SafeRouteSearchOptions,
@@ -50,13 +50,13 @@ function buildRequestBody(
   return body;
 }
 
-function toRouteOption(dto: SafeRouteResponseDto): RouteOption {
+function makeRouteOption(dto: SafeRouteResponseDto): RouteOption {
   return {
     ...dto,
     path: dto.path ?? [],
     steps: dto.steps ?? [],
     score: dto.score ?? 0,
-    markers: toRouteMarkers(dto.markers ?? []),
+    markers: makeRouteMarkers(dto.markers ?? []),
     scoreDetail: dto.scoreDetail ?? { safePathOverlap: 0, unscoredItems: [] },
     source: dto.source ?? { basedOn: "", origin: "" },
   };
@@ -67,7 +67,7 @@ export async function searchSafeRoutes(
   destination: NativeDestination,
   options: SafeRouteSearchOptions = {},
 ): Promise<RouteOption[]> {
-  const body: RouteRequestDto = buildRequestBody(origin, destination, options);
-  const dtos: SafeRouteResponseDto[] = await fetchSafeRoutes(body, options.signal);
-  return dtos.map(toRouteOption);
+  const body: RouteRequestDto = makeRequestBody(origin, destination, options);
+  const dtos: SafeRouteResponseDto[] = await requestSafeRoutes(body, options.signal);
+  return dtos.map(makeRouteOption);
 }

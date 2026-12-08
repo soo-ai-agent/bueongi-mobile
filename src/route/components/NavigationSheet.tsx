@@ -5,7 +5,7 @@ import { Button } from "../../common/components/Button";
 import { Icon } from "../../common/components/Icon";
 import { ButtonVariant } from "../../common/enums/button";
 import { IconName } from "../../common/enums/icon";
-import { styleWhen } from "../../common/lib/styleWhen";
+import { getStyleWhen } from "../../common/lib/styleWhen";
 import { colors } from "../../common/lib/theme";
 import { ArrivalConfirmMessages, NavigationLabel, NavigationMode, ShareNoticeTone } from "../enums/navigation";
 import type { ShareNotice } from "../types/navigation";
@@ -48,14 +48,14 @@ function ToneButton({ label, container, text, onPress }: ToneButtonProps): React
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={({ pressed }: PressableStateCallbackType) => [container, styleWhen(pressed, styles.pressed)]}
+      style={({ pressed }: PressableStateCallbackType) => [container, getStyleWhen(pressed, styles.pressed)]}
     >
       <Text style={text}>{label}</Text>
     </Pressable>
   );
 }
 
-function reroutingNoticeOf(shareNotice: ShareNotice, isShared: boolean): ReactElement {
+function getReroutingNotice(shareNotice: ShareNotice, isShared: boolean): ReactElement {
   if (isShared) {
     return (
       <View style={styles.notice}>
@@ -72,7 +72,7 @@ function reroutingNoticeOf(shareNotice: ShareNotice, isShared: boolean): ReactEl
   );
 }
 
-function shareButtonOf(shareNotice: ShareNotice, isShared: boolean, onShare: () => void): ReactElement {
+function getShareButton(shareNotice: ShareNotice, isShared: boolean, onShare: () => void): ReactElement {
   if (isShared) {
     return (
       <ToneButton
@@ -83,7 +83,7 @@ function shareButtonOf(shareNotice: ShareNotice, isShared: boolean, onShare: () 
   return <Button label={shareNotice.shareLabel} onPress={onShare} />;
 }
 
-function noticeTextStyleOf(isShared: boolean): TextStyle {
+function getNoticeTextStyle(isShared: boolean): TextStyle {
   if (isShared) {
     return styles.noticeText;
   }
@@ -100,7 +100,7 @@ export function NavigationSheet({
     />
   );
   const isShared: boolean = shareNotice.tone !== ShareNoticeTone.NOT_SHARED;
-  const noticeTextStyle: TextStyle = noticeTextStyleOf(isShared);
+  const noticeTextStyle: TextStyle = getNoticeTextStyle(isShared);
 
   switch (mode) {
     case NavigationMode.NEAR_DESTINATION:
@@ -121,7 +121,7 @@ export function NavigationSheet({
     case NavigationMode.REROUTING:
       return (
         <View style={[styles.sheet, { paddingBottom: styles.sheet.paddingBottom + bottomInset }]}>
-          {reroutingNoticeOf(shareNotice, isShared)}
+          {getReroutingNotice(shareNotice, isShared)}
           <ToneButton
             label={NavigationLabel.BACK_TO_ROUTE} container={styles.tonalButton} text={styles.tonalText}
             onPress={onBackToRoute}
@@ -150,7 +150,7 @@ export function NavigationSheet({
             {NOTICE_ICONS[shareNotice.tone]}
             <Text style={noticeTextStyle}>{shareNotice.text}</Text>
           </View>
-          {shareButtonOf(shareNotice, isShared, onShare)}
+          {getShareButton(shareNotice, isShared, onShare)}
           {arrivedButton}
         </View>
       );

@@ -1,7 +1,7 @@
 import {
   findClosestPoint,
-  remainingPath,
-  walkedMetersOnPath,
+  getRemainingPath,
+  getWalkedMeters,
   type ClosestPointOnPath,
   type RemainingPath,
 } from "../../../src/route/lib/pathGeometry";
@@ -54,11 +54,11 @@ describe("findClosestPoint", () => {
   });
 });
 
-describe("remainingPath", () => {
+describe("getRemainingPath", () => {
   it("현재 위치를 내린 지점부터 도착지까지 남기고 그 구간 번호를 함께 돌려준다", () => {
     const path: LatLng[] = straightPath(6);
 
-    const remaining: RemainingPath = remainingPath(path, midOfSegmentAwayFromVertexTie(path, 2), 0);
+    const remaining: RemainingPath = getRemainingPath(path, midOfSegmentAwayFromVertexTie(path, 2), 0);
 
     expect(remaining.segmentIndex).toBe(2);
     expect(remaining.points[0].lat).toBeCloseTo(midOfSegmentAwayFromVertexTie(path, 2).lat, 6);
@@ -67,19 +67,19 @@ describe("remainingPath", () => {
 
   it("되먹인 구간 번호가 있으면 선이 다시 길어지지 않는다", () => {
     const path: LatLng[] = straightPath(6);
-    const advanced: RemainingPath = remainingPath(path, path[3], 0);
+    const advanced: RemainingPath = getRemainingPath(path, path[3], 0);
 
-    const afterJitter: RemainingPath = remainingPath(path, path[1], advanced.segmentIndex);
+    const afterJitter: RemainingPath = getRemainingPath(path, path[1], advanced.segmentIndex);
 
     expect(afterJitter.points.length).toBeLessThanOrEqual(advanced.points.length);
   });
 });
 
-describe("walkedMetersOnPath", () => {
+describe("getWalkedMeters", () => {
   it("출발점에서는 0 이고, 경로를 따라간 만큼 늘어난다", () => {
     const path: LatLng[] = straightPath(6);
 
-    expect(walkedMetersOnPath(path, path[0], 0)).toBeCloseTo(0, 0);
-    expect(Math.round(walkedMetersOnPath(path, path[2], 0) / 10)).toBe(11);
+    expect(getWalkedMeters(path, path[0], 0)).toBeCloseTo(0, 0);
+    expect(Math.round(getWalkedMeters(path, path[2], 0) / 10)).toBe(11);
   });
 });

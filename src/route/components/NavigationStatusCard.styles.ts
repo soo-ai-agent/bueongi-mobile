@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, font, fontSize, PRESSED_OPACITY, radius, spacing, TOUCH_TARGET } from "../../common/lib/theme";
+import { colors, font, fontSize, PRESSED_OPACITY, radius, getSpacing, TOUCH_TARGET } from "../../common/lib/theme";
 
 export const styles = StyleSheet.create({
   card: {
@@ -11,10 +11,10 @@ export const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 8 },
     elevation: 8,
     paddingVertical: 14,
-    paddingHorizontal: spacing(4),
+    paddingHorizontal: getSpacing(4),
     gap: 10,
   },
-  row: { flexDirection: "row", alignItems: "center", gap: spacing(3) },
+  row: { flexDirection: "row", alignItems: "center", gap: getSpacing(3) },
   owl: { width: 52, height: 52 },
   spinner: { width: TOUCH_TARGET, height: TOUCH_TARGET },
   weakIcon: {

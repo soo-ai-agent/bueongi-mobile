@@ -8,7 +8,7 @@ export interface OnboardingStatusState {
   finishOnboarding: () => void;
 }
 
-function onboardingStatusOf(hasSeen: boolean): OnboardingStatus {
+function getOnboardingStatus(hasSeen: boolean): OnboardingStatus {
   if (hasSeen) {
     return OnboardingStatus.SEEN;
   }
@@ -25,7 +25,7 @@ export function useOnboardingStatus(): OnboardingStatusState {
 
   useEffect(() => {
     void hasSeenOnboarding().then((hasSeen: boolean) => {
-      const status: OnboardingStatus = onboardingStatusOf(hasSeen);
+      const status: OnboardingStatus = getOnboardingStatus(hasSeen);
       setOnboardingStatus(status);
     });
   }, []);

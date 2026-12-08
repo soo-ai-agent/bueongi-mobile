@@ -29,7 +29,7 @@ const SHARE_NOTICE: ReactElement = (
   </View>
 );
 
-function locationTextsOf(address: string, awayText: string): ReactElement {
+function getLocationTexts(address: string, awayText: string): ReactElement {
   if (address === "") {
     return <Text style={styles.locationText}>{awayText}</Text>;
   }
@@ -43,7 +43,7 @@ function locationTextsOf(address: string, awayText: string): ReactElement {
 
 export function Confirm112Modal({ visible, isSharing, address, awayText, onCancel, onCall }: Props): ReactElement {
   const insets: EdgeInsets = useSafeAreaInsets();
-  const locationTexts: ReactElement = locationTextsOf(address, awayText);
+  const locationTexts: ReactElement = getLocationTexts(address, awayText);
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>

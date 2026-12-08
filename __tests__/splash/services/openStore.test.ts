@@ -1,16 +1,16 @@
 import { Linking } from "react-native";
 import { notify } from "../../../src/common/lib/notify";
 import { UpdateMessages } from "../../../src/splash/enums/startup";
-import { storeUrl } from "../../../src/splash/lib/storeUrl";
-import { openStore, requireUpdate } from "../../../src/splash/services/openStore";
+import { getStoreUrl } from "../../../src/splash/lib/storeUrl";
+import { openStore, askUpdate } from "../../../src/splash/services/openStore";
 
-jest.mock("../../../src/splash/lib/storeUrl", () => ({ storeUrl: jest.fn() }));
+jest.mock("../../../src/splash/lib/storeUrl", () => ({ getStoreUrl: jest.fn() }));
 
 const waitForever: Promise<void> = new Promise<void>(() => {});
 
 describe("스토어 주소가 없을 때", () => {
   beforeEach(() => {
-    jest.mocked(storeUrl).mockReturnValue("");
+    jest.mocked(getStoreUrl).mockReturnValue("");
     jest.spyOn(Linking, "openURL").mockResolvedValue(true);
     jest.spyOn(notify, "info").mockImplementation(() => {});
   });
@@ -30,7 +30,7 @@ describe("스토어 주소가 없을 때", () => {
     const requireNotice: jest.SpyInstance = jest.spyOn(notify, "require");
     requireNotice.mockResolvedValueOnce(undefined).mockReturnValue(waitForever);
 
-    await requireUpdate();
+    await askUpdate();
 
     expect(requireNotice).toHaveBeenCalledWith(
       UpdateMessages.FORCE_TITLE, UpdateMessages.FORCE_BODY_WITHOUT_STORE, UpdateMessages.CONFIRM,

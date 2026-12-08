@@ -14,7 +14,7 @@ import { BACK_ICON_SIZE, styles } from "./ConsentScreen.styles";
 
 const BACK_ICON: ReactElement = <Icon name={IconName.BACK} size={BACK_ICON_SIZE} color={colors.text} />;
 
-function backButtonOf(canGoBack: boolean, onBack: () => void): ReactElement {
+function getBackButton(canGoBack: boolean, onBack: () => void): ReactElement {
   if (!canGoBack) {
     return <View style={styles.backSpacer} />;
   }
@@ -39,7 +39,7 @@ interface Props {
 
 export function ConsentScreen({ canGoBack, onBack, onAgree, onViewTerms }: Props): ReactElement {
   const { checkedKeys, isAllChecked, canAgree, toggle, toggleAll, agree }: ConsentForm = useConsentForm(onAgree);
-  const backButton: ReactElement = backButtonOf(canGoBack, onBack);
+  const backButton: ReactElement = getBackButton(canGoBack, onBack);
 
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>

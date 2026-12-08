@@ -25,14 +25,14 @@ function isPlace(value: unknown): value is NativeDestination {
   return hasName && hasAddress && hasPosition;
 }
 
-function visitedAtOf(value: unknown): number {
+function getVisitedAt(value: unknown): number {
   if (typeof value === "number") {
     return value;
   }
   return NEVER_VISITED;
 }
 
-function toRecentDestinations(value: unknown): RecentDestination[] {
+function makeRecentDestinations(value: unknown): RecentDestination[] {
   if (!Array.isArray(value)) {
     return [];
   }
@@ -40,7 +40,7 @@ function toRecentDestinations(value: unknown): RecentDestination[] {
   const recents: RecentDestination[] = [];
   for (const item of value) {
     if (isRecord(item) && isPlace(item)) {
-      const visitedAt: number = visitedAtOf(item.visitedAt);
+      const visitedAt: number = getVisitedAt(item.visitedAt);
       recents.push({ name: item.name, address: item.address, lat: item.lat, lng: item.lng, visitedAt });
     }
   }
@@ -92,7 +92,7 @@ export async function readRecentDestinations(): Promise<StoredRecentDestinations
 
   try {
     const parsed: unknown = JSON.parse(raw);
-    return { isReadable: true, destinations: toRecentDestinations(parsed) };
+    return { isReadable: true, destinations: makeRecentDestinations(parsed) };
   } catch {
     return { isReadable: true, destinations: [] };
   }

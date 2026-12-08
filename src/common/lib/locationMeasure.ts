@@ -1,6 +1,6 @@
 import * as Location from "expo-location";
 import type { LatLng } from "../types/types";
-import { assertLocationPermission, getCurrentOrigin, hasLocationPermission } from "./location";
+import { stopIfNoLocationPermission, getCurrentOrigin, hasLocationPermission } from "./location";
 import { getRecentLocation, replaceTemporary, setTemporary, updateLocation } from "./locationCache";
 import type { LastLocation } from "../types/location";
 
@@ -11,7 +11,7 @@ let isWarmedUp: boolean = false;
 
 function ignore(): void {}
 
-function toLatLng(position: Location.LocationObject): LatLng {
+function makeLatLng(position: Location.LocationObject): LatLng {
   return { lat: position.coords.latitude, lng: position.coords.longitude };
 }
 
@@ -27,22 +27,22 @@ export async function getFreshLocation(): Promise<LatLng> {
   return location;
 }
 
-export async function measureLocation(): Promise<void> {
+export async function loadCurrentLocation(): Promise<void> {
   try {
-    await assertLocationPermission();
+    await stopIfNoLocationPermission();
 
     const position: Location.LocationObject = await Location.getCurrentPositionAsync({
       accuracy: Location.Accuracy.High,
     });
 
-    const location: LatLng = toLatLng(position);
+    const location: LatLng = makeLatLng(position);
     updateLocation(location);
   } catch {
     return;
   }
 }
 
-export function warmUpLocation(): void {
+export function loadFirstLocationIfAllowed(): void {
   void hasLocationPermission().then((isGranted: boolean) => {
     if (isGranted) {
       loadFirstLocation();
@@ -59,7 +59,7 @@ export function loadFirstLocation(): void {
   void Location.getLastKnownPositionAsync({ maxAge: WARM_UP_MAX_AGE_MS })
     .then((position: Location.LocationObject | null) => {
       if (position) {
-        const location: LatLng = toLatLng(position);
+        const location: LatLng = makeLatLng(position);
         setTemporary(location, position.timestamp);
       }
     })
@@ -67,7 +67,7 @@ export function loadFirstLocation(): void {
 
   void Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low })
     .then((position: Location.LocationObject) => {
-      const location: LatLng = toLatLng(position);
+      const location: LatLng = makeLatLng(position);
       replaceTemporary(location, position.timestamp);
     })
     .catch(ignore);

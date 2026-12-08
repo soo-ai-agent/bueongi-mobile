@@ -28,7 +28,7 @@ export function toggleAllConsent(checkedKeys: ConsentItemKey[]): ConsentItemKey[
   return CONSENT_ITEMS.map((item: ConsentItem) => item.key);
 }
 
-export function consentTagOf(item: ConsentItem): string {
+export function getConsentTag(item: ConsentItem): string {
   if (item.isRequired) {
     return ConsentLabel.REQUIRED_TAG;
   }

@@ -6,7 +6,7 @@ import { OriginFailureCode } from "../../common/enums/location";
 import { CurrentOriginError, getOriginErrorMessage } from "../../common/lib/location";
 import { getLastLocation } from "../../common/lib/locationCache";
 import type { LastLocation, LocationHandler, LocationInfo } from "../../common/types/location";
-import { measureLocation } from "../../common/lib/locationMeasure";
+import { loadCurrentLocation } from "../../common/lib/locationMeasure";
 import { watchLocation } from "../../common/lib/locationWatch";
 import type { LatLng } from "../../common/types/types";
 
@@ -20,7 +20,7 @@ export interface NavigationGps {
   accuracyMeters: number;
 }
 
-function notifyLocationError(error: Error): void {
+function showLocationError(error: Error): void {
   const isPermissionDenied: boolean =
     error instanceof CurrentOriginError && error.code === OriginFailureCode.PERMISSION_DENIED;
   if (isPermissionDenied) {
@@ -54,15 +54,15 @@ export function useNavigationGps({ initialPosition, onGeoFix }: NavigationGpsPar
   }, [onGeoFix]);
 
   useEffect(() => {
-    const notifyOnce = (error: Error): void => {
+    const showOnce = (error: Error): void => {
       if (hasWarnedGpsRef.current) {
         return;
       }
       hasWarnedGpsRef.current = true;
-      notifyLocationError(error);
+      showLocationError(error);
     };
 
-    void measureLocation();
+    void loadCurrentLocation();
 
     const unsubscribe: () => void = watchLocation({
       onFix: (current: LatLng, info: LocationInfo) => {
@@ -76,7 +76,7 @@ export function useNavigationGps({ initialPosition, onGeoFix }: NavigationGpsPar
         setAccuracyMeters(info.accuracy);
         onGeoFixRef.current(current, info);
       },
-      onError: notifyOnce,
+      onError: showOnce,
     });
 
     return unsubscribe;

@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import { Pressable, Text, type AccessibilityState, type PressableStateCallbackType } from "react-native";
 import { ButtonVariant } from "../enums/button";
 import type { IconName } from "../enums/icon";
-import { styleWhen } from "../lib/styleWhen";
+import { getStyleWhen } from "../lib/styleWhen";
 import { Icon } from "./Icon";
 import { BUTTON_ICON_SIZE, VARIANT_STYLES, styles, type ButtonVariantStyle } from "./Button.styles";
 
@@ -17,7 +17,7 @@ interface Props {
 const ENABLED_STATE: AccessibilityState = { disabled: false };
 const DISABLED_STATE: AccessibilityState = { disabled: true };
 
-function accessibilityStateOf(disabled: boolean): AccessibilityState {
+function getAccessibilityState(disabled: boolean): AccessibilityState {
   if (disabled) {
     return DISABLED_STATE;
   }
@@ -32,7 +32,7 @@ export function Button({
   disabled = false,
 }: Props): ReactElement {
   const variantStyle: ButtonVariantStyle = VARIANT_STYLES[variant];
-  const accessibilityState: AccessibilityState = accessibilityStateOf(disabled);
+  const accessibilityState: AccessibilityState = getAccessibilityState(disabled);
 
   return (
     <Pressable
@@ -44,8 +44,8 @@ export function Button({
       style={({ pressed }: PressableStateCallbackType) => [
         styles.base,
         variantStyle.container,
-        styleWhen(pressed, styles.pressed),
-        styleWhen(disabled, styles.disabled),
+        getStyleWhen(pressed, styles.pressed),
+        getStyleWhen(disabled, styles.disabled),
       ]}
     >
       {icon ? <Icon name={icon} size={BUTTON_ICON_SIZE} color={variantStyle.iconColor} /> : <></>}

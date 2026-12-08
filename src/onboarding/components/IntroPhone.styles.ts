@@ -11,16 +11,16 @@ const SCREEN_RADIUS: number = 26;
 const HIGHLIGHT_RADIUS: number = 14;
 const GLOW_WIDTH: number = 5;
 
-function percentOf(value: number, total: number): DimensionValue {
+function getPercent(value: number, total: number): DimensionValue {
   return `${(value / total) * 100}%`;
 }
 
-function highlightOf(left: number, top: number, width: number, height: number): ViewStyle {
+function getHighlight(left: number, top: number, width: number, height: number): ViewStyle {
   return {
-    left: percentOf(left, FRAME_WIDTH),
-    top: percentOf(top, FRAME_HEIGHT),
-    width: percentOf(width, FRAME_WIDTH),
-    height: percentOf(height, FRAME_HEIGHT),
+    left: getPercent(left, FRAME_WIDTH),
+    top: getPercent(top, FRAME_HEIGHT),
+    width: getPercent(width, FRAME_WIDTH),
+    height: getPercent(height, FRAME_HEIGHT),
   };
 }
 
@@ -62,7 +62,7 @@ export const styles = StyleSheet.create({
 });
 
 export const HIGHLIGHT_STYLES: Record<IntroSlideKey, ViewStyle> = StyleSheet.create({
-  [IntroSlideKey.ROUTES]: highlightOf(15, 272, 209, 54),
-  [IntroSlideKey.GUIDE]: highlightOf(12, 11, 213, 77),
-  [IntroSlideKey.GUARDIAN]: highlightOf(11, 261, 216, 45),
+  [IntroSlideKey.ROUTES]: getHighlight(15, 272, 209, 54),
+  [IntroSlideKey.GUIDE]: getHighlight(12, 11, 213, 77),
+  [IntroSlideKey.GUARDIAN]: getHighlight(11, 261, 216, 45),
 });

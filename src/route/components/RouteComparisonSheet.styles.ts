@@ -1,5 +1,5 @@
 import { StyleSheet, type ViewStyle } from "react-native";
-import { colors, font, fontSize, radius, spacing } from "../../common/lib/theme";
+import { colors, font, fontSize, radius, getSpacing } from "../../common/lib/theme";
 
 export const FAILED_ICON_SIZE: number = 28;
 export const NOTE_ICON_SIZE: number = 16;
@@ -7,14 +7,14 @@ export const NOTE_ICON_SIZE: number = 16;
 const skeletonBar: ViewStyle = { borderRadius: 6, backgroundColor: colors.panel };
 
 export const styles = StyleSheet.create({
-  failed: { gap: spacing(5) },
-  textBlock: { gap: spacing(3) },
+  failed: { gap: getSpacing(5) },
+  textBlock: { gap: getSpacing(3) },
   noDataNote: {
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing(2),
-    paddingVertical: spacing(2),
-    paddingHorizontal: spacing(3),
+    gap: getSpacing(2),
+    paddingVertical: getSpacing(2),
+    paddingHorizontal: getSpacing(3),
     backgroundColor: colors.panelSelected,
     borderRadius: radius.sm,
   },
@@ -22,14 +22,14 @@ export const styles = StyleSheet.create({
   description: { color: colors.textDim, ...font.regular, fontSize: fontSize.body, lineHeight: 22 },
   errorText: { color: colors.rose, ...font.regular, fontSize: fontSize.body, lineHeight: 22 },
   buttons: { gap: 10 },
-  cards: { gap: spacing(2) },
-  loadingHead: { flexDirection: "row", alignItems: "center", gap: spacing(3) },
+  cards: { gap: getSpacing(2) },
+  loadingHead: { flexDirection: "row", alignItems: "center", gap: getSpacing(3) },
   owl: { width: 48, height: 48 },
   loadingTexts: { flex: 1 },
   loadingDescription: { color: colors.textDim, ...font.regular, fontSize: fontSize.note, lineHeight: 21 },
   skeletonCard: {
     height: 78,
-    padding: spacing(4),
+    padding: getSpacing(4),
     borderRadius: radius.md,
     backgroundColor: colors.panelInner,
     justifyContent: "space-between",

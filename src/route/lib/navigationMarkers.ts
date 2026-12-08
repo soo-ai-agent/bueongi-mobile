@@ -1,8 +1,8 @@
 import { MapMarkerType } from "../../common/enums/map";
-import { positionMarker } from "../../common/lib/mapMarker";
+import { makePositionMarker } from "../../common/lib/mapMarker";
 import type { MapMarker } from "../../common/types/map";
 import type { LatLng, RouteMarker } from "../../common/types/types";
-import { toMapMarker } from "./toMapMarker";
+import { makeMapMarker } from "./toMapMarker";
 
 export function pickSafetySpotMarkers(markers: RouteMarker[]): RouteMarker[] {
   return markers.filter(
@@ -10,16 +10,16 @@ export function pickSafetySpotMarkers(markers: RouteMarker[]): RouteMarker[] {
   );
 }
 
-export function buildNavigationMarkers(
+export function makeNavigationMarkers(
   routeOrigin: LatLng,
   destination: LatLng,
   livePosition: LatLng,
   safetySpotMarkers: RouteMarker[],
 ): MapMarker[] {
   return [
-    positionMarker(MapMarkerType.START, routeOrigin),
-    positionMarker(MapMarkerType.END, destination),
-    positionMarker(MapMarkerType.CURRENT_LOCATION, livePosition),
-    ...safetySpotMarkers.map(toMapMarker),
+    makePositionMarker(MapMarkerType.START, routeOrigin),
+    makePositionMarker(MapMarkerType.END, destination),
+    makePositionMarker(MapMarkerType.CURRENT_LOCATION, livePosition),
+    ...safetySpotMarkers.map(makeMapMarker),
   ];
 }

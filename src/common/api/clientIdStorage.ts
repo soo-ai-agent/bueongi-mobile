@@ -5,18 +5,18 @@ type ClientIdLoad = { isStarted: false } | { isStarted: true; clientId: Promise<
 const CLIENT_ID_KEY: string = "bueongi_client_id";
 let clientIdLoad: ClientIdLoad = { isStarted: false };
 
-function emptyClientId(): string {
+function getEmptyClientId(): string {
   return "";
 }
 
 function ignoreSaveFailure(): void {}
 
 async function readStoredClientId(): Promise<string> {
-  const stored: string | null = await AsyncStorage.getItem(CLIENT_ID_KEY).catch(emptyClientId);
+  const stored: string | null = await AsyncStorage.getItem(CLIENT_ID_KEY).catch(getEmptyClientId);
   return stored ?? "";
 }
 
-async function createClientId(): Promise<string> {
+async function makeClientId(): Promise<string> {
   const timePart: string = Date.now().toString(36);
   const randomPart: string = Math.random().toString(36).slice(2, 10);
   const created: string = `${timePart}-${randomPart}`;
@@ -28,7 +28,7 @@ async function createClientId(): Promise<string> {
 async function readOrCreateClientId(): Promise<string> {
   const stored: string = await readStoredClientId();
   if (stored === "") {
-    return createClientId();
+    return makeClientId();
   }
   return stored;
 }

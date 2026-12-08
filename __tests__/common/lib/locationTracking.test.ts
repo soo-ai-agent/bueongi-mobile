@@ -99,7 +99,7 @@ describe("위치 추적 (위치 캐시)", () => {
     answerCurrentPosition(neverAnswers());
     const manager: LocationManagerModule = loadManager();
 
-    manager.warmUpLocation();
+    manager.loadFirstLocationIfAllowed();
     await settlePromises();
 
     expect(manager.getLastLocation()).toEqual({ isKnown: true, position: LAST_KNOWN });
@@ -141,7 +141,7 @@ describe("위치 추적 (위치 캐시)", () => {
     answerCurrentPosition(Promise.resolve(positionAt(LOW_ACCURACY, NOW_MS)));
     const manager: LocationManagerModule = loadManager();
 
-    manager.warmUpLocation();
+    manager.loadFirstLocationIfAllowed();
     await settlePromises();
 
     expect(manager.getLastLocation()).toEqual({ isKnown: true, position: LOW_ACCURACY });

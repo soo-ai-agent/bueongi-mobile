@@ -1,7 +1,7 @@
 import type { MapMarker } from "../../common/types/map";
 import type { RouteMarker } from "../../common/types/types";
 
-export function toMapMarker(marker: RouteMarker): MapMarker {
+export function makeMapMarker(marker: RouteMarker): MapMarker {
   return {
     lat: marker.lat,
     lng: marker.lng,

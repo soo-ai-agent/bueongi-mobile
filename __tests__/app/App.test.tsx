@@ -28,7 +28,7 @@ jest.mock("../../src/splash/services/appInfo", () => ({
 }));
 jest.mock("../../src/common/lib/locationMeasure", () => ({
   getFreshLocation: () => mockLocation,
-  warmUpLocation: () => undefined,
+  loadFirstLocationIfAllowed: () => undefined,
 }));
 jest.mock("../../src/common/lib/location", () => ({
   hasLocationPermission: () => Promise.resolve(mockHasLocationPermission),

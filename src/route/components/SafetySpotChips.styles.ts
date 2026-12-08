@@ -1,12 +1,12 @@
 import { StyleSheet, type TextStyle, type ViewStyle } from "react-native";
-import { colors, font, fontSize, PRESSED_OPACITY, radius, spacing } from "../../common/lib/theme";
+import { colors, font, fontSize, PRESSED_OPACITY, radius, getSpacing } from "../../common/lib/theme";
 
 const chip: ViewStyle = {
   height: 32,
   flexDirection: "row",
   alignItems: "center",
   gap: 6,
-  paddingLeft: spacing(1),
+  paddingLeft: getSpacing(1),
   paddingRight: 10,
   borderRadius: radius.full,
   backgroundColor: colors.bgElevated,
@@ -15,7 +15,7 @@ const text: TextStyle = { fontSize: fontSize.small, ...font.semibold, color: col
 
 export const styles = StyleSheet.create({
   root: { gap: 10 },
-  chips: { gap: 6, paddingHorizontal: spacing(4) },
+  chips: { gap: 6, paddingHorizontal: getSpacing(4) },
   chip,
   pressed: { opacity: PRESSED_OPACITY },
   chipUnknown: {
@@ -38,12 +38,12 @@ export const styles = StyleSheet.create({
   textUnknown: { ...text, color: colors.textMuted },
   notice: {
     alignSelf: "flex-start",
-    marginLeft: spacing(4),
+    marginLeft: getSpacing(4),
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing(2),
-    paddingVertical: spacing(2),
-    paddingHorizontal: spacing(3),
+    gap: getSpacing(2),
+    paddingVertical: getSpacing(2),
+    paddingHorizontal: getSpacing(3),
     backgroundColor: colors.bgElevated,
     borderWidth: 1,
     borderColor: colors.outline,

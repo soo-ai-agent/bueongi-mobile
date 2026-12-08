@@ -7,14 +7,14 @@ import { OriginSource } from "../../common/enums/route";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import type { NativeDestination, RouteOption, DestinationSelection } from "../../common/types/types";
 import { OriginStatus } from "../enums/origin";
-import { toCarriedOrigin } from "../lib/origin";
-import { destinationNameOf } from "../services/routeComparison";
+import { makeCarriedOrigin } from "../lib/origin";
+import { getDestinationName } from "../services/routeComparison";
 import type { OriginState } from "../types/origin";
 
 interface RouteComparisonNavigationParams {
   originState: OriginState;
   destination: DestinationSelection;
-  commitRecent: (destination: NativeDestination) => Promise<void>;
+  saveRecent: (destination: NativeDestination) => Promise<void>;
   clearSelected: () => Promise<void>;
 }
 
@@ -23,7 +23,7 @@ export interface RouteComparisonNavigation {
   searchDestination: () => Promise<void>;
   changeDestination: () => void;
   pickOrigin: () => void;
-  routeToPlace: (place: NativeDestination) => void;
+  findRouteToPlace: (place: NativeDestination) => void;
 }
 
 /**
@@ -33,7 +33,7 @@ export interface RouteComparisonNavigation {
  * @returns 안내 시작, 목적지 검색과 변경, 출발지 선택 함수
  */
 export function useComparisonNavigation(params: RouteComparisonNavigationParams): RouteComparisonNavigation {
-  const { originState, destination, commitRecent, clearSelected }: RouteComparisonNavigationParams = params;
+  const { originState, destination, saveRecent, clearSelected }: RouteComparisonNavigationParams = params;
   const navigation: NativeStackNavigationProp<RootStackParamList> =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const isSelectingRef: RefObject<boolean> = useRef<boolean>(false);
@@ -51,7 +51,7 @@ export function useComparisonNavigation(params: RouteComparisonNavigationParams)
 
     isSelectingRef.current = true;
     try {
-      await commitRecent(destination.destination);
+      await saveRecent(destination.destination);
       navigation.navigate("Navigation", {
         route: option,
         origin: originState.origin.position,
@@ -74,16 +74,16 @@ export function useComparisonNavigation(params: RouteComparisonNavigationParams)
   const changeDestination = (): void => {
     navigation.navigate("PlaceSearch", {
       mode: PlaceSearchMode.DESTINATION,
-      origin: toCarriedOrigin(originState),
-      keyword: destinationNameOf(destination),
+      origin: makeCarriedOrigin(originState),
+      keyword: getDestinationName(destination),
     });
   };
 
   const pickOrigin = (): void => navigation.navigate("PlaceSearch", { mode: PlaceSearchMode.ORIGIN });
 
-  const routeToPlace = (place: NativeDestination): void => {
-    navigation.push("RouteComparison", { destination: place, origin: toCarriedOrigin(originState) });
+  const findRouteToPlace = (place: NativeDestination): void => {
+    navigation.push("RouteComparison", { destination: place, origin: makeCarriedOrigin(originState) });
   };
 
-  return { startRoute, searchDestination, changeDestination, pickOrigin, routeToPlace };
+  return { startRoute, searchDestination, changeDestination, pickOrigin, findRouteToPlace };
 }

@@ -16,7 +16,7 @@ export type ShareIssue =
 
 export type IsShareCancelled = () => boolean;
 
-async function issueAndSaveShare(etaMinutes: number, isCancelled: IsShareCancelled): Promise<ShareIssue> {
+async function makeAndSaveShare(etaMinutes: number, isCancelled: IsShareCancelled): Promise<ShareIssue> {
   if (isCancelled()) {
     return { status: ShareIssueStatus.CANCELLED };
   }
@@ -42,10 +42,10 @@ export async function startShare(etaMinutes: number, isCancelled: IsShareCancell
   if (stored.status === ActiveShareStatus.ACTIVE) {
     return { status: ShareIssueStatus.READY, share: stored.share };
   }
-  return issueAndSaveShare(etaMinutes, isCancelled);
+  return makeAndSaveShare(etaMinutes, isCancelled);
 }
 
-export async function reissueLostShare(
+export async function makeLostShareAgain(
   dead: CreateShareResponse,
   etaMinutes: number,
   isCancelled: IsShareCancelled,
@@ -55,5 +55,5 @@ export async function reissueLostShare(
   }
 
   await clearActiveShare();
-  return issueAndSaveShare(etaMinutes, isCancelled);
+  return makeAndSaveShare(etaMinutes, isCancelled);
 }

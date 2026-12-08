@@ -5,7 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Icon } from "../../common/components/Icon";
 import { IconName } from "../../common/enums/icon";
-import { styleWhen } from "../../common/lib/styleWhen";
+import { getStyleWhen } from "../../common/lib/styleWhen";
 import { colors } from "../../common/lib/theme";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { useUserLocation } from "../../common/hooks/useUserLocation";
@@ -15,7 +15,7 @@ import { PlaceSearchLabel } from "../enums/placeSearch";
 import { usePlaceKeyword, type PlaceKeyword } from "../hooks/usePlaceKeyword";
 import { usePlaceSearch, type PlaceSearch } from "../hooks/usePlaceSearch";
 import { usePlaceSelection } from "../hooks/usePlaceSelection";
-import { placeSearchModeViewOf } from "../services/placeSearch";
+import { getPlaceSearchModeView } from "../services/placeSearch";
 import type { PlaceSearchModeView } from "../types/place";
 import { BACK_ICON_SIZE, CLEAR_ICON_SIZE, styles } from "./PlaceSearchScreen.styles";
 
@@ -24,13 +24,13 @@ type Props = NativeStackScreenProps<RootStackParamList, "PlaceSearch">;
 const BACK_ICON: ReactElement = <Icon name={IconName.BACK} size={BACK_ICON_SIZE} color={colors.text} />;
 const CLEAR_ICON: ReactElement = <Icon name={IconName.CLOSE} size={CLEAR_ICON_SIZE} color={colors.textDim} />;
 
-function barButtonStyleOf({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
-  return [styles.barButton, styleWhen(pressed, styles.pressed)];
+function getBarButtonStyle({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
+  return [styles.barButton, getStyleWhen(pressed, styles.pressed)];
 }
 
 export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
   const goBack = (): void => navigation.goBack();
-  const { placeholder, initialKeyword }: PlaceSearchModeView = placeSearchModeViewOf(route.params);
+  const { placeholder, initialKeyword }: PlaceSearchModeView = getPlaceSearchModeView(route.params);
   const { keyword, trimmedKeyword, canClearKeyword, changeKeyword, clearKeyword }: PlaceKeyword =
     usePlaceKeyword(initialKeyword);
   const { results, searchStatus, retry, searchNow }: PlaceSearch = usePlaceSearch(trimmedKeyword);
@@ -51,7 +51,7 @@ export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
           onPress={goBack}
           accessibilityRole="button"
           accessibilityLabel={PlaceSearchLabel.BACK}
-          style={barButtonStyleOf}
+          style={getBarButtonStyle}
         >
           {BACK_ICON}
         </Pressable>
@@ -70,7 +70,7 @@ export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
             onPress={clearKeyword}
             accessibilityRole="button"
             accessibilityLabel={PlaceSearchLabel.CLEAR_KEYWORD}
-            style={barButtonStyleOf}
+            style={getBarButtonStyle}
           >
             {CLEAR_ICON}
           </Pressable>

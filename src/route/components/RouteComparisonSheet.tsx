@@ -8,7 +8,7 @@ import { IconName } from "../../common/enums/icon";
 import type { RouteType } from "../../common/enums/route";
 import { colors } from "../../common/lib/theme";
 import type { RouteOption } from "../../common/types/types";
-import { startLabelOf, RouteComparisonLabel, RouteSheetStatus } from "../enums/routeComparison";
+import { getStartLabel, RouteComparisonLabel, RouteSheetStatus } from "../enums/routeComparison";
 import type { PreviewRoute, RouteCard, RouteSheet } from "../types/routeComparison";
 import { mapSheetStyles } from "./MapChrome.styles";
 import { RouteOptionCard } from "./RouteOptionCard";
@@ -59,7 +59,7 @@ const FAILED_ICON: ReactElement = (
   </View>
 );
 
-function requestLabelOf(isLocating: boolean): string {
+function getRequestLabel(isLocating: boolean): string {
   if (isLocating) {
     return RouteComparisonLabel.LOCATING;
   }
@@ -72,7 +72,7 @@ export function RouteComparisonSheet({
 }: Props): ReactElement {
   switch (sheet.status) {
     case RouteSheetStatus.ORIGIN_NEEDED: {
-      const requestLabel: string = requestLabelOf(sheet.isLocating);
+      const requestLabel: string = getRequestLabel(sheet.isLocating);
       return (
         <>
           <View style={styles.textBlock}>
@@ -154,7 +154,7 @@ export function RouteComparisonSheet({
           </View>
           {previewRoute.hasRoute ? (
             <Button
-              label={startLabelOf(previewRoute.route.type)}
+              label={getStartLabel(previewRoute.route.type)}
               onPress={(): void => void startRoute(previewRoute.route)}
             />
           ) : (

@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, font, fontSize, radius, spacing } from "../../common/lib/theme";
+import { colors, font, fontSize, radius, getSpacing } from "../../common/lib/theme";
 
 export const styles = StyleSheet.create({
   reserved: { minHeight: 74 },
@@ -8,10 +8,10 @@ export const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: spacing(3),
+    padding: getSpacing(3),
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing(3),
+    gap: getSpacing(3),
   },
   icon: { width: 48, height: 48, borderRadius: radius.sm },
   textCol: { flex: 1, minWidth: 0, gap: 2 },

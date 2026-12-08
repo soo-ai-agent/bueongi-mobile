@@ -1,24 +1,24 @@
 import { StyleSheet } from "react-native";
-import { colors, font, fontSize, radius, spacing } from "../../common/lib/theme";
+import { colors, font, fontSize, radius, getSpacing } from "../../common/lib/theme";
 
 export const styles = StyleSheet.create({
   container: {
     alignSelf: "stretch",
-    marginTop: spacing(8),
-    marginHorizontal: spacing(5),
-    padding: spacing(5),
+    marginTop: getSpacing(8),
+    marginHorizontal: getSpacing(5),
+    padding: getSpacing(5),
     borderRadius: radius.lg,
     backgroundColor: colors.bgElevated,
     alignItems: "center",
   },
   title: { color: colors.text, fontSize: fontSize.heading, ...font.bold, textAlign: "center" },
   body: {
-    marginTop: spacing(2),
+    marginTop: getSpacing(2),
     color: colors.textDim,
     ...font.regular,
     fontSize: fontSize.body,
     lineHeight: 22,
     textAlign: "center",
   },
-  actions: { alignSelf: "stretch", marginTop: spacing(4) },
+  actions: { alignSelf: "stretch", marginTop: getSpacing(4) },
 });

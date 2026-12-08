@@ -86,10 +86,10 @@ const guardianName: string = guardian.name;
 
 ```ts
 // 피할 형태 - 무엇이 들어오는지 몰라 전부 받는다
-function parseEtaMinutes(value: any): number {}
+function readEtaMinutes(value: any): number {}
 
 // 이렇게 쓴다 - 실제로 들어오는 것은 문자열 하나다
-function parseEtaMinutes(time: string, fallbackMinutes: number): number {}
+function readEtaMinutes(time: string, fallbackMinutes: number): number {}
 
 // 피할 형태 - 이미 string 인 값에 String() 을 덧씌운다
 const label: string = String(place.name);
@@ -111,11 +111,11 @@ const minutes: number = Number(inputText);
 // 피할 형태 - 남은 거리를 상태로 들고, 위치가 바뀔 때마다 useEffect 로 맞춘다
 const [remainingMeters, setRemainingMeters] = useState<number>(0);
 useEffect(() => {
-  setRemainingMeters(pathLengthMeters(displayPath));
+  setRemainingMeters(getPathLengthMeters(displayPath));
 }, [displayPath]);
 
 // 이렇게 쓴다 - 남은 거리는 경로에서 계산한다
-const remainingMeters: number = pathLengthMeters(displayPath);
+const remainingMeters: number = getPathLengthMeters(displayPath);
 ```
 
 - props 나 다른 상태에서 나오는 값은 `useState` 로 복사하지 않는다.

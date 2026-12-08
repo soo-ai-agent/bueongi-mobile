@@ -14,7 +14,7 @@ export interface OriginRequest {
   requestOrigin: () => Promise<void>;
 }
 
-function originFailureMessageOf(error: unknown): string {
+function getOriginFailureMessage(error: unknown): string {
   if (error instanceof Error) {
     return getOriginErrorMessage(error);
   }
@@ -40,7 +40,7 @@ export function useOriginRequest(carriedOrigin: CarriedOrigin): OriginRequest {
       const position: LatLng = await getFreshLocation();
       setGpsState({ status: OriginStatus.READY, origin: { source: OriginSource.GPS, position } });
     } catch (error) {
-      const message: string = originFailureMessageOf(error);
+      const message: string = getOriginFailureMessage(error);
       setGpsState({ status: OriginStatus.FAILED, message });
     }
   }, []);

@@ -1,6 +1,6 @@
 import { skipToken, useQuery } from "@tanstack/react-query";
 import type { QueryFunction, QueryFunctionContext, SkipToken, UseQueryResult } from "@tanstack/react-query";
-import { routesErrorOf } from "../services/routeComparison";
+import { getRoutesError } from "../services/routeComparison";
 import { searchSafeRoutes } from "../services/safeRoutes";
 import type { LatLng, NativeDestination, RouteOption, DestinationSelection } from "../../common/types/types";
 import { OriginStatus } from "../enums/origin";
@@ -17,7 +17,7 @@ export interface SafeRoutes {
   canRetry: boolean;
 }
 
-function routeQueryOf(
+function getRouteQuery(
   originState: OriginState,
   destination: DestinationSelection,
   canRequestRoute: boolean,
@@ -59,7 +59,7 @@ export function useSafeRoutes(
   canRequestRoute: boolean,
   searchRequest: RouteSearchRequest,
 ): SafeRoutes {
-  const queryFn: QueryFunction<RouteOption[]> | SkipToken = routeQueryOf(
+  const queryFn: QueryFunction<RouteOption[]> | SkipToken = getRouteQuery(
     originState,
     destination,
     canRequestRoute,
@@ -77,7 +77,7 @@ export function useSafeRoutes(
   return {
     routeOptions,
     isRoutesLoading: isQueryEnabled && isFetching,
-    routesError: routesErrorOf(isError, error, canRequestRoute, isEmptyResult),
+    routesError: getRoutesError(isError, error, canRequestRoute, isEmptyResult),
     canRetry: isQueryEnabled,
   };
 }

@@ -45,7 +45,7 @@ export enum RouteTimeUnit {
   MINUTE = "분",
 }
 
-export function routeNameOf(routeType: RouteType): RouteNameLabel {
+export function getRouteName(routeType: RouteType): RouteNameLabel {
   switch (routeType) {
     case RouteType.SAFE:
       return RouteNameLabel.SAFE;
@@ -60,7 +60,7 @@ export function routeNameOf(routeType: RouteType): RouteNameLabel {
   }
 }
 
-export function startLabelOf(routeType: RouteType): RouteStartLabel {
+export function getStartLabel(routeType: RouteType): RouteStartLabel {
   switch (routeType) {
     case RouteType.SAFE:
       return RouteStartLabel.SAFE;
@@ -75,10 +75,10 @@ export function startLabelOf(routeType: RouteType): RouteStartLabel {
   }
 }
 
-export function originFromOf(originName: string): string {
+export function getOriginFrom(originName: string): string {
   return `${originName}에서`;
 }
 
-export function routeCardLabelOf(routeName: string, time: string, dist: string, spotTexts: string[]): string {
+export function getRouteCardLabel(routeName: string, time: string, dist: string, spotTexts: string[]): string {
   return [routeName, time, dist, ...spotTexts].join(", ");
 }

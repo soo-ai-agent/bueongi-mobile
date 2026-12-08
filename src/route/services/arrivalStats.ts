@@ -1,6 +1,6 @@
 import type { ArrivalStats } from "../../common/types/navigationTypes";
-import { minutesOfElapsed } from "./navigationMode";
-import { formatDistanceKo } from "./routeProgress";
+import { getElapsedMinutes } from "./navigationMode";
+import { makeDistanceText } from "./routeProgress";
 
 export interface ArrivalStatTexts {
   duration: string;
@@ -8,21 +8,21 @@ export interface ArrivalStatTexts {
   safetySpots: string;
 }
 
-export function arrivalStatsOf(
+export function getArrivalStats(
   startedAtMs: number,
   endedAtMs: number,
   walkedMeters: number,
   safetySpotCount: number,
 ): ArrivalStats {
   const elapsedMs: number = endedAtMs - startedAtMs;
-  const durationMinutes: number = minutesOfElapsed(elapsedMs);
+  const durationMinutes: number = getElapsedMinutes(elapsedMs);
   return { durationMinutes, walkedMeters, safetySpotCount };
 }
 
-export function arrivalStatTextsOf(stats: ArrivalStats): ArrivalStatTexts {
+export function getArrivalStatTexts(stats: ArrivalStats): ArrivalStatTexts {
   return {
     duration: `${stats.durationMinutes}분`,
-    distance: formatDistanceKo(stats.walkedMeters),
+    distance: makeDistanceText(stats.walkedMeters),
     safetySpots: `${stats.safetySpotCount}곳`,
   };
 }

@@ -8,7 +8,7 @@ import { readHomeAddress } from "../../../src/place/api/placeStorage";
 import { HomeSetupLabel } from "../../../src/place/enums/homeSetup";
 import { HomeAddressStatus, PlaceResultMessages } from "../../../src/place/enums/place";
 import {
-  homeAddressOf, homeSetupCenterOf, homeSetupMapKeyOf, homeSetupSearchTextOf, homeSetupViewOf, saveHomeAddress
+  getHomeAddress, getHomeSetupCenter, getHomeSetupMapKey, getHomeSetupSearchText, getHomeSetupView, saveHomeAddress
 } from "../../../src/place/services/homeSetup";
 import type { HomeSetupPick } from "../../../src/place/types/place";
 
@@ -31,38 +31,38 @@ describe("집 주소 등록 지도", () => {
 
     const waiting: UserLocation = { status: UserLocationStatus.WAITING };
 
-    expect(homeSetupCenterOf({ isSelected: false }, waiting)).toEqual(DEFAULT_MAP_CENTER);
-    expect(homeSetupCenterOf({ isSelected: false }, located)).toEqual({ lat: 37.5, lng: 127 });
+    expect(getHomeSetupCenter({ isSelected: false }, waiting)).toEqual(DEFAULT_MAP_CENTER);
+    expect(getHomeSetupCenter({ isSelected: false }, located)).toEqual({ lat: 37.5, lng: 127 });
   });
 
   it("검색으로 고른 곳이 있으면 그곳으로 지도를 옮기고 검색창에 이름을 보여 준다", () => {
     const selection: { isSelected: true; destination: NativeDestination } = { isSelected: true, destination: PLACE };
 
-    expect(homeSetupCenterOf(selection, { status: UserLocationStatus.WAITING })).toBe(PLACE);
-    expect(homeSetupSearchTextOf(selection)).toBe("망원동 주민센터");
-    expect(homeSetupMapKeyOf(selection)).not.toBe(homeSetupMapKeyOf({ isSelected: false }));
+    expect(getHomeSetupCenter(selection, { status: UserLocationStatus.WAITING })).toBe(PLACE);
+    expect(getHomeSetupSearchText(selection)).toBe("망원동 주민센터");
+    expect(getHomeSetupMapKey(selection)).not.toBe(getHomeSetupMapKey({ isSelected: false }));
   });
 
   it("검색 전에는 검색창에 안내 문구를 보여 준다", () => {
-    expect(homeSetupSearchTextOf({ isSelected: false })).toBe(HomeSetupLabel.SEARCH_PLACEHOLDER);
+    expect(getHomeSetupSearchText({ isSelected: false })).toBe(HomeSetupLabel.SEARCH_PLACEHOLDER);
   });
 });
 
 describe("집 주소 등록 화면", () => {
   it("지도 가운데 주소를 받기 전에는 확인 중이라고 하고 저장을 막는다", () => {
-    expect(homeSetupViewOf({ isPicked: false })).toEqual({
+    expect(getHomeSetupView({ isPicked: false })).toEqual({
       address: HomeSetupLabel.ADDRESS_LOADING, addressHint: HomeSetupLabel.ADDRESS_HINT, canSave: false,
     });
   });
 
   it("지도 가운데 주소를 보여 주고 저장을 연다", () => {
-    expect(homeSetupViewOf(PICKED)).toEqual({
+    expect(getHomeSetupView(PICKED)).toEqual({
       address: "서울 마포구 망원동 1", addressHint: HomeSetupLabel.ADDRESS_HINT, canSave: true,
     });
   });
 
   it("주소를 찾지 못한 자리는 지도를 움직이라고 안내하고 저장을 막는다", () => {
-    expect(homeSetupViewOf(PICKED_WITHOUT_ADDRESS)).toEqual({
+    expect(getHomeSetupView(PICKED_WITHOUT_ADDRESS)).toEqual({
       address: HomeSetupLabel.ADDRESS_FAILED, addressHint: HomeSetupLabel.ADDRESS_FAILED_HINT, canSave: false,
     });
   });
@@ -70,7 +70,7 @@ describe("집 주소 등록 화면", () => {
 
 describe("집 주소 저장", () => {
   it("이름은 집으로 하고, 상세 주소를 주소 뒤에 붙인다", () => {
-    expect(homeAddressOf(CENTER, " 101동 202호 ")).toEqual({ ...HOME, address: "서울 마포구 망원동 1 101동 202호" });
+    expect(getHomeAddress(CENTER, " 101동 202호 ")).toEqual({ ...HOME, address: "서울 마포구 망원동 1 101동 202호" });
   });
 
   it("저장하면 집 주소로 남기고 끝났다고 알린다", async () => {

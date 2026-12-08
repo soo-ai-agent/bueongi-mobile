@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { clearSelectedDestination, loadSelectedDestination } from "../api/placeStorage";
-import { commitRecentDestination } from "../services/recentDestinations";
+import { saveRecentDestination } from "../services/recentDestinations";
 import type { NativeDestination, DestinationSelection } from "../../common/types/types";
 import { NO_DESTINATION } from "../../common/lib/destinationSelection";
 
 export interface SelectedDestination {
   destination: DestinationSelection;
-  commitRecent: (destination: NativeDestination) => Promise<void>;
+  saveRecent: (destination: NativeDestination) => Promise<void>;
   clearSelected: () => Promise<void>;
 }
 
@@ -49,5 +49,5 @@ export function useSelectedDestination(paramDestination: DestinationSelection): 
 
   const destination: DestinationSelection = pickDestination(paramDestination, storedDestination);
 
-  return { destination, commitRecent: commitRecentDestination, clearSelected };
+  return { destination, saveRecent: saveRecentDestination, clearSelected };
 }

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { hasAgreedConsent } from "../api/consentStorage";
 import { ConsentStatus } from "../enums/consent";
 
-function consentStatusOf(hasAgreed: boolean): ConsentStatus {
+function getConsentStatus(hasAgreed: boolean): ConsentStatus {
   if (hasAgreed) {
     return ConsentStatus.AGREED;
   }
@@ -19,7 +19,7 @@ export function useConsentStatus(): ConsentStatus {
 
   useEffect(() => {
     void hasAgreedConsent().then((hasAgreed: boolean) => {
-      const status: ConsentStatus = consentStatusOf(hasAgreed);
+      const status: ConsentStatus = getConsentStatus(hasAgreed);
       setConsentStatus(status);
     });
   }, []);

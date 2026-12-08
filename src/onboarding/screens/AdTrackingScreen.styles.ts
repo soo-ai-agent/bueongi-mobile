@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, font, fontSize, radius, spacing } from "../../common/lib/theme";
+import { colors, font, fontSize, radius, getSpacing } from "../../common/lib/theme";
 
 const OWL_CIRCLE_SIZE: number = 168;
 const OWL_SIZE: number = 140;
@@ -11,10 +11,10 @@ export const styles = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: colors.bg,
-    paddingHorizontal: spacing(5),
-    paddingTop: spacing(14),
-    paddingBottom: spacing(6),
-    gap: spacing(6),
+    paddingHorizontal: getSpacing(5),
+    paddingTop: getSpacing(14),
+    paddingBottom: getSpacing(6),
+    gap: getSpacing(6),
   },
   owlCircle: {
     alignSelf: "center",
@@ -26,10 +26,10 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
   },
   owl: { width: OWL_SIZE, height: OWL_SIZE },
-  header: { gap: spacing(2) },
+  header: { gap: getSpacing(2) },
   title: { color: colors.text, fontSize: fontSize.headline, lineHeight: 32, ...font.bold },
   description: { color: colors.textDim, ...font.regular, fontSize: fontSize.body, lineHeight: TEXT_LINE_HEIGHT },
-  card: { gap: 14, padding: spacing(4), backgroundColor: colors.bgElevated, borderRadius: radius.lg },
+  card: { gap: 14, padding: getSpacing(4), backgroundColor: colors.bgElevated, borderRadius: radius.lg },
   point: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
   pointIcon: { height: TEXT_LINE_HEIGHT, justifyContent: "center" },
   pointText: { flex: 1, color: colors.text, ...font.regular, fontSize: fontSize.body, lineHeight: TEXT_LINE_HEIGHT },

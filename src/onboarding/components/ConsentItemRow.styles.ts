@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, font, fontSize, spacing, TOUCH_TARGET } from "../../common/lib/theme";
+import { colors, font, fontSize, getSpacing, TOUCH_TARGET } from "../../common/lib/theme";
 
 const ROW_MIN_HEIGHT: number = 56;
 
@@ -7,7 +7,7 @@ export const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing(2),
+    gap: getSpacing(2),
     minHeight: ROW_MIN_HEIGHT,
     borderBottomWidth: 1,
     borderBottomColor: colors.adBandBorder,
@@ -17,8 +17,8 @@ export const styles = StyleSheet.create({
     minWidth: 0,
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing(3),
-    paddingVertical: spacing(2),
+    gap: getSpacing(3),
+    paddingVertical: getSpacing(2),
   },
   texts: { flex: 1 },
   label: { color: colors.text, ...font.regular, fontSize: fontSize.body, lineHeight: 22 },

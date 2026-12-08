@@ -1,4 +1,4 @@
-import { radius, spacing } from "../../common/lib/theme";
+import { radius, getSpacing } from "../../common/lib/theme";
 
 export interface HomeInsets {
   dockBottom: number;
@@ -9,10 +9,10 @@ export interface HomeInsets {
 
 const SHEET_CORNER_OVERLAP: number = radius.xl;
 
-export function homeInsetsOf(safeAreaBottom: number, dockHeight: number): HomeInsets {
+export function getHomeInsets(safeAreaBottom: number, dockHeight: number): HomeInsets {
   const dockHeightWithoutCorner: number = Math.max(0, dockHeight - SHEET_CORNER_OVERLAP);
   const mapBottom: number = safeAreaBottom + dockHeightWithoutCorner;
-  const locationControlsBottom: number = SHEET_CORNER_OVERLAP + spacing(3);
+  const locationControlsBottom: number = SHEET_CORNER_OVERLAP + getSpacing(3);
 
   return {
     dockBottom: safeAreaBottom,

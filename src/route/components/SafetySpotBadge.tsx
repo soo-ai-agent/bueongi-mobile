@@ -6,21 +6,21 @@ import { SafetyFacilityLabel } from "../enums/safetyFacility";
 import type { SafetySpotCount } from "../types/safetySpot";
 import { SPOT_ICON_SIZE, SPOT_LOOKS, styles, type SpotLook } from "./SafetySpotBadge.styles";
 
-function circleStyleOf(look: SpotLook, hasData: boolean): ViewStyle {
+function getCircleStyle(look: SpotLook, hasData: boolean): ViewStyle {
   if (hasData) {
     return look.circle;
   }
   return look.circleNoData;
 }
 
-function countStyleOf(hasSpots: boolean): TextStyle {
+function getCountStyle(hasSpots: boolean): TextStyle {
   if (hasSpots) {
     return styles.count;
   }
   return styles.countEmpty;
 }
 
-function countTextOf(hasData: boolean, count: number): number | string {
+function getCountText(hasData: boolean, count: number): number | string {
   if (hasData) {
     return count;
   }
@@ -30,9 +30,9 @@ function countTextOf(hasData: boolean, count: number): number | string {
 export function SafetySpotBadge({ type, hasData, count }: SafetySpotCount): ReactElement {
   const look: SpotLook = SPOT_LOOKS[type];
   const hasSpots: boolean = hasData && count > 0;
-  const circleStyle: ViewStyle = circleStyleOf(look, hasData);
-  const countStyle: TextStyle = countStyleOf(hasSpots);
-  const countText: number | string = countTextOf(hasData, count);
+  const circleStyle: ViewStyle = getCircleStyle(look, hasData);
+  const countStyle: TextStyle = getCountStyle(hasSpots);
+  const countText: number | string = getCountText(hasData, count);
 
   return (
     <View style={styles.badge}>

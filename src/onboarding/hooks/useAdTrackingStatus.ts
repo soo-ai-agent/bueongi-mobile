@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { AdTrackingStatus } from "../enums/adTracking";
 import { needsAdTrackingNotice } from "../services/adTracking";
 
-function adTrackingStatusOf(isNeeded: boolean): AdTrackingStatus {
+function getAdTrackingStatus(isNeeded: boolean): AdTrackingStatus {
   if (isNeeded) {
     return AdTrackingStatus.NEEDED;
   }
@@ -19,7 +19,7 @@ export function useAdTrackingStatus(): AdTrackingStatus {
 
   useEffect(() => {
     void needsAdTrackingNotice().then((isNeeded: boolean) => {
-      const status: AdTrackingStatus = adTrackingStatusOf(isNeeded);
+      const status: AdTrackingStatus = getAdTrackingStatus(isNeeded);
       setAdTrackingStatus(status);
     });
   }, []);

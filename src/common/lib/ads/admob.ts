@@ -8,7 +8,7 @@ let cached: AdMobLoad = ADS_OFF;
 let isLoaded: boolean = false;
 let isInitialized: boolean = false;
 
-function leaveAdsOff(): void {}
+function keepAdsOff(): void {}
 
 function isExpoGo(): boolean {
   return Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
@@ -40,7 +40,7 @@ export function initializeAds(): void {
   void loaded.admob
     .default()
     .initialize()
-    .catch(leaveAdsOff);
+    .catch(keepAdsOff);
 }
 
 export function getAdMob(): AdMobLoad {

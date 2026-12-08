@@ -54,7 +54,7 @@ export function startShareLocationLoop(token: string, options: ShareLocationLoop
     }
   };
 
-  const tick = async (): Promise<void> => {
+  const sendOnce = async (): Promise<void> => {
     if (isStopped || isSending) {
       return;
     }
@@ -67,9 +67,9 @@ export function startShareLocationLoop(token: string, options: ShareLocationLoop
     }
   };
 
-  void tick();
+  void sendOnce();
   const id: ReturnType<typeof setInterval> = setInterval(() => {
-    void tick();
+    void sendOnce();
   }, SHARE_LOCATION_INTERVAL_MS);
   timer = { isSet: true, id };
 

@@ -21,16 +21,16 @@ interface Props extends EntryFlowStart {
 
 export function EntryStack({ children, ...start }: Props): ReactElement {
   const {
-    entryStep, canReturnToLocation, finishLocation, postponeLocation, returnToLocation, finishConsent,
+    entryStep, canReturnToLocation, finishLocation, askLocationLater, goBackToLocation, finishConsent,
     finishAdTracking
   }: EntryFlow = useEntryFlow(start);
 
-  const renderScreens = (step: Exclude<EntryStep, EntryStep.MAIN>): ReactElement => {
+  const makeScreens = (step: Exclude<EntryStep, EntryStep.MAIN>): ReactElement => {
     switch (step) {
       case EntryStep.LOCATION_PERMISSION:
         return (
           <Stack.Screen name="LocationPermission">
-            {() => <PermissionScreen onDone={finishLocation} onLater={postponeLocation} />}
+            {() => <PermissionScreen onDone={finishLocation} onLater={askLocationLater} />}
           </Stack.Screen>
         );
       case EntryStep.CONSENT:
@@ -40,7 +40,7 @@ export function EntryStack({ children, ...start }: Props): ReactElement {
               {(screen: NativeStackScreenProps<RootStackParamList, "Consent">) => (
                 <ConsentScreen
                   canGoBack={canReturnToLocation}
-                  onBack={returnToLocation}
+                  onBack={goBackToLocation}
                   onAgree={finishConsent}
                   onViewTerms={() => screen.navigation.navigate("AppLegal")}
                 />
@@ -68,7 +68,7 @@ export function EntryStack({ children, ...start }: Props): ReactElement {
 
   return (
     <Stack.Navigator screenOptions={{ headerShown: false, animation: "none" }}>
-      {renderScreens(entryStep)}
+      {makeScreens(entryStep)}
     </Stack.Navigator>
   );
 }

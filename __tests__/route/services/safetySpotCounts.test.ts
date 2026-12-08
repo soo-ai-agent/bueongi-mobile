@@ -1,4 +1,4 @@
-import { countSafetySpots, safetyNoDataNoteOf } from "../../../src/route/services/safetySpotCounts";
+import { countSafetySpots, getSafetyNoDataNote } from "../../../src/route/services/safetySpotCounts";
 import type { SafetySpotCount } from "../../../src/route/types/safetySpot";
 import { MapMarkerType } from "../../../src/common/enums/map";
 import { SafetyItemName } from "../../../src/common/enums/route";
@@ -48,8 +48,8 @@ describe("경로 주변 안심시설 개수", () => {
   });
 
   it("정보가 없는 종류가 있을 때만 안내 문구를 만든다", () => {
-    expect(safetyNoDataNoteOf([])).toBe("");
-    expect(safetyNoDataNoteOf([SafetyItemName.SAFE_PATH])).toBe("");
-    expect(safetyNoDataNoteOf([SafetyItemName.BELL])).toBe("안전 비상벨 정보가 없는 지역이라 비교에서 뺐어요");
+    expect(getSafetyNoDataNote([])).toBe("");
+    expect(getSafetyNoDataNote([SafetyItemName.SAFE_PATH])).toBe("");
+    expect(getSafetyNoDataNote([SafetyItemName.BELL])).toBe("안전 비상벨 정보가 없는 지역이라 비교에서 뺐어요");
   });
 });

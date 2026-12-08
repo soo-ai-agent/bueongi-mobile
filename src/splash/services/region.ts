@@ -13,25 +13,25 @@ export async function checkGpsRegion(): Promise<GpsRegion> {
     return GpsRegion.NO_PERMISSION;
   }
 
-  const located: Promise<GpsRegion> = locateRegion();
-  return unknownAfterTimeout(located);
+  const located: Promise<GpsRegion> = findRegion();
+  return waitForRegion(located);
 }
 
-function locateRegion(): Promise<GpsRegion> {
+function findRegion(): Promise<GpsRegion> {
   return getFreshLocation().then(
-    (location: LatLng): GpsRegion => regionOf(location),
+    (location: LatLng): GpsRegion => getRegion(location),
     (): GpsRegion => GpsRegion.UNKNOWN,
   );
 }
 
-function regionOf(location: LatLng): GpsRegion {
+function getRegion(location: LatLng): GpsRegion {
   if (isInKorea(location)) {
     return GpsRegion.KOREA;
   }
   return GpsRegion.OUTSIDE_KOREA;
 }
 
-function unknownAfterTimeout(located: Promise<GpsRegion>): Promise<GpsRegion> {
+function waitForRegion(located: Promise<GpsRegion>): Promise<GpsRegion> {
   return new Promise<GpsRegion>((resolve: (value: GpsRegion | PromiseLike<GpsRegion>) => void) => {
     const timer: ReturnType<typeof setTimeout> = setTimeout(() => {
       resolve(GpsRegion.UNKNOWN);

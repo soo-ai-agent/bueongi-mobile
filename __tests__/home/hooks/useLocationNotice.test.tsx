@@ -4,7 +4,7 @@ import { useLocationNotice } from "../../../src/home/hooks/useLocationNotice";
 import { LocationResultMessages } from "../../../src/common/enums/messages";
 import { UserLocationStatus } from "../../../src/common/enums/location";
 import type { UserLocation } from "../../../src/common/types/types";
-import { homeMapOf, locationFailureOf } from "../../../src/home/services/homeMap";
+import { getHomeMap, getLocationFailure } from "../../../src/home/services/homeMap";
 
 const NO_FIX_TIMEOUT_MS: number = 12_000;
 const WAITING: UserLocation = { status: UserLocationStatus.WAITING };
@@ -31,7 +31,7 @@ interface HostProps {
 }
 
 function Host({ userLocation }: HostProps): null {
-  useLocationNotice(homeMapOf(userLocation).isLocated, locationFailureOf(userLocation));
+  useLocationNotice(getHomeMap(userLocation).isLocated, getLocationFailure(userLocation));
   return null;
 }
 

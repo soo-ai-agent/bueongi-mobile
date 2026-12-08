@@ -3,7 +3,7 @@ import type { LayoutChangeEvent } from "react-native";
 
 export interface SheetInset {
   sheetHeight: number;
-  measureSheet: (event: LayoutChangeEvent) => void;
+  saveSheetHeight: (event: LayoutChangeEvent) => void;
 }
 
 /**
@@ -14,10 +14,10 @@ export interface SheetInset {
 export function useSheetInset(): SheetInset {
   const [sheetHeight, setSheetHeight] = useState<number>(0);
 
-  const measureSheet = (event: LayoutChangeEvent): void => {
+  const saveSheetHeight = (event: LayoutChangeEvent): void => {
     const height: number = Math.round(event.nativeEvent.layout.height);
     setSheetHeight(height);
   };
 
-  return { sheetHeight, measureSheet };
+  return { sheetHeight, saveSheetHeight };
 }

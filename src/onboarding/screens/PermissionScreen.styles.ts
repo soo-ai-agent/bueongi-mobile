@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, font, fontSize, radius, spacing } from "../../common/lib/theme";
+import { colors, font, fontSize, radius, getSpacing } from "../../common/lib/theme";
 
 const HERO_CIRCLE_SIZE: number = 64;
 const USE_CIRCLE_SIZE: number = 36;
@@ -11,10 +11,10 @@ export const styles = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: colors.bg,
-    paddingHorizontal: spacing(5),
-    paddingTop: spacing(10),
-    paddingBottom: spacing(6),
-    gap: spacing(6),
+    paddingHorizontal: getSpacing(5),
+    paddingTop: getSpacing(10),
+    paddingBottom: getSpacing(6),
+    gap: getSpacing(6),
   },
   header: { gap: 14 },
   heroCircle: {
@@ -30,11 +30,11 @@ export const styles = StyleSheet.create({
   card: {
     gap: 14,
     paddingVertical: 18,
-    paddingHorizontal: spacing(4),
+    paddingHorizontal: getSpacing(4),
     backgroundColor: colors.bgElevated,
     borderRadius: radius.lg,
   },
-  use: { flexDirection: "row", alignItems: "flex-start", gap: spacing(3) },
+  use: { flexDirection: "row", alignItems: "flex-start", gap: getSpacing(3) },
   useCircle: {
     width: USE_CIRCLE_SIZE,
     height: USE_CIRCLE_SIZE,
@@ -54,8 +54,8 @@ export const styles = StyleSheet.create({
     lineHeight: 20,
     borderTopWidth: 1,
     borderTopColor: colors.border,
-    paddingTop: spacing(3),
+    paddingTop: getSpacing(3),
   },
   settingsHint: { color: colors.amberLight, ...font.regular, fontSize: fontSize.note, lineHeight: 21 },
-  footer: { marginTop: "auto", gap: spacing(2) },
+  footer: { marginTop: "auto", gap: getSpacing(2) },
 });

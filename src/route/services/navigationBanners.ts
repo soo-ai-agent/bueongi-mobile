@@ -2,7 +2,7 @@ import { ShareBannerMessages, ShareStatus } from "../../share/enums/share";
 import { BannerTone, RouteBannerMessages } from "../enums/navigation";
 import type { NavigationBanner } from "../types/navigation";
 
-function shareBannersOf(shareStatus: ShareStatus): NavigationBanner[] {
+function getShareBanners(shareStatus: ShareStatus): NavigationBanner[] {
   switch (shareStatus) {
     case ShareStatus.EXPIRED:
       return [{ tone: BannerTone.DANGER, text: ShareBannerMessages.EXPIRED }];
@@ -20,8 +20,8 @@ function shareBannersOf(shareStatus: ShareStatus): NavigationBanner[] {
   }
 }
 
-export function navigationBannersOf(shareStatus: ShareStatus, hasRerouteFailed: boolean): NavigationBanner[] {
-  const banners: NavigationBanner[] = shareBannersOf(shareStatus);
+export function getNavigationBanners(shareStatus: ShareStatus, hasRerouteFailed: boolean): NavigationBanner[] {
+  const banners: NavigationBanner[] = getShareBanners(shareStatus);
   if (hasRerouteFailed) {
     banners.push({ tone: BannerTone.DANGER, text: RouteBannerMessages.REROUTE_FAILED });
   }

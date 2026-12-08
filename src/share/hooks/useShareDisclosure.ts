@@ -8,8 +8,8 @@ import { isBackgroundShareGranted } from "../services/backgroundShareDisclosure"
 export interface BackgroundShareDisclosure {
   isDisclosureOpen: boolean;
   askBackgroundSharing: () => Promise<void>;
-  acceptBackgroundSharing: () => void;
-  declineBackgroundSharing: () => void;
+  allowBackgroundSharing: () => void;
+  denyBackgroundSharing: () => void;
 }
 
 /**
@@ -31,15 +31,15 @@ export function useShareDisclosure(): BackgroundShareDisclosure {
     setIsDisclosureOpen(!isAlreadyGranted);
   }, []);
 
-  const acceptBackgroundSharing: () => void = useCallback((): void => {
+  const allowBackgroundSharing: () => void = useCallback((): void => {
     setIsDisclosureOpen(false);
     void requestBackgroundPermission();
   }, []);
 
-  const declineBackgroundSharing: () => void = useCallback((): void => {
+  const denyBackgroundSharing: () => void = useCallback((): void => {
     setIsDisclosureOpen(false);
     notify.info(ShareDisclosureResultMessages.FOREGROUND_ONLY);
   }, []);
 
-  return { isDisclosureOpen, askBackgroundSharing, acceptBackgroundSharing, declineBackgroundSharing };
+  return { isDisclosureOpen, askBackgroundSharing, allowBackgroundSharing, denyBackgroundSharing };
 }

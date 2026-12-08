@@ -179,7 +179,7 @@ export const font: Font = {
   extrabold: { fontFamily: "Pretendard-ExtraBold" },
 };
 
-export function spacing(step: number): number {
+export function getSpacing(step: number): number {
   return step * 4;
 }
 

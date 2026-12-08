@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, font, fontSize, spacing } from "../../lib/theme";
+import { colors, font, fontSize, getSpacing } from "../../lib/theme";
 
 const PLACEHOLDER_RADIUS: number = 6;
 
@@ -8,7 +8,7 @@ export const styles = StyleSheet.create({
   labelRow: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: spacing(3),
+    paddingHorizontal: getSpacing(3),
     paddingTop: 3,
     paddingBottom: 1,
   },
@@ -16,7 +16,7 @@ export const styles = StyleSheet.create({
   frame: { alignItems: "center", justifyContent: "center" },
   placeholder: {
     height: 54,
-    margin: spacing(1),
+    margin: getSpacing(1),
     borderStyle: "dashed",
     borderWidth: 1,
     borderColor: colors.outline,

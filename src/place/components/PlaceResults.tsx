@@ -6,9 +6,9 @@ import { ButtonVariant } from "../../common/enums/button";
 import { IconName } from "../../common/enums/icon";
 import { colors } from "../../common/lib/theme";
 import type { NativeDestination, UserLocation } from "../../common/types/types";
-import { notFoundTitleOf, PlaceSearchLabel, PlaceSearchStatus, resultCountOf } from "../enums/placeSearch";
-import { placeKeyOf } from "../../common/lib/placeKey";
-import { placeDistanceOf } from "../services/placeSearch";
+import { getNotFoundTitle, PlaceSearchLabel, PlaceSearchStatus, getResultCount } from "../enums/placeSearch";
+import { getPlaceKey } from "../../common/lib/placeKey";
+import { getPlaceDistance } from "../services/placeSearch";
 import { PlaceResultRow } from "./PlaceResultRow";
 import { STATE_ICON_SIZE, styles } from "./PlaceResults.styles";
 
@@ -56,9 +56,9 @@ function FoundPlaces({ keyword, userLocation, results, onSelect }: {
   for (const place of results) {
     rows.push(
       <PlaceResultRow
-        key={placeKeyOf(place)}
+        key={getPlaceKey(place)}
         place={place}
-        distance={placeDistanceOf(userLocation, place)}
+        distance={getPlaceDistance(userLocation, place)}
         keyword={keyword}
         onPress={() => onSelect(place)}
       />
@@ -67,7 +67,7 @@ function FoundPlaces({ keyword, userLocation, results, onSelect }: {
 
   return (
     <View style={styles.resultList}>
-      <Text style={styles.resultCount}>{resultCountOf(results.length)}</Text>
+      <Text style={styles.resultCount}>{getResultCount(results.length)}</Text>
       {rows}
     </View>
   );
@@ -113,7 +113,7 @@ export function PlaceResults({ keyword, userLocation, results, searchStatus, onR
       return (
         <View style={styles.stateBox}>
           {NOT_FOUND_ICON}
-          <Text style={styles.stateTitle}>{notFoundTitleOf(keyword)}</Text>
+          <Text style={styles.stateTitle}>{getNotFoundTitle(keyword)}</Text>
           <Text style={styles.stateDesc}>{PlaceSearchLabel.NOT_FOUND_DESCRIPTION}</Text>
         </View>
       );

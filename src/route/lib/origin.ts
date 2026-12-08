@@ -17,7 +17,7 @@ export function pickOriginState(carriedOrigin: CarriedOrigin, gpsState: OriginSt
   }
 }
 
-export function originNameOf(origin: RouteOrigin): string {
+export function getOriginName(origin: RouteOrigin): string {
   switch (origin.source) {
     case OriginSource.GPS:
       return OriginLabel.GPS;
@@ -30,10 +30,10 @@ export function originNameOf(origin: RouteOrigin): string {
   }
 }
 
-export function originLabelOf(originState: OriginState): string {
+export function getOriginLabel(originState: OriginState): string {
   switch (originState.status) {
     case OriginStatus.READY:
-      return originNameOf(originState.origin);
+      return getOriginName(originState.origin);
     case OriginStatus.LOCATING:
     case OriginStatus.FAILED:
       return OriginLabel.NOT_READY;
@@ -44,7 +44,7 @@ export function originLabelOf(originState: OriginState): string {
   }
 }
 
-export function toCarriedOrigin(originState: OriginState): CarriedOrigin {
+export function makeCarriedOrigin(originState: OriginState): CarriedOrigin {
   switch (originState.status) {
     case OriginStatus.READY:
       return originState.origin;

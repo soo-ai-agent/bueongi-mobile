@@ -1,13 +1,13 @@
 import { useCallback } from "react";
 import type { WebViewMessageEvent } from "react-native-webview";
 import { MapResultMessages, MapWebViewMessageType } from "../enums/map";
-import { parseMapMessage } from "../lib/mapWebViewMessage";
+import { readMapMessage } from "../lib/mapWebViewMessage";
 import type { MapCenterPick, MapRoutePlace, MapWebViewMessage } from "../types/map";
 import { notify } from "../../common/lib/notify";
 
 let hasNotifiedMapLoadFailureThisAppRun: boolean = false;
 
-function notifyMapLoadFailureOnce(): void {
+function showMapLoadFailureOnce(): void {
   if (hasNotifiedMapLoadFailureThisAppRun) {
     return;
   }
@@ -32,12 +32,12 @@ export interface MapMessageHandlers {
 export function useMapMessages(handlers: MapMessageHandlers): (event: WebViewMessageEvent) => void {
   const { onMarkerCardHeightChange, onRouteToMarker, onCenterPick, onPositionAddress }: MapMessageHandlers = handlers;
   return useCallback((event: WebViewMessageEvent) => {
-    const message: MapWebViewMessage = parseMapMessage(event.nativeEvent.data);
+    const message: MapWebViewMessage = readMapMessage(event.nativeEvent.data);
     switch (message.type) {
       case MapWebViewMessageType.UNRECOGNIZED:
         return;
       case MapWebViewMessageType.MAP_LOAD_FAILED:
-        notifyMapLoadFailureOnce();
+        showMapLoadFailureOnce();
         return;
       case MapWebViewMessageType.ROUTE_TO_MARKER:
         onRouteToMarker(message.place);

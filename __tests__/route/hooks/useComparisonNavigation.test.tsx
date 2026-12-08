@@ -25,7 +25,7 @@ const ROUTE: RouteOption = {
 
 let comparisonNavigation: RouteComparisonNavigation;
 let finishCommit: () => void = (): void => {};
-const commitRecent: jest.Mock<Promise<void>, []> = jest.fn(
+const saveRecent: jest.Mock<Promise<void>, []> = jest.fn(
   (): Promise<void> => new Promise<void>((resolve: () => void): void => {
     finishCommit = resolve;
   }),
@@ -33,7 +33,7 @@ const commitRecent: jest.Mock<Promise<void>, []> = jest.fn(
 
 function Host(): null {
   comparisonNavigation = useComparisonNavigation({
-    originState: ORIGIN, destination: { isSelected: true, destination: HOME }, commitRecent,
+    originState: ORIGIN, destination: { isSelected: true, destination: HOME }, saveRecent,
     clearSelected: async (): Promise<void> => {},
   });
   return null;
@@ -49,7 +49,7 @@ test("출발을 연달아 눌러도 안내 화면으로 한 번만 간다", asyn
   finishCommit();
   await Promise.all([first, second]);
 
-  expect(commitRecent).toHaveBeenCalledTimes(1);
+  expect(saveRecent).toHaveBeenCalledTimes(1);
   expect(mockNavigate).toHaveBeenCalledTimes(1);
   expect(mockNavigate).toHaveBeenCalledWith("Navigation", expect.objectContaining({ route: ROUTE, destination: HOME }));
 });
@@ -60,7 +60,7 @@ test("시설 카드에서 길안내를 누르면 그 장소를 목적지로 경�
   });
   const store: NativeDestination = { name: "편의점", address: "서울 마포구", lat: 37.45, lng: 127.01 };
 
-  comparisonNavigation.routeToPlace(store);
+  comparisonNavigation.findRouteToPlace(store);
 
   expect(mockPush).toHaveBeenCalledWith("RouteComparison", { destination: store, origin: ORIGIN.origin });
 });

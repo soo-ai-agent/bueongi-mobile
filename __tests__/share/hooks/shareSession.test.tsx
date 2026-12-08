@@ -114,11 +114,11 @@ const SAFE_ROUTE: ShareRoute = shareRoute(RouteType.SAFE);
 
 function Host({ route }: { route: ShareRoute }): null {
   const {
-    link, isShareActive, shareUrl, renewAfterExpiry, stopAfterRejection, endShare
+    link, isShareActive, shareUrl, startAgainAfterExpiry, stopAfterRejection, endShare
   }: ShareLink = useShareLink(20);
   const shareStatus: ShareStatus = useShareSending(
     link, { lat: 37.5, lng: 127.03 }, { remainingMeters: 500, remainingSeconds: 400 },
-    (dead: CreateShareResponse): void => void renewAfterExpiry(dead), stopAfterRejection,
+    (dead: CreateShareResponse): void => void startAgainAfterExpiry(dead), stopAfterRejection,
   );
   const isGuardianWatching: boolean = useGuardianWatching(link);
   const { askBackgroundSharing }: BackgroundShareDisclosure = useShareDisclosure();

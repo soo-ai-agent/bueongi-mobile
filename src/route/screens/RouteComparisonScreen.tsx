@@ -15,7 +15,7 @@ import { useSheetInset } from "../../common/hooks/useSheetInset";
 import type { SheetInset } from "../../common/hooks/useSheetInset";
 import { useUserLocation } from "../../common/hooks/useUserLocation";
 import { useSelectedDestination } from "../../place/hooks/useSelectedDestination";
-import { destinationSelectionOf } from "../../common/lib/destinationSelection";
+import { getDestinationSelection } from "../../common/lib/destinationSelection";
 import type { SelectedDestination } from "../../place/hooks/useSelectedDestination";
 import { useOriginRequest } from "../hooks/useOriginRequest";
 import type { OriginRequest } from "../hooks/useOriginRequest";
@@ -28,8 +28,8 @@ import type { RoutePreview } from "../hooks/useRoutePreview";
 import { useSafeRoutes } from "../hooks/useSafeRoutes";
 import type { SafeRoutes } from "../hooks/useSafeRoutes";
 import {
-  alternativeRoutesOf, canRequestRouteTo, comparisonOriginTextOf, destinationNameOf, routeCardsOf, routeSheetOf,
-  selectedRouteLabelOf
+  getAlternativeRoutes, canRequestRouteTo, getComparisonOriginText, getDestinationName, getRouteCards, getRouteSheet,
+  getSelectedRouteLabel
 } from "../services/routeComparison";
 import type { MapAlternativeRoute } from "../../map/types/map";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
@@ -40,13 +40,13 @@ type Props = NativeStackScreenProps<RootStackParamList, "RouteComparison">;
 
 export function RouteComparisonScreen({ navigation, route }: Props): ReactElement {
   const insets: EdgeInsets = useSafeAreaInsets();
-  const { sheetHeight, measureSheet }: SheetInset = useSheetInset();
+  const { sheetHeight, saveSheetHeight }: SheetInset = useSheetInset();
   const userLocation: UserLocation = useUserLocation();
   const paramDestination: DestinationSelection = useMemo<DestinationSelection>(
-    (): DestinationSelection => destinationSelectionOf(route.params.destination),
+    (): DestinationSelection => getDestinationSelection(route.params.destination),
     [route.params.destination],
   );
-  const { destination, commitRecent, clearSelected }: SelectedDestination = useSelectedDestination(paramDestination);
+  const { destination, saveRecent, clearSelected }: SelectedDestination = useSelectedDestination(paramDestination);
   const { originState, requestOrigin }: OriginRequest = useOriginRequest(route.params.origin);
   const { searchRequest, searchByMainRoad }: RouteSearchBasisControl = useRouteSearchBasis();
   const canRequestRoute: boolean = canRequestRouteTo(destination);
@@ -63,11 +63,11 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
     userLocation,
   );
   const alternativeRoutes: MapAlternativeRoute[] = useMemo<MapAlternativeRoute[]>(
-    (): MapAlternativeRoute[] => alternativeRoutesOf(routeOptions, previewRoute),
+    (): MapAlternativeRoute[] => getAlternativeRoutes(routeOptions, previewRoute),
     [routeOptions, previewRoute],
   );
   const comparisonNavigation: RouteComparisonNavigation =
-    useComparisonNavigation({ originState, destination, commitRecent, clearSelected });
+    useComparisonNavigation({ originState, destination, saveRecent, clearSelected });
 
   if (!destination.isSelected) {
     return (
@@ -90,10 +90,10 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
         markers={mapMarkers}
         path={previewPath}
         alternativeRoutes={alternativeRoutes}
-        selectedRouteLabel={selectedRouteLabelOf(previewRoute)}
+        selectedRouteLabel={getSelectedRouteLabel(previewRoute)}
         markerCardTopInset={insets.top + MAP_HEADER_BOTTOM}
         markerCardBottomInset={sheetHeight + MARKER_CARD_GAP}
-        onRouteToMarker={comparisonNavigation.routeToPlace}
+        onRouteToMarker={comparisonNavigation.findRouteToPlace}
         fitPathBottomInset={sheetHeight}
         style={styles.map}
       />
@@ -101,18 +101,18 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
         <View style={mapHeaderStyles.card}>
           <MapBackButton onPress={navigation.goBack} />
           <View style={mapHeaderStyles.body}>
-            <Text style={mapHeaderStyles.caption} numberOfLines={1}>{comparisonOriginTextOf(originState)}</Text>
-            <Text style={mapHeaderStyles.title} numberOfLines={1}>{destinationNameOf(destination)}</Text>
+            <Text style={mapHeaderStyles.caption} numberOfLines={1}>{getComparisonOriginText(originState)}</Text>
+            <Text style={mapHeaderStyles.title} numberOfLines={1}>{getDestinationName(destination)}</Text>
           </View>
         </View>
       </SafeAreaView>
       <View pointerEvents="box-none" style={mapSheetStyles.dock}>
-        <SafeAreaView style={[mapSheetStyles.sheet, styles.sheet]} edges={["bottom"]} onLayout={measureSheet}>
+        <SafeAreaView style={[mapSheetStyles.sheet, styles.sheet]} edges={["bottom"]} onLayout={saveSheetHeight}>
           <View style={mapSheetStyles.handle} />
           <ScrollView contentContainerStyle={mapSheetStyles.content} showsVerticalScrollIndicator={false}>
             <RouteComparisonSheet
-              sheet={routeSheetOf(originState, isRoutesLoading, routeOptions, routesError, canRetry)}
-              routeCards={routeCardsOf(routeOptions, previewRoute)}
+              sheet={getRouteSheet(originState, isRoutesLoading, routeOptions, routesError, canRetry)}
+              routeCards={getRouteCards(routeOptions, previewRoute)}
               previewRoute={previewRoute}
               requestOrigin={requestOrigin}
               pickOrigin={comparisonNavigation.pickOrigin}

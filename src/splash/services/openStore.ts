@@ -1,10 +1,10 @@
 import { BackHandler, Linking } from "react-native";
 import { notify } from "../../common/lib/notify";
 import { UpdateMessages } from "../enums/startup";
-import { storeUrl } from "../lib/storeUrl";
+import { getStoreUrl } from "../lib/storeUrl";
 
-export async function requireUpdate(): Promise<void> {
-  if (storeUrl() === "") {
+export async function askUpdate(): Promise<void> {
+  if (getStoreUrl() === "") {
     await notify.require(UpdateMessages.FORCE_TITLE, UpdateMessages.FORCE_BODY_WITHOUT_STORE, UpdateMessages.CONFIRM);
   } else {
     await notify.require(UpdateMessages.FORCE_TITLE, UpdateMessages.FORCE_BODY, UpdateMessages.GO_TO_STORE);
@@ -18,11 +18,11 @@ export async function requireUpdate(): Promise<void> {
   BackHandler.exitApp();
 
   // TODO: iOS 는 앱을 끌 수 없어 알림을 다시 띄운다
-  void requireUpdate();
+  void askUpdate();
 }
 
 export async function openStore(): Promise<void> {
-  const url: string = storeUrl();
+  const url: string = getStoreUrl();
   if (url === "") {
     notify.info(UpdateMessages.STORE_OPEN_FAILED);
     return;

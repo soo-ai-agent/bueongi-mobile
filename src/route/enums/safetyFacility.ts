@@ -9,14 +9,14 @@ export enum SafetyFacilityLabel {
   NO_DATA = "—",
 }
 
-export function spotCountLabelOf(label: string, count: number): string {
+export function getSpotCountLabel(label: string, count: number): string {
   return `${label} ${count}개`;
 }
 
-export function spotNoDataLabelOf(label: string): string {
+export function getSpotNoDataLabel(label: string): string {
   return `${label} 정보 없음`;
 }
 
-export function noDataNoteOf(labels: string[]): string {
+export function getNoDataNote(labels: string[]): string {
   return `${labels.join(", ")} 정보가 없는 지역이라 비교에서 뺐어요`;
 }

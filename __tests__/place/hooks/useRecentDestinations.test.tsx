@@ -7,7 +7,7 @@ import type { NavigationContainerRefWithCurrent } from "@react-navigation/native
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../../../src/common/types/navigationTypes";
 import type { NativeDestination } from "../../../src/common/types/types";
-import { commitRecentDestination } from "../../../src/place/services/recentDestinations";
+import { saveRecentDestination } from "../../../src/place/services/recentDestinations";
 import type { RecentPlace } from "../../../src/place/types/place";
 import { useRecentDestinations } from "../../../src/place/hooks/useRecentDestinations";
 
@@ -64,7 +64,7 @@ describe("최근 목적지 목록", () => {
     await act(async () => {
       navigationRef.navigate("AppLegal");
     });
-    await commitRecentDestination(GANGNAM);
+    await saveRecentDestination(GANGNAM);
     await act(async () => {
       navigationRef.goBack();
     });

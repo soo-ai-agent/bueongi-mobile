@@ -78,30 +78,30 @@ export enum SafetyChipLabel {
   SECURITY_LAMP = "보안등",
 }
 
-export function etaTextOf(minutesLeft: number): string {
+export function getEtaText(minutesLeft: number): string {
   return `도착까지 약 ${minutesLeft}분`;
 }
 
-export function remainingMetaOf(destinationName: string, distanceText: string): string {
+export function getRemainingMeta(destinationName: string, distanceText: string): string {
   return `${destinationName}까지 ${distanceText} 남았어요`;
 }
 
-export function nearDistanceOf(destinationName: string, distanceText: string): string {
+export function getNearDistance(destinationName: string, distanceText: string): string {
   return `${destinationName}까지 ${distanceText}`;
 }
 
-export function farArrivalTitleOf(distanceText: string): string {
+export function getFarArrivalTitle(distanceText: string): string {
   return `아직 목적지까지 ${distanceText} 남았어요`;
 }
 
-export function awayFromDestinationOf(destinationName: string, distanceText: string): string {
+export function getAwayFromDestination(destinationName: string, distanceText: string): string {
   return `${destinationName}에서 약 ${distanceText} 떨어진 곳`;
 }
 
-export function lastSentAgoOf(minutes: number): string {
+export function getLastSentAgo(minutes: number): string {
   return `마지막 위치를 보낸 지 ${minutes}분 지났어요`;
 }
 
-export function unknownSpotNoticeOf(labels: string): string {
+export function getUnknownSpotNotice(labels: string): string {
   return `이 구간은 ${labels} 정보가 없어요`;
 }

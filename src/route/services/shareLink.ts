@@ -6,7 +6,7 @@ import { NavigationLabel, ShareNoticeTone } from "../enums/navigation";
 import type { ShareNotice } from "../types/navigation";
 import type { RouteRemaining } from "./routeProgress";
 
-export function shareRemainingOf(remaining: RouteRemaining): ShareRemaining {
+export function getShareRemaining(remaining: RouteRemaining): ShareRemaining {
   return { remainingMeters: remaining.distanceMeters, remainingSeconds: remaining.timeSeconds };
 }
 
@@ -40,7 +40,7 @@ const WATCHED_NOTICE: ShareNotice = {
   shareLabel: NavigationLabel.SHARE_AGAIN,
 };
 
-export function shareNoticeOf(
+export function getShareNotice(
   shareStatus: ShareStatus, hasSentLink: boolean, isGuardianWatching: boolean,
 ): ShareNotice {
   switch (shareStatus) {

@@ -1,10 +1,10 @@
 import { StyleSheet, type ViewStyle } from "react-native";
-import { colors, font, fontSize, radius, spacing } from "../../common/lib/theme";
+import { colors, font, fontSize, radius, getSpacing } from "../../common/lib/theme";
 
 const card: ViewStyle = {
   borderRadius: radius.md,
   borderWidth: 2,
-  paddingHorizontal: spacing(4),
+  paddingHorizontal: getSpacing(4),
   paddingVertical: 14,
   gap: 6,
 };
@@ -12,12 +12,12 @@ const card: ViewStyle = {
 export const styles = StyleSheet.create({
   card: { ...card, backgroundColor: colors.panelInner, borderColor: colors.panelInner },
   cardActive: { ...card, backgroundColor: colors.panelSelected, borderColor: colors.primary },
-  header: { flexDirection: "row", alignItems: "center", gap: spacing(2) },
+  header: { flexDirection: "row", alignItems: "center", gap: getSpacing(2) },
   name: { flexShrink: 1, color: colors.text, fontSize: fontSize.button, ...font.bold },
   recommended: {
     backgroundColor: colors.primary,
     borderRadius: radius.full,
-    paddingHorizontal: spacing(2),
+    paddingHorizontal: getSpacing(2),
     paddingVertical: 2,
   },
   recommendedText: { color: colors.primaryInk, fontSize: fontSize.caption, ...font.bold },

@@ -9,7 +9,7 @@ export interface LocationPermissionView {
   settingsHint: string;
 }
 
-function statusOf(permission: Location.LocationPermissionResponse): LocationPermissionStatus {
+function getStatus(permission: Location.LocationPermissionResponse): LocationPermissionStatus {
   if (permission.granted) {
     return LocationPermissionStatus.GRANTED;
   }
@@ -22,7 +22,7 @@ function statusOf(permission: Location.LocationPermissionResponse): LocationPerm
 export async function readPermissionStatus(): Promise<LocationPermissionStatus> {
   try {
     const permission: Location.LocationPermissionResponse = await Location.getForegroundPermissionsAsync();
-    return statusOf(permission);
+    return getStatus(permission);
   } catch {
     return LocationPermissionStatus.CAN_ASK;
   }
@@ -31,7 +31,7 @@ export async function readPermissionStatus(): Promise<LocationPermissionStatus> 
 export async function requestLocationPermission(): Promise<LocationPermissionStatus> {
   try {
     const permission: Location.LocationPermissionResponse = await Location.requestForegroundPermissionsAsync();
-    return statusOf(permission);
+    return getStatus(permission);
   } catch {
     return LocationPermissionStatus.CAN_ASK;
   }
@@ -41,7 +41,7 @@ export function openLocationSettings(): void {
   void Linking.openSettings();
 }
 
-export function permissionViewOf(status: LocationPermissionStatus): LocationPermissionView {
+export function getPermissionView(status: LocationPermissionStatus): LocationPermissionView {
   switch (status) {
     case LocationPermissionStatus.CHECKING:
     case LocationPermissionStatus.GRANTED:

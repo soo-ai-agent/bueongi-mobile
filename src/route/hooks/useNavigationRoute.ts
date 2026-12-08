@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { LatLng, RouteOption } from "../../common/types/types";
-import { remainingPath, walkedMetersOnPath } from "../lib/pathGeometry";
-import { routeEtaMinutes } from "../services/routeProgress";
+import { getRemainingPath, getWalkedMeters } from "../lib/pathGeometry";
+import { getRouteEtaMinutes } from "../services/routeProgress";
 
 const COUNTDOWN_INTERVAL_MS: number = 60_000;
 
@@ -20,7 +20,7 @@ export interface NavigationRoute {
   stopReroute: () => void;
   failReroute: () => void;
   clearRerouteFailure: () => void;
-  advanceProgress: (current: LatLng) => void;
+  moveProgress: (current: LatLng) => void;
 }
 
 /**
@@ -33,7 +33,7 @@ export interface NavigationRoute {
 export function useNavigationRoute(initialRoute: RouteOption, origin: LatLng): NavigationRoute {
   const [routeOption, setRouteOption] = useState<RouteOption>(initialRoute);
   const [routeOrigin, setRouteOrigin] = useState<LatLng>(origin);
-  const [initialEtaMinutes] = useState<number>(() => routeEtaMinutes(initialRoute));
+  const [initialEtaMinutes] = useState<number>(() => getRouteEtaMinutes(initialRoute));
   const [countdownMinutes, setCountdownMinutes] = useState<number>(initialEtaMinutes);
   const [startedAtMs] = useState<number>(() => Date.now());
   const [isRerouting, setIsRerouting] = useState<boolean>(false);
@@ -57,19 +57,19 @@ export function useNavigationRoute(initialRoute: RouteOption, origin: LatLng): N
     setHasRerouteFailed(false);
     setIsRerouting(false);
 
-    const walkedOnRoute: number = walkedMetersOnPath(routePath, current, pathProgressIndex);
+    const walkedOnRoute: number = getWalkedMeters(routePath, current, pathProgressIndex);
     setWalkedBeforeMeters((previous: number): number => previous + walkedOnRoute);
 
     setRouteOption(next);
     setRouteOrigin(current);
     setPathProgressIndex(0);
 
-    const etaMinutes: number = routeEtaMinutes(next);
+    const etaMinutes: number = getRouteEtaMinutes(next);
     setCountdownMinutes(etaMinutes);
   };
 
-  const advanceProgress = (current: LatLng): void => {
-    setPathProgressIndex((previous: number) => remainingPath(routePath, current, previous).segmentIndex);
+  const moveProgress = (current: LatLng): void => {
+    setPathProgressIndex((previous: number) => getRemainingPath(routePath, current, previous).segmentIndex);
   };
 
   const startReroute = (): void => {
@@ -105,6 +105,6 @@ export function useNavigationRoute(initialRoute: RouteOption, origin: LatLng): N
     stopReroute,
     failReroute,
     clearRerouteFailure,
-    advanceProgress,
+    moveProgress,
   };
 }

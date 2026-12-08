@@ -1,6 +1,6 @@
 import { StyleSheet, type TextStyle, type ViewStyle } from "react-native";
 import { ButtonVariant } from "../enums/button";
-import { colors, font, fontSize, PRESSED_OPACITY, radius, spacing } from "../lib/theme";
+import { colors, font, fontSize, PRESSED_OPACITY, radius, getSpacing } from "../lib/theme";
 
 export const BUTTON_ICON_SIZE: number = 20;
 
@@ -10,9 +10,9 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: spacing(2),
+    gap: getSpacing(2),
     borderRadius: radius.md,
-    paddingHorizontal: spacing(4),
+    paddingHorizontal: getSpacing(4),
   },
   accent: { height: 56, backgroundColor: colors.primary },
   accentText: { color: colors.primaryInk, fontSize: fontSize.button, ...font.bold },

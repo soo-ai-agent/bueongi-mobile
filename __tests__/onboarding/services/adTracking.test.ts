@@ -1,5 +1,5 @@
 import { Platform } from "react-native";
-import { adRequestOptions, setAdPersonalization } from "../../../src/common/lib/ads/adRequest";
+import { getAdRequestOptions, setAdPersonalization } from "../../../src/common/lib/ads/adRequest";
 import { syncAdPersonalization } from "../../../src/onboarding/services/adTracking";
 
 let mockHasAgreedToAds: boolean = false;
@@ -26,7 +26,7 @@ describe("맞춤 광고 허용 판정", () => {
   });
 
   it("기본은 비개인화 광고만 요청한다", () => {
-    expect(adRequestOptions()).toEqual({ requestNonPersonalizedAdsOnly: true });
+    expect(getAdRequestOptions()).toEqual({ requestNonPersonalizedAdsOnly: true });
   });
 
   it("안드로이드는 맞춤 광고에 동의했으면 맞춤 광고를 요청한다", async () => {
@@ -35,7 +35,7 @@ describe("맞춤 광고 허용 판정", () => {
 
     await syncAdPersonalization();
 
-    expect(adRequestOptions()).toEqual({ requestNonPersonalizedAdsOnly: false });
+    expect(getAdRequestOptions()).toEqual({ requestNonPersonalizedAdsOnly: false });
   });
 
   it("동의하지 않았으면 비개인화로 남는다", async () => {
@@ -43,7 +43,7 @@ describe("맞춤 광고 허용 판정", () => {
 
     await syncAdPersonalization();
 
-    expect(adRequestOptions()).toEqual({ requestNonPersonalizedAdsOnly: true });
+    expect(getAdRequestOptions()).toEqual({ requestNonPersonalizedAdsOnly: true });
   });
 
   it("iOS 는 동의했어도 추적을 허용하지 않았으면 비개인화로 남는다", async () => {
@@ -51,10 +51,10 @@ describe("맞춤 광고 허용 판정", () => {
     mockHasAgreedToAds = true;
 
     await syncAdPersonalization();
-    expect(adRequestOptions()).toEqual({ requestNonPersonalizedAdsOnly: true });
+    expect(getAdRequestOptions()).toEqual({ requestNonPersonalizedAdsOnly: true });
 
     mockTrackingStatus = "granted";
     await syncAdPersonalization();
-    expect(adRequestOptions()).toEqual({ requestNonPersonalizedAdsOnly: false });
+    expect(getAdRequestOptions()).toEqual({ requestNonPersonalizedAdsOnly: false });
   });
 });

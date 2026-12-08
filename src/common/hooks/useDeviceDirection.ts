@@ -6,7 +6,7 @@ import { pickDirectionDegrees } from "../lib/direction";
 
 function keepInitialDirection(): void {}
 
-function headingDegreesOf(heading: Location.LocationHeadingObject): number {
+function getHeadingDegrees(heading: Location.LocationHeadingObject): number {
   const isTrueNorthCalibrated: boolean = heading.trueHeading >= 0;
   if (isTrueNorthCalibrated) {
     return heading.trueHeading;
@@ -27,7 +27,7 @@ export function useDeviceDirection(): number {
     let removeSubscription: () => void = (): void => {};
 
     const applyDirection = (heading: Location.LocationHeadingObject): void => {
-      const headingDegrees: number = headingDegreesOf(heading);
+      const headingDegrees: number = getHeadingDegrees(heading);
       setDirectionDegrees((previous: number): number => pickDirectionDegrees(previous, headingDegrees));
     };
 

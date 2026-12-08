@@ -1,12 +1,12 @@
 import { UserLocationStatus } from "../../../src/common/enums/location";
-import { positionMarker } from "../../../src/common/lib/mapMarker";
+import { makePositionMarker } from "../../../src/common/lib/mapMarker";
 import { MapMarkerType } from "../../../src/common/enums/map";
 import { OriginSource } from "../../../src/common/enums/route";
 import type { UserLocation, DestinationSelection } from "../../../src/common/types/types";
 import type { LatLng } from "../../../src/common/types/types";
 import { DEFAULT_MAP_CENTER } from "../../../src/map/enums/map";
 import { OriginStatus } from "../../../src/route/enums/origin";
-import { buildComparisonMarkers, pickComparisonMapCenter } from "../../../src/route/lib/comparisonMarkers";
+import { makeComparisonMarkers, pickComparisonMapCenter } from "../../../src/route/lib/comparisonMarkers";
 import type { OriginState } from "../../../src/route/types/origin";
 import type { PreviewRoute } from "../../../src/route/types/routeComparison";
 
@@ -43,20 +43,20 @@ describe("경로 비교 지도의 중심", () => {
 
 describe("경로 비교 지도의 마커", () => {
   it("목적지가 없으면 마커를 그리지 않는다", () => {
-    expect(buildComparisonMarkers(NO_PREVIEW, NOT_SELECTED, READY, LOCATED)).toEqual([]);
+    expect(makeComparisonMarkers(NO_PREVIEW, NOT_SELECTED, READY, LOCATED)).toEqual([]);
   });
 
   it("경로가 아직 없으면 출발지, 목적지, 현재 위치를 그린다", () => {
-    expect(buildComparisonMarkers(NO_PREVIEW, SELECTED, READY, LOCATED)).toEqual([
-      positionMarker(MapMarkerType.START, ORIGIN),
-      positionMarker(MapMarkerType.END, HOME),
-      positionMarker(MapMarkerType.CURRENT_LOCATION, HERE),
+    expect(makeComparisonMarkers(NO_PREVIEW, SELECTED, READY, LOCATED)).toEqual([
+      makePositionMarker(MapMarkerType.START, ORIGIN),
+      makePositionMarker(MapMarkerType.END, HOME),
+      makePositionMarker(MapMarkerType.CURRENT_LOCATION, HERE),
     ]);
   });
 
   it("출발지와 현재 위치를 모르면 목적지만 그린다", () => {
-    expect(buildComparisonMarkers(NO_PREVIEW, SELECTED, LOCATING, WAITING)).toEqual([
-      positionMarker(MapMarkerType.END, HOME),
+    expect(makeComparisonMarkers(NO_PREVIEW, SELECTED, LOCATING, WAITING)).toEqual([
+      makePositionMarker(MapMarkerType.END, HOME),
     ]);
   });
 });

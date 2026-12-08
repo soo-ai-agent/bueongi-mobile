@@ -37,7 +37,7 @@ export async function hasLocationPermission(): Promise<boolean> {
   return check === LocationPermissionCheck.GRANTED;
 }
 
-export async function assertLocationPermission(): Promise<void> {
+export async function stopIfNoLocationPermission(): Promise<void> {
   const check: LocationPermissionCheck = await checkLocationPermission();
   switch (check) {
     case LocationPermissionCheck.GRANTED:
@@ -54,7 +54,7 @@ export async function assertLocationPermission(): Promise<void> {
 }
 
 export async function getCurrentOrigin(): Promise<LatLng> {
-  await assertLocationPermission();
+  await stopIfNoLocationPermission();
   try {
     const position: Location.LocationObject = await Location.getCurrentPositionAsync({
       accuracy: Location.Accuracy.Balanced,

@@ -7,7 +7,7 @@ export const styles = StyleSheet.create({
   window: { overflow: "hidden" },
 });
 
-function frameStyle(frame: number): ImageStyle {
+function getFrameStyle(frame: number): ImageStyle {
   const sheetWidthPercent: number = OWL_FRAME_COUNT * PERCENT;
   const shiftLeftPercent: number = (-frame * PERCENT) / OWL_FRAME_COUNT;
   return { width: `${sheetWidthPercent}%`, height: "100%", transform: [{ translateX: `${shiftLeftPercent}%` }] };
@@ -15,5 +15,5 @@ function frameStyle(frame: number): ImageStyle {
 
 export const FRAME_STYLES: ImageStyle[] = Array.from(
   { length: OWL_FRAME_COUNT },
-  (_: unknown, frame: number): ImageStyle => frameStyle(frame)
+  (_: unknown, frame: number): ImageStyle => getFrameStyle(frame)
 );

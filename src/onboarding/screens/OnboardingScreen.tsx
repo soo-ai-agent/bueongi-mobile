@@ -11,13 +11,13 @@ import { styles } from "./OnboardingScreen.styles";
 
 export function OnboardingScreen({ onComplete }: { onComplete: () => void }): ReactElement {
   const { step, slide, totalSteps, isLastStep, goNext }: OnboardingSteps = useOnboardingSteps();
-  const { completeOnboarding }: OnboardingCompletion = useOnboardingCompletion(onComplete);
+  const { saveAndFinishOnboarding }: OnboardingCompletion = useOnboardingCompletion(onComplete);
 
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
       <View style={styles.topBar}>
         <Pressable
-          onPress={completeOnboarding}
+          onPress={saveAndFinishOnboarding}
           accessibilityRole="button"
           accessibilityLabel={OnboardingLabel.SKIP}
           style={styles.skipButton}
@@ -35,7 +35,7 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }): Re
       </View>
 
       {isLastStep ? (
-        <Button label={OnboardingLabel.START} onPress={completeOnboarding} />
+        <Button label={OnboardingLabel.START} onPress={saveAndFinishOnboarding} />
       ) : (
         <Button label={OnboardingLabel.NEXT} onPress={goNext} />
       )}

@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import { EntryStep } from "../enums/entryStep";
-import { entryStepOf, type EntryNeeds } from "../services/entryStep";
+import { getEntryStep, type EntryNeeds } from "../services/entryStep";
 
 export interface EntryFlowStart {
   shouldAskLocation: boolean;
@@ -12,8 +12,8 @@ export interface EntryFlow {
   entryStep: EntryStep;
   canReturnToLocation: boolean;
   finishLocation: () => void;
-  postponeLocation: () => void;
-  returnToLocation: () => void;
+  askLocationLater: () => void;
+  goBackToLocation: () => void;
   finishConsent: () => void;
   finishAdTracking: () => void;
 }
@@ -37,12 +37,12 @@ export function useEntryFlow({ shouldAskLocation, needsConsent, needsAdTracking 
     setNeeds((previous: EntryNeeds): EntryNeeds => ({ ...previous, isAskingLocation: false }));
   }, []);
 
-  const postponeLocation: () => void = useCallback((): void => {
+  const askLocationLater: () => void = useCallback((): void => {
     setCanReturnToLocation(true);
     setNeeds((previous: EntryNeeds): EntryNeeds => ({ ...previous, isAskingLocation: false }));
   }, []);
 
-  const returnToLocation: () => void = useCallback((): void => {
+  const goBackToLocation: () => void = useCallback((): void => {
     setNeeds((previous: EntryNeeds): EntryNeeds => ({ ...previous, isAskingLocation: true }));
   }, []);
 
@@ -55,11 +55,11 @@ export function useEntryFlow({ shouldAskLocation, needsConsent, needsAdTracking 
   }, []);
 
   return {
-    entryStep: entryStepOf(needs),
+    entryStep: getEntryStep(needs),
     canReturnToLocation,
     finishLocation,
-    postponeLocation,
-    returnToLocation,
+    askLocationLater,
+    goBackToLocation,
     finishConsent,
     finishAdTracking,
   };

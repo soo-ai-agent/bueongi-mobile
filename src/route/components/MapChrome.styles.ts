@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, font, fontSize, radius, spacing } from "../../common/lib/theme";
+import { colors, font, fontSize, radius, getSpacing } from "../../common/lib/theme";
 
 export const mapHeaderStyles = StyleSheet.create({
   safe: { position: "absolute", top: 0, left: 0, right: 0 },
@@ -7,11 +7,11 @@ export const mapHeaderStyles = StyleSheet.create({
     height: 56,
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing(1),
-    marginHorizontal: spacing(4),
-    marginTop: spacing(4),
+    gap: getSpacing(1),
+    marginHorizontal: getSpacing(4),
+    marginTop: getSpacing(4),
     paddingLeft: 6,
-    paddingRight: spacing(4),
+    paddingRight: getSpacing(4),
     backgroundColor: colors.bgElevated,
     borderRadius: radius.md,
     shadowColor: colors.shadow,
@@ -43,8 +43,8 @@ export const mapSheetStyles = StyleSheet.create({
     height: 4,
     borderRadius: radius.full,
     backgroundColor: colors.panelSoft,
-    marginTop: spacing(3),
+    marginTop: getSpacing(3),
   },
-  content: { paddingHorizontal: spacing(5), paddingTop: 14, paddingBottom: spacing(6), gap: 14 },
+  content: { paddingHorizontal: getSpacing(5), paddingTop: 14, paddingBottom: getSpacing(6), gap: 14 },
   title: { color: colors.text, fontSize: fontSize.subtitle, lineHeight: 27, ...font.bold },
 });

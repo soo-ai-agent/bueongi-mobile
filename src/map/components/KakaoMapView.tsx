@@ -5,7 +5,7 @@ import type { PressableStateCallbackType, StyleProp, ViewStyle } from "react-nat
 import { WebView } from "react-native-webview";
 import type { WebViewMessageEvent } from "react-native-webview";
 import { WEB_APP_URL } from "../../common/lib/config";
-import { styleWhen } from "../../common/lib/styleWhen";
+import { getStyleWhen } from "../../common/lib/styleWhen";
 import { MapControlLabel, NO_MARKER_FOCUS } from "../enums/map";
 import { useMapCommands, type MapCommands } from "../hooks/useMapCommands";
 import { useMapMessages } from "../hooks/useMapMessages";
@@ -148,7 +148,7 @@ export function KakaoMapView({
               accessibilityLabel={MapControlLabel.ZOOM_IN}
               style={({ pressed }: PressableStateCallbackType) => [
                 styles.zoomButton,
-                styleWhen(pressed, styles.controlButtonPressed),
+                getStyleWhen(pressed, styles.controlButtonPressed),
               ]}
             >
               {ZOOM_IN_ICON}
@@ -160,7 +160,7 @@ export function KakaoMapView({
               accessibilityLabel={MapControlLabel.ZOOM_OUT}
               style={({ pressed }: PressableStateCallbackType) => [
                 styles.zoomButton,
-                styleWhen(pressed, styles.controlButtonPressed),
+                getStyleWhen(pressed, styles.controlButtonPressed),
               ]}
             >
               {ZOOM_OUT_ICON}
@@ -213,8 +213,8 @@ function MapControlButton({ label, onPress, isActive, children }: MapControlButt
       accessibilityState={{ selected: isActive }}
       style={({ pressed }: PressableStateCallbackType) => [
         styles.controlButton,
-        styleWhen(isActive, styles.controlButtonActive),
-        styleWhen(pressed, styles.controlButtonPressed),
+        getStyleWhen(isActive, styles.controlButtonActive),
+        getStyleWhen(pressed, styles.controlButtonPressed),
       ]}
     >
       {children}

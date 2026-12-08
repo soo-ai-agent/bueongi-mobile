@@ -1,12 +1,12 @@
 import { StyleSheet } from "react-native";
-import { colors, font, fontSize, PRESSED_OPACITY, radius, spacing, TOUCH_TARGET } from "../../lib/theme";
+import { colors, font, fontSize, PRESSED_OPACITY, radius, getSpacing, TOUCH_TARGET } from "../../lib/theme";
 
 export const BACK_ICON_SIZE: number = 24;
 
 export const styles = StyleSheet.create({
   header: {
-    paddingHorizontal: spacing(3),
-    paddingVertical: spacing(2),
+    paddingHorizontal: getSpacing(3),
+    paddingVertical: getSpacing(2),
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",

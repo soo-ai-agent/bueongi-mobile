@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { Pressable, Text, View, type AccessibilityState, type ViewStyle } from "react-native";
-import { RouteComparisonLabel, routeCardLabelOf } from "../enums/routeComparison";
-import { spotCountLabelOf, spotNoDataLabelOf } from "../enums/safetyFacility";
+import { RouteComparisonLabel, getRouteCardLabel } from "../enums/routeComparison";
+import { getSpotCountLabel, getSpotNoDataLabel } from "../enums/safetyFacility";
 import type { RouteCard } from "../types/routeComparison";
 import type { SafetySpotCount } from "../types/safetySpot";
 import { SafetySpotBadge } from "./SafetySpotBadge";
@@ -20,21 +20,21 @@ const RECOMMENDED_BADGE: ReactElement = (
   </View>
 );
 
-function spotTextOf(spot: SafetySpotCount): string {
+function getSpotText(spot: SafetySpotCount): string {
   if (spot.hasData) {
-    return spotCountLabelOf(spot.label, spot.count);
+    return getSpotCountLabel(spot.label, spot.count);
   }
-  return spotNoDataLabelOf(spot.label);
+  return getSpotNoDataLabel(spot.label);
 }
 
-function selectedStateOf(isActive: boolean): AccessibilityState {
+function getSelectedState(isActive: boolean): AccessibilityState {
   if (isActive) {
     return SELECTED_STATE;
   }
   return UNSELECTED_STATE;
 }
 
-function cardStyleOf(isActive: boolean): ViewStyle {
+function getCardStyle(isActive: boolean): ViewStyle {
   if (isActive) {
     return styles.cardActive;
   }
@@ -44,14 +44,14 @@ function cardStyleOf(isActive: boolean): ViewStyle {
 export function RouteOptionCard({
   option, name, time, isActive, isRecommended, safetySpots, onPreview
 }: Props): ReactElement {
-  const selectedState: AccessibilityState = selectedStateOf(isActive);
-  const cardStyle: ViewStyle = cardStyleOf(isActive);
+  const selectedState: AccessibilityState = getSelectedState(isActive);
+  const cardStyle: ViewStyle = getCardStyle(isActive);
 
   const spotBadges: ReactElement[] = [];
   const spotTexts: string[] = [];
   for (const spot of safetySpots) {
     spotBadges.push(<SafetySpotBadge key={spot.type} {...spot} />);
-    const spotText: string = spotTextOf(spot);
+    const spotText: string = getSpotText(spot);
     spotTexts.push(spotText);
   }
 
@@ -60,7 +60,7 @@ export function RouteOptionCard({
       onPress={onPreview}
       accessibilityRole="radio"
       accessibilityState={selectedState}
-      accessibilityLabel={routeCardLabelOf(name, option.time, option.dist, spotTexts)}
+      accessibilityLabel={getRouteCardLabel(name, option.time, option.dist, spotTexts)}
       style={cardStyle}
     >
       <View style={styles.header}>

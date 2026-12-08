@@ -30,7 +30,7 @@ function loadInterstitialWithLoadedAd(): InterstitialModule {
   if (!interstitial) {
     throw new Error("interstitial module did not load");
   }
-  interstitial.preloadInterstitial();
+  interstitial.loadInterstitial();
   emitAdEvent("loaded");
   return interstitial;
 }

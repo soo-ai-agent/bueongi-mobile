@@ -1,20 +1,20 @@
-import { createSerialQueue, type SerialQueue } from "../../common/lib/serialQueue";
+import { makeSerialQueue, type SerialQueue } from "../../common/lib/serialQueue";
 import type { NativeDestination } from "../../common/types/types";
 import { NEVER_VISITED, readRecentDestinations, writeRecentDestinations } from "../api/placeStorage";
-import { RecentDateLabel, visitedDateOf } from "../enums/place";
-import { placeKeyOf } from "../../common/lib/placeKey";
+import { RecentDateLabel, getVisitedDate } from "../enums/place";
+import { getPlaceKey } from "../../common/lib/placeKey";
 import type { RecentDestination, RecentPlace, StoredRecentDestinations } from "../types/place";
 
 const MAX_RECENTS: number = 10;
 const MS_PER_DAY: number = 86_400_000;
-const inOrder: SerialQueue = createSerialQueue();
+const inOrder: SerialQueue = makeSerialQueue();
 
-function otherRecentsOf(recents: RecentDestination[], destination: NativeDestination): RecentDestination[] {
-  const destinationKey: string = placeKeyOf(destination);
-  return recents.filter((recent: RecentDestination) => placeKeyOf(recent) !== destinationKey);
+function getOtherRecents(recents: RecentDestination[], destination: NativeDestination): RecentDestination[] {
+  const destinationKey: string = getPlaceKey(destination);
+  return recents.filter((recent: RecentDestination) => getPlaceKey(recent) !== destinationKey);
 }
 
-function visitedNowOf(destination: NativeDestination): RecentDestination {
+function getVisitedNow(destination: NativeDestination): RecentDestination {
   return {
     name: destination.name,
     address: destination.address,
@@ -24,15 +24,15 @@ function visitedNowOf(destination: NativeDestination): RecentDestination {
   };
 }
 
-export function commitRecentDestination(destination: NativeDestination): Promise<void> {
+export function saveRecentDestination(destination: NativeDestination): Promise<void> {
   return inOrder(async (): Promise<void> => {
     const stored: StoredRecentDestinations = await readRecentDestinations();
     if (!stored.isReadable) {
       return;
     }
 
-    const others: RecentDestination[] = otherRecentsOf(stored.destinations, destination);
-    const visited: RecentDestination = visitedNowOf(destination);
+    const others: RecentDestination[] = getOtherRecents(stored.destinations, destination);
+    const visited: RecentDestination = getVisitedNow(destination);
     const recents: RecentDestination[] = [visited, ...others].slice(0, MAX_RECENTS);
     await writeRecentDestinations(recents);
   });
@@ -46,18 +46,18 @@ function startOfDay(time: number): number {
   return new Date(year, month, day).getTime();
 }
 
-function daysBetween(earlier: number, later: number): number {
+function countDaysBetween(earlier: number, later: number): number {
   const earlierDay: number = startOfDay(earlier);
   const laterDay: number = startOfDay(later);
   return Math.round((laterDay - earlierDay) / MS_PER_DAY);
 }
 
-export function visitedLabelOf(visitedAt: number, now: number): string {
+export function getVisitedLabel(visitedAt: number, now: number): string {
   if (visitedAt === NEVER_VISITED) {
     return "";
   }
 
-  const daysAgo: number = daysBetween(visitedAt, now);
+  const daysAgo: number = countDaysBetween(visitedAt, now);
   if (daysAgo <= 0) {
     return RecentDateLabel.TODAY;
   }
@@ -68,15 +68,15 @@ export function visitedLabelOf(visitedAt: number, now: number): string {
   const visitedDate: Date = new Date(visitedAt);
   const month: number = visitedDate.getMonth() + 1;
   const day: number = visitedDate.getDate();
-  return visitedDateOf(month, day);
+  return getVisitedDate(month, day);
 }
 
-export function recentPlacesOf(recents: RecentDestination[], now: number): RecentPlace[] {
+export function getRecentPlaces(recents: RecentDestination[], now: number): RecentPlace[] {
   return recents.map((recent: RecentDestination): RecentPlace => ({
     name: recent.name,
     address: recent.address,
     lat: recent.lat,
     lng: recent.lng,
-    visitedLabel: visitedLabelOf(recent.visitedAt, now),
+    visitedLabel: getVisitedLabel(recent.visitedAt, now),
   }));
 }
