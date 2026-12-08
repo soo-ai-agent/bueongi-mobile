@@ -41,21 +41,16 @@ function failWithApiError(error: AxiosError): Promise<never> {
   return Promise.reject(error);
 }
 
-export function makeHttpClient(config: AxiosRequestConfig): AxiosInstance {
-  const instance: AxiosInstance = axios.create({
-    baseURL: API_BASE_URL,
-    timeout: REQUEST_TIMEOUT_MS,
-    headers: { Accept: "application/json" },
-    ...config,
-  });
-  instance.interceptors.request.use(addClientHeaders);
-  instance.interceptors.response.use(keepResponse, failWithApiError);
-  return instance;
-}
-
 export const NO_CONFIG: AxiosRequestConfig = {};
 
-export const httpClient: AxiosInstance = makeHttpClient(NO_CONFIG);
+export const httpClient: AxiosInstance = axios.create({
+  baseURL: API_BASE_URL,
+  timeout: REQUEST_TIMEOUT_MS,
+  headers: { Accept: "application/json" },
+});
+
+httpClient.interceptors.request.use(addClientHeaders);
+httpClient.interceptors.response.use(keepResponse, failWithApiError);
 
 export interface Api {
   get<Response>(path: string, config: AxiosRequestConfig): Promise<Response>;
