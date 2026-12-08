@@ -34,7 +34,9 @@ export function startShareLocationLoop(token: string, options: ShareLocationLoop
 
   const send = async (): Promise<void> => {
     try {
-      await updateShareLocation(token, options.getLocation(), options.ownerSecret, options.getRemaining());
+      const location: LatLng = options.getLocation();
+      const remaining: ShareRemaining = options.getRemaining();
+      await updateShareLocation(token, location, options.ownerSecret, remaining);
     } catch (error) {
       if (isStopped) {
         return;

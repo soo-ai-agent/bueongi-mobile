@@ -58,7 +58,8 @@ export async function loadActiveShare(): Promise<ActiveShareLoad> {
 }
 export async function saveActiveShare(share: CreateShareResponse): Promise<boolean> {
   try {
-    await AsyncStorage.setItem(ACTIVE_SHARE_KEY, JSON.stringify(share));
+    const json: string = JSON.stringify(share);
+  await AsyncStorage.setItem(ACTIVE_SHARE_KEY, json);
     return true;
   } catch {
     return false;

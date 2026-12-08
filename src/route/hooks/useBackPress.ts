@@ -1,3 +1,4 @@
+import type { EffectCallback } from "react";
 import { useCallback } from "react";
 import { BackHandler } from "react-native";
 import type { NativeEventSubscription } from "react-native";
@@ -9,13 +10,12 @@ import { useFocusEffect } from "@react-navigation/native";
  * @param onBackPress 뒤로가기를 누르면 부를 함수
  */
 export function useBackPress(onBackPress: () => void): void {
-  useFocusEffect(
-    useCallback(() => {
-      const subscription: NativeEventSubscription = BackHandler.addEventListener("hardwareBackPress", () => {
-        onBackPress();
-        return true;
-      });
-      return () => subscription.remove();
-    }, [onBackPress]),
-  );
+  const focusEffect: EffectCallback = useCallback(() => {
+    const subscription: NativeEventSubscription = BackHandler.addEventListener("hardwareBackPress", () => {
+      onBackPress();
+      return true;
+    });
+    return () => subscription.remove();
+  }, [onBackPress]);
+  useFocusEffect(focusEffect);
 }

@@ -38,7 +38,8 @@ function toRecentDestinations(value: unknown): RecentDestination[] {
 
 async function setItem(key: string, value: object): Promise<boolean> {
   try {
-    await AsyncStorage.setItem(key, JSON.stringify(value));
+    const json: string = JSON.stringify(value);
+    await AsyncStorage.setItem(key, json);
     return true;
   } catch {
     return false;
@@ -76,7 +77,8 @@ export async function readRecentDestinations(): Promise<StoredRecentDestinations
     return { isReadable: true, destinations: [] };
   }
   try {
-    return { isReadable: true, destinations: toRecentDestinations(JSON.parse(raw)) };
+    const parsed: unknown = JSON.parse(raw);
+    return { isReadable: true, destinations: toRecentDestinations(parsed) };
   } catch {
     return { isReadable: true, destinations: [] };
   }

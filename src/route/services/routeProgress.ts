@@ -23,7 +23,8 @@ export function formatDistanceKo(distanceMeters: number): string {
 }
 
 function minutesOfSeconds(seconds: number): number {
-  return Math.max(MIN_MINUTES, Math.round(seconds / SECONDS_PER_MINUTE));
+  const minutes: number = Math.round(seconds / SECONDS_PER_MINUTE);
+  return Math.max(MIN_MINUTES, minutes);
 }
 
 export function parseEtaMinutes(time: string, fallback: number): number {

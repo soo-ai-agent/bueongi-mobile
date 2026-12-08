@@ -25,7 +25,8 @@ export function createHttpClient(config: AxiosRequestConfig = {}): AxiosInstance
   });
   instance.interceptors.request.use(async (requestConfig: InternalAxiosRequestConfig) => {
     requestConfig.headers.set("X-Client-Id", await loadClientId());
-    requestConfig.headers.set("X-Client-Platform", clientPlatform());
+    const platform: string = clientPlatform();
+    requestConfig.headers.set("X-Client-Platform", platform);
     return requestConfig;
   });
   instance.interceptors.response.use(
@@ -35,7 +36,8 @@ export function createHttpClient(config: AxiosRequestConfig = {}): AxiosInstance
       if (serverResponse) {
         const url: string = error.config?.url ?? "";
         const status: number = serverResponse.status;
-        return Promise.reject(new ApiError(status, `${url} (${status})`));
+        const apiError: ApiError = new ApiError(status, `${url} (${status})`);
+        return Promise.reject(apiError);
       }
       return Promise.reject(error);
     },

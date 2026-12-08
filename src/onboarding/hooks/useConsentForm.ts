@@ -23,15 +23,22 @@ export function useConsentForm(onAgree: () => void): ConsentForm {
   const [checkedKeys, setCheckedKeys] = useState<ConsentItemKey[]>([]);
   const canAgree: boolean = canAgreeConsent(checkedKeys);
 
-  const toggle = (key: ConsentItemKey): void => setCheckedKeys(toggleConsent(checkedKeys, key));
+  const toggle = (key: ConsentItemKey): void => {
+    const toggled: ConsentItemKey[] = toggleConsent(checkedKeys, key);
+    setCheckedKeys(toggled);
+  };
 
-  const toggleAll = (): void => setCheckedKeys(toggleAllConsent(checkedKeys));
+  const toggleAll = (): void => {
+    const toggled: ConsentItemKey[] = toggleAllConsent(checkedKeys);
+    setCheckedKeys(toggled);
+  };
 
   const agree = async (): Promise<void> => {
     if (!canAgree) {
       return;
     }
-    await saveConsent(checkedKeys.includes(ConsentItemKey.ADS));
+    const isAdsAgreed: boolean = checkedKeys.includes(ConsentItemKey.ADS);
+    await saveConsent(isAdsAgreed);
     await syncAdPersonalization();
     onAgree();
   };

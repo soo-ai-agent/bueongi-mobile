@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { NativeAd } from "react-native-google-mobile-ads";
+import type { NativeAd, RequestOptions } from "react-native-google-mobile-ads";
 import { adRequestOptions } from "../../common/lib/ads/adRequest";
 import { getAdMob } from "../../common/lib/ads/admob";
 import type { AdMobLoad, AdMobModule } from "../../common/lib/ads/admob";
@@ -46,7 +46,8 @@ export function useNativeAd(): NativeAdState {
     const { admob, adUnitId }: { admob: AdMobModule; adUnitId: string } = source;
     let isCancelled: boolean = false;
     let destroyAd: () => void = (): void => {};
-    admob.NativeAd.createForAdRequest(adUnitId, adRequestOptions())
+    const options: RequestOptions = adRequestOptions();
+    admob.NativeAd.createForAdRequest(adUnitId, options)
       .then((nativeAd: NativeAd) => {
         if (isCancelled) {
           nativeAd.destroy();

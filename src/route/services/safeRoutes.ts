@@ -65,9 +65,7 @@ export async function searchSafeRoutes(
   destination: NativeDestination,
   options: SafeRouteSearchOptions = {},
 ): Promise<RouteOption[]> {
-  const dtos: SafeRouteResponseDto[] = await fetchSafeRoutes(
-    buildRequestBody(origin, destination, options),
-    options.signal,
-  );
+  const body: RouteRequestDto = buildRequestBody(origin, destination, options);
+  const dtos: SafeRouteResponseDto[] = await fetchSafeRoutes(body, options.signal);
   return dtos.map(toRouteOption);
 }

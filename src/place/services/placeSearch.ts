@@ -81,5 +81,6 @@ export function placeDistanceOf(userLocation: UserLocation, place: NativeDestina
   if (userLocation.status !== UserLocationStatus.LOCATED) {
     return "";
   }
-  return formatDistanceKo(metersBetween(userLocation.position, place));
+  const meters: number = metersBetween(userLocation.position, place);
+  return formatDistanceKo(meters);
 }

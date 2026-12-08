@@ -1,3 +1,4 @@
+import type { EffectCallback } from "react";
 import { useCallback, useState } from "react";
 import { AppState, type AppStateStatus, type NativeEventSubscription } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
@@ -25,41 +26,40 @@ function lastUserLocation(): UserLocation {
 export function useUserLocation(): UserLocation {
   const [userLocation, setUserLocation] = useState<UserLocation>(lastUserLocation);
 
-  useFocusEffect(
-    useCallback(() => {
-      const unwatchLocation: () => void = watchLocation({
-        onFix: (location: LatLng, info: LocationInfo) => {
-          setUserLocation((previous: UserLocation) => {
-            const wasMoving: boolean = previous.status === UserLocationStatus.LOCATED && previous.isMoving;
-            return {
-              status: UserLocationStatus.LOCATED,
-              position: location,
-              isMoving: pickIsMoving(wasMoving, info.speed),
-              failureMessage: "",
-            };
-          });
-        },
-        onError: (error: Error) => {
-          const failureMessage: string = getOriginErrorMessage(error);
-          setUserLocation((previous: UserLocation) => {
-            if (previous.status === UserLocationStatus.LOCATED) {
-              return { ...previous, failureMessage };
-            }
-            return { status: UserLocationStatus.FAILED, failureMessage };
-          });
-        },
-      });
-      const subscription: NativeEventSubscription = AppState.addEventListener("change", (state: AppStateStatus) => {
-        if (state === "active") {
-          retryWatchLocation();
-        }
-      });
-      return () => {
-        subscription.remove();
-        unwatchLocation();
-      };
-    }, []),
-  );
+  const focusEffect: EffectCallback = useCallback(() => {
+    const unwatchLocation: () => void = watchLocation({
+      onFix: (location: LatLng, info: LocationInfo) => {
+        setUserLocation((previous: UserLocation) => {
+          const wasMoving: boolean = previous.status === UserLocationStatus.LOCATED && previous.isMoving;
+          return {
+            status: UserLocationStatus.LOCATED,
+            position: location,
+            isMoving: pickIsMoving(wasMoving, info.speed),
+            failureMessage: "",
+          };
+        });
+      },
+      onError: (error: Error) => {
+        const failureMessage: string = getOriginErrorMessage(error);
+        setUserLocation((previous: UserLocation) => {
+          if (previous.status === UserLocationStatus.LOCATED) {
+            return { ...previous, failureMessage };
+          }
+          return { status: UserLocationStatus.FAILED, failureMessage };
+        });
+      },
+    });
+    const subscription: NativeEventSubscription = AppState.addEventListener("change", (state: AppStateStatus) => {
+      if (state === "active") {
+        retryWatchLocation();
+      }
+    });
+    return () => {
+      subscription.remove();
+      unwatchLocation();
+    };
+  }, []);
+  useFocusEffect(focusEffect);
 
   return userLocation;
 }

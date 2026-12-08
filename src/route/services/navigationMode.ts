@@ -30,5 +30,6 @@ export function navigationModeOf(
 }
 
 export function minutesOfElapsed(elapsedMs: number): number {
-  return Math.max(MIN_MINUTES, Math.round(elapsedMs / MS_PER_MINUTE));
+  const minutes: number = Math.round(elapsedMs / MS_PER_MINUTE);
+  return Math.max(MIN_MINUTES, minutes);
 }

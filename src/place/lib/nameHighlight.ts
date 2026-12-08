@@ -5,7 +5,8 @@ export interface NameHighlight {
 }
 
 export function nameHighlightOf(name: string, keyword: string): NameHighlight {
-  const matchStart: number = keyword === "" ? -1 : name.toLowerCase().indexOf(keyword.toLowerCase());
+  const lowerKeyword: string = keyword.toLowerCase();
+  const matchStart: number = keyword === "" ? -1 : name.toLowerCase().indexOf(lowerKeyword);
   if (matchStart < 0) {
     return { before: name, match: "", after: "" };
   }

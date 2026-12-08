@@ -37,8 +37,6 @@ export function safetySpotChipsOf(markers: RouteMarker[], unscoredItems: SafetyI
       countText: isUnknown ? NavigationLabel.CHIP_UNKNOWN : String(count),
     });
   }
-  return {
-    chips,
-    unknownNotice: unknownLabels.length > 0 ? unknownSpotNoticeOf(unknownLabels.join(LABEL_SEPARATOR)) : "",
-  };
+  const unknownText: string = unknownLabels.join(LABEL_SEPARATOR);
+  return { chips, unknownNotice: unknownLabels.length > 0 ? unknownSpotNoticeOf(unknownText) : "" };
 }

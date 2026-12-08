@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { LatLng, NativeDestination, RouteMarker, RouteOption } from "../../common/types/types";
+import type { LatLng, NativeDestination, NavigationStep, RouteMarker, RouteOption } from "../../common/types/types";
 import type { MapMarker } from "../../common/types/map";
 import { pathLengthMeters, remainingPath, walkedMetersOnPath } from "../lib/pathGeometry";
 import { buildNavigationMarkers, pickSafetySpotMarkers } from "../lib/navigationMarkers";
@@ -55,11 +55,15 @@ export function useRouteProgress(params: RouteProgressParams): RouteProgress {
     [routePath, livePosition, pathProgressIndex],
   );
   const stepRemaining: RouteRemaining = useMemo<RouteRemaining>(
-    (): RouteRemaining => sumSteps(steps.slice(currentStepIndex)),
+    (): RouteRemaining => {
+      const restSteps: NavigationStep[] = steps.slice(currentStepIndex);
+      return sumSteps(restSteps);
+    },
     [steps, currentStepIndex],
   );
   const routeTotal: RouteRemaining = useMemo<RouteRemaining>((): RouteRemaining => sumSteps(steps), [steps]);
-  const remaining: RouteRemaining = computeRouteRemaining(pathLengthMeters(displayPath), stepRemaining, routeTotal);
+  const pathMeters: number = pathLengthMeters(displayPath);
+  const remaining: RouteRemaining = computeRouteRemaining(pathMeters, stepRemaining, routeTotal);
 
   const safetySpotMarkers: RouteMarker[] = useMemo<RouteMarker[]>(
     (): RouteMarker[] => pickSafetySpotMarkers(routeOption.markers),

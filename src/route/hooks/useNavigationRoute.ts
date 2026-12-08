@@ -61,7 +61,8 @@ export function useNavigationRoute(initialRoute: RouteOption, origin: LatLng): N
     setRouteOption(next);
     setRouteOrigin(current);
     setPathProgressIndex(0);
-    setCountdownMinutes(routeEtaMinutes(next));
+    const etaMinutes: number = routeEtaMinutes(next);
+    setCountdownMinutes(etaMinutes);
   };
 
   const advanceProgress = (current: LatLng): void => {

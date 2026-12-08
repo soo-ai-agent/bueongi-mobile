@@ -23,13 +23,17 @@ export function commitRecentDestination(destination: NativeDestination): Promise
       name: destination.name, address: destination.address, lat: destination.lat, lng: destination.lng,
       visitedAt: Date.now()
     };
-    await writeRecentDestinations([visited, ...others].slice(0, MAX_RECENTS));
+    const recents: RecentDestination[] = [visited, ...others].slice(0, MAX_RECENTS);
+    await writeRecentDestinations(recents);
   });
 }
 
 function startOfDay(time: number): number {
   const day: Date = new Date(time);
-  return new Date(day.getFullYear(), day.getMonth(), day.getDate()).getTime();
+  const year: number = day.getFullYear();
+  const month: number = day.getMonth();
+  const date: number = day.getDate();
+  return new Date(year, month, date).getTime();
 }
 
 export function visitedLabelOf(visitedAt: number, now: number): string {
@@ -44,7 +48,8 @@ export function visitedLabelOf(visitedAt: number, now: number): string {
     return RecentDateLabel.YESTERDAY;
   }
   const visited: Date = new Date(visitedAt);
-  return visitedDateOf(visited.getMonth() + 1, visited.getDate());
+  const date: number = visited.getDate();
+  return visitedDateOf(visited.getMonth() + 1, date);
 }
 
 export function recentPlacesOf(recents: RecentDestination[], now: number): RecentPlace[] {

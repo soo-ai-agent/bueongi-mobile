@@ -49,10 +49,11 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
   const { destination, commitRecent, clearSelected }: SelectedDestination = useSelectedDestination(paramDestination);
   const { originState, requestOrigin }: OriginRequest = useOriginRequest(route.params.origin);
   const { searchRequest, searchByMainRoad }: RouteSearchBasisControl = useRouteSearchBasis();
+  const canRequestRoute: boolean = canRequestRouteTo(destination);
   const { routeOptions, isRoutesLoading, routesError, canRetry }: SafeRoutes = useSafeRoutes(
     originState,
     destination,
-    canRequestRouteTo(destination),
+    canRequestRoute,
     searchRequest,
   );
   const { previewRoute, selectPreviewType, previewPath, mapCenter, mapMarkers }: RoutePreview = useRoutePreview(

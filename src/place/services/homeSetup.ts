@@ -58,7 +58,8 @@ export async function saveHomeAddress(pick: HomeSetupPick, detail: string, onSav
   if (!canSavePick(pick)) {
     return;
   }
-  if (await writeHomeAddress(homeAddressOf(pick.center, detail))) {
+  const home: NativeDestination = homeAddressOf(pick.center, detail);
+  if (await writeHomeAddress(home)) {
     onSaved();
     return;
   }

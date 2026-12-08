@@ -51,7 +51,8 @@ export function useNavigationGps({ initialPosition, onGeoFix }: NavigationGpsPar
         notify.locationPermission(LocationResultMessages.PERMISSION_REQUIRED);
         return;
       }
-      notify.locationError(getOriginErrorMessage(error));
+      const message: string = getOriginErrorMessage(error);
+      notify.locationError(message);
     };
 
     void measureLocation();

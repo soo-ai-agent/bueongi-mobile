@@ -31,7 +31,8 @@ export async function hasAgreedToAds(): Promise<boolean> {
 export async function saveConsent(isAdsAgreed: boolean): Promise<boolean> {
   const consent: StoredConsent = { agreedAt: new Date().toISOString(), isAdsAgreed };
   try {
-    await AsyncStorage.setItem(CONSENT_KEY, JSON.stringify(consent));
+    const json: string = JSON.stringify(consent);
+  await AsyncStorage.setItem(CONSENT_KEY, json);
     return true;
   } catch {
     return false;

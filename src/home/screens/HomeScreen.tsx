@@ -36,7 +36,8 @@ export function HomeScreen(): ReactElement {
   const userLocation: UserLocation = useUserLocation();
   const homeMap: HomeMap = useHomeMap(userLocation);
   const isPermissionOff: boolean = isLocationPermissionOff(userLocation);
-  useLocationNotice(homeMap.isLocated || isPermissionOff, locationFailureOf(userLocation));
+  const failureMessage: string = locationFailureOf(userLocation);
+  useLocationNotice(homeMap.isLocated || isPermissionOff, failureMessage);
   const deviceDirection: number = useDeviceDirection();
 
   const destinations: HomeDestinations = useHomeDestinations(userLocation);

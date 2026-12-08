@@ -46,7 +46,8 @@ export function findClosestPoint(
 }
 
 function closestPointOf(path: LatLng[], current: LatLng, fromIndex: number): ClosestPointOnPath {
-  const metersPerDegreeLng: number = METERS_PER_DEGREE_LAT * Math.cos(toRadians(current.lat));
+  const latRadians: number = toRadians(current.lat);
+  const metersPerDegreeLng: number = METERS_PER_DEGREE_LAT * Math.cos(latRadians);
   const toMetersFromCurrent = (point: LatLng): MetersOffset => ({
     x: (point.lng - current.lng) * metersPerDegreeLng,
     y: (point.lat - current.lat) * METERS_PER_DEGREE_LAT,
@@ -57,7 +58,8 @@ function closestPointOf(path: LatLng[], current: LatLng, fromIndex: number): Clo
     return { segmentIndex: 0, point: path[0], distanceMeters: Math.hypot(only.x, only.y) };
   }
 
-  const start: number = Math.min(Math.max(0, fromIndex), path.length - 2);
+  const from: number = Math.max(0, fromIndex);
+  const start: number = Math.min(from, path.length - 2);
   let best: ClosestPointOnPath = { segmentIndex: start, point: path[start], distanceMeters: Infinity };
   let scannedMeters: number = 0;
   for (let i: number = start; i < path.length - 1; i += 1) {
@@ -69,7 +71,8 @@ function closestPointOf(path: LatLng[], current: LatLng, fromIndex: number): Clo
     let ratioAlongSegment: number = 0;
     if (lengthSquared > 0) {
       const projection: number = -(segmentStart.x * segmentX + segmentStart.y * segmentY) / lengthSquared;
-      ratioAlongSegment = Math.min(1, Math.max(0, projection));
+      const forward: number = Math.max(0, projection);
+      ratioAlongSegment = Math.min(1, forward);
     }
     const closestX: number = segmentStart.x + ratioAlongSegment * segmentX;
     const closestY: number = segmentStart.y + ratioAlongSegment * segmentY;

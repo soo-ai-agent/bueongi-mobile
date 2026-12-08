@@ -35,7 +35,8 @@ export async function measureLocation(): Promise<void> {
       accuracy: Location.Accuracy.High,
     });
 
-    updateLocation(toLatLng(position));
+    const location: LatLng = toLatLng(position);
+    updateLocation(location);
   } catch {
     return;
   }
@@ -58,14 +59,16 @@ export function loadFirstLocation(): void {
   void Location.getLastKnownPositionAsync({ maxAge: WARM_UP_MAX_AGE_MS })
     .then((position: Location.LocationObject | null) => {
       if (position) {
-        setTemporary(toLatLng(position), position.timestamp);
+        const location: LatLng = toLatLng(position);
+        setTemporary(location, position.timestamp);
       }
     })
     .catch(ignore);
 
   void Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low })
     .then((position: Location.LocationObject) => {
-      replaceTemporary(toLatLng(position), position.timestamp);
+      const location: LatLng = toLatLng(position);
+      replaceTemporary(location, position.timestamp);
     })
     .catch(ignore);
 }

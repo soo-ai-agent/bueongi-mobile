@@ -10,5 +10,7 @@ export function metersBetween(a: LatLng, b: LatLng): number {
   const latA: number = toRadians(a.lat);
   const latB: number = toRadians(b.lat);
   const haversine: number = Math.sin(latDelta / 2) ** 2 + Math.cos(latA) * Math.cos(latB) * Math.sin(lngDelta / 2) ** 2;
-  return 2 * EARTH_RADIUS_METERS * Math.asin(Math.min(1, Math.sqrt(haversine)));
+  const root: number = Math.sqrt(haversine);
+  const ratio: number = Math.min(1, root);
+  return 2 * EARTH_RADIUS_METERS * Math.asin(ratio);
 }

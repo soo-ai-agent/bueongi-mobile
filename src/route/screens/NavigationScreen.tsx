@@ -18,7 +18,7 @@ import { IconName } from "../../common/enums/icon";
 import { OriginSource } from "../../common/enums/route";
 import { colors, spacing } from "../../common/lib/theme";
 import type { LocationInfo } from "../../common/types/location";
-import type { RootStackParamList, SelectedRouteParams } from "../../common/types/navigationTypes";
+import type { ArrivalStats, RootStackParamList, SelectedRouteParams } from "../../common/types/navigationTypes";
 import type { LatLng } from "../../common/types/types";
 import { ShareSheet } from "../../share/components/ShareSheet";
 import { useShareDisclosure } from "../../share/hooks/useShareDisclosure";
@@ -31,7 +31,7 @@ import { useShareSending } from "../../share/hooks/useShareSending";
 import { useRouteRegistration } from "../../share/hooks/useRouteRegistration";
 import { ShareDisclosureMessages } from "../../share/enums/share";
 import type { ShareStatus } from "../../share/enums/share";
-import type { CreateShareResponse, ShareRoute } from "../../share/types/share";
+import type { CreateShareResponse, ShareRemaining, ShareRoute } from "../../share/types/share";
 
 import { Confirm112Modal } from "../components/Confirm112Modal";
 import { NavigationSheet } from "../components/NavigationSheet";
@@ -130,8 +130,9 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
   const {
     link, isShareActive, shareUrl, renewAfterExpiry, stopAfterRejection, endShare
   }: ShareLink = useShareLink(initialEtaMinutes);
+  const shareRemaining: ShareRemaining = shareRemainingOf(remaining);
   const shareStatus: ShareStatus = useShareSending(
-    link, livePosition, shareRemainingOf(remaining),
+    link, livePosition, shareRemaining,
     (dead: CreateShareResponse) => void renewAfterExpiry(dead), stopAfterRejection,
   );
   const isGuardianWatching: boolean = useGuardianWatching(link);
@@ -156,9 +157,12 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
   const endOnce: EndOnce = useEndOnce(endShare);
   const farArrivalConfirm: ConfirmOpen = useConfirmOpen();
   const nearPromptDismissal: ConfirmOpen = useConfirmOpen();
-  const arrive: () => void = useArrive(endOnce, () => navigation.replace(
-    "Arrived", arrivalStatsOf(startedAtMs, Date.now(), walkedMeters, passedSafetySpotCount),
-  ));
+  const showArrived = (): void => {
+    const now: number = Date.now();
+    const stats: ArrivalStats = arrivalStatsOf(startedAtMs, now, walkedMeters, passedSafetySpotCount);
+    navigation.replace("Arrived", stats);
+  };
+  const arrive: () => void = useArrive(endOnce, showArrived);
   const endFromFar = (): void => {
     farArrivalConfirm.close();
     arrive();
@@ -168,7 +172,9 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
   const mode: NavigationMode = navigationModeOf({
     isNearPromptOpen: isNear && !nearPromptDismissal.isOpen, isRerouting, accuracyMeters
   });
-  const weakGpsMs: number = useElapsedWhile(isGpsWeak(accuracyMeters));
+  const isWeakGps: boolean = isGpsWeak(accuracyMeters);
+  const weakGpsMs: number = useElapsedWhile(isWeakGps);
+  const weakGpsMinutes: number = minutesOfElapsed(weakGpsMs);
   const watchingToastDismissal: ConfirmOpen = useConfirmOpen();
   const isWatchingToastOpen: boolean =
     isGuardianWatching && !markerCard.isOpen && !watchingToastDismissal.isOpen && mode === NavigationMode.GUIDING;
@@ -275,7 +281,7 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
           </View>
         ) : null}
         <NavigationSheet
-          mode={mode} shareNotice={shareNotice} lastSentText={lastSentAgoOf(minutesOfElapsed(weakGpsMs))}
+          mode={mode} shareNotice={shareNotice} lastSentText={lastSentAgoOf(weakGpsMinutes)}
           nearText={remainingDisplay.nearText} bottomInset={insets.bottom} onShare={shareSheet.open}
           onArrive={isNear ? arrive : farArrivalConfirm.open} onConfirmArrival={arrive}
           onNotYet={nearPromptDismissal.open} onBackToRoute={backToRoute} onEmergency={emergencyConfirm.open}

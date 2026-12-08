@@ -42,9 +42,11 @@ export function useMapMessages(handlers: MapMessageHandlers): (event: WebViewMes
       case MapWebViewMessageType.POSITION_ADDRESS:
         onPositionAddress(message.address);
         return;
-      case MapWebViewMessageType.MARKER_CARD_HEIGHT:
-        onMarkerCardHeightChange(Math.max(0, message.height));
+      case MapWebViewMessageType.MARKER_CARD_HEIGHT: {
+        const height: number = Math.max(0, message.height);
+        onMarkerCardHeightChange(height);
         return;
+      }
       default: {
         const unhandled: never = message;
         return unhandled;

@@ -40,7 +40,8 @@ export function useOffRouteReroute(params: OffRouteRerouteParams): OffRouteRerou
   const onRouteSampleCountRef: RefObject<number> = useRef<number>(0);
   const isRequestingRef: RefObject<boolean> = useRef<boolean>(false);
   const lastRequestAtRef: RefObject<number> = useRef<number>(0);
-  const abortRef: RefObject<AbortController> = useRef<AbortController>(new AbortController());
+  const firstAbort: AbortController = new AbortController();
+  const abortRef: RefObject<AbortController> = useRef<AbortController>(firstAbort);
 
   useEffect(() => {
     abortRef.current = new AbortController();

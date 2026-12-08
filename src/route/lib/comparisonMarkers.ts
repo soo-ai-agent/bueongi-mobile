@@ -21,17 +21,21 @@ export function buildComparisonMarkers(
   const markers: MapMarker[] = [];
   if (previewRoute.hasRoute) {
     for (const marker of previewRoute.route.markers) {
-      markers.push(toMapMarker(marker));
+      const mapMarker: MapMarker = toMapMarker(marker);
+      markers.push(mapMarker);
     }
   }
   if (markers.length === 0) {
     if (originState.status === OriginStatus.READY) {
-      markers.push(positionMarker(MapMarkerType.START, originState.origin.position));
+      const start: MapMarker = positionMarker(MapMarkerType.START, originState.origin.position);
+      markers.push(start);
     }
-    markers.push(positionMarker(MapMarkerType.END, destination.destination));
+    const end: MapMarker = positionMarker(MapMarkerType.END, destination.destination);
+    markers.push(end);
   }
   if (userLocation.status === UserLocationStatus.LOCATED) {
-    markers.push(positionMarker(MapMarkerType.CURRENT_LOCATION, userLocation.position));
+    const current: MapMarker = positionMarker(MapMarkerType.CURRENT_LOCATION, userLocation.position);
+    markers.push(current);
   }
   return markers;
 }
