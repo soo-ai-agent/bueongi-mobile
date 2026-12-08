@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { QueryClient, QueryClientProvider as MockQueryClientProvider, notifyManager } from "@tanstack/react-query";
 import { act, create, type ReactTestInstance, type ReactTestRenderer } from "react-test-renderer";
 import { AppInfoStatus, AppUpdateRequirement } from "../../src/splash/enums/appInfo";
 import { StartupMessages } from "../../src/splash/enums/startup";
@@ -18,6 +19,8 @@ let mockHasAgreedConsent: boolean = true;
 let mockNeedsAdTracking: boolean = false;
 let mockEntryStart: EntryFlowStart | undefined;
 let mockCompleteOnboarding: (() => void) | undefined;
+let mockQueryClient: QueryClient = new QueryClient();
+notifyManager.setScheduler(queueMicrotask);
 
 jest.mock("../../src/splash/services/appInfo", () => ({
   ...jest.requireActual("../../src/splash/services/appInfo"),
@@ -35,7 +38,9 @@ jest.mock("../../src/onboarding/api/onboardingStorage", () => ({
   hasSeenOnboarding: () => mockOnboardingRead,
 }));
 jest.mock("../../src/app/Providers", () => ({
-  Providers: ({ children }: { children: ReactNode }) => children,
+  Providers: ({ children }: { children: ReactNode }) => (
+    <MockQueryClientProvider client={mockQueryClient}>{children}</MockQueryClientProvider>
+  ),
 }));
 jest.mock("../../src/app/Router", () => ({
   Router: () => null,
@@ -88,6 +93,7 @@ function findRetryButton(renderer: ReactTestRenderer): ReactTestInstance {
 
 beforeEach(() => {
   jest.useFakeTimers();
+  mockQueryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
   mockOnboardingRead = Promise.resolve(true);
   mockLocation = Promise.resolve(SEOUL);
   mockHasLocationPermission = true;

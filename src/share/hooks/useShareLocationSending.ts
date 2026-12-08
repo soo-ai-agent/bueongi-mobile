@@ -29,7 +29,7 @@ export function useShareLocationSending(
     remainingRef.current = remaining;
     onExpiredRef.current = onExpired;
     onRejectedRef.current = onRejected;
-  });
+  }, [livePosition, remaining, onExpired, onRejected]);
 
   useEffect(() => {
     if (link.status !== ShareLinkStatus.ACTIVE) {

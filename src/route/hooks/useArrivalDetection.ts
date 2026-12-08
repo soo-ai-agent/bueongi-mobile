@@ -29,7 +29,7 @@ export function useArrivalDetection({
 
   useEffect(() => {
     onArrivedRef.current = onArrived;
-  });
+  }, [onArrived]);
 
   const arrive: () => void = useCallback((): void => {
     endOnce(() => onArrivedRef.current());

@@ -15,7 +15,7 @@ export function useNavigationExit(endOnce: EndOnce, goHome: () => void, askExit:
 
   useEffect(() => {
     goHomeRef.current = goHome;
-  });
+  }, [goHome]);
 
   useEffect(() => {
     preloadInterstitial();

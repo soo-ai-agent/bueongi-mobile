@@ -1,9 +1,12 @@
-import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { useQuery } from "@tanstack/react-query";
+import type { UseQueryResult } from "@tanstack/react-query";
 import { AppInfoStatus } from "../enums/appInfo";
 import { GpsRegion } from "../enums/startup";
 import { getAppInfo } from "../services/appInfo";
 import { checkGpsRegion } from "../services/region";
 import type { AppInfoResult } from "../types/appInfo";
+
+const APP_INFO_LOADING: AppInfoResult = { status: AppInfoStatus.LOADING };
 
 export interface StartupCheck {
   appInfo: AppInfoResult;
@@ -12,28 +15,21 @@ export interface StartupCheck {
 }
 
 export function useStartupCheck(): StartupCheck {
-  const [appInfo, setAppInfo] = useState<AppInfoResult>({ status: AppInfoStatus.LOADING });
-  const [gpsRegion, setGpsRegion] = useState<GpsRegion>(GpsRegion.CHECKING);
-  const requestNumberRef: RefObject<number> = useRef<number>(0);
+  const appInfoQuery: UseQueryResult<AppInfoResult, Error> = useQuery({
+    queryKey: ["app-info"], queryFn: getAppInfo
+  });
+  const gpsRegionQuery: UseQueryResult<GpsRegion, Error> = useQuery({
+    queryKey: ["gps-region"], queryFn: checkGpsRegion
+  });
 
-  const checkStartup: () => void = useCallback((): void => {
-    requestNumberRef.current += 1;
-    const requestNumber: number = requestNumberRef.current;
-    setAppInfo({ status: AppInfoStatus.LOADING });
-    setGpsRegion(GpsRegion.CHECKING);
-    void getAppInfo().then((loaded: AppInfoResult): void => {
-      if (requestNumber === requestNumberRef.current) {
-        setAppInfo(loaded);
-      }
-    });
-    void checkGpsRegion().then((region: GpsRegion): void => {
-      if (requestNumber === requestNumberRef.current) {
-        setGpsRegion(region);
-      }
-    });
-  }, []);
+  const checkStartup = (): void => {
+    void appInfoQuery.refetch();
+    void gpsRegionQuery.refetch();
+  };
 
-  useEffect(checkStartup, [checkStartup]);
-
-  return { appInfo, gpsRegion, checkStartup };
+  return {
+    appInfo: appInfoQuery.isFetching || !appInfoQuery.isSuccess ? APP_INFO_LOADING : appInfoQuery.data,
+    gpsRegion: gpsRegionQuery.isFetching || !gpsRegionQuery.isSuccess ? GpsRegion.CHECKING : gpsRegionQuery.data,
+    checkStartup
+  };
 }

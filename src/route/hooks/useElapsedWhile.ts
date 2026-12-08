@@ -7,13 +7,15 @@ export function useElapsedWhile(isActive: boolean): number {
 
   useEffect(() => {
     if (!isActive) {
-      setElapsedMs(0);
       return;
     }
     const startedAtMs: number = Date.now();
     const timer: ReturnType<typeof setInterval> = setInterval(() => setElapsedMs(Date.now() - startedAtMs), TICK_MS);
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(timer);
+      setElapsedMs(0);
+    };
   }, [isActive]);
 
-  return elapsedMs;
+  return isActive ? elapsedMs : 0;
 }

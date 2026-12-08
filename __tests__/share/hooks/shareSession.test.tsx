@@ -1,4 +1,6 @@
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
+import type { ReactElement } from "react";
+import { QueryClient, QueryClientProvider, notifyManager } from "@tanstack/react-query";
 import { RouteType } from "../../../src/common/enums/route";
 import type { ActiveShareLoad, CreateShareResponse, ShareRoute } from "../../../src/share/types/share";
 import { ActiveShareStatus, ShareStatus } from "../../../src/share/enums/share";
@@ -126,9 +128,20 @@ function Host({ route }: { route: ShareRoute }): null {
   return null;
 }
 
+notifyManager.setScheduler(queueMicrotask);
+let queryClient: QueryClient = new QueryClient();
+
+function hostOf(route: ShareRoute): ReactElement {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <Host route={route} />
+    </QueryClientProvider>
+  );
+}
+
 async function startSharing(): Promise<void> {
   await act(async () => {
-    tree = create(<Host route={SAFE_ROUTE} />);
+    tree = create(hostOf(SAFE_ROUTE));
   });
 }
 
@@ -155,6 +168,7 @@ function storedShareExpiringIn(offsetMs: number): ActiveShareLoad {
 }
 
 beforeEach(() => {
+  queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
   mockCreateCalls = 0;
   mockLoopOptions = undefined;
   mockStored = NOTHING_STORED;
@@ -258,7 +272,7 @@ describe("공유 세션이 서버에서 사라졌을 때", () => {
 
     await act(async () => {
       jest.advanceTimersByTime(WATCHING_CHECK_INTERVAL_MS);
-      tree?.update(<Host route={shareRoute(RouteType.FAST)} />);
+      tree?.update(hostOf(shareRoute(RouteType.FAST)));
     });
     jest.useRealTimers();
 
@@ -363,7 +377,7 @@ describe("보호자 지도용 경로 등록", () => {
     const rerouted: ShareRoute = shareRoute(RouteType.FAST);
 
     await act(async () => {
-      tree?.update(<Host route={rerouted} />);
+      tree?.update(hostOf(rerouted));
     });
 
     expect(mockSavedRoutes.map((saved) => saved.route)).toEqual([SAFE_ROUTE, rerouted]);

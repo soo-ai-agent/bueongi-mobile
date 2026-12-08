@@ -33,7 +33,7 @@ export function useNavigationGps({ initialPosition, onGeoFix }: NavigationGpsPar
 
   useEffect(() => {
     onGeoFixRef.current = onGeoFix;
-  });
+  }, [onGeoFix]);
 
   useEffect(() => {
     const notifyOnce = (error: Error): void => {

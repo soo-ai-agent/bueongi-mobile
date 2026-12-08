@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { RefObject } from "react";
 import type { WebView } from "react-native-webview";
 import { KAKAO_JS_KEY } from "../../common/lib/config";
@@ -21,7 +21,7 @@ export function useMapRenderSync(webViewRef: RefObject<WebView | null>, params: 
     isPositionAddressEnabled, focusedMarkerType
   }: MapRenderPayload = params;
 
-  const html: string = useMemo<string>(() => buildKakaoMapHtml(KAKAO_JS_KEY), []);
+  const [html] = useState<string>(() => buildKakaoMapHtml(KAKAO_JS_KEY));
 
   const payload: string = useMemo<string>(() => {
     const renderPayload: MapRenderPayload = {
