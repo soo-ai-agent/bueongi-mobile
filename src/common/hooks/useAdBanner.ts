@@ -4,12 +4,8 @@ import { getAdMob, type AdMobLoad, type AdMobModule } from "../lib/ads/admob";
 import { pickAdUnitId } from "../lib/ads/adUnit";
 import { ADMOB_BANNER_ID } from "../lib/config";
 
-interface AdBannerHidden {
-  status: AdBannerStatus.HIDDEN;
-}
-
-interface AdBannerPlaceholder {
-  status: AdBannerStatus.PLACEHOLDER;
+interface AdBannerEmpty {
+  status: AdBannerStatus.HIDDEN | AdBannerStatus.PLACEHOLDER;
 }
 
 interface AdBannerAd {
@@ -21,7 +17,7 @@ interface AdBannerAd {
   markLoadFailed: (error: Error) => void;
 }
 
-export type AdBannerState = AdBannerHidden | AdBannerPlaceholder | AdBannerAd;
+export type AdBannerState = AdBannerEmpty | AdBannerAd;
 
 /**
  * 배너 광고를 숨길지, 자리만 보일지, 광고를 보일지 정합니다.
@@ -33,10 +29,7 @@ export function useAdBanner(): AdBannerState {
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
 
   if (!loaded.isAvailable) {
-    if (__DEV__) {
-      return { status: AdBannerStatus.PLACEHOLDER };
-    }
-    return { status: AdBannerStatus.HIDDEN };
+    return { status: __DEV__ ? AdBannerStatus.PLACEHOLDER : AdBannerStatus.HIDDEN };
   }
   const admob: AdMobModule = loaded.admob;
   const adUnitId: string = pickAdUnitId(ADMOB_BANNER_ID, admob.TestIds.BANNER);
@@ -44,9 +37,7 @@ export function useAdBanner(): AdBannerState {
     return { status: AdBannerStatus.HIDDEN };
   }
 
-  const markLoaded = (): void => {
-    setIsLoaded(true);
-  };
+  const markLoaded = (): void => setIsLoaded(true);
   const markLoadFailed = (error: Error): void => {
     setIsLoaded(false);
     if (__DEV__) {
