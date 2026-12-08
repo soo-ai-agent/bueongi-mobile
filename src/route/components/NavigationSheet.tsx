@@ -54,6 +54,34 @@ function ToneButton({ label, container, text, onPress }: ToneButtonProps): React
   );
 }
 
+function reroutingNoticeOf(shareNotice: ShareNotice, isShared: boolean): ReactElement {
+  if (isShared) {
+    return (
+      <View style={styles.notice}>
+        {SHARED_DOT}
+        <Text style={styles.noticeText}>{NavigationLabel.REROUTING_SHARE}</Text>
+      </View>
+    );
+  }
+  return (
+    <View style={styles.notice}>
+      {NOTICE_ICONS[ShareNoticeTone.NOT_SHARED]}
+      <Text style={styles.noticeTextDim}>{shareNotice.text}</Text>
+    </View>
+  );
+}
+
+function shareButtonOf(shareNotice: ShareNotice, isShared: boolean, onShare: () => void): ReactElement {
+  if (isShared) {
+    return (
+      <ToneButton
+        label={shareNotice.shareLabel} container={styles.tonalButton} text={styles.tonalText} onPress={onShare}
+      />
+    );
+  }
+  return <Button label={shareNotice.shareLabel} onPress={onShare} />;
+}
+
 export function NavigationSheet({
   mode, shareNotice, lastSentText, nearText, bottomInset, onShare, onArrive, onConfirmArrival, onNotYet,
   onBackToRoute, onEmergency
@@ -84,12 +112,7 @@ export function NavigationSheet({
     case NavigationMode.REROUTING:
       return (
         <View style={[styles.sheet, { paddingBottom: styles.sheet.paddingBottom + bottomInset }]}>
-          <View style={styles.notice}>
-            {isShared ? SHARED_DOT : NOTICE_ICONS[ShareNoticeTone.NOT_SHARED]}
-            <Text style={isShared ? styles.noticeText : styles.noticeTextDim}>
-              {isShared ? NavigationLabel.REROUTING_SHARE : shareNotice.text}
-            </Text>
-          </View>
+          {reroutingNoticeOf(shareNotice, isShared)}
           <ToneButton
             label={NavigationLabel.BACK_TO_ROUTE} container={styles.tonalButton} text={styles.tonalText}
             onPress={onBackToRoute}
@@ -118,13 +141,7 @@ export function NavigationSheet({
             {NOTICE_ICONS[shareNotice.tone]}
             <Text style={isShared ? styles.noticeText : styles.noticeTextDim}>{shareNotice.text}</Text>
           </View>
-          {isShared ? (
-            <ToneButton
-              label={shareNotice.shareLabel} container={styles.tonalButton} text={styles.tonalText} onPress={onShare}
-            />
-          ) : (
-            <Button label={shareNotice.shareLabel} onPress={onShare} />
-          )}
+          {shareButtonOf(shareNotice, isShared, onShare)}
           {arrivedButton}
         </View>
       );

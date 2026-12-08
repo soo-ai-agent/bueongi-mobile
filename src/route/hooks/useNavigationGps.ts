@@ -20,6 +20,17 @@ export interface NavigationGps {
   accuracyMeters: number;
 }
 
+function notifyLocationError(error: Error): void {
+  const isPermissionDenied: boolean =
+    error instanceof CurrentOriginError && error.code === OriginFailureCode.PERMISSION_DENIED;
+  if (isPermissionDenied) {
+    notify.locationPermission(LocationResultMessages.PERMISSION_REQUIRED);
+    return;
+  }
+  const message: string = getOriginErrorMessage(error);
+  notify.locationError(message);
+}
+
 /**
  * 안내 중 실시간 위치를 구독합니다. 위치 오류는 한 번만 알립니다.
  *
@@ -45,14 +56,7 @@ export function useNavigationGps({ initialPosition, onGeoFix }: NavigationGpsPar
         return;
       }
       hasWarnedGpsRef.current = true;
-      const isPermissionDenied: boolean =
-        error instanceof CurrentOriginError && error.code === OriginFailureCode.PERMISSION_DENIED;
-      if (isPermissionDenied) {
-        notify.locationPermission(LocationResultMessages.PERMISSION_REQUIRED);
-        return;
-      }
-      const message: string = getOriginErrorMessage(error);
-      notify.locationError(message);
+      notifyLocationError(error);
     };
 
     void measureLocation();

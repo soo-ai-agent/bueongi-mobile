@@ -169,15 +169,15 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
   };
   const banners: NavigationBanner[] = useNavigationBanners(shareStatus, hasRerouteFailed);
   const shareNotice: ShareNotice = shareNoticeOf(shareStatus, sentLink.isOpen, isGuardianWatching);
-  const mode: NavigationMode = navigationModeOf({
-    isNearPromptOpen: isNear && !nearPromptDismissal.isOpen, isRerouting, accuracyMeters
-  });
+  const isNearPromptOpen: boolean = isNear && !nearPromptDismissal.isOpen;
+  const mode: NavigationMode = navigationModeOf({ isNearPromptOpen, isRerouting, accuracyMeters });
+  const isGuiding: boolean = mode === NavigationMode.GUIDING;
   const isWeakGps: boolean = isGpsWeak(accuracyMeters);
   const weakGpsMs: number = useElapsedWhile(isWeakGps);
   const weakGpsMinutes: number = minutesOfElapsed(weakGpsMs);
   const watchingToastDismissal: ConfirmOpen = useConfirmOpen();
   const isWatchingToastOpen: boolean =
-    isGuardianWatching && !markerCard.isOpen && !watchingToastDismissal.isOpen && mode === NavigationMode.GUIDING;
+    isGuardianWatching && !markerCard.isOpen && !watchingToastDismissal.isOpen && isGuiding;
 
   const call112: () => Promise<void> = useCall112();
   const emergencyConfirm: ConfirmOpen = useConfirmOpen();
@@ -190,9 +190,10 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
   const exitConfirm: ConfirmOpen = useConfirmOpen();
   useAdPreload();
   useBackPress(exitConfirm.open);
-  const { exit }: NavigationExit = useNavigationExit(
-    endOnce, () => navigation.reset({ index: 0, routes: [{ name: "Home" }] }),
-  );
+  const goHome = (): void => {
+    navigation.reset({ index: 0, routes: [{ name: "Home" }] });
+  };
+  const { exit }: NavigationExit = useNavigationExit(endOnce, goHome);
   const confirmExit = (): void => {
     exitConfirm.close();
     exit();
@@ -245,7 +246,7 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
           <View style={styles.statusInset}>
             <NavigationStatusCard mode={mode} remainingDisplay={remainingDisplay} onEmergency={emergencyConfirm.open} />
           </View>
-          {mode === NavigationMode.GUIDING ? <SafetySpotChips data={chips} onPressChip={focusOn} /> : null}
+          {isGuiding ? <SafetySpotChips data={chips} onPressChip={focusOn} /> : null}
         </View>
 
         <View pointerEvents="box-none" style={styles.notices}>

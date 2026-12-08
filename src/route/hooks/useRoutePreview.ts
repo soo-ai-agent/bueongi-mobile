@@ -17,6 +17,13 @@ export interface RoutePreview {
 
 const NO_PATH: LatLng[] = [];
 
+function previewPathOf(previewRoute: PreviewRoute): LatLng[] {
+  if (previewRoute.hasRoute) {
+    return previewRoute.route.path;
+  }
+  return NO_PATH;
+}
+
 /**
  * 미리 볼 경로 종류를 갖고, 지도에 그릴 경로와 마커를 계산합니다.
  *
@@ -44,9 +51,8 @@ export function useRoutePreview(
     [previewRoute, destination, originState, userLocation],
   );
 
-  return {
-    previewRoute, selectPreviewType: setPreviewType,
-    previewPath: previewRoute.hasRoute ? previewRoute.route.path : NO_PATH,
-    mapCenter: pickComparisonMapCenter(originState, userLocation, destination), mapMarkers
-  };
+  const previewPath: LatLng[] = previewPathOf(previewRoute);
+  const mapCenter: LatLng = pickComparisonMapCenter(originState, userLocation, destination);
+
+  return { previewRoute, selectPreviewType: setPreviewType, previewPath, mapCenter, mapMarkers };
 }

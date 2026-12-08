@@ -57,6 +57,22 @@ export function routesErrorOf(
   return "";
 }
 
+function searchedRouteSheetOf(
+  isRoutesLoading: boolean,
+  routeOptions: RouteOption[],
+  routesError: string,
+  canRetry: boolean,
+): RouteSheet {
+  if (isRoutesLoading) {
+    return { status: RouteSheetStatus.LOADING };
+  }
+  if (routeOptions.length === 0) {
+    return { status: RouteSheetStatus.FAILED, message: routesError, canRetry };
+  }
+  const noDataNote: string = safetyNoDataNoteOf(routeOptions[0].scoreDetail.unscoredItems);
+  return { status: RouteSheetStatus.ROUTES, noDataNote };
+}
+
 export function routeSheetOf(
   originState: OriginState,
   isRoutesLoading: boolean,
@@ -70,16 +86,7 @@ export function routeSheetOf(
     case OriginStatus.FAILED:
       return { status: RouteSheetStatus.ORIGIN_NEEDED, isLocating: false, errorMessage: originState.message };
     case OriginStatus.READY:
-      if (isRoutesLoading) {
-        return { status: RouteSheetStatus.LOADING };
-      }
-      if (routeOptions.length > 0) {
-        return {
-          status: RouteSheetStatus.ROUTES,
-          noDataNote: safetyNoDataNoteOf(routeOptions[0].scoreDetail.unscoredItems),
-        };
-      }
-      return { status: RouteSheetStatus.FAILED, message: routesError, canRetry };
+      return searchedRouteSheetOf(isRoutesLoading, routeOptions, routesError, canRetry);
     default: {
       const unhandled: never = originState;
       return unhandled;
@@ -94,12 +101,19 @@ export function routeTimeOf(time: string): RouteTime {
   return { value: time, unit: "" };
 }
 
+function isPreviewRoute(option: RouteOption, previewRoute: PreviewRoute): boolean {
+  if (!previewRoute.hasRoute) {
+    return false;
+  }
+  return option.id === previewRoute.route.id;
+}
+
 function routeCardOf(option: RouteOption, previewRoute: PreviewRoute): RouteCard {
   return {
     option,
     name: routeNameOf(option.type),
     time: routeTimeOf(option.time),
-    isActive: previewRoute.hasRoute && option.id === previewRoute.route.id,
+    isActive: isPreviewRoute(option, previewRoute),
     isRecommended: option.type === RouteType.SAFE,
     safetySpots: countSafetySpots(option.markers, option.scoreDetail.unscoredItems),
   };
@@ -117,7 +131,7 @@ export function routeCardsOf(routeOptions: RouteOption[], previewRoute: PreviewR
 export function alternativeRoutesOf(routeOptions: RouteOption[], previewRoute: PreviewRoute): MapAlternativeRoute[] {
   const alternatives: MapAlternativeRoute[] = [];
   for (const option of routeOptions) {
-    const isSelected: boolean = previewRoute.hasRoute && option.id === previewRoute.route.id;
+    const isSelected: boolean = isPreviewRoute(option, previewRoute);
     if (!isSelected) {
       alternatives.push({ id: option.id, path: option.path, label: option.time });
     }

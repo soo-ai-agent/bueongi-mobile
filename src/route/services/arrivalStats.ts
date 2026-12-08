@@ -14,7 +14,9 @@ export function arrivalStatsOf(
   walkedMeters: number,
   safetySpotCount: number,
 ): ArrivalStats {
-  return { durationMinutes: minutesOfElapsed(endedAtMs - startedAtMs), walkedMeters, safetySpotCount };
+  const elapsedMs: number = endedAtMs - startedAtMs;
+  const durationMinutes: number = minutesOfElapsed(elapsedMs);
+  return { durationMinutes, walkedMeters, safetySpotCount };
 }
 
 export function arrivalStatTextsOf(stats: ArrivalStats): ArrivalStatTexts {

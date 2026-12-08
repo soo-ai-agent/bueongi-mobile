@@ -17,6 +17,32 @@ export interface SafeRoutes {
   canRetry: boolean;
 }
 
+function routeQueryOf(
+  originState: OriginState,
+  destination: DestinationSelection,
+  canRequestRoute: boolean,
+  searchRequest: RouteSearchRequest,
+): QueryFunction<RouteOption[]> | SkipToken {
+  if (originState.status !== OriginStatus.READY) {
+    return skipToken;
+  }
+  if (!destination.isSelected) {
+    return skipToken;
+  }
+  if (!canRequestRoute) {
+    return skipToken;
+  }
+  const origin: LatLng = originState.origin.position;
+  const selected: NativeDestination = destination.destination;
+  const isSafeBasis: boolean = searchRequest.basis === RouteSearchBasis.SAFE;
+  return ({ signal }: QueryFunctionContext): Promise<RouteOption[]> => {
+    if (isSafeBasis) {
+      return searchSafeRoutes(origin, selected, { safetyPreference: SafetyPreference.SAFE, signal });
+    }
+    return searchSafeRoutes(origin, selected, { signal });
+  };
+}
+
 /**
  * 출발지와 목적지가 정해지면 안전 경로를 조회합니다.
  *
@@ -32,18 +58,12 @@ export function useSafeRoutes(
   canRequestRoute: boolean,
   searchRequest: RouteSearchRequest,
 ): SafeRoutes {
-  let queryFn: QueryFunction<RouteOption[]> | SkipToken = skipToken;
-  if (originState.status === OriginStatus.READY && destination.isSelected && canRequestRoute) {
-    const origin: LatLng = originState.origin.position;
-    const selected: NativeDestination = destination.destination;
-    const isSafeBasis: boolean = searchRequest.basis === RouteSearchBasis.SAFE;
-    queryFn = ({ signal }: QueryFunctionContext): Promise<RouteOption[]> => {
-      if (isSafeBasis) {
-        return searchSafeRoutes(origin, selected, { safetyPreference: SafetyPreference.SAFE, signal });
-      }
-      return searchSafeRoutes(origin, selected, { signal });
-    };
-  }
+  const queryFn: QueryFunction<RouteOption[]> | SkipToken = routeQueryOf(
+    originState,
+    destination,
+    canRequestRoute,
+    searchRequest,
+  );
   const isQueryEnabled: boolean = queryFn !== skipToken;
   const { data, isFetching, isError, error }: UseQueryResult<RouteOption[]> = useQuery<RouteOption[]>({
     queryKey: ["safe-routes", originState, destination, searchRequest],

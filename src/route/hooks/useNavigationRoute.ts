@@ -69,6 +69,14 @@ export function useNavigationRoute(initialRoute: RouteOption, origin: LatLng): N
     setPathProgressIndex((previous: number) => remainingPath(routePath, current, previous).segmentIndex);
   };
 
+  const startReroute = (): void => {
+    setIsRerouting(true);
+  };
+
+  const stopReroute = (): void => {
+    setIsRerouting(false);
+  };
+
   const failReroute = (): void => {
     setIsRerouting(false);
     setHasRerouteFailed(true);
@@ -81,7 +89,7 @@ export function useNavigationRoute(initialRoute: RouteOption, origin: LatLng): N
 
   return {
     routeOption, routeOrigin, pathProgressIndex, walkedBeforeMeters, hasRerouteFailed, initialEtaMinutes,
-    countdownMinutes, startedAtMs, isRerouting, applyReroute, startReroute: (): void => setIsRerouting(true),
-    stopReroute: (): void => setIsRerouting(false), failReroute, clearRerouteFailure, advanceProgress
+    countdownMinutes, startedAtMs, isRerouting, applyReroute, startReroute, stopReroute, failReroute,
+    clearRerouteFailure, advanceProgress
   };
 }

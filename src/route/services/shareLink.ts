@@ -47,7 +47,10 @@ export function shareNoticeOf(
       if (isGuardianWatching) {
         return WATCHED_NOTICE;
       }
-      return hasSentLink ? SHARED_NOTICE : NOT_SHARED_NOTICE;
+      if (hasSentLink) {
+        return SHARED_NOTICE;
+      }
+      return NOT_SHARED_NOTICE;
     default: {
       const unhandled: never = shareStatus;
       return unhandled;

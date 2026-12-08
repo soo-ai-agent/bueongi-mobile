@@ -110,7 +110,9 @@ export function useOffRouteReroute(params: OffRouteRerouteParams): OffRouteRerou
     if (isRequestingRef.current) {
       return;
     }
-    if (Date.now() - lastRequestAtRef.current < REROUTE_COOLDOWN_MS) {
+    const sinceLastRequestMs: number = Date.now() - lastRequestAtRef.current;
+    const isCoolingDown: boolean = sinceLastRequestMs < REROUTE_COOLDOWN_MS;
+    if (isCoolingDown) {
       return;
     }
 

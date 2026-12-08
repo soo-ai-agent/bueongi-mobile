@@ -12,21 +12,7 @@ function releaseShowing(): void {
   isShowing = false;
 }
 
-function ensureAd(): InterstitialAd | undefined {
-  if (ad) {
-    return ad;
-  }
-  const loaded: AdMobLoad = getAdMob();
-  if (!loaded.isAvailable) {
-    return undefined;
-  }
-  const admob: AdMobModule = loaded.admob;
-  const adUnitId: string = pickAdUnitId(ADMOB_INTERSTITIAL_ID, admob.TestIds.INTERSTITIAL);
-  if (adUnitId === "") {
-    return undefined;
-  }
-  const options: RequestOptions = adRequestOptions();
-  const created: InterstitialAd = admob.InterstitialAd.createForAdRequest(adUnitId, options);
+function trackAdEvents(created: InterstitialAd, admob: AdMobModule): void {
   created.addAdEventListener(admob.AdEventType.LOADED, () => {
     isLoaded = true;
   });
@@ -43,6 +29,24 @@ function ensureAd(): InterstitialAd | undefined {
     isLoaded = false;
     isShowing = false;
   });
+}
+
+function ensureAd(): InterstitialAd | undefined {
+  if (ad) {
+    return ad;
+  }
+  const admobLoad: AdMobLoad = getAdMob();
+  if (!admobLoad.isAvailable) {
+    return undefined;
+  }
+  const admob: AdMobModule = admobLoad.admob;
+  const adUnitId: string = pickAdUnitId(ADMOB_INTERSTITIAL_ID, admob.TestIds.INTERSTITIAL);
+  if (adUnitId === "") {
+    return undefined;
+  }
+  const options: RequestOptions = adRequestOptions();
+  const created: InterstitialAd = admob.InterstitialAd.createForAdRequest(adUnitId, options);
+  trackAdEvents(created, admob);
   ad = created;
   return created;
 }

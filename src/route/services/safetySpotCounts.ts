@@ -4,7 +4,7 @@ import type { RouteMarker } from "../../common/types/types";
 import { noDataNoteOf, SafetyFacilityLabel } from "../enums/safetyFacility";
 import type { SafetySpotCount } from "../types/safetySpot";
 
-const COUNTED: { type: MapMarkerType; label: string }[] = [
+const COUNTED_SPOTS: { type: MapMarkerType; label: string }[] = [
   { type: MapMarkerType.CCTV, label: SafetyFacilityLabel.CCTV },
   { type: MapMarkerType.BELL, label: SafetyFacilityLabel.BELL },
   { type: MapMarkerType.STORE, label: SafetyFacilityLabel.STORE },
@@ -31,17 +31,23 @@ function typesWithoutData(unscoredItems: SafetyItemName[]): MapMarkerType[] {
   return types;
 }
 
+function countMarkersOfType(markers: RouteMarker[], type: MapMarkerType): number {
+  let count: number = 0;
+  for (const marker of markers) {
+    if (marker.type === type) {
+      count += 1;
+    }
+  }
+  return count;
+}
+
 export function countSafetySpots(markers: RouteMarker[], unscoredItems: SafetyItemName[]): SafetySpotCount[] {
   const noDataTypes: MapMarkerType[] = typesWithoutData(unscoredItems);
   const counts: SafetySpotCount[] = [];
-  for (const spot of COUNTED) {
-    let count: number = 0;
-    for (const marker of markers) {
-      if (marker.type === spot.type) {
-        count += 1;
-      }
-    }
-    counts.push({ type: spot.type, label: spot.label, hasData: !noDataTypes.includes(spot.type), count });
+  for (const spot of COUNTED_SPOTS) {
+    const count: number = countMarkersOfType(markers, spot.type);
+    const hasData: boolean = !noDataTypes.includes(spot.type);
+    counts.push({ type: spot.type, label: spot.label, hasData, count });
   }
   return counts;
 }
@@ -49,7 +55,7 @@ export function countSafetySpots(markers: RouteMarker[], unscoredItems: SafetyIt
 export function safetyNoDataNoteOf(unscoredItems: SafetyItemName[]): string {
   const noDataTypes: MapMarkerType[] = typesWithoutData(unscoredItems);
   const labels: string[] = [];
-  for (const spot of COUNTED) {
+  for (const spot of COUNTED_SPOTS) {
     if (noDataTypes.includes(spot.type)) {
       labels.push(spot.label);
     }

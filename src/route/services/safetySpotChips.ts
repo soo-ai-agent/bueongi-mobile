@@ -10,7 +10,7 @@ interface ChipKind {
   scoredAs: SafetyItemName[];
 }
 
-const KINDS: ChipKind[] = [
+const CHIP_KINDS: ChipKind[] = [
   { type: MapMarkerType.CCTV, label: SafetyChipLabel.CCTV, scoredAs: [SafetyItemName.CCTV] },
   { type: MapMarkerType.BELL, label: SafetyChipLabel.BELL, scoredAs: [SafetyItemName.BELL] },
   { type: MapMarkerType.STORE, label: SafetyChipLabel.STORE, scoredAs: [] },
@@ -22,21 +22,34 @@ const KINDS: ChipKind[] = [
 
 const LABEL_SEPARATOR: string = "·";
 
+function chipOf(kind: ChipKind, markers: RouteMarker[], unscoredItems: SafetyItemName[]): SafetySpotChip {
+  const count: number = markers.filter((marker: RouteMarker): boolean => marker.type === kind.type).length;
+  const isUnscored: boolean = kind.scoredAs.some((item: SafetyItemName): boolean => unscoredItems.includes(item));
+  const isUnknown: boolean = isUnscored && count === 0;
+  if (isUnknown) {
+    return { type: kind.type, label: kind.label, isUnknown, countText: NavigationLabel.CHIP_UNKNOWN };
+  }
+  return { type: kind.type, label: kind.label, isUnknown, countText: String(count) };
+}
+
+function unknownNoticeOf(unknownLabels: string[]): string {
+  if (unknownLabels.length === 0) {
+    return "";
+  }
+  const unknownText: string = unknownLabels.join(LABEL_SEPARATOR);
+  return unknownSpotNoticeOf(unknownText);
+}
+
 export function safetySpotChipsOf(markers: RouteMarker[], unscoredItems: SafetyItemName[]): SafetySpotChips {
   const chips: SafetySpotChip[] = [];
   const unknownLabels: string[] = [];
-  for (const kind of KINDS) {
-    const count: number = markers.filter((marker: RouteMarker): boolean => marker.type === kind.type).length;
-    const isUnscored: boolean = kind.scoredAs.some((item: SafetyItemName): boolean => unscoredItems.includes(item));
-    const isUnknown: boolean = isUnscored && count === 0;
-    if (isUnknown) {
-      unknownLabels.push(kind.label);
+  for (const kind of CHIP_KINDS) {
+    const chip: SafetySpotChip = chipOf(kind, markers, unscoredItems);
+    chips.push(chip);
+    if (chip.isUnknown) {
+      unknownLabels.push(chip.label);
     }
-    chips.push({
-      type: kind.type, label: kind.label, isUnknown,
-      countText: isUnknown ? NavigationLabel.CHIP_UNKNOWN : String(count),
-    });
   }
-  const unknownText: string = unknownLabels.join(LABEL_SEPARATOR);
-  return { chips, unknownNotice: unknownLabels.length > 0 ? unknownSpotNoticeOf(unknownText) : "" };
+  const unknownNotice: string = unknownNoticeOf(unknownLabels);
+  return { chips, unknownNotice };
 }

@@ -25,6 +25,11 @@ export function navigationBannersOf(shareStatus: ShareStatus, hasRerouteFailed: 
   if (hasRerouteFailed) {
     banners.push({ tone: BannerTone.DANGER, text: RouteBannerMessages.REROUTE_FAILED });
   }
-  const isDanger = (banner: NavigationBanner): boolean => banner.tone === BannerTone.DANGER;
-  return [...banners.filter(isDanger), ...banners.filter((banner: NavigationBanner): boolean => !isDanger(banner))];
+  const dangerBanners: NavigationBanner[] = banners.filter(
+    (banner: NavigationBanner): boolean => banner.tone === BannerTone.DANGER,
+  );
+  const otherBanners: NavigationBanner[] = banners.filter(
+    (banner: NavigationBanner): boolean => banner.tone !== BannerTone.DANGER,
+  );
+  return [...dangerBanners, ...otherBanners];
 }

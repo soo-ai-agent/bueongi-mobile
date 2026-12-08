@@ -8,13 +8,14 @@ import { SPOT_ICON_SIZE, SPOT_LOOKS, styles, type SpotLook } from "./SafetySpotB
 
 export function SafetySpotBadge({ type, hasData, count }: SafetySpotCount): ReactElement {
   const look: SpotLook = SPOT_LOOKS[type];
+  const hasSpots: boolean = hasData && count > 0;
 
   return (
     <View style={styles.badge}>
       <View style={hasData ? look.circle : look.circleNoData}>
         <Icon name={look.icon} size={SPOT_ICON_SIZE} color={colors.primaryDeep} />
       </View>
-      <Text style={hasData && count > 0 ? styles.count : styles.countEmpty}>
+      <Text style={hasSpots ? styles.count : styles.countEmpty}>
         {hasData ? count : SafetyFacilityLabel.NO_DATA}
       </Text>
     </View>

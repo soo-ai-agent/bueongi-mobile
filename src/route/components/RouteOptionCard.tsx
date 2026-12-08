@@ -3,6 +3,7 @@ import { Pressable, Text, View, type AccessibilityState } from "react-native";
 import { RouteComparisonLabel, routeCardLabelOf } from "../enums/routeComparison";
 import { spotCountLabelOf, spotNoDataLabelOf } from "../enums/safetyFacility";
 import type { RouteCard } from "../types/routeComparison";
+import type { SafetySpotCount } from "../types/safetySpot";
 import { SafetySpotBadge } from "./SafetySpotBadge";
 import { styles } from "./RouteOptionCard.styles";
 
@@ -19,6 +20,13 @@ const RECOMMENDED_BADGE: ReactElement = (
   </View>
 );
 
+function spotTextOf(spot: SafetySpotCount): string {
+  if (spot.hasData) {
+    return spotCountLabelOf(spot.label, spot.count);
+  }
+  return spotNoDataLabelOf(spot.label);
+}
+
 export function RouteOptionCard({
   option, name, time, isActive, isRecommended, safetySpots, onPreview
 }: Props): ReactElement {
@@ -26,7 +34,8 @@ export function RouteOptionCard({
   const spotTexts: string[] = [];
   for (const spot of safetySpots) {
     spotBadges.push(<SafetySpotBadge key={spot.type} {...spot} />);
-    spotTexts.push(spot.hasData ? spotCountLabelOf(spot.label, spot.count) : spotNoDataLabelOf(spot.label));
+    const spotText: string = spotTextOf(spot);
+    spotTexts.push(spotText);
   }
 
   return (

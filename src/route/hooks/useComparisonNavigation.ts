@@ -39,7 +39,13 @@ export function useComparisonNavigation(params: RouteComparisonNavigationParams)
   const isSelectingRef: RefObject<boolean> = useRef<boolean>(false);
 
   const startRoute = async (option: RouteOption): Promise<void> => {
-    if (originState.status !== OriginStatus.READY || !destination.isSelected || isSelectingRef.current) {
+    if (originState.status !== OriginStatus.READY) {
+      return;
+    }
+    if (!destination.isSelected) {
+      return;
+    }
+    if (isSelectingRef.current) {
       return;
     }
     isSelectingRef.current = true;

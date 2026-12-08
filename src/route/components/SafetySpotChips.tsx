@@ -21,7 +21,10 @@ const NOTICE_ICON_SIZE: number = 16;
 const NOTICE_ICON: ReactElement = <Icon name={IconName.INFO} size={NOTICE_ICON_SIZE} color={colors.amberLight} />;
 
 function chipLabelOf(chip: SafetySpotChip): string {
-  return `${chip.label} ${chip.isUnknown ? NavigationLabel.CHIP_UNKNOWN_LABEL : chip.countText}`;
+  if (chip.isUnknown) {
+    return `${chip.label} ${NavigationLabel.CHIP_UNKNOWN_LABEL}`;
+  }
+  return `${chip.label} ${chip.countText}`;
 }
 
 export function SafetySpotChips({ data, onPressChip }: Props): ReactElement {

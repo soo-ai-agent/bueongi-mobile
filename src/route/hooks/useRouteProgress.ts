@@ -82,10 +82,13 @@ export function useRouteProgress(params: RouteProgressParams): RouteProgress {
   const minutesLeft: number = remainingMinutes(remaining.timeSeconds, countdownMinutes);
   const distanceText: string = remainingDistanceText(remaining.distanceMeters, routeOption.dist);
 
+  const remainingDisplay: RemainingDisplay = remainingDisplayOf(minutesLeft, distanceText, destination.name);
+
+  const walkedOnRoute: number = walkedMetersOnPath(routePath, livePosition, pathProgressIndex);
+  const walkedMeters: number = walkedBeforeMeters + walkedOnRoute;
+
   return {
-    safetySpotMarkers, mapMarkers, displayPath, routeTotal, remaining, minutesLeft,
-    remainingDisplay: remainingDisplayOf(minutesLeft, distanceText, destination.name),
-    walkedMeters: walkedBeforeMeters + walkedMetersOnPath(routePath, livePosition, pathProgressIndex),
+    safetySpotMarkers, mapMarkers, displayPath, routeTotal, remaining, minutesLeft, remainingDisplay, walkedMeters,
     passedSafetySpotCount,
   };
 }

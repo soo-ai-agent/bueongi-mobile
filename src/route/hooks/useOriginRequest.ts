@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { RefObject } from "react";
-import type { CarriedOrigin } from "../../common/types/types";
+import type { CarriedOrigin, LatLng } from "../../common/types/types";
 import { LocationResultMessages } from "../../common/enums/messages";
 import { OriginSource } from "../../common/enums/route";
 import { getOriginErrorMessage } from "../../common/lib/location";
@@ -12,6 +12,13 @@ import type { OriginState } from "../types/origin";
 export interface OriginRequest {
   originState: OriginState;
   requestOrigin: () => Promise<void>;
+}
+
+function originFailureMessageOf(error: unknown): string {
+  if (error instanceof Error) {
+    return getOriginErrorMessage(error);
+  }
+  return LocationResultMessages.ORIGIN_RETRY_LATER;
 }
 
 /**
@@ -30,16 +37,10 @@ export function useOriginRequest(carriedOrigin: CarriedOrigin): OriginRequest {
   const requestOrigin: () => Promise<void> = useCallback(async (): Promise<void> => {
     setGpsState({ status: OriginStatus.LOCATING });
     try {
-      setGpsState({
-        status: OriginStatus.READY, origin: { source: OriginSource.GPS, position: await getFreshLocation() }
-      });
+      const position: LatLng = await getFreshLocation();
+      setGpsState({ status: OriginStatus.READY, origin: { source: OriginSource.GPS, position } });
     } catch (error) {
-      let message: string;
-      if (error instanceof Error) {
-        message = getOriginErrorMessage(error);
-      } else {
-        message = LocationResultMessages.ORIGIN_RETRY_LATER;
-      }
+      const message: string = originFailureMessageOf(error);
       setGpsState({ status: OriginStatus.FAILED, message });
     }
   }, []);
