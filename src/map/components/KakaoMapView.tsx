@@ -54,13 +54,7 @@ const LOCATE_ICON: ReactElement = (
   <Icon name={IconName.CURRENT_LOCATION} size={CONTROL_ICON_SIZE} color={colors.text} />
 );
 
-function ignoreMarkerCardHeight(): void {}
-
-function ignoreRouteToMarker(): void {}
-
-function ignoreCenterPick(): void {}
-
-function ignorePositionAddress(): void {}
+function ignoreMapMessage(): void {}
 
 export function KakaoMapView({
   center,
@@ -78,14 +72,14 @@ export function KakaoMapView({
   markerCardBottomInset = 0,
   isMarkerCardDocked = false,
   fitPathBottomInset = 0,
-  onMarkerCardHeightChange = ignoreMarkerCardHeight,
-  onRouteToMarker = ignoreRouteToMarker,
+  onMarkerCardHeightChange = ignoreMapMessage,
+  onRouteToMarker = ignoreMapMessage,
   alternativeRoutes = NO_ALTERNATIVE_ROUTES,
   selectedRouteLabel = "",
   isCenterPickEnabled = false,
-  onCenterPick = ignoreCenterPick,
+  onCenterPick = ignoreMapMessage,
   isPositionAddressEnabled = false,
-  onPositionAddress = ignorePositionAddress,
+  onPositionAddress = ignoreMapMessage,
   focusedMarkerType = NO_MARKER_FOCUS,
   style,
 }: Props): ReactElement {

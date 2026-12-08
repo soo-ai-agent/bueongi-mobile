@@ -62,7 +62,6 @@ export function buildKakaoMapHtml(jsKey: string): string {
     #poi-note{margin:0;font-size:12px;color:${colors.textMuted};}
 
     @keyframes owl-float{0%,100%{transform:translateY(0) rotate(-3deg);}50%{transform:translateY(-6px) rotate(3deg);}}
-    @keyframes owl-fly{0%,100%{transform:translateY(0) rotate(-2deg);}50%{transform:translateY(-10px) rotate(2deg);}}
     @keyframes owl-bubble-float{0%,100%{transform:translateX(-50%) translateY(0);}
       50%{transform:translateX(-50%) translateY(-6px);}}
     @keyframes owl-bubble-fly{0%,100%{transform:translateX(-50%) translateY(0);}
@@ -233,11 +232,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
 
     function updateMeMarker(payload) {
       var wrap = meEl.querySelector('.owl-wrap');
-      if (payload.isCurrentLocationMoving) {
-        wrap.classList.add('moving');
-      } else {
-        wrap.classList.remove('moving');
-      }
+      wrap.classList.toggle('moving', !!payload.isCurrentLocationMoving);
       showsDirection = !!payload.shouldShowHeadingIndicator;
       applyOwlDirection();
       keepOwlUpright();
@@ -727,9 +722,7 @@ export function buildKakaoMapHtml(jsKey: string): string {
     };
 
     if (window.__sdkLoadFailed || typeof kakao === 'undefined' || !kakao.maps) {
-      if (window.ReactNativeWebView) {
-        window.ReactNativeWebView.postMessage(JSON.stringify({ type: '${MapWebViewMessageType.MAP_LOAD_FAILED}' }));
-      }
+      post({ type: '${MapWebViewMessageType.MAP_LOAD_FAILED}' });
     } else {
       kakao.maps.load(function () {
         sizeMapLayer();

@@ -23,8 +23,5 @@ export function isShareActive(link: ShareLinkState): boolean {
 }
 
 export function shareUrlOf(link: ShareLinkState): string {
-  if (link.status === ShareLinkStatus.ACTIVE) {
-    return link.share.shareUrl;
-  }
-  return "";
+  return link.status === ShareLinkStatus.ACTIVE ? link.share.shareUrl : "";
 }

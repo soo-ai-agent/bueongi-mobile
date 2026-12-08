@@ -1,5 +1,4 @@
-import type { EffectCallback } from "react";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, type EffectCallback } from "react";
 import { useFocusEffect } from "@react-navigation/native";
 import { notify } from "../../common/lib/notify";
 import { LocationResultMessages } from "../../common/enums/messages";

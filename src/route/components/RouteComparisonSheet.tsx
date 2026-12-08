@@ -116,12 +116,9 @@ export function RouteComparisonSheet({
         </View>
       );
     case RouteSheetStatus.ROUTES: {
-      const cards: ReactElement[] = [];
-      for (const card of routeCards) {
-        cards.push(
-          <RouteOptionCard key={card.option.id} {...card} onPreview={() => selectPreviewType(card.option.type)} />,
-        );
-      }
+      const cards: ReactElement[] = routeCards.map((card: RouteCard): ReactElement => (
+        <RouteOptionCard key={card.option.id} {...card} onPreview={() => selectPreviewType(card.option.type)} />
+      ));
       return (
         <>
           <Text style={mapSheetStyles.title}>{RouteComparisonLabel.SHEET_TITLE}</Text>

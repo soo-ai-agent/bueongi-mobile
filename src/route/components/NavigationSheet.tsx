@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { Pressable, Text, View } from "react-native";
-import type { PressableStateCallbackType, TextStyle, ViewStyle } from "react-native";
+import type { PressableStateCallbackType, StyleProp, TextStyle, ViewStyle } from "react-native";
 import { Button } from "../../common/components/Button";
 import { Icon } from "../../common/components/Icon";
 import { ButtonVariant } from "../../common/enums/button";
@@ -64,6 +64,7 @@ export function NavigationSheet({
     />
   );
   const isShared: boolean = shareNotice.tone !== ShareNoticeTone.NOT_SHARED;
+  const sheetStyle: StyleProp<ViewStyle> = [styles.sheet, { paddingBottom: styles.sheet.paddingBottom + bottomInset }];
 
   switch (mode) {
     case NavigationMode.NEAR_DESTINATION:
@@ -83,7 +84,7 @@ export function NavigationSheet({
       );
     case NavigationMode.REROUTING:
       return (
-        <View style={[styles.sheet, { paddingBottom: styles.sheet.paddingBottom + bottomInset }]}>
+        <View style={sheetStyle}>
           <View style={styles.notice}>
             {isShared ? SHARED_DOT : NOTICE_ICONS[ShareNoticeTone.NOT_SHARED]}
             <Text style={isShared ? styles.noticeText : styles.noticeTextDim}>
@@ -99,7 +100,7 @@ export function NavigationSheet({
       );
     case NavigationMode.WEAK_GPS:
       return (
-        <View style={[styles.sheet, { paddingBottom: styles.sheet.paddingBottom + bottomInset }]}>
+        <View style={sheetStyle}>
           <View style={styles.notice}>
             {WARNING_DOT}
             <Text style={styles.noticeText}>{lastSentText}</Text>
@@ -113,7 +114,7 @@ export function NavigationSheet({
       );
     case NavigationMode.GUIDING:
       return (
-        <View style={[styles.sheet, { paddingBottom: styles.sheet.paddingBottom + bottomInset }]}>
+        <View style={sheetStyle}>
           <View style={styles.notice}>
             {NOTICE_ICONS[shareNotice.tone]}
             <Text style={isShared ? styles.noticeText : styles.noticeTextDim}>{shareNotice.text}</Text>

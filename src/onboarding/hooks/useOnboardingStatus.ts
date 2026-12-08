@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-
 import { hasSeenOnboarding } from "../api/onboardingStorage";
 import { OnboardingStatus } from "../enums/onboardingStatus";
 

@@ -68,9 +68,7 @@ export function startShareLocationLoop(token: string, options: ShareLocationLoop
   };
 
   void tick();
-  timer = setInterval(() => {
-    void tick();
-  }, SHARE_LOCATION_INTERVAL_MS);
+  timer = setInterval(() => void tick(), SHARE_LOCATION_INTERVAL_MS);
 
   return { stop };
 }

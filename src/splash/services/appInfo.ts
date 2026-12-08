@@ -7,10 +7,7 @@ import type { AppInfoResponseDto } from "../types/dto";
 const NO_APP_INFO: AppInfoValues = { updateRequirement: AppUpdateRequirement.NONE, ipCountryCode: "" };
 
 export function appInfoValuesOf(appInfo: AppInfoResult): AppInfoValues {
-  if (appInfo.status === AppInfoStatus.SUCCESS) {
-    return appInfo;
-  }
-  return NO_APP_INFO;
+  return appInfo.status === AppInfoStatus.SUCCESS ? appInfo : NO_APP_INFO;
 }
 
 export async function getAppInfo(): Promise<AppInfoResult> {

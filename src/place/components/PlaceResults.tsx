@@ -81,18 +81,15 @@ export function PlaceResults({ keyword, userLocation, results, searchStatus, onR
         </View>
       );
     case PlaceSearchStatus.FOUND: {
-      const rows: ReactElement[] = [];
-      for (const place of results) {
-        rows.push(
-          <PlaceResultRow
-            key={placeKeyOf(place)}
-            place={place}
-            distance={placeDistanceOf(userLocation, place)}
-            keyword={keyword}
-            onPress={() => onSelect(place)}
-          />
-        );
-      }
+      const rows: ReactElement[] = results.map((place: NativeDestination): ReactElement => (
+        <PlaceResultRow
+          key={placeKeyOf(place)}
+          place={place}
+          distance={placeDistanceOf(userLocation, place)}
+          keyword={keyword}
+          onPress={() => onSelect(place)}
+        />
+      ));
       return (
         <View style={styles.resultList}>
           <Text style={styles.resultCount}>{resultCountOf(results.length)}</Text>

@@ -11,9 +11,7 @@ export function useSplashDelay(): boolean {
   const [isDone, setIsDone] = useState<boolean>(false);
 
   useEffect(() => {
-    const timeout: ReturnType<typeof setTimeout> = setTimeout(() => {
-      setIsDone(true);
-    }, SPLASH_MINIMUM_MS);
+    const timeout: ReturnType<typeof setTimeout> = setTimeout(() => setIsDone(true), SPLASH_MINIMUM_MS);
 
     return () => clearTimeout(timeout);
   }, []);

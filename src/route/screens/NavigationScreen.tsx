@@ -207,17 +207,14 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
     }));
   };
 
-  const bannerViews: ReactElement[] = [];
-  for (const banner of banners) {
-    bannerViews.push(
-      <View key={banner.text} style={styles.banner}>
-        <View style={BANNER_STYLES[banner.tone].iconWrap}>
-          <Icon name={IconName.WARNING} size={BANNER_ICON_SIZE} color={BANNER_STYLES[banner.tone].iconColor} />
-        </View>
-        <Text style={styles.bannerText}>{banner.text}</Text>
-      </View>,
-    );
-  }
+  const bannerViews: ReactElement[] = banners.map((banner: NavigationBanner): ReactElement => (
+    <View key={banner.text} style={styles.banner}>
+      <View style={BANNER_STYLES[banner.tone].iconWrap}>
+        <Icon name={IconName.WARNING} size={BANNER_ICON_SIZE} color={BANNER_STYLES[banner.tone].iconColor} />
+      </View>
+      <Text style={styles.bannerText}>{banner.text}</Text>
+    </View>
+  ));
 
   return (
     <View style={styles.root}>

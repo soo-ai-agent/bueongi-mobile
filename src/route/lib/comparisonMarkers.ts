@@ -18,13 +18,7 @@ export function buildComparisonMarkers(
   if (!destination.isSelected) {
     return [];
   }
-  const markers: MapMarker[] = [];
-  if (previewRoute.hasRoute) {
-    for (const marker of previewRoute.route.markers) {
-      const mapMarker: MapMarker = toMapMarker(marker);
-      markers.push(mapMarker);
-    }
-  }
+  const markers: MapMarker[] = previewRoute.hasRoute ? previewRoute.route.markers.map(toMapMarker) : [];
   if (markers.length === 0) {
     if (originState.status === OriginStatus.READY) {
       const start: MapMarker = positionMarker(MapMarkerType.START, originState.origin.position);

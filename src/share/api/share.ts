@@ -1,4 +1,4 @@
-import type { LatLng } from "../../common/types/types";
+import type { LatLng, RouteMarker } from "../../common/types/types";
 import { api, ApiError } from "../../common/api/httpClient";
 import type {
   CreateShareRequestDto, CreateShareResponseDto, SaveShareRouteRequestDto,
@@ -94,13 +94,12 @@ export async function updateShareLocation(
 }
 export async function saveShareRoute(token: string, ownerSecret: string, route: ShareRoute): Promise<void> {
   const shareToken: string = resolveToken(token);
-  const markers: ShareRouteMarkerRequestDto[] = [];
-  for (const marker of route.safetySpotMarkers) {
-    markers.push({
+  const markers: ShareRouteMarkerRequestDto[] = route.safetySpotMarkers.map(
+    (marker: RouteMarker): ShareRouteMarkerRequestDto => ({
       type: marker.type, lat: marker.lat, lng: marker.lng, x: marker.x, y: marker.y, name: marker.name,
       purpose: marker.purpose, camera_count: marker.cameraCount, address: marker.address, phone: marker.phone
-    });
-  }
+    }),
+  );
   const body: SaveShareRouteRequestDto = {
     owner_secret: ownerSecret,
     destination: { name: route.destination.name, lat: route.destination.lat, lng: route.destination.lng },

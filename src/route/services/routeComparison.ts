@@ -106,12 +106,7 @@ function routeCardOf(option: RouteOption, previewRoute: PreviewRoute): RouteCard
 }
 
 export function routeCardsOf(routeOptions: RouteOption[], previewRoute: PreviewRoute): RouteCard[] {
-  const cards: RouteCard[] = [];
-  for (const option of routeOptions) {
-    const card: RouteCard = routeCardOf(option, previewRoute);
-    cards.push(card);
-  }
-  return cards;
+  return routeOptions.map((option: RouteOption): RouteCard => routeCardOf(option, previewRoute));
 }
 
 export function alternativeRoutesOf(routeOptions: RouteOption[], previewRoute: PreviewRoute): MapAlternativeRoute[] {

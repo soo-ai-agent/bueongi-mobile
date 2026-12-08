@@ -7,8 +7,5 @@ export function storeUrl(): string {
     return "";
   }
   const packageId: string = Constants.expoConfig?.android?.package ?? "";
-  if (packageId === "") {
-    return "";
-  }
-  return `market://details?id=${packageId}`;
+  return packageId === "" ? "" : `market://details?id=${packageId}`;
 }

@@ -48,10 +48,7 @@ export function pickRerouteRoute(routes: RouteOption[], currentType: RouteType):
   const sameType: RouteOption | undefined = routes.find(
     (route: RouteOption) => route.type === currentType && hasPath(route),
   );
-  if (sameType) {
-    return sameType;
-  }
-  return routes.find(hasPath);
+  return sameType ?? routes.find(hasPath);
 }
 
 export interface RouteRemaining {
@@ -74,10 +71,7 @@ export function computeRouteRemaining(
   stepRemaining: RouteRemaining,
   routeTotal: RouteRemaining,
 ): RouteRemaining {
-  let distanceMeters: number = stepRemaining.distanceMeters;
-  if (pathRemainingMeters > 0) {
-    distanceMeters = pathRemainingMeters;
-  }
+  const distanceMeters: number = pathRemainingMeters > 0 ? pathRemainingMeters : stepRemaining.distanceMeters;
   let paceSecondsPerMeter: number = DEFAULT_PACE_SECONDS_PER_METER;
   if (routeTotal.distanceMeters > 0 && routeTotal.timeSeconds > 0) {
     paceSecondsPerMeter = routeTotal.timeSeconds / routeTotal.distanceMeters;
@@ -86,17 +80,21 @@ export function computeRouteRemaining(
 }
 
 export function remainingDistanceText(remainingDistanceMeters: number, fallbackText: string): string {
-  if (remainingDistanceMeters > 0) {
-    return formatDistanceKo(remainingDistanceMeters);
-  }
-  return fallbackText;
+  return remainingDistanceMeters > 0 ? formatDistanceKo(remainingDistanceMeters) : fallbackText;
 }
 
 export function remainingMinutes(remainingTimeSeconds: number, fallbackMinutes: number): number {
-  if (remainingTimeSeconds > 0) {
-    return minutesOfSeconds(remainingTimeSeconds);
+  return remainingTimeSeconds > 0 ? minutesOfSeconds(remainingTimeSeconds) : fallbackMinutes;
+}
+
+function nearestPathIndex(path: LatLng[], point: LatLng, fromIndex: number): number {
+  let nearestIndex: number = fromIndex;
+  for (let i: number = fromIndex + 1; i < path.length; i += 1) {
+    if (metersBetween(point, path[i]) < metersBetween(point, path[nearestIndex])) {
+      nearestIndex = i;
+    }
   }
-  return fallbackMinutes;
+  return nearestIndex;
 }
 
 export function stepPathIndexes(path: LatLng[], steps: NavigationStep[]): number[] {
@@ -106,12 +104,7 @@ export function stepPathIndexes(path: LatLng[], steps: NavigationStep[]): number
   const indexes: number[] = [];
   let searchFrom: number = 0;
   for (const step of steps) {
-    let nearestIndex: number = searchFrom;
-    for (let i: number = searchFrom + 1; i < path.length; i += 1) {
-      if (metersBetween(step, path[i]) < metersBetween(step, path[nearestIndex])) {
-        nearestIndex = i;
-      }
-    }
+    const nearestIndex: number = nearestPathIndex(path, step, searchFrom);
     indexes.push(nearestIndex);
     searchFrom = nearestIndex;
   }
@@ -153,13 +146,7 @@ export function isOffRoute(distanceFromRouteMeters: number, accuracyMeters: numb
 export function countPassedSafetySpots(path: LatLng[], markers: RouteMarker[], pathProgressIndex: number): number {
   let passedCount: number = 0;
   for (const marker of markers) {
-    let nearestIndex: number = 0;
-    for (let i: number = 1; i < path.length; i += 1) {
-      if (metersBetween(marker, path[i]) < metersBetween(marker, path[nearestIndex])) {
-        nearestIndex = i;
-      }
-    }
-    if (nearestIndex <= pathProgressIndex) {
+    if (nearestPathIndex(path, marker, 0) <= pathProgressIndex) {
       passedCount += 1;
     }
   }

@@ -24,23 +24,14 @@ const UNSCORED_TYPES: Record<SafetyItemName, MapMarkerType[]> = {
 };
 
 function typesWithoutData(unscoredItems: SafetyItemName[]): MapMarkerType[] {
-  const types: MapMarkerType[] = [];
-  for (const item of unscoredItems) {
-    types.push(...UNSCORED_TYPES[item]);
-  }
-  return types;
+  return unscoredItems.flatMap((item: SafetyItemName): MapMarkerType[] => UNSCORED_TYPES[item]);
 }
 
 export function countSafetySpots(markers: RouteMarker[], unscoredItems: SafetyItemName[]): SafetySpotCount[] {
   const noDataTypes: MapMarkerType[] = typesWithoutData(unscoredItems);
   const counts: SafetySpotCount[] = [];
   for (const spot of COUNTED) {
-    let count: number = 0;
-    for (const marker of markers) {
-      if (marker.type === spot.type) {
-        count += 1;
-      }
-    }
+    const count: number = markers.filter((marker: RouteMarker): boolean => marker.type === spot.type).length;
     counts.push({ type: spot.type, label: spot.label, hasData: !noDataTypes.includes(spot.type), count });
   }
   return counts;
