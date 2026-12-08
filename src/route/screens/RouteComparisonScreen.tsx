@@ -49,8 +49,8 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
     [route.params.destination],
   );
   const { destination, saveRecent, clearSelected }: SelectedDestination = useSelectedDestination(paramDestination);
-  const { originState, requestOrigin }: OriginRequest = useOriginRequest(route.params.origin);
-  const { searchRequest, searchByMainRoad }: RouteSearchBasisControl = useRouteSearchBasis();
+  const { originState, loadOrigin }: OriginRequest = useOriginRequest(route.params.origin);
+  const { searchRequest, findByMainRoad }: RouteSearchBasisControl = useRouteSearchBasis();
   const canRequestRoute: boolean = canRequestRouteTo(destination);
   const { routeOptions, isRoutesLoading, routesError, canRetry }: SafeRoutes = useSafeRoutes(
     originState,
@@ -58,7 +58,7 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
     canRequestRoute,
     searchRequest,
   );
-  const { previewRoute, selectPreviewType, previewPath, mapCenter, mapMarkers }: RoutePreview = useRoutePreview(
+  const { previewRoute, pickPreviewType, previewPath, mapCenter, mapMarkers }: RoutePreview = useRoutePreview(
     routeOptions,
     destination,
     originState,
@@ -77,7 +77,7 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
         action={
           <Button {...BASIC_BUTTON}
             label={RouteComparisonLabel.SEARCH_DESTINATION}
-            onPress={(): void => void comparisonNavigation.searchDestination()}
+            onPress={(): void => void comparisonNavigation.openDestinationSearch()}
           />
         }
       />
@@ -117,11 +117,11 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
               sheet={getRouteSheet(originState, isRoutesLoading, routeOptions, routesError, canRetry)}
               routeCards={getRouteCards(routeOptions, previewRoute)}
               previewRoute={previewRoute}
-              requestOrigin={requestOrigin}
+              loadOrigin={loadOrigin}
               pickOrigin={comparisonNavigation.pickOrigin}
-              changeDestination={comparisonNavigation.changeDestination}
-              searchByMainRoad={searchByMainRoad}
-              selectPreviewType={selectPreviewType}
+              openDestinationChange={comparisonNavigation.openDestinationChange}
+              findByMainRoad={findByMainRoad}
+              pickPreviewType={pickPreviewType}
               startRoute={comparisonNavigation.startRoute}
             />
           </ScrollView>

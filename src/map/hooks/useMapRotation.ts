@@ -7,7 +7,7 @@ const NORTH_UP_HEADING: number = 0;
 
 export interface MapRotation {
   isHeadingEnabled: boolean;
-  toggleHeading: () => void;
+  switchHeading: () => void;
 }
 
 function getMapHeading(isHeadingEnabled: boolean, deviceDirection: number): number {
@@ -36,9 +36,9 @@ export function useMapRotation(webViewRef: RefObject<WebView | null>, deviceDire
     runInWebView(webViewRef, `window.__setHeading && window.__setHeading(${mapHeading});`);
   }, [webViewRef, mapHeading]);
 
-  const toggleHeading: () => void = useCallback(() => {
+  const switchHeading: () => void = useCallback(() => {
     setIsHeadingEnabled((previous: boolean) => !previous);
   }, []);
 
-  return { isHeadingEnabled, toggleHeading };
+  return { isHeadingEnabled, switchHeading };
 }

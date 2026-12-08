@@ -10,7 +10,7 @@ export interface MapRenderSync {
   isKeyMissing: boolean;
   html: string;
   payload: string;
-  handleWebViewLoadEnd: () => void;
+  sendAfterLoad: () => void;
 }
 
 /**
@@ -64,5 +64,5 @@ export function useMapRenderSync(webViewRef: RefObject<WebView | null>, params: 
 
   useEffect(pushPayload, [pushPayload]);
 
-  return { isKeyMissing: KAKAO_JS_KEY === "", html, payload, handleWebViewLoadEnd: pushPayload };
+  return { isKeyMissing: KAKAO_JS_KEY === "", html, payload, sendAfterLoad: pushPayload };
 }

@@ -1,6 +1,6 @@
 import { registerRootComponent } from 'expo';
 import App from './App';
-import { defineBackgroundTask } from './src/share/api/backgroundShareLocation';
+import { addBackgroundTask } from './src/share/api/backgroundShareLocation';
 
-defineBackgroundTask();
+addBackgroundTask();
 registerRootComponent(App);

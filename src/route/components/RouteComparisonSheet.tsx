@@ -19,11 +19,11 @@ interface Props {
   sheet: RouteSheet;
   routeCards: RouteCard[];
   previewRoute: PreviewRoute;
-  requestOrigin: () => Promise<void>;
+  loadOrigin: () => Promise<void>;
   pickOrigin: () => void;
-  changeDestination: () => void;
-  searchByMainRoad: () => void;
-  selectPreviewType: (routeType: RouteType) => void;
+  openDestinationChange: () => void;
+  findByMainRoad: () => void;
+  pickPreviewType: (routeType: RouteType) => void;
   startRoute: (option: RouteOption) => Promise<void>;
 }
 
@@ -68,8 +68,8 @@ function getRequestLabel(isLocating: boolean): string {
 }
 
 export function RouteComparisonSheet({
-  sheet, routeCards, previewRoute, requestOrigin, pickOrigin, changeDestination, searchByMainRoad,
-  selectPreviewType, startRoute
+  sheet, routeCards, previewRoute, loadOrigin, pickOrigin, openDestinationChange, findByMainRoad,
+  pickPreviewType, startRoute
 }: Props): ReactElement {
   switch (sheet.status) {
     case RouteSheetStatus.ORIGIN_NEEDED: {
@@ -84,7 +84,7 @@ export function RouteComparisonSheet({
           <View style={styles.buttons}>
             <Button {...BASIC_BUTTON}
               label={requestLabel}
-              onPress={(): void => void requestOrigin()}
+              onPress={(): void => void loadOrigin()}
               disabled={sheet.isLocating}
             />
             <Button
@@ -119,12 +119,12 @@ export function RouteComparisonSheet({
             <Text style={styles.description}>{sheet.message}</Text>
           </View>
           <View style={styles.buttons}>
-            <Button {...BASIC_BUTTON} label={RouteComparisonLabel.SEARCH_AGAIN} onPress={changeDestination} />
+            <Button {...BASIC_BUTTON} label={RouteComparisonLabel.SEARCH_AGAIN} onPress={openDestinationChange} />
             {sheet.canRetry ? (
               <Button {...BASIC_BUTTON}
                 label={RouteComparisonLabel.SEARCH_BY_MAIN_ROAD}
                 variant={ButtonVariant.SECONDARY}
-                onPress={searchByMainRoad}
+                onPress={findByMainRoad}
               />
             ) : (
               <></>
@@ -136,7 +136,7 @@ export function RouteComparisonSheet({
       const cards: ReactElement[] = [];
       for (const card of routeCards) {
         cards.push(
-          <RouteOptionCard key={card.option.id} {...card} onPreview={() => selectPreviewType(card.option.type)} />,
+          <RouteOptionCard key={card.option.id} {...card} onPreview={() => pickPreviewType(card.option.type)} />,
         );
       }
 

@@ -108,19 +108,19 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
   const markerCard: MarkerCard = useMarkerCard();
   const deviceDirection: number = useDeviceDirection();
   const { focusedMarkerType, focusOn }: MarkerFocus = useMarkerFocus();
-  const { address, changeAddress }: PositionAddress = usePositionAddress();
+  const { address, saveAddress }: PositionAddress = usePositionAddress();
 
   const {
     routeOption, routeOrigin, pathProgressIndex, walkedBeforeMeters, hasRerouteFailed, initialEtaMinutes,
-    countdownMinutes, startedAtMs, isRerouting, applyReroute, startReroute, stopReroute, failReroute,
+    countdownMinutes, startedAtMs, isRerouting, moveToNewRoute, startReroute, stopReroute, failReroute,
     clearRerouteFailure, moveProgress
   }: NavigationRoute = useNavigationRoute(initialRoute, origin);
-  const { rerouteIfOffRoute, cancelReroute }: OffRouteReroute = useOffRouteReroute({
+  const { rerouteIfOffRoute, stopRerouteRequest }: OffRouteReroute = useOffRouteReroute({
     destination,
     routePath: routeOption.path,
     currentType: routeOption.type,
     onRerouteStarted: startReroute,
-    onRerouted: applyReroute,
+    onRerouted: moveToNewRoute,
     onRerouteFailed: failReroute,
     onBackOnRoute: clearRerouteFailure,
   });
@@ -201,7 +201,7 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
 
   const call112: () => Promise<void> = useCall112();
   const emergencyConfirm: ConfirmOpen = useConfirmOpen();
-  const confirmCall112 = (): void => {
+  const closeAndCall112 = (): void => {
     emergencyConfirm.close();
     void call112();
   };
@@ -214,12 +214,12 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
     navigation.reset({ index: 0, routes: [{ name: "Home" }] });
   };
   const { exit }: NavigationExit = useNavigationExit(endOnce, goHome);
-  const confirmExit = (): void => {
+  const closeAndExit = (): void => {
     exitConfirm.close();
     exit();
   };
   const goBackToRoute = (): void => {
-    cancelReroute();
+    stopRerouteRequest();
     stopReroute();
   };
   const findRouteToMarker = (place: MapRoutePlace): void => {
@@ -257,11 +257,11 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
         locationControlsBottomInset={sheetHeight + getSpacing(3)}
         markerCardTopInset={insets.top + statusHeight + getSpacing(2)}
         markerCardBottomInset={sheetHeight + MARKER_CARD_GAP}
-        onMarkerCardHeightChange={markerCard.changeHeight}
+        onMarkerCardHeightChange={markerCard.saveHeight}
         onRouteToMarker={findRouteToMarker}
         focusedMarkerType={focusedMarkerType}
         isPositionAddressEnabled
-        onPositionAddress={changeAddress}
+        onPositionAddress={saveAddress}
         style={styles.map}
       />
       <SafeAreaView pointerEvents="box-none" style={styles.topSafe} edges={["top"]}>
@@ -320,7 +320,7 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
       <ShareSheet visible={shareSheet.isOpen} shareUrl={shareUrl} onSend={sendLink} onLater={shareSheet.close} />
       <Confirm112Modal
         visible={emergencyConfirm.isOpen} isSharing={isShareActive} address={address}
-        awayText={remainingDisplay.awayText} onCancel={emergencyConfirm.close} onCall={confirmCall112}
+        awayText={remainingDisplay.awayText} onCancel={emergencyConfirm.close} onCall={closeAndCall112}
       />
       <ConfirmSheet
         visible={farArrivalConfirm.isOpen}
@@ -351,7 +351,7 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
         primaryText={NavigationExitMessages.LEAVE}
         secondaryText={NavigationExitMessages.STAY}
         primaryVariant={ButtonVariant.DANGER}
-        onPrimary={confirmExit}
+        onPrimary={closeAndExit}
         onSecondary={exitConfirm.close}
         onDismiss={exitConfirm.close}
       />

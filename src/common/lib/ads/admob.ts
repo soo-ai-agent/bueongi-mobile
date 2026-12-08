@@ -26,7 +26,7 @@ function loadAdMob(): AdMobLoad {
   }
 }
 
-export function initializeAds(): void {
+export function startAds(): void {
   if (isInitialized) {
     return;
   }

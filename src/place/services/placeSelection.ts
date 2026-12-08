@@ -14,7 +14,7 @@ function getChosenOrigin(place: NativeDestination): RouteOrigin {
   return { source: OriginSource.CHOSEN, position: { lat: place.lat, lng: place.lng }, name: place.name };
 }
 
-export async function selectSearchedPlace(
+export async function pickSearchedPlace(
   place: NativeDestination,
   params: PlaceSearchParams,
   navigation: PlaceSelectionNavigation,
@@ -39,7 +39,7 @@ export async function selectSearchedPlace(
   }
 }
 
-export async function selectDestination(
+export async function saveDestination(
   place: NativeDestination, onSelected: (place: NativeDestination) => void
 ): Promise<void> {
   await setSelectedDestination(place);

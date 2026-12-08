@@ -12,7 +12,7 @@ import { useOffRouteReroute } from "../../../src/route/hooks/useOffRouteReroute"
 import type { OffRouteReroute } from "../../../src/route/hooks/useOffRouteReroute";
 import { useRouteProgress } from "../../../src/route/hooks/useRouteProgress";
 import type { RouteProgress } from "../../../src/route/hooks/useRouteProgress";
-import { searchSafeRoutes } from "../../../src/route/services/safeRoutes";
+import { findSafeRoutes } from "../../../src/route/services/safeRoutes";
 
 jest.mock("../../../src/common/lib/locationCache");
 jest.mock("../../../src/common/lib/locationMeasure");
@@ -56,7 +56,7 @@ function Host(): null {
   const { routeOption, routeOrigin, pathProgressIndex, countdownMinutes }: NavigationRoute = navigationRoute;
   const { rerouteIfOffRoute }: OffRouteReroute = useOffRouteReroute({
     destination: DESTINATION, routePath: routeOption.path, currentType: routeOption.type,
-    onRerouteStarted: navigationRoute.startReroute, onRerouted: navigationRoute.applyReroute,
+    onRerouteStarted: navigationRoute.startReroute, onRerouted: navigationRoute.moveToNewRoute,
     onRerouteFailed: navigationRoute.failReroute,
     onBackOnRoute: navigationRoute.clearRerouteFailure,
   });
@@ -87,7 +87,7 @@ describe("길 안내 진행", () => {
       locationHandler = handler;
       return (): void => {};
     });
-    jest.mocked(searchSafeRoutes).mockResolvedValue([]);
+    jest.mocked(findSafeRoutes).mockResolvedValue([]);
     act(() => {
       tree = create(<Host />);
     });
@@ -106,7 +106,7 @@ describe("길 안내 진행", () => {
       moveTo(northOfStart(meters));
     }
 
-    expect(searchSafeRoutes).not.toHaveBeenCalled();
+    expect(findSafeRoutes).not.toHaveBeenCalled();
     expect(navigationRoute.hasRerouteFailed).toBe(false);
   });
 
@@ -115,13 +115,13 @@ describe("길 안내 진행", () => {
       moveTo(northOfStart(meters));
     }
     moveTo(northOfStart(400, 100));
-    expect(searchSafeRoutes).not.toHaveBeenCalled();
+    expect(findSafeRoutes).not.toHaveBeenCalled();
 
     await act(async () => {
       locationHandler.onFix(northOfStart(405, 100), GPS_INFO);
     });
 
-    expect(searchSafeRoutes).toHaveBeenCalledTimes(1);
+    expect(findSafeRoutes).toHaveBeenCalledTimes(1);
   });
 
   it("걸어온 만큼 걸은 거리가 늘어난다", () => {
@@ -146,7 +146,7 @@ describe("길 안내 진행", () => {
 
   it("새 경로를 찾는 동안에는 재탐색 중이고, 새 경로를 받으면 끝난다", async () => {
     let finishSearch: (routes: RouteOption[]) => void = (): void => {};
-    jest.mocked(searchSafeRoutes).mockReturnValue(new Promise<RouteOption[]>((
+    jest.mocked(findSafeRoutes).mockReturnValue(new Promise<RouteOption[]>((
       resolve: (value: RouteOption[] | PromiseLike<RouteOption[]>) => void,
     ) => {
       finishSearch = resolve;

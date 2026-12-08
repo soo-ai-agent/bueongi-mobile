@@ -50,7 +50,7 @@ export function useShareSending(
     setIsSendingDelayed(false);
 
     let clearDelayedTimer: ShareTimer = { isSet: false };
-    const cancelDelayedClear = (): void => {
+    const stopDelayedClear = (): void => {
       if (clearDelayedTimer.isSet) {
         clearTimeout(clearDelayedTimer.id);
         clearDelayedTimer = { isSet: false };
@@ -62,16 +62,16 @@ export function useShareSending(
       getRemaining: () => remainingRef.current,
       ownerSecret: activeShare.ownerSecret,
       onExpired: () => {
-        cancelDelayedClear();
+        stopDelayedClear();
         onExpiredRef.current(activeShare);
       },
       onRejected: () => {
-        cancelDelayedClear();
+        stopDelayedClear();
         onRejectedRef.current();
       },
       onError: () => {
         setIsSendingDelayed(true);
-        cancelDelayedClear();
+        stopDelayedClear();
         const id: ReturnType<typeof setTimeout> = setTimeout(() => {
           setIsSendingDelayed(false);
         }, SENDING_DELAYED_CLEAR_MS);
@@ -80,7 +80,7 @@ export function useShareSending(
     });
 
     return () => {
-      cancelDelayedClear();
+      stopDelayedClear();
       handle.stop();
     };
   }, [link]);

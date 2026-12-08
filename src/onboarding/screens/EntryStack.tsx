@@ -21,8 +21,8 @@ interface Props extends EntryFlowStart {
 
 export function EntryStack({ children, ...start }: Props): ReactElement {
   const {
-    entryStep, canReturnToLocation, finishLocation, askLocationLater, goBackToLocation, finishConsent,
-    finishAdTracking
+    entryStep, canReturnToLocation, endLocation, askLocationLater, goBackToLocation, endConsent,
+    endAdTracking
   }: EntryFlow = useEntryFlow(start);
 
   const makeScreens = (step: Exclude<EntryStep, EntryStep.MAIN>): ReactElement => {
@@ -30,7 +30,7 @@ export function EntryStack({ children, ...start }: Props): ReactElement {
       case EntryStep.LOCATION_PERMISSION:
         return (
           <Stack.Screen name="LocationPermission">
-            {() => <PermissionScreen onDone={finishLocation} onLater={askLocationLater} />}
+            {() => <PermissionScreen onDone={endLocation} onLater={askLocationLater} />}
           </Stack.Screen>
         );
       case EntryStep.CONSENT:
@@ -41,7 +41,7 @@ export function EntryStack({ children, ...start }: Props): ReactElement {
                 <ConsentScreen
                   canGoBack={canReturnToLocation}
                   onBack={goBackToLocation}
-                  onAgree={finishConsent}
+                  onAgree={endConsent}
                   onViewTerms={() => screen.navigation.navigate("AppLegal")}
                 />
               )}
@@ -52,7 +52,7 @@ export function EntryStack({ children, ...start }: Props): ReactElement {
       case EntryStep.AD_TRACKING:
         return (
           <Stack.Screen name="AdTracking">
-            {() => <AdTrackingScreen onDone={finishAdTracking} />}
+            {() => <AdTrackingScreen onDone={endAdTracking} />}
           </Stack.Screen>
         );
       default: {

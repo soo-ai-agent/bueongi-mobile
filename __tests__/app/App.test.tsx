@@ -34,7 +34,7 @@ jest.mock("../../src/common/lib/location", () => ({
   hasLocationPermission: () => Promise.resolve(mockHasLocationPermission),
 }));
 jest.mock("../../src/common/lib/ads/admob", () => ({
-  initializeAds: () => undefined,
+  startAds: () => undefined,
 }));
 jest.mock("../../src/onboarding/api/onboardingStorage", () => ({
   hasSeenOnboarding: () => mockOnboardingRead,
@@ -68,7 +68,7 @@ jest.mock("../../src/onboarding/api/consentStorage", () => ({
 }));
 jest.mock("../../src/onboarding/services/adTracking", () => ({
   needsAdTrackingNotice: () => Promise.resolve(mockNeedsAdTracking),
-  syncAdPersonalization: () => Promise.resolve(),
+  checkAdPersonalization: () => Promise.resolve(),
 }));
 
 async function skipSplashMinimumDelay(): Promise<void> {

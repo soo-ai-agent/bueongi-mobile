@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { ShareLinkStatus } from "../enums/share";
-import { registerShareRoute, type ShareRouteRegistration } from "../services/shareRouteRegistration";
+import { sendShareRoute, type ShareRouteRegistration } from "../services/shareRouteRegistration";
 import type { ShareLinkState, ShareRoute } from "../types/share";
 
 /**
@@ -15,7 +15,7 @@ export function useRouteRegistration(link: ShareLinkState, route: ShareRoute): v
       return;
     }
 
-    const registration: ShareRouteRegistration = registerShareRoute(link.share, route);
+    const registration: ShareRouteRegistration = sendShareRoute(link.share, route);
     return () => {
       registration.stop();
     };

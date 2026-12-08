@@ -11,18 +11,18 @@ function isRetryPointless(error: unknown): boolean {
   return error instanceof ShareExpiredError || error instanceof ShareRejectedError;
 }
 
-export function registerShareRoute(share: CreateShareResponse, route: ShareRoute): ShareRouteRegistration {
+export function sendShareRoute(share: CreateShareResponse, route: ShareRoute): ShareRouteRegistration {
   let isStopped: boolean = false;
   let retryTimer: ShareTimer = { isSet: false };
 
-  const register = async (): Promise<void> => {
+  const sendRoute = async (): Promise<void> => {
     try {
       await saveShareRoute(share.token, share.ownerSecret, route);
     } catch (error) {
       if (isStopped || isRetryPointless(error)) {
         return;
       }
-      const id: ReturnType<typeof setTimeout> = setTimeout(() => void register(), SHARE_ROUTE_RETRY_MS);
+      const id: ReturnType<typeof setTimeout> = setTimeout(() => void sendRoute(), SHARE_ROUTE_RETRY_MS);
       retryTimer = { isSet: true, id };
     }
   };
@@ -35,7 +35,7 @@ export function registerShareRoute(share: CreateShareResponse, route: ShareRoute
     }
   };
 
-  void register();
+  void sendRoute();
 
   return { stop };
 }

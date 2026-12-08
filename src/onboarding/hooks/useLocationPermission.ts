@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { AppState, type AppStateStatus, type NativeEventSubscription } from "react-native";
 import { LocationPermissionStatus } from "../enums/locationPermission";
 import {
-  getPermissionView, openLocationSettings, readPermissionStatus, requestLocationPermission
+  getPermissionView, openLocationSettings, readPermissionStatus, askLocationPermission
 } from "../services/locationPermission";
 import type { LocationPermissionView } from "../services/locationPermission";
 
@@ -54,13 +54,13 @@ export function useLocationPermission(onDone: () => void): LocationPermission {
     };
   }, [onDone]);
 
-  const requestPermission = async (): Promise<void> => {
+  const askPermission = async (): Promise<void> => {
     if (isRequestingRef.current) {
       return;
     }
 
     isRequestingRef.current = true;
-    const next: LocationPermissionStatus = await requestLocationPermission();
+    const next: LocationPermissionStatus = await askLocationPermission();
     isRequestingRef.current = false;
     if (!isMountedRef.current) {
       return;
@@ -81,7 +81,7 @@ export function useLocationPermission(onDone: () => void): LocationPermission {
       openLocationSettings();
       return;
     }
-    await requestPermission();
+    await askPermission();
   };
 
   return { status, buttonLabel, isButtonDisabled, settingsHint, pressButton };

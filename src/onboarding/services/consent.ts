@@ -14,14 +14,14 @@ export function canAgreeConsent(checkedKeys: ConsentItemKey[]): boolean {
   });
 }
 
-export function toggleConsent(checkedKeys: ConsentItemKey[], key: ConsentItemKey): ConsentItemKey[] {
+export function switchConsent(checkedKeys: ConsentItemKey[], key: ConsentItemKey): ConsentItemKey[] {
   if (checkedKeys.includes(key)) {
     return checkedKeys.filter((checked: ConsentItemKey) => checked !== key);
   }
   return [...checkedKeys, key];
 }
 
-export function toggleAllConsent(checkedKeys: ConsentItemKey[]): ConsentItemKey[] {
+export function switchAllConsent(checkedKeys: ConsentItemKey[]): ConsentItemKey[] {
   if (isAllConsentChecked(checkedKeys)) {
     return [];
   }

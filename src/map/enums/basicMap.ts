@@ -5,13 +5,13 @@ import type { MapAlternativeRoute, MapOptions } from "../types/map";
 const NO_PATH: LatLng[] = [];
 const NO_ALTERNATIVE_ROUTES: MapAlternativeRoute[] = [];
 
-function ignoreMarkerCardHeight(): void {}
+function skipMarkerCardHeight(): void {}
 
-function ignoreRouteToMarker(): void {}
+function skipRouteToMarker(): void {}
 
-function ignoreCenterPick(): void {}
+function skipCenterPick(): void {}
 
-function ignorePositionAddress(): void {}
+function skipPositionAddress(): void {}
 
 export const BASIC_MAP: MapOptions = {
   path: NO_PATH,
@@ -26,13 +26,13 @@ export const BASIC_MAP: MapOptions = {
   markerCardBottomInset: 0,
   isMarkerCardDocked: false,
   fitPathBottomInset: 0,
-  onMarkerCardHeightChange: ignoreMarkerCardHeight,
-  onRouteToMarker: ignoreRouteToMarker,
+  onMarkerCardHeightChange: skipMarkerCardHeight,
+  onRouteToMarker: skipRouteToMarker,
   alternativeRoutes: NO_ALTERNATIVE_ROUTES,
   selectedRouteLabel: "",
   isCenterPickEnabled: false,
-  onCenterPick: ignoreCenterPick,
+  onCenterPick: skipCenterPick,
   isPositionAddressEnabled: false,
-  onPositionAddress: ignorePositionAddress,
+  onPositionAddress: skipPositionAddress,
   focusedMarkerType: NO_MARKER_FOCUS,
 };

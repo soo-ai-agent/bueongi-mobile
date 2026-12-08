@@ -9,7 +9,7 @@ const PLACE: NativeDestination = { name: "서울역", address: "서울 용산구
 const mockSelectSearchedPlace: jest.Mock<Promise<void>, []> = jest.fn(() => Promise.resolve());
 
 jest.mock("../../../src/place/services/placeSelection", () => ({
-  selectSearchedPlace: (): Promise<void> => mockSelectSearchedPlace(),
+  pickSearchedPlace: (): Promise<void> => mockSelectSearchedPlace(),
 }));
 
 const navigation: PlaceSelectionNavigation = {
@@ -29,10 +29,10 @@ describe("검색한 장소 고르기", () => {
     await act(async () => {
       renderers.push(create(<Host />));
     });
-    const selectPlace: SelectPlace = seen[seen.length - 1];
+    const pickPlace: SelectPlace = seen[seen.length - 1];
 
     await act(async () => {
-      await Promise.all([selectPlace(PLACE), selectPlace(PLACE)]);
+      await Promise.all([pickPlace(PLACE), pickPlace(PLACE)]);
     });
 
     expect(mockSelectSearchedPlace).toHaveBeenCalledTimes(1);

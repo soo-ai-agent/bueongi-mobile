@@ -74,7 +74,7 @@ screens -> components -> hooks -> services -> api -> lib -> types, enums
 import { useEntryFlow } from "../onboarding/hooks/useEntryFlow";
 
 export function Router(start: EntryFlowStart): ReactElement {
-  const { entryStep, finishConsent }: EntryFlow = useEntryFlow(start);
+  const { entryStep, endConsent }: EntryFlow = useEntryFlow(start);
   // entryStep 에 따라 온보딩 화면이나 본 화면을 등록한다
 }
 ```

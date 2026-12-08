@@ -33,11 +33,11 @@ function getBarButtonStyle({ pressed }: PressableStateCallbackType): StyleProp<V
 export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
   const goBack = (): void => navigation.goBack();
   const { placeholder, initialKeyword }: PlaceSearchModeView = getPlaceSearchModeView(route.params);
-  const { keyword, trimmedKeyword, canClearKeyword, changeKeyword, clearKeyword }: PlaceKeyword =
+  const { keyword, trimmedKeyword, canClearKeyword, saveKeyword, clearKeyword }: PlaceKeyword =
     usePlaceKeyword(initialKeyword);
-  const { results, searchStatus, retry, searchNow }: PlaceSearch = usePlaceSearch(trimmedKeyword);
+  const { results, searchStatus, tryAgain, findNow }: PlaceSearch = usePlaceSearch(trimmedKeyword);
   const userLocation: UserLocation = useUserLocation();
-  const selectPlace: (place: NativeDestination) => Promise<void> = usePlaceSelection(route.params, {
+  const pickPlace: (place: NativeDestination) => Promise<void> = usePlaceSelection(route.params, {
     goToRouteComparisonWithOrigin: (origin: RouteOrigin) =>
       navigation.navigate("RouteComparison", { origin }, { merge: true, pop: true }),
     goToRouteComparison: (destination: NativeDestination, origin: CarriedOrigin) =>
@@ -64,8 +64,8 @@ export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
           placeholder={placeholder}
           placeholderTextColor={colors.textDim}
           value={keyword}
-          onChangeText={changeKeyword}
-          onSubmitEditing={searchNow}
+          onChangeText={saveKeyword}
+          onSubmitEditing={findNow}
           returnKeyType="search"
           style={styles.searchInput}
         />
@@ -89,8 +89,8 @@ export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
           userLocation={userLocation}
           results={results}
           searchStatus={searchStatus}
-          onRetry={retry}
-          onSelect={selectPlace}
+          onRetry={tryAgain}
+          onSelect={pickPlace}
         />
       </ScrollView>
     </SafeAreaView>

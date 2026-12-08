@@ -1,7 +1,7 @@
 import * as Location from "expo-location";
 import type { LatLng } from "../types/types";
 import { stopIfNoLocationPermission, getCurrentOrigin, hasLocationPermission } from "./location";
-import { getRecentLocation, replaceTemporary, setTemporary, updateLocation } from "./locationCache";
+import { getRecentLocation, saveIfTemporary, setTemporary, saveLocation } from "./locationCache";
 import type { LastLocation } from "../types/location";
 
 const FRESH_AGE_MS: number = 30_000;
@@ -9,7 +9,7 @@ const WARM_UP_MAX_AGE_MS: number = 600_000;
 
 let isWarmedUp: boolean = false;
 
-function ignore(): void {}
+function doNothing(): void {}
 
 function makeLatLng(position: Location.LocationObject): LatLng {
   return { lat: position.coords.latitude, lng: position.coords.longitude };
@@ -22,7 +22,7 @@ export async function getFreshLocation(): Promise<LatLng> {
   }
 
   const location: LatLng = await getCurrentOrigin();
-  updateLocation(location);
+  saveLocation(location);
 
   return location;
 }
@@ -36,7 +36,7 @@ export async function loadCurrentLocation(): Promise<void> {
     });
 
     const location: LatLng = makeLatLng(position);
-    updateLocation(location);
+    saveLocation(location);
   } catch {
     return;
   }
@@ -63,12 +63,12 @@ export function loadFirstLocation(): void {
         setTemporary(location, position.timestamp);
       }
     })
-    .catch(ignore);
+    .catch(doNothing);
 
   void Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low })
     .then((position: Location.LocationObject) => {
       const location: LatLng = makeLatLng(position);
-      replaceTemporary(location, position.timestamp);
+      saveIfTemporary(location, position.timestamp);
     })
-    .catch(ignore);
+    .catch(doNothing);
 }

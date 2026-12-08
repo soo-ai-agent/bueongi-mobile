@@ -9,7 +9,7 @@ function getEmptyClientId(): string {
   return "";
 }
 
-function ignoreSaveFailure(): void {}
+function skipSaveFailure(): void {}
 
 async function readStoredClientId(): Promise<string> {
   const stored: string | null = await AsyncStorage.getItem(CLIENT_ID_KEY).catch(getEmptyClientId);
@@ -21,7 +21,7 @@ async function makeClientId(): Promise<string> {
   const randomPart: string = Math.random().toString(36).slice(2, 10);
   const created: string = `${timePart}-${randomPart}`;
 
-  await AsyncStorage.setItem(CLIENT_ID_KEY, created).catch(ignoreSaveFailure);
+  await AsyncStorage.setItem(CLIENT_ID_KEY, created).catch(skipSaveFailure);
   return created;
 }
 

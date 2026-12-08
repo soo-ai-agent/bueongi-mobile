@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { saveConsent } from "../api/consentStorage";
 import { ConsentItemKey } from "../enums/consent";
-import { syncAdPersonalization } from "../services/adTracking";
-import { canAgreeConsent, isAllConsentChecked, toggleAllConsent, toggleConsent } from "../services/consent";
+import { checkAdPersonalization } from "../services/adTracking";
+import { canAgreeConsent, isAllConsentChecked, switchAllConsent, switchConsent } from "../services/consent";
 
 export interface ConsentForm {
   checkedKeys: ConsentItemKey[];
   isAllChecked: boolean;
   canAgree: boolean;
-  toggle: (key: ConsentItemKey) => void;
-  toggleAll: () => void;
+  switchOne: (key: ConsentItemKey) => void;
+  switchAll: () => void;
   agree: () => Promise<void>;
 }
 
@@ -23,13 +23,13 @@ export function useConsentForm(onAgree: () => void): ConsentForm {
   const [checkedKeys, setCheckedKeys] = useState<ConsentItemKey[]>([]);
   const canAgree: boolean = canAgreeConsent(checkedKeys);
 
-  const toggle = (key: ConsentItemKey): void => {
-    const toggled: ConsentItemKey[] = toggleConsent(checkedKeys, key);
+  const switchOne = (key: ConsentItemKey): void => {
+    const toggled: ConsentItemKey[] = switchConsent(checkedKeys, key);
     setCheckedKeys(toggled);
   };
 
-  const toggleAll = (): void => {
-    const toggled: ConsentItemKey[] = toggleAllConsent(checkedKeys);
+  const switchAll = (): void => {
+    const toggled: ConsentItemKey[] = switchAllConsent(checkedKeys);
     setCheckedKeys(toggled);
   };
 
@@ -40,9 +40,9 @@ export function useConsentForm(onAgree: () => void): ConsentForm {
 
     const isAdsAgreed: boolean = checkedKeys.includes(ConsentItemKey.ADS);
     await saveConsent(isAdsAgreed);
-    await syncAdPersonalization();
+    await checkAdPersonalization();
     onAgree();
   };
 
-  return { checkedKeys, isAllChecked: isAllConsentChecked(checkedKeys), canAgree, toggle, toggleAll, agree };
+  return { checkedKeys, isAllChecked: isAllConsentChecked(checkedKeys), canAgree, switchOne, switchAll, agree };
 }

@@ -5,7 +5,7 @@ import { OnboardingStatus } from "../enums/onboardingStatus";
 
 export interface OnboardingStatusState {
   onboardingStatus: OnboardingStatus;
-  finishOnboarding: () => void;
+  endOnboarding: () => void;
 }
 
 function getOnboardingStatus(hasSeen: boolean): OnboardingStatus {
@@ -30,9 +30,9 @@ export function useOnboardingStatus(): OnboardingStatusState {
     });
   }, []);
 
-  const finishOnboarding = (): void => {
+  const endOnboarding = (): void => {
     setOnboardingStatus(OnboardingStatus.SEEN);
   };
 
-  return { onboardingStatus, finishOnboarding };
+  return { onboardingStatus, endOnboarding };
 }

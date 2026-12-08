@@ -39,7 +39,7 @@ interface Props {
 }
 
 export function ConsentScreen({ canGoBack, onBack, onAgree, onViewTerms }: Props): ReactElement {
-  const { checkedKeys, isAllChecked, canAgree, toggle, toggleAll, agree }: ConsentForm = useConsentForm(onAgree);
+  const { checkedKeys, isAllChecked, canAgree, switchOne, switchAll, agree }: ConsentForm = useConsentForm(onAgree);
   const backButton: ReactElement = getBackButton(canGoBack, onBack);
 
   return (
@@ -53,7 +53,7 @@ export function ConsentScreen({ canGoBack, onBack, onAgree, onViewTerms }: Props
         </View>
 
         <Pressable
-          onPress={toggleAll}
+          onPress={switchAll}
           accessibilityRole="checkbox"
           accessibilityState={{ checked: isAllChecked }}
           accessibilityLabel={ConsentLabel.ALL}
@@ -72,7 +72,7 @@ export function ConsentScreen({ canGoBack, onBack, onAgree, onViewTerms }: Props
               key={item.key}
               item={item}
               isChecked={checkedKeys.includes(item.key)}
-              onToggle={toggle}
+              onToggle={switchOne}
               onView={onViewTerms}
             />
           ))}

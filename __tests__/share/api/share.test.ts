@@ -2,8 +2,8 @@ import { AxiosError } from "axios";
 import type { AxiosAdapter, AxiosRequestConfig, AxiosResponse, InternalAxiosRequestConfig } from "axios";
 import { ApiError, httpClient } from "../../../src/common/api/httpClient";
 import {
-  createShare, endShare, getShareWatching, saveShareRoute, ShareExpiredError, ShareRejectedError,
-  updateShareLocation
+  makeShare, endShare, getShareWatching, saveShareRoute, ShareExpiredError, ShareRejectedError,
+  sendShareLocation
 } from "../../../src/share/api/share";
 import type { CreateShareResponse, ShareRoute } from "../../../src/share/types/share";
 import { MapMarkerType } from "../../../src/common/enums/map";
@@ -44,7 +44,7 @@ describe("공유 세션 API", () => {
     answerWithoutNetwork(200, {
       token: "t1", owner_secret: "s1", share_url: "https://x/share/t1", expires_at: "2026-08-17T12:00:00Z"
     });
-    const created: CreateShareResponse = await createShare(EXPIRES_IN_HOURS, 1800);
+    const created: CreateShareResponse = await makeShare(EXPIRES_IN_HOURS, 1800);
     expect(created).toEqual({
       token: "t1", ownerSecret: "s1", shareUrl: "https://x/share/t1", expiresAt: "2026-08-17T12:00:00Z"
     });
@@ -52,50 +52,50 @@ describe("공유 세션 API", () => {
 
   it("생성 요청은 만료 시간과 예상 도착 시간을 서버 이름으로 보낸다", async () => {
     answerWithoutNetwork(200);
-    await createShare(EXPIRES_IN_HOURS, 1800);
+    await makeShare(EXPIRES_IN_HOURS, 1800);
     expect(sent[0].body).toEqual({ expires_in_hours: 1, eta_seconds: 1800 });
   });
 
   it("예상 도착 시간이 없으면 그 키를 아예 보내지 않는다", async () => {
     answerWithoutNetwork(200);
-    await createShare(EXPIRES_IN_HOURS, 0);
+    await makeShare(EXPIRES_IN_HOURS, 0);
     expect(sent[0].body).toEqual({ expires_in_hours: 1 });
   });
 
   it("위치 갱신 404 는 만료로 읽는다 — 백그라운드 작업이 이걸 보고 공유를 정리한다", async () => {
     answerWithoutNetwork(404);
     await expect(
-      updateShareLocation("t1", { lat: 37.5, lng: 127.03 }, "s1"),
+      sendShareLocation("t1", { lat: 37.5, lng: 127.03 }, "s1"),
     ).rejects.toBeInstanceOf(ShareExpiredError);
   });
 
   it("위치 갱신 403 은 거절로 읽는다 — 다시 보내도 같은 답이라 재연결로 보이면 안 된다", async () => {
     answerWithoutNetwork(403);
     await expect(
-      updateShareLocation("t1", { lat: 37.5, lng: 127.03 }, "s1"),
+      sendShareLocation("t1", { lat: 37.5, lng: 127.03 }, "s1"),
     ).rejects.toBeInstanceOf(ShareRejectedError);
   });
 
   it("위치 갱신 5xx 와 429 는 거절이 아니다 — 잠시 뒤 다시 보내면 된다", async () => {
     answerWithoutNetwork(503);
     await expect(
-      updateShareLocation("t1", { lat: 37.5, lng: 127.03 }, "s1"),
+      sendShareLocation("t1", { lat: 37.5, lng: 127.03 }, "s1"),
     ).rejects.not.toBeInstanceOf(ShareRejectedError);
     answerWithoutNetwork(429);
     await expect(
-      updateShareLocation("t1", { lat: 37.5, lng: 127.03 }, "s1"),
+      sendShareLocation("t1", { lat: 37.5, lng: 127.03 }, "s1"),
     ).rejects.not.toBeInstanceOf(ShareRejectedError);
   });
 
   it("잔여 거리·시간이 없으면 그 키를 아예 보내지 않는다(백그라운드 전송 계약)", async () => {
     answerWithoutNetwork(200);
-    await updateShareLocation("t1", { lat: 37.5, lng: 127.03 }, "s1");
+    await sendShareLocation("t1", { lat: 37.5, lng: 127.03 }, "s1");
     expect(sent[0].body).toEqual({ lat: 37.5, lng: 127.03, owner_secret: "s1" });
   });
 
   it("잔여 값을 주면 함께 보낸다", async () => {
     answerWithoutNetwork(200);
-    await updateShareLocation("t1", { lat: 37.5, lng: 127.03 }, "s1", {
+    await sendShareLocation("t1", { lat: 37.5, lng: 127.03 }, "s1", {
       remainingMeters: 800, remainingSeconds: 700
     });
     expect(sent[0].body).toEqual({
@@ -105,7 +105,7 @@ describe("공유 세션 API", () => {
 
   it("좌표가 범위를 벗어나면 요청조차 보내지 않는다", async () => {
     answerWithoutNetwork(200);
-    await expect(updateShareLocation("t1", { lat: 91, lng: 127.03 }, "s1")).rejects.toThrow();
+    await expect(sendShareLocation("t1", { lat: 91, lng: 127.03 }, "s1")).rejects.toThrow();
     expect(sent).toHaveLength(0);
   });
 

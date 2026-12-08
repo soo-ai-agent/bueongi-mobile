@@ -53,7 +53,7 @@ export function useNativeAd(): NativeAdState {
     }
     const { admob, adUnitId }: { admob: AdMobModule; adUnitId: string } = source;
     let isCancelled: boolean = false;
-    let destroyAd: () => void = (): void => {};
+    let removeAd: () => void = (): void => {};
 
     const options: RequestOptions = getAdRequestOptions();
     admob.NativeAd.createForAdRequest(adUnitId, options)
@@ -62,7 +62,7 @@ export function useNativeAd(): NativeAdState {
           nativeAd.destroy();
           return;
         }
-        destroyAd = (): void => nativeAd.destroy();
+        removeAd = (): void => nativeAd.destroy();
         setAd({ status: NativeAdStatus.LOADED, nativeAd, admob });
       })
       .catch(() => {
@@ -73,7 +73,7 @@ export function useNativeAd(): NativeAdState {
 
     return () => {
       isCancelled = true;
-      destroyAd();
+      removeAd();
     };
   }, [source]);
 

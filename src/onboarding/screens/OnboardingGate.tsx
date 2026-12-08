@@ -17,7 +17,7 @@ interface Props {
 }
 
 export function OnboardingGate({ isStartupDone, shouldAskLocation, fallback, children }: Props): ReactElement {
-  const { onboardingStatus, finishOnboarding }: OnboardingStatusState = useOnboardingStatus();
+  const { onboardingStatus, endOnboarding }: OnboardingStatusState = useOnboardingStatus();
   const consentStatus: ConsentStatus = useConsentStatus();
   const adTrackingStatus: AdTrackingStatus = useAdTrackingStatus();
   useAdPersonalization();
@@ -32,7 +32,7 @@ export function OnboardingGate({ isStartupDone, shouldAskLocation, fallback, chi
     case OnboardingStatus.CHECKING:
       return fallback;
     case OnboardingStatus.NOT_SEEN:
-      return <OnboardingScreen onComplete={finishOnboarding} />;
+      return <OnboardingScreen onComplete={endOnboarding} />;
     case OnboardingStatus.SEEN:
       return (
         <EntryStack

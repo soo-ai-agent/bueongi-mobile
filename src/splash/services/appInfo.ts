@@ -1,4 +1,4 @@
-import { requestAppInfo } from "../api/appInfo";
+import { loadAppInfo } from "../api/appInfo";
 import { AppInfoStatus, AppUpdateRequirement } from "../enums/appInfo";
 import { APP_VERSION, isVersionBefore } from "../lib/appVersion";
 import type { AppInfoResult, AppInfoValues } from "../types/appInfo";
@@ -15,7 +15,7 @@ export function getAppInfoValues(appInfo: AppInfoResult): AppInfoValues {
 
 export async function getAppInfo(): Promise<AppInfoResult> {
   try {
-    const dto: AppInfoResponseDto = await requestAppInfo();
+    const dto: AppInfoResponseDto = await loadAppInfo();
     return {
       status: AppInfoStatus.SUCCESS,
       updateRequirement: getUpdateRequirement(dto),

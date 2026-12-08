@@ -23,7 +23,7 @@ let mockNavigation: OriginNavigation = { goToRouteComparisonWithOrigin: () => {}
 const mockWaiting: UserLocationStatus.WAITING = UserLocationStatus.WAITING;
 const mockSearchNow: jest.Mock<void, []> = jest.fn();
 const mockPlaceSearch: PlaceSearch = {
-  results: [], searchStatus: PlaceSearchStatus.KEYWORD_TOO_SHORT, retry: () => {}, searchNow: mockSearchNow
+  results: [], searchStatus: PlaceSearchStatus.KEYWORD_TOO_SHORT, tryAgain: () => {}, findNow: mockSearchNow
 };
 
 jest.mock("../../../src/place/hooks/usePlaceSelection", () => ({

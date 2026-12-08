@@ -9,7 +9,7 @@ import { useSafeRoutes } from "../../../src/route/hooks/useSafeRoutes";
 import type { SafeRoutes } from "../../../src/route/hooks/useSafeRoutes";
 import { RouteSearchBasis, RouteSearchMessages } from "../../../src/route/enums/routeSearch";
 import type { RouteSearchRequest } from "../../../src/route/types/routeComparison";
-import { searchSafeRoutes } from "../../../src/route/services/safeRoutes";
+import { findSafeRoutes } from "../../../src/route/services/safeRoutes";
 
 jest.mock("../../../src/route/services/safeRoutes");
 
@@ -70,22 +70,22 @@ describe("안심 경로 조회 상태", () => {
   });
 
   it("조회에 실패한 뒤 큰길 기준으로 다시 찾는 동안에도 불러오는 중으로 표시한다", async () => {
-    jest.mocked(searchSafeRoutes).mockRejectedValueOnce(new Error("network"));
+    jest.mocked(findSafeRoutes).mockRejectedValueOnce(new Error("network"));
     act(() => {
       tree = create(<HostWithQueryClient searchRequest={SAFE_REQUEST} />);
     });
     await waitForFetchToFinish();
     expect(safeRoutes.isRoutesLoading).toBe(false);
     expect(safeRoutes.routesError).toBe(RouteSearchMessages.LOAD_FAILED);
-    expect(jest.mocked(searchSafeRoutes).mock.calls[0][2].isSafeFirst).toBe(true);
+    expect(jest.mocked(findSafeRoutes).mock.calls[0][2].isSafeFirst).toBe(true);
 
-    jest.mocked(searchSafeRoutes).mockReturnValue(new Promise<RouteOption[]>((): void => {}));
+    jest.mocked(findSafeRoutes).mockReturnValue(new Promise<RouteOption[]>((): void => {}));
     act(() => {
       tree?.update(<HostWithQueryClient searchRequest={MAIN_ROAD_REQUEST} />);
     });
     await flushQueryNotifications();
 
     expect(safeRoutes.isRoutesLoading).toBe(true);
-    expect(jest.mocked(searchSafeRoutes).mock.calls[1][2].isSafeFirst).toBe(false);
+    expect(jest.mocked(findSafeRoutes).mock.calls[1][2].isSafeFirst).toBe(false);
   });
 });

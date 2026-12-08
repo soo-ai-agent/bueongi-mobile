@@ -11,7 +11,7 @@ import type { OriginState } from "../types/origin";
 
 export interface OriginRequest {
   originState: OriginState;
-  requestOrigin: () => Promise<void>;
+  loadOrigin: () => Promise<void>;
 }
 
 function getOriginFailureMessage(error: unknown): string {
@@ -34,7 +34,7 @@ export function useOriginRequest(carriedOrigin: CarriedOrigin): OriginRequest {
     [carriedOrigin, gpsState],
   );
 
-  const requestOrigin: () => Promise<void> = useCallback(async (): Promise<void> => {
+  const loadOrigin: () => Promise<void> = useCallback(async (): Promise<void> => {
     setGpsState({ status: OriginStatus.LOCATING });
     try {
       const position: LatLng = await getFreshLocation();
@@ -52,8 +52,8 @@ export function useOriginRequest(carriedOrigin: CarriedOrigin): OriginRequest {
       return;
     }
     hasRequestedOriginRef.current = true;
-    void requestOrigin();
-  }, [isOriginReady, requestOrigin]);
+    void loadOrigin();
+  }, [isOriginReady, loadOrigin]);
 
-  return { originState, requestOrigin };
+  return { originState, loadOrigin };
 }

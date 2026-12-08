@@ -10,7 +10,7 @@ export class PlaceSearchUnavailableError extends Error {
   }
 }
 
-export async function searchPlaces(keyword: string, signal: AbortSignal): Promise<PlaceResponseDto[]> {
+export async function findPlaces(keyword: string, signal: AbortSignal): Promise<PlaceResponseDto[]> {
   try {
     return await api.get<PlaceResponseDto[]>("/api/places/search", { params: { keyword }, signal });
   } catch (error) {

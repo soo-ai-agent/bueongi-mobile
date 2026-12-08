@@ -38,7 +38,7 @@ description: >-
   타입을 넘긴다. 응답을 `as` 로 단언하지 않는다.
 
 ```ts
-export function requestAppInfo(): Promise<ServerInfo> {
+export function loadAppInfo(): Promise<ServerInfo> {
   return api.get<ServerInfo>("/api/app-info");
 }
 ```
@@ -62,7 +62,7 @@ export function requestAppInfo(): Promise<ServerInfo> {
 ```ts
 export async function getAppInfo(): Promise<AppInfoResult> {
   try {
-    const data = await requestAppInfo();
+    const data = await loadAppInfo();
     return {
       status: AppInfoStatus.SUCCESS,
       serverVersion: data.serverVersion ?? "",
@@ -86,7 +86,7 @@ export async function getAppInfo(): Promise<AppInfoResult> {
 
 ```ts
 try {
-  await updateShareLocation(token, location);
+  await sendShareLocation(token, location);
 } catch (error) {
   if (error instanceof ShareExpiredError) {
     stopSharing();
@@ -118,7 +118,7 @@ try {
 ```ts
 const { data, isError, error }: UseQueryResult<NativeDestination[], Error> = useQuery({
   queryKey: ["places", keyword],
-  queryFn: () => searchPlaces(keyword),
+  queryFn: () => findPlaces(keyword),
 });
 const places: NativeDestination[] = data ?? [];
 const isUnavailable: boolean = isError && error instanceof PlaceSearchUnavailableError;
@@ -135,5 +135,5 @@ const isUnavailable: boolean = isError && error instanceof PlaceSearchUnavailabl
 jest.mock("../../../src/splash/api/appInfo");
 
 const serverInfo: ServerInfo = { serverVersion: "1.2.0" };
-jest.mocked(requestAppInfo).mockResolvedValue(serverInfo);
+jest.mocked(loadAppInfo).mockResolvedValue(serverInfo);
 ```

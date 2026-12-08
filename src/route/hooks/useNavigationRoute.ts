@@ -15,7 +15,7 @@ export interface NavigationRoute {
   countdownMinutes: number;
   startedAtMs: number;
   isRerouting: boolean;
-  applyReroute: (next: RouteOption, current: LatLng) => void;
+  moveToNewRoute: (next: RouteOption, current: LatLng) => void;
   startReroute: () => void;
   stopReroute: () => void;
   failReroute: () => void;
@@ -53,7 +53,7 @@ export function useNavigationRoute(initialRoute: RouteOption, origin: LatLng): N
     return () => clearInterval(timer);
   }, [hasSteps]);
 
-  const applyReroute = (next: RouteOption, current: LatLng): void => {
+  const moveToNewRoute = (next: RouteOption, current: LatLng): void => {
     setHasRerouteFailed(false);
     setIsRerouting(false);
 
@@ -100,7 +100,7 @@ export function useNavigationRoute(initialRoute: RouteOption, origin: LatLng): N
     countdownMinutes,
     startedAtMs,
     isRerouting,
-    applyReroute,
+    moveToNewRoute,
     startReroute,
     stopReroute,
     failReroute,

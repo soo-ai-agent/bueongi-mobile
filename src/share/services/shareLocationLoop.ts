@@ -1,5 +1,5 @@
 import type { LatLng } from "../../common/types/types";
-import { SHARE_LOCATION_INTERVAL_MS, ShareExpiredError, ShareRejectedError, updateShareLocation } from "../api/share";
+import { SHARE_LOCATION_INTERVAL_MS, ShareExpiredError, ShareRejectedError, sendShareLocation } from "../api/share";
 import type { ShareRemaining, ShareTimer } from "../types/share";
 
 export interface ShareLocationLoopOptions {
@@ -35,7 +35,7 @@ export function startShareLocationLoop(token: string, options: ShareLocationLoop
     try {
       const location: LatLng = options.getLocation();
       const remaining: ShareRemaining = options.getRemaining();
-      await updateShareLocation(token, location, options.ownerSecret, remaining);
+      await sendShareLocation(token, location, options.ownerSecret, remaining);
     } catch (error) {
       if (isStopped) {
         return;

@@ -8,7 +8,7 @@ import { getOriginErrorMessage } from "../lib/location";
 import { pickIsMoving } from "../lib/motion";
 import { getLastLocation } from "../lib/locationCache";
 import type { LastLocation, LocationInfo } from "../types/location";
-import { retryWatchLocation, watchLocation } from "../lib/locationWatch";
+import { watchLocationAgain, watchLocation } from "../lib/locationWatch";
 
 function getLastUserLocation(): UserLocation {
   const last: LastLocation = getLastLocation();
@@ -52,7 +52,7 @@ export function useUserLocation(): UserLocation {
 
     const subscription: NativeEventSubscription = AppState.addEventListener("change", (state: AppStateStatus) => {
       if (state === "active") {
-        retryWatchLocation();
+        watchLocationAgain();
       }
     });
 

@@ -9,7 +9,7 @@ import type { PreviewRoute } from "../types/routeComparison";
 
 export interface RoutePreview {
   previewRoute: PreviewRoute;
-  selectPreviewType: (routeType: RouteType) => void;
+  pickPreviewType: (routeType: RouteType) => void;
   previewPath: LatLng[];
   mapCenter: LatLng;
   mapMarkers: MapMarker[];
@@ -54,5 +54,5 @@ export function useRoutePreview(
   const previewPath: LatLng[] = getPreviewPath(previewRoute);
   const mapCenter: LatLng = pickComparisonMapCenter(originState, userLocation, destination);
 
-  return { previewRoute, selectPreviewType: setPreviewType, previewPath, mapCenter, mapMarkers };
+  return { previewRoute, pickPreviewType: setPreviewType, previewPath, mapCenter, mapMarkers };
 }

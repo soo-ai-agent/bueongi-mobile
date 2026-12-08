@@ -1,5 +1,5 @@
 import { useRef, type RefObject } from "react";
-import { requestAdTracking } from "../services/adTracking";
+import { askAdTracking } from "../services/adTracking";
 
 export interface AdTrackingRequest {
   askTracking: () => Promise<void>;
@@ -20,7 +20,7 @@ export function useAdTrackingRequest(onDone: () => void): AdTrackingRequest {
     }
 
     isAskingRef.current = true;
-    await requestAdTracking();
+    await askAdTracking();
     onDone();
   };
 

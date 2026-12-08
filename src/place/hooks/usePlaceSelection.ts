@@ -2,7 +2,7 @@ import { useRef } from "react";
 import type { RefObject } from "react";
 import type { NativeDestination } from "../../common/types/types";
 import type { PlaceSearchParams } from "../../common/types/navigationTypes";
-import { selectSearchedPlace, type PlaceSelectionNavigation } from "../services/placeSelection";
+import { pickSearchedPlace, type PlaceSelectionNavigation } from "../services/placeSelection";
 
 /**
  * 검색 결과에서 장소를 고르면 한 번만 처리합니다.
@@ -24,7 +24,7 @@ export function usePlaceSelection(
 
     isSelectingRef.current = true;
     try {
-      await selectSearchedPlace(place, params, navigation);
+      await pickSearchedPlace(place, params, navigation);
     } finally {
       isSelectingRef.current = false;
     }

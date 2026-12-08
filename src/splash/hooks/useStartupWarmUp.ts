@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { initializeAds } from "../../common/lib/ads/admob";
+import { startAds } from "../../common/lib/ads/admob";
 import { loadFirstLocationIfAllowed } from "../../common/lib/locationMeasure";
 
 /**
@@ -8,6 +8,6 @@ import { loadFirstLocationIfAllowed } from "../../common/lib/locationMeasure";
 export function useStartupWarmUp(): void {
   useEffect(() => {
     loadFirstLocationIfAllowed();
-    initializeAds();
+    startAds();
   }, []);
 }

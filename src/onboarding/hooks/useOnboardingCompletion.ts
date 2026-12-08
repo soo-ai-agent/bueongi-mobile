@@ -1,7 +1,7 @@
 import { markOnboardingSeen } from "../api/onboardingStorage";
 
 export interface OnboardingCompletion {
-  saveAndFinishOnboarding: () => Promise<void>;
+  saveAndEndOnboarding: () => Promise<void>;
 }
 
 /**
@@ -11,10 +11,10 @@ export interface OnboardingCompletion {
  * @returns 온보딩 완료 함수
  */
 export function useOnboardingCompletion(onComplete: () => void): OnboardingCompletion {
-  const saveAndFinishOnboarding = async (): Promise<void> => {
+  const saveAndEndOnboarding = async (): Promise<void> => {
     await markOnboardingSeen();
     onComplete();
   };
 
-  return { saveAndFinishOnboarding };
+  return { saveAndEndOnboarding };
 }

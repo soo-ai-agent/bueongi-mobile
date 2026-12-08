@@ -46,17 +46,17 @@ async function canPersonalizeAds(): Promise<boolean> {
   return isAllowed;
 }
 
-export async function syncAdPersonalization(): Promise<void> {
+export async function checkAdPersonalization(): Promise<void> {
   const canPersonalize: boolean = await canPersonalizeAds();
   setAdPersonalization(canPersonalize);
 }
 
-export async function requestAdTracking(): Promise<void> {
+export async function askAdTracking(): Promise<void> {
   try {
     await requestTrackingPermissionsAsync();
   } catch {
     return;
   }
 
-  await syncAdPersonalization();
+  await checkAdPersonalization();
 }

@@ -35,7 +35,7 @@ jest.mock("../../../src/share/api/share", () => {
     jest.requireActual<typeof import("../../../src/share/api/share")>("../../../src/share/api/share");
   return {
     ...actual,
-    createShare: async (): Promise<CreateShareResponse> => {
+    makeShare: async (): Promise<CreateShareResponse> => {
       mockCreateCalls += 1;
       const created: CreateShareResponse = {
         token: `t${mockCreateCalls}`, ownerSecret: "s", shareUrl: `https://x/share/t${mockCreateCalls}`,

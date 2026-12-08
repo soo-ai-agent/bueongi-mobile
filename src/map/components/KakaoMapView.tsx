@@ -60,7 +60,7 @@ export function KakaoMapView({
   style,
 }: Props): ReactElement {
   const webViewRef: RefObject<WebView | null> = useRef<WebView>(null);
-  const { isKeyMissing, html, payload, handleWebViewLoadEnd }: MapRenderSync = useMapRenderSync(webViewRef, {
+  const { isKeyMissing, html, payload, sendAfterLoad }: MapRenderSync = useMapRenderSync(webViewRef, {
     center,
     level,
     markers,
@@ -79,7 +79,7 @@ export function KakaoMapView({
     isPositionAddressEnabled,
     focusedMarkerType,
   });
-  const { isHeadingEnabled, toggleHeading }: MapRotation = useMapRotation(webViewRef, deviceDirection);
+  const { isHeadingEnabled, switchHeading }: MapRotation = useMapRotation(webViewRef, deviceDirection);
   const { zoomIn, zoomOut, moveToCurrentLocation, canMoveToCurrentLocation }: MapCommands =
     useMapCommands(webViewRef, markers);
   const handleWebViewMessage: (event: WebViewMessageEvent) => void =
@@ -103,7 +103,7 @@ export function KakaoMapView({
         source={{ html: html, baseUrl: WEB_APP_URL }}
         injectedJavaScriptBeforeContentLoaded={`window.__INITIAL__ = ${payload}; true;`}
         onMessage={handleWebViewMessage}
-        onLoadEnd={handleWebViewLoadEnd}
+        onLoadEnd={sendAfterLoad}
         javaScriptEnabled
         scrollEnabled={false}
         androidLayerType="hardware"
@@ -146,7 +146,7 @@ export function KakaoMapView({
               </MapControlButton>
               <MapControlButton
                 label={MapControlLabel.ROTATE_TO_HEADING}
-                onPress={toggleHeading}
+                onPress={switchHeading}
                 isActive={isHeadingEnabled}
               >
                 <View style={styles.needleWrap(deviceDirection)}>

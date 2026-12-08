@@ -4,7 +4,7 @@ import type { RouteSearchRequest } from "../types/routeComparison";
 
 export interface RouteSearchBasisControl {
   searchRequest: RouteSearchRequest;
-  searchByMainRoad: () => void;
+  findByMainRoad: () => void;
 }
 
 const FIRST_REQUEST: RouteSearchRequest = { basis: RouteSearchBasis.SAFE, attempt: 0 };
@@ -17,11 +17,11 @@ const FIRST_REQUEST: RouteSearchRequest = { basis: RouteSearchBasis.SAFE, attemp
 export function useRouteSearchBasis(): RouteSearchBasisControl {
   const [searchRequest, setSearchRequest] = useState<RouteSearchRequest>(FIRST_REQUEST);
 
-  const searchByMainRoad = (): void => {
+  const findByMainRoad = (): void => {
     setSearchRequest((previous: RouteSearchRequest): RouteSearchRequest => (
       { basis: RouteSearchBasis.MAIN_ROAD, attempt: previous.attempt + 1 }
     ));
   };
 
-  return { searchRequest, searchByMainRoad };
+  return { searchRequest, findByMainRoad };
 }

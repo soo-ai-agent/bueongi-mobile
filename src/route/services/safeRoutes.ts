@@ -1,4 +1,4 @@
-import { requestSafeRoutes } from "../api/routes";
+import { loadSafeRoutes } from "../api/routes";
 import type { LatLng, NativeDestination, RouteMarker, RouteOption } from "../../common/types/types";
 import type { RouteMarkerResponseDto, RouteRequestDto, SafeRouteResponseDto } from "../types/dto";
 import { SafetyPreference } from "../enums/routeSearch";
@@ -62,12 +62,12 @@ function makeRouteOption(dto: SafeRouteResponseDto): RouteOption {
   };
 }
 
-export async function searchSafeRoutes(
+export async function findSafeRoutes(
   origin: LatLng,
   destination: NativeDestination,
   options: SafeRouteSearchOptions,
 ): Promise<RouteOption[]> {
   const body: RouteRequestDto = makeRequestBody(origin, destination, options);
-  const dtos: SafeRouteResponseDto[] = await requestSafeRoutes(body, options.signal);
+  const dtos: SafeRouteResponseDto[] = await loadSafeRoutes(body, options.signal);
   return dtos.map(makeRouteOption);
 }

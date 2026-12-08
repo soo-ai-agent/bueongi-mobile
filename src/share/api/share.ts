@@ -117,7 +117,7 @@ function makeRouteBody(ownerSecret: string, route: ShareRoute): SaveShareRouteRe
   };
 }
 
-export async function createShare(expiresInHours: number, etaSeconds: number): Promise<CreateShareResponse> {
+export async function makeShare(expiresInHours: number, etaSeconds: number): Promise<CreateShareResponse> {
   const body: CreateShareRequestDto = { expires_in_hours: expiresInHours };
   const eta: number = Math.round(etaSeconds);
   if (eta > 0) {
@@ -128,7 +128,7 @@ export async function createShare(expiresInHours: number, etaSeconds: number): P
   return { token: dto.token, ownerSecret: dto.owner_secret, shareUrl: dto.share_url, expiresAt: dto.expires_at };
 }
 
-export async function updateShareLocation(
+export async function sendShareLocation(
   token: string,
   location: LatLng,
   ownerSecret: string,

@@ -85,7 +85,7 @@ export function HomeSetupScreen({ navigation, route }: Props): ReactElement {
   const center: LatLng = getHomeSetupCenter(selection, userLocation);
   const { pick, pickCenter }: HomeSetupPickState = useHomeSetupPick();
   const { address, addressHint, canSave }: HomeSetupView = getHomeSetupView(pick);
-  const { detail, changeDetail, save }: HomeSetupForm = useHomeSetupForm(pick, goBack);
+  const { detail, saveDetail, save }: HomeSetupForm = useHomeSetupForm(pick, goBack);
   const searchTextStyle: TextStyle = getSearchTextStyle(selection.isSelected);
   const keyboardBehavior: KeyboardBehavior = getKeyboardBehavior(Platform.OS);
 
@@ -147,7 +147,7 @@ export function HomeSetupScreen({ navigation, route }: Props): ReactElement {
             <Text style={styles.detailLabel}>{HomeSetupLabel.DETAIL}</Text>
             <TextInput
               value={detail}
-              onChangeText={changeDetail}
+              onChangeText={saveDetail}
               placeholder={HomeSetupLabel.DETAIL_PLACEHOLDER}
               placeholderTextColor={colors.textDim}
               accessibilityLabel={HomeSetupLabel.DETAIL}

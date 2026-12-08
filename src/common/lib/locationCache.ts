@@ -45,7 +45,7 @@ export function getRecentLocation(maxAgeMs: number): LastLocation {
   return lastLocation;
 }
 
-export function updateLocation(
+export function saveLocation(
   location: LatLng, reported: LocationInfo = NO_INFO, now: number = Date.now()
 ): void {
   const elapsedSeconds: number = (now - lastTime) / MS_PER_SECOND;
@@ -67,14 +67,14 @@ export function updateLocation(
 
 export function setTemporary(location: LatLng, timestamp: number): void {
   if (!lastLocation.isKnown) {
-    updateLocation(location, NO_INFO, timestamp);
+    saveLocation(location, NO_INFO, timestamp);
     isTemporary = true;
   }
 }
 
-export function replaceTemporary(location: LatLng, timestamp: number): void {
+export function saveIfTemporary(location: LatLng, timestamp: number): void {
   if (!lastLocation.isKnown || isTemporary) {
-    updateLocation(location, NO_INFO, timestamp);
+    saveLocation(location, NO_INFO, timestamp);
   }
 }
 

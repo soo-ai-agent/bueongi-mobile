@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { LocationObject } from "expo-location";
 import type { TaskManagerError, TaskManagerTaskExecutor } from "expo-task-manager";
-import { defineBackgroundTask } from "../../../src/share/api/backgroundShareLocation";
+import { addBackgroundTask } from "../../../src/share/api/backgroundShareLocation";
 import { ShareExpiredError, ShareRejectedError } from "../../../src/share/api/share";
 import { loadActiveShare, saveActiveShare } from "../../../src/share/api/shareStorage";
 import { ActiveShareStatus } from "../../../src/share/enums/share";
@@ -36,7 +36,7 @@ jest.mock("../../../src/share/api/share", () => {
     jest.requireActual<typeof import("../../../src/share/api/share")>("../../../src/share/api/share");
   return {
     ...actual,
-    updateShareLocation: (token: string): Promise<void> => {
+    sendShareLocation: (token: string): Promise<void> => {
       mockSentTokens.push(token);
       const failure: Error | undefined = mockSendFailures.shift();
       if (failure) {
@@ -83,7 +83,7 @@ beforeEach(async () => {
   mockIsTracking = true;
   mockSentTokens = [];
   mockSendFailures = [];
-  defineBackgroundTask();
+  addBackgroundTask();
 });
 
 afterEach(() => {

@@ -5,7 +5,7 @@ import { findClosestPoint } from "../lib/pathGeometry";
 import type { ClosestPointOnPath } from "../lib/pathGeometry";
 import { isOffRoute, pickRerouteRoute } from "../services/routeProgress";
 import type { RerouteRoute } from "../services/routeProgress";
-import { searchSafeRoutes } from "../services/safeRoutes";
+import { findSafeRoutes } from "../services/safeRoutes";
 import { RouteType } from "../../common/enums/route";
 import type { LocationInfo } from "../../common/types/location";
 
@@ -24,7 +24,7 @@ interface OffRouteRerouteParams {
 
 export interface OffRouteReroute {
   rerouteIfOffRoute: (current: LatLng, info: LocationInfo, pathProgressIndex: number) => void;
-  cancelReroute: () => void;
+  stopRerouteRequest: () => void;
 }
 
 /**
@@ -55,12 +55,12 @@ export function useOffRouteReroute(params: OffRouteRerouteParams): OffRouteRerou
     }
   };
 
-  const requestNewRoute = async (current: LatLng): Promise<void> => {
+  const findNewRoute = async (current: LatLng): Promise<void> => {
     const signal: AbortSignal = abortRef.current.signal;
     isRequestingRef.current = true;
     onRerouteStarted();
     try {
-      const routes: RouteOption[] = await searchSafeRoutes(current, destination, {
+      const routes: RouteOption[] = await findSafeRoutes(current, destination, {
         isSafeFirst: false,
         isReroute: true,
         signal,
@@ -82,7 +82,7 @@ export function useOffRouteReroute(params: OffRouteRerouteParams): OffRouteRerou
     }
   };
 
-  const cancelReroute = (): void => {
+  const stopRerouteRequest = (): void => {
     abortRef.current.abort();
     abortRef.current = new AbortController();
   };
@@ -118,8 +118,8 @@ export function useOffRouteReroute(params: OffRouteRerouteParams): OffRouteRerou
       return;
     }
 
-    void requestNewRoute(current);
+    void findNewRoute(current);
   };
 
-  return { rerouteIfOffRoute, cancelReroute };
+  return { rerouteIfOffRoute, stopRerouteRequest };
 }

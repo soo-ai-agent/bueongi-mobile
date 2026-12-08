@@ -4,7 +4,7 @@ import { UserLocationStatus } from "../../common/enums/location";
 import type { NativeDestination, UserLocation } from "../../common/types/types";
 import { getMetersBetween } from "../../common/utils/geo";
 import { makeDistanceText } from "../../route/services/routeProgress";
-import { searchPlaces } from "../api/places";
+import { findPlaces } from "../api/places";
 import { PlaceSearchLabel, PlaceSearchStatus } from "../enums/placeSearch";
 import { getPlaceKey } from "../../common/lib/placeKey";
 import type { PlaceResponseDto } from "../types/dto";
@@ -47,8 +47,8 @@ export function getPlaceSearchStatus(progress: PlaceSearchProgress): PlaceSearch
   return PlaceSearchStatus.NOT_FOUND;
 }
 
-export async function searchPlaceList(keyword: string, signal: AbortSignal): Promise<NativeDestination[]> {
-  const dtos: PlaceResponseDto[] = await searchPlaces(keyword, signal);
+export async function findPlaceList(keyword: string, signal: AbortSignal): Promise<NativeDestination[]> {
+  const dtos: PlaceResponseDto[] = await findPlaces(keyword, signal);
 
   const seen: Set<string> = new Set<string>();
   const places: NativeDestination[] = [];

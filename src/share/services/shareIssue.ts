@@ -1,4 +1,4 @@
-import { createShare } from "../api/share";
+import { makeShare } from "../api/share";
 import { clearActiveShare, loadActiveShare, saveActiveShare } from "../api/shareStorage";
 import { ActiveShareStatus, ShareIssueStatus } from "../enums/share";
 import { isShareExpired } from "../lib/shareExpiry";
@@ -23,7 +23,7 @@ async function makeAndSaveShare(etaMinutes: number, isCancelled: IsShareCancelle
 
   let share: CreateShareResponse;
   try {
-    share = await createShare(SHARE_EXPIRES_HOURS, etaMinutes * SECONDS_PER_MINUTE);
+    share = await makeShare(SHARE_EXPIRES_HOURS, etaMinutes * SECONDS_PER_MINUTE);
   } catch {
     return { status: ShareIssueStatus.FAILED };
   }

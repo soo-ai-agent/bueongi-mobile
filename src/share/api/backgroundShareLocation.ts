@@ -6,7 +6,7 @@ import { ActiveShareStatus, ShareNotificationLabel } from "../enums/share";
 import { isShareExpired } from "../lib/shareExpiry";
 import type { LatLng } from "../../common/types/types";
 import type { ActiveShareLoad, CreateShareResponse } from "../types/share";
-import { updateShareLocation, ShareExpiredError, ShareRejectedError, SHARE_LOCATION_INTERVAL_MS } from "./share";
+import { sendShareLocation, ShareExpiredError, ShareRejectedError, SHARE_LOCATION_INTERVAL_MS } from "./share";
 
 const BACKGROUND_SHARE_LOCATION_TASK: string = "bueongi-share-location";
 const SHARE_DISTANCE_INTERVAL_METERS: number = 5;
@@ -48,7 +48,7 @@ async function sendLatestLocation(latest: Location.LocationObject): Promise<void
 
   const position: LatLng = { lat: latest.coords.latitude, lng: latest.coords.longitude };
   try {
-    await updateShareLocation(stored.share.token, position, stored.share.ownerSecret);
+    await sendShareLocation(stored.share.token, position, stored.share.ownerSecret);
   } catch (sendError) {
     if (isShareDead(stored.share, sendError)) {
       await forgetShare();
@@ -57,7 +57,7 @@ async function sendLatestLocation(latest: Location.LocationObject): Promise<void
   }
 }
 
-export function defineBackgroundTask(): void {
+export function addBackgroundTask(): void {
   TaskManager.defineTask<LocationTaskData>(
     BACKGROUND_SHARE_LOCATION_TASK,
     async ({ data, error }: TaskManager.TaskManagerTaskBody<LocationTaskData>) => {
@@ -76,7 +76,7 @@ export function defineBackgroundTask(): void {
   );
 }
 
-export async function requestBackgroundPermission(): Promise<boolean> {
+export async function askBackgroundPermission(): Promise<boolean> {
   try {
     const foreground: Location.PermissionResponse = await Location.getForegroundPermissionsAsync();
     if (!isGranted(foreground)) {

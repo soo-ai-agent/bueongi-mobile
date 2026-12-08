@@ -11,11 +11,11 @@ export interface EntryFlowStart {
 export interface EntryFlow {
   entryStep: EntryStep;
   canReturnToLocation: boolean;
-  finishLocation: () => void;
+  endLocation: () => void;
   askLocationLater: () => void;
   goBackToLocation: () => void;
-  finishConsent: () => void;
-  finishAdTracking: () => void;
+  endConsent: () => void;
+  endAdTracking: () => void;
 }
 
 /**
@@ -32,7 +32,7 @@ export function useEntryFlow({ shouldAskLocation, needsConsent, needsAdTracking 
   });
   const [canReturnToLocation, setCanReturnToLocation] = useState<boolean>(false);
 
-  const finishLocation: () => void = useCallback((): void => {
+  const endLocation: () => void = useCallback((): void => {
     setCanReturnToLocation(false);
     setNeeds((previous: EntryNeeds): EntryNeeds => ({ ...previous, isAskingLocation: false }));
   }, []);
@@ -46,21 +46,21 @@ export function useEntryFlow({ shouldAskLocation, needsConsent, needsAdTracking 
     setNeeds((previous: EntryNeeds): EntryNeeds => ({ ...previous, isAskingLocation: true }));
   }, []);
 
-  const finishConsent: () => void = useCallback((): void => {
+  const endConsent: () => void = useCallback((): void => {
     setNeeds((previous: EntryNeeds): EntryNeeds => ({ ...previous, needsConsent: false }));
   }, []);
 
-  const finishAdTracking: () => void = useCallback((): void => {
+  const endAdTracking: () => void = useCallback((): void => {
     setNeeds((previous: EntryNeeds): EntryNeeds => ({ ...previous, needsAdTracking: false }));
   }, []);
 
   return {
     entryStep: getEntryStep(needs),
     canReturnToLocation,
-    finishLocation,
+    endLocation,
     askLocationLater,
     goBackToLocation,
-    finishConsent,
-    finishAdTracking,
+    endConsent,
+    endAdTracking,
   };
 }

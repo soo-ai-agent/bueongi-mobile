@@ -4,15 +4,15 @@ import type { QueryFunctionContext, UseQueryResult } from "@tanstack/react-query
 import type { NativeDestination } from "../../common/types/types";
 import { PlaceSearchUnavailableError } from "../api/places";
 import { PlaceSearchStatus } from "../enums/placeSearch";
-import { isKeywordSearchable, getPlaceSearchStatus, searchPlaceList } from "../services/placeSearch";
+import { isKeywordSearchable, getPlaceSearchStatus, findPlaceList } from "../services/placeSearch";
 
 const SEARCH_DEBOUNCE_MS: number = 500;
 
 export interface PlaceSearch {
   results: NativeDestination[];
   searchStatus: PlaceSearchStatus;
-  retry: () => void;
-  searchNow: () => void;
+  tryAgain: () => void;
+  findNow: () => void;
 }
 
 /**
@@ -24,14 +24,14 @@ export interface PlaceSearch {
 export function usePlaceSearch(trimmedKeyword: string): PlaceSearch {
   const [searchedKeyword, setSearchedKeyword] = useState<string>(trimmedKeyword);
   useEffect(() => {
-    const searchTyped = (): void => setSearchedKeyword(trimmedKeyword);
-    const timer: ReturnType<typeof setTimeout> = setTimeout(searchTyped, SEARCH_DEBOUNCE_MS);
+    const findTyped = (): void => setSearchedKeyword(trimmedKeyword);
+    const timer: ReturnType<typeof setTimeout> = setTimeout(findTyped, SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(timer);
   }, [trimmedKeyword]);
 
   const { data, isFetching, isError, error, refetch }: UseQueryResult<NativeDestination[], Error> = useQuery({
     queryKey: ["places", searchedKeyword],
-    queryFn: ({ signal }: QueryFunctionContext) => searchPlaceList(searchedKeyword, signal),
+    queryFn: ({ signal }: QueryFunctionContext) => findPlaceList(searchedKeyword, signal),
     enabled: isKeywordSearchable(searchedKeyword),
   });
 
@@ -46,10 +46,10 @@ export function usePlaceSearch(trimmedKeyword: string): PlaceSearch {
     isSearchUnavailable,
   });
 
-  const retry = (): void => {
+  const tryAgain = (): void => {
     void refetch();
   };
-  const searchNow = (): void => setSearchedKeyword(trimmedKeyword);
+  const findNow = (): void => setSearchedKeyword(trimmedKeyword);
 
-  return { results, searchStatus, retry, searchNow };
+  return { results, searchStatus, tryAgain, findNow };
 }

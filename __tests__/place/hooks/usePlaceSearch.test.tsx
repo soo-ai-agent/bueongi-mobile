@@ -10,11 +10,11 @@ const mockSearchPlaces: jest.Mock = jest.fn(() => Promise.resolve([]));
 
 jest.mock("../../../src/place/api/places", () => ({
   PlaceSearchUnavailableError: class extends Error {},
-  searchPlaces: (keyword: string): Promise<never[]> => mockSearchPlaces(keyword),
+  findPlaces: (keyword: string): Promise<never[]> => mockSearchPlaces(keyword),
 }));
 
 let seen: PlaceSearch = {
-  results: [], searchStatus: PlaceSearchStatus.SEARCHING, retry: () => {}, searchNow: () => {}
+  results: [], searchStatus: PlaceSearchStatus.SEARCHING, tryAgain: () => {}, findNow: () => {}
 };
 
 function Host({ keyword }: { keyword: string }): null {

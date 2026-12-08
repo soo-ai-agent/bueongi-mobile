@@ -122,13 +122,13 @@ useEffect(() => {
 ```ts
 export interface OnboardingStatusState {
   onboardingStatus: OnboardingStatus;
-  finishOnboarding: () => void;
+  endOnboarding: () => void;
 }
 
 export function useOnboardingStatus(): OnboardingStatusState {
   const [onboardingStatus, setOnboardingStatus] = useState<OnboardingStatus>(OnboardingStatus.CHECKING);
-  const finishOnboarding = (): void => setOnboardingStatus(OnboardingStatus.SEEN);
-  return { onboardingStatus, finishOnboarding };
+  const endOnboarding = (): void => setOnboardingStatus(OnboardingStatus.SEEN);
+  return { onboardingStatus, endOnboarding };
 }
 ```
 

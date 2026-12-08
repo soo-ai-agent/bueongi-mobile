@@ -20,8 +20,8 @@ interface RouteComparisonNavigationParams {
 
 export interface RouteComparisonNavigation {
   startRoute: (option: RouteOption) => Promise<void>;
-  searchDestination: () => Promise<void>;
-  changeDestination: () => void;
+  openDestinationSearch: () => Promise<void>;
+  openDestinationChange: () => void;
   pickOrigin: () => void;
   findRouteToPlace: (place: NativeDestination) => void;
 }
@@ -62,7 +62,7 @@ export function useComparisonNavigation(params: RouteComparisonNavigationParams)
     }
   };
 
-  const searchDestination = async (): Promise<void> => {
+  const openDestinationSearch = async (): Promise<void> => {
     await clearSelected();
     navigation.navigate("PlaceSearch", {
       mode: PlaceSearchMode.DESTINATION,
@@ -71,7 +71,7 @@ export function useComparisonNavigation(params: RouteComparisonNavigationParams)
     });
   };
 
-  const changeDestination = (): void => {
+  const openDestinationChange = (): void => {
     navigation.navigate("PlaceSearch", {
       mode: PlaceSearchMode.DESTINATION,
       origin: makeCarriedOrigin(originState),
@@ -85,5 +85,5 @@ export function useComparisonNavigation(params: RouteComparisonNavigationParams)
     navigation.push("RouteComparison", { destination: place, origin: makeCarriedOrigin(originState) });
   };
 
-  return { startRoute, searchDestination, changeDestination, pickOrigin, findRouteToPlace };
+  return { startRoute, openDestinationSearch, openDestinationChange, pickOrigin, findRouteToPlace };
 }

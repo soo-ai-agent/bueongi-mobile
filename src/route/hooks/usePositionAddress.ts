@@ -2,7 +2,7 @@ import { useState } from "react";
 
 export interface PositionAddress {
   address: string;
-  changeAddress: (address: string) => void;
+  saveAddress: (address: string) => void;
 }
 
 /**
@@ -11,7 +11,7 @@ export interface PositionAddress {
  * @returns 주소와 주소 변경 함수
  */
 export function usePositionAddress(): PositionAddress {
-  const [address, changeAddress] = useState<string>("");
+  const [address, saveAddress] = useState<string>("");
 
-  return { address, changeAddress };
+  return { address, saveAddress };
 }

@@ -28,7 +28,7 @@ export async function readPermissionStatus(): Promise<LocationPermissionStatus> 
   }
 }
 
-export async function requestLocationPermission(): Promise<LocationPermissionStatus> {
+export async function askLocationPermission(): Promise<LocationPermissionStatus> {
   try {
     const permission: Location.LocationPermissionResponse = await Location.requestForegroundPermissionsAsync();
     return getStatus(permission);

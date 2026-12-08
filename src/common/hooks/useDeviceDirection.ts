@@ -26,7 +26,7 @@ export function useDeviceDirection(): number {
     let isScreenVisible: boolean = true;
     let removeSubscription: () => void = (): void => {};
 
-    const applyDirection = (heading: Location.LocationHeadingObject): void => {
+    const saveDirection = (heading: Location.LocationHeadingObject): void => {
       const headingDegrees: number = getHeadingDegrees(heading);
       setDirectionDegrees((previous: number): number => pickDirectionDegrees(previous, headingDegrees));
     };
@@ -39,7 +39,7 @@ export function useDeviceDirection(): number {
       }
     };
 
-    void Location.watchHeadingAsync(applyDirection)
+    void Location.watchHeadingAsync(saveDirection)
       .then(keepSubscriptionWhileVisible)
       .catch(keepInitialDirection);
 

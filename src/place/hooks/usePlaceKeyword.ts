@@ -4,7 +4,7 @@ export interface PlaceKeyword {
   keyword: string;
   trimmedKeyword: string;
   canClearKeyword: boolean;
-  changeKeyword: (keyword: string) => void;
+  saveKeyword: (keyword: string) => void;
   clearKeyword: () => void;
 }
 
@@ -15,10 +15,10 @@ export interface PlaceKeyword {
  * @returns 검색어, 공백을 뺀 검색어와 변경, 지우기 함수
  */
 export function usePlaceKeyword(initialKeyword: string): PlaceKeyword {
-  const [keyword, changeKeyword] = useState<string>(initialKeyword);
-  const clearKeyword = (): void => changeKeyword("");
+  const [keyword, saveKeyword] = useState<string>(initialKeyword);
+  const clearKeyword = (): void => saveKeyword("");
   const trimmedKeyword: string = keyword.trim();
   const canClearKeyword: boolean = keyword.length > 0;
 
-  return { keyword, trimmedKeyword, canClearKeyword, changeKeyword, clearKeyword };
+  return { keyword, trimmedKeyword, canClearKeyword, saveKeyword, clearKeyword };
 }

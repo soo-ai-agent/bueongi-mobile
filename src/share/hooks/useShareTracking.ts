@@ -22,7 +22,7 @@ export function useShareTracking(isShareActive: boolean): void {
     const stopAfterLastTransition = (): void => {
       lastTransition = lastTransition.then(stopBackgroundShare);
     };
-    const syncBackgroundTracking = (state: AppStateStatus): void => {
+    const setBackgroundTracking = (state: AppStateStatus): void => {
       if (state === "background") {
         startAfterLastTransition();
       } else if (state === "active") {
@@ -30,7 +30,7 @@ export function useShareTracking(isShareActive: boolean): void {
       }
     };
 
-    const subscription: NativeEventSubscription = AppState.addEventListener("change", syncBackgroundTracking);
+    const subscription: NativeEventSubscription = AppState.addEventListener("change", setBackgroundTracking);
     return () => {
       subscription.remove();
       stopAfterLastTransition();

@@ -5,7 +5,7 @@ import type { HomeSetupPick } from "../types/place";
 
 export interface HomeSetupForm {
   detail: string;
-  changeDetail: (detail: string) => void;
+  saveDetail: (detail: string) => void;
   save: () => Promise<void>;
 }
 
@@ -17,7 +17,7 @@ export interface HomeSetupForm {
  * @returns 상세 주소와 변경, 저장 함수
  */
 export function useHomeSetupForm(pick: HomeSetupPick, onSaved: () => void): HomeSetupForm {
-  const [detail, changeDetail] = useState<string>("");
+  const [detail, saveDetail] = useState<string>("");
   const isSavingRef: RefObject<boolean> = useRef<boolean>(false);
 
   const save = async (): Promise<void> => {
@@ -33,5 +33,5 @@ export function useHomeSetupForm(pick: HomeSetupPick, onSaved: () => void): Home
     }
   };
 
-  return { detail, changeDetail, save };
+  return { detail, saveDetail, save };
 }

@@ -15,7 +15,7 @@ jest.mock("../../../src/share/api/share", () => {
     jest.requireActual<typeof import("../../../src/share/api/share")>("../../../src/share/api/share");
   return {
     ...actual,
-    updateShareLocation: (): Promise<void> =>
+    sendShareLocation: (): Promise<void> =>
       new Promise<void>((resolve: (value: void | PromiseLike<void>) => void, reject: (reason?: unknown) => void) => {
         mockPendingSends.push({ succeed: resolve, fail: reject });
       }),

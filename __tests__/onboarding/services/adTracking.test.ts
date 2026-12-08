@@ -1,6 +1,6 @@
 import { Platform } from "react-native";
 import { getAdRequestOptions, setAdPersonalization } from "../../../src/common/lib/ads/adRequest";
-import { syncAdPersonalization } from "../../../src/onboarding/services/adTracking";
+import { checkAdPersonalization } from "../../../src/onboarding/services/adTracking";
 
 let mockHasAgreedToAds: boolean = false;
 let mockTrackingStatus: string = "denied";
@@ -33,7 +33,7 @@ describe("맞춤 광고 허용 판정", () => {
     useOs("android");
     mockHasAgreedToAds = true;
 
-    await syncAdPersonalization();
+    await checkAdPersonalization();
 
     expect(getAdRequestOptions()).toEqual({ requestNonPersonalizedAdsOnly: false });
   });
@@ -41,7 +41,7 @@ describe("맞춤 광고 허용 판정", () => {
   it("동의하지 않았으면 비개인화로 남는다", async () => {
     useOs("android");
 
-    await syncAdPersonalization();
+    await checkAdPersonalization();
 
     expect(getAdRequestOptions()).toEqual({ requestNonPersonalizedAdsOnly: true });
   });
@@ -50,11 +50,11 @@ describe("맞춤 광고 허용 판정", () => {
     useOs("ios");
     mockHasAgreedToAds = true;
 
-    await syncAdPersonalization();
+    await checkAdPersonalization();
     expect(getAdRequestOptions()).toEqual({ requestNonPersonalizedAdsOnly: true });
 
     mockTrackingStatus = "granted";
-    await syncAdPersonalization();
+    await checkAdPersonalization();
     expect(getAdRequestOptions()).toEqual({ requestNonPersonalizedAdsOnly: false });
   });
 });

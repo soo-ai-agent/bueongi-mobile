@@ -1,7 +1,7 @@
 import { skipToken, useQuery } from "@tanstack/react-query";
 import type { QueryFunction, QueryFunctionContext, SkipToken, UseQueryResult } from "@tanstack/react-query";
 import { getRoutesError } from "../services/routeComparison";
-import { searchSafeRoutes } from "../services/safeRoutes";
+import { findSafeRoutes } from "../services/safeRoutes";
 import type { LatLng, NativeDestination, RouteOption, DestinationSelection } from "../../common/types/types";
 import { OriginStatus } from "../enums/origin";
 import { RouteSearchBasis } from "../enums/routeSearch";
@@ -37,7 +37,7 @@ function getRouteQuery(
   const selected: NativeDestination = destination.destination;
   const isSafeFirst: boolean = searchRequest.basis === RouteSearchBasis.SAFE;
   return ({ signal }: QueryFunctionContext): Promise<RouteOption[]> => {
-    return searchSafeRoutes(origin, selected, { isSafeFirst, isReroute: false, signal });
+    return findSafeRoutes(origin, selected, { isSafeFirst, isReroute: false, signal });
   };
 }
 
