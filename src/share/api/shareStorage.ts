@@ -9,12 +9,13 @@ const NEVER_EXPIRES: string = "";
 type ShareStoredBeforeExpiresAt = Omit<CreateShareResponse, "expiresAt">;
 
 function isOldShare(value: unknown): value is ShareStoredBeforeExpiresAt {
-  return (
-    typeof value === "object" && value !== null &&
-    "token" in value && typeof value.token === "string" &&
-    "ownerSecret" in value && typeof value.ownerSecret === "string" &&
-    "shareUrl" in value && typeof value.shareUrl === "string"
-  );
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  const hasToken: boolean = "token" in value && typeof value.token === "string";
+  const hasOwnerSecret: boolean = "ownerSecret" in value && typeof value.ownerSecret === "string";
+  const hasShareUrl: boolean = "shareUrl" in value && typeof value.shareUrl === "string";
+  return hasToken && hasOwnerSecret && hasShareUrl;
 }
 
 function storedExpiresAt(stored: ShareStoredBeforeExpiresAt): string {
@@ -59,7 +60,7 @@ export async function loadActiveShare(): Promise<ActiveShareLoad> {
 export async function saveActiveShare(share: CreateShareResponse): Promise<boolean> {
   try {
     const json: string = JSON.stringify(share);
-  await AsyncStorage.setItem(ACTIVE_SHARE_KEY, json);
+    await AsyncStorage.setItem(ACTIVE_SHARE_KEY, json);
     return true;
   } catch {
     return false;

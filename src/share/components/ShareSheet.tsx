@@ -44,6 +44,8 @@ export function ShareSheet({ visible, shareUrl, onSend, onLater }: Props): React
   const insets: EdgeInsets = useSafeAreaInsets();
   const { isCopied, copy }: LinkCopy = useLinkCopy(shareUrl);
   const copyLabel: string = isCopied ? ShareSheetLabel.COPIED : ShareSheetLabel.COPY;
+  const isLinkPreparing: boolean = shareUrl === "";
+  const linkText: string = isLinkPreparing ? ShareSheetLabel.LINK_PREPARING : shareUrl;
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onLater}>
@@ -63,10 +65,10 @@ export function ShareSheet({ visible, shareUrl, onSend, onLater }: Props): React
               <Text style={styles.linkLabel}>{ShareSheetLabel.LINK}</Text>
               <View style={styles.linkField}>
                 <Text style={styles.linkText} numberOfLines={1} selectable>
-                  {shareUrl === "" ? ShareSheetLabel.LINK_PREPARING : shareUrl}
+                  {linkText}
                 </Text>
                 <Pressable
-                  onPress={() => void copy()} disabled={shareUrl === ""} accessibilityRole="button"
+                  onPress={() => void copy()} disabled={isLinkPreparing} accessibilityRole="button"
                   accessibilityLabel={copyLabel}
                   style={({ pressed }: PressableStateCallbackType) => [styles.copy, pressed ? styles.pressed : null]}
                 >
@@ -75,7 +77,7 @@ export function ShareSheet({ visible, shareUrl, onSend, onLater }: Props): React
               </View>
             </View>
             <View style={styles.actions}>
-              <Button label={ShareSheetLabel.SEND} onPress={onSend} disabled={shareUrl === ""} />
+              <Button label={ShareSheetLabel.SEND} onPress={onSend} disabled={isLinkPreparing} />
               <Button label={ShareSheetLabel.LATER} variant={ButtonVariant.TEXT} onPress={onLater} />
             </View>
           </BottomSheet>

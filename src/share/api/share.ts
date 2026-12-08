@@ -1,4 +1,4 @@
-import type { LatLng } from "../../common/types/types";
+import type { LatLng, RouteMarker } from "../../common/types/types";
 import { api, ApiError } from "../../common/api/httpClient";
 import type {
   CreateShareRequestDto, CreateShareResponseDto, SaveShareRouteRequestDto,
@@ -57,6 +57,60 @@ function resolveToken(token: string): string {
   return trimmed;
 }
 
+function isOutsideEarth(location: LatLng): boolean {
+  const isLatitudeTooBig: boolean = Math.abs(location.lat) > MAX_LATITUDE;
+  const isLongitudeTooBig: boolean = Math.abs(location.lng) > MAX_LONGITUDE;
+  return isLatitudeTooBig || isLongitudeTooBig;
+}
+
+function toLocationBody(
+  location: LatLng,
+  ownerSecret: string,
+  remaining?: ShareRemaining,
+): UpdateShareLocationRequestDto {
+  const body: UpdateShareLocationRequestDto = {
+    lat: location.lat, lng: location.lng, owner_secret: ownerSecret
+  };
+  const remainingMeters: number = remaining?.remainingMeters ?? 0;
+  if (remainingMeters > 0) {
+    body.remaining_meters = remainingMeters;
+  }
+  const remainingSeconds: number = remaining?.remainingSeconds ?? 0;
+  if (remainingSeconds > 0) {
+    body.remaining_seconds = remainingSeconds;
+  }
+  return body;
+}
+
+function toMarkerDto(marker: RouteMarker): ShareRouteMarkerRequestDto {
+  return {
+    type: marker.type, lat: marker.lat, lng: marker.lng, x: marker.x, y: marker.y, name: marker.name,
+    purpose: marker.purpose, camera_count: marker.cameraCount, address: marker.address, phone: marker.phone
+  };
+}
+
+function toMarkerDtos(markers: RouteMarker[]): ShareRouteMarkerRequestDto[] {
+  const markerDtos: ShareRouteMarkerRequestDto[] = [];
+  for (const marker of markers) {
+    const markerDto: ShareRouteMarkerRequestDto = toMarkerDto(marker);
+    markerDtos.push(markerDto);
+  }
+  return markerDtos;
+}
+
+function toRouteBody(ownerSecret: string, route: ShareRoute): SaveShareRouteRequestDto {
+  const markers: ShareRouteMarkerRequestDto[] = toMarkerDtos(route.safetySpotMarkers);
+  return {
+    owner_secret: ownerSecret,
+    destination: { name: route.destination.name, lat: route.destination.lat, lng: route.destination.lng },
+    path: route.path,
+    markers,
+    total_distance_m: route.totalDistanceMeters,
+    total_time_s: route.totalTimeSeconds,
+    type: route.type,
+  };
+}
+
 export async function createShare(expiresInHours: number, etaSeconds: number): Promise<CreateShareResponse> {
   const body: CreateShareRequestDto = { expires_in_hours: expiresInHours };
   const eta: number = Math.round(etaSeconds);
@@ -76,40 +130,15 @@ export async function updateShareLocation(
   remaining?: ShareRemaining,
 ): Promise<void> {
   const shareToken: string = resolveToken(token);
-  if (Math.abs(location.lat) > MAX_LATITUDE || Math.abs(location.lng) > MAX_LONGITUDE) {
+  if (isOutsideEarth(location)) {
     throw new Error("위치 갱신에 유효한 좌표가 필요합니다");
   }
-  const body: UpdateShareLocationRequestDto = {
-    lat: location.lat, lng: location.lng, owner_secret: ownerSecret
-  };
-  const remainingMeters: number = remaining?.remainingMeters ?? 0;
-  if (remainingMeters > 0) {
-    body.remaining_meters = remainingMeters;
-  }
-  const remainingSeconds: number = remaining?.remainingSeconds ?? 0;
-  if (remainingSeconds > 0) {
-    body.remaining_seconds = remainingSeconds;
-  }
+  const body: UpdateShareLocationRequestDto = toLocationBody(location, ownerSecret, remaining);
   await postToShare(`/share/${encodeURIComponent(shareToken)}/location`, body);
 }
 export async function saveShareRoute(token: string, ownerSecret: string, route: ShareRoute): Promise<void> {
   const shareToken: string = resolveToken(token);
-  const markers: ShareRouteMarkerRequestDto[] = [];
-  for (const marker of route.safetySpotMarkers) {
-    markers.push({
-      type: marker.type, lat: marker.lat, lng: marker.lng, x: marker.x, y: marker.y, name: marker.name,
-      purpose: marker.purpose, camera_count: marker.cameraCount, address: marker.address, phone: marker.phone
-    });
-  }
-  const body: SaveShareRouteRequestDto = {
-    owner_secret: ownerSecret,
-    destination: { name: route.destination.name, lat: route.destination.lat, lng: route.destination.lng },
-    path: route.path,
-    markers,
-    total_distance_m: route.totalDistanceMeters,
-    total_time_s: route.totalTimeSeconds,
-    type: route.type,
-  };
+  const body: SaveShareRouteRequestDto = toRouteBody(ownerSecret, route);
   await postToShare(`/share/${encodeURIComponent(shareToken)}/route`, body);
 }
 export async function endShare(token: string, ownerSecret: string): Promise<void> {

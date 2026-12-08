@@ -28,5 +28,8 @@ export function useLinkCopy(link: string): LinkCopy {
     }
   };
 
-  return { isCopied: link !== "" && copiedLink === link, copy };
+  const hasLink: boolean = link !== "";
+  const isCopied: boolean = hasLink && copiedLink === link;
+
+  return { isCopied, copy };
 }

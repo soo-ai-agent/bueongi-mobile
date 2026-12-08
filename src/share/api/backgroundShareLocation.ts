@@ -4,6 +4,7 @@ import { loadActiveShare, clearActiveShare } from "./shareStorage";
 import { colors } from "../../common/lib/theme";
 import { ActiveShareStatus, ShareNotificationLabel } from "../enums/share";
 import { isShareExpired } from "../lib/shareExpiry";
+import type { LatLng } from "../../common/types/types";
 import type { ActiveShareLoad, CreateShareResponse } from "../types/share";
 import { updateShareLocation, ShareExpiredError, ShareRejectedError, SHARE_LOCATION_INTERVAL_MS } from "./share";
 const BACKGROUND_SHARE_LOCATION_TASK: string = "bueongi-share-location";
@@ -18,6 +19,10 @@ function isShareDead(share: CreateShareResponse, sendError: unknown): boolean {
     return true;
   }
   return sendError instanceof ShareExpiredError && isShareExpired(share);
+}
+
+function isGranted(permission: Location.PermissionResponse): boolean {
+  return permission.status === Location.PermissionStatus.GRANTED;
 }
 
 async function forgetShare(): Promise<void> {
@@ -39,12 +44,9 @@ async function sendLatestLocation(latest: Location.LocationObject): Promise<void
     case ActiveShareStatus.ACTIVE:
       break;
   }
+  const position: LatLng = { lat: latest.coords.latitude, lng: latest.coords.longitude };
   try {
-    await updateShareLocation(
-      stored.share.token,
-      { lat: latest.coords.latitude, lng: latest.coords.longitude },
-      stored.share.ownerSecret,
-    );
+    await updateShareLocation(stored.share.token, position, stored.share.ownerSecret);
   } catch (sendError) {
     if (isShareDead(stored.share, sendError)) {
       await forgetShare();
@@ -64,31 +66,27 @@ export function defineBackgroundTask(): void {
       if (locations.length === 0) {
         return;
       }
-      await sendLatestLocation(locations[locations.length - 1]);
+      const latest: Location.LocationObject = locations[locations.length - 1];
+      await sendLatestLocation(latest);
     },
   );
 }
 export async function requestBackgroundPermission(): Promise<boolean> {
   try {
-    const isForegroundGranted: boolean =
-      (await Location.getForegroundPermissionsAsync()).status ===
-      Location.PermissionStatus.GRANTED;
-    if (!isForegroundGranted) {
+    const foreground: Location.PermissionResponse = await Location.getForegroundPermissionsAsync();
+    if (!isGranted(foreground)) {
       return false;
     }
-    const isBackgroundGranted: boolean =
-      (await Location.requestBackgroundPermissionsAsync()).status ===
-      Location.PermissionStatus.GRANTED;
-    return isBackgroundGranted;
+    const background: Location.PermissionResponse = await Location.requestBackgroundPermissionsAsync();
+    return isGranted(background);
   } catch {
     return false;
   }
 }
 export async function startBackgroundShare(): Promise<boolean> {
   try {
-    const isBackgroundGranted: boolean =
-      (await Location.getBackgroundPermissionsAsync()).status === Location.PermissionStatus.GRANTED;
-    if (!isBackgroundGranted) {
+    const background: Location.PermissionResponse = await Location.getBackgroundPermissionsAsync();
+    if (!isGranted(background)) {
       return false;
     }
     const hasAlreadyStarted: boolean = await Location.hasStartedLocationUpdatesAsync(
