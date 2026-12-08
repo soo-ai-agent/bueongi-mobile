@@ -20,6 +20,12 @@ export interface NavigationGps {
   accuracyMeters: number;
 }
 
+/**
+ * 안내 중 실시간 위치를 구독합니다. 위치 오류는 한 번만 알립니다.
+ *
+ * @param params 처음 위치와 위치 수신 핸들러
+ * @returns 실시간 위치와 정확도(m)
+ */
 export function useNavigationGps({ initialPosition, onGeoFix }: NavigationGpsParams): NavigationGps {
   const [livePosition, setLivePosition] = useState<LatLng>((): LatLng => {
     const last: LastLocation = getLastLocation();

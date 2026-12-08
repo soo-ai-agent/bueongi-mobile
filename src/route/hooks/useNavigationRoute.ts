@@ -23,6 +23,13 @@ export interface NavigationRoute {
   advanceProgress: (current: LatLng) => void;
 }
 
+/**
+ * 안내 중인 경로와 재탐색 상태, 진행 위치를 갖고 있습니다.
+ *
+ * @param initialRoute 처음 고른 경로
+ * @param origin 출발 위치
+ * @returns 경로 상태와 재탐색, 진행 갱신 함수
+ */
 export function useNavigationRoute(initialRoute: RouteOption, origin: LatLng): NavigationRoute {
   const [routeOption, setRouteOption] = useState<RouteOption>(initialRoute);
   const [routeOrigin, setRouteOrigin] = useState<LatLng>(origin);

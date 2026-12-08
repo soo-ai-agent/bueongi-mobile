@@ -10,6 +10,12 @@ export interface NearDestination {
   countFix: (current: LatLng) => void;
 }
 
+/**
+ * 목적지 근처 위치가 연속 2번 들어오면 가까이 왔다고 봅니다.
+ *
+ * @param destination 목적지 위치
+ * @returns 근접 여부와 받은 위치를 세는 함수
+ */
 export function useNearDestination(destination: LatLng): NearDestination {
   const [isNear, setIsNear] = useState<boolean>(false);
   const nearbySampleCountRef: RefObject<number> = useRef<number>(0);

@@ -3,6 +3,15 @@ import type { NativeDestination, RouteMarker, RouteOption } from "../../common/t
 import type { ShareRoute } from "../../share/types/share";
 import type { RouteRemaining } from "../services/routeProgress";
 
+/**
+ * 보호자 지도에 보낼 경로 정보를 만듭니다.
+ *
+ * @param destination 목적지
+ * @param routeOption 안내 중인 경로
+ * @param safetySpotMarkers 안전 지점 마커
+ * @param routeTotal 경로 전체 거리와 시간
+ * @returns 보호자에게 보낼 경로
+ */
 export function useShareRoute(
   destination: NativeDestination,
   routeOption: RouteOption,

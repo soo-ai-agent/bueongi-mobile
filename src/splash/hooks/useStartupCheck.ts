@@ -14,6 +14,11 @@ export interface StartupCheck {
   checkStartup: () => void;
 }
 
+/**
+ * 서버 앱 정보와 현재 위치의 국가를 확인합니다.
+ *
+ * @returns 앱 정보, 위치 국가와 다시 확인하는 함수
+ */
 export function useStartupCheck(): StartupCheck {
   const appInfoQuery: UseQueryResult<AppInfoResult, Error> = useQuery({
     queryKey: ["app-info"], queryFn: getAppInfo

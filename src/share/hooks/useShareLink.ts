@@ -16,6 +16,12 @@ export interface ShareLink {
   endShare: () => void;
 }
 
+/**
+ * 공유 링크를 발급하고, 만료 재발급과 종료를 처리합니다.
+ *
+ * @param etaMinutes 처음 예상 소요 시간(분)
+ * @returns 링크 상태, 공유 주소와 재발급, 중단, 종료 함수
+ */
 export function useShareLink(etaMinutes: number): ShareLink {
   const [link, setLink] = useState<ShareLinkState>({ status: ShareLinkStatus.PREPARING });
   const initialEtaMinutesRef: RefObject<number> = useRef<number>(etaMinutes);

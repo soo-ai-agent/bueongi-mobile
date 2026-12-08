@@ -7,6 +7,11 @@ export interface OnboardingSteps extends OnboardingStep {
   goNext: () => void;
 }
 
+/**
+ * 온보딩의 현재 단계를 갖고, 안드로이드 뒤로가기로 이전 단계로 돌아갑니다.
+ *
+ * @returns 현재 단계 정보와 다음 단계 함수
+ */
 export function useOnboardingSteps(): OnboardingSteps {
   const [step, setStep] = useState<number>(0);
   const current: OnboardingStep = onboardingStepOf(step);

@@ -2,6 +2,11 @@ import { useEffect, useState } from "react";
 
 const SPLASH_MINIMUM_MS: number = 3_000;
 
+/**
+ * 스플래시를 최소 시간만큼 보여 줍니다.
+ *
+ * @returns 최소 시간이 지났으면 true
+ */
 export function useSplashDelay(): boolean {
   const [isDone, setIsDone] = useState<boolean>(false);
 

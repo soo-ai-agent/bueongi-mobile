@@ -30,6 +30,11 @@ function findNativeAdSource(): NativeAdSource {
   return { isAvailable: true, admob, adUnitId };
 }
 
+/**
+ * 네이티브 광고를 불러오고, 화면을 떠나면 해제합니다.
+ *
+ * @returns 광고 상태(사용 불가, 불러오는 중, 불러옴)
+ */
 export function useNativeAd(): NativeAdState {
   const [source] = useState<NativeAdSource>(findNativeAdSource);
   const [ad, setAd] = useState<NativeAdState>(source.isAvailable ? LOADING : UNAVAILABLE);

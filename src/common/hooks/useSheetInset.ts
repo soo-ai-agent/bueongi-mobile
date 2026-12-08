@@ -6,6 +6,11 @@ export interface SheetInset {
   measureSheet: (event: LayoutChangeEvent) => void;
 }
 
+/**
+ * 바텀 시트의 높이를 재서 갖고 있습니다.
+ *
+ * @returns 시트 높이와 레이아웃 측정 핸들러
+ */
 export function useSheetInset(): SheetInset {
   const [sheetHeight, setSheetHeight] = useState<number>(0);
 

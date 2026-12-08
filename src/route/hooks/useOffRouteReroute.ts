@@ -26,6 +26,12 @@ export interface OffRouteReroute {
   cancelReroute: () => void;
 }
 
+/**
+ * 경로를 벗어난 위치가 이어지면 새 경로를 요청합니다.
+ *
+ * @param params 현재 경로와 재탐색 결과 핸들러
+ * @returns 이탈 검사 함수와 재탐색 취소 함수
+ */
 export function useOffRouteReroute(params: OffRouteRerouteParams): OffRouteReroute {
   const {
     destination, routePath, currentType, onRerouteStarted, onRerouted, onRerouteFailed, onBackOnRoute

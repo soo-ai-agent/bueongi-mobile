@@ -7,6 +7,13 @@ export interface NavigationExit {
   exit: () => void;
 }
 
+/**
+ * 안내를 끝내고 전면 광고를 보여 준 뒤 홈으로 갑니다.
+ *
+ * @param endOnce 안내 종료를 한 번만 실행하는 함수
+ * @param goHome 홈으로 이동하는 함수
+ * @returns 안내 종료 함수
+ */
 export function useNavigationExit(endOnce: EndOnce, goHome: () => void): NavigationExit {
   const goHomeRef: RefObject<() => void> = useRef<() => void>(goHome);
 

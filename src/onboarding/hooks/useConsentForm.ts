@@ -13,6 +13,12 @@ export interface ConsentForm {
   agree: () => Promise<void>;
 }
 
+/**
+ * 약관 동의 체크 상태를 갖고, 동의를 저장합니다.
+ *
+ * @param onAgree 저장이 끝나면 부를 함수
+ * @returns 체크된 항목, 전체 선택 여부, 동의 가능 여부와 조작 함수
+ */
 export function useConsentForm(onAgree: () => void): ConsentForm {
   const [checkedKeys, setCheckedKeys] = useState<ConsentItemKey[]>([]);
   const canAgree: boolean = canAgreeConsent(checkedKeys);

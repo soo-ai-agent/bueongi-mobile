@@ -18,6 +18,12 @@ export interface EntryFlow {
   finishAdTracking: () => void;
 }
 
+/**
+ * 위치 권한, 약관 동의, 광고 추적 안내 중 지금 보일 단계를 정합니다.
+ *
+ * @param start 진입할 때 필요한 단계
+ * @returns 현재 단계와 단계를 끝내는 함수
+ */
 export function useEntryFlow({ shouldAskLocation, needsConsent, needsAdTracking }: EntryFlowStart): EntryFlow {
   const [needs, setNeeds] = useState<EntryNeeds>({
     isAskingLocation: shouldAskLocation, needsConsent, needsAdTracking

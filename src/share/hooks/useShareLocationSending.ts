@@ -11,6 +11,16 @@ const SENDING_DELAYED_CLEAR_MS: number = SHARE_LOCATION_INTERVAL_MS * 2;
 
 type ShareExpiredHandler = (dead: CreateShareResponse) => void;
 
+/**
+ * 공유가 활성인 동안 위치를 주기적으로 보냅니다.
+ *
+ * @param link 공유 링크 상태
+ * @param livePosition 실시간 위치
+ * @param remaining 남은 거리와 시간
+ * @param onExpired 공유가 만료됐을 때 부를 함수
+ * @param onRejected 서버가 거절했을 때 부를 함수
+ * @returns 화면에 보일 공유 상태
+ */
 export function useShareLocationSending(
   link: ShareLinkState,
   livePosition: LatLng,

@@ -8,6 +8,11 @@ export interface OnboardingStatusState {
   finishOnboarding: () => void;
 }
 
+/**
+ * 온보딩을 이미 봤는지 저장소에서 읽습니다.
+ *
+ * @returns 온보딩 상태와 완료 처리 함수
+ */
 export function useOnboardingStatus(): OnboardingStatusState {
   const [onboardingStatus, setOnboardingStatus] = useState<OnboardingStatus>(OnboardingStatus.CHECKING);
 

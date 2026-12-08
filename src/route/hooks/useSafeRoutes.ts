@@ -17,6 +17,15 @@ export interface SafeRoutes {
   canRetry: boolean;
 }
 
+/**
+ * 출발지와 목적지가 정해지면 안전 경로를 조회합니다.
+ *
+ * @param originState 출발지 상태
+ * @param destination 목적지
+ * @param canRequestRoute 조회해도 되는지
+ * @param searchRequest 탐색 기준과 시도 횟수
+ * @returns 경로 목록, 조회 중 여부, 오류 문구, 다시 시도 가능 여부
+ */
 export function useSafeRoutes(
   originState: OriginState,
   destination: DestinationSelection,

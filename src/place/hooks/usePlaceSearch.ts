@@ -15,6 +15,12 @@ export interface PlaceSearch {
   searchNow: () => void;
 }
 
+/**
+ * 검색어 입력이 멈추면 장소를 검색합니다.
+ *
+ * @param trimmedKeyword 공백을 뺀 검색어
+ * @returns 검색 결과, 검색 상태와 다시 시도, 바로 검색 함수
+ */
 export function usePlaceSearch(trimmedKeyword: string): PlaceSearch {
   const [debounced, setDebounced] = useState<string>(trimmedKeyword);
   useEffect(() => {

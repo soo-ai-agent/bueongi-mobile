@@ -4,6 +4,11 @@ import { EmergencyLabel } from "../enums/emergency";
 
 const EMERGENCY_CALL_URL: string = "tel:112";
 
+/**
+ * 112 로 전화를 겁니다. 실패하면 알립니다.
+ *
+ * @returns 전화를 거는 함수
+ */
 export function useCall112(): () => Promise<void> {
   return async (): Promise<void> => {
     try {

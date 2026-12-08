@@ -10,6 +10,13 @@ export interface MapRotation {
   toggleHeading: () => void;
 }
 
+/**
+ * 기기 방향을 지도에 전하고, 지도를 진행 방향으로 돌릴지 정합니다.
+ *
+ * @param webViewRef 지도 WebView 참조
+ * @param deviceDirection 기기 방향 각도(도)
+ * @returns 방향 회전 사용 여부와 전환 함수
+ */
 export function useMapRotation(webViewRef: RefObject<WebView | null>, deviceDirection: number): MapRotation {
   const [isHeadingEnabled, setIsHeadingEnabled] = useState<boolean>(false);
   const mapHeading: number = isHeadingEnabled ? deviceDirection : NORTH_UP_HEADING;

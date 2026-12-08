@@ -6,7 +6,13 @@ export interface LinkCopy {
   copy: () => Promise<void>;
 }
 
-// https://docs.expo.dev/versions/v54.0.0/sdk/clipboard/
+/**
+ * 공유 링크를 클립보드에 복사합니다.
+ * https://docs.expo.dev/versions/v54.0.0/sdk/clipboard/
+ *
+ * @param link 복사할 링크
+ * @returns 지금 링크를 복사했는지와 복사 함수
+ */
 export function useLinkCopy(link: string): LinkCopy {
   const [copiedLink, setCopiedLink] = useState<string>("");
 

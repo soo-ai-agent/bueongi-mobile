@@ -15,6 +15,12 @@ function notifyLocationFailureOnce(message: string): void {
   notify.locationError(message);
 }
 
+/**
+ * 위치를 잡지 못하면 앱 실행당 한 번만 알립니다.
+ *
+ * @param isLocated 위치를 이미 잡았는지
+ * @param failureMessage 위치 실패 메시지. 없으면 빈 문자열
+ */
 export function useLocationFailureNotice(isLocated: boolean, failureMessage: string): void {
   useEffect(() => {
     if (failureMessage !== "") {

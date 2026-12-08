@@ -7,6 +7,9 @@ import * as ExpoSplashScreen from "expo-splash-screen";
  */
 void ExpoSplashScreen.preventAutoHideAsync();
 
+/**
+ * 화면이 그려지면 네이티브 스플래시를 숨깁니다.
+ */
 export function useNativeSplashHide(): void {
   useEffect(() => {
     void ExpoSplashScreen.hideAsync();

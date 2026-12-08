@@ -15,6 +15,11 @@ function lastUserLocation(): UserLocation {
   return { status: UserLocationStatus.LOCATED, position: last.position, isMoving: false, failureMessage: "" };
 }
 
+/**
+ * 화면이 보이는 동안 사용자 위치를 구독합니다.
+ *
+ * @returns 위치 상태(대기, 확인됨, 실패)
+ */
 export function useUserLocation(): UserLocation {
   const [userLocation, setUserLocation] = useState<UserLocation>(lastUserLocation);
 

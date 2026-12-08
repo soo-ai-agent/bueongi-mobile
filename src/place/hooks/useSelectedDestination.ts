@@ -10,6 +10,12 @@ export interface SelectedDestination {
   clearSelected: () => Promise<void>;
 }
 
+/**
+ * 화면 인자로 받은 목적지가 없으면 저장된 목적지를 읽어 씁니다.
+ *
+ * @param paramDestination 화면 인자로 받은 목적지
+ * @returns 쓸 목적지와 최근 목적지 기록, 선택 지우기 함수
+ */
 export function useSelectedDestination(paramDestination: DestinationSelection): SelectedDestination {
   const [storedDestination, setStoredDestination] = useState<DestinationSelection>(NO_DESTINATION);
   const hasParamDestination: boolean = paramDestination.isSelected;

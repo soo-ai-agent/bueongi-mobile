@@ -13,6 +13,13 @@ export interface MapRenderSync {
   handleWebViewLoadEnd: () => void;
 }
 
+/**
+ * 지도에 그릴 값이 바뀌면 WebView 로 보냅니다.
+ *
+ * @param webViewRef 지도 WebView 참조
+ * @param params 지도에 그릴 값
+ * @returns 지도 HTML, 보낸 값, 로드 완료 핸들러
+ */
 export function useMapRenderSync(webViewRef: RefObject<WebView | null>, params: MapRenderPayload): MapRenderSync {
   const {
     center, level, markers, path, isCurrentLocationMoving, shouldShowHeadingIndicator,

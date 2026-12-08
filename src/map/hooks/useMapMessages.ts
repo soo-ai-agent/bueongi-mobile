@@ -14,6 +14,12 @@ export interface MapMessageHandlers {
   onPositionAddress: (address: string) => void;
 }
 
+/**
+ * 지도 WebView 가 보낸 메시지를 종류별 핸들러로 넘깁니다.
+ *
+ * @param handlers 메시지 종류별 핸들러
+ * @returns WebView 의 onMessage 에 넘길 함수
+ */
 export function useMapMessages(handlers: MapMessageHandlers): (event: WebViewMessageEvent) => void {
   const { onMarkerCardHeightChange, onRouteToMarker, onCenterPick, onPositionAddress }: MapMessageHandlers = handlers;
   return useCallback((event: WebViewMessageEvent) => {

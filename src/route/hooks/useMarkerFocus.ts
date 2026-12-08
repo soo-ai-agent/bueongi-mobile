@@ -8,6 +8,11 @@ export interface MarkerFocus {
   focusOn: (type: MapMarkerType) => void;
 }
 
+/**
+ * 지도에서 초점을 둘 마커 종류를 갖고 있습니다.
+ *
+ * @returns 초점 대상과 초점을 옮기는 함수
+ */
 export function useMarkerFocus(): MarkerFocus {
   const [focusedMarkerType, setFocusedMarkerType] = useState<MapFocusTarget>(NO_MARKER_FOCUS);
 

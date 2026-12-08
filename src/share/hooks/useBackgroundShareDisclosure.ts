@@ -12,6 +12,11 @@ export interface BackgroundShareDisclosure {
   declineBackgroundSharing: () => void;
 }
 
+/**
+ * 백그라운드 위치 공유 고지 창을 한 번만 열고, 동의와 거절을 처리합니다.
+ *
+ * @returns 고지 창 열림 여부와 묻기, 동의, 거절 함수
+ */
 export function useBackgroundShareDisclosure(): BackgroundShareDisclosure {
   const [isDisclosureOpen, setIsDisclosureOpen] = useState<boolean>(false);
   const hasAskedBackgroundRef: RefObject<boolean> = useRef<boolean>(false);

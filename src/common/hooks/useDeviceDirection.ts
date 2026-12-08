@@ -5,6 +5,11 @@ import { pickDirectionDegrees } from "../lib/direction";
 
 function keepInitialDirection(): void {}
 
+/**
+ * 화면이 보이는 동안 기기가 향한 방향을 구독합니다.
+ *
+ * @returns 방향 각도(도). 처음에는 0
+ */
 export function useDeviceDirection(): number {
   const [directionDegrees, setDirectionDegrees] = useState<number>(0);
 

@@ -9,6 +9,11 @@ export interface RouteSearchBasisControl {
 
 const FIRST_REQUEST: RouteSearchRequest = { basis: RouteSearchBasis.SAFE, attempt: 0 };
 
+/**
+ * 경로 탐색 기준(안전, 큰길)을 갖고 있습니다.
+ *
+ * @returns 탐색 요청과 큰길 기준으로 다시 찾는 함수
+ */
 export function useRouteSearchBasis(): RouteSearchBasisControl {
   const [searchRequest, setSearchRequest] = useState<RouteSearchRequest>(FIRST_REQUEST);
 

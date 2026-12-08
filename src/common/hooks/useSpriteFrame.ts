@@ -3,6 +3,13 @@ import { useEffect, useState } from "react";
 const FRAME_DURATION_MS: number = 90;
 const RESTING_FRAME: number = 0;
 
+/**
+ * 켜져 있는 동안 스프라이트 프레임을 차례로 넘깁니다.
+ *
+ * @param active 움직일지 여부
+ * @param frameCount 프레임 수
+ * @returns 현재 프레임 번호. 꺼져 있으면 0
+ */
 export function useSpriteFrame(active: boolean, frameCount: number): number {
   const [frame, setFrame] = useState<number>(RESTING_FRAME);
 

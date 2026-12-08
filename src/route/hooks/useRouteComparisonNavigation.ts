@@ -26,6 +26,12 @@ export interface RouteComparisonNavigation {
   routeToPlace: (place: NativeDestination) => void;
 }
 
+/**
+ * 경로 비교 화면에서 다른 화면으로 이동하는 함수를 만듭니다.
+ *
+ * @param params 출발지, 목적지와 목적지 저장 함수
+ * @returns 안내 시작, 목적지 검색과 변경, 출발지 선택 함수
+ */
 export function useRouteComparisonNavigation(params: RouteComparisonNavigationParams): RouteComparisonNavigation {
   const { originState, destination, commitRecent, clearSelected }: RouteComparisonNavigationParams = params;
   const navigation: NativeStackNavigationProp<RootStackParamList> =

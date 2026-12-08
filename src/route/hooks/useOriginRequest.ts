@@ -14,6 +14,12 @@ export interface OriginRequest {
   requestOrigin: () => Promise<void>;
 }
 
+/**
+ * 넘겨받은 출발지가 없으면 현재 위치를 출발지로 요청합니다.
+ *
+ * @param carriedOrigin 앞 화면에서 넘겨받은 출발지
+ * @returns 출발지 상태와 다시 요청하는 함수
+ */
 export function useOriginRequest(carriedOrigin: CarriedOrigin): OriginRequest {
   const [gpsState, setGpsState] = useState<OriginState>({ status: OriginStatus.LOCATING });
   const originState: OriginState = useMemo<OriginState>(

@@ -14,6 +14,12 @@ export interface LocationPermission {
   pressButton: () => Promise<void>;
 }
 
+/**
+ * 위치 권한 상태를 읽고, 버튼을 누르면 권한을 요청하거나 설정을 엽니다.
+ *
+ * @param onDone 권한을 받으면 부를 함수
+ * @returns 권한 상태, 버튼 문구와 누름 핸들러
+ */
 export function useLocationPermission(onDone: () => void): LocationPermission {
   const [status, setStatus] = useState<LocationPermissionStatus>(LocationPermissionStatus.CHECKING);
   const isMountedRef: RefObject<boolean> = useRef<boolean>(true);

@@ -32,6 +32,12 @@ export interface RouteProgress {
   passedSafetySpotCount: number;
 }
 
+/**
+ * 현재 위치로 남은 경로, 남은 거리와 시간, 지도 마커를 계산합니다.
+ *
+ * @param params 경로, 현재 위치와 진행 위치
+ * @returns 남은 경로와 거리, 걸은 거리, 지나온 안전 지점 수
+ */
 export function useRouteProgress(params: RouteProgressParams): RouteProgress {
   const {
     routeOption, routeOrigin, destination, livePosition, pathProgressIndex, walkedBeforeMeters, countdownMinutes
