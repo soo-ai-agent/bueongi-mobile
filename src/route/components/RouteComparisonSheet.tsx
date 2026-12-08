@@ -73,18 +73,12 @@ export function RouteComparisonSheet({
   switch (sheet.status) {
     case RouteSheetStatus.ORIGIN_NEEDED: {
       const requestLabel: string = requestLabelOf(sheet.isLocating);
-      const errorText = (): ReactElement | null => {
-        if (sheet.errorMessage === "") {
-          return null;
-        }
-        return <Text style={styles.errorText}>{sheet.errorMessage}</Text>;
-      };
       return (
         <>
           <View style={styles.textBlock}>
             <Text style={mapSheetStyles.title}>{RouteComparisonLabel.ORIGIN_TITLE}</Text>
             <Text style={styles.description}>{RouteComparisonLabel.ORIGIN_DESCRIPTION}</Text>
-            {errorText()}
+            {sheet.errorMessage !== "" ? <Text style={styles.errorText}>{sheet.errorMessage}</Text> : <></>}
           </View>
           <View style={styles.buttons}>
             <Button
@@ -110,19 +104,7 @@ export function RouteComparisonSheet({
           {LOADING_BODY}
         </>
       );
-    case RouteSheetStatus.FAILED: {
-      const mainRoadButton = (): ReactElement | null => {
-        if (!sheet.canRetry) {
-          return null;
-        }
-        return (
-          <Button
-            label={RouteComparisonLabel.SEARCH_BY_MAIN_ROAD}
-            variant={ButtonVariant.SECONDARY}
-            onPress={searchByMainRoad}
-          />
-        );
-      };
+    case RouteSheetStatus.FAILED:
       return (
         <View style={styles.failed}>
           <View accessibilityRole="alert" style={styles.textBlock}>
@@ -132,11 +114,18 @@ export function RouteComparisonSheet({
           </View>
           <View style={styles.buttons}>
             <Button label={RouteComparisonLabel.SEARCH_AGAIN} onPress={changeDestination} />
-            {mainRoadButton()}
+            {sheet.canRetry ? (
+              <Button
+                label={RouteComparisonLabel.SEARCH_BY_MAIN_ROAD}
+                variant={ButtonVariant.SECONDARY}
+                onPress={searchByMainRoad}
+              />
+            ) : (
+              <></>
+            )}
           </View>
         </View>
       );
-    }
     case RouteSheetStatus.ROUTES: {
       const cards: ReactElement[] = [];
       for (const card of routeCards) {
@@ -144,32 +133,18 @@ export function RouteComparisonSheet({
           <RouteOptionCard key={card.option.id} {...card} onPreview={() => selectPreviewType(card.option.type)} />,
         );
       }
-      const noDataNoteView = (): ReactElement | null => {
-        if (sheet.noDataNote === "") {
-          return null;
-        }
-        return (
-          <View accessibilityRole="text" style={styles.noDataNote}>
-            {NO_DATA_ICON}
-            <Text style={styles.noDataNoteText}>{sheet.noDataNote}</Text>
-          </View>
-        );
-      };
-      const startButton = (): ReactElement | null => {
-        if (!previewRoute.hasRoute) {
-          return null;
-        }
-        return (
-          <Button
-            label={startLabelOf(previewRoute.route.type)}
-            onPress={(): void => void startRoute(previewRoute.route)}
-          />
-        );
-      };
+
       return (
         <>
           <Text style={mapSheetStyles.title}>{RouteComparisonLabel.SHEET_TITLE}</Text>
-          {noDataNoteView()}
+          {sheet.noDataNote !== "" ? (
+            <View accessibilityRole="text" style={styles.noDataNote}>
+              {NO_DATA_ICON}
+              <Text style={styles.noDataNoteText}>{sheet.noDataNote}</Text>
+            </View>
+          ) : (
+            <></>
+          )}
           <View
             accessibilityRole="radiogroup"
             accessibilityLabel={RouteComparisonLabel.ROUTE_GROUP}
@@ -177,7 +152,14 @@ export function RouteComparisonSheet({
           >
             {cards}
           </View>
-          {startButton()}
+          {previewRoute.hasRoute ? (
+            <Button
+              label={startLabelOf(previewRoute.route.type)}
+              onPress={(): void => void startRoute(previewRoute.route)}
+            />
+          ) : (
+            <></>
+          )}
         </>
       );
     }

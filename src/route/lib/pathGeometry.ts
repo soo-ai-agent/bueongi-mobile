@@ -25,22 +25,12 @@ export interface ClosestPointOnPath {
   point: LatLng;
   distanceMeters: number;
 }
+
 const FORWARD_WINDOW_METERS: number = 200;
 
 interface MetersOffset {
   x: number;
   y: number;
-}
-
-export function findClosestPoint(
-  path: LatLng[],
-  current: LatLng,
-  fromIndex: number = 0,
-): ClosestPointOnPath | undefined {
-  if (path.length === 0) {
-    return undefined;
-  }
-  return closestPointOf(path, current, fromIndex);
 }
 
 function metersFromCurrent(current: LatLng, point: LatLng): MetersOffset {
@@ -78,7 +68,7 @@ function closestPointOnSegment(path: LatLng[], segmentIndex: number, current: La
   return { segmentIndex, point, distanceMeters: Math.hypot(closestX, closestY) };
 }
 
-function closestPointOf(path: LatLng[], current: LatLng, fromIndex: number): ClosestPointOnPath {
+export function findClosestPoint(path: LatLng[], current: LatLng, fromIndex: number): ClosestPointOnPath {
   if (path.length === 1) {
     const only: MetersOffset = metersFromCurrent(current, path[0]);
     return { segmentIndex: 0, point: path[0], distanceMeters: Math.hypot(only.x, only.y) };
@@ -100,6 +90,7 @@ function closestPointOf(path: LatLng[], current: LatLng, fromIndex: number): Clo
   }
   return best;
 }
+
 export interface RemainingPath {
   points: LatLng[];
   segmentIndex: number;
@@ -109,7 +100,7 @@ export function remainingPath(path: LatLng[], current: LatLng, fromIndex: number
   if (path.length < 2) {
     return { points: path, segmentIndex: 0 };
   }
-  const closestPoint: ClosestPointOnPath = closestPointOf(path, current, fromIndex);
+  const closestPoint: ClosestPointOnPath = findClosestPoint(path, current, fromIndex);
   const rest: LatLng[] = path.slice(closestPoint.segmentIndex + 1);
   const points: LatLng[] = [closestPoint.point, ...rest];
   return { points, segmentIndex: closestPoint.segmentIndex };

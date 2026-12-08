@@ -5,6 +5,7 @@ import type { PressableStateCallbackType, StyleProp, ViewStyle } from "react-nat
 import { WebView } from "react-native-webview";
 import type { WebViewMessageEvent } from "react-native-webview";
 import { WEB_APP_URL } from "../../common/lib/config";
+import { styleWhen } from "../../common/lib/styleWhen";
 import { MapControlLabel, NO_MARKER_FOCUS } from "../enums/map";
 import { useMapCommands, type MapCommands } from "../hooks/useMapCommands";
 import { useMapMessages } from "../hooks/useMapMessages";
@@ -91,10 +92,23 @@ export function KakaoMapView({
 }: Props): ReactElement {
   const webViewRef: RefObject<WebView | null> = useRef<WebView>(null);
   const { isKeyMissing, html, payload, handleWebViewLoadEnd }: MapRenderSync = useMapRenderSync(webViewRef, {
-    center, level, markers, path, isCurrentLocationMoving, shouldShowHeadingIndicator,
-    currentLocationBubbleTitle, currentLocationBubbleText, markerCardTopInset, markerCardBottomInset,
-    isMarkerCardDocked, fitPathBottomInset, alternativeRoutes, selectedRouteLabel, isCenterPickEnabled,
-    isPositionAddressEnabled, focusedMarkerType
+    center,
+    level,
+    markers,
+    path,
+    isCurrentLocationMoving,
+    shouldShowHeadingIndicator,
+    currentLocationBubbleTitle,
+    currentLocationBubbleText,
+    markerCardTopInset,
+    markerCardBottomInset,
+    isMarkerCardDocked,
+    fitPathBottomInset,
+    alternativeRoutes,
+    selectedRouteLabel,
+    isCenterPickEnabled,
+    isPositionAddressEnabled,
+    focusedMarkerType,
   });
   const { isHeadingEnabled, toggleHeading }: MapRotation = useMapRotation(webViewRef, deviceDirection);
   const { zoomIn, zoomOut, moveToCurrentLocation, canMoveToCurrentLocation }: MapCommands =
@@ -125,7 +139,7 @@ export function KakaoMapView({
         scrollEnabled={false}
         androidLayerType="hardware"
       />
-      {shouldShowLocationControls && (
+      {shouldShowLocationControls ? (
         <View style={styles.controls(locationControlsBottomInset)}>
           <View style={styles.zoomGroup}>
             <Pressable
@@ -134,7 +148,7 @@ export function KakaoMapView({
               accessibilityLabel={MapControlLabel.ZOOM_IN}
               style={({ pressed }: PressableStateCallbackType) => [
                 styles.zoomButton,
-                pressed && styles.controlButtonPressed,
+                styleWhen(pressed, styles.controlButtonPressed),
               ]}
             >
               {ZOOM_IN_ICON}
@@ -146,15 +160,19 @@ export function KakaoMapView({
               accessibilityLabel={MapControlLabel.ZOOM_OUT}
               style={({ pressed }: PressableStateCallbackType) => [
                 styles.zoomButton,
-                pressed && styles.controlButtonPressed,
+                styleWhen(pressed, styles.controlButtonPressed),
               ]}
             >
               {ZOOM_OUT_ICON}
             </Pressable>
           </View>
-          {canMoveToCurrentLocation && (
+          {canMoveToCurrentLocation ? (
             <>
-              <MapControlButton label={MapControlLabel.MOVE_TO_CURRENT_LOCATION} onPress={moveToCurrentLocation}>
+              <MapControlButton
+                label={MapControlLabel.MOVE_TO_CURRENT_LOCATION}
+                onPress={moveToCurrentLocation}
+                isActive={false}
+              >
                 {LOCATE_ICON}
               </MapControlButton>
               <MapControlButton
@@ -168,8 +186,12 @@ export function KakaoMapView({
                 </View>
               </MapControlButton>
             </>
+          ) : (
+            <></>
           )}
         </View>
+      ) : (
+        <></>
       )}
     </View>
   );
@@ -178,11 +200,11 @@ export function KakaoMapView({
 interface MapControlButtonProps {
   label: string;
   onPress: () => void;
-  isActive?: boolean;
+  isActive: boolean;
   children: ReactNode;
 }
 
-function MapControlButton({ label, onPress, isActive = false, children }: MapControlButtonProps): ReactElement {
+function MapControlButton({ label, onPress, isActive, children }: MapControlButtonProps): ReactElement {
   return (
     <Pressable
       onPress={onPress}
@@ -191,8 +213,8 @@ function MapControlButton({ label, onPress, isActive = false, children }: MapCon
       accessibilityState={{ selected: isActive }}
       style={({ pressed }: PressableStateCallbackType) => [
         styles.controlButton,
-        isActive && styles.controlButtonActive,
-        pressed && styles.controlButtonPressed,
+        styleWhen(isActive, styles.controlButtonActive),
+        styleWhen(pressed, styles.controlButtonPressed),
       ]}
     >
       {children}

@@ -115,8 +115,13 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
     clearRerouteFailure, advanceProgress
   }: NavigationRoute = useNavigationRoute(initialRoute, origin);
   const { rerouteIfOffRoute, cancelReroute }: OffRouteReroute = useOffRouteReroute({
-    destination, routePath: routeOption.path, currentType: routeOption.type, onRerouteStarted: startReroute,
-    onRerouted: applyReroute, onRerouteFailed: failReroute, onBackOnRoute: clearRerouteFailure,
+    destination,
+    routePath: routeOption.path,
+    currentType: routeOption.type,
+    onRerouteStarted: startReroute,
+    onRerouted: applyReroute,
+    onRerouteFailed: failReroute,
+    onBackOnRoute: clearRerouteFailure,
   });
   const { isNear, countFix }: NearDestination = useNearDestination(destination);
   const { livePosition, accuracyMeters }: NavigationGps = useNavigationGps({
@@ -131,7 +136,13 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
     safetySpotMarkers, mapMarkers, displayPath, routeTotal, remaining, remainingDisplay, walkedMeters,
     passedSafetySpotCount
   }: RouteProgress = useRouteProgress({
-    routeOption, routeOrigin, destination, livePosition, pathProgressIndex, walkedBeforeMeters, countdownMinutes
+    routeOption,
+    routeOrigin,
+    destination,
+    livePosition,
+    pathProgressIndex,
+    walkedBeforeMeters,
+    countdownMinutes,
   });
   const chips: SafetySpotChipsData = safetySpotChipsOf(safetySpotMarkers, routeOption.scoreDetail.unscoredItems);
 
@@ -212,7 +223,8 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
   };
   const routeToMarker = (place: MapRoutePlace): void => {
     endOnce(() => navigation.replace("RouteComparison", {
-      destination: place, origin: { source: OriginSource.GPS, position: livePosition }
+      destination: place,
+      origin: { source: OriginSource.GPS, position: livePosition },
     }));
   };
 
@@ -228,36 +240,6 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
     );
   }
   const onArrive: () => void = onArriveOf(isNear, arrive, farArrivalConfirm.open);
-  const safetySpotChipsView = (): ReactElement | null => {
-    if (!isGuiding) {
-      return null;
-    }
-    return <SafetySpotChips data={chips} onPressChip={focusOn} />;
-  };
-  const watchingToastView = (): ReactElement | null => {
-    if (!isWatchingToastOpen) {
-      return null;
-    }
-    return (
-      <View style={styles.watchingToast} accessibilityRole="alert">
-        <OwlSprite style={styles.watchingOwl} active />
-        <View style={styles.watchingTexts}>
-          <Text style={styles.watchingTitle}>{NavigationLabel.GUARDIAN_WATCHING}</Text>
-          <Text style={styles.watchingDesc}>{NavigationLabel.GUARDIAN_WATCHING_DESCRIPTION}</Text>
-        </View>
-        <Pressable
-          onPress={watchingToastDismissal.open}
-          accessibilityRole="button"
-          accessibilityLabel={NavigationLabel.WATCHING_CLOSE}
-          style={({ pressed }: PressableStateCallbackType) => [
-            styles.watchingClose, styleWhen(pressed, styles.pressed)
-          ]}
-        >
-          {TOAST_CLOSE_ICON}
-        </Pressable>
-      </View>
-    );
-  };
 
   return (
     <View style={styles.root}>
@@ -285,7 +267,7 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
           <View style={styles.statusInset}>
             <NavigationStatusCard mode={mode} remainingDisplay={remainingDisplay} onEmergency={emergencyConfirm.open} />
           </View>
-          {safetySpotChipsView()}
+          {isGuiding ? <SafetySpotChips data={chips} onPressChip={focusOn} /> : <></>}
         </View>
 
         <View pointerEvents="box-none" style={styles.notices}>
@@ -293,7 +275,10 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
             onPress={exitConfirm.open}
             accessibilityRole="button"
             accessibilityLabel={NavigationLabel.EXIT}
-            style={({ pressed }: PressableStateCallbackType) => [styles.exitButton, styleWhen(pressed, styles.pressed)]}
+            style={({ pressed }: PressableStateCallbackType) => [
+              styles.exitButton,
+              styleWhen(pressed, styles.pressed),
+            ]}
           >
             {EXIT_ICON}
           </Pressable>
@@ -301,7 +286,27 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
         </View>
       </SafeAreaView>
       <View pointerEvents="box-none" style={styles.bottomSafe} onLayout={measureSheet}>
-        {watchingToastView()}
+        {isWatchingToastOpen ? (
+          <View style={styles.watchingToast} accessibilityRole="alert">
+            <OwlSprite style={styles.watchingOwl} active />
+            <View style={styles.watchingTexts}>
+              <Text style={styles.watchingTitle}>{NavigationLabel.GUARDIAN_WATCHING}</Text>
+              <Text style={styles.watchingDesc}>{NavigationLabel.GUARDIAN_WATCHING_DESCRIPTION}</Text>
+            </View>
+            <Pressable
+              onPress={watchingToastDismissal.open}
+              accessibilityRole="button"
+              accessibilityLabel={NavigationLabel.WATCHING_CLOSE}
+              style={({ pressed }: PressableStateCallbackType) => [
+                styles.watchingClose, styleWhen(pressed, styles.pressed)
+              ]}
+            >
+              {TOAST_CLOSE_ICON}
+            </Pressable>
+          </View>
+        ) : (
+          <></>
+        )}
         <NavigationSheet
           mode={mode} shareNotice={shareNotice} lastSentText={lastSentAgoOf(weakGpsMinutes)}
           nearText={remainingDisplay.nearText} bottomInset={insets.bottom} onShare={shareSheet.open}

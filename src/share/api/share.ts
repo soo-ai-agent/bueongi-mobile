@@ -5,6 +5,7 @@ import type {
   ShareRouteMarkerRequestDto, ShareWatchingResponseDto, UpdateShareLocationRequestDto
 } from "../types/dto";
 import type { CreateShareResponse, ShareRemaining, ShareRoute } from "../types/share";
+
 export const SHARE_LOCATION_INTERVAL_MS: number = 5000;
 const NOT_FOUND_STATUS: number = 404;
 const REQUEST_TIMEOUT_STATUS: number = 408;
@@ -13,6 +14,7 @@ const CLIENT_ERROR_MIN_STATUS: number = 400;
 const SERVER_ERROR_MIN_STATUS: number = 500;
 const MAX_LATITUDE: number = 90;
 const MAX_LONGITUDE: number = 180;
+const NO_REMAINING: ShareRemaining = { remainingMeters: 0, remainingSeconds: 0 };
 
 export class ShareExpiredError extends Error {
   constructor(message: string = "공유가 만료되었거나 토큰이 없습니다") {
@@ -66,26 +68,30 @@ function isOutsideEarth(location: LatLng): boolean {
 function toLocationBody(
   location: LatLng,
   ownerSecret: string,
-  remaining?: ShareRemaining,
+  remaining: ShareRemaining,
 ): UpdateShareLocationRequestDto {
-  const body: UpdateShareLocationRequestDto = {
-    lat: location.lat, lng: location.lng, owner_secret: ownerSecret
-  };
-  const remainingMeters: number = remaining?.remainingMeters ?? 0;
-  if (remainingMeters > 0) {
-    body.remaining_meters = remainingMeters;
+  const body: UpdateShareLocationRequestDto = { lat: location.lat, lng: location.lng, owner_secret: ownerSecret };
+  if (remaining.remainingMeters > 0) {
+    body.remaining_meters = remaining.remainingMeters;
   }
-  const remainingSeconds: number = remaining?.remainingSeconds ?? 0;
-  if (remainingSeconds > 0) {
-    body.remaining_seconds = remainingSeconds;
+  if (remaining.remainingSeconds > 0) {
+    body.remaining_seconds = remaining.remainingSeconds;
   }
   return body;
 }
 
 function toMarkerDto(marker: RouteMarker): ShareRouteMarkerRequestDto {
   return {
-    type: marker.type, lat: marker.lat, lng: marker.lng, x: marker.x, y: marker.y, name: marker.name,
-    purpose: marker.purpose, camera_count: marker.cameraCount, address: marker.address, phone: marker.phone
+    type: marker.type,
+    lat: marker.lat,
+    lng: marker.lng,
+    x: marker.x,
+    y: marker.y,
+    name: marker.name,
+    purpose: marker.purpose,
+    camera_count: marker.cameraCount,
+    address: marker.address,
+    phone: marker.phone,
   };
 }
 
@@ -117,30 +123,32 @@ export async function createShare(expiresInHours: number, etaSeconds: number): P
   if (eta > 0) {
     body.eta_seconds = eta;
   }
+
   const dto: CreateShareResponseDto = await api.post<CreateShareResponseDto>("/share/create", body);
-  return {
-    token: dto.token, ownerSecret: dto.owner_secret, shareUrl: dto.share_url,
-    expiresAt: dto.expires_at
-  };
+  return { token: dto.token, ownerSecret: dto.owner_secret, shareUrl: dto.share_url, expiresAt: dto.expires_at };
 }
+
 export async function updateShareLocation(
   token: string,
   location: LatLng,
   ownerSecret: string,
-  remaining?: ShareRemaining,
+  remaining: ShareRemaining = NO_REMAINING,
 ): Promise<void> {
   const shareToken: string = resolveToken(token);
   if (isOutsideEarth(location)) {
     throw new Error("위치 갱신에 유효한 좌표가 필요합니다");
   }
+
   const body: UpdateShareLocationRequestDto = toLocationBody(location, ownerSecret, remaining);
   await postToShare(`/share/${encodeURIComponent(shareToken)}/location`, body);
 }
+
 export async function saveShareRoute(token: string, ownerSecret: string, route: ShareRoute): Promise<void> {
   const shareToken: string = resolveToken(token);
   const body: SaveShareRouteRequestDto = toRouteBody(ownerSecret, route);
   await postToShare(`/share/${encodeURIComponent(shareToken)}/route`, body);
 }
+
 export async function endShare(token: string, ownerSecret: string): Promise<void> {
   const shareToken: string = resolveToken(token);
   try {

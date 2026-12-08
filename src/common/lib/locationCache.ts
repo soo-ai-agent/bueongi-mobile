@@ -10,7 +10,7 @@ const UNKNOWN: LastLocation = { isKnown: false };
 export const UNKNOWN_ACCURACY: number = 0;
 export const NO_INFO: LocationInfo = { accuracy: UNKNOWN_ACCURACY, speed: 0 };
 
-let lastLocation: LatLng | undefined;
+let lastLocation: LastLocation = UNKNOWN;
 let lastTime: number = 0;
 let lastInfo: LocationInfo = NO_INFO;
 let isTemporary: boolean = false;
@@ -20,7 +20,7 @@ let stoppedTime: number = 0;
 export const listeners: Listeners<LocationHandler> = createListeners<LocationHandler>();
 
 export function getLastLocation(): LastLocation {
-  if (!lastLocation) {
+  if (!lastLocation.isKnown) {
     return UNKNOWN;
   }
 
@@ -30,11 +30,11 @@ export function getLastLocation(): LastLocation {
   if (isStale) {
     return UNKNOWN;
   }
-  return { isKnown: true, position: lastLocation };
+  return lastLocation;
 }
 
 export function getRecentLocation(maxAgeMs: number): LastLocation {
-  if (!lastLocation) {
+  if (!lastLocation.isKnown) {
     return UNKNOWN;
   }
 
@@ -42,7 +42,7 @@ export function getRecentLocation(maxAgeMs: number): LastLocation {
   if (ageMs > maxAgeMs) {
     return UNKNOWN;
   }
-  return { isKnown: true, position: lastLocation };
+  return lastLocation;
 }
 
 export function updateLocation(
@@ -58,7 +58,7 @@ export function updateLocation(
 
   lastInfo = { speed, accuracy: reported.accuracy };
 
-  lastLocation = location;
+  lastLocation = { isKnown: true, position: location };
   lastTime = now;
   isTemporary = false;
 
@@ -66,14 +66,14 @@ export function updateLocation(
 }
 
 export function setTemporary(location: LatLng, timestamp: number): void {
-  if (!lastLocation) {
+  if (!lastLocation.isKnown) {
     updateLocation(location, NO_INFO, timestamp);
     isTemporary = true;
   }
 }
 
 export function replaceTemporary(location: LatLng, timestamp: number): void {
-  if (!lastLocation || isTemporary) {
+  if (!lastLocation.isKnown || isTemporary) {
     updateLocation(location, NO_INFO, timestamp);
   }
 }

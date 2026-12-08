@@ -46,6 +46,7 @@ export function RouteOptionCard({
 }: Props): ReactElement {
   const selectedState: AccessibilityState = selectedStateOf(isActive);
   const cardStyle: ViewStyle = cardStyleOf(isActive);
+
   const spotBadges: ReactElement[] = [];
   const spotTexts: string[] = [];
   for (const spot of safetySpots) {
@@ -53,12 +54,6 @@ export function RouteOptionCard({
     const spotText: string = spotTextOf(spot);
     spotTexts.push(spotText);
   }
-  const recommendedBadge = (): ReactElement | null => {
-    if (!isRecommended) {
-      return null;
-    }
-    return RECOMMENDED_BADGE;
-  };
 
   return (
     <Pressable
@@ -70,7 +65,7 @@ export function RouteOptionCard({
     >
       <View style={styles.header}>
         <Text style={styles.name} numberOfLines={1}>{name}</Text>
-        {recommendedBadge()}
+        {isRecommended ? RECOMMENDED_BADGE : <></>}
         <Text style={styles.dist}>{option.dist}</Text>
         <Text style={styles.time}>
           {time.value}

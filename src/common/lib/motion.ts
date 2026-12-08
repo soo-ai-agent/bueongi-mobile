@@ -1,3 +1,4 @@
+import type { LastLocation } from "../types/location";
 import type { LatLng } from "../types/types";
 import { metersBetween } from "../utils/geo";
 
@@ -8,7 +9,7 @@ const MOVING_OFF_METERS_PER_SECOND: number = 0.3;
 
 interface SpeedInput {
   reportedMetersPerSecond: number;
-  previous: LatLng | undefined;
+  previous: LastLocation;
   current: LatLng;
   elapsedSeconds: number;
 }
@@ -17,7 +18,7 @@ export function pickSpeed(input: SpeedInput): number {
   if (input.reportedMetersPerSecond > ANDROID_UNKNOWN_SPEED) {
     return input.reportedMetersPerSecond;
   }
-  if (!input.previous) {
+  if (!input.previous.isKnown) {
     return 0;
   }
 
@@ -27,7 +28,7 @@ export function pickSpeed(input: SpeedInput): number {
     return 0;
   }
 
-  const movedMeters: number = metersBetween(input.previous, input.current);
+  const movedMeters: number = metersBetween(input.previous.position, input.current);
   return movedMeters / input.elapsedSeconds;
 }
 

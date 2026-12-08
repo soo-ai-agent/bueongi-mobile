@@ -28,20 +28,21 @@ function minutesOfSeconds(seconds: number): number {
   return Math.max(MIN_MINUTES, minutes);
 }
 
-function numberOfMatch(match: RegExpMatchArray | null, groupIndex: number): number {
-  if (match === null) {
+function numberOfMatch(match: string[], groupIndex: number): number {
+  if (match.length === 0) {
     return 0;
   }
   return parseInt(match[groupIndex], 10);
 }
 
 export function parseEtaMinutes(time: string, fallback: number): number {
-  const hoursMatch: RegExpMatchArray | null = time.match(/(\d+)\s*시간/);
+  const hoursMatch: string[] = time.match(/(\d+)\s*시간/) ?? [];
   const timeWithoutHours: string = time.replace(/\d+\s*시간/, "");
-  const minutesMatch: RegExpMatchArray | null = timeWithoutHours.match(/\d+/);
-  if (hoursMatch === null && minutesMatch === null) {
+  const minutesMatch: string[] = timeWithoutHours.match(/\d+/) ?? [];
+  if (hoursMatch.length === 0 && minutesMatch.length === 0) {
     return fallback;
   }
+
   const hours: number = numberOfMatch(hoursMatch, 1);
   const minutes: number = numberOfMatch(minutesMatch, 0);
   return hours * MINUTES_PER_HOUR + minutes;
@@ -55,15 +56,21 @@ export function routeEtaMinutes(route: RouteOption): number {
   return remainingMinutes(stepsTotal.timeSeconds, etaMinutes);
 }
 
-export function pickRerouteRoute(routes: RouteOption[], currentType: RouteType): RouteOption | undefined {
+export type RerouteRoute = { hasRoute: true; route: RouteOption } | { hasRoute: false };
+
+export function pickRerouteRoute(routes: RouteOption[], currentType: RouteType): RerouteRoute {
   const hasPath = (route: RouteOption): boolean => route.path.length >= 2;
-  const sameType: RouteOption | undefined = routes.find(
-    (route: RouteOption) => route.type === currentType && hasPath(route),
-  );
-  if (sameType) {
-    return sameType;
+  const routesWithPath: RouteOption[] = routes.filter(hasPath);
+  if (routesWithPath.length === 0) {
+    return { hasRoute: false };
   }
-  return routes.find(hasPath);
+
+  for (const route of routesWithPath) {
+    if (route.type === currentType) {
+      return { hasRoute: true, route };
+    }
+  }
+  return { hasRoute: true, route: routesWithPath[0] };
 }
 
 export interface RouteRemaining {

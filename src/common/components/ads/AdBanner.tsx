@@ -7,12 +7,12 @@ import type { AdMobModule } from "../../lib/ads/admob";
 import { styleWhen } from "../../lib/styleWhen";
 import { styles } from "./AdBanner.styles";
 
-export function AdBanner(): ReactElement | null {
+export function AdBanner(): ReactElement {
   const banner: AdBannerState = useAdBanner();
 
   switch (banner.status) {
     case AdBannerStatus.HIDDEN:
-      return null;
+      return <></>;
     case AdBannerStatus.PLACEHOLDER:
       return (
         <View style={styles.fullWidthBand}>
@@ -25,10 +25,12 @@ export function AdBanner(): ReactElement | null {
       const { BannerAd, BannerAdSize }: AdMobModule = banner.admob;
       return (
         <View style={styleWhen(banner.isLoaded, styles.fullWidthBand)}>
-          {banner.isLoaded && (
+          {banner.isLoaded ? (
             <View style={styles.labelRow}>
               <Text style={styles.label}>{AdBannerLabel.BADGE}</Text>
             </View>
+          ) : (
+            <></>
           )}
           <View style={styleWhen(banner.isLoaded, styles.frame)}>
             <BannerAd

@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { Pressable, Text, View, type AccessibilityState, type PressableStateCallbackType } from "react-native";
-import { ChipTone } from "../enums/chip";
+import type { ChipTone } from "../enums/chip";
 import type { IconName } from "../enums/icon";
 import { styleWhen } from "../lib/styleWhen";
 import { colors } from "../lib/theme";
@@ -11,8 +11,8 @@ interface Props {
   label: string;
   icon: IconName;
   onPress: () => void;
-  tone?: ChipTone;
-  selected?: boolean;
+  tone: ChipTone;
+  selected: boolean;
 }
 
 const UNSELECTED_STATE: AccessibilityState = { selected: false };
@@ -25,7 +25,7 @@ function accessibilityStateOf(selected: boolean): AccessibilityState {
   return UNSELECTED_STATE;
 }
 
-export function Chip({ label, icon, onPress, tone = ChipTone.NEUTRAL, selected = false }: Props): ReactElement {
+export function Chip({ label, icon, onPress, tone, selected }: Props): ReactElement {
   const accessibilityState: AccessibilityState = accessibilityStateOf(selected);
 
   return (

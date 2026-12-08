@@ -2,12 +2,15 @@ import { MapWebViewMessageType } from "../enums/map";
 import type { MapCenterPick, MapRoutePlace, MapWebViewMessage } from "../types/map";
 import type { LatLng } from "../../common/types/types";
 
-const UNRECOGNIZED_MESSAGE: MapWebViewMessage = { type: MapWebViewMessageType.UNRECOGNIZED };
-const NOT_JSON: null = null;
+type ParsedJson = { isJson: false } | { isJson: true; value: unknown };
 
-function parseJson(raw: string): unknown {
+const UNRECOGNIZED_MESSAGE: MapWebViewMessage = { type: MapWebViewMessageType.UNRECOGNIZED };
+const NOT_JSON: ParsedJson = { isJson: false };
+
+function parseJson(raw: string): ParsedJson {
   try {
-    return JSON.parse(raw);
+    const value: unknown = JSON.parse(raw);
+    return { isJson: true, value };
   } catch {
     return NOT_JSON;
   }
@@ -34,6 +37,7 @@ function isRoutePlace(place: unknown): place is MapRoutePlace {
   if (!("name" in place) || !("address" in place)) {
     return false;
   }
+
   const hasName: boolean = typeof place.name === "string" && place.name !== "";
   const hasAddress: boolean = typeof place.address === "string";
   return hasName && hasAddress;
@@ -53,6 +57,7 @@ function routeToMarkerMessage(message: object): MapWebViewMessage {
   if (!("place" in message) || !isRoutePlace(message.place)) {
     return UNRECOGNIZED_MESSAGE;
   }
+
   const { name, address, lat, lng }: MapRoutePlace = message.place;
   return { type: MapWebViewMessageType.ROUTE_TO_MARKER, place: { name, address, lat, lng } };
 }
@@ -61,6 +66,7 @@ function centerPickMessage(message: object): MapWebViewMessage {
   if (!("center" in message) || !isCenterPick(message.center)) {
     return UNRECOGNIZED_MESSAGE;
   }
+
   const { lat, lng, address }: MapCenterPick = message.center;
   return { type: MapWebViewMessageType.CENTER_PICK, center: { lat, lng, address } };
 }
@@ -80,10 +86,16 @@ function markerCardHeightMessage(message: object): MapWebViewMessage {
 }
 
 export function parseMapMessage(raw: string): MapWebViewMessage {
-  const message: unknown = parseJson(raw);
+  const parsed: ParsedJson = parseJson(raw);
+  if (!parsed.isJson) {
+    return UNRECOGNIZED_MESSAGE;
+  }
+
+  const message: unknown = parsed.value;
   if (typeof message !== "object" || message === null || !("type" in message)) {
     return UNRECOGNIZED_MESSAGE;
   }
+
   if (message.type === MapWebViewMessageType.MAP_LOAD_FAILED) {
     return { type: MapWebViewMessageType.MAP_LOAD_FAILED };
   }

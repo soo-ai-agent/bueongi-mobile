@@ -6,16 +6,18 @@ import { MapMarkerType } from "../../common/enums/map";
 
 const DRAWN_MARKER_TYPES: MapMarkerType[] = Object.values(MapMarkerType);
 
+function isDrawnType(type: string): type is MapMarkerType {
+  const drawnTypes: string[] = DRAWN_MARKER_TYPES;
+  return drawnTypes.includes(type);
+}
+
 function toRouteMarkers(markers: RouteMarkerResponseDto[]): RouteMarker[] {
   const routeMarkers: RouteMarker[] = [];
   for (const marker of markers) {
-    const type: MapMarkerType | undefined = DRAWN_MARKER_TYPES.find(
-      (drawnType: MapMarkerType) => drawnType === marker.type,
-    );
-    if (!type) {
-      continue;
+    const type: string = marker.type;
+    if (isDrawnType(type)) {
+      routeMarkers.push({ ...marker, type, cameraCount: marker.cameraCount ?? 0 });
     }
-    routeMarkers.push({ ...marker, type, cameraCount: marker.cameraCount ?? 0 });
   }
   return routeMarkers;
 }

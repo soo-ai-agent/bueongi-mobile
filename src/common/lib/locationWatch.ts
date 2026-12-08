@@ -7,10 +7,13 @@ import type { LocationHandler, LocationInfo } from "../types/location";
 import type { LatLng } from "../types/types";
 import { loadFirstLocation } from "./locationMeasure";
 
+type Watch = { isOn: false } | { isOn: true; subscription: Location.LocationSubscription };
+
 const WATCH_INTERVAL_MS: number = 3_000;
 const WATCH_DISTANCE_METERS: number = 5;
+const WATCH_OFF: Watch = { isOn: false };
 
-let watch: Location.LocationSubscription | undefined;
+let watch: Watch = WATCH_OFF;
 let isStarting: boolean = false;
 
 export function watchLocation(handler: LocationHandler): () => void {
@@ -32,7 +35,7 @@ export function retryWatchLocation(): void {
 }
 
 async function startWatch(): Promise<void> {
-  if (watch || isStarting) {
+  if (watch.isOn || isStarting) {
     return;
   }
   isStarting = true;
@@ -55,7 +58,7 @@ async function startWatch(): Promise<void> {
       return;
     }
 
-    watch = subscription;
+    watch = { isOn: true, subscription };
     setWatching(true);
   } catch (error) {
     const failure: Error = toWatchError(error);
@@ -82,9 +85,9 @@ function toWatchError(error: unknown): Error {
 }
 
 function stopWatch(): void {
-  if (!listeners.has() && watch) {
-    watch.remove();
-    watch = undefined;
+  if (!listeners.has() && watch.isOn) {
+    watch.subscription.remove();
+    watch = WATCH_OFF;
     setWatching(false);
   }
 }

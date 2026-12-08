@@ -5,7 +5,7 @@ import { SHARE_LOCATION_INTERVAL_MS } from "../api/share";
 import { startShareLocationLoop, type ShareLocationLoopHandle } from "../services/shareLocationLoop";
 import { ShareLinkStatus, ShareStatus } from "../enums/share";
 import { judgeShareStatus } from "../lib/shareStatus";
-import type { CreateShareResponse, ShareLinkState, ShareRemaining } from "../types/share";
+import type { CreateShareResponse, ShareLinkState, ShareRemaining, ShareTimer } from "../types/share";
 
 const SENDING_DELAYED_CLEAR_MS: number = SHARE_LOCATION_INTERVAL_MS * 2;
 
@@ -45,15 +45,18 @@ export function useShareSending(
     if (link.status !== ShareLinkStatus.ACTIVE) {
       return;
     }
+
     const activeShare: CreateShareResponse = link.share;
     setIsSendingDelayed(false);
-    let clearDelayedTimer: ReturnType<typeof setTimeout> | undefined;
+
+    let clearDelayedTimer: ShareTimer = { isSet: false };
     const cancelDelayedClear = (): void => {
-      if (clearDelayedTimer !== undefined) {
-        clearTimeout(clearDelayedTimer);
-        clearDelayedTimer = undefined;
+      if (clearDelayedTimer.isSet) {
+        clearTimeout(clearDelayedTimer.id);
+        clearDelayedTimer = { isSet: false };
       }
     };
+
     const handle: ShareLocationLoopHandle = startShareLocationLoop(activeShare.token, {
       getLocation: () => livePositionRef.current,
       getRemaining: () => remainingRef.current,
@@ -69,11 +72,13 @@ export function useShareSending(
       onError: () => {
         setIsSendingDelayed(true);
         cancelDelayedClear();
-        clearDelayedTimer = setTimeout(() => {
+        const id: ReturnType<typeof setTimeout> = setTimeout(() => {
           setIsSendingDelayed(false);
         }, SENDING_DELAYED_CLEAR_MS);
+        clearDelayedTimer = { isSet: true, id };
       },
     });
+
     return () => {
       cancelDelayedClear();
       handle.stop();

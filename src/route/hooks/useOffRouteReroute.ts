@@ -4,6 +4,7 @@ import type { LatLng, NativeDestination, RouteOption } from "../../common/types/
 import { findClosestPoint } from "../lib/pathGeometry";
 import type { ClosestPointOnPath } from "../lib/pathGeometry";
 import { isOffRoute, pickRerouteRoute } from "../services/routeProgress";
+import type { RerouteRoute } from "../services/routeProgress";
 import { searchSafeRoutes } from "../services/safeRoutes";
 import { RouteType } from "../../common/enums/route";
 import type { LocationInfo } from "../../common/types/location";
@@ -60,9 +61,9 @@ export function useOffRouteReroute(params: OffRouteRerouteParams): OffRouteRerou
     onRerouteStarted();
     try {
       const routes: RouteOption[] = await searchSafeRoutes(current, destination, { reroute: true, signal });
-      const next: RouteOption | undefined = pickRerouteRoute(routes, currentType);
-      if (next) {
-        onRerouted(next, current);
+      const next: RerouteRoute = pickRerouteRoute(routes, currentType);
+      if (next.hasRoute) {
+        onRerouted(next.route, current);
       } else {
         failIfStillOffRoute();
       }
@@ -88,10 +89,7 @@ export function useOffRouteReroute(params: OffRouteRerouteParams): OffRouteRerou
       return;
     }
 
-    const closestPoint: ClosestPointOnPath | undefined = findClosestPoint(routePath, current, pathProgressIndex);
-    if (!closestPoint) {
-      return;
-    }
+    const closestPoint: ClosestPointOnPath = findClosestPoint(routePath, current, pathProgressIndex);
 
     if (!isOffRoute(closestPoint.distanceMeters, info.accuracy)) {
       offRouteSampleCountRef.current = 0;

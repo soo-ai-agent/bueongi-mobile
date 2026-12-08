@@ -30,27 +30,27 @@ describe("findClosestPoint", () => {
     const path: LatLng[] = straightPath(10);
     const backwards: LatLng = path[1];
 
-    const closestPoint: ClosestPointOnPath | undefined = findClosestPoint(path, backwards, 5);
+    const closestPoint: ClosestPointOnPath = findClosestPoint(path, backwards, 5);
 
-    expect(closestPoint?.segmentIndex).toBeGreaterThanOrEqual(5);
+    expect(closestPoint.segmentIndex).toBeGreaterThanOrEqual(5);
   });
 
   it("한 번의 fix 로 전방 창(200m) 너머까지 건너뛰지 않는다", () => {
     const path: LatLng[] = straightPath(10);
     const farAhead: LatLng = path[8];
 
-    const closestPoint: ClosestPointOnPath | undefined = findClosestPoint(path, farAhead, 0);
+    const closestPoint: ClosestPointOnPath = findClosestPoint(path, farAhead, 0);
 
-    expect(closestPoint?.segmentIndex).toBeLessThanOrEqual(4);
+    expect(closestPoint.segmentIndex).toBeLessThanOrEqual(4);
   });
 
   it("창 안에서는 가장 가까운 구간을 고른다", () => {
     const path: LatLng[] = straightPath(10);
     const onThirdSegment: LatLng = midOfSegmentAwayFromVertexTie(path, 3);
 
-    const closestPoint: ClosestPointOnPath | undefined = findClosestPoint(path, onThirdSegment, 2);
+    const closestPoint: ClosestPointOnPath = findClosestPoint(path, onThirdSegment, 2);
 
-    expect(closestPoint?.segmentIndex).toBe(3);
+    expect(closestPoint.segmentIndex).toBe(3);
   });
 });
 

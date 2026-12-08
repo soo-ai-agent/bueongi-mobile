@@ -31,20 +31,6 @@ export function PlaceResultRow({ place, distance, keyword, onPress }: Props): Re
   const hasAddress: boolean = place.address.length > 0;
   const hasDistance: boolean = distance.length > 0;
 
-  const addressText = (): ReactElement | null => {
-    if (!hasAddress) {
-      return null;
-    }
-    return <Text style={styles.resultAddress}>{place.address}</Text>;
-  };
-
-  const distanceText = (): ReactElement | null => {
-    if (!hasDistance) {
-      return null;
-    }
-    return <Text style={styles.resultDistance}>{distance}</Text>;
-  };
-
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={rowStyleOf}>
       {RESULT_ICON}
@@ -54,9 +40,9 @@ export function PlaceResultRow({ place, distance, keyword, onPress }: Props): Re
           <Text style={styles.resultNameMatch}>{match}</Text>
           {after}
         </Text>
-        {addressText()}
+        {hasAddress ? <Text style={styles.resultAddress}>{place.address}</Text> : <></>}
       </View>
-      {distanceText()}
+      {hasDistance ? <Text style={styles.resultDistance}>{distance}</Text> : <></>}
     </Pressable>
   );
 }

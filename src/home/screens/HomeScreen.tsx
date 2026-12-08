@@ -47,13 +47,16 @@ export function HomeScreen(): ReactElement {
   const recents: RecentPlace[] = useRecentDestinations();
   const homeRecents: RecentPlace[] = homeRecentsOf(recents);
   const shortcut: HomeShortcut = homeShortcutOf(homeAddress);
+
   const openPlace = (place: NativeDestination): void => {
     openHomeDestination(place, destinations.openRoute);
   };
+
   const openMarkerPlace = ({ name, address, lat, lng }: MapRoutePlace): void => {
     const place: NativeDestination = { name, address, lat, lng };
     openPlace(place);
   };
+
   const openShortcut = (): void => {
     openHomeShortcut(shortcut, { onGo: openPlace, onRegister: destinations.openHomeRegistration });
   };
@@ -61,13 +64,6 @@ export function HomeScreen(): ReactElement {
   const safeArea: EdgeInsets = useSafeAreaInsets();
   const { sheetHeight: dockHeight, measureSheet: measureDock }: SheetInset = useSheetInset();
   const insets: HomeInsets = homeInsetsOf(safeArea.bottom, dockHeight);
-
-  const locationOffCard = (): ReactElement | null => {
-    if (!isPermissionOff) {
-      return null;
-    }
-    return <LocationOffCard onOpenSettings={openAppSettings} />;
-  };
 
   return (
     <View style={styles.root}>
@@ -97,7 +93,7 @@ export function HomeScreen(): ReactElement {
           {SEARCH_ICON}
           <Text style={styles.searchTriggerText}>{HomeSearchLabel.PLACEHOLDER}</Text>
         </Pressable>
-        {locationOffCard()}
+        {isPermissionOff ? <LocationOffCard onOpenSettings={openAppSettings} /> : <></>}
       </SafeAreaView>
 
       <View style={[styles.dock, { bottom: insets.dockBottom }]} onLayout={measureDock}>

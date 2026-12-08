@@ -1,8 +1,6 @@
 import type { LatLng } from "../../common/types/types";
-import {
-  SHARE_LOCATION_INTERVAL_MS, ShareExpiredError, ShareRejectedError, updateShareLocation
-} from "../api/share";
-import type { ShareRemaining } from "../types/share";
+import { SHARE_LOCATION_INTERVAL_MS, ShareExpiredError, ShareRejectedError, updateShareLocation } from "../api/share";
+import type { ShareRemaining, ShareTimer } from "../types/share";
 
 export interface ShareLocationLoopOptions {
   getLocation: () => LatLng;
@@ -16,19 +14,20 @@ export interface ShareLocationLoopOptions {
 export interface ShareLocationLoopHandle {
   stop: () => void;
 }
+
 export function startShareLocationLoop(token: string, options: ShareLocationLoopOptions): ShareLocationLoopHandle {
   let isStopped: boolean = false;
   let isSending: boolean = false;
-  let timer: ReturnType<typeof setInterval> | undefined;
+  let timer: ShareTimer = { isSet: false };
 
   const stop = (): void => {
     if (isStopped) {
       return;
     }
     isStopped = true;
-    if (timer !== undefined) {
-      clearInterval(timer);
-      timer = undefined;
+    if (timer.isSet) {
+      clearInterval(timer.id);
+      timer = { isSet: false };
     }
   };
 
@@ -59,6 +58,7 @@ export function startShareLocationLoop(token: string, options: ShareLocationLoop
     if (isStopped || isSending) {
       return;
     }
+
     isSending = true;
     try {
       await send();
@@ -68,9 +68,10 @@ export function startShareLocationLoop(token: string, options: ShareLocationLoop
   };
 
   void tick();
-  timer = setInterval(() => {
+  const id: ReturnType<typeof setInterval> = setInterval(() => {
     void tick();
   }, SHARE_LOCATION_INTERVAL_MS);
+  timer = { isSet: true, id };
 
   return { stop };
 }

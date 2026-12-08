@@ -34,13 +34,6 @@ export function Button({
   const variantStyle: ButtonVariantStyle = VARIANT_STYLES[variant];
   const accessibilityState: AccessibilityState = accessibilityStateOf(disabled);
 
-  const iconView = (): ReactElement | null => {
-    if (!icon) {
-      return null;
-    }
-    return <Icon name={icon} size={BUTTON_ICON_SIZE} color={variantStyle.iconColor} />;
-  };
-
   return (
     <Pressable
       onPress={onPress}
@@ -49,10 +42,13 @@ export function Button({
       accessibilityLabel={label}
       accessibilityState={accessibilityState}
       style={({ pressed }: PressableStateCallbackType) => [
-        styles.base, variantStyle.container, styleWhen(pressed, styles.pressed), styleWhen(disabled, styles.disabled),
+        styles.base,
+        variantStyle.container,
+        styleWhen(pressed, styles.pressed),
+        styleWhen(disabled, styles.disabled),
       ]}
     >
-      {iconView()}
+      {icon ? <Icon name={icon} size={BUTTON_ICON_SIZE} color={variantStyle.iconColor} /> : <></>}
       <Text style={variantStyle.text}>{label}</Text>
     </Pressable>
   );

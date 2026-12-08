@@ -1,5 +1,5 @@
 import { saveShareRoute, ShareExpiredError, ShareRejectedError } from "../api/share";
-import type { CreateShareResponse, ShareRoute } from "../types/share";
+import type { CreateShareResponse, ShareRoute, ShareTimer } from "../types/share";
 
 export const SHARE_ROUTE_RETRY_MS: number = 5000;
 
@@ -13,7 +13,7 @@ function isRetryPointless(error: unknown): boolean {
 
 export function registerShareRoute(share: CreateShareResponse, route: ShareRoute): ShareRouteRegistration {
   let isStopped: boolean = false;
-  let retryTimer: ReturnType<typeof setTimeout> | undefined;
+  let retryTimer: ShareTimer = { isSet: false };
 
   const register = async (): Promise<void> => {
     try {
@@ -22,15 +22,16 @@ export function registerShareRoute(share: CreateShareResponse, route: ShareRoute
       if (isStopped || isRetryPointless(error)) {
         return;
       }
-      retryTimer = setTimeout(() => void register(), SHARE_ROUTE_RETRY_MS);
+      const id: ReturnType<typeof setTimeout> = setTimeout(() => void register(), SHARE_ROUTE_RETRY_MS);
+      retryTimer = { isSet: true, id };
     }
   };
 
   const stop = (): void => {
     isStopped = true;
-    if (retryTimer !== undefined) {
-      clearTimeout(retryTimer);
-      retryTimer = undefined;
+    if (retryTimer.isSet) {
+      clearTimeout(retryTimer.id);
+      retryTimer = { isSet: false };
     }
   };
 

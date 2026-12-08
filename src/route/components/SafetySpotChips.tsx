@@ -53,17 +53,6 @@ export function SafetySpotChips({ data, onPressChip }: Props): ReactElement {
       </Pressable>
     );
   });
-  const unknownNoticeView = (): ReactElement | null => {
-    if (data.unknownNotice === "") {
-      return null;
-    }
-    return (
-      <View style={styles.notice} accessibilityRole="alert">
-        {NOTICE_ICON}
-        <Text style={styles.noticeText}>{data.unknownNotice}</Text>
-      </View>
-    );
-  };
 
   return (
     <View style={styles.root} pointerEvents="box-none">
@@ -73,7 +62,14 @@ export function SafetySpotChips({ data, onPressChip }: Props): ReactElement {
       >
         {chipViews}
       </ScrollView>
-      {unknownNoticeView()}
+      {data.unknownNotice !== "" ? (
+        <View style={styles.notice} accessibilityRole="alert">
+          {NOTICE_ICON}
+          <Text style={styles.noticeText}>{data.unknownNotice}</Text>
+        </View>
+      ) : (
+        <></>
+      )}
     </View>
   );
 }

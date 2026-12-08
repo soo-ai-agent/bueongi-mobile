@@ -6,54 +6,28 @@ import { useNativeAd } from "../hooks/useNativeAd";
 import type { NativeAdState } from "../hooks/useNativeAd";
 import { styles } from "./NativeAdCard.styles";
 
-export function NativeAdCard(): ReactElement | null {
+export function NativeAdCard(): ReactElement {
   const ad: NativeAdState = useNativeAd();
 
   switch (ad.status) {
     case NativeAdStatus.UNAVAILABLE:
-      return null;
+      return <></>;
     case NativeAdStatus.LOADING:
       return <View style={styles.reserved} />;
     case NativeAdStatus.LOADED: {
       const { NativeAdView, NativeAsset, NativeAssetType }: AdMobModule = ad.admob;
-      const iconView = (): ReactElement | null => {
-        if (!ad.nativeAd.icon?.url) {
-          return null;
-        }
-        return (
-          <NativeAsset assetType={NativeAssetType.ICON}>
-            <Image source={{ uri: ad.nativeAd.icon.url }} style={styles.icon} />
-          </NativeAsset>
-        );
-      };
-      const bodyText = (): ReactElement | null => {
-        if (!ad.nativeAd.body) {
-          return null;
-        }
-        return (
-          <NativeAsset assetType={NativeAssetType.BODY}>
-            <Text style={styles.body} numberOfLines={1}>
-              {ad.nativeAd.body}
-            </Text>
-          </NativeAsset>
-        );
-      };
-      const callToActionView = (): ReactElement | null => {
-        if (!ad.nativeAd.callToAction) {
-          return null;
-        }
-        return (
-          <NativeAsset assetType={NativeAssetType.CALL_TO_ACTION}>
-            <View style={styles.cta}>
-              <Text style={styles.ctaText}>{ad.nativeAd.callToAction}</Text>
-            </View>
-          </NativeAsset>
-        );
-      };
+      const iconUrl: string = ad.nativeAd.icon?.url ?? "";
+
       return (
         <NativeAdView nativeAd={ad.nativeAd}>
           <View style={styles.cardInsideAdView}>
-            {iconView()}
+            {iconUrl !== "" ? (
+              <NativeAsset assetType={NativeAssetType.ICON}>
+                <Image source={{ uri: iconUrl }} style={styles.icon} />
+              </NativeAsset>
+            ) : (
+              <></>
+            )}
             <View style={styles.textCol}>
               <View style={styles.headlineRow}>
                 <Text style={styles.badge}>{NativeAdLabel.BADGE}</Text>
@@ -63,9 +37,25 @@ export function NativeAdCard(): ReactElement | null {
                   </Text>
                 </NativeAsset>
               </View>
-              {bodyText()}
+              {ad.nativeAd.body ? (
+                <NativeAsset assetType={NativeAssetType.BODY}>
+                  <Text style={styles.body} numberOfLines={1}>
+                    {ad.nativeAd.body}
+                  </Text>
+                </NativeAsset>
+              ) : (
+                <></>
+              )}
             </View>
-            {callToActionView()}
+            {ad.nativeAd.callToAction ? (
+              <NativeAsset assetType={NativeAssetType.CALL_TO_ACTION}>
+                <View style={styles.cta}>
+                  <Text style={styles.ctaText}>{ad.nativeAd.callToAction}</Text>
+                </View>
+              </NativeAsset>
+            ) : (
+              <></>
+            )}
           </View>
         </NativeAdView>
       );

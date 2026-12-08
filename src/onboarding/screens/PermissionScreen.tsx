@@ -38,13 +38,6 @@ export function PermissionScreen({ onDone, onLater }: Props): ReactElement {
   const { buttonLabel, isButtonDisabled, settingsHint, pressButton }: LocationPermission =
     useLocationPermission(onDone);
 
-  const settingsHintText = (): ReactElement | null => {
-    if (settingsHint === "") {
-      return null;
-    }
-    return <Text style={styles.settingsHint}>{settingsHint}</Text>;
-  };
-
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
       <View style={styles.header}>
@@ -58,7 +51,7 @@ export function PermissionScreen({ onDone, onLater }: Props): ReactElement {
         <Text style={styles.footnote}>{LocationPermissionLabel.FOOTNOTE}</Text>
       </View>
 
-      {settingsHintText()}
+      {settingsHint !== "" ? <Text style={styles.settingsHint}>{settingsHint}</Text> : <></>}
 
       <View style={styles.footer}>
         <Button label={buttonLabel} onPress={pressButton} disabled={isButtonDisabled} />

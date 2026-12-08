@@ -44,22 +44,6 @@ export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
       navigation.navigate("HomeSetup", { place }, { merge: true, pop: true }),
   });
 
-  const clearButton = (): ReactElement | null => {
-    if (!canClearKeyword) {
-      return null;
-    }
-    return (
-      <Pressable
-        onPress={clearKeyword}
-        accessibilityRole="button"
-        accessibilityLabel={PlaceSearchLabel.CLEAR_KEYWORD}
-        style={barButtonStyleOf}
-      >
-        {CLEAR_ICON}
-      </Pressable>
-    );
-  };
-
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
       <View style={styles.searchBar}>
@@ -81,7 +65,18 @@ export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
           returnKeyType="search"
           style={styles.searchInput}
         />
-        {clearButton()}
+        {canClearKeyword ? (
+          <Pressable
+            onPress={clearKeyword}
+            accessibilityRole="button"
+            accessibilityLabel={PlaceSearchLabel.CLEAR_KEYWORD}
+            style={barButtonStyleOf}
+          >
+            {CLEAR_ICON}
+          </Pressable>
+        ) : (
+          <></>
+        )}
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">

@@ -4,7 +4,11 @@ import { getAdMob, type AdMobLoad, type AdMobModule } from "../../common/lib/ads
 import { pickAdUnitId } from "../../common/lib/ads/adUnit";
 import { ADMOB_INTERSTITIAL_ID } from "../../common/lib/config";
 
-let ad: InterstitialAd | undefined;
+type CreatedAd = { isCreated: true; interstitial: InterstitialAd } | { isCreated: false };
+
+const NOT_CREATED: CreatedAd = { isCreated: false };
+
+let ad: CreatedAd = NOT_CREATED;
 let isLoaded: boolean = false;
 let isShowing: boolean = false;
 
@@ -31,31 +35,33 @@ function trackAdEvents(created: InterstitialAd, admob: AdMobModule): void {
   });
 }
 
-function ensureAd(): InterstitialAd | undefined {
-  if (ad) {
+function ensureAd(): CreatedAd {
+  if (ad.isCreated) {
     return ad;
   }
+
   const admobLoad: AdMobLoad = getAdMob();
   if (!admobLoad.isAvailable) {
-    return undefined;
+    return NOT_CREATED;
   }
   const admob: AdMobModule = admobLoad.admob;
   const adUnitId: string = pickAdUnitId(ADMOB_INTERSTITIAL_ID, admob.TestIds.INTERSTITIAL);
   if (adUnitId === "") {
-    return undefined;
+    return NOT_CREATED;
   }
+
   const options: RequestOptions = adRequestOptions();
   const created: InterstitialAd = admob.InterstitialAd.createForAdRequest(adUnitId, options);
   trackAdEvents(created, admob);
-  ad = created;
-  return created;
+  ad = { isCreated: true, interstitial: created };
+  return ad;
 }
 
 export function preloadInterstitial(): void {
   try {
-    const instance: InterstitialAd | undefined = ensureAd();
-    if (instance && !isLoaded) {
-      instance.load();
+    const instance: CreatedAd = ensureAd();
+    if (instance.isCreated && !isLoaded) {
+      instance.interstitial.load();
     }
   } catch {
     return;
@@ -64,9 +70,9 @@ export function preloadInterstitial(): void {
 
 export function showInterstitial(): void {
   try {
-    if (isLoaded && ad && !isShowing) {
+    if (isLoaded && ad.isCreated && !isShowing) {
       isShowing = true;
-      void ad.show().catch(releaseShowing);
+      void ad.interstitial.show().catch(releaseShowing);
     }
   } catch {
     releaseShowing();

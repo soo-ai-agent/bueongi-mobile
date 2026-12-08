@@ -8,10 +8,12 @@ export interface CreateShareResponse {
   shareUrl: string;
   expiresAt: string;
 }
+
 export interface ShareRemaining {
   remainingMeters: number;
   remainingSeconds: number;
 }
+
 export interface ShareRoute {
   destination: NativeDestination;
   path: LatLng[];
@@ -32,3 +34,5 @@ export type ShareLinkState =
   | { status: ShareLinkStatus.ACTIVE; share: CreateShareResponse }
   | { status: ShareLinkStatus.EXPIRED }
   | { status: ShareLinkStatus.FAILED };
+
+export type ShareTimer = { isSet: false } | { isSet: true; id: ReturnType<typeof setTimeout> };

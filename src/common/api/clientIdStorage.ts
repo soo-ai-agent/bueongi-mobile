@@ -1,10 +1,18 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
+type ClientIdLoad = { isStarted: false } | { isStarted: true; clientId: Promise<string> };
+
 const CLIENT_ID_KEY: string = "bueongi_client_id";
-let clientIdLoad: Promise<string> | undefined;
+let clientIdLoad: ClientIdLoad = { isStarted: false };
+
+function emptyClientId(): string {
+  return "";
+}
+
+function ignoreSaveFailure(): void {}
 
 async function readStoredClientId(): Promise<string> {
-  const stored: string | null = await AsyncStorage.getItem(CLIENT_ID_KEY).catch(() => null);
+  const stored: string | null = await AsyncStorage.getItem(CLIENT_ID_KEY).catch(emptyClientId);
   return stored ?? "";
 }
 
@@ -12,7 +20,8 @@ async function createClientId(): Promise<string> {
   const timePart: string = Date.now().toString(36);
   const randomPart: string = Math.random().toString(36).slice(2, 10);
   const created: string = `${timePart}-${randomPart}`;
-  await AsyncStorage.setItem(CLIENT_ID_KEY, created).catch(() => undefined);
+
+  await AsyncStorage.setItem(CLIENT_ID_KEY, created).catch(ignoreSaveFailure);
   return created;
 }
 
@@ -25,8 +34,11 @@ async function readOrCreateClientId(): Promise<string> {
 }
 
 export function loadClientId(): Promise<string> {
-  if (clientIdLoad === undefined) {
-    clientIdLoad = readOrCreateClientId();
+  if (clientIdLoad.isStarted) {
+    return clientIdLoad.clientId;
   }
-  return clientIdLoad;
+
+  const clientId: Promise<string> = readOrCreateClientId();
+  clientIdLoad = { isStarted: true, clientId };
+  return clientId;
 }

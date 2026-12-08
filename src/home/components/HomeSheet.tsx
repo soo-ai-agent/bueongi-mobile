@@ -45,11 +45,12 @@ function shortcutIconOf(kind: HomeShortcutKind): ReactElement {
   return REGISTER_ICON;
 }
 
-function HomeShortcutCard({ shortcut, onPress }: { shortcut: HomeShortcut; onPress: () => void }): ReactElement | null {
+function HomeShortcutCard({ shortcut, onPress }: { shortcut: HomeShortcut; onPress: () => void }): ReactElement {
   const shortcutIcon: ReactElement = shortcutIconOf(shortcut.kind);
   if (shortcut.kind === HomeShortcutKind.NONE) {
-    return null;
+    return <></>;
   }
+
   return (
     <Pressable
       onPress={onPress}
@@ -70,13 +71,6 @@ function HomeShortcutCard({ shortcut, onPress }: { shortcut: HomeShortcut; onPre
 function RecentRow({ place, onOpen }: { place: RecentPlace; onOpen: (place: RecentPlace) => void }): ReactElement {
   const hasVisitedLabel: boolean = place.visitedLabel.length > 0;
 
-  const visitedLabelText = (): ReactElement | null => {
-    if (!hasVisitedLabel) {
-      return null;
-    }
-    return <Text style={styles.recentDate}>{place.visitedLabel}</Text>;
-  };
-
   return (
     <Pressable
       onPress={() => onOpen(place)}
@@ -85,7 +79,7 @@ function RecentRow({ place, onOpen }: { place: RecentPlace; onOpen: (place: Rece
     >
       {RECENT_ICON}
       <Text style={styles.recentName} numberOfLines={1}>{place.name}</Text>
-      {visitedLabelText()}
+      {hasVisitedLabel ? <Text style={styles.recentDate}>{place.visitedLabel}</Text> : <></>}
     </Pressable>
   );
 }
@@ -93,14 +87,16 @@ function RecentRow({ place, onOpen }: { place: RecentPlace; onOpen: (place: Rece
 function HomeRecents({ recents, onOpen }: {
   recents: RecentPlace[];
   onOpen: (place: RecentPlace) => void;
-}): ReactElement | null {
+}): ReactElement {
   if (recents.length === 0) {
-    return null;
+    return <></>;
   }
+
   const rows: ReactElement[] = [];
   for (const place of recents) {
     rows.push(<RecentRow key={placeKeyOf(place)} place={place} onOpen={onOpen} />);
   }
+
   return (
     <View>
       <Text style={styles.recentTitle}>{HomeSheetLabel.RECENT_TITLE}</Text>
