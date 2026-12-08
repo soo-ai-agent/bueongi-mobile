@@ -19,11 +19,10 @@ export function SplashScreen({ onReady }: { onReady: (shouldAskLocation: boolean
   const { appInfo, gpsRegion, checkStartup }: StartupCheck = useStartupCheck();
   const isSplashDelayDone: boolean = useSplashDelay();
   const isUpdateCleared: boolean = useUpdateNotice(appInfoValuesOf(appInfo).updateRequirement);
-  const { isOutsideKorea, isServerFailed, isReady }: StartupJudgment =
-    judgeStartup(appInfo, gpsRegion, isUpdateCleared, isSplashDelayDone);
+  const startup: StartupJudgment = judgeStartup(appInfo, gpsRegion, isUpdateCleared, isSplashDelayDone);
   useNativeSplashHide();
   useStartupWarmUp();
-  useStartupReady(isReady, needsLocationPermission(gpsRegion), onReady);
+  useStartupReady(startup.isReady, needsLocationPermission(gpsRegion), onReady);
 
   return (
     <View style={styles.container}>
@@ -35,13 +34,13 @@ export function SplashScreen({ onReady }: { onReady: (shouldAskLocation: boolean
         <Text style={styles.description}>{SplashLabel.DESCRIPTION}</Text>
       </View>
 
-      {isOutsideKorea ? (
+      {startup.isOutsideKorea ? (
         <StartupNotice title={StartupMessages.OUTSIDE_KOREA_TITLE} body={StartupMessages.OUTSIDE_KOREA_BODY}>
           <Button label={StartupMessages.RETRY} onPress={checkStartup} />
         </StartupNotice>
       ) : null}
 
-      {isServerFailed ? (
+      {startup.isServerFailed ? (
         <StartupNotice title={StartupMessages.SERVER_FAILED_TITLE} body={StartupMessages.SERVER_FAILED_BODY}>
           <Button label={StartupMessages.RETRY} onPress={checkStartup} />
         </StartupNotice>
