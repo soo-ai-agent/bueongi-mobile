@@ -1,4 +1,5 @@
 import type { LatLng } from "../types/types";
+import { createListeners, type Listeners } from "./listeners";
 import { pickSpeedMetersPerSecond } from "./motion";
 
 export interface LocationInfo {
@@ -27,7 +28,7 @@ let isTemporary: boolean = false;
 let isWatching: boolean = false;
 let stoppedTime: number = 0;
 
-const listeners: Set<LocationHandler> = new Set<LocationHandler>();
+export const listeners: Listeners<LocationHandler> = createListeners<LocationHandler>();
 
 export function getLastLocation(): LastLocation {
   const confirmedTime: number = Math.max(lastTime, stoppedTime);
@@ -62,9 +63,7 @@ export function updateLocation(
   lastTime = now;
   isTemporary = false;
 
-  for (const listener of listeners) {
-    listener.onFix(location, lastInfo);
-  }
+  listeners.each((listener: LocationHandler): void => listener.onFix(location, lastInfo));
 }
 
 export function setTemporaryLocation(location: LatLng, timestamp: number): void {
@@ -80,25 +79,10 @@ export function replaceTemporaryLocation(location: LatLng, timestamp: number): v
   }
 }
 
-export function addListener(handler: LocationHandler): void {
-  listeners.add(handler);
+export function sendLastLocation(handler: LocationHandler): void {
   const cached: LastLocation = getLastLocation();
   if (cached.isKnown) {
     handler.onFix(cached.position, lastInfo);
-  }
-}
-
-export function removeListener(handler: LocationHandler): void {
-  listeners.delete(handler);
-}
-
-export function hasListeners(): boolean {
-  return listeners.size > 0;
-}
-
-export function notifyError(error: Error): void {
-  for (const listener of listeners) {
-    listener.onError(error);
   }
 }
 

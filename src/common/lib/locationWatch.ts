@@ -1,7 +1,7 @@
 import * as Location from "expo-location";
 import { LocationResultMessages } from "../enums/messages";
 import { assertLocationPermission } from "./location";
-import { addListener, hasListeners, notifyError, removeListener, setWatching, updateLocation } from "./locationCache";
+import { listeners, sendLastLocation, setWatching, updateLocation } from "./locationCache";
 import { UNKNOWN_ACCURACY, type LocationHandler } from "./locationCache";
 import { loadFirstLocation } from "./locationMeasure";
 
@@ -12,18 +12,19 @@ let watch: Location.LocationSubscription | undefined;
 let isStarting: boolean = false;
 
 export function watchLocation(handler: LocationHandler): () => void {
-  addListener(handler);
+  listeners.add(handler);
+  sendLastLocation(handler);
 
   void startWatch();
 
   return function unwatch() {
-    removeListener(handler);
+    listeners.remove(handler);
     stopWatch();
   };
 }
 
 export function retryWatchLocation(): void {
-  if (hasListeners()) {
+  if (listeners.has()) {
     void startWatch();
   }
 }
@@ -55,7 +56,7 @@ async function startWatch(): Promise<void> {
       },
     );
 
-    if (!hasListeners()) {
+    if (!listeners.has()) {
       subscription.remove();
       return;
     }
@@ -63,14 +64,15 @@ async function startWatch(): Promise<void> {
     watch = subscription;
     setWatching(true);
   } catch (error) {
-    notifyError(error instanceof Error ? error : new Error(LocationResultMessages.LOCATION_UNAVAILABLE));
+    const failure: Error = error instanceof Error ? error : new Error(LocationResultMessages.LOCATION_UNAVAILABLE);
+    listeners.each((listener: LocationHandler): void => listener.onError(failure));
   } finally {
     isStarting = false;
   }
 }
 
 function stopWatch(): void {
-  if (!hasListeners() && watch) {
+  if (!listeners.has() && watch) {
     watch.remove();
     watch = undefined;
     setWatching(false);
