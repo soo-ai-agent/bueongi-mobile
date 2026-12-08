@@ -27,6 +27,28 @@ export function SplashScreen({ onReady }: { onReady: (shouldAskLocation: boolean
   const shouldAskLocation: boolean = needsLocationPermission(gpsRegion);
   useStartupReady(startup.isReady, shouldAskLocation, onReady);
 
+  const outsideKoreaNotice = (): ReactElement | null => {
+    if (!startup.isOutsideKorea) {
+      return null;
+    }
+    return (
+      <StartupNotice title={StartupMessages.OUTSIDE_KOREA_TITLE} body={StartupMessages.OUTSIDE_KOREA_BODY}>
+        <Button label={StartupMessages.RETRY} onPress={checkStartup} />
+      </StartupNotice>
+    );
+  };
+
+  const serverFailedNotice = (): ReactElement | null => {
+    if (!startup.isServerFailed) {
+      return null;
+    }
+    return (
+      <StartupNotice title={StartupMessages.SERVER_FAILED_TITLE} body={StartupMessages.SERVER_FAILED_BODY}>
+        <Button label={StartupMessages.RETRY} onPress={checkStartup} />
+      </StartupNotice>
+    );
+  };
+
   return (
     <View style={styles.container}>
       <View style={styles.owlCircle}>
@@ -37,17 +59,9 @@ export function SplashScreen({ onReady }: { onReady: (shouldAskLocation: boolean
         <Text style={styles.description}>{SplashLabel.DESCRIPTION}</Text>
       </View>
 
-      {startup.isOutsideKorea ? (
-        <StartupNotice title={StartupMessages.OUTSIDE_KOREA_TITLE} body={StartupMessages.OUTSIDE_KOREA_BODY}>
-          <Button label={StartupMessages.RETRY} onPress={checkStartup} />
-        </StartupNotice>
-      ) : null}
+      {outsideKoreaNotice()}
 
-      {startup.isServerFailed ? (
-        <StartupNotice title={StartupMessages.SERVER_FAILED_TITLE} body={StartupMessages.SERVER_FAILED_BODY}>
-          <Button label={StartupMessages.RETRY} onPress={checkStartup} />
-        </StartupNotice>
-      ) : null}
+      {serverFailedNotice()}
     </View>
   );
 }

@@ -4,6 +4,7 @@ import type { PressableStateCallbackType } from "react-native";
 import { Icon } from "../../common/components/Icon";
 import { OwlSprite } from "../../common/components/OwlSprite";
 import { IconName } from "../../common/enums/icon";
+import { styleWhen } from "../../common/lib/styleWhen";
 import { colors } from "../../common/lib/theme";
 import { NavigationLabel, NavigationMode } from "../enums/navigation";
 import type { RemainingDisplay } from "../types/navigation";
@@ -79,7 +80,7 @@ export function NavigationStatusCard({ mode, remainingDisplay, onEmergency }: Pr
               accessibilityRole="button"
               accessibilityLabel={NavigationLabel.EMERGENCY}
               style={({ pressed }: PressableStateCallbackType) => [
-                styles.emergencyButton, pressed ? styles.pressed : null
+                styles.emergencyButton, styleWhen(pressed, styles.pressed)
               ]}
             >
               <Text style={styles.emergencyNumber}>{NavigationLabel.EMERGENCY_NUMBER}</Text>

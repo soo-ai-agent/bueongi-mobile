@@ -3,6 +3,7 @@ import { Pressable, Text, View, type PressableStateCallbackType } from "react-na
 import { Icon } from "../../common/components/Icon";
 import { IconName } from "../../common/enums/icon";
 import { colors } from "../../common/lib/theme";
+import { styleWhen } from "../../common/lib/styleWhen";
 import { HomeLocationOffLabel } from "../enums/homeSheet";
 import { LOCATION_OFF_ICON_SIZE, styles } from "./LocationOffCard.styles";
 
@@ -29,7 +30,7 @@ export function LocationOffCard({ onOpenSettings }: Props): ReactElement {
       <Pressable
         onPress={onOpenSettings}
         accessibilityRole="button"
-        style={({ pressed }: PressableStateCallbackType) => [styles.settingsButton, pressed ? styles.pressed : null]}
+        style={({ pressed }: PressableStateCallbackType) => [styles.settingsButton, styleWhen(pressed, styles.pressed)]}
       >
         <Text style={styles.settingsText}>{HomeLocationOffLabel.OPEN_SETTINGS}</Text>
       </Pressable>

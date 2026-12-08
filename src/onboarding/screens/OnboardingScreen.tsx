@@ -13,6 +13,13 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }): Re
   const { step, slide, totalSteps, isLastStep, goNext }: OnboardingSteps = useOnboardingSteps();
   const { completeOnboarding }: OnboardingCompletion = useOnboardingCompletion(onComplete);
 
+  const stepButton = (): ReactElement => {
+    if (isLastStep) {
+      return <Button label={OnboardingLabel.START} onPress={completeOnboarding} />;
+    }
+    return <Button label={OnboardingLabel.NEXT} onPress={goNext} />;
+  };
+
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
       <View style={styles.topBar}>
@@ -34,11 +41,7 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }): Re
         <Text style={styles.description}>{slide.description}</Text>
       </View>
 
-      {isLastStep ? (
-        <Button label={OnboardingLabel.START} onPress={completeOnboarding} />
-      ) : (
-        <Button label={OnboardingLabel.NEXT} onPress={goNext} />
-      )}
+      {stepButton()}
     </SafeAreaView>
   );
 }

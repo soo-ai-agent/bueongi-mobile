@@ -5,6 +5,7 @@ import { Button } from "../../common/components/Button";
 import { Icon } from "../../common/components/Icon";
 import { ButtonVariant } from "../../common/enums/button";
 import { IconName } from "../../common/enums/icon";
+import { styleWhen } from "../../common/lib/styleWhen";
 import { colors } from "../../common/lib/theme";
 import { ArrivalConfirmMessages, NavigationLabel, NavigationMode, ShareNoticeTone } from "../enums/navigation";
 import type { ShareNotice } from "../types/navigation";
@@ -47,7 +48,7 @@ function ToneButton({ label, container, text, onPress }: ToneButtonProps): React
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={({ pressed }: PressableStateCallbackType) => [container, pressed ? styles.pressed : null]}
+      style={({ pressed }: PressableStateCallbackType) => [container, styleWhen(pressed, styles.pressed)]}
     >
       <Text style={text}>{label}</Text>
     </Pressable>
@@ -82,6 +83,13 @@ function shareButtonOf(shareNotice: ShareNotice, isShared: boolean, onShare: () 
   return <Button label={shareNotice.shareLabel} onPress={onShare} />;
 }
 
+function noticeTextStyleOf(isShared: boolean): TextStyle {
+  if (isShared) {
+    return styles.noticeText;
+  }
+  return styles.noticeTextDim;
+}
+
 export function NavigationSheet({
   mode, shareNotice, lastSentText, nearText, bottomInset, onShare, onArrive, onConfirmArrival, onNotYet,
   onBackToRoute, onEmergency
@@ -92,6 +100,7 @@ export function NavigationSheet({
     />
   );
   const isShared: boolean = shareNotice.tone !== ShareNoticeTone.NOT_SHARED;
+  const noticeTextStyle: TextStyle = noticeTextStyleOf(isShared);
 
   switch (mode) {
     case NavigationMode.NEAR_DESTINATION:
@@ -139,7 +148,7 @@ export function NavigationSheet({
         <View style={[styles.sheet, { paddingBottom: styles.sheet.paddingBottom + bottomInset }]}>
           <View style={styles.notice}>
             {NOTICE_ICONS[shareNotice.tone]}
-            <Text style={isShared ? styles.noticeText : styles.noticeTextDim}>{shareNotice.text}</Text>
+            <Text style={noticeTextStyle}>{shareNotice.text}</Text>
           </View>
           {shareButtonOf(shareNotice, isShared, onShare)}
           {arrivedButton}

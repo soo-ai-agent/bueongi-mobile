@@ -1,22 +1,46 @@
 import type { ReactElement } from "react";
-import { Text, View } from "react-native";
+import { Text, View, type TextStyle, type ViewStyle } from "react-native";
 import { Icon } from "../../common/components/Icon";
 import { colors } from "../../common/lib/theme";
 import { SafetyFacilityLabel } from "../enums/safetyFacility";
 import type { SafetySpotCount } from "../types/safetySpot";
 import { SPOT_ICON_SIZE, SPOT_LOOKS, styles, type SpotLook } from "./SafetySpotBadge.styles";
 
+function circleStyleOf(look: SpotLook, hasData: boolean): ViewStyle {
+  if (hasData) {
+    return look.circle;
+  }
+  return look.circleNoData;
+}
+
+function countStyleOf(hasSpots: boolean): TextStyle {
+  if (hasSpots) {
+    return styles.count;
+  }
+  return styles.countEmpty;
+}
+
+function countTextOf(hasData: boolean, count: number): number | string {
+  if (hasData) {
+    return count;
+  }
+  return SafetyFacilityLabel.NO_DATA;
+}
+
 export function SafetySpotBadge({ type, hasData, count }: SafetySpotCount): ReactElement {
   const look: SpotLook = SPOT_LOOKS[type];
   const hasSpots: boolean = hasData && count > 0;
+  const circleStyle: ViewStyle = circleStyleOf(look, hasData);
+  const countStyle: TextStyle = countStyleOf(hasSpots);
+  const countText: number | string = countTextOf(hasData, count);
 
   return (
     <View style={styles.badge}>
-      <View style={hasData ? look.circle : look.circleNoData}>
+      <View style={circleStyle}>
         <Icon name={look.icon} size={SPOT_ICON_SIZE} color={colors.primaryDeep} />
       </View>
-      <Text style={hasSpots ? styles.count : styles.countEmpty}>
-        {hasData ? count : SafetyFacilityLabel.NO_DATA}
+      <Text style={countStyle}>
+        {countText}
       </Text>
     </View>
   );

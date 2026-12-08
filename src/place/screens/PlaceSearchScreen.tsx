@@ -5,6 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Icon } from "../../common/components/Icon";
 import { IconName } from "../../common/enums/icon";
+import { styleWhen } from "../../common/lib/styleWhen";
 import { colors } from "../../common/lib/theme";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { useUserLocation } from "../../common/hooks/useUserLocation";
@@ -24,7 +25,7 @@ const BACK_ICON: ReactElement = <Icon name={IconName.BACK} size={BACK_ICON_SIZE}
 const CLEAR_ICON: ReactElement = <Icon name={IconName.CLOSE} size={CLEAR_ICON_SIZE} color={colors.textDim} />;
 
 function barButtonStyleOf({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
-  return [styles.barButton, pressed ? styles.pressed : null];
+  return [styles.barButton, styleWhen(pressed, styles.pressed)];
 }
 
 export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
@@ -42,6 +43,22 @@ export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
     goToHomeSetup: (place: NativeDestination) =>
       navigation.navigate("HomeSetup", { place }, { merge: true, pop: true }),
   });
+
+  const clearButton = (): ReactElement | null => {
+    if (!canClearKeyword) {
+      return null;
+    }
+    return (
+      <Pressable
+        onPress={clearKeyword}
+        accessibilityRole="button"
+        accessibilityLabel={PlaceSearchLabel.CLEAR_KEYWORD}
+        style={barButtonStyleOf}
+      >
+        {CLEAR_ICON}
+      </Pressable>
+    );
+  };
 
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
@@ -64,16 +81,7 @@ export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
           returnKeyType="search"
           style={styles.searchInput}
         />
-        {canClearKeyword ? (
-          <Pressable
-            onPress={clearKeyword}
-            accessibilityRole="button"
-            accessibilityLabel={PlaceSearchLabel.CLEAR_KEYWORD}
-            style={barButtonStyleOf}
-          >
-            {CLEAR_ICON}
-          </Pressable>
-        ) : null}
+        {clearButton()}
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">

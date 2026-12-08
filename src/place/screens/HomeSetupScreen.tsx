@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from "react-native";
-import type { PressableStateCallbackType, StyleProp, ViewStyle } from "react-native";
+import type { PlatformOSType, PressableStateCallbackType, StyleProp, TextStyle, ViewStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Button } from "../../common/components/Button";
@@ -8,6 +8,7 @@ import { Icon } from "../../common/components/Icon";
 import { IconName } from "../../common/enums/icon";
 import { PlaceSearchMode } from "../../common/enums/navigation";
 import { useUserLocation } from "../../common/hooks/useUserLocation";
+import { styleWhen } from "../../common/lib/styleWhen";
 import { colors } from "../../common/lib/theme";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import type { MapMarker } from "../../common/types/map";
@@ -28,6 +29,7 @@ import {
 const NO_MARKERS: MapMarker[] = [];
 
 type Props = NativeStackScreenProps<RootStackParamList, "HomeSetup">;
+type KeyboardBehavior = "padding" | "height";
 
 const BACK_ICON: ReactElement = <Icon name={IconName.BACK} size={BACK_ICON_SIZE} color={colors.text} />;
 const SEARCH_ICON: ReactElement = <Icon name={IconName.SEARCH} size={SEARCH_ICON_SIZE} color={colors.textDim} />;
@@ -52,11 +54,25 @@ const HOME_PIN: ReactElement = (
 );
 
 function backButtonStyleOf({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
-  return [styles.backButton, pressed ? styles.pressed : null];
+  return [styles.backButton, styleWhen(pressed, styles.pressed)];
 }
 
 function searchTriggerStyleOf({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
-  return [styles.searchTrigger, pressed ? styles.pressed : null];
+  return [styles.searchTrigger, styleWhen(pressed, styles.pressed)];
+}
+
+function searchTextStyleOf(isSelected: boolean): TextStyle {
+  if (isSelected) {
+    return styles.searchTextFilled;
+  }
+  return styles.searchText;
+}
+
+function keyboardBehaviorOf(os: PlatformOSType): KeyboardBehavior {
+  if (os === "ios") {
+    return "padding";
+  }
+  return "height";
 }
 
 export function HomeSetupScreen({ navigation, route }: Props): ReactElement {
@@ -68,6 +84,8 @@ export function HomeSetupScreen({ navigation, route }: Props): ReactElement {
   const { pick, pickCenter }: HomeSetupPickState = useHomeSetupPick();
   const { address, addressHint, canSave }: HomeSetupView = homeSetupViewOf(pick);
   const { detail, changeDetail, save }: HomeSetupForm = useHomeSetupForm(pick, goBack);
+  const searchTextStyle: TextStyle = searchTextStyleOf(selection.isSelected);
+  const keyboardBehavior: KeyboardBehavior = keyboardBehaviorOf(Platform.OS);
 
   return (
     <View style={styles.root}>
@@ -100,7 +118,7 @@ export function HomeSetupScreen({ navigation, route }: Props): ReactElement {
             accessibilityLabel={HomeSetupLabel.SEARCH}
             style={searchTriggerStyleOf}
           >
-            <Text style={selection.isSelected ? styles.searchTextFilled : styles.searchText} numberOfLines={1}>
+            <Text style={searchTextStyle} numberOfLines={1}>
               {homeSetupSearchTextOf(selection)}
             </Text>
             {SEARCH_ICON}
@@ -110,7 +128,7 @@ export function HomeSetupScreen({ navigation, route }: Props): ReactElement {
 
       <KeyboardAvoidingView
         style={styles.keyboardAvoider}
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        behavior={keyboardBehavior}
         pointerEvents="box-none"
       >
         <SafeAreaView style={styles.sheet} edges={["bottom"]}>

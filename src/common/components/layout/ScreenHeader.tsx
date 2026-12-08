@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 import { Pressable, Text, View, type PressableStateCallbackType } from "react-native";
 import { IconName } from "../../enums/icon";
 import { ScreenHeaderLabel } from "../../enums/screenHeader";
+import { styleWhen } from "../../lib/styleWhen";
 import { colors } from "../../lib/theme";
 import { Icon } from "../Icon";
 import { BACK_ICON_SIZE, styles } from "./ScreenHeader.styles";
@@ -21,7 +22,7 @@ export function ScreenHeader({ title, onBack }: Props): ReactElement {
         onPress={onBack}
         accessibilityRole="button"
         accessibilityLabel={ScreenHeaderLabel.BACK}
-        style={({ pressed }: PressableStateCallbackType) => [styles.headerButton, pressed ? styles.pressed : null]}
+        style={({ pressed }: PressableStateCallbackType) => [styles.headerButton, styleWhen(pressed, styles.pressed)]}
       >
         {BACK_ICON}
       </Pressable>

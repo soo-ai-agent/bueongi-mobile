@@ -44,6 +44,12 @@ function locationTextsOf(address: string, awayText: string): ReactElement {
 export function Confirm112Modal({ visible, isSharing, address, awayText, onCancel, onCall }: Props): ReactElement {
   const insets: EdgeInsets = useSafeAreaInsets();
   const locationTexts: ReactElement = locationTextsOf(address, awayText);
+  const shareNoticeView = (): ReactElement | null => {
+    if (!isSharing) {
+      return null;
+    }
+    return SHARE_NOTICE;
+  };
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
@@ -65,7 +71,7 @@ export function Confirm112Modal({ visible, isSharing, address, awayText, onCance
               <Text style={styles.locationLabel}>{EmergencyLabel.LOCATION}</Text>
               {locationTexts}
             </View>
-            {isSharing ? SHARE_NOTICE : null}
+            {shareNoticeView()}
             <View style={styles.actions}>
               <Button
                 label={EmergencyLabel.DIAL_112} variant={ButtonVariant.DANGER} icon={IconName.PHONE} onPress={onCall}

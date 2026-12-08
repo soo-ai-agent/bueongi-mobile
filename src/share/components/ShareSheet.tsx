@@ -9,6 +9,7 @@ import { Icon } from "../../common/components/Icon";
 import { ButtonVariant } from "../../common/enums/button";
 import { IconName } from "../../common/enums/icon";
 import { colors } from "../../common/lib/theme";
+import { styleWhen } from "../../common/lib/styleWhen";
 import { ShareSheetLabel } from "../enums/share";
 import { useLinkCopy } from "../hooks/useLinkCopy";
 import type { LinkCopy } from "../hooks/useLinkCopy";
@@ -84,7 +85,7 @@ export function ShareSheet({ visible, shareUrl, onSend, onLater }: Props): React
                 <Pressable
                   onPress={() => void copy()} disabled={isLinkPreparing} accessibilityRole="button"
                   accessibilityLabel={copyLabel}
-                  style={({ pressed }: PressableStateCallbackType) => [styles.copy, pressed ? styles.pressed : null]}
+                  style={({ pressed }: PressableStateCallbackType) => [styles.copy, styleWhen(pressed, styles.pressed)]}
                 >
                   <Text style={styles.copyText}>{copyLabel}</Text>
                 </Pressable>

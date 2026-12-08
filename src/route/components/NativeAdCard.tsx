@@ -16,14 +16,44 @@ export function NativeAdCard(): ReactElement | null {
       return <View style={styles.reserved} />;
     case NativeAdStatus.LOADED: {
       const { NativeAdView, NativeAsset, NativeAssetType }: AdMobModule = ad.admob;
+      const iconView = (): ReactElement | null => {
+        if (!ad.nativeAd.icon?.url) {
+          return null;
+        }
+        return (
+          <NativeAsset assetType={NativeAssetType.ICON}>
+            <Image source={{ uri: ad.nativeAd.icon.url }} style={styles.icon} />
+          </NativeAsset>
+        );
+      };
+      const bodyText = (): ReactElement | null => {
+        if (!ad.nativeAd.body) {
+          return null;
+        }
+        return (
+          <NativeAsset assetType={NativeAssetType.BODY}>
+            <Text style={styles.body} numberOfLines={1}>
+              {ad.nativeAd.body}
+            </Text>
+          </NativeAsset>
+        );
+      };
+      const callToActionView = (): ReactElement | null => {
+        if (!ad.nativeAd.callToAction) {
+          return null;
+        }
+        return (
+          <NativeAsset assetType={NativeAssetType.CALL_TO_ACTION}>
+            <View style={styles.cta}>
+              <Text style={styles.ctaText}>{ad.nativeAd.callToAction}</Text>
+            </View>
+          </NativeAsset>
+        );
+      };
       return (
         <NativeAdView nativeAd={ad.nativeAd}>
           <View style={styles.cardInsideAdView}>
-            {ad.nativeAd.icon?.url ? (
-              <NativeAsset assetType={NativeAssetType.ICON}>
-                <Image source={{ uri: ad.nativeAd.icon.url }} style={styles.icon} />
-              </NativeAsset>
-            ) : null}
+            {iconView()}
             <View style={styles.textCol}>
               <View style={styles.headlineRow}>
                 <Text style={styles.badge}>{NativeAdLabel.BADGE}</Text>
@@ -33,21 +63,9 @@ export function NativeAdCard(): ReactElement | null {
                   </Text>
                 </NativeAsset>
               </View>
-              {ad.nativeAd.body ? (
-                <NativeAsset assetType={NativeAssetType.BODY}>
-                  <Text style={styles.body} numberOfLines={1}>
-                    {ad.nativeAd.body}
-                  </Text>
-                </NativeAsset>
-              ) : null}
+              {bodyText()}
             </View>
-            {ad.nativeAd.callToAction ? (
-              <NativeAsset assetType={NativeAssetType.CALL_TO_ACTION}>
-                <View style={styles.cta}>
-                  <Text style={styles.ctaText}>{ad.nativeAd.callToAction}</Text>
-                </View>
-              </NativeAsset>
-            ) : null}
+            {callToActionView()}
           </View>
         </NativeAdView>
       );

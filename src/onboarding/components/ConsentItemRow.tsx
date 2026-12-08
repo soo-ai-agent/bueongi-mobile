@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, Text, View, type TextStyle } from "react-native";
 import { ConsentLabel, type ConsentItemKey } from "../enums/consent";
 import type { ConsentItem } from "../lib/consentItems";
 import { consentTagOf } from "../services/consent";
@@ -13,8 +13,16 @@ interface Props {
   onView: () => void;
 }
 
+function tagStyleOf(isRequired: boolean): TextStyle {
+  if (isRequired) {
+    return styles.tagRequired;
+  }
+  return styles.tagOptional;
+}
+
 export function ConsentItemRow({ item, isChecked, onToggle, onView }: Props): ReactElement {
   const tag: string = consentTagOf(item);
+  const tagStyle: TextStyle = tagStyleOf(item.isRequired);
 
   return (
     <View style={styles.row}>
@@ -28,7 +36,7 @@ export function ConsentItemRow({ item, isChecked, onToggle, onView }: Props): Re
         <ConsentCheckbox isChecked={isChecked} />
         <View style={styles.texts}>
           <Text style={styles.label}>
-            <Text style={item.isRequired ? styles.tagRequired : styles.tagOptional}>{tag}</Text> {item.label}
+            <Text style={tagStyle}>{tag}</Text> {item.label}
           </Text>
           <Text style={styles.sub}>{item.sub}</Text>
         </View>

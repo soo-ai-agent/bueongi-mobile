@@ -59,22 +59,36 @@ const FAILED_ICON: ReactElement = (
   </View>
 );
 
+function requestLabelOf(isLocating: boolean): string {
+  if (isLocating) {
+    return RouteComparisonLabel.LOCATING;
+  }
+  return RouteComparisonLabel.REQUEST_ORIGIN;
+}
+
 export function RouteComparisonSheet({
   sheet, routeCards, previewRoute, requestOrigin, pickOrigin, changeDestination, searchByMainRoad,
   selectPreviewType, startRoute
 }: Props): ReactElement {
   switch (sheet.status) {
-    case RouteSheetStatus.ORIGIN_NEEDED:
+    case RouteSheetStatus.ORIGIN_NEEDED: {
+      const requestLabel: string = requestLabelOf(sheet.isLocating);
+      const errorText = (): ReactElement | null => {
+        if (sheet.errorMessage === "") {
+          return null;
+        }
+        return <Text style={styles.errorText}>{sheet.errorMessage}</Text>;
+      };
       return (
         <>
           <View style={styles.textBlock}>
             <Text style={mapSheetStyles.title}>{RouteComparisonLabel.ORIGIN_TITLE}</Text>
             <Text style={styles.description}>{RouteComparisonLabel.ORIGIN_DESCRIPTION}</Text>
-            {sheet.errorMessage === "" ? null : <Text style={styles.errorText}>{sheet.errorMessage}</Text>}
+            {errorText()}
           </View>
           <View style={styles.buttons}>
             <Button
-              label={sheet.isLocating ? RouteComparisonLabel.LOCATING : RouteComparisonLabel.REQUEST_ORIGIN}
+              label={requestLabel}
               onPress={(): void => void requestOrigin()}
               disabled={sheet.isLocating}
             />
@@ -82,6 +96,7 @@ export function RouteComparisonSheet({
           </View>
         </>
       );
+    }
     case RouteSheetStatus.LOADING:
       return (
         <>
@@ -95,7 +110,19 @@ export function RouteComparisonSheet({
           {LOADING_BODY}
         </>
       );
-    case RouteSheetStatus.FAILED:
+    case RouteSheetStatus.FAILED: {
+      const mainRoadButton = (): ReactElement | null => {
+        if (!sheet.canRetry) {
+          return null;
+        }
+        return (
+          <Button
+            label={RouteComparisonLabel.SEARCH_BY_MAIN_ROAD}
+            variant={ButtonVariant.SECONDARY}
+            onPress={searchByMainRoad}
+          />
+        );
+      };
       return (
         <View style={styles.failed}>
           <View accessibilityRole="alert" style={styles.textBlock}>
@@ -105,16 +132,11 @@ export function RouteComparisonSheet({
           </View>
           <View style={styles.buttons}>
             <Button label={RouteComparisonLabel.SEARCH_AGAIN} onPress={changeDestination} />
-            {sheet.canRetry ? (
-              <Button
-                label={RouteComparisonLabel.SEARCH_BY_MAIN_ROAD}
-                variant={ButtonVariant.SECONDARY}
-                onPress={searchByMainRoad}
-              />
-            ) : null}
+            {mainRoadButton()}
           </View>
         </View>
       );
+    }
     case RouteSheetStatus.ROUTES: {
       const cards: ReactElement[] = [];
       for (const card of routeCards) {
@@ -122,15 +144,32 @@ export function RouteComparisonSheet({
           <RouteOptionCard key={card.option.id} {...card} onPreview={() => selectPreviewType(card.option.type)} />,
         );
       }
+      const noDataNoteView = (): ReactElement | null => {
+        if (sheet.noDataNote === "") {
+          return null;
+        }
+        return (
+          <View accessibilityRole="text" style={styles.noDataNote}>
+            {NO_DATA_ICON}
+            <Text style={styles.noDataNoteText}>{sheet.noDataNote}</Text>
+          </View>
+        );
+      };
+      const startButton = (): ReactElement | null => {
+        if (!previewRoute.hasRoute) {
+          return null;
+        }
+        return (
+          <Button
+            label={startLabelOf(previewRoute.route.type)}
+            onPress={(): void => void startRoute(previewRoute.route)}
+          />
+        );
+      };
       return (
         <>
           <Text style={mapSheetStyles.title}>{RouteComparisonLabel.SHEET_TITLE}</Text>
-          {sheet.noDataNote === "" ? null : (
-            <View accessibilityRole="text" style={styles.noDataNote}>
-              {NO_DATA_ICON}
-              <Text style={styles.noDataNoteText}>{sheet.noDataNote}</Text>
-            </View>
-          )}
+          {noDataNoteView()}
           <View
             accessibilityRole="radiogroup"
             accessibilityLabel={RouteComparisonLabel.ROUTE_GROUP}
@@ -138,12 +177,7 @@ export function RouteComparisonSheet({
           >
             {cards}
           </View>
-          {previewRoute.hasRoute ? (
-            <Button
-              label={startLabelOf(previewRoute.route.type)}
-              onPress={(): void => void startRoute(previewRoute.route)}
-            />
-          ) : null}
+          {startButton()}
         </>
       );
     }

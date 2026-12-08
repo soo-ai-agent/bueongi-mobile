@@ -4,6 +4,7 @@ import type { PressableStateCallbackType } from "react-native";
 import type { MapMarkerType } from "../../common/enums/map";
 import { Icon } from "../../common/components/Icon";
 import { IconName } from "../../common/enums/icon";
+import { styleWhen } from "../../common/lib/styleWhen";
 import { colors } from "../../common/lib/theme";
 import { NavigationLabel } from "../enums/navigation";
 import type { SafetySpotChip, SafetySpotChips as SafetySpotChipsData } from "../types/navigation";
@@ -43,7 +44,7 @@ export function SafetySpotChips({ data, onPressChip }: Props): ReactElement {
       <Pressable
         key={chip.type} onPress={() => onPressChip(chip.type)} hitSlop={CHIP_HIT_SLOP} accessibilityRole="button"
         accessibilityLabel={chipLabelOf(chip)}
-        style={({ pressed }: PressableStateCallbackType) => [styles.chip, pressed ? styles.pressed : null]}
+        style={({ pressed }: PressableStateCallbackType) => [styles.chip, styleWhen(pressed, styles.pressed)]}
       >
         <View style={[SPOT_LOOKS[chip.type].circle, styles.icon]}>
           <Icon name={SPOT_LOOKS[chip.type].icon} size={CHIP_ICON_SIZE} color={colors.primaryDeep} />
@@ -52,6 +53,17 @@ export function SafetySpotChips({ data, onPressChip }: Props): ReactElement {
       </Pressable>
     );
   });
+  const unknownNoticeView = (): ReactElement | null => {
+    if (data.unknownNotice === "") {
+      return null;
+    }
+    return (
+      <View style={styles.notice} accessibilityRole="alert">
+        {NOTICE_ICON}
+        <Text style={styles.noticeText}>{data.unknownNotice}</Text>
+      </View>
+    );
+  };
 
   return (
     <View style={styles.root} pointerEvents="box-none">
@@ -61,12 +73,7 @@ export function SafetySpotChips({ data, onPressChip }: Props): ReactElement {
       >
         {chipViews}
       </ScrollView>
-      {data.unknownNotice === "" ? null : (
-        <View style={styles.notice} accessibilityRole="alert">
-          {NOTICE_ICON}
-          <Text style={styles.noticeText}>{data.unknownNotice}</Text>
-        </View>
-      )}
+      {unknownNoticeView()}
     </View>
   );
 }

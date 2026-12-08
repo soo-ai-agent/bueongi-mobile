@@ -16,6 +16,7 @@ import { OwlSprite } from "../../common/components/OwlSprite";
 import { ButtonVariant } from "../../common/enums/button";
 import { IconName } from "../../common/enums/icon";
 import { OriginSource } from "../../common/enums/route";
+import { styleWhen } from "../../common/lib/styleWhen";
 import { colors, spacing } from "../../common/lib/theme";
 import type { LocationInfo } from "../../common/types/location";
 import type { ArrivalStats, RootStackParamList, SelectedRouteParams } from "../../common/types/navigationTypes";
@@ -90,6 +91,13 @@ const BANNER_STYLES: Record<BannerTone, { iconWrap: ViewStyle; iconColor: string
 
 const EXIT_ICON: ReactElement = <Icon name={IconName.CLOSE} size={BANNER_ICON_SIZE} color={colors.text} />;
 const TOAST_CLOSE_ICON: ReactElement = <Icon name={IconName.CLOSE} size={BANNER_ICON_SIZE} color={colors.textDim} />;
+
+function onArriveOf(isNear: boolean, arrive: () => void, openFarArrivalConfirm: () => void): () => void {
+  if (isNear) {
+    return arrive;
+  }
+  return openFarArrivalConfirm;
+}
 
 export function NavigationScreen({ navigation, route }: Props): ReactElement {
   const { route: initialRoute, origin, destination }: SelectedRouteParams = route.params;
@@ -219,6 +227,37 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
       </View>,
     );
   }
+  const onArrive: () => void = onArriveOf(isNear, arrive, farArrivalConfirm.open);
+  const safetySpotChipsView = (): ReactElement | null => {
+    if (!isGuiding) {
+      return null;
+    }
+    return <SafetySpotChips data={chips} onPressChip={focusOn} />;
+  };
+  const watchingToastView = (): ReactElement | null => {
+    if (!isWatchingToastOpen) {
+      return null;
+    }
+    return (
+      <View style={styles.watchingToast} accessibilityRole="alert">
+        <OwlSprite style={styles.watchingOwl} active />
+        <View style={styles.watchingTexts}>
+          <Text style={styles.watchingTitle}>{NavigationLabel.GUARDIAN_WATCHING}</Text>
+          <Text style={styles.watchingDesc}>{NavigationLabel.GUARDIAN_WATCHING_DESCRIPTION}</Text>
+        </View>
+        <Pressable
+          onPress={watchingToastDismissal.open}
+          accessibilityRole="button"
+          accessibilityLabel={NavigationLabel.WATCHING_CLOSE}
+          style={({ pressed }: PressableStateCallbackType) => [
+            styles.watchingClose, styleWhen(pressed, styles.pressed)
+          ]}
+        >
+          {TOAST_CLOSE_ICON}
+        </Pressable>
+      </View>
+    );
+  };
 
   return (
     <View style={styles.root}>
@@ -246,7 +285,7 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
           <View style={styles.statusInset}>
             <NavigationStatusCard mode={mode} remainingDisplay={remainingDisplay} onEmergency={emergencyConfirm.open} />
           </View>
-          {isGuiding ? <SafetySpotChips data={chips} onPressChip={focusOn} /> : null}
+          {safetySpotChipsView()}
         </View>
 
         <View pointerEvents="box-none" style={styles.notices}>
@@ -254,7 +293,7 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
             onPress={exitConfirm.open}
             accessibilityRole="button"
             accessibilityLabel={NavigationLabel.EXIT}
-            style={({ pressed }: PressableStateCallbackType) => [styles.exitButton, pressed ? styles.pressed : null]}
+            style={({ pressed }: PressableStateCallbackType) => [styles.exitButton, styleWhen(pressed, styles.pressed)]}
           >
             {EXIT_ICON}
           </Pressable>
@@ -262,29 +301,11 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
         </View>
       </SafeAreaView>
       <View pointerEvents="box-none" style={styles.bottomSafe} onLayout={measureSheet}>
-        {isWatchingToastOpen ? (
-          <View style={styles.watchingToast} accessibilityRole="alert">
-            <OwlSprite style={styles.watchingOwl} active />
-            <View style={styles.watchingTexts}>
-              <Text style={styles.watchingTitle}>{NavigationLabel.GUARDIAN_WATCHING}</Text>
-              <Text style={styles.watchingDesc}>{NavigationLabel.GUARDIAN_WATCHING_DESCRIPTION}</Text>
-            </View>
-            <Pressable
-              onPress={watchingToastDismissal.open}
-              accessibilityRole="button"
-              accessibilityLabel={NavigationLabel.WATCHING_CLOSE}
-              style={({ pressed }: PressableStateCallbackType) => [
-                styles.watchingClose, pressed ? styles.pressed : null
-              ]}
-            >
-              {TOAST_CLOSE_ICON}
-            </Pressable>
-          </View>
-        ) : null}
+        {watchingToastView()}
         <NavigationSheet
           mode={mode} shareNotice={shareNotice} lastSentText={lastSentAgoOf(weakGpsMinutes)}
           nearText={remainingDisplay.nearText} bottomInset={insets.bottom} onShare={shareSheet.open}
-          onArrive={isNear ? arrive : farArrivalConfirm.open} onConfirmArrival={arrive}
+          onArrive={onArrive} onConfirmArrival={arrive}
           onNotYet={nearPromptDismissal.open} onBackToRoute={backToRoute} onEmergency={emergencyConfirm.open}
         />
       </View>

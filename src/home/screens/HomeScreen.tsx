@@ -8,6 +8,7 @@ import { useDeviceDirection } from "../../common/hooks/useDeviceDirection";
 import { useSheetInset, type SheetInset } from "../../common/hooks/useSheetInset";
 import { useUserLocation } from "../../common/hooks/useUserLocation";
 import { colors } from "../../common/lib/theme";
+import { styleWhen } from "../../common/lib/styleWhen";
 import type { NativeDestination, UserLocation } from "../../common/types/types";
 import { KakaoMapView } from "../../map/components/KakaoMapView";
 import type { MapRoutePlace } from "../../map/types/map";
@@ -61,6 +62,13 @@ export function HomeScreen(): ReactElement {
   const { sheetHeight: dockHeight, measureSheet: measureDock }: SheetInset = useSheetInset();
   const insets: HomeInsets = homeInsetsOf(safeArea.bottom, dockHeight);
 
+  const locationOffCard = (): ReactElement | null => {
+    if (!isPermissionOff) {
+      return null;
+    }
+    return <LocationOffCard onOpenSettings={openAppSettings} />;
+  };
+
   return (
     <View style={styles.root}>
       <KakaoMapView
@@ -82,12 +90,14 @@ export function HomeScreen(): ReactElement {
           onPress={destinations.openPlaceSearch}
           accessibilityRole="button"
           accessibilityLabel={HomeSearchLabel.ACCESSIBILITY}
-          style={({ pressed }: PressableStateCallbackType) => [styles.searchTrigger, pressed ? styles.pressed : null]}
+          style={({ pressed }: PressableStateCallbackType) => [
+            styles.searchTrigger, styleWhen(pressed, styles.pressed),
+          ]}
         >
           {SEARCH_ICON}
           <Text style={styles.searchTriggerText}>{HomeSearchLabel.PLACEHOLDER}</Text>
         </Pressable>
-        {isPermissionOff ? <LocationOffCard onOpenSettings={openAppSettings} /> : null}
+        {locationOffCard()}
       </SafeAreaView>
 
       <View style={[styles.dock, { bottom: insets.dockBottom }]} onLayout={measureDock}>

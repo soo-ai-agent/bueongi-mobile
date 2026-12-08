@@ -4,6 +4,7 @@ import { BottomSheet } from "../../common/components/BottomSheet";
 import { Icon } from "../../common/components/Icon";
 import { IconName } from "../../common/enums/icon";
 import { colors } from "../../common/lib/theme";
+import { styleWhen } from "../../common/lib/styleWhen";
 import { placeKeyOf } from "../../common/lib/placeKey";
 import type { RecentPlace } from "../../place/types/place";
 import { HomeSheetLabel, HomeShortcutKind } from "../enums/homeSheet";
@@ -37,7 +38,15 @@ const RECENT_ICON: ReactElement = (
   </View>
 );
 
+function shortcutIconOf(kind: HomeShortcutKind): ReactElement {
+  if (kind === HomeShortcutKind.GO) {
+    return GO_ICON;
+  }
+  return REGISTER_ICON;
+}
+
 function HomeShortcutCard({ shortcut, onPress }: { shortcut: HomeShortcut; onPress: () => void }): ReactElement | null {
+  const shortcutIcon: ReactElement = shortcutIconOf(shortcut.kind);
   if (shortcut.kind === HomeShortcutKind.NONE) {
     return null;
   }
@@ -46,9 +55,9 @@ function HomeShortcutCard({ shortcut, onPress }: { shortcut: HomeShortcut; onPre
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={shortcut.title}
-      style={({ pressed }: PressableStateCallbackType) => [styles.shortcut, pressed ? styles.pressed : null]}
+      style={({ pressed }: PressableStateCallbackType) => [styles.shortcut, styleWhen(pressed, styles.pressed)]}
     >
-      {shortcut.kind === HomeShortcutKind.GO ? GO_ICON : REGISTER_ICON}
+      {shortcutIcon}
       <View style={styles.shortcutBody}>
         <Text style={styles.shortcutTitle} numberOfLines={1}>{shortcut.title}</Text>
         <Text style={styles.shortcutSubtitle} numberOfLines={1}>{shortcut.subtitle}</Text>
@@ -60,15 +69,23 @@ function HomeShortcutCard({ shortcut, onPress }: { shortcut: HomeShortcut; onPre
 
 function RecentRow({ place, onOpen }: { place: RecentPlace; onOpen: (place: RecentPlace) => void }): ReactElement {
   const hasVisitedLabel: boolean = place.visitedLabel.length > 0;
+
+  const visitedLabelText = (): ReactElement | null => {
+    if (!hasVisitedLabel) {
+      return null;
+    }
+    return <Text style={styles.recentDate}>{place.visitedLabel}</Text>;
+  };
+
   return (
     <Pressable
       onPress={() => onOpen(place)}
       accessibilityRole="button"
-      style={({ pressed }: PressableStateCallbackType) => [styles.recentRow, pressed ? styles.pressed : null]}
+      style={({ pressed }: PressableStateCallbackType) => [styles.recentRow, styleWhen(pressed, styles.pressed)]}
     >
       {RECENT_ICON}
       <Text style={styles.recentName} numberOfLines={1}>{place.name}</Text>
-      {hasVisitedLabel ? <Text style={styles.recentDate}>{place.visitedLabel}</Text> : null}
+      {visitedLabelText()}
     </Pressable>
   );
 }
@@ -104,7 +121,7 @@ export function HomeSheet({ shortcut, recents, onOpenShortcut, onOpenRecent, onO
       <Pressable
         onPress={onOpenLegal}
         accessibilityRole="link"
-        style={({ pressed }: PressableStateCallbackType) => [styles.legalLink, pressed ? styles.pressed : null]}
+        style={({ pressed }: PressableStateCallbackType) => [styles.legalLink, styleWhen(pressed, styles.pressed)]}
       >
         <Text style={styles.legalLinkText}>{HomeSheetLabel.LEGAL_LINK}</Text>
       </Pressable>
