@@ -37,7 +37,9 @@ export function parseEtaMinutes(time: string, fallback: number): number {
 
 export function routeEtaMinutes(route: RouteOption): number {
   const walkingMinutes: number = minutesOfSeconds(pathLengthMeters(route.path) * DEFAULT_PACE_SECONDS_PER_METER);
-  return remainingMinutes(sumSteps(route.steps).timeSeconds, parseEtaMinutes(route.time, walkingMinutes));
+  const total: RouteRemaining = sumSteps(route.steps);
+  const etaMinutes: number = parseEtaMinutes(route.time, walkingMinutes);
+  return remainingMinutes(total.timeSeconds, etaMinutes);
 }
 
 export function pickRerouteRoute(routes: RouteOption[], currentType: RouteType): RouteOption | undefined {

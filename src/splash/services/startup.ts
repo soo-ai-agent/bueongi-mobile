@@ -1,6 +1,6 @@
 import { AppInfoStatus } from "../enums/appInfo";
 import { GpsRegion } from "../enums/startup";
-import type { AppInfoResult } from "../types/appInfo";
+import type { AppInfoResult, AppInfoValues } from "../types/appInfo";
 import type { StartupJudgment } from "../types/startup";
 import { appInfoValuesOf } from "./appInfo";
 import { isOutsideKorea } from "./region";
@@ -11,7 +11,8 @@ export function judgeStartup(
   isUpdateCleared: boolean,
   isSplashDelayDone: boolean
 ): StartupJudgment {
-  const isOutside: boolean = isOutsideKorea(gpsRegion, appInfoValuesOf(appInfo).ipCountryCode);
+  const appInfoValues: AppInfoValues = appInfoValuesOf(appInfo);
+  const isOutside: boolean = isOutsideKorea(gpsRegion, appInfoValues.ipCountryCode);
   const isServerFailed: boolean = appInfo.status === AppInfoStatus.FAILED && !isOutside;
   const isChecking: boolean = appInfo.status === AppInfoStatus.LOADING || gpsRegion === GpsRegion.CHECKING;
   const isWaiting: boolean = isChecking || !isUpdateCleared || !isSplashDelayDone;
