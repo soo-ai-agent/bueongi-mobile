@@ -1,7 +1,8 @@
 import { GpsRegion } from "../../../src/splash/enums/startup";
 import { isOutsideKorea } from "../../../src/splash/services/region";
 
-jest.mock("../../../src/common/lib/userLocationManager", () => ({}));
+jest.mock("../../../src/common/lib/locationMeasure", () => ({}));
+jest.mock("../../../src/common/lib/location", () => ({}));
 
 describe("isOutsideKorea", () => {
   it.each([

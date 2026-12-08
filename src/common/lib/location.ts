@@ -31,6 +31,10 @@ export async function checkLocationPermission(): Promise<LocationPermissionCheck
   }
 }
 
+export async function hasLocationPermission(): Promise<boolean> {
+  return (await checkLocationPermission()) === LocationPermissionCheck.GRANTED;
+}
+
 export async function assertLocationPermission(): Promise<void> {
   const check: LocationPermissionCheck = await checkLocationPermission();
   switch (check) {

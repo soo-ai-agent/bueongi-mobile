@@ -2,7 +2,10 @@ import * as Location from "expo-location";
 import { LocationResultMessages } from "../../../src/common/enums/messages";
 import type { LatLng } from "../../../src/common/types/types";
 
-type LocationManagerModule = typeof import("../../../src/common/lib/userLocationManager");
+type LocationManagerModule = typeof import("../../../src/common/lib/location")
+  & typeof import("../../../src/common/lib/locationCache")
+  & typeof import("../../../src/common/lib/locationMeasure")
+  & typeof import("../../../src/common/lib/locationWatch");
 type WatchCallback = (position: Location.LocationObject) => void;
 
 jest.mock("expo-location", () => ({
@@ -46,10 +49,15 @@ function positionAt(location: LatLng, timestamp: number): Location.LocationObjec
 function loadManager(): LocationManagerModule {
   let manager: LocationManagerModule | undefined;
   jest.isolateModules(() => {
-    manager = require("../../../src/common/lib/userLocationManager");
+    manager = {
+      ...require("../../../src/common/lib/location"),
+      ...require("../../../src/common/lib/locationCache"),
+      ...require("../../../src/common/lib/locationMeasure"),
+      ...require("../../../src/common/lib/locationWatch"),
+    };
   });
   if (!manager) {
-    throw new Error("userLocationManager module did not load");
+    throw new Error("location modules did not load");
   }
   return manager;
 }
@@ -73,7 +81,7 @@ function neverAnswers(): Promise<Location.LocationObject> {
   return new Promise<Location.LocationObject>(() => {});
 }
 
-describe("userLocationManager (위치 캐시)", () => {
+describe("위치 추적 (위치 캐시)", () => {
   beforeEach(() => {
     jest.resetAllMocks();
     jest.spyOn(Date, "now").mockReturnValue(NOW_MS);

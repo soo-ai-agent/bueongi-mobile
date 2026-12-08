@@ -26,10 +26,12 @@ jest.mock("../../src/splash/services/appInfo", () => ({
   ...jest.requireActual("../../src/splash/services/appInfo"),
   getAppInfo: () => Promise.resolve(mockResult),
 }));
-jest.mock("../../src/common/lib/userLocationManager", () => ({
+jest.mock("../../src/common/lib/locationMeasure", () => ({
   getFreshLocation: () => mockLocation,
-  hasLocationPermission: () => Promise.resolve(mockHasLocationPermission),
   warmUpLocation: () => undefined,
+}));
+jest.mock("../../src/common/lib/location", () => ({
+  hasLocationPermission: () => Promise.resolve(mockHasLocationPermission),
 }));
 jest.mock("../../src/common/lib/ads/admob", () => ({
   initializeAds: () => undefined,

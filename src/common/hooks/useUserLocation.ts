@@ -5,8 +5,9 @@ import type { LatLng, UserLocation } from "../types/types";
 import { UserLocationStatus } from "../enums/location";
 import { getOriginErrorMessage } from "../lib/location";
 import { pickIsMoving } from "../lib/motion";
-import { getLastLocation, retryWatchLocation, watchLocation } from "../lib/userLocationManager";
-import type { LastLocation, LocationInfo } from "../lib/userLocationManager";
+import { getLastLocation } from "../lib/locationCache";
+import type { LastLocation, LocationInfo } from "../lib/locationCache";
+import { retryWatchLocation, watchLocation } from "../lib/locationWatch";
 
 function lastUserLocation(): UserLocation {
   const last: LastLocation = getLastLocation();

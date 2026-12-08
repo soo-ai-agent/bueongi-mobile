@@ -3,15 +3,17 @@ import { act, create } from "react-test-renderer";
 import { useUserLocation } from "../../../src/common/hooks/useUserLocation";
 import { UserLocationStatus } from "../../../src/common/enums/location";
 import { LocationResultMessages } from "../../../src/common/enums/messages";
-import type { LocationHandler } from "../../../src/common/lib/userLocationManager";
+import type { LocationHandler } from "../../../src/common/lib/locationCache";
 import type { LatLng, UserLocation } from "../../../src/common/types/types";
 
 const HERE: LatLng = { lat: 37.4981, lng: 127.0276 };
 
 let mockWatchHandler: LocationHandler | undefined;
 
-jest.mock("../../../src/common/lib/userLocationManager", () => ({
+jest.mock("../../../src/common/lib/locationCache", () => ({
   getLastLocation: (): { isKnown: false } => ({ isKnown: false }),
+}));
+jest.mock("../../../src/common/lib/locationWatch", () => ({
   watchLocation: (handler: LocationHandler): (() => void) => {
     mockWatchHandler = handler;
     return (): void => {};

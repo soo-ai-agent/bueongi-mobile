@@ -1,4 +1,5 @@
-import { getFreshLocation, hasLocationPermission } from "../../common/lib/userLocationManager";
+import { hasLocationPermission } from "../../common/lib/location";
+import { getFreshLocation } from "../../common/lib/locationMeasure";
 import type { LatLng } from "../../common/types/types";
 import { isInKorea } from "../lib/koreaRegion";
 import { GpsRegion } from "../enums/startup";

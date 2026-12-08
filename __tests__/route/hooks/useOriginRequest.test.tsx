@@ -1,5 +1,5 @@
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
-import { getFreshLocation } from "../../../src/common/lib/userLocationManager";
+import { getFreshLocation } from "../../../src/common/lib/locationMeasure";
 import { LocationResultMessages } from "../../../src/common/enums/messages";
 import { OriginSource } from "../../../src/common/enums/route";
 import type { CarriedOrigin, LatLng } from "../../../src/common/types/types";
@@ -7,7 +7,7 @@ import { OriginStatus } from "../../../src/route/enums/origin";
 import { useOriginRequest } from "../../../src/route/hooks/useOriginRequest";
 import type { OriginRequest } from "../../../src/route/hooks/useOriginRequest";
 
-jest.mock("../../../src/common/lib/userLocationManager");
+jest.mock("../../../src/common/lib/locationMeasure");
 
 const GPS_ORIGIN: LatLng = { lat: 37.5, lng: 127.03 };
 const NO_ORIGIN: CarriedOrigin = { source: OriginSource.NONE };

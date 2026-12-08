@@ -4,10 +4,10 @@ import { notify } from "../../common/lib/notify";
 import { LocationResultMessages } from "../../common/enums/messages";
 import { OriginFailureCode } from "../../common/enums/location";
 import { CurrentOriginError, getOriginErrorMessage } from "../../common/lib/location";
-import {
-  getLastLocation, measureAndCacheLocation, watchLocation, type LastLocation, type LocationHandler,
-  type LocationInfo
-} from "../../common/lib/userLocationManager";
+import { getLastLocation } from "../../common/lib/locationCache";
+import type { LastLocation, LocationHandler, LocationInfo } from "../../common/lib/locationCache";
+import { measureAndCacheLocation } from "../../common/lib/locationMeasure";
+import { watchLocation } from "../../common/lib/locationWatch";
 import type { LatLng } from "../../common/types/types";
 
 interface NavigationGpsParams {

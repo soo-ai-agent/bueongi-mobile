@@ -4,7 +4,7 @@ import type { CarriedOrigin } from "../../common/types/types";
 import { LocationResultMessages } from "../../common/enums/messages";
 import { OriginSource } from "../../common/enums/route";
 import { getOriginErrorMessage } from "../../common/lib/location";
-import { getFreshLocation } from "../../common/lib/userLocationManager";
+import { getFreshLocation } from "../../common/lib/locationMeasure";
 import { OriginStatus } from "../enums/origin";
 import { pickOriginState } from "../lib/origin";
 import type { OriginState } from "../types/origin";

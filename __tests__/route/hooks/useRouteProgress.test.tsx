@@ -1,7 +1,8 @@
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { RouteType } from "../../../src/common/enums/route";
-import { getLastLocation, watchLocation } from "../../../src/common/lib/userLocationManager";
-import type { LocationHandler, LocationInfo } from "../../../src/common/lib/userLocationManager";
+import { getLastLocation } from "../../../src/common/lib/locationCache";
+import type { LocationHandler, LocationInfo } from "../../../src/common/lib/locationCache";
+import { watchLocation } from "../../../src/common/lib/locationWatch";
 import type { LatLng, NativeDestination, NavigationStep, RouteOption } from "../../../src/common/types/types";
 import { useNavigationGps } from "../../../src/route/hooks/useNavigationGps";
 import type { NavigationGps } from "../../../src/route/hooks/useNavigationGps";
@@ -13,7 +14,9 @@ import { useRouteProgress } from "../../../src/route/hooks/useRouteProgress";
 import type { RouteProgress } from "../../../src/route/hooks/useRouteProgress";
 import { searchSafeRoutes } from "../../../src/route/services/safeRoutes";
 
-jest.mock("../../../src/common/lib/userLocationManager");
+jest.mock("../../../src/common/lib/locationCache");
+jest.mock("../../../src/common/lib/locationMeasure");
+jest.mock("../../../src/common/lib/locationWatch");
 jest.mock("../../../src/route/services/safeRoutes");
 
 const START: LatLng = { lat: 37.5, lng: 127.03 };

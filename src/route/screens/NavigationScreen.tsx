@@ -17,7 +17,7 @@ import { ButtonVariant } from "../../common/enums/button";
 import { IconName } from "../../common/enums/icon";
 import { OriginSource } from "../../common/enums/route";
 import { colors, spacing } from "../../common/lib/theme";
-import type { LocationInfo } from "../../common/lib/userLocationManager";
+import type { LocationInfo } from "../../common/lib/locationCache";
 import type { RootStackParamList, SelectedRouteParams } from "../../common/types/navigationTypes";
 import type { LatLng } from "../../common/types/types";
 import { ShareSheet } from "../../share/components/ShareSheet";
