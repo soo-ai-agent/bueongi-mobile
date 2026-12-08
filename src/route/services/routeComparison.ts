@@ -16,12 +16,18 @@ export function canRequestRouteTo(destination: DestinationSelection): boolean {
 }
 
 export function destinationNameOf(destination: DestinationSelection): string {
-  return destination.isSelected ? destination.destination.name : "";
+  if (destination.isSelected) {
+    return destination.destination.name;
+  }
+  return "";
 }
 
 export function comparisonOriginTextOf(originState: OriginState): string {
   const originLabel: string = originLabelOf(originState);
-  return originState.status === OriginStatus.READY ? originFromOf(originLabel) : originLabel;
+  if (originState.status === OriginStatus.READY) {
+    return originFromOf(originLabel);
+  }
+  return originLabel;
 }
 
 export function pickPreviewRoute(routeOptions: RouteOption[], previewType: RouteType): PreviewRoute {
@@ -140,5 +146,8 @@ export function alternativeRoutesOf(routeOptions: RouteOption[], previewRoute: P
 }
 
 export function selectedRouteLabelOf(previewRoute: PreviewRoute): string {
-  return previewRoute.hasRoute ? previewRoute.route.time : "";
+  if (previewRoute.hasRoute) {
+    return previewRoute.route.time;
+  }
+  return "";
 }

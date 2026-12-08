@@ -10,6 +10,13 @@ export interface MapRotation {
   toggleHeading: () => void;
 }
 
+function mapHeadingOf(isHeadingEnabled: boolean, deviceDirection: number): number {
+  if (isHeadingEnabled) {
+    return deviceDirection;
+  }
+  return NORTH_UP_HEADING;
+}
+
 /**
  * 기기 방향을 지도에 전하고, 지도를 진행 방향으로 돌릴지 정합니다.
  *
@@ -19,7 +26,7 @@ export interface MapRotation {
  */
 export function useMapRotation(webViewRef: RefObject<WebView | null>, deviceDirection: number): MapRotation {
   const [isHeadingEnabled, setIsHeadingEnabled] = useState<boolean>(false);
-  const mapHeading: number = isHeadingEnabled ? deviceDirection : NORTH_UP_HEADING;
+  const mapHeading: number = mapHeadingOf(isHeadingEnabled, deviceDirection);
 
   useEffect(() => {
     runInWebView(webViewRef, `window.__setOwlDirection && window.__setOwlDirection(${deviceDirection});`);

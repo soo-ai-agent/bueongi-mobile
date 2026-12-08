@@ -28,7 +28,10 @@ export function homeSetupMapKeyOf(selection: DestinationSelection): string {
 }
 
 export function homeSetupSearchTextOf(selection: DestinationSelection): string {
-  return selection.isSelected ? selection.destination.name : HomeSetupLabel.SEARCH_PLACEHOLDER;
+  if (selection.isSelected) {
+    return selection.destination.name;
+  }
+  return HomeSetupLabel.SEARCH_PLACEHOLDER;
 }
 
 function canSavePick(pick: HomeSetupPick): pick is { isPicked: true; center: MapCenterPick } {

@@ -2,6 +2,13 @@ import { useEffect, useState } from "react";
 import { hasAgreedConsent } from "../api/consentStorage";
 import { ConsentStatus } from "../enums/consent";
 
+function consentStatusOf(hasAgreed: boolean): ConsentStatus {
+  if (hasAgreed) {
+    return ConsentStatus.AGREED;
+  }
+  return ConsentStatus.REQUIRED;
+}
+
 /**
  * 약관에 이미 동의했는지 저장소에서 읽습니다.
  *
@@ -12,7 +19,8 @@ export function useConsentStatus(): ConsentStatus {
 
   useEffect(() => {
     void hasAgreedConsent().then((hasAgreed: boolean) => {
-      setConsentStatus(hasAgreed ? ConsentStatus.AGREED : ConsentStatus.REQUIRED);
+      const status: ConsentStatus = consentStatusOf(hasAgreed);
+      setConsentStatus(status);
     });
   }, []);
 

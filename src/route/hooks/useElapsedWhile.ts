@@ -23,5 +23,8 @@ export function useElapsedWhile(isActive: boolean): number {
     };
   }, [isActive]);
 
-  return isActive ? elapsedMs : 0;
+  if (isActive) {
+    return elapsedMs;
+  }
+  return 0;
 }

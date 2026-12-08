@@ -60,5 +60,8 @@ export function safetyNoDataNoteOf(unscoredItems: SafetyItemName[]): string {
       labels.push(spot.label);
     }
   }
-  return labels.length === 0 ? "" : noDataNoteOf(labels);
+  if (labels.length === 0) {
+    return "";
+  }
+  return noDataNoteOf(labels);
 }

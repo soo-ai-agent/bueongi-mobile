@@ -8,6 +8,13 @@ export interface OnboardingStatusState {
   finishOnboarding: () => void;
 }
 
+function onboardingStatusOf(hasSeen: boolean): OnboardingStatus {
+  if (hasSeen) {
+    return OnboardingStatus.SEEN;
+  }
+  return OnboardingStatus.NOT_SEEN;
+}
+
 /**
  * 온보딩을 이미 봤는지 저장소에서 읽습니다.
  *
@@ -18,7 +25,8 @@ export function useOnboardingStatus(): OnboardingStatusState {
 
   useEffect(() => {
     void hasSeenOnboarding().then((hasSeen: boolean) => {
-      setOnboardingStatus(hasSeen ? OnboardingStatus.SEEN : OnboardingStatus.NOT_SEEN);
+      const status: OnboardingStatus = onboardingStatusOf(hasSeen);
+      setOnboardingStatus(status);
     });
   }, []);
 

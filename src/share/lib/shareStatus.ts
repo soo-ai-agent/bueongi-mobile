@@ -6,7 +6,10 @@ export function judgeShareStatus(link: ShareLinkState, isSendingDelayed: boolean
     case ShareLinkStatus.PREPARING:
       return ShareStatus.PREPARING;
     case ShareLinkStatus.ACTIVE:
-      return isSendingDelayed ? ShareStatus.DELAYED : ShareStatus.OK;
+      if (isSendingDelayed) {
+        return ShareStatus.DELAYED;
+      }
+      return ShareStatus.OK;
     case ShareLinkStatus.EXPIRED:
       return ShareStatus.EXPIRED;
     case ShareLinkStatus.FAILED:

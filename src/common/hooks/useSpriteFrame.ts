@@ -23,5 +23,8 @@ export function useSpriteFrame(active: boolean, frameCount: number): number {
     return (): void => clearInterval(timer);
   }, [active, frameCount]);
 
-  return active ? frame : RESTING_FRAME;
+  if (active) {
+    return frame;
+  }
+  return RESTING_FRAME;
 }

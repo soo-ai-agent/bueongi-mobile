@@ -10,6 +10,13 @@ export interface SelectedDestination {
   clearSelected: () => Promise<void>;
 }
 
+function pickDestination(fromParam: DestinationSelection, fromStorage: DestinationSelection): DestinationSelection {
+  if (fromParam.isSelected) {
+    return fromParam;
+  }
+  return fromStorage;
+}
+
 /**
  * 화면 인자로 받은 목적지가 없으면 저장된 목적지를 읽어 씁니다.
  *
@@ -39,7 +46,7 @@ export function useSelectedDestination(paramDestination: DestinationSelection): 
     await clearSelectedDestination();
   };
 
-  const destination: DestinationSelection = paramDestination.isSelected ? paramDestination : storedDestination;
+  const destination: DestinationSelection = pickDestination(paramDestination, storedDestination);
 
   return { destination, commitRecent: commitRecentDestination, clearSelected };
 }

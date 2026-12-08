@@ -6,6 +6,20 @@ import type { ShareLinkState } from "../types/share";
 
 const WATCHING_CHECK_INTERVAL_MS: number = 5000;
 
+function tokenOf(link: ShareLinkState): string {
+  if (link.status === ShareLinkStatus.ACTIVE) {
+    return link.share.token;
+  }
+  return "";
+}
+
+function ownerSecretOf(link: ShareLinkState): string {
+  if (link.status === ShareLinkStatus.ACTIVE) {
+    return link.share.ownerSecret;
+  }
+  return "";
+}
+
 /**
  * 공유가 활성인 동안 보호자가 보고 있는지 5초마다 확인합니다.
  *
@@ -14,8 +28,8 @@ const WATCHING_CHECK_INTERVAL_MS: number = 5000;
  */
 export function useGuardianWatching(link: ShareLinkState): boolean {
   const isActive: boolean = link.status === ShareLinkStatus.ACTIVE;
-  const token: string = link.status === ShareLinkStatus.ACTIVE ? link.share.token : "";
-  const ownerSecret: string = link.status === ShareLinkStatus.ACTIVE ? link.share.ownerSecret : "";
+  const token: string = tokenOf(link);
+  const ownerSecret: string = ownerSecretOf(link);
 
   const { data, isError }: UseQueryResult<boolean, Error> = useQuery({
     queryKey: ["share-watching", token],

@@ -30,6 +30,13 @@ function findNativeAdSource(): NativeAdSource {
   return { isAvailable: true, admob, adUnitId };
 }
 
+function firstAdStateOf(source: NativeAdSource): NativeAdState {
+  if (source.isAvailable) {
+    return LOADING;
+  }
+  return UNAVAILABLE;
+}
+
 /**
  * 네이티브 광고를 불러오고, 화면을 떠나면 해제합니다.
  *
@@ -37,7 +44,8 @@ function findNativeAdSource(): NativeAdSource {
  */
 export function useNativeAd(): NativeAdState {
   const [source] = useState<NativeAdSource>(findNativeAdSource);
-  const [ad, setAd] = useState<NativeAdState>(source.isAvailable ? LOADING : UNAVAILABLE);
+  const firstAdState: NativeAdState = firstAdStateOf(source);
+  const [ad, setAd] = useState<NativeAdState>(firstAdState);
 
   useEffect(() => {
     if (!source.isAvailable) {

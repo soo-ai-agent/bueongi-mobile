@@ -2,6 +2,13 @@ import { useEffect, useState } from "react";
 import { AdTrackingStatus } from "../enums/adTracking";
 import { needsAdTrackingNotice } from "../services/adTracking";
 
+function adTrackingStatusOf(isNeeded: boolean): AdTrackingStatus {
+  if (isNeeded) {
+    return AdTrackingStatus.NEEDED;
+  }
+  return AdTrackingStatus.DONE;
+}
+
 /**
  * 광고 추적 안내가 필요한지 확인합니다.
  *
@@ -12,7 +19,8 @@ export function useAdTrackingStatus(): AdTrackingStatus {
 
   useEffect(() => {
     void needsAdTrackingNotice().then((isNeeded: boolean) => {
-      setAdTrackingStatus(isNeeded ? AdTrackingStatus.NEEDED : AdTrackingStatus.DONE);
+      const status: AdTrackingStatus = adTrackingStatusOf(isNeeded);
+      setAdTrackingStatus(status);
     });
   }, []);
 

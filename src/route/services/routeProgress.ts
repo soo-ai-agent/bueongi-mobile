@@ -154,13 +154,20 @@ export function stepIndexAtProgress(stepIndexesOnPath: number[], pathProgressInd
   return stepIndex;
 }
 
+function headlineOf(minutesLeft: number): string {
+  if (minutesLeft > 0) {
+    return etaTextOf(minutesLeft);
+  }
+  return NavigationLabel.ALMOST_THERE;
+}
+
 export function remainingDisplayOf(
   minutesLeft: number,
   distanceText: string,
   destinationName: string,
 ): RemainingDisplay {
   return {
-    headline: minutesLeft > 0 ? etaTextOf(minutesLeft) : NavigationLabel.ALMOST_THERE,
+    headline: headlineOf(minutesLeft),
     metaText: remainingMetaOf(destinationName, distanceText),
     nearText: nearDistanceOf(destinationName, distanceText),
     farArrivalTitle: farArrivalTitleOf(distanceText),

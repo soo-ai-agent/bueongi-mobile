@@ -6,6 +6,14 @@ import { pickDirectionDegrees } from "../lib/direction";
 
 function keepInitialDirection(): void {}
 
+function headingDegreesOf(heading: Location.LocationHeadingObject): number {
+  const isTrueNorthCalibrated: boolean = heading.trueHeading >= 0;
+  if (isTrueNorthCalibrated) {
+    return heading.trueHeading;
+  }
+  return heading.magHeading;
+}
+
 /**
  * 화면이 보이는 동안 기기가 향한 방향을 구독합니다.
  *
@@ -19,8 +27,7 @@ export function useDeviceDirection(): number {
     let removeSubscription: () => void = (): void => {};
 
     const applyDirection = (heading: Location.LocationHeadingObject): void => {
-      const isTrueNorthCalibrated: boolean = heading.trueHeading >= 0;
-      const headingDegrees: number = isTrueNorthCalibrated ? heading.trueHeading : heading.magHeading;
+      const headingDegrees: number = headingDegreesOf(heading);
       setDirectionDegrees((previous: number): number => pickDirectionDegrees(previous, headingDegrees));
     };
 

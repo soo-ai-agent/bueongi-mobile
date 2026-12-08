@@ -29,7 +29,10 @@ export function useAdBanner(): AdBannerState {
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
 
   if (!admobLoad.isAvailable) {
-    return { status: __DEV__ ? AdBannerStatus.PLACEHOLDER : AdBannerStatus.HIDDEN };
+    if (__DEV__) {
+      return { status: AdBannerStatus.PLACEHOLDER };
+    }
+    return { status: AdBannerStatus.HIDDEN };
   }
   const admob: AdMobModule = admobLoad.admob;
   const adUnitId: string = pickAdUnitId(ADMOB_BANNER_ID, admob.TestIds.BANNER);

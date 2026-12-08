@@ -40,12 +40,26 @@ const POINTS: ReactElement = (
   </View>
 );
 
+function copyLabelOf(isCopied: boolean): string {
+  if (isCopied) {
+    return ShareSheetLabel.COPIED;
+  }
+  return ShareSheetLabel.COPY;
+}
+
+function linkTextOf(shareUrl: string): string {
+  if (shareUrl === "") {
+    return ShareSheetLabel.LINK_PREPARING;
+  }
+  return shareUrl;
+}
+
 export function ShareSheet({ visible, shareUrl, onSend, onLater }: Props): ReactElement {
   const insets: EdgeInsets = useSafeAreaInsets();
   const { isCopied, copy }: LinkCopy = useLinkCopy(shareUrl);
-  const copyLabel: string = isCopied ? ShareSheetLabel.COPIED : ShareSheetLabel.COPY;
+  const copyLabel: string = copyLabelOf(isCopied);
   const isLinkPreparing: boolean = shareUrl === "";
-  const linkText: string = isLinkPreparing ? ShareSheetLabel.LINK_PREPARING : shareUrl;
+  const linkText: string = linkTextOf(shareUrl);
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onLater}>

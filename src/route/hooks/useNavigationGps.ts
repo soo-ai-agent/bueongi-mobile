@@ -40,7 +40,10 @@ function notifyLocationError(error: Error): void {
 export function useNavigationGps({ initialPosition, onGeoFix }: NavigationGpsParams): NavigationGps {
   const [livePosition, setLivePosition] = useState<LatLng>((): LatLng => {
     const last: LastLocation = getLastLocation();
-    return last.isKnown ? last.position : initialPosition;
+    if (last.isKnown) {
+      return last.position;
+    }
+    return initialPosition;
   });
   const [accuracyMeters, setAccuracyMeters] = useState<number>(0);
   const onGeoFixRef: RefObject<LocationHandler["onFix"]> = useRef<LocationHandler["onFix"]>(onGeoFix);
