@@ -21,12 +21,15 @@ export function homeShortcutOf(homeAddress: HomeAddress): HomeShortcut {
       return { kind: HomeShortcutKind.NONE };
     case HomeAddressStatus.NONE:
       return {
-        kind: HomeShortcutKind.REGISTER, title: HomeSheetLabel.REGISTER_TITLE,
+        kind: HomeShortcutKind.REGISTER,
+        title: HomeSheetLabel.REGISTER_TITLE,
         subtitle: HomeSheetLabel.REGISTER_SUBTITLE
       };
     case HomeAddressStatus.REGISTERED:
       return {
-        kind: HomeShortcutKind.GO, place: homeAddress.place, title: HomeSheetLabel.GO_TITLE,
+        kind: HomeShortcutKind.GO,
+        place: homeAddress.place,
+        title: HomeSheetLabel.GO_TITLE,
         subtitle: HomeSheetLabel.GO_SUBTITLE
       };
     default: {

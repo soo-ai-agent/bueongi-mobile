@@ -58,6 +58,21 @@ function HomeShortcutCard({ shortcut, onPress }: { shortcut: HomeShortcut; onPre
   );
 }
 
+function RecentRow({ place, onOpen }: { place: RecentPlace; onOpen: (place: RecentPlace) => void }): ReactElement {
+  const hasVisitedLabel: boolean = place.visitedLabel.length > 0;
+  return (
+    <Pressable
+      onPress={() => onOpen(place)}
+      accessibilityRole="button"
+      style={({ pressed }: PressableStateCallbackType) => [styles.recentRow, pressed ? styles.pressed : null]}
+    >
+      {RECENT_ICON}
+      <Text style={styles.recentName} numberOfLines={1}>{place.name}</Text>
+      {hasVisitedLabel ? <Text style={styles.recentDate}>{place.visitedLabel}</Text> : null}
+    </Pressable>
+  );
+}
+
 function HomeRecents({ recents, onOpen }: {
   recents: RecentPlace[];
   onOpen: (place: RecentPlace) => void;
@@ -67,18 +82,7 @@ function HomeRecents({ recents, onOpen }: {
   }
   const rows: ReactElement[] = [];
   for (const place of recents) {
-    rows.push(
-      <Pressable
-        key={placeKeyOf(place)}
-        onPress={() => onOpen(place)}
-        accessibilityRole="button"
-        style={({ pressed }: PressableStateCallbackType) => [styles.recentRow, pressed ? styles.pressed : null]}
-      >
-        {RECENT_ICON}
-        <Text style={styles.recentName} numberOfLines={1}>{place.name}</Text>
-        {place.visitedLabel.length > 0 ? <Text style={styles.recentDate}>{place.visitedLabel}</Text> : null}
-      </Pressable>,
-    );
+    rows.push(<RecentRow key={placeKeyOf(place)} place={place} onOpen={onOpen} />);
   }
   return (
     <View>

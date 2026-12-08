@@ -37,15 +37,22 @@ export function HomeScreen(): ReactElement {
   const homeMap: HomeMap = useHomeMap(userLocation);
   const isPermissionOff: boolean = isLocationPermissionOff(userLocation);
   const failureMessage: string = locationFailureOf(userLocation);
-  useLocationNotice(homeMap.isLocated || isPermissionOff, failureMessage);
+  const needsNoLocationNotice: boolean = homeMap.isLocated || isPermissionOff;
+  useLocationNotice(needsNoLocationNotice, failureMessage);
   const deviceDirection: number = useDeviceDirection();
 
   const destinations: HomeDestinations = useHomeDestinations(userLocation);
   const homeAddress: HomeAddress = useHomeAddress();
   const recents: RecentPlace[] = useRecentDestinations();
+  const homeRecents: RecentPlace[] = homeRecentsOf(recents);
   const shortcut: HomeShortcut = homeShortcutOf(homeAddress);
-  const openPlace = (place: NativeDestination): void => openHomeDestination(place, destinations.openRoute);
-  const openMarkerPlace = ({ name, address, lat, lng }: MapRoutePlace): void => openPlace({ name, address, lat, lng });
+  const openPlace = (place: NativeDestination): void => {
+    openHomeDestination(place, destinations.openRoute);
+  };
+  const openMarkerPlace = ({ name, address, lat, lng }: MapRoutePlace): void => {
+    const place: NativeDestination = { name, address, lat, lng };
+    openPlace(place);
+  };
   const openShortcut = (): void => {
     openHomeShortcut(shortcut, { onGo: openPlace, onRegister: destinations.openHomeRegistration });
   };
@@ -86,7 +93,7 @@ export function HomeScreen(): ReactElement {
       <View style={[styles.dock, { bottom: insets.dockBottom }]} onLayout={measureDock}>
         <HomeSheet
           shortcut={shortcut}
-          recents={homeRecentsOf(recents)}
+          recents={homeRecents}
           onOpenShortcut={openShortcut}
           onOpenRecent={openPlace}
           onOpenLegal={destinations.openLegal}

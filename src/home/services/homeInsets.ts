@@ -10,10 +10,14 @@ export interface HomeInsets {
 const SHEET_CORNER_OVERLAP: number = radius.xl;
 
 export function homeInsetsOf(safeAreaBottom: number, dockHeight: number): HomeInsets {
-  const mapBottom: number = safeAreaBottom + Math.max(0, dockHeight - SHEET_CORNER_OVERLAP);
+  const dockHeightWithoutCorner: number = Math.max(0, dockHeight - SHEET_CORNER_OVERLAP);
+  const mapBottom: number = safeAreaBottom + dockHeightWithoutCorner;
+  const locationControlsBottom: number = SHEET_CORNER_OVERLAP + spacing(3);
 
   return {
-    dockBottom: safeAreaBottom, mapBottom, locationControlsBottom: SHEET_CORNER_OVERLAP + spacing(3),
+    dockBottom: safeAreaBottom,
+    mapBottom,
+    locationControlsBottom,
     markerCardBottom: SHEET_CORNER_OVERLAP
   };
 }
