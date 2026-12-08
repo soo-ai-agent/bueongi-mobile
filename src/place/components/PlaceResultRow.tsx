@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { Pressable, Text, View } from "react-native";
-import type { PressableStateCallbackType } from "react-native";
+import type { PressableStateCallbackType, StyleProp, ViewStyle } from "react-native";
 import { Icon } from "../../common/components/Icon";
 import { IconName } from "../../common/enums/icon";
 import { colors } from "../../common/lib/theme";
@@ -21,15 +21,17 @@ const RESULT_ICON: ReactElement = (
   </View>
 );
 
+function rowStyleOf({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
+  return [styles.resultRow, pressed ? styles.resultRowPressed : null];
+}
+
 export function PlaceResultRow({ place, distance, keyword, onPress }: Props): ReactElement {
   const { before, match, after }: NameHighlight = nameHighlightOf(place.name, keyword);
+  const hasAddress: boolean = place.address.length > 0;
+  const hasDistance: boolean = distance.length > 0;
 
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      style={({ pressed }: PressableStateCallbackType) => [styles.resultRow, pressed ? styles.resultRowPressed : null]}
-    >
+    <Pressable onPress={onPress} accessibilityRole="button" style={rowStyleOf}>
       {RESULT_ICON}
       <View style={styles.resultBody}>
         <Text style={styles.resultName}>
@@ -37,9 +39,9 @@ export function PlaceResultRow({ place, distance, keyword, onPress }: Props): Re
           <Text style={styles.resultNameMatch}>{match}</Text>
           {after}
         </Text>
-        {place.address.length > 0 ? <Text style={styles.resultAddress}>{place.address}</Text> : null}
+        {hasAddress ? <Text style={styles.resultAddress}>{place.address}</Text> : null}
       </View>
-      {distance.length > 0 ? <Text style={styles.resultDistance}>{distance}</Text> : null}
+      {hasDistance ? <Text style={styles.resultDistance}>{distance}</Text> : null}
     </Pressable>
   );
 }

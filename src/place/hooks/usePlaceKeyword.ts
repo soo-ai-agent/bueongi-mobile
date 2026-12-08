@@ -17,6 +17,8 @@ export interface PlaceKeyword {
 export function usePlaceKeyword(initialKeyword: string): PlaceKeyword {
   const [keyword, changeKeyword] = useState<string>(initialKeyword);
   const clearKeyword = (): void => changeKeyword("");
+  const trimmedKeyword: string = keyword.trim();
+  const canClearKeyword: boolean = keyword.length > 0;
 
-  return { keyword, trimmedKeyword: keyword.trim(), canClearKeyword: keyword.length > 0, changeKeyword, clearKeyword };
+  return { keyword, trimmedKeyword, canClearKeyword, changeKeyword, clearKeyword };
 }

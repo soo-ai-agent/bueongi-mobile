@@ -14,7 +14,10 @@ export function homeSetupCenterOf(selection: DestinationSelection, userLocation:
   if (selection.isSelected) {
     return selection.destination;
   }
-  return userLocation.status === UserLocationStatus.LOCATED ? userLocation.position : DEFAULT_MAP_CENTER;
+  if (userLocation.status === UserLocationStatus.LOCATED) {
+    return userLocation.position;
+  }
+  return DEFAULT_MAP_CENTER;
 }
 
 export function homeSetupMapKeyOf(selection: DestinationSelection): string {
@@ -44,11 +47,18 @@ export function homeSetupViewOf(pick: HomeSetupPick): HomeSetupView {
   return { address: pick.center.address, addressHint: HomeSetupLabel.ADDRESS_HINT, canSave: true };
 }
 
-export function homeAddressOf(center: MapCenterPick, detail: string): NativeDestination {
+function addressWithDetailOf(address: string, detail: string): string {
   const trimmedDetail: string = detail.trim();
+  if (trimmedDetail.length > 0) {
+    return `${address} ${trimmedDetail}`;
+  }
+  return address;
+}
+
+export function homeAddressOf(center: MapCenterPick, detail: string): NativeDestination {
   return {
     name: HomeSetupLabel.HOME_NAME,
-    address: trimmedDetail.length > 0 ? `${center.address} ${trimmedDetail}` : center.address,
+    address: addressWithDetailOf(center.address, detail),
     lat: center.lat,
     lng: center.lng,
   };
@@ -59,7 +69,8 @@ export async function saveHomeAddress(pick: HomeSetupPick, detail: string, onSav
     return;
   }
   const home: NativeDestination = homeAddressOf(pick.center, detail);
-  if (await writeHomeAddress(home)) {
+  const isSaved: boolean = await writeHomeAddress(home);
+  if (isSaved) {
     onSaved();
     return;
   }

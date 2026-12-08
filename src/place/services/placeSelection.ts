@@ -10,17 +10,21 @@ export interface PlaceSelectionNavigation {
   goToHomeSetup: (place: NativeDestination) => void;
 }
 
+function chosenOriginOf(place: NativeDestination): RouteOrigin {
+  return { source: OriginSource.CHOSEN, position: { lat: place.lat, lng: place.lng }, name: place.name };
+}
+
 export async function selectSearchedPlace(
   place: NativeDestination,
   params: PlaceSearchParams,
   navigation: PlaceSelectionNavigation,
 ): Promise<void> {
   switch (params.mode) {
-    case PlaceSearchMode.ORIGIN:
-      navigation.goToRouteComparisonWithOrigin({
-        source: OriginSource.CHOSEN, position: { lat: place.lat, lng: place.lng }, name: place.name
-      });
+    case PlaceSearchMode.ORIGIN: {
+      const origin: RouteOrigin = chosenOriginOf(place);
+      navigation.goToRouteComparisonWithOrigin(origin);
       return;
+    }
     case PlaceSearchMode.HOME:
       navigation.goToHomeSetup(place);
       return;

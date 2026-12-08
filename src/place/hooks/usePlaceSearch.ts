@@ -22,26 +22,34 @@ export interface PlaceSearch {
  * @returns 검색 결과, 검색 상태와 다시 시도, 바로 검색 함수
  */
 export function usePlaceSearch(trimmedKeyword: string): PlaceSearch {
-  const [debounced, setDebounced] = useState<string>(trimmedKeyword);
+  const [searchedKeyword, setSearchedKeyword] = useState<string>(trimmedKeyword);
   useEffect(() => {
-    const timer: ReturnType<typeof setTimeout> = setTimeout(() => setDebounced(trimmedKeyword), SEARCH_DEBOUNCE_MS);
+    const searchTyped = (): void => setSearchedKeyword(trimmedKeyword);
+    const timer: ReturnType<typeof setTimeout> = setTimeout(searchTyped, SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(timer);
   }, [trimmedKeyword]);
 
   const { data, isFetching, isError, error, refetch }: UseQueryResult<NativeDestination[], Error> = useQuery({
-    queryKey: ["places", debounced],
-    queryFn: ({ signal }: QueryFunctionContext) => searchPlaceList(debounced, signal),
-    enabled: isKeywordSearchable(debounced),
+    queryKey: ["places", searchedKeyword],
+    queryFn: ({ signal }: QueryFunctionContext) => searchPlaceList(searchedKeyword, signal),
+    enabled: isKeywordSearchable(searchedKeyword),
   });
 
   const results: NativeDestination[] = data ?? [];
+  const isSearchUnavailable: boolean = error instanceof PlaceSearchUnavailableError;
   const searchStatus: PlaceSearchStatus = judgePlaceSearchStatus({
     keyword: trimmedKeyword,
-    searchedKeyword: debounced,
+    searchedKeyword,
     resultCount: results.length,
     isSearching: isFetching,
     hasSearchFailed: isError,
-    isSearchUnavailable: error instanceof PlaceSearchUnavailableError,
+    isSearchUnavailable,
   });
-  return { results, searchStatus, retry: () => void refetch(), searchNow: () => setDebounced(trimmedKeyword) };
+
+  const retry = (): void => {
+    void refetch();
+  };
+  const searchNow = (): void => setSearchedKeyword(trimmedKeyword);
+
+  return { results, searchStatus, retry, searchNow };
 }

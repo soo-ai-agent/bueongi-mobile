@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from "react-native";
-import type { PressableStateCallbackType } from "react-native";
+import type { PressableStateCallbackType, StyleProp, ViewStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Button } from "../../common/components/Button";
@@ -51,6 +51,14 @@ const HOME_PIN: ReactElement = (
   </View>
 );
 
+function backButtonStyleOf({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
+  return [styles.backButton, pressed ? styles.pressed : null];
+}
+
+function searchTriggerStyleOf({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
+  return [styles.searchTrigger, pressed ? styles.pressed : null];
+}
+
 export function HomeSetupScreen({ navigation, route }: Props): ReactElement {
   const goBack = (): void => navigation.goBack();
   const openSearch = (): void => navigation.navigate("PlaceSearch", { mode: PlaceSearchMode.HOME });
@@ -82,7 +90,7 @@ export function HomeSetupScreen({ navigation, route }: Props): ReactElement {
             onPress={goBack}
             accessibilityRole="button"
             accessibilityLabel={HomeSetupLabel.BACK}
-            style={({ pressed }: PressableStateCallbackType) => [styles.backButton, pressed ? styles.pressed : null]}
+            style={backButtonStyleOf}
           >
             {BACK_ICON}
           </Pressable>
@@ -90,7 +98,7 @@ export function HomeSetupScreen({ navigation, route }: Props): ReactElement {
             onPress={openSearch}
             accessibilityRole="button"
             accessibilityLabel={HomeSetupLabel.SEARCH}
-            style={({ pressed }: PressableStateCallbackType) => [styles.searchTrigger, pressed ? styles.pressed : null]}
+            style={searchTriggerStyleOf}
           >
             <Text style={selection.isSelected ? styles.searchTextFilled : styles.searchText} numberOfLines={1}>
               {homeSetupSearchTextOf(selection)}

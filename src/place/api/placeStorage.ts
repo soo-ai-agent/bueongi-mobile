@@ -15,8 +15,20 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function isPlace(value: unknown): value is NativeDestination {
-  return isRecord(value) && typeof value.name === "string" && typeof value.address === "string"
-    && typeof value.lat === "number" && typeof value.lng === "number";
+  if (!isRecord(value)) {
+    return false;
+  }
+  const hasName: boolean = typeof value.name === "string";
+  const hasAddress: boolean = typeof value.address === "string";
+  const hasPosition: boolean = typeof value.lat === "number" && typeof value.lng === "number";
+  return hasName && hasAddress && hasPosition;
+}
+
+function visitedAtOf(value: unknown): number {
+  if (typeof value === "number") {
+    return value;
+  }
+  return NEVER_VISITED;
 }
 
 function toRecentDestinations(value: unknown): RecentDestination[] {
@@ -26,11 +38,8 @@ function toRecentDestinations(value: unknown): RecentDestination[] {
   const recents: RecentDestination[] = [];
   for (const item of value) {
     if (isRecord(item) && isPlace(item)) {
-      const visitedAt: unknown = item.visitedAt;
-      recents.push({
-        name: item.name, address: item.address, lat: item.lat, lng: item.lng,
-        visitedAt: typeof visitedAt === "number" ? visitedAt : NEVER_VISITED
-      });
+      const visitedAt: number = visitedAtOf(item.visitedAt);
+      recents.push({ name: item.name, address: item.address, lat: item.lat, lng: item.lng, visitedAt });
     }
   }
   return recents;

@@ -46,6 +46,32 @@ function PlaceSearchFailure({ title, description, onRetry }: {
   );
 }
 
+function FoundPlaces({ keyword, userLocation, results, onSelect }: {
+  keyword: string;
+  userLocation: UserLocation;
+  results: NativeDestination[];
+  onSelect: (place: NativeDestination) => void;
+}): ReactElement {
+  const rows: ReactElement[] = [];
+  for (const place of results) {
+    rows.push(
+      <PlaceResultRow
+        key={placeKeyOf(place)}
+        place={place}
+        distance={placeDistanceOf(userLocation, place)}
+        keyword={keyword}
+        onPress={() => onSelect(place)}
+      />
+    );
+  }
+  return (
+    <View style={styles.resultList}>
+      <Text style={styles.resultCount}>{resultCountOf(results.length)}</Text>
+      {rows}
+    </View>
+  );
+}
+
 export function PlaceResults({ keyword, userLocation, results, searchStatus, onRetry, onSelect }: {
   keyword: string;
   userLocation: UserLocation;
@@ -80,26 +106,8 @@ export function PlaceResults({ keyword, userLocation, results, searchStatus, onR
           <Text style={styles.stateDesc}>{PlaceSearchLabel.SEARCHING}</Text>
         </View>
       );
-    case PlaceSearchStatus.FOUND: {
-      const rows: ReactElement[] = [];
-      for (const place of results) {
-        rows.push(
-          <PlaceResultRow
-            key={placeKeyOf(place)}
-            place={place}
-            distance={placeDistanceOf(userLocation, place)}
-            keyword={keyword}
-            onPress={() => onSelect(place)}
-          />
-        );
-      }
-      return (
-        <View style={styles.resultList}>
-          <Text style={styles.resultCount}>{resultCountOf(results.length)}</Text>
-          {rows}
-        </View>
-      );
-    }
+    case PlaceSearchStatus.FOUND:
+      return <FoundPlaces keyword={keyword} userLocation={userLocation} results={results} onSelect={onSelect} />;
     case PlaceSearchStatus.NOT_FOUND:
       return (
         <View style={styles.stateBox}>
