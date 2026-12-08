@@ -19,8 +19,9 @@ import { OriginSource } from "../../common/enums/route";
 import { colors, spacing } from "../../common/lib/theme";
 import type { RootStackParamList, SelectedRouteParams } from "../../common/types/navigationTypes";
 import { ShareSheet } from "../../share/components/ShareSheet";
-import { useBackgroundSharing } from "../../share/hooks/useBackgroundSharing";
-import type { BackgroundSharing } from "../../share/hooks/useBackgroundSharing";
+import { useBackgroundShareDisclosure } from "../../share/hooks/useBackgroundShareDisclosure";
+import type { BackgroundShareDisclosure } from "../../share/hooks/useBackgroundShareDisclosure";
+import { useBackgroundShareTracking } from "../../share/hooks/useBackgroundShareTracking";
 import { useGuardianWatching } from "../../share/hooks/useGuardianWatching";
 import { useShareLink } from "../../share/hooks/useShareLink";
 import type { ShareLink } from "../../share/hooks/useShareLink";
@@ -131,7 +132,8 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
   const isGuardianWatching: boolean = useGuardianWatching(link);
   const {
     isDisclosureOpen, askBackgroundSharing, acceptBackgroundSharing, declineBackgroundSharing
-  }: BackgroundSharing = useBackgroundSharing(isShareActive);
+  }: BackgroundShareDisclosure = useBackgroundShareDisclosure();
+  useBackgroundShareTracking(isShareActive);
   const shareRoute: ShareRoute = useShareRoute(destination, routeOption, safetySpotMarkers, routeTotal);
   useShareRouteRegistration(link, shareRoute);
   const shareSheet: ConfirmOpen = useConfirmOpen();

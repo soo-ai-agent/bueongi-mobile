@@ -1,8 +1,9 @@
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { AppState, type AppStateStatus } from "react-native";
 import { ShareDisclosureResultMessages } from "../../../src/share/enums/share";
-import { useBackgroundSharing } from "../../../src/share/hooks/useBackgroundSharing";
-import type { BackgroundSharing } from "../../../src/share/hooks/useBackgroundSharing";
+import { useBackgroundShareDisclosure } from "../../../src/share/hooks/useBackgroundShareDisclosure";
+import type { BackgroundShareDisclosure } from "../../../src/share/hooks/useBackgroundShareDisclosure";
+import { useBackgroundShareTracking } from "../../../src/share/hooks/useBackgroundShareTracking";
 
 let mockCalls: string[] = [];
 let mockIsGranted: boolean = false;
@@ -34,10 +35,11 @@ jest.mock("../../../src/common/lib/notify", () => ({
 let tree: ReactTestRenderer | undefined;
 let changeAppState: (state: AppStateStatus) => void = () => undefined;
 
-let sharing: BackgroundSharing;
+let sharing: BackgroundShareDisclosure;
 
 function Host(): null {
-  sharing = useBackgroundSharing(true);
+  sharing = useBackgroundShareDisclosure();
+  useBackgroundShareTracking(true);
   return null;
 }
 

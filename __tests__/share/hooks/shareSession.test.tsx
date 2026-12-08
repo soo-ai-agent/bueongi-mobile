@@ -6,7 +6,10 @@ import type { ActiveShareLoad, CreateShareResponse, ShareRoute } from "../../../
 import { ActiveShareStatus, ShareStatus } from "../../../src/share/enums/share";
 import { END_SHARE_RETRY_MS } from "../../../src/share/services/shareEnd";
 import { SHARE_ROUTE_RETRY_MS } from "../../../src/share/services/shareRouteRegistration";
-import { useBackgroundSharing, type BackgroundSharing } from "../../../src/share/hooks/useBackgroundSharing";
+import {
+  useBackgroundShareDisclosure, type BackgroundShareDisclosure
+} from "../../../src/share/hooks/useBackgroundShareDisclosure";
+import { useBackgroundShareTracking } from "../../../src/share/hooks/useBackgroundShareTracking";
 import { useGuardianWatching } from "../../../src/share/hooks/useGuardianWatching";
 import { useShareLink, type ShareLink } from "../../../src/share/hooks/useShareLink";
 import { useShareLocationSending } from "../../../src/share/hooks/useShareLocationSending";
@@ -120,7 +123,8 @@ function Host({ route }: { route: ShareRoute }): null {
     (dead: CreateShareResponse): void => void renewAfterExpiry(dead), stopAfterRejection,
   );
   const isGuardianWatching: boolean = useGuardianWatching(link);
-  const { askBackgroundSharing }: BackgroundSharing = useBackgroundSharing(isShareActive);
+  const { askBackgroundSharing }: BackgroundShareDisclosure = useBackgroundShareDisclosure();
+  useBackgroundShareTracking(isShareActive);
   useShareRouteRegistration(link, route);
   session = {
     shareUrl, shareStatus, isGuardianWatching, askBackgroundSharing, endShareSession: endShare
