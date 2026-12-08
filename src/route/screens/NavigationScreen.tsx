@@ -34,12 +34,14 @@ import { Confirm112Modal } from "../components/Confirm112Modal";
 import { NavigationSheet } from "../components/NavigationSheet";
 import { NavigationStatusCard } from "../components/NavigationStatusCard";
 import { SafetySpotChips } from "../components/SafetySpotChips";
+import { useBackPress } from "../hooks/useBackPress";
 import { useCall112 } from "../hooks/useCall112";
 import { useKeepScreenAwake } from "../hooks/useKeepScreenAwake";
 import { useConfirmOpen } from "../hooks/useConfirmOpen";
 import type { ConfirmOpen } from "../hooks/useConfirmOpen";
 import { useElapsedWhile } from "../hooks/useElapsedWhile";
 import { useEndOnce } from "../hooks/useEndOnce";
+import { useInterstitialPreload } from "../hooks/useInterstitialPreload";
 import type { EndOnce } from "../hooks/useEndOnce";
 import { useNavigationExit } from "../hooks/useNavigationExit";
 import type { NavigationExit } from "../hooks/useNavigationExit";
@@ -179,8 +181,10 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
 
   useKeepScreenAwake();
   const exitConfirm: ConfirmOpen = useConfirmOpen();
+  useInterstitialPreload();
+  useBackPress(exitConfirm.open);
   const { exit }: NavigationExit = useNavigationExit(
-    endOnce, () => navigation.reset({ index: 0, routes: [{ name: "Home" }] }), exitConfirm.open,
+    endOnce, () => navigation.reset({ index: 0, routes: [{ name: "Home" }] }),
   );
   const confirmExit = (): void => {
     exitConfirm.close();
