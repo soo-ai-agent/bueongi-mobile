@@ -5,7 +5,7 @@ import { LocationResultMessages } from "../../common/enums/messages";
 import { OriginFailureCode } from "../../common/enums/location";
 import { CurrentOriginError, getOriginErrorMessage } from "../../common/lib/location";
 import { getLastLocation } from "../../common/lib/locationCache";
-import type { LastLocation, LocationHandler, LocationInfo } from "../../common/lib/locationCache";
+import type { LastLocation, LocationHandler, LocationInfo } from "../../common/types/location";
 import { measureLocation } from "../../common/lib/locationMeasure";
 import { watchLocation } from "../../common/lib/locationWatch";
 import type { LatLng } from "../../common/types/types";

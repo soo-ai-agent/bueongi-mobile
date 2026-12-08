@@ -1,7 +1,7 @@
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { RouteType } from "../../../src/common/enums/route";
 import { getLastLocation } from "../../../src/common/lib/locationCache";
-import type { LocationHandler, LocationInfo } from "../../../src/common/lib/locationCache";
+import type { LocationHandler, LocationInfo } from "../../../src/common/types/location";
 import { watchLocation } from "../../../src/common/lib/locationWatch";
 import type { LatLng, NativeDestination, NavigationStep, RouteOption } from "../../../src/common/types/types";
 import { useNavigationGps } from "../../../src/route/hooks/useNavigationGps";

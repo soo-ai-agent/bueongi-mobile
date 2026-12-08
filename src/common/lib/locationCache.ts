@@ -1,18 +1,7 @@
+import type { LastLocation, LocationHandler, LocationInfo } from "../types/location";
 import type { LatLng } from "../types/types";
 import { createListeners, type Listeners } from "./listeners";
 import { pickSpeedMetersPerSecond } from "./motion";
-
-export interface LocationInfo {
-  accuracy: number;
-  speed: number;
-}
-
-export interface LocationHandler {
-  onFix: (location: LatLng, info: LocationInfo) => void;
-  onError: (error: Error) => void;
-}
-
-export type LastLocation = { isKnown: true; position: LatLng } | { isKnown: false };
 
 const MAX_AGE_MS: number = 600_000;
 const MS_PER_SECOND: number = 1_000;

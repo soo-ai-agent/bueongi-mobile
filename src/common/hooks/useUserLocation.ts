@@ -6,7 +6,7 @@ import { UserLocationStatus } from "../enums/location";
 import { getOriginErrorMessage } from "../lib/location";
 import { pickIsMoving } from "../lib/motion";
 import { getLastLocation } from "../lib/locationCache";
-import type { LastLocation, LocationInfo } from "../lib/locationCache";
+import type { LastLocation, LocationInfo } from "../types/location";
 import { retryWatchLocation, watchLocation } from "../lib/locationWatch";
 
 function lastUserLocation(): UserLocation {

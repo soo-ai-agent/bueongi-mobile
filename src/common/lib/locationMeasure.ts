@@ -2,7 +2,7 @@ import * as Location from "expo-location";
 import type { LatLng } from "../types/types";
 import { assertLocationPermission, getCurrentOrigin, hasLocationPermission } from "./location";
 import { getRecentLocation, replaceTemporaryLocation, setTemporaryLocation, updateLocation } from "./locationCache";
-import type { LastLocation } from "./locationCache";
+import type { LastLocation } from "../types/location";
 
 const FRESH_AGE_MS: number = 30_000;
 const WARM_UP_MAX_AGE_MS: number = 600_000;

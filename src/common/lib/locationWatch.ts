@@ -2,7 +2,8 @@ import * as Location from "expo-location";
 import { LocationResultMessages } from "../enums/messages";
 import { assertLocationPermission } from "./location";
 import { listeners, sendLastLocation, setWatching, updateLocation } from "./locationCache";
-import { UNKNOWN_ACCURACY, type LocationHandler } from "./locationCache";
+import { UNKNOWN_ACCURACY } from "./locationCache";
+import type { LocationHandler } from "../types/location";
 import { loadFirstLocation } from "./locationMeasure";
 
 const WATCH_INTERVAL_MS: number = 3_000;

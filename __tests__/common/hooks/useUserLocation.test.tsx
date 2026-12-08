@@ -3,7 +3,7 @@ import { act, create } from "react-test-renderer";
 import { useUserLocation } from "../../../src/common/hooks/useUserLocation";
 import { UserLocationStatus } from "../../../src/common/enums/location";
 import { LocationResultMessages } from "../../../src/common/enums/messages";
-import type { LocationHandler } from "../../../src/common/lib/locationCache";
+import type { LocationHandler } from "../../../src/common/types/location";
 import type { LatLng, UserLocation } from "../../../src/common/types/types";
 
 const HERE: LatLng = { lat: 37.4981, lng: 127.0276 };

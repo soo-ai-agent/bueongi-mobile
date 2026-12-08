@@ -6,7 +6,7 @@ import type { ClosestPointOnPath } from "../lib/pathGeometry";
 import { isOffRoute, pickRerouteRoute } from "../services/routeProgress";
 import { searchSafeRoutes } from "../services/safeRoutes";
 import { RouteType } from "../../common/enums/route";
-import type { LocationInfo } from "../../common/lib/locationCache";
+import type { LocationInfo } from "../../common/types/location";
 
 const ROUTE_CONFIRM_SAMPLES: number = 2;
 const REROUTE_COOLDOWN_MS: number = 20_000;
