@@ -1,4 +1,4 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { NOT_STORED, readStored, writeStored } from "../../common/api/deviceStorage";
 
 const CONSENT_KEY: string = "bueongi-consent-v1";
 
@@ -9,8 +9,8 @@ interface StoredConsent {
 
 export async function hasAgreedConsent(): Promise<boolean> {
   try {
-    const raw: string | null = await AsyncStorage.getItem(CONSENT_KEY);
-    return raw !== null;
+    const raw: string = await readStored(CONSENT_KEY);
+    return raw !== NOT_STORED;
   } catch {
     return false;
   }
@@ -18,8 +18,8 @@ export async function hasAgreedConsent(): Promise<boolean> {
 
 export async function hasAgreedToAds(): Promise<boolean> {
   try {
-    const raw: string | null = await AsyncStorage.getItem(CONSENT_KEY);
-    if (raw === null) {
+    const raw: string = await readStored(CONSENT_KEY);
+    if (raw === NOT_STORED) {
       return false;
     }
 
@@ -35,7 +35,7 @@ export async function saveConsent(isAdsAgreed: boolean): Promise<boolean> {
 
   try {
     const json: string = JSON.stringify(consent);
-    await AsyncStorage.setItem(CONSENT_KEY, json);
+    await writeStored(CONSENT_KEY, json);
     return true;
   } catch {
     return false;

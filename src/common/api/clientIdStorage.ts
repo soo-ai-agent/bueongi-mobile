@@ -1,4 +1,4 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { NOT_STORED, readStored, writeStored } from "./deviceStorage";
 
 type ClientIdLoad = { isStarted: false } | { isStarted: true; clientId: Promise<string> };
 
@@ -6,14 +6,13 @@ const CLIENT_ID_KEY: string = "bueongi_client_id";
 let clientIdLoad: ClientIdLoad = { isStarted: false };
 
 function getEmptyClientId(): string {
-  return "";
+  return NOT_STORED;
 }
 
 function skipSaveFailure(): void {}
 
-async function readStoredClientId(): Promise<string> {
-  const stored: string | null = await AsyncStorage.getItem(CLIENT_ID_KEY).catch(getEmptyClientId);
-  return stored ?? "";
+function readStoredClientId(): Promise<string> {
+  return readStored(CLIENT_ID_KEY).catch(getEmptyClientId);
 }
 
 async function makeClientId(): Promise<string> {
@@ -21,13 +20,13 @@ async function makeClientId(): Promise<string> {
   const randomPart: string = Math.random().toString(36).slice(2, 10);
   const created: string = `${timePart}-${randomPart}`;
 
-  await AsyncStorage.setItem(CLIENT_ID_KEY, created).catch(skipSaveFailure);
+  await writeStored(CLIENT_ID_KEY, created).catch(skipSaveFailure);
   return created;
 }
 
 async function readOrCreateClientId(): Promise<string> {
   const stored: string = await readStoredClientId();
-  if (stored === "") {
+  if (stored === NOT_STORED) {
     return makeClientId();
   }
   return stored;

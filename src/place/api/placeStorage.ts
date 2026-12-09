@@ -1,4 +1,4 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { NOT_STORED, readStored, removeStored, writeStored } from "../../common/api/deviceStorage";
 import type { NativeDestination, DestinationPick } from "../../common/types/types";
 import type { RecentDestination, StoredHomeAddress, StoredRecentDestinations } from "../types/place";
 import { HomeAddressStatus } from "../enums/place";
@@ -50,7 +50,7 @@ function makeRecentDestinations(value: unknown): RecentDestination[] {
 async function setItem(key: string, value: object): Promise<boolean> {
   try {
     const json: string = JSON.stringify(value);
-    await AsyncStorage.setItem(key, json);
+    await writeStored(key, json);
     return true;
   } catch {
     return false;
@@ -59,8 +59,8 @@ async function setItem(key: string, value: object): Promise<boolean> {
 
 export async function readHomeAddress(): Promise<StoredHomeAddress> {
   try {
-    const raw: string | null = await AsyncStorage.getItem(HOME_ADDRESS_KEY);
-    if (!raw) {
+    const raw: string = await readStored(HOME_ADDRESS_KEY);
+    if (raw === NOT_STORED) {
       return NO_HOME_ADDRESS;
     }
 
@@ -80,13 +80,13 @@ export function writeHomeAddress(place: NativeDestination): Promise<boolean> {
 }
 
 export async function readRecentDestinations(): Promise<StoredRecentDestinations> {
-  let raw: string | null;
+  let raw: string;
   try {
-    raw = await AsyncStorage.getItem(RECENTS_KEY);
+    raw = await readStored(RECENTS_KEY);
   } catch {
     return { isReadable: false };
   }
-  if (!raw) {
+  if (raw === NOT_STORED) {
     return { isReadable: true, destinations: [] };
   }
 
@@ -112,8 +112,8 @@ export function writeRecentDestinations(destinations: RecentDestination[]): Prom
 
 export async function loadPickedDestination(): Promise<DestinationPick> {
   try {
-    const raw: string | null = await AsyncStorage.getItem(PICKED_DESTINATION_KEY);
-    if (!raw) {
+    const raw: string = await readStored(PICKED_DESTINATION_KEY);
+    if (raw === NOT_STORED) {
       return NO_DESTINATION;
     }
 
@@ -134,7 +134,7 @@ export async function setPickedDestination(destination: NativeDestination): Prom
 
 export async function clearPickedDestination(): Promise<boolean> {
   try {
-    await AsyncStorage.removeItem(PICKED_DESTINATION_KEY);
+    await removeStored(PICKED_DESTINATION_KEY);
     return true;
   } catch {
     return false;

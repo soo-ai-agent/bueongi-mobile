@@ -1,11 +1,11 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { readStored, writeStored } from "../../common/api/deviceStorage";
 
 const ONBOARDED_KEY: string = "bueongi-onboarded-v1";
 const ONBOARDED_VALUE: string = "1";
 
 export async function hasSeenOnboarding(): Promise<boolean> {
   try {
-    const stored: string | null = await AsyncStorage.getItem(ONBOARDED_KEY);
+    const stored: string = await readStored(ONBOARDED_KEY);
     return stored === ONBOARDED_VALUE;
   } catch {
     return false;
@@ -14,7 +14,7 @@ export async function hasSeenOnboarding(): Promise<boolean> {
 
 export async function markOnboardingSeen(): Promise<void> {
   try {
-    await AsyncStorage.setItem(ONBOARDED_KEY, ONBOARDED_VALUE);
+    await writeStored(ONBOARDED_KEY, ONBOARDED_VALUE);
   } catch {
     return;
   }

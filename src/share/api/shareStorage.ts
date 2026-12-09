@@ -1,4 +1,4 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { NOT_STORED, readStored, removeStored, writeStored } from "../../common/api/deviceStorage";
 import { ActiveShareStatus } from "../enums/share";
 import type { ActiveShareLoad, CreateShareResponse } from "../types/share";
 import { isShareTimeOver } from "../lib/shareTimeOver";
@@ -52,14 +52,14 @@ function readStoredShare(raw: string): ActiveShareLoad {
 }
 
 export async function loadActiveShare(): Promise<ActiveShareLoad> {
-  let raw: string | null;
+  let raw: string;
   try {
-    raw = await AsyncStorage.getItem(ACTIVE_SHARE_KEY);
+    raw = await readStored(ACTIVE_SHARE_KEY);
   } catch {
     return { status: ActiveShareStatus.BROKEN };
   }
 
-  if (!raw) {
+  if (raw === NOT_STORED) {
     return { status: ActiveShareStatus.NONE };
   }
   return readStoredShare(raw);
@@ -68,7 +68,7 @@ export async function loadActiveShare(): Promise<ActiveShareLoad> {
 export async function saveActiveShare(share: CreateShareResponse): Promise<boolean> {
   try {
     const json: string = JSON.stringify(share);
-    await AsyncStorage.setItem(ACTIVE_SHARE_KEY, json);
+    await writeStored(ACTIVE_SHARE_KEY, json);
     return true;
   } catch {
     return false;
@@ -77,7 +77,7 @@ export async function saveActiveShare(share: CreateShareResponse): Promise<boole
 
 export async function clearActiveShare(): Promise<boolean> {
   try {
-    await AsyncStorage.removeItem(ACTIVE_SHARE_KEY);
+    await removeStored(ACTIVE_SHARE_KEY);
     return true;
   } catch {
     return false;
