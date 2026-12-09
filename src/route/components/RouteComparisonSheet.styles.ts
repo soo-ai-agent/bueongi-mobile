@@ -16,7 +16,7 @@ export const styles = StyleSheet.create({
     paddingVertical: getSpacing(2),
     paddingHorizontal: getSpacing(3),
     backgroundColor: colors.panelSelected,
-    borderRadius: radius.sm,
+    borderRadius: radius.small,
   },
   noDataNoteText: { flex: 1, color: colors.textSoft, ...font.regular, fontSize: fontSize.small, lineHeight: 20 },
   description: { color: colors.textDim, ...font.regular, fontSize: fontSize.body, lineHeight: 22 },
@@ -30,7 +30,7 @@ export const styles = StyleSheet.create({
   skeletonCard: {
     height: 78,
     padding: getSpacing(4),
-    borderRadius: radius.md,
+    borderRadius: radius.medium,
     backgroundColor: colors.panelInner,
     justifyContent: "space-between",
   },
@@ -42,14 +42,14 @@ export const styles = StyleSheet.create({
   skeletonSpotsFirst: { ...skeletonBar, width: 230, height: 14 },
   skeletonSpotsSecond: { ...skeletonBar, width: 210, height: 14 },
   skeletonSpotsThird: { ...skeletonBar, width: 190, height: 14 },
-  loadingCta: {
+  loadingButton: {
     height: 56,
-    borderRadius: radius.md,
+    borderRadius: radius.medium,
     backgroundColor: colors.panel,
     alignItems: "center",
     justifyContent: "center",
   },
-  loadingCtaText: { color: colors.textDim, fontSize: fontSize.button, ...font.bold },
+  loadingButtonText: { color: colors.textDim, fontSize: fontSize.button, ...font.bold },
   failedIcon: {
     width: 56,
     height: 56,

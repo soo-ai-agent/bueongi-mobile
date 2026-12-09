@@ -4,7 +4,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import { notify } from "../../common/lib/notify";
 import { LocationResultMessages } from "../../common/enums/messages";
 
-const NO_FIX_TIMEOUT_MS: number = 12_000;
+const NO_LOCATION_TIMEOUT_MS: number = 12_000;
 
 let hasNotifiedLocationFailureThisAppRun: boolean = false;
 
@@ -34,11 +34,11 @@ export function useLocationNotice(isLocated: boolean, failureMessage: string): v
       return;
     }
 
-    const watchdog: ReturnType<typeof setTimeout> = setTimeout(() => {
+    const timer: ReturnType<typeof setTimeout> = setTimeout(() => {
       showFailureOnce(LocationResultMessages.TRACKING_FAILED);
-    }, NO_FIX_TIMEOUT_MS);
+    }, NO_LOCATION_TIMEOUT_MS);
 
-    return () => clearTimeout(watchdog);
+    return () => clearTimeout(timer);
   }, [isLocated]);
   useFocusEffect(focusEffect);
 }

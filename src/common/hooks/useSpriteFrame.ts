@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 const FRAME_DURATION_MS: number = 90;
-const RESTING_FRAME: number = 0;
+const FIRST_FRAME: number = 0;
 
 /**
  * 켜져 있는 동안 스프라이트 프레임을 차례로 넘깁니다.
@@ -11,7 +11,7 @@ const RESTING_FRAME: number = 0;
  * @returns 현재 프레임 번호. 꺼져 있으면 0
  */
 export function useSpriteFrame(active: boolean, frameCount: number): number {
-  const [frame, setFrame] = useState<number>(RESTING_FRAME);
+  const [frame, setFrame] = useState<number>(FIRST_FRAME);
 
   useEffect(() => {
     if (!active) {
@@ -28,5 +28,5 @@ export function useSpriteFrame(active: boolean, frameCount: number): number {
   if (active) {
     return frame;
   }
-  return RESTING_FRAME;
+  return FIRST_FRAME;
 }

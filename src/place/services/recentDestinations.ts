@@ -1,4 +1,4 @@
-import { makeSerialQueue, type SerialQueue } from "../../common/lib/serialQueue";
+import { makeQueue, type Queue } from "../../common/lib/queue";
 import type { NativeDestination } from "../../common/types/types";
 import { NEVER_VISITED, readRecentDestinations, writeRecentDestinations } from "../api/placeStorage";
 import { RecentDateLabel, getVisitedDate } from "../enums/place";
@@ -7,7 +7,7 @@ import type { RecentDestination, RecentPlace, StoredRecentDestinations } from ".
 
 const MAX_RECENTS: number = 10;
 const MS_PER_DAY: number = 86_400_000;
-const inOrder: SerialQueue = makeSerialQueue();
+const inOrder: Queue = makeQueue();
 
 function getOtherRecents(recents: RecentDestination[], destination: NativeDestination): RecentDestination[] {
   const destinationKey: string = getPlaceKey(destination);

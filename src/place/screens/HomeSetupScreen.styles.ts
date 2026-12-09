@@ -26,7 +26,7 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  pinAnchor: { alignSelf: "stretch", height: PIN_TIP_OFFSET * 2, alignItems: "center" },
+  pinBox: { alignSelf: "stretch", height: PIN_TIP_OFFSET * 2, alignItems: "center" },
   pinShadow: {
     position: "absolute",
     top: PIN_TIP_OFFSET - PIN_SHADOW_HEIGHT / 2,
@@ -47,7 +47,7 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
     transform: [{ rotate: "45deg" }],
   },
-  pinGlyph: { transform: [{ rotate: "-45deg" }] },
+  pinIcon: { transform: [{ rotate: "-45deg" }] },
   topOverlay: { position: "absolute", top: 0, left: 0, right: 0 },
   searchBar: {
     alignSelf: "stretch",
@@ -59,7 +59,7 @@ export const styles = StyleSheet.create({
     marginHorizontal: getSpacing(4),
     paddingRight: getSpacing(3),
     backgroundColor: colors.bgElevated,
-    borderRadius: radius.md,
+    borderRadius: radius.medium,
     shadowColor: colors.shadow,
     shadowOpacity: 0.5,
     shadowRadius: 24,
@@ -71,9 +71,9 @@ export const styles = StyleSheet.create({
     height: TOUCH_TARGET,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: radius.sm,
+    borderRadius: radius.small,
   },
-  searchTrigger: {
+  searchButton: {
     flex: 1,
     minWidth: 0,
     height: "100%",
@@ -103,8 +103,8 @@ export const styles = StyleSheet.create({
     paddingBottom: getSpacing(6),
     gap: 14,
     backgroundColor: colors.sheet,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
+    borderTopLeftRadius: radius.extraLarge,
+    borderTopRightRadius: radius.extraLarge,
     shadowColor: colors.shadow,
     shadowOpacity: 0.45,
     shadowRadius: 32,
@@ -119,7 +119,7 @@ export const styles = StyleSheet.create({
     paddingVertical: getSpacing(3),
     paddingHorizontal: 14,
     backgroundColor: colors.panelInner,
-    borderRadius: radius.md,
+    borderRadius: radius.medium,
   },
   addressIcon: {
     width: 36,

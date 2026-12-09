@@ -10,7 +10,7 @@ import { colors } from "../../common/lib/theme";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { useUserLocation } from "../../common/hooks/useUserLocation";
 import type {
-  CarriedOrigin, DestinationSelection, NativeDestination, RouteOrigin, UserLocation,
+  GivenOrigin, DestinationSelection, NativeDestination, RouteOrigin, UserLocation,
 } from "../../common/types/types";
 import { PlaceResults } from "../components/PlaceResults";
 import { PlaceSearchLabel } from "../enums/placeSearch";
@@ -40,7 +40,7 @@ export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
   const pickPlace: (place: NativeDestination) => Promise<void> = usePlaceSelection(route.params, {
     goToRouteComparisonWithOrigin: (origin: RouteOrigin) =>
       navigation.navigate("RouteComparison", { origin }, { merge: true, pop: true }),
-    goToRouteComparison: (destination: NativeDestination, origin: CarriedOrigin) =>
+    goToRouteComparison: (destination: NativeDestination, origin: GivenOrigin) =>
       navigation.navigate("RouteComparison", { destination, origin }),
     goToHomeSetup: (destination: NativeDestination) => {
       const place: DestinationSelection = { isSelected: true, destination };
@@ -90,7 +90,7 @@ export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
           results={results}
           searchStatus={searchStatus}
           onRetry={tryAgain}
-          onSelect={pickPlace}
+          onPick={pickPlace}
         />
       </ScrollView>
     </SafeAreaView>

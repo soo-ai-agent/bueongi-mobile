@@ -1,8 +1,8 @@
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { AppState, type AppStateEvent, type AppStateStatus } from "react-native";
-import { ShareDisclosureResultMessages } from "../../../src/share/enums/share";
-import { useShareDisclosure } from "../../../src/share/hooks/useShareDisclosure";
-import type { BackgroundShareDisclosure } from "../../../src/share/hooks/useShareDisclosure";
+import { BackgroundShareResultMessages } from "../../../src/share/enums/share";
+import { useBackgroundShareNotice } from "../../../src/share/hooks/useBackgroundShareNotice";
+import type { BackgroundShareNotice } from "../../../src/share/hooks/useBackgroundShareNotice";
 import { useShareTracking } from "../../../src/share/hooks/useShareTracking";
 
 let mockCalls: string[] = [];
@@ -25,7 +25,7 @@ jest.mock("../../../src/share/api/backgroundShareLocation", () => ({
     return Promise.resolve();
   },
 }));
-jest.mock("../../../src/share/services/backgroundShareDisclosure", () => ({
+jest.mock("../../../src/share/services/backgroundShareNotice", () => ({
   isBackgroundShareGranted: (): Promise<boolean> => Promise.resolve(mockIsGranted),
 }));
 jest.mock("../../../src/common/lib/notify", () => ({
@@ -35,10 +35,10 @@ jest.mock("../../../src/common/lib/notify", () => ({
 let tree: ReactTestRenderer | undefined;
 let changeAppState: (state: AppStateStatus) => void = () => undefined;
 
-let sharing: BackgroundShareDisclosure;
+let sharing: BackgroundShareNotice;
 
 function Host(): null {
-  sharing = useShareDisclosure();
+  sharing = useBackgroundShareNotice();
   useShareTracking(true);
   return null;
 }
@@ -107,13 +107,13 @@ describe("화면 꺼짐 뒤 전송 고지", () => {
     await act(async () => {
       await sharing.askBackgroundSharing();
     });
-    expect(sharing.isDisclosureOpen).toBe(true);
+    expect(sharing.isBackgroundNoticeOpen).toBe(true);
 
     await act(async () => {
       sharing.allowBackgroundSharing();
     });
 
-    expect(sharing.isDisclosureOpen).toBe(false);
+    expect(sharing.isBackgroundNoticeOpen).toBe(false);
     expect(mockCalls).toEqual(["request"]);
   });
 
@@ -126,8 +126,8 @@ describe("화면 꺼짐 뒤 전송 고지", () => {
       sharing.denyBackgroundSharing();
     });
 
-    expect(sharing.isDisclosureOpen).toBe(false);
-    expect(mockCalls).toEqual([`info:${ShareDisclosureResultMessages.FOREGROUND_ONLY}`]);
+    expect(sharing.isBackgroundNoticeOpen).toBe(false);
+    expect(mockCalls).toEqual([`info:${BackgroundShareResultMessages.FOREGROUND_ONLY}`]);
   });
 
   it("이미 권한이 있으면 고지를 열지 않는다", async () => {
@@ -137,6 +137,6 @@ describe("화면 꺼짐 뒤 전송 고지", () => {
       await sharing.askBackgroundSharing();
     });
 
-    expect(sharing.isDisclosureOpen).toBe(false);
+    expect(sharing.isBackgroundNoticeOpen).toBe(false);
   });
 });

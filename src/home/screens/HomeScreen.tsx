@@ -59,7 +59,7 @@ export function HomeScreen(): ReactElement {
   };
 
   const openShortcut = (): void => {
-    openHomeShortcut(shortcut, { onGo: openPlace, onRegister: destinations.openHomeRegistration });
+    openHomeShortcut(shortcut, { onGo: openPlace, onRegister: destinations.openHomeSetup });
   };
 
   const safeArea: EdgeInsets = useSafeAreaInsets();
@@ -89,11 +89,11 @@ export function HomeScreen(): ReactElement {
           accessibilityRole="button"
           accessibilityLabel={HomeSearchLabel.ACCESSIBILITY}
           style={({ pressed }: PressableStateCallbackType) => [
-            styles.searchTrigger, getStyleWhen(pressed, styles.pressed),
+            styles.searchButton, getStyleWhen(pressed, styles.pressed),
           ]}
         >
           {SEARCH_ICON}
-          <Text style={styles.searchTriggerText}>{HomeSearchLabel.PLACEHOLDER}</Text>
+          <Text style={styles.searchButtonText}>{HomeSearchLabel.PLACEHOLDER}</Text>
         </Pressable>
         {isPermissionOff ? <LocationOffCard onOpenSettings={openAppSettings} /> : <></>}
       </SafeAreaView>

@@ -34,8 +34,8 @@ export function getLocationFailure(userLocation: UserLocation): string {
     case UserLocationStatus.FAILED:
       return userLocation.failureMessage;
     default: {
-      const unhandled: never = userLocation;
-      return unhandled;
+      const missed: never = userLocation;
+      return missed;
     }
   }
 }

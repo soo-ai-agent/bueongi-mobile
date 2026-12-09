@@ -54,8 +54,8 @@ export function isOutsideKorea(gpsRegion: GpsRegion, ipCountryCode: string): boo
     case GpsRegion.NO_PERMISSION:
       return isOtherCountry(ipCountryCode);
     default: {
-      const unhandled: never = gpsRegion;
-      return unhandled;
+      const missed: never = gpsRegion;
+      return missed;
     }
   }
 }

@@ -49,7 +49,7 @@ export type MapWebViewMessage =
   | { type: MapWebViewMessageType.ROUTE_TO_MARKER; place: MapRoutePlace }
   | { type: MapWebViewMessageType.CENTER_PICK; center: MapCenterPick }
   | { type: MapWebViewMessageType.POSITION_ADDRESS; address: string }
-  | { type: MapWebViewMessageType.UNRECOGNIZED };
+  | { type: MapWebViewMessageType.UNKNOWN };
 
 export interface MapOptions {
   path: LatLng[];

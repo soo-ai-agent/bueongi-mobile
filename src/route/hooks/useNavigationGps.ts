@@ -12,7 +12,7 @@ import type { LatLng } from "../../common/types/types";
 
 interface NavigationGpsParams {
   initialPosition: LatLng;
-  onGeoFix: (current: LatLng, info: LocationInfo) => void;
+  onGpsLocation: (current: LatLng, info: LocationInfo) => void;
 }
 
 export interface NavigationGps {
@@ -37,7 +37,7 @@ function showLocationError(error: Error): void {
  * @param params 처음 위치와 위치 수신 핸들러
  * @returns 실시간 위치와 정확도(m)
  */
-export function useNavigationGps({ initialPosition, onGeoFix }: NavigationGpsParams): NavigationGps {
+export function useNavigationGps({ initialPosition, onGpsLocation }: NavigationGpsParams): NavigationGps {
   const [livePosition, setLivePosition] = useState<LatLng>((): LatLng => {
     const last: LastLocation = getLastLocation();
     if (last.isKnown) {
@@ -46,12 +46,13 @@ export function useNavigationGps({ initialPosition, onGeoFix }: NavigationGpsPar
     return initialPosition;
   });
   const [accuracyMeters, setAccuracyMeters] = useState<number>(0);
-  const onGeoFixRef: RefObject<LocationHandler["onFix"]> = useRef<LocationHandler["onFix"]>(onGeoFix);
+  const onGpsLocationRef: RefObject<LocationHandler["onLocation"]> =
+    useRef<LocationHandler["onLocation"]>(onGpsLocation);
   const hasWarnedGpsRef: RefObject<boolean> = useRef<boolean>(false);
 
   useEffect(() => {
-    onGeoFixRef.current = onGeoFix;
-  }, [onGeoFix]);
+    onGpsLocationRef.current = onGpsLocation;
+  }, [onGpsLocation]);
 
   useEffect(() => {
     const showOnce = (error: Error): void => {
@@ -64,8 +65,8 @@ export function useNavigationGps({ initialPosition, onGeoFix }: NavigationGpsPar
 
     void loadCurrentLocation();
 
-    const unsubscribe: () => void = watchLocation({
-      onFix: (current: LatLng, info: LocationInfo) => {
+    const stopWatch: () => void = watchLocation({
+      onLocation: (current: LatLng, info: LocationInfo) => {
         setLivePosition((previous: LatLng) => {
           const isSamePosition: boolean = previous.lat === current.lat && previous.lng === current.lng;
           if (isSamePosition) {
@@ -74,12 +75,12 @@ export function useNavigationGps({ initialPosition, onGeoFix }: NavigationGpsPar
           return current;
         });
         setAccuracyMeters(info.accuracy);
-        onGeoFixRef.current(current, info);
+        onGpsLocationRef.current(current, info);
       },
       onError: showOnce,
     });
 
-    return unsubscribe;
+    return stopWatch;
   }, []);
 
   return { livePosition, accuracyMeters };

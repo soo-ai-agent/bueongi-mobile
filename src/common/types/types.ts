@@ -12,12 +12,12 @@ export type UserLocation =
   | { status: UserLocationStatus.LOCATED; position: LatLng; isMoving: boolean; failureMessage: string }
   | { status: UserLocationStatus.FAILED; failureMessage: string };
 
-export type CarriedOrigin =
+export type GivenOrigin =
   | { source: OriginSource.NONE }
   | { source: OriginSource.GPS; position: LatLng }
-  | { source: OriginSource.CHOSEN; position: LatLng; name: string };
+  | { source: OriginSource.PICKED; position: LatLng; name: string };
 
-export type RouteOrigin = Exclude<CarriedOrigin, { source: OriginSource.NONE }>;
+export type RouteOrigin = Exclude<GivenOrigin, { source: OriginSource.NONE }>;
 
 export interface NativeDestination {
   name: string;

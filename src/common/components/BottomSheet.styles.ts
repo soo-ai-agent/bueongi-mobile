@@ -4,8 +4,8 @@ import { colors, radius, getSpacing } from "../lib/theme";
 export const styles = StyleSheet.create({
   sheet: {
     backgroundColor: colors.sheet,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
+    borderTopLeftRadius: radius.extraLarge,
+    borderTopRightRadius: radius.extraLarge,
     paddingTop: getSpacing(3),
     paddingHorizontal: getSpacing(5),
     paddingBottom: getSpacing(6),

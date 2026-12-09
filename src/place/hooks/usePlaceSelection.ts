@@ -15,18 +15,18 @@ export function usePlaceSelection(
   params: PlaceSearchParams,
   navigation: PlaceSelectionNavigation,
 ): (place: NativeDestination) => Promise<void> {
-  const isSelectingRef: RefObject<boolean> = useRef<boolean>(false);
+  const isPickingRef: RefObject<boolean> = useRef<boolean>(false);
 
   return async (place: NativeDestination): Promise<void> => {
-    if (isSelectingRef.current) {
+    if (isPickingRef.current) {
       return;
     }
 
-    isSelectingRef.current = true;
+    isPickingRef.current = true;
     try {
       await pickSearchedPlace(place, params, navigation);
     } finally {
-      isSelectingRef.current = false;
+      isPickingRef.current = false;
     }
   };
 }

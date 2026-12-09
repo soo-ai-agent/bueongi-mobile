@@ -2,7 +2,7 @@ import { StyleSheet, type ViewStyle } from "react-native";
 import { colors, font, fontSize, radius, getSpacing } from "../../common/lib/theme";
 
 const card: ViewStyle = {
-  borderRadius: radius.md,
+  borderRadius: radius.medium,
   borderWidth: 2,
   paddingHorizontal: getSpacing(4),
   paddingVertical: 14,

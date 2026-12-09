@@ -21,6 +21,6 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
   },
   stateTitle: { color: colors.text, fontSize: fontSize.heading, lineHeight: 25, ...font.bold },
-  stateDesc: { color: colors.textDim, ...font.regular, fontSize: fontSize.body, lineHeight: 22 },
+  stateDescription: { color: colors.textDim, ...font.regular, fontSize: fontSize.body, lineHeight: 22 },
   retry: { alignSelf: "stretch", marginTop: getSpacing(1) },
 });

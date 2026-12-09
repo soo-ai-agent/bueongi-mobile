@@ -33,8 +33,8 @@ export function getHomeShortcut(homeAddress: HomeAddress): HomeShortcut {
         subtitle: HomeSheetLabel.GO_SUBTITLE
       };
     default: {
-      const unhandled: never = homeAddress;
-      return unhandled;
+      const missed: never = homeAddress;
+      return missed;
     }
   }
 }
@@ -50,8 +50,8 @@ export function openHomeShortcut(shortcut: HomeShortcut, actions: HomeShortcutAc
       actions.onRegister();
       return;
     default: {
-      const unhandled: never = shortcut;
-      return unhandled;
+      const missed: never = shortcut;
+      return missed;
     }
   }
 }

@@ -21,7 +21,7 @@ export enum RouteComparisonLabel {
   PICK_ORIGIN = "위치가 안 잡히면, 출발지 직접 선택하기",
   LOADING_TITLE = "안전한 길을 찾고 있어요",
   LOADING_DESCRIPTION = "길마다 CCTV·비상벨·가로등을 세어 보는 중이에요.",
-  LOADING_CTA = "경로를 찾는 중이에요",
+  LOADING_BUTTON = "경로를 찾는 중이에요",
   FAILED_TITLE = "걸어서 갈 수 있는 경로를 찾지 못했어요",
   SEARCH_AGAIN = "목적지 다시 검색",
   SEARCH_BY_MAIN_ROAD = "큰길 기준으로 다시 찾기",
@@ -54,8 +54,8 @@ export function getRouteName(routeType: RouteType): RouteNameLabel {
     case RouteType.FAST:
       return RouteNameLabel.FAST;
     default: {
-      const unhandled: never = routeType;
-      return unhandled;
+      const missed: never = routeType;
+      return missed;
     }
   }
 }
@@ -69,8 +69,8 @@ export function getStartLabel(routeType: RouteType): RouteStartLabel {
     case RouteType.FAST:
       return RouteStartLabel.FAST;
     default: {
-      const unhandled: never = routeType;
-      return unhandled;
+      const missed: never = routeType;
+      return missed;
     }
   }
 }

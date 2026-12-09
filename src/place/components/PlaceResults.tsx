@@ -3,7 +3,7 @@ import { ActivityIndicator, Text, View } from "react-native";
 import { Button } from "../../common/components/Button";
 import { BASIC_BUTTON } from "../../common/lib/basicButton";
 import { Icon } from "../../common/components/Icon";
-import { ButtonVariant } from "../../common/enums/button";
+import { ButtonKind } from "../../common/enums/button";
 import { IconName } from "../../common/enums/icon";
 import { colors } from "../../common/lib/theme";
 import type { NativeDestination, UserLocation } from "../../common/types/types";
@@ -34,11 +34,11 @@ function PlaceSearchFailure({ title, description, onRetry }: {
     <View style={styles.stateBox} accessibilityRole="alert">
       {FAILURE_ICON}
       <Text style={styles.stateTitle}>{title}</Text>
-      <Text style={styles.stateDesc}>{description}</Text>
+      <Text style={styles.stateDescription}>{description}</Text>
       <View style={styles.retry}>
         <Button {...BASIC_BUTTON}
           label={PlaceSearchLabel.RETRY}
-          variant={ButtonVariant.SECONDARY}
+          kind={ButtonKind.SECONDARY}
           icon={IconName.REFRESH}
           onPress={onRetry}
         />
@@ -47,11 +47,11 @@ function PlaceSearchFailure({ title, description, onRetry }: {
   );
 }
 
-function FoundPlaces({ keyword, userLocation, results, onSelect }: {
+function FoundPlaces({ keyword, userLocation, results, onPick }: {
   keyword: string;
   userLocation: UserLocation;
   results: NativeDestination[];
-  onSelect: (place: NativeDestination) => void;
+  onPick: (place: NativeDestination) => void;
 }): ReactElement {
   const rows: ReactElement[] = [];
   for (const place of results) {
@@ -61,7 +61,7 @@ function FoundPlaces({ keyword, userLocation, results, onSelect }: {
         place={place}
         distance={getPlaceDistance(userLocation, place)}
         keyword={keyword}
-        onPress={() => onSelect(place)}
+        onPress={() => onPick(place)}
       />
     );
   }
@@ -74,17 +74,17 @@ function FoundPlaces({ keyword, userLocation, results, onSelect }: {
   );
 }
 
-export function PlaceResults({ keyword, userLocation, results, searchStatus, onRetry, onSelect }: {
+export function PlaceResults({ keyword, userLocation, results, searchStatus, onRetry, onPick }: {
   keyword: string;
   userLocation: UserLocation;
   results: NativeDestination[];
   searchStatus: PlaceSearchStatus;
   onRetry: () => void;
-  onSelect: (place: NativeDestination) => void;
+  onPick: (place: NativeDestination) => void;
 }): ReactElement {
   switch (searchStatus) {
     case PlaceSearchStatus.KEYWORD_TOO_SHORT:
-      return <Text style={styles.stateDesc}>{PlaceSearchLabel.KEYWORD_HINT}</Text>;
+      return <Text style={styles.stateDescription}>{PlaceSearchLabel.KEYWORD_HINT}</Text>;
     case PlaceSearchStatus.UNAVAILABLE:
       return (
         <PlaceSearchFailure
@@ -105,22 +105,22 @@ export function PlaceResults({ keyword, userLocation, results, searchStatus, onR
       return (
         <View style={styles.stateBox}>
           {SEARCHING_INDICATOR}
-          <Text style={styles.stateDesc}>{PlaceSearchLabel.SEARCHING}</Text>
+          <Text style={styles.stateDescription}>{PlaceSearchLabel.SEARCHING}</Text>
         </View>
       );
     case PlaceSearchStatus.FOUND:
-      return <FoundPlaces keyword={keyword} userLocation={userLocation} results={results} onSelect={onSelect} />;
+      return <FoundPlaces keyword={keyword} userLocation={userLocation} results={results} onPick={onPick} />;
     case PlaceSearchStatus.NOT_FOUND:
       return (
         <View style={styles.stateBox}>
           {NOT_FOUND_ICON}
           <Text style={styles.stateTitle}>{getNotFoundTitle(keyword)}</Text>
-          <Text style={styles.stateDesc}>{PlaceSearchLabel.NOT_FOUND_DESCRIPTION}</Text>
+          <Text style={styles.stateDescription}>{PlaceSearchLabel.NOT_FOUND_DESCRIPTION}</Text>
         </View>
       );
     default: {
-      const unhandled: never = searchStatus;
-      return unhandled;
+      const missed: never = searchStatus;
+      return missed;
     }
   }
 }

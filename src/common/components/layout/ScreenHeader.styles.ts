@@ -14,7 +14,7 @@ export const styles = StyleSheet.create({
   headerButton: {
     width: TOUCH_TARGET,
     height: TOUCH_TARGET,
-    borderRadius: radius.sm,
+    borderRadius: radius.small,
     alignItems: "center",
     justifyContent: "center",
   },

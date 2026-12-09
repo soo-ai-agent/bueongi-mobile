@@ -2,10 +2,10 @@ import { StyleSheet } from "react-native";
 import { colors, font, fontSize, radius, getSpacing } from "../../common/lib/theme";
 
 export const styles = StyleSheet.create({
-  reserved: { minHeight: 74 },
+  adSpace: { minHeight: 74 },
   cardInsideAdView: {
     backgroundColor: colors.sheet,
-    borderRadius: radius.md,
+    borderRadius: radius.medium,
     borderWidth: 1,
     borderColor: colors.border,
     padding: getSpacing(3),
@@ -13,8 +13,8 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     gap: getSpacing(3),
   },
-  icon: { width: 48, height: 48, borderRadius: radius.sm },
-  textCol: { flex: 1, minWidth: 0, gap: 2 },
+  icon: { width: 48, height: 48, borderRadius: radius.small },
+  textColumn: { flex: 1, minWidth: 0, gap: 2 },
   headlineRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   badge: {
     color: colors.bg,
@@ -28,14 +28,14 @@ export const styles = StyleSheet.create({
   },
   headline: { flexShrink: 1, color: colors.text, fontSize: fontSize.body, ...font.bold },
   body: { color: colors.textDim, ...font.regular, fontSize: fontSize.small },
-  cta: {
+  adButton: {
     height: 40,
     paddingHorizontal: 14,
     borderWidth: 1,
     borderColor: colors.outline,
-    borderRadius: radius.sm,
+    borderRadius: radius.small,
     alignItems: "center",
     justifyContent: "center",
   },
-  ctaText: { color: colors.text, fontSize: 14, ...font.semibold },
+  adButtonText: { color: colors.text, fontSize: 14, ...font.semibold },
 });

@@ -8,7 +8,7 @@ export enum MapWebViewMessageType {
   ROUTE_TO_MARKER = "routeToMarker",
   CENTER_PICK = "centerPick",
   POSITION_ADDRESS = "positionAddress",
-  UNRECOGNIZED = "unrecognized",
+  UNKNOWN = "unknown",
 }
 
 export enum MapResultMessages {

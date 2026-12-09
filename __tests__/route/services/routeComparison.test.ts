@@ -55,7 +55,7 @@ describe("경로 비교 화면 표시", () => {
   });
 
   it("출발지가 정해졌을 때만 '에서'를 붙인다", () => {
-    const origin: RouteOrigin = { source: OriginSource.CHOSEN, position: { lat: 37.6, lng: 127.1 }, name: "서울역" };
+    const origin: RouteOrigin = { source: OriginSource.PICKED, position: { lat: 37.6, lng: 127.1 }, name: "서울역" };
 
     expect(getComparisonOriginText({ status: OriginStatus.READY, origin })).toBe("서울역에서");
     expect(getComparisonOriginText({ status: OriginStatus.LOCATING })).toBe(OriginLabel.NOT_READY);

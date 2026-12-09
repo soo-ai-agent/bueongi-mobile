@@ -62,7 +62,7 @@ export function ConsentScreen({ canGoBack, onBack, onAgree, onViewTerms }: Props
           <ConsentCheckbox isChecked={isAllChecked} />
           <View>
             <Text style={styles.allTitle}>{ConsentLabel.ALL}</Text>
-            <Text style={styles.allSub}>{ConsentLabel.ALL_SUB}</Text>
+            <Text style={styles.allSubtitle}>{ConsentLabel.ALL_SUBTITLE}</Text>
           </View>
         </Pressable>
 

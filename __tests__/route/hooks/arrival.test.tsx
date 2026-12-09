@@ -31,7 +31,7 @@ function Host(): null {
 
 function receiveFix(current: LatLng): void {
   act(() => {
-    near.countFix(current);
+    near.countLocation(current);
   });
 }
 

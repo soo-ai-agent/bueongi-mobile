@@ -335,8 +335,8 @@ describe("경로 선", () => {
 
   it("긴 경로에서도 끝까지 화살표가 간다 — 상한에 걸려 앞부분에만 몰리면 안 된다", () => {
     const long: { lat: number; lng: number }[] = [];
-    for (let i: number = 0; i < POINTS_FOR_ABOUT_20KM; i += 1) {
-      long.push({ lat: 37.4000 + i * ABOUT_100M_IN_LAT_DEGREES, lng: 127.0280 });
+    for (let index: number = 0; index < POINTS_FOR_ABOUT_20KM; index += 1) {
+      long.push({ lat: 37.4000 + index * ABOUT_100M_IN_LAT_DEGREES, lng: 127.0280 });
     }
 
     window.__update(payloadWithMe({ path: long }));
@@ -349,8 +349,8 @@ describe("경로 선", () => {
 
   it("진행 방향 화살표를 촘촘히 놓는다 — 약 600m 경로에 60m 보다 성기게 놓으면 10개를 못 채운다", () => {
     const dense: { lat: number; lng: number }[] = [];
-    for (let i: number = 0; i < POINTS_FOR_ABOUT_600M; i += 1) {
-      dense.push({ lat: 37.4990 + i * ABOUT_30M_IN_LAT_DEGREES, lng: 127.0280 });
+    for (let index: number = 0; index < POINTS_FOR_ABOUT_600M; index += 1) {
+      dense.push({ lat: 37.4990 + index * ABOUT_30M_IN_LAT_DEGREES, lng: 127.0280 });
     }
 
     window.__update(payloadWithMe({ path: dense }));
@@ -361,8 +361,8 @@ describe("경로 선", () => {
 
   it("화살표는 경로가 나아가는 쪽을 가리킨다", () => {
     const eastward: { lat: number; lng: number }[] = [];
-    for (let i: number = 0; i < 21; i += 1) {
-      eastward.push({ lat: 37.4990, lng: 127.0280 + i * 0.00034 });
+    for (let index: number = 0; index < 21; index += 1) {
+      eastward.push({ lat: 37.4990, lng: 127.0280 + index * 0.00034 });
     }
 
     window.__update(payloadWithMe({ path: eastward }));

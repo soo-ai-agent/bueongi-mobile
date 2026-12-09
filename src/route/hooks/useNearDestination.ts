@@ -7,7 +7,7 @@ const ARRIVAL_CONFIRM_SAMPLES: number = 2;
 
 export interface NearDestination {
   isNear: boolean;
-  countFix: (current: LatLng) => void;
+  countLocation: (current: LatLng) => void;
 }
 
 /**
@@ -20,7 +20,7 @@ export function useNearDestination(destination: LatLng): NearDestination {
   const [isNear, setIsNear] = useState<boolean>(false);
   const nearbySampleCountRef: RefObject<number> = useRef<number>(0);
 
-  const countFix = (current: LatLng): void => {
+  const countLocation = (current: LatLng): void => {
     if (!isNearDestination(current, destination)) {
       nearbySampleCountRef.current = 0;
       setIsNear(false);
@@ -32,5 +32,5 @@ export function useNearDestination(destination: LatLng): NearDestination {
     }
   };
 
-  return { isNear, countFix };
+  return { isNear, countLocation };
 }

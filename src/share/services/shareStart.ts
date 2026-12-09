@@ -1,6 +1,6 @@
 import { makeShare } from "../api/share";
 import { clearActiveShare, loadActiveShare, saveActiveShare } from "../api/shareStorage";
-import { ActiveShareStatus, ShareIssueStatus } from "../enums/share";
+import { ActiveShareStatus, ShareStartStatus } from "../enums/share";
 import { isShareExpired } from "../lib/shareExpiry";
 import { endShareSafely } from "./shareEnd";
 import type { ActiveShareLoad, CreateShareResponse } from "../types/share";
@@ -8,39 +8,39 @@ import type { ActiveShareLoad, CreateShareResponse } from "../types/share";
 const SHARE_EXPIRES_HOURS: number = 1;
 const SECONDS_PER_MINUTE: number = 60;
 
-export type ShareIssue =
-  | { status: ShareIssueStatus.READY; share: CreateShareResponse }
-  | { status: ShareIssueStatus.EXPIRED }
-  | { status: ShareIssueStatus.FAILED }
-  | { status: ShareIssueStatus.CANCELLED };
+export type ShareStartResult =
+  | { status: ShareStartStatus.READY; share: CreateShareResponse }
+  | { status: ShareStartStatus.EXPIRED }
+  | { status: ShareStartStatus.FAILED }
+  | { status: ShareStartStatus.CANCELLED };
 
 type IsShareCancelled = () => boolean;
 
-async function makeAndSaveShare(etaMinutes: number, isCancelled: IsShareCancelled): Promise<ShareIssue> {
+async function makeAndSaveShare(etaMinutes: number, isCancelled: IsShareCancelled): Promise<ShareStartResult> {
   if (isCancelled()) {
-    return { status: ShareIssueStatus.CANCELLED };
+    return { status: ShareStartStatus.CANCELLED };
   }
 
   let share: CreateShareResponse;
   try {
     share = await makeShare(SHARE_EXPIRES_HOURS, etaMinutes * SECONDS_PER_MINUTE);
   } catch {
-    return { status: ShareIssueStatus.FAILED };
+    return { status: ShareStartStatus.FAILED };
   }
 
   if (isCancelled()) {
     void endShareSafely(share);
-    return { status: ShareIssueStatus.CANCELLED };
+    return { status: ShareStartStatus.CANCELLED };
   }
 
   await saveActiveShare(share);
-  return { status: ShareIssueStatus.READY, share };
+  return { status: ShareStartStatus.READY, share };
 }
 
-export async function startShare(etaMinutes: number, isCancelled: IsShareCancelled): Promise<ShareIssue> {
+export async function startShare(etaMinutes: number, isCancelled: IsShareCancelled): Promise<ShareStartResult> {
   const stored: ActiveShareLoad = await loadActiveShare();
   if (stored.status === ActiveShareStatus.ACTIVE) {
-    return { status: ShareIssueStatus.READY, share: stored.share };
+    return { status: ShareStartStatus.READY, share: stored.share };
   }
   return makeAndSaveShare(etaMinutes, isCancelled);
 }
@@ -49,9 +49,9 @@ export async function makeLostShareAgain(
   dead: CreateShareResponse,
   etaMinutes: number,
   isCancelled: IsShareCancelled,
-): Promise<ShareIssue> {
+): Promise<ShareStartResult> {
   if (isShareExpired(dead)) {
-    return { status: ShareIssueStatus.EXPIRED };
+    return { status: ShareStartStatus.EXPIRED };
   }
 
   await clearActiveShare();

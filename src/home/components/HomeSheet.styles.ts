@@ -16,7 +16,7 @@ export const styles = StyleSheet.create({
     paddingLeft: 18,
     paddingRight: getSpacing(4),
     backgroundColor: colors.primary,
-    borderRadius: radius.lg,
+    borderRadius: radius.large,
   },
   shortcutIcon: {
     width: 48,

@@ -124,7 +124,7 @@ describe("위치 추적 (위치 캐시)", () => {
     });
     const manager: LocationManagerModule = loadManager();
 
-    const unwatch: () => void = manager.watchLocation({ onFix: () => {}, onError: () => {} });
+    const unwatch: () => void = manager.watchLocation({ onLocation: () => {}, onError: () => {} });
     await settlePromises();
     emitWatched(positionAt(WATCHED, NOW_MS));
     resolveLowAccuracy(positionAt(LOW_ACCURACY, NOW_MS));
@@ -157,7 +157,7 @@ describe("위치 추적 (위치 캐시)", () => {
       return { remove: (): void => {} };
     });
     const manager: LocationManagerModule = loadManager();
-    const unwatch: () => void = manager.watchLocation({ onFix: () => {}, onError: () => {} });
+    const unwatch: () => void = manager.watchLocation({ onLocation: () => {}, onError: () => {} });
     await settlePromises();
     emitWatched(positionAt(WATCHED, NOW_MS));
 
@@ -169,7 +169,7 @@ describe("위치 추적 (위치 캐시)", () => {
     jest.spyOn(Date, "now").mockReturnValue(NOW_MS + ELEVEN_MINUTES_MS * 2);
     const replayed: LatLng[] = [];
     expect(manager.getLastLocation()).toEqual({ isKnown: false });
-    manager.watchLocation({ onFix: (location: LatLng) => replayed.push(location), onError: () => {} });
+    manager.watchLocation({ onLocation: (location: LatLng) => replayed.push(location), onError: () => {} });
     expect(replayed).toEqual([]);
   });
 
@@ -178,7 +178,7 @@ describe("위치 추적 (위치 캐시)", () => {
     const errors: Error[] = [];
     const manager: LocationManagerModule = loadManager();
 
-    manager.watchLocation({ onFix: () => {}, onError: (error: Error) => errors.push(error) });
+    manager.watchLocation({ onLocation: () => {}, onError: (error: Error) => errors.push(error) });
     await settlePromises();
 
     expect(errors.map((error: Error): string => error.message)).toEqual([

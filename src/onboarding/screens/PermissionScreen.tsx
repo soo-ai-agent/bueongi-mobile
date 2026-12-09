@@ -4,7 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "../../common/components/Button";
 import { BASIC_BUTTON } from "../../common/lib/basicButton";
 import { Icon } from "../../common/components/Icon";
-import { ButtonVariant } from "../../common/enums/button";
+import { ButtonKind } from "../../common/enums/button";
 import { IconName } from "../../common/enums/icon";
 import { colors } from "../../common/lib/theme";
 import { LocationPermissionLabel } from "../enums/locationPermission";
@@ -23,7 +23,7 @@ const USE_ROWS: ReactElement[] = LOCATION_USES.map((use: LocationUse) => (
       <Text style={styles.useTitle}>{use.title}</Text>
       <Text style={styles.useText}>
         {use.text}
-        <Text style={styles.useEmphasis}>{use.emphasis}</Text>
+        <Text style={styles.useStrongText}>{use.strongText}</Text>
         {use.textAfter}
       </Text>
     </View>
@@ -59,7 +59,7 @@ export function PermissionScreen({ onDone, onLater }: Props): ReactElement {
         <Button
           {...BASIC_BUTTON}
           label={LocationPermissionLabel.LATER}
-          variant={ButtonVariant.TEXT}
+          kind={ButtonKind.TEXT}
           onPress={onLater}
         />
       </View>

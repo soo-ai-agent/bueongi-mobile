@@ -9,7 +9,7 @@ export enum SafetyPreference {
   SAFE = "safe",
 }
 
-export enum RouteSearchBasis {
+export enum RouteSearchWay {
   SAFE = "SAFE",
   MAIN_ROAD = "MAIN_ROAD",
 }

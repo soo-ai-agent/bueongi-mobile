@@ -29,7 +29,7 @@ export const styles = StyleSheet.create({
   header: { gap: getSpacing(2) },
   title: { color: colors.text, fontSize: fontSize.headline, lineHeight: 32, ...font.bold },
   description: { color: colors.textDim, ...font.regular, fontSize: fontSize.body, lineHeight: TEXT_LINE_HEIGHT },
-  card: { gap: 14, padding: getSpacing(4), backgroundColor: colors.bgElevated, borderRadius: radius.lg },
+  card: { gap: 14, padding: getSpacing(4), backgroundColor: colors.bgElevated, borderRadius: radius.large },
   point: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
   pointIcon: { height: TEXT_LINE_HEIGHT, justifyContent: "center" },
   pointText: { flex: 1, color: colors.text, ...font.regular, fontSize: fontSize.body, lineHeight: TEXT_LINE_HEIGHT },

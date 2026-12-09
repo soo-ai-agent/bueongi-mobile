@@ -14,8 +14,8 @@ function getShareBanners(shareStatus: ShareStatus): NavigationBanner[] {
     case ShareStatus.OK:
       return [];
     default: {
-      const unhandled: never = shareStatus;
-      return unhandled;
+      const missed: never = shareStatus;
+      return missed;
     }
   }
 }

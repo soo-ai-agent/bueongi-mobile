@@ -1,4 +1,4 @@
-export enum SafetyFacilityLabel {
+export enum SafetySpotLabel {
   CCTV = "CCTV",
   BELL = "안전 비상벨",
   STORE = "편의점",

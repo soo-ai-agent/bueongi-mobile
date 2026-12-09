@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { ShareLinkStatus } from "../enums/share";
-import { sendShareRoute, type ShareRouteRegistration } from "../services/shareRouteRegistration";
+import { sendShareRoute, type ShareRouteSending } from "../services/shareRouteSend";
 import type { ShareLinkState, ShareRoute } from "../types/share";
 
 /**
@@ -9,15 +9,15 @@ import type { ShareLinkState, ShareRoute } from "../types/share";
  * @param link 공유 링크 상태
  * @param route 등록할 경로
  */
-export function useRouteRegistration(link: ShareLinkState, route: ShareRoute): void {
+export function useShareRouteSend(link: ShareLinkState, route: ShareRoute): void {
   useEffect(() => {
     if (link.status !== ShareLinkStatus.ACTIVE) {
       return;
     }
 
-    const registration: ShareRouteRegistration = sendShareRoute(link.share, route);
+    const sending: ShareRouteSending = sendShareRoute(link.share, route);
     return () => {
-      registration.stop();
+      sending.stop();
     };
   }, [link, route]);
 }

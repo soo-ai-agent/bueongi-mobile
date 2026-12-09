@@ -8,7 +8,7 @@ const CONTROL_RADIUS: number = 14;
 const sheet = StyleSheet.create({
   container: { overflow: "hidden", backgroundColor: colors.mapBase },
   web: { ...StyleSheet.absoluteFillObject, backgroundColor: colors.mapBase },
-  fallback: {
+  noKey: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
@@ -16,8 +16,8 @@ const sheet = StyleSheet.create({
     backgroundColor: colors.mapBase,
     padding: getSpacing(5),
   },
-  fallbackText: { color: colors.text, fontSize: fontSize.body, ...font.semibold, textAlign: "center" },
-  fallbackHint: { color: colors.textDim, ...font.regular, fontSize: fontSize.small, textAlign: "center" },
+  noKeyText: { color: colors.text, fontSize: fontSize.body, ...font.semibold, textAlign: "center" },
+  noKeyHint: { color: colors.textDim, ...font.regular, fontSize: fontSize.small, textAlign: "center" },
   controls: { position: "absolute", right: getSpacing(4), gap: getSpacing(3), alignItems: "flex-end" },
   zoomGroup: {
     width: CONTROL_SIZE,

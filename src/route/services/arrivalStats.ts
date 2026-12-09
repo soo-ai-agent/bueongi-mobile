@@ -1,5 +1,5 @@
 import type { ArrivalStats } from "../../common/types/navigationTypes";
-import { getElapsedMinutes } from "./navigationMode";
+import { getPassedMinutes } from "./navigationMode";
 import { makeDistanceText } from "./routeProgress";
 
 export interface ArrivalStatTexts {
@@ -14,8 +14,8 @@ export function getArrivalStats(
   walkedMeters: number,
   safetySpotCount: number,
 ): ArrivalStats {
-  const elapsedMs: number = endedAtMs - startedAtMs;
-  const durationMinutes: number = getElapsedMinutes(elapsedMs);
+  const passedMs: number = endedAtMs - startedAtMs;
+  const durationMinutes: number = getPassedMinutes(passedMs);
   return { durationMinutes, walkedMeters, safetySpotCount };
 }
 

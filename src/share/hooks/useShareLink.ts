@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 import { clearActiveShare } from "../api/shareStorage";
-import { ShareIssueStatus, ShareLinkStatus } from "../enums/share";
+import { ShareStartStatus, ShareLinkStatus } from "../enums/share";
 import { endShareSafely } from "../services/shareEnd";
-import { makeLostShareAgain, startShare, type ShareIssue } from "../services/shareIssue";
+import { makeLostShareAgain, startShare, type ShareStartResult } from "../services/shareStart";
 import { isShareActive, getShareUrl } from "../lib/shareStatus";
 import type { CreateShareResponse, ShareLinkState } from "../types/share";
 
@@ -11,7 +11,7 @@ export interface ShareLink {
   link: ShareLinkState;
   isShareActive: boolean;
   shareUrl: string;
-  startAgainAfterExpiry: (dead: CreateShareResponse) => Promise<void>;
+  startAgainWhenExpired: (dead: CreateShareResponse) => Promise<void>;
   stopAfterRejection: () => void;
   endShare: () => void;
 }
@@ -32,22 +32,22 @@ export function useShareLink(etaMinutes: number): ShareLink {
     linkRef.current = link;
   }, [link]);
 
-  const showIssue: (issue: ShareIssue) => void = useCallback((issue: ShareIssue): void => {
-    switch (issue.status) {
-      case ShareIssueStatus.READY:
-        setLink({ status: ShareLinkStatus.ACTIVE, share: issue.share });
+  const showStartResult: (result: ShareStartResult) => void = useCallback((result: ShareStartResult): void => {
+    switch (result.status) {
+      case ShareStartStatus.READY:
+        setLink({ status: ShareLinkStatus.ACTIVE, share: result.share });
         return;
-      case ShareIssueStatus.EXPIRED:
+      case ShareStartStatus.EXPIRED:
         setLink({ status: ShareLinkStatus.EXPIRED });
         return;
-      case ShareIssueStatus.FAILED:
+      case ShareStartStatus.FAILED:
         setLink({ status: ShareLinkStatus.FAILED });
         return;
-      case ShareIssueStatus.CANCELLED:
+      case ShareStartStatus.CANCELLED:
         return;
       default: {
-        const unhandled: never = issue;
-        return unhandled;
+        const missed: never = result;
+        return missed;
       }
     }
   }, []);
@@ -57,9 +57,9 @@ export function useShareLink(etaMinutes: number): ShareLink {
     isStoppedRef.current = false;
     const isCancelled = (): boolean => isEffectCancelled || isStoppedRef.current;
     const startAndShowShare = async (): Promise<void> => {
-      const issue: ShareIssue = await startShare(initialEtaMinutesRef.current, isCancelled);
+      const startResult: ShareStartResult = await startShare(initialEtaMinutesRef.current, isCancelled);
       if (!isCancelled()) {
-        showIssue(issue);
+        showStartResult(startResult);
       }
     };
 
@@ -68,17 +68,17 @@ export function useShareLink(etaMinutes: number): ShareLink {
       isEffectCancelled = true;
       isStoppedRef.current = true;
     };
-  }, [showIssue]);
+  }, [showStartResult]);
 
-  const startAgainAfterExpiry: ShareLink["startAgainAfterExpiry"] = useCallback(async (dead: CreateShareResponse) => {
+  const startAgainWhenExpired: ShareLink["startAgainWhenExpired"] = useCallback(async (dead: CreateShareResponse) => {
     setLink({ status: ShareLinkStatus.PREPARING });
 
     const isCancelled = (): boolean => isStoppedRef.current;
-    const issue: ShareIssue = await makeLostShareAgain(dead, initialEtaMinutesRef.current, isCancelled);
+    const startResult: ShareStartResult = await makeLostShareAgain(dead, initialEtaMinutesRef.current, isCancelled);
     if (!isCancelled()) {
-      showIssue(issue);
+      showStartResult(startResult);
     }
-  }, [showIssue]);
+  }, [showStartResult]);
 
   const stopAfterRejection: () => void = useCallback((): void => {
     setLink({ status: ShareLinkStatus.FAILED });
@@ -100,7 +100,7 @@ export function useShareLink(etaMinutes: number): ShareLink {
     link,
     isShareActive: isShareActive(link),
     shareUrl: getShareUrl(link),
-    startAgainAfterExpiry,
+    startAgainWhenExpired,
     stopAfterRejection,
     endShare,
   };

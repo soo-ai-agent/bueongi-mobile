@@ -32,7 +32,7 @@ export const styles = StyleSheet.create({
     paddingVertical: 18,
     paddingHorizontal: getSpacing(4),
     backgroundColor: colors.bgElevated,
-    borderRadius: radius.lg,
+    borderRadius: radius.large,
   },
   use: { flexDirection: "row", alignItems: "flex-start", gap: getSpacing(3) },
   useCircle: {
@@ -46,7 +46,7 @@ export const styles = StyleSheet.create({
   useTexts: { flex: 1 },
   useTitle: { color: colors.text, fontSize: fontSize.label, lineHeight: 24, ...font.semibold },
   useText: { color: colors.textDim, ...font.regular, fontSize: fontSize.note, lineHeight: 21 },
-  useEmphasis: { color: colors.primary, ...font.bold },
+  useStrongText: { color: colors.primary, ...font.bold },
   footnote: {
     color: colors.textDim,
     ...font.regular,

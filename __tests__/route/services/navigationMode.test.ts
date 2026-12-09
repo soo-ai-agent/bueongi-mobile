@@ -16,19 +16,19 @@ function markerOf(type: MapMarkerType): RouteMarker {
 
 describe("안내 화면 상태", () => {
   it("도착 물음이 열려 있으면 다른 상태보다 먼저다", () => {
-    expect(getNavigationMode({ isNearPromptOpen: true, isRerouting: true, accuracyMeters: BAD_ACCURACY }))
+    expect(getNavigationMode({ isNearQuestionOpen: true, isRerouting: true, accuracyMeters: BAD_ACCURACY }))
       .toBe(NavigationMode.NEAR_DESTINATION);
   });
 
   it("재탐색 중이면 약한 신호보다 먼저 알린다", () => {
-    expect(getNavigationMode({ isNearPromptOpen: false, isRerouting: true, accuracyMeters: BAD_ACCURACY }))
+    expect(getNavigationMode({ isNearQuestionOpen: false, isRerouting: true, accuracyMeters: BAD_ACCURACY }))
       .toBe(NavigationMode.REROUTING);
   });
 
   it("위치 오차가 100m 를 넘으면 신호가 약하다고 보고, 아니면 평소 안내다", () => {
-    expect(getNavigationMode({ isNearPromptOpen: false, isRerouting: false, accuracyMeters: BAD_ACCURACY }))
+    expect(getNavigationMode({ isNearQuestionOpen: false, isRerouting: false, accuracyMeters: BAD_ACCURACY }))
       .toBe(NavigationMode.WEAK_GPS);
-    expect(getNavigationMode({ isNearPromptOpen: false, isRerouting: false, accuracyMeters: GOOD_ACCURACY }))
+    expect(getNavigationMode({ isNearQuestionOpen: false, isRerouting: false, accuracyMeters: GOOD_ACCURACY }))
       .toBe(NavigationMode.GUIDING);
   });
 });

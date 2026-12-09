@@ -6,7 +6,7 @@ import { UserLocationStatus } from "../../../src/common/enums/location";
 import type { UserLocation } from "../../../src/common/types/types";
 import { getHomeMap, getLocationFailure } from "../../../src/home/services/homeMap";
 
-const NO_FIX_TIMEOUT_MS: number = 12_000;
+const NO_LOCATION_TIMEOUT_MS: number = 12_000;
 const WAITING: UserLocation = { status: UserLocationStatus.WAITING };
 const LOCATED: UserLocation = {
   status: UserLocationStatus.LOCATED, position: { lat: 37.4981, lng: 127.0276 }, isMoving: false, failureMessage: ""
@@ -55,7 +55,7 @@ function leaveHome(tree: ReactTestRenderer): void {
 
 function waitForNoFixTimeout(): void {
   act(() => {
-    jest.advanceTimersByTime(NO_FIX_TIMEOUT_MS);
+    jest.advanceTimersByTime(NO_LOCATION_TIMEOUT_MS);
   });
 }
 

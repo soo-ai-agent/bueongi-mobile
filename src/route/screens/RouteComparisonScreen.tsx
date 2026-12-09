@@ -23,8 +23,8 @@ import { useOriginRequest } from "../hooks/useOriginRequest";
 import type { OriginRequest } from "../hooks/useOriginRequest";
 import { useComparisonNavigation } from "../hooks/useComparisonNavigation";
 import type { RouteComparisonNavigation } from "../hooks/useComparisonNavigation";
-import { useRouteSearchBasis } from "../hooks/useRouteSearchBasis";
-import type { RouteSearchBasisControl } from "../hooks/useRouteSearchBasis";
+import { useRouteSearchWay } from "../hooks/useRouteSearchWay";
+import type { RouteSearchWayControl } from "../hooks/useRouteSearchWay";
 import { useRoutePreview } from "../hooks/useRoutePreview";
 import type { RoutePreview } from "../hooks/useRoutePreview";
 import { useSafeRoutes } from "../hooks/useSafeRoutes";
@@ -50,7 +50,7 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
   );
   const { destination, saveRecent, clearSelected }: SelectedDestination = useSelectedDestination(paramDestination);
   const { originState, loadOrigin }: OriginRequest = useOriginRequest(route.params.origin);
-  const { searchRequest, findByMainRoad }: RouteSearchBasisControl = useRouteSearchBasis();
+  const { searchRequest, findByMainRoad }: RouteSearchWayControl = useRouteSearchWay();
   const canRequestRoute: boolean = canRequestRouteTo(destination);
   const { routeOptions, isRoutesLoading, routesError, canRetry }: SafeRoutes = useSafeRoutes(
     originState,

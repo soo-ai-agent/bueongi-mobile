@@ -41,7 +41,7 @@ const WEAK_GPS_CARD: ReactElement = (
       </View>
     </View>
     {DIVIDER}
-    <Text style={styles.meta}>{NavigationLabel.WEAK_GPS_HINT}</Text>
+    <Text style={styles.info}>{NavigationLabel.WEAK_GPS_HINT}</Text>
   </View>
 );
 const NEAR_CARD: ReactElement = (
@@ -88,12 +88,12 @@ export function NavigationStatusCard({ mode, remainingDisplay, onEmergency }: Pr
             </Pressable>
           </View>
           {DIVIDER}
-          <Text style={styles.meta}>{remainingDisplay.metaText}</Text>
+          <Text style={styles.info}>{remainingDisplay.infoText}</Text>
         </View>
       );
     default: {
-      const unhandled: never = mode;
-      return unhandled;
+      const missed: never = mode;
+      return missed;
     }
   }
 }

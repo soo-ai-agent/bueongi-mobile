@@ -1,10 +1,10 @@
 import { loadAppInfo } from "../api/appInfo";
-import { AppInfoStatus, AppUpdateRequirement } from "../enums/appInfo";
+import { AppInfoStatus, AppUpdateNeed } from "../enums/appInfo";
 import { APP_VERSION, isVersionBefore } from "../lib/appVersion";
 import type { AppInfoResult, AppInfoValues } from "../types/appInfo";
 import type { AppInfoResponseDto } from "../types/dto";
 
-const NO_APP_INFO: AppInfoValues = { updateRequirement: AppUpdateRequirement.NONE, ipCountryCode: "" };
+const NO_APP_INFO: AppInfoValues = { updateNeed: AppUpdateNeed.NONE, ipCountryCode: "" };
 
 export function getAppInfoValues(appInfo: AppInfoResult): AppInfoValues {
   if (appInfo.status === AppInfoStatus.SUCCESS) {
@@ -18,7 +18,7 @@ export async function getAppInfo(): Promise<AppInfoResult> {
     const dto: AppInfoResponseDto = await loadAppInfo();
     return {
       status: AppInfoStatus.SUCCESS,
-      updateRequirement: getUpdateRequirement(dto),
+      updateNeed: getUpdateNeed(dto),
       ipCountryCode: dto.ipCountryCode ?? "",
     };
   } catch {
@@ -26,12 +26,12 @@ export async function getAppInfo(): Promise<AppInfoResult> {
   }
 }
 
-function getUpdateRequirement(dto: AppInfoResponseDto): AppUpdateRequirement {
+function getUpdateNeed(dto: AppInfoResponseDto): AppUpdateNeed {
   if (isVersionBefore(APP_VERSION, dto.minVersion ?? "")) {
-    return AppUpdateRequirement.FORCE;
+    return AppUpdateNeed.FORCE;
   }
   if (isVersionBefore(APP_VERSION, dto.latestVersion ?? "")) {
-    return AppUpdateRequirement.RECOMMEND;
+    return AppUpdateNeed.RECOMMEND;
   }
-  return AppUpdateRequirement.NONE;
+  return AppUpdateNeed.NONE;
 }

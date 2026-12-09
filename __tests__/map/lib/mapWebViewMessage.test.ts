@@ -54,6 +54,6 @@ describe("지도 문서가 올려보낸 메시지 읽기", () => {
     ["주소가 글자가 아닌 현재 위치 주소", JSON.stringify({ type: MapWebViewMessageType.POSITION_ADDRESS, address: 1 })],
     ["높이가 없는 카드 높이", JSON.stringify({ type: MapWebViewMessageType.MARKER_CARD_HEIGHT })],
   ])("지도 문서 밖에서 온 것처럼 모양이 안 맞으면 모르는 메시지로 돌린다: %s", (_caseName: string, raw: string) => {
-    expect(readMapMessage(raw)).toEqual({ type: MapWebViewMessageType.UNRECOGNIZED });
+    expect(readMapMessage(raw)).toEqual({ type: MapWebViewMessageType.UNKNOWN });
   });
 });

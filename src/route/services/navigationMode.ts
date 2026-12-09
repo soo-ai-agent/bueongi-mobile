@@ -5,7 +5,7 @@ const MS_PER_MINUTE: number = 60_000;
 const MIN_MINUTES: number = 1;
 
 interface NavigationModeParams {
-  isNearPromptOpen: boolean;
+  isNearQuestionOpen: boolean;
   isRerouting: boolean;
   accuracyMeters: number;
 }
@@ -15,9 +15,9 @@ export function isGpsWeak(accuracyMeters: number): boolean {
 }
 
 export function getNavigationMode(
-  { isNearPromptOpen, isRerouting, accuracyMeters }: NavigationModeParams,
+  { isNearQuestionOpen, isRerouting, accuracyMeters }: NavigationModeParams,
 ): NavigationMode {
-  if (isNearPromptOpen) {
+  if (isNearQuestionOpen) {
     return NavigationMode.NEAR_DESTINATION;
   }
   if (isRerouting) {
@@ -29,7 +29,7 @@ export function getNavigationMode(
   return NavigationMode.GUIDING;
 }
 
-export function getElapsedMinutes(elapsedMs: number): number {
-  const minutes: number = Math.round(elapsedMs / MS_PER_MINUTE);
+export function getPassedMinutes(passedMs: number): number {
+  const minutes: number = Math.round(passedMs / MS_PER_MINUTE);
   return Math.max(MIN_MINUTES, minutes);
 }

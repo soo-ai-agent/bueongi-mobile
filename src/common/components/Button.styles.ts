@@ -1,5 +1,5 @@
 import { StyleSheet, type TextStyle, type ViewStyle } from "react-native";
-import { ButtonVariant } from "../enums/button";
+import { ButtonKind } from "../enums/button";
 import { colors, font, fontSize, PRESSED_OPACITY, radius, getSpacing } from "../lib/theme";
 
 export const BUTTON_ICON_SIZE: number = 20;
@@ -11,7 +11,7 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: getSpacing(2),
-    borderRadius: radius.md,
+    borderRadius: radius.medium,
     paddingHorizontal: getSpacing(4),
   },
   accent: { height: 56, backgroundColor: colors.primary },
@@ -26,15 +26,15 @@ export const styles = StyleSheet.create({
   disabled: { opacity: 0.5 },
 });
 
-export interface ButtonVariantStyle {
+export interface ButtonKindStyle {
   container: ViewStyle;
   text: TextStyle;
   iconColor: string;
 }
 
-export const VARIANT_STYLES: Record<ButtonVariant, ButtonVariantStyle> = {
-  [ButtonVariant.ACCENT]: { container: styles.accent, text: styles.accentText, iconColor: colors.primaryInk },
-  [ButtonVariant.SECONDARY]: { container: styles.secondary, text: styles.secondaryText, iconColor: colors.text },
-  [ButtonVariant.DANGER]: { container: styles.danger, text: styles.dangerText, iconColor: colors.white },
-  [ButtonVariant.TEXT]: { container: styles.text, text: styles.textText, iconColor: colors.textDim },
+export const KIND_STYLES: Record<ButtonKind, ButtonKindStyle> = {
+  [ButtonKind.ACCENT]: { container: styles.accent, text: styles.accentText, iconColor: colors.primaryInk },
+  [ButtonKind.SECONDARY]: { container: styles.secondary, text: styles.secondaryText, iconColor: colors.text },
+  [ButtonKind.DANGER]: { container: styles.danger, text: styles.dangerText, iconColor: colors.white },
+  [ButtonKind.TEXT]: { container: styles.text, text: styles.textText, iconColor: colors.textDim },
 };

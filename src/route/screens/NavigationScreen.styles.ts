@@ -3,7 +3,7 @@ import { colors, font, fontSize, PRESSED_OPACITY, radius, getSpacing, TOUCH_TARG
 
 const card = {
   backgroundColor: colors.bgElevated,
-  borderRadius: radius.lg,
+  borderRadius: radius.large,
   shadowColor: colors.shadow,
   shadowOpacity: 0.5,
   shadowRadius: 24,
@@ -55,7 +55,7 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.panel,
     borderWidth: 1.5,
     borderColor: colors.primaryBorder,
-    borderRadius: radius.lg,
+    borderRadius: radius.large,
     shadowColor: colors.shadow,
     shadowOpacity: 0.55,
     shadowRadius: 32,
@@ -65,11 +65,11 @@ export const styles = StyleSheet.create({
   watchingOwl: { width: 48, height: 48 },
   watchingTexts: { flex: 1, minWidth: 0 },
   watchingTitle: { color: colors.primary, fontSize: fontSize.label, lineHeight: 22, ...font.bold },
-  watchingDesc: { color: colors.textLight, ...font.regular, fontSize: fontSize.small },
+  watchingDescription: { color: colors.textLight, ...font.regular, fontSize: fontSize.small },
   watchingClose: {
     width: TOUCH_TARGET,
     height: TOUCH_TARGET,
-    borderRadius: radius.sm,
+    borderRadius: radius.small,
     alignItems: "center",
     justifyContent: "center",
   },

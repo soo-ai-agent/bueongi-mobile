@@ -62,7 +62,7 @@ function Host(): null {
   });
   const { livePosition }: NavigationGps = useNavigationGps({
     initialPosition: START,
-    onGeoFix: (current: LatLng, info: LocationInfo): void => {
+    onGpsLocation: (current: LatLng, info: LocationInfo): void => {
       rerouteIfOffRoute(current, info, pathProgressIndex);
       navigationRoute.moveProgress(current);
     },
@@ -76,7 +76,7 @@ function Host(): null {
 
 function moveTo(position: LatLng): void {
   act(() => {
-    locationHandler.onFix(position, GPS_INFO);
+    locationHandler.onLocation(position, GPS_INFO);
   });
 }
 
@@ -118,7 +118,7 @@ describe("길 안내 진행", () => {
     expect(findSafeRoutes).not.toHaveBeenCalled();
 
     await act(async () => {
-      locationHandler.onFix(northOfStart(405, 100), GPS_INFO);
+      locationHandler.onLocation(northOfStart(405, 100), GPS_INFO);
     });
 
     expect(findSafeRoutes).toHaveBeenCalledTimes(1);
@@ -133,7 +133,7 @@ describe("길 안내 진행", () => {
   it("재탐색 실패 안내는 경로 위 위치가 두 번 이어져야 사라진다", async () => {
     moveTo(northOfStart(400, 100));
     await act(async () => {
-      locationHandler.onFix(northOfStart(405, 100), GPS_INFO);
+      locationHandler.onLocation(northOfStart(405, 100), GPS_INFO);
     });
     expect(navigationRoute.hasRerouteFailed).toBe(true);
 
@@ -154,7 +154,7 @@ describe("길 안내 진행", () => {
 
     moveTo(northOfStart(400, 100));
     await act(async () => {
-      locationHandler.onFix(northOfStart(405, 100), GPS_INFO);
+      locationHandler.onLocation(northOfStart(405, 100), GPS_INFO);
     });
     expect(navigationRoute.isRerouting).toBe(true);
 

@@ -30,7 +30,7 @@ export const styles = StyleSheet.create({
     paddingVertical: getSpacing(4),
     paddingHorizontal: getSpacing(2),
     backgroundColor: colors.bgElevated,
-    borderRadius: radius.lg,
+    borderRadius: radius.large,
   },
   stat: { flex: 1, alignItems: "center", gap: 2 },
   statValue: { color: colors.text, fontSize: fontSize.subtitle, ...font.bold, fontVariant: ["tabular-nums"] },

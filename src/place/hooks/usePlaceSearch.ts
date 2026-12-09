@@ -4,9 +4,9 @@ import type { QueryFunctionContext, UseQueryResult } from "@tanstack/react-query
 import type { NativeDestination } from "../../common/types/types";
 import { PlaceSearchUnavailableError } from "../api/places";
 import { PlaceSearchStatus } from "../enums/placeSearch";
-import { isKeywordSearchable, getPlaceSearchStatus, findPlaceList } from "../services/placeSearch";
+import { canSearchKeyword, getPlaceSearchStatus, findPlaceList } from "../services/placeSearch";
 
-const SEARCH_DEBOUNCE_MS: number = 500;
+const SEARCH_WAIT_MS: number = 500;
 
 export interface PlaceSearch {
   results: NativeDestination[];
@@ -25,14 +25,14 @@ export function usePlaceSearch(trimmedKeyword: string): PlaceSearch {
   const [searchedKeyword, setSearchedKeyword] = useState<string>(trimmedKeyword);
   useEffect(() => {
     const findTyped = (): void => setSearchedKeyword(trimmedKeyword);
-    const timer: ReturnType<typeof setTimeout> = setTimeout(findTyped, SEARCH_DEBOUNCE_MS);
+    const timer: ReturnType<typeof setTimeout> = setTimeout(findTyped, SEARCH_WAIT_MS);
     return () => clearTimeout(timer);
   }, [trimmedKeyword]);
 
   const { data, isFetching, isError, error, refetch }: UseQueryResult<NativeDestination[], Error> = useQuery({
     queryKey: ["places", searchedKeyword],
     queryFn: ({ signal }: QueryFunctionContext) => findPlaceList(searchedKeyword, signal),
-    enabled: isKeywordSearchable(searchedKeyword),
+    enabled: canSearchKeyword(searchedKeyword),
   });
 
   const results: NativeDestination[] = data ?? [];

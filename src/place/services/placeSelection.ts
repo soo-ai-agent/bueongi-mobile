@@ -1,4 +1,4 @@
-import type { CarriedOrigin, NativeDestination, RouteOrigin } from "../../common/types/types";
+import type { GivenOrigin, NativeDestination, RouteOrigin } from "../../common/types/types";
 import type { PlaceSearchParams } from "../../common/types/navigationTypes";
 import { PlaceSearchMode } from "../../common/enums/navigation";
 import { OriginSource } from "../../common/enums/route";
@@ -6,12 +6,12 @@ import { setSelectedDestination } from "../api/placeStorage";
 
 export interface PlaceSelectionNavigation {
   goToRouteComparisonWithOrigin: (origin: RouteOrigin) => void;
-  goToRouteComparison: (destination: NativeDestination, origin: CarriedOrigin) => void;
+  goToRouteComparison: (destination: NativeDestination, origin: GivenOrigin) => void;
   goToHomeSetup: (place: NativeDestination) => void;
 }
 
-function getChosenOrigin(place: NativeDestination): RouteOrigin {
-  return { source: OriginSource.CHOSEN, position: { lat: place.lat, lng: place.lng }, name: place.name };
+function getPickedOrigin(place: NativeDestination): RouteOrigin {
+  return { source: OriginSource.PICKED, position: { lat: place.lat, lng: place.lng }, name: place.name };
 }
 
 export async function pickSearchedPlace(
@@ -21,7 +21,7 @@ export async function pickSearchedPlace(
 ): Promise<void> {
   switch (params.mode) {
     case PlaceSearchMode.ORIGIN: {
-      const origin: RouteOrigin = getChosenOrigin(place);
+      const origin: RouteOrigin = getPickedOrigin(place);
       navigation.goToRouteComparisonWithOrigin(origin);
       return;
     }
@@ -33,8 +33,8 @@ export async function pickSearchedPlace(
       navigation.goToRouteComparison(place, params.origin);
       return;
     default: {
-      const unhandled: never = params;
-      return unhandled;
+      const missed: never = params;
+      return missed;
     }
   }
 }

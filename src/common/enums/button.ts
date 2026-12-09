@@ -1,4 +1,4 @@
-export enum ButtonVariant {
+export enum ButtonKind {
   ACCENT = "accent",
   SECONDARY = "secondary",
   DANGER = "danger",

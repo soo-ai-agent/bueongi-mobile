@@ -5,7 +5,7 @@ const METERS_PER_DEGREE_LAT: number = 111_320;
 const MAX_LATITUDE: number = 90;
 const MAX_LONGITUDE: number = 180;
 
-export function hasValidCoordinates(point: LatLng): boolean {
+export function hasValidLatLng(point: LatLng): boolean {
   const isNumber: boolean = Number.isFinite(point.lat) && Number.isFinite(point.lng);
   const isLatInRange: boolean = Math.abs(point.lat) <= MAX_LATITUDE;
   const isLngInRange: boolean = Math.abs(point.lng) <= MAX_LONGITUDE;
@@ -14,8 +14,8 @@ export function hasValidCoordinates(point: LatLng): boolean {
 
 export function getPathLengthMeters(path: LatLng[]): number {
   let total: number = 0;
-  for (let i: number = 1; i < path.length; i += 1) {
-    total += getMetersBetween(path[i - 1], path[i]);
+  for (let index: number = 1; index < path.length; index += 1) {
+    total += getMetersBetween(path[index - 1], path[index]);
   }
   return total;
 }
@@ -46,8 +46,8 @@ function getRatioAlongSegment(segmentStart: MetersOffset, segmentEnd: MetersOffs
   const segmentY: number = segmentEnd.y - segmentStart.y;
   const lengthSquared: number = segmentX * segmentX + segmentY * segmentY;
   if (lengthSquared > 0) {
-    const projection: number = -(segmentStart.x * segmentX + segmentStart.y * segmentY) / lengthSquared;
-    const forward: number = Math.max(0, projection);
+    const ratio: number = -(segmentStart.x * segmentX + segmentStart.y * segmentY) / lengthSquared;
+    const forward: number = Math.max(0, ratio);
     return Math.min(1, forward);
   }
   return 0;
@@ -72,14 +72,14 @@ export function findClosestPoint(path: LatLng[], current: LatLng, fromIndex: num
   const from: number = Math.max(0, fromIndex);
   const start: number = Math.min(from, path.length - 2);
   let best: ClosestPointOnPath = { segmentIndex: start, point: path[start], distanceMeters: Infinity };
-  let scannedMeters: number = 0;
+  let checkedMeters: number = 0;
   for (let segmentIndex: number = start; segmentIndex < path.length - 1; segmentIndex += 1) {
-    const candidate: ClosestPointOnPath = findClosestPointOnSegment(path, segmentIndex, current);
-    if (candidate.distanceMeters < best.distanceMeters) {
-      best = candidate;
+    const pointOnSegment: ClosestPointOnPath = findClosestPointOnSegment(path, segmentIndex, current);
+    if (pointOnSegment.distanceMeters < best.distanceMeters) {
+      best = pointOnSegment;
     }
-    scannedMeters += getMetersBetween(path[segmentIndex], path[segmentIndex + 1]);
-    if (scannedMeters > FORWARD_WINDOW_METERS) {
+    checkedMeters += getMetersBetween(path[segmentIndex], path[segmentIndex + 1]);
+    if (checkedMeters > FORWARD_WINDOW_METERS) {
       break;
     }
   }

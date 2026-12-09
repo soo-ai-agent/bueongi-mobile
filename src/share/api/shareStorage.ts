@@ -30,10 +30,10 @@ function readStoredShare(raw: string): ActiveShareLoad {
   try {
     stored = JSON.parse(raw);
   } catch {
-    return { status: ActiveShareStatus.UNREADABLE };
+    return { status: ActiveShareStatus.BROKEN };
   }
   if (!isOldShare(stored)) {
-    return { status: ActiveShareStatus.UNREADABLE };
+    return { status: ActiveShareStatus.BROKEN };
   }
 
   const share: CreateShareResponse = {
@@ -53,7 +53,7 @@ export async function loadActiveShare(): Promise<ActiveShareLoad> {
   try {
     raw = await AsyncStorage.getItem(ACTIVE_SHARE_KEY);
   } catch {
-    return { status: ActiveShareStatus.UNREADABLE };
+    return { status: ActiveShareStatus.BROKEN };
   }
 
   if (!raw) {

@@ -1,8 +1,8 @@
-import type { ButtonVariant } from "../enums/button";
+import type { ButtonKind } from "../enums/button";
 import type { IconName } from "../enums/icon";
 
 export interface ButtonLook {
-  variant: ButtonVariant;
+  kind: ButtonKind;
   icon: IconName;
   disabled: boolean;
 }

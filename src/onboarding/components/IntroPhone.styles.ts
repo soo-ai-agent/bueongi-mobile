@@ -2,7 +2,7 @@ import { StyleSheet, type DimensionValue, type ViewStyle } from "react-native";
 import { colors, radius } from "../../common/lib/theme";
 import { IntroSlideKey } from "../enums/introSlide";
 
-const HALO_SIZE: number = 320;
+const BACK_GLOW_SIZE: number = 320;
 const FRAME_PADDING: number = 6;
 const FRAME_WIDTH: number = 238;
 const FRAME_HEIGHT: number = 501;
@@ -26,10 +26,10 @@ function getHighlight(left: number, top: number, width: number, height: number):
 
 export const styles = StyleSheet.create({
   hero: { flex: 1, minHeight: 0, alignItems: "center", justifyContent: "center" },
-  halo: {
+  backGlow: {
     position: "absolute",
-    width: HALO_SIZE,
-    height: HALO_SIZE,
+    width: BACK_GLOW_SIZE,
+    height: BACK_GLOW_SIZE,
     borderRadius: radius.full,
     backgroundColor: colors.sheet,
   },

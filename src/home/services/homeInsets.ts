@@ -7,7 +7,7 @@ export interface HomeInsets {
   markerCardBottom: number;
 }
 
-const SHEET_CORNER_OVERLAP: number = radius.xl;
+const SHEET_CORNER_OVERLAP: number = radius.extraLarge;
 
 export function getHomeInsets(safeAreaBottom: number, dockHeight: number): HomeInsets {
   const dockHeightWithoutCorner: number = Math.max(0, dockHeight - SHEET_CORNER_OVERLAP);

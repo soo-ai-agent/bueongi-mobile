@@ -10,7 +10,7 @@ import { RouteType } from "../../common/enums/route";
 import type { LocationInfo } from "../../common/types/location";
 
 const ROUTE_CONFIRM_SAMPLES: number = 2;
-const REROUTE_COOLDOWN_MS: number = 20_000;
+const REROUTE_WAIT_MS: number = 20_000;
 
 interface OffRouteRerouteParams {
   destination: NativeDestination;
@@ -113,8 +113,8 @@ export function useOffRouteReroute(params: OffRouteRerouteParams): OffRouteRerou
       return;
     }
     const sinceLastRequestMs: number = Date.now() - lastRequestAtRef.current;
-    const isCoolingDown: boolean = sinceLastRequestMs < REROUTE_COOLDOWN_MS;
-    if (isCoolingDown) {
+    const isTooSoon: boolean = sinceLastRequestMs < REROUTE_WAIT_MS;
+    if (isTooSoon) {
       return;
     }
 

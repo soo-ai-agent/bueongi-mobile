@@ -4,7 +4,7 @@ import type { LatLng } from "../../common/types/types";
 
 type ParsedJson = { isJson: false } | { isJson: true; value: unknown };
 
-const UNRECOGNIZED_MESSAGE: MapWebViewMessage = { type: MapWebViewMessageType.UNRECOGNIZED };
+const UNKNOWN_MESSAGE: MapWebViewMessage = { type: MapWebViewMessageType.UNKNOWN };
 const NOT_JSON: ParsedJson = { isJson: false };
 
 function readJson(raw: string): ParsedJson {
@@ -55,7 +55,7 @@ function isCenterPick(center: unknown): center is MapCenterPick {
 
 function readRouteToMarkerMessage(message: object): MapWebViewMessage {
   if (!("place" in message) || !isRoutePlace(message.place)) {
-    return UNRECOGNIZED_MESSAGE;
+    return UNKNOWN_MESSAGE;
   }
 
   const { name, address, lat, lng }: MapRoutePlace = message.place;
@@ -64,7 +64,7 @@ function readRouteToMarkerMessage(message: object): MapWebViewMessage {
 
 function readCenterPickMessage(message: object): MapWebViewMessage {
   if (!("center" in message) || !isCenterPick(message.center)) {
-    return UNRECOGNIZED_MESSAGE;
+    return UNKNOWN_MESSAGE;
   }
 
   const { lat, lng, address }: MapCenterPick = message.center;
@@ -73,14 +73,14 @@ function readCenterPickMessage(message: object): MapWebViewMessage {
 
 function readPositionAddressMessage(message: object): MapWebViewMessage {
   if (!("address" in message) || typeof message.address !== "string") {
-    return UNRECOGNIZED_MESSAGE;
+    return UNKNOWN_MESSAGE;
   }
   return { type: MapWebViewMessageType.POSITION_ADDRESS, address: message.address };
 }
 
 function readMarkerCardHeightMessage(message: object): MapWebViewMessage {
   if (!("height" in message) || !isFiniteNumber(message.height)) {
-    return UNRECOGNIZED_MESSAGE;
+    return UNKNOWN_MESSAGE;
   }
   return { type: MapWebViewMessageType.MARKER_CARD_HEIGHT, height: message.height };
 }
@@ -88,12 +88,12 @@ function readMarkerCardHeightMessage(message: object): MapWebViewMessage {
 export function readMapMessage(raw: string): MapWebViewMessage {
   const parsed: ParsedJson = readJson(raw);
   if (!parsed.isJson) {
-    return UNRECOGNIZED_MESSAGE;
+    return UNKNOWN_MESSAGE;
   }
 
   const message: unknown = parsed.value;
   if (typeof message !== "object" || message === null || !("type" in message)) {
-    return UNRECOGNIZED_MESSAGE;
+    return UNKNOWN_MESSAGE;
   }
 
   if (message.type === MapWebViewMessageType.MAP_LOAD_FAILED) {
@@ -111,5 +111,5 @@ export function readMapMessage(raw: string): MapWebViewMessage {
   if (message.type === MapWebViewMessageType.MARKER_CARD_HEIGHT) {
     return readMarkerCardHeightMessage(message);
   }
-  return UNRECOGNIZED_MESSAGE;
+  return UNKNOWN_MESSAGE;
 }

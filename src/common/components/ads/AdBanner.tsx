@@ -45,8 +45,8 @@ export function AdBanner(): ReactElement {
       );
     }
     default: {
-      const unhandled: never = banner;
-      return unhandled;
+      const missed: never = banner;
+      return missed;
     }
   }
 }

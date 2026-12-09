@@ -1,4 +1,4 @@
-export enum ShareDisclosureMessages {
+export enum BackgroundShareNoticeMessages {
   TITLE = "화면이 꺼져도 위치를 보낼까요?",
   BODY = "부엉이는 안심귀가 공유 중에 앱이 화면에 없거나 화면이 꺼져 있어도 보호자에게 위치를 보내기 위해 위치 데이터를 수집해요.\n\n" +
     "• 공유 중에만 수집하고, 공유가 끝나면 멈춰요\n" +
@@ -7,7 +7,7 @@ export enum ShareDisclosureMessages {
   DECLINE = "화면 켜졌을 때만",
 }
 
-export enum ShareDisclosureResultMessages {
+export enum BackgroundShareResultMessages {
   FOREGROUND_ONLY = "화면이 켜져 있는 동안만 위치가 공유돼요. 화면을 끄면 보호자에게 위치가 끊겨요.",
 }
 
@@ -30,10 +30,10 @@ export enum ActiveShareStatus {
   NONE = "NONE",
   ACTIVE = "ACTIVE",
   EXPIRED = "EXPIRED",
-  UNREADABLE = "UNREADABLE",
+  BROKEN = "BROKEN",
 }
 
-export enum ShareIssueStatus {
+export enum ShareStartStatus {
   READY = "READY",
   EXPIRED = "EXPIRED",
   FAILED = "FAILED",

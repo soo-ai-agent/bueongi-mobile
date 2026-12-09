@@ -23,8 +23,8 @@ async function checkLocationPermission(): Promise<LocationPermissionCheck> {
       case Location.PermissionStatus.UNDETERMINED:
         return LocationPermissionCheck.DENIED;
       default: {
-        const unhandled: never = permission.status;
-        return unhandled;
+        const missed: never = permission.status;
+        return missed;
       }
     }
   } catch {
@@ -47,8 +47,8 @@ export async function stopIfNoLocationPermission(): Promise<void> {
     case LocationPermissionCheck.CHECK_FAILED:
       throw new CurrentOriginError(OriginFailureCode.UNAVAILABLE, LocationResultMessages.PERMISSION_CHECK_FAILED);
     default: {
-      const unhandled: never = check;
-      return unhandled;
+      const missed: never = check;
+      return missed;
     }
   }
 }

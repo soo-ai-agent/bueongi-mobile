@@ -34,7 +34,7 @@ export function useMapMessages(handlers: MapMessageHandlers): (event: WebViewMes
   return useCallback((event: WebViewMessageEvent) => {
     const message: MapWebViewMessage = readMapMessage(event.nativeEvent.data);
     switch (message.type) {
-      case MapWebViewMessageType.UNRECOGNIZED:
+      case MapWebViewMessageType.UNKNOWN:
         return;
       case MapWebViewMessageType.MAP_LOAD_FAILED:
         showMapLoadFailureOnce();
@@ -54,8 +54,8 @@ export function useMapMessages(handlers: MapMessageHandlers): (event: WebViewMes
         return;
       }
       default: {
-        const unhandled: never = message;
-        return unhandled;
+        const missed: never = message;
+        return missed;
       }
     }
   }, [onMarkerCardHeightChange, onRouteToMarker, onCenterPick, onPositionAddress]);

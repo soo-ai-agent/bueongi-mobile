@@ -1,11 +1,11 @@
 // TODO: 의존성이 바뀌면 node_modules 메타데이터에서 이 목록을 다시 생성한다.
-export interface OssLicense {
+export interface OpenSourceLicense {
   name: string;
   version: string;
   license: string;
 }
 
-export const OSS_LICENSES: OssLicense[] = [
+export const OPEN_SOURCE_LICENSES: OpenSourceLicense[] = [
   { name: "@expo/vector-icons", version: "15.1.1", license: "MIT" },
   { name: "@react-native-async-storage/async-storage", version: "2.2.0", license: "MIT" },
   { name: "@tanstack/react-query", version: "5.103.2", license: "MIT" },

@@ -8,7 +8,7 @@ export interface NavigationBanner {
 
 export interface RemainingDisplay {
   headline: string;
-  metaText: string;
+  infoText: string;
   nearText: string;
   farArrivalTitle: string;
   awayText: string;

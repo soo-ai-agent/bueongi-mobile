@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { QueryClient, QueryClientProvider as MockQueryClientProvider, notifyManager } from "@tanstack/react-query";
 import { act, create, type ReactTestInstance, type ReactTestRenderer } from "react-test-renderer";
-import { AppInfoStatus, AppUpdateRequirement } from "../../src/splash/enums/appInfo";
+import { AppInfoStatus, AppUpdateNeed } from "../../src/splash/enums/appInfo";
 import { StartupMessages } from "../../src/splash/enums/startup";
 import type { AppInfoResult } from "../../src/splash/types/appInfo";
 import { notify } from "../../src/common/lib/notify";
@@ -54,8 +54,8 @@ jest.mock("../../src/onboarding/screens/EntryStack", () => ({
   },
 }));
 jest.mock("../../src/onboarding/screens/OnboardingScreen", () => ({
-  OnboardingScreen: (props: { onComplete: () => void }) => {
-    mockCompleteOnboarding = props.onComplete;
+  OnboardingScreen: (props: { onEnd: () => void }) => {
+    mockCompleteOnboarding = props.onEnd;
     return null;
   },
 }));
@@ -68,7 +68,7 @@ jest.mock("../../src/onboarding/api/consentStorage", () => ({
 }));
 jest.mock("../../src/onboarding/services/adTracking", () => ({
   needsAdTrackingNotice: () => Promise.resolve(mockNeedsAdTracking),
-  checkAdPersonalization: () => Promise.resolve(),
+  checkPersonalAds: () => Promise.resolve(),
 }));
 
 async function skipSplashMinimumDelay(): Promise<void> {
@@ -113,7 +113,7 @@ describe("앱 진입 관문", () => {
   it("서버 정보를 받으면 첫 화면으로 들어간다", async () => {
     mockResult = {
       status: AppInfoStatus.SUCCESS,
-      updateRequirement: AppUpdateRequirement.NONE,
+      updateNeed: AppUpdateNeed.NONE,
       ipCountryCode: "KR",
     };
 
@@ -148,7 +148,7 @@ describe("앱 진입 관문", () => {
     }
     mockResult = {
       status: AppInfoStatus.SUCCESS,
-      updateRequirement: AppUpdateRequirement.NONE,
+      updateNeed: AppUpdateNeed.NONE,
       ipCountryCode: "KR",
     };
     await act(async () => {
@@ -161,7 +161,7 @@ describe("앱 진입 관문", () => {
   it("지원이 끝난 버전이면 들어가지 않고 업데이트 알림을 띄운다", async () => {
     mockResult = {
       status: AppInfoStatus.SUCCESS,
-      updateRequirement: AppUpdateRequirement.FORCE, ipCountryCode: "KR",
+      updateNeed: AppUpdateNeed.FORCE, ipCountryCode: "KR",
     };
 
     const requireNotice: jest.SpiedFunction<typeof notify.require> = jest
@@ -178,7 +178,7 @@ describe("앱 진입 관문", () => {
   it("권장 업데이트 안내에 답한 뒤에 들어간다", async () => {
     mockResult = {
       status: AppInfoStatus.SUCCESS,
-      updateRequirement: AppUpdateRequirement.RECOMMEND, ipCountryCode: "KR",
+      updateNeed: AppUpdateNeed.RECOMMEND, ipCountryCode: "KR",
     };
     let answer: (isConfirmed: boolean) => void = () => undefined;
     const confirm: jest.SpiedFunction<typeof notify.confirm> = jest.spyOn(notify, "confirm").mockReturnValue(
@@ -201,7 +201,7 @@ describe("앱 진입 관문", () => {
   it("온보딩 여부를 다 읽기 전에는 들어가지 않는다", async () => {
     mockResult = {
       status: AppInfoStatus.SUCCESS,
-      updateRequirement: AppUpdateRequirement.NONE,
+      updateNeed: AppUpdateNeed.NONE,
       ipCountryCode: "KR",
     };
     let finishRead: (isSeen: boolean) => void = () => undefined;
@@ -221,7 +221,7 @@ describe("앱 진입 관문", () => {
   it("현재 위치가 한국 밖이면 들어가지 않고 다시 시도를 준다", async () => {
     mockResult = {
       status: AppInfoStatus.SUCCESS,
-      updateRequirement: AppUpdateRequirement.NONE,
+      updateNeed: AppUpdateNeed.NONE,
       ipCountryCode: "KR",
     };
     mockLocation = Promise.resolve(TOKYO);
@@ -236,7 +236,7 @@ describe("앱 진입 관문", () => {
   it("위치를 확인하지 못하면 막지 않는다", async () => {
     mockResult = {
       status: AppInfoStatus.SUCCESS,
-      updateRequirement: AppUpdateRequirement.NONE,
+      updateNeed: AppUpdateNeed.NONE,
       ipCountryCode: "KR",
     };
     mockLocation = Promise.reject(new Error("측정 실패"));
@@ -249,7 +249,7 @@ describe("앱 진입 관문", () => {
   it("온보딩을 안 했으면 온보딩을 마친 뒤에 들어간다", async () => {
     mockResult = {
       status: AppInfoStatus.SUCCESS,
-      updateRequirement: AppUpdateRequirement.NONE,
+      updateNeed: AppUpdateNeed.NONE,
       ipCountryCode: "KR",
     };
     mockOnboardingRead = Promise.resolve(false);
@@ -266,7 +266,7 @@ describe("앱 진입 관문", () => {
   it("위치 권한이 없으면 서버가 본 접속 국가로 막는다", async () => {
     mockResult = {
       status: AppInfoStatus.SUCCESS,
-      updateRequirement: AppUpdateRequirement.NONE,
+      updateNeed: AppUpdateNeed.NONE,
       ipCountryCode: "JP",
     };
     mockHasLocationPermission = false;
@@ -280,7 +280,7 @@ describe("앱 진입 관문", () => {
   it("위치 권한이 없으면 위치 권한 화면부터 보여 준다", async () => {
     mockResult = {
       status: AppInfoStatus.SUCCESS,
-      updateRequirement: AppUpdateRequirement.NONE,
+      updateNeed: AppUpdateNeed.NONE,
       ipCountryCode: "KR",
     };
     mockHasLocationPermission = false;
@@ -293,7 +293,7 @@ describe("앱 진입 관문", () => {
   it("위치 권한이 있으면 위치 권한 화면을 건너뛴다", async () => {
     mockResult = {
       status: AppInfoStatus.SUCCESS,
-      updateRequirement: AppUpdateRequirement.NONE,
+      updateNeed: AppUpdateNeed.NONE,
       ipCountryCode: "KR",
     };
 
@@ -305,7 +305,7 @@ describe("앱 진입 관문", () => {
   it("동의했고 추적 안내가 필요 없으면 동의와 광고 추적 안내를 건너뛴다", async () => {
     mockResult = {
       status: AppInfoStatus.SUCCESS,
-      updateRequirement: AppUpdateRequirement.NONE,
+      updateNeed: AppUpdateNeed.NONE,
       ipCountryCode: "KR",
     };
 
@@ -317,7 +317,7 @@ describe("앱 진입 관문", () => {
   it("동의한 적이 없으면 동의 화면이, 추적을 아직 묻지 않았으면 광고 추적 안내가 필요하다", async () => {
     mockResult = {
       status: AppInfoStatus.SUCCESS,
-      updateRequirement: AppUpdateRequirement.NONE,
+      updateNeed: AppUpdateNeed.NONE,
       ipCountryCode: "KR",
     };
     mockHasAgreedConsent = false;

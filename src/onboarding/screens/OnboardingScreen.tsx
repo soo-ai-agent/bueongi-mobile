@@ -6,13 +6,13 @@ import { BASIC_BUTTON } from "../../common/lib/basicButton";
 import { IntroPhone } from "../components/IntroPhone";
 import { StepDots } from "../components/StepDots";
 import { OnboardingLabel } from "../enums/onboardingLabel";
-import { useOnboardingCompletion, type OnboardingCompletion } from "../hooks/useOnboardingCompletion";
+import { useOnboardingEnd, type OnboardingEnd } from "../hooks/useOnboardingEnd";
 import { useOnboardingSteps, type OnboardingSteps } from "../hooks/useOnboardingSteps";
 import { styles } from "./OnboardingScreen.styles";
 
-export function OnboardingScreen({ onComplete }: { onComplete: () => void }): ReactElement {
+export function OnboardingScreen({ onEnd }: { onEnd: () => void }): ReactElement {
   const { step, slide, totalSteps, isLastStep, goNext }: OnboardingSteps = useOnboardingSteps();
-  const { saveAndEndOnboarding }: OnboardingCompletion = useOnboardingCompletion(onComplete);
+  const { saveAndEndOnboarding }: OnboardingEnd = useOnboardingEnd(onEnd);
 
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>

@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { Pressable, Text, View, type AccessibilityState, type ViewStyle } from "react-native";
 import { RouteComparisonLabel, getRouteCardLabel } from "../enums/routeComparison";
-import { getSpotCountLabel, getSpotNoDataLabel } from "../enums/safetyFacility";
+import { getSpotCountLabel, getSpotNoDataLabel } from "../enums/safetySpot";
 import type { RouteCard } from "../types/routeComparison";
 import type { SafetySpotCount } from "../types/safetySpot";
 import { SafetySpotBadge } from "./SafetySpotBadge";

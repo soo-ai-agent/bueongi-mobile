@@ -7,7 +7,7 @@ export const styles = StyleSheet.create({
   button: {
     width: TOUCH_TARGET,
     height: TOUCH_TARGET,
-    borderRadius: radius.sm,
+    borderRadius: radius.small,
     alignItems: "center",
     justifyContent: "center",
   },

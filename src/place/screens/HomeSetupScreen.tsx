@@ -43,11 +43,11 @@ const ADDRESS_ICON: ReactElement = (
 
 const HOME_PIN: ReactElement = (
   <View style={styles.pinOverlay} pointerEvents="none">
-    <View style={styles.pinAnchor}>
+    <View style={styles.pinBox}>
       <Text style={styles.mapHint}>{HomeSetupLabel.MAP_HINT}</Text>
       <View style={styles.pinShadow} />
       <View style={styles.pinHead} accessibilityRole="image" accessibilityLabel={HomeSetupLabel.PIN}>
-        <View style={styles.pinGlyph}>
+        <View style={styles.pinIcon}>
           <Icon name={IconName.HOME} size={PIN_ICON_SIZE} color={colors.primaryInk} />
         </View>
       </View>
@@ -59,8 +59,8 @@ function getBackButtonStyle({ pressed }: PressableStateCallbackType): StyleProp<
   return [styles.backButton, getStyleWhen(pressed, styles.pressed)];
 }
 
-function getSearchTriggerStyle({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
-  return [styles.searchTrigger, getStyleWhen(pressed, styles.pressed)];
+function getSearchButtonStyle({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
+  return [styles.searchButton, getStyleWhen(pressed, styles.pressed)];
 }
 
 function getSearchTextStyle(isSelected: boolean): TextStyle {
@@ -119,7 +119,7 @@ export function HomeSetupScreen({ navigation, route }: Props): ReactElement {
             onPress={openSearch}
             accessibilityRole="button"
             accessibilityLabel={HomeSetupLabel.SEARCH}
-            style={getSearchTriggerStyle}
+            style={getSearchButtonStyle}
           >
             <Text style={searchTextStyle} numberOfLines={1}>
               {getHomeSetupSearchText(selection)}

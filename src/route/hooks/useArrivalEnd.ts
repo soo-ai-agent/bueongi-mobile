@@ -6,7 +6,7 @@ import { showInterstitial } from "../lib/interstitial";
  * @param goHome 홈으로 이동하는 함수
  * @returns 화면을 떠나는 함수
  */
-export function useArrivalComplete(goHome: () => void): () => void {
+export function useArrivalEnd(goHome: () => void): () => void {
   return (): void => {
     showInterstitial();
     goHome();

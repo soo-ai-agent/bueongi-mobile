@@ -6,7 +6,7 @@ export interface ConfirmOptions {
   body: string;
   confirmText: string;
   cancelText: string;
-  isDestructive: boolean;
+  isDanger: boolean;
 }
 
 function showToastOrAlert(title: NotifyTitle, message: string): void {
@@ -17,8 +17,8 @@ function showToastOrAlert(title: NotifyTitle, message: string): void {
   Alert.alert(title, message);
 }
 
-function getConfirmButtonStyle(isDestructive: boolean): AlertButton["style"] {
-  if (isDestructive) {
+function getConfirmButtonStyle(isDanger: boolean): AlertButton["style"] {
+  if (isDanger) {
     return "destructive";
   }
   return "default";
@@ -80,7 +80,7 @@ export const notify: Notify = {
   },
 
   confirm(options: ConfirmOptions): Promise<boolean> {
-    const confirmStyle: AlertButton["style"] = getConfirmButtonStyle(options.isDestructive);
+    const confirmStyle: AlertButton["style"] = getConfirmButtonStyle(options.isDanger);
     return new Promise((resolve: (value: boolean | PromiseLike<boolean>) => void) => {
       const cancelButton: AlertButton = {
         text: options.cancelText,

@@ -56,8 +56,8 @@ export function EntryStack({ children, ...start }: Props): ReactElement {
           </Stack.Screen>
         );
       default: {
-        const unhandled: never = step;
-        return unhandled;
+        const missed: never = step;
+        return missed;
       }
     }
   };

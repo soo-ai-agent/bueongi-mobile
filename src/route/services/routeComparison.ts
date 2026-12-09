@@ -6,13 +6,13 @@ import { OriginStatus } from "../enums/origin";
 import { getOriginFrom, getRouteName, RouteSheetStatus, RouteTimeUnit } from "../enums/routeComparison";
 import { RouteSearchMessages } from "../enums/routeSearch";
 import { getOriginLabel } from "../lib/origin";
-import { hasValidCoordinates } from "../lib/pathGeometry";
+import { hasValidLatLng } from "../lib/pathGeometry";
 import type { OriginState } from "../types/origin";
 import type { PreviewRoute, RouteCard, RouteSheet, RouteTime } from "../types/routeComparison";
 import { countSafetySpots, getSafetyNoDataNote } from "./safetySpotCounts";
 
 export function canRequestRouteTo(destination: DestinationSelection): boolean {
-  return destination.isSelected && hasValidCoordinates(destination.destination);
+  return destination.isSelected && hasValidLatLng(destination.destination);
 }
 
 export function getDestinationName(destination: DestinationSelection): string {
@@ -94,8 +94,8 @@ export function getRouteSheet(
     case OriginStatus.READY:
       return getSearchedRouteSheet(isRoutesLoading, routeOptions, routesError, canRetry);
     default: {
-      const unhandled: never = originState;
-      return unhandled;
+      const missed: never = originState;
+      return missed;
     }
   }
 }

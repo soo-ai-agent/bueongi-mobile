@@ -2,7 +2,7 @@ import { Alert, type AlertButton, type AlertOptions } from "react-native";
 import { notify, type ConfirmOptions } from "../../../src/common/lib/notify";
 
 const OPTIONS: ConfirmOptions = {
-  title: "길 안내를 종료할까요?", body: "본문", confirmText: "종료", cancelText: "계속", isDestructive: true
+  title: "길 안내를 종료할까요?", body: "본문", confirmText: "종료", cancelText: "계속", isDanger: true
 };
 
 let shownButtons: AlertButton[] = [];

@@ -27,7 +27,7 @@ export type ActiveShareLoad =
   | { status: ActiveShareStatus.NONE }
   | { status: ActiveShareStatus.ACTIVE; share: CreateShareResponse }
   | { status: ActiveShareStatus.EXPIRED }
-  | { status: ActiveShareStatus.UNREADABLE };
+  | { status: ActiveShareStatus.BROKEN };
 
 export type ShareLinkState =
   | { status: ShareLinkStatus.PREPARING }

@@ -4,7 +4,7 @@ import { colors, font, fontSize, PRESSED_OPACITY, radius, getSpacing, TOUCH_TARG
 export const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.bgElevated,
-    borderRadius: radius.lg,
+    borderRadius: radius.large,
     shadowColor: colors.shadow,
     shadowOpacity: 0.5,
     shadowRadius: 24,
@@ -48,6 +48,6 @@ export const styles = StyleSheet.create({
   emergencyNumber: { color: colors.dangerText, fontSize: fontSize.label, lineHeight: 18, ...font.extrabold },
   emergencyReport: { color: colors.dangerText, fontSize: fontSize.tiny, lineHeight: 13, ...font.semibold },
   divider: { height: 1, backgroundColor: colors.border },
-  meta: { color: colors.textDim, ...font.regular, fontSize: fontSize.note, fontVariant: ["tabular-nums"] },
+  info: { color: colors.textDim, ...font.regular, fontSize: fontSize.note, fontVariant: ["tabular-nums"] },
   pressed: { opacity: PRESSED_OPACITY },
 });

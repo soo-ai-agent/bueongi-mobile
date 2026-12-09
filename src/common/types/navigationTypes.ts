@@ -1,5 +1,5 @@
 import type { PlaceSearchMode } from "../enums/navigation";
-import type { CarriedOrigin, DestinationSelection, LatLng, NativeDestination, RouteOption } from "./types";
+import type { GivenOrigin, DestinationSelection, LatLng, NativeDestination, RouteOption } from "./types";
 
 export interface SelectedRouteParams {
   route: RouteOption;
@@ -8,7 +8,7 @@ export interface SelectedRouteParams {
 }
 
 export type PlaceSearchParams =
-  | { mode: PlaceSearchMode.DESTINATION; origin: CarriedOrigin; keyword: string }
+  | { mode: PlaceSearchMode.DESTINATION; origin: GivenOrigin; keyword: string }
   | { mode: PlaceSearchMode.ORIGIN }
   | { mode: PlaceSearchMode.HOME };
 
@@ -24,7 +24,7 @@ export interface ArrivalStats {
 
 interface RouteComparisonParams {
   destination?: NativeDestination;
-  origin: CarriedOrigin;
+  origin: GivenOrigin;
 }
 
 // https://reactnavigation.org/docs/typescript/?config=static

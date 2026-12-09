@@ -7,7 +7,7 @@ import { BottomSheet } from "../../common/components/BottomSheet";
 import { Button } from "../../common/components/Button";
 import { BASIC_BUTTON } from "../../common/lib/basicButton";
 import { Icon } from "../../common/components/Icon";
-import { ButtonVariant } from "../../common/enums/button";
+import { ButtonKind } from "../../common/enums/button";
 import { IconName } from "../../common/enums/icon";
 import { colors } from "../../common/lib/theme";
 import { getStyleWhen } from "../../common/lib/styleWhen";
@@ -65,9 +65,9 @@ export function ShareSheet({ visible, shareUrl, onSend, onLater }: Props): React
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onLater}>
-      <View style={styles.scrim}>
+      <View style={styles.backdrop}>
         <Pressable
-          style={styles.scrimTouch} onPress={onLater} accessibilityRole="button"
+          style={styles.backdropTouch} onPress={onLater} accessibilityRole="button"
           accessibilityLabel={ShareSheetLabel.LATER}
         />
         <View accessibilityViewIsModal>
@@ -97,7 +97,7 @@ export function ShareSheet({ visible, shareUrl, onSend, onLater }: Props): React
             </View>
             <View style={styles.actions}>
               <Button {...BASIC_BUTTON} label={ShareSheetLabel.SEND} onPress={onSend} disabled={isLinkPreparing} />
-              <Button {...BASIC_BUTTON} label={ShareSheetLabel.LATER} variant={ButtonVariant.TEXT} onPress={onLater} />
+              <Button {...BASIC_BUTTON} label={ShareSheetLabel.LATER} kind={ButtonKind.TEXT} onPress={onLater} />
             </View>
           </BottomSheet>
           <View style={[styles.bottomInset, { height: insets.bottom }]} />

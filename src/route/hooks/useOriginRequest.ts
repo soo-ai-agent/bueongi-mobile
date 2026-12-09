@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { RefObject } from "react";
-import type { CarriedOrigin, LatLng } from "../../common/types/types";
+import type { GivenOrigin, LatLng } from "../../common/types/types";
 import { LocationResultMessages } from "../../common/enums/messages";
 import { OriginSource } from "../../common/enums/route";
 import { getOriginErrorMessage } from "../../common/lib/location";
@@ -24,14 +24,14 @@ function getOriginFailureMessage(error: unknown): string {
 /**
  * 넘겨받은 출발지가 없으면 현재 위치를 출발지로 요청합니다.
  *
- * @param carriedOrigin 앞 화면에서 넘겨받은 출발지
+ * @param givenOrigin 앞 화면에서 넘겨받은 출발지
  * @returns 출발지 상태와 다시 요청하는 함수
  */
-export function useOriginRequest(carriedOrigin: CarriedOrigin): OriginRequest {
+export function useOriginRequest(givenOrigin: GivenOrigin): OriginRequest {
   const [gpsState, setGpsState] = useState<OriginState>({ status: OriginStatus.LOCATING });
   const originState: OriginState = useMemo<OriginState>(
-    (): OriginState => pickOriginState(carriedOrigin, gpsState),
-    [carriedOrigin, gpsState],
+    (): OriginState => pickOriginState(givenOrigin, gpsState),
+    [givenOrigin, gpsState],
   );
 
   const loadOrigin: () => Promise<void> = useCallback(async (): Promise<void> => {

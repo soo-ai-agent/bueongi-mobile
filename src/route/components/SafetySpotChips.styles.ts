@@ -47,7 +47,7 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.bgElevated,
     borderWidth: 1,
     borderColor: colors.outline,
-    borderRadius: radius.sm,
+    borderRadius: radius.small,
     shadowColor: colors.shadow,
     shadowOpacity: 0.45,
     shadowRadius: 18,

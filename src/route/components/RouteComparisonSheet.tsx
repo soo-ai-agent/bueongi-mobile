@@ -4,7 +4,7 @@ import { Button } from "../../common/components/Button";
 import { BASIC_BUTTON } from "../../common/lib/basicButton";
 import { Icon } from "../../common/components/Icon";
 import { OwlSprite } from "../../common/components/OwlSprite";
-import { ButtonVariant } from "../../common/enums/button";
+import { ButtonKind } from "../../common/enums/button";
 import { IconName } from "../../common/enums/icon";
 import type { RouteType } from "../../common/enums/route";
 import { colors } from "../../common/lib/theme";
@@ -46,8 +46,8 @@ const LOADING_BODY: ReactElement = (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.cards}>
       {SKELETON_CARDS}
     </View>
-    <View style={styles.loadingCta}>
-      <Text style={styles.loadingCtaText}>{RouteComparisonLabel.LOADING_CTA}</Text>
+    <View style={styles.loadingButton}>
+      <Text style={styles.loadingButtonText}>{RouteComparisonLabel.LOADING_BUTTON}</Text>
     </View>
   </>
 );
@@ -90,7 +90,7 @@ export function RouteComparisonSheet({
             <Button
               {...BASIC_BUTTON}
               label={RouteComparisonLabel.PICK_ORIGIN}
-              variant={ButtonVariant.TEXT}
+              kind={ButtonKind.TEXT}
               onPress={pickOrigin}
             />
           </View>
@@ -123,7 +123,7 @@ export function RouteComparisonSheet({
             {sheet.canRetry ? (
               <Button {...BASIC_BUTTON}
                 label={RouteComparisonLabel.SEARCH_BY_MAIN_ROAD}
-                variant={ButtonVariant.SECONDARY}
+                kind={ButtonKind.SECONDARY}
                 onPress={findByMainRoad}
               />
             ) : (
@@ -170,8 +170,8 @@ export function RouteComparisonSheet({
       );
     }
     default: {
-      const unhandled: never = sheet;
-      return unhandled;
+      const missed: never = sheet;
+      return missed;
     }
   }
 }

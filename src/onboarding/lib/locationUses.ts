@@ -5,7 +5,7 @@ export interface LocationUse {
   icon: IconName;
   title: string;
   text: string;
-  emphasis: string;
+  strongText: string;
   textAfter: string;
 }
 
@@ -14,14 +14,14 @@ export const LOCATION_USES: LocationUse[] = [
     icon: IconName.PIN,
     title: LocationPermissionLabel.GUIDE_TITLE,
     text: LocationPermissionLabel.GUIDE_TEXT,
-    emphasis: "",
+    strongText: "",
     textAfter: "",
   },
   {
     icon: IconName.LINK,
     title: LocationPermissionLabel.SHARE_TITLE,
     text: LocationPermissionLabel.SHARE_TEXT,
-    emphasis: LocationPermissionLabel.SHARE_EMPHASIS,
+    strongText: LocationPermissionLabel.SHARE_STRONG_TEXT,
     textAfter: LocationPermissionLabel.SHARE_TEXT_AFTER,
   },
 ];

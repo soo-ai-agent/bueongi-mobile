@@ -16,7 +16,7 @@ export function StartupFlow(): ReactElement {
     <OnboardingGate
       isStartupDone={isStartupDone}
       shouldAskLocation={shouldAskLocation}
-      fallback={<SplashScreen onReady={finishStartup} />}
+      loadingScreen={<SplashScreen onReady={finishStartup} />}
     >
       <Router />
     </OnboardingGate>

@@ -52,7 +52,7 @@ interface Colors {
   markerFill: string;
   mapSurface: string;
   mapShadow: string;
-  scrim: string;
+  backdrop: string;
   onColorTint: string;
 }
 
@@ -110,19 +110,19 @@ export const colors: Colors = {
   markerFill: "#FDEDE2",
   mapSurface: "rgba(33, 27, 61, 0.94)",
   mapShadow: "rgba(8, 5, 20, 0.5)",
-  scrim: "rgba(8, 5, 20, 0.7)",
+  backdrop: "rgba(8, 5, 20, 0.7)",
   onColorTint: "rgba(255, 255, 255, 0.2)",
 };
 
 interface Radius {
-  sm: number;
-  md: number;
-  lg: number;
-  xl: number;
+  small: number;
+  medium: number;
+  large: number;
+  extraLarge: number;
   full: number;
 }
 
-export const radius: Radius = { sm: 12, md: 16, lg: 20, xl: 24, full: 999 };
+export const radius: Radius = { small: 12, medium: 16, large: 20, extraLarge: 24, full: 999 };
 
 interface FontSize {
   tiny: number;

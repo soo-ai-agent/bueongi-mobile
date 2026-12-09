@@ -7,7 +7,7 @@ export enum RouteType {
 export enum OriginSource {
   NONE = "NONE",
   GPS = "GPS",
-  CHOSEN = "CHOSEN",
+  PICKED = "PICKED",
 }
 
 export enum SafetyItemName {

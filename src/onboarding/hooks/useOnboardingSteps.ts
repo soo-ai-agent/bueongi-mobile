@@ -30,11 +30,11 @@ export function useOnboardingSteps(): OnboardingSteps {
      * 공식문서: true 를 돌려주면 뒤로가기를 막고, 구독하지 않으면 기본 동작(앱 종료)에 맡깁니다
      * https://reactnative.dev/docs/backhandler
      */
-    const subscription: NativeEventSubscription = BackHandler.addEventListener("hardwareBackPress", () => {
+    const listener: NativeEventSubscription = BackHandler.addEventListener("hardwareBackPress", () => {
       setStep((previous: number) => previous - 1);
       return true;
     });
-    return () => subscription.remove();
+    return () => listener.remove();
   }, [canGoBack]);
 
   return { step, ...current, goNext };

@@ -37,7 +37,7 @@ export const styles = StyleSheet.create({
   amberLightNoData: { ...circleNoData, borderColor: colors.amberLight },
   amber: { ...circle, borderColor: colors.amber },
   amberNoData: { ...circleNoData, borderColor: colors.amber },
-  neutral: { ...circle, borderColor: colors.outline },
+  plain: { ...circle, borderColor: colors.outline },
 });
 
 export interface SpotLook {
@@ -54,11 +54,11 @@ export const SPOT_LOOKS: Record<MapMarkerType, SpotLook> = {
   [MapMarkerType.SAFEHOUSE]: { icon: IconName.HOME, circle: styles.purple, circleNoData: styles.purpleNoData },
   [MapMarkerType.LAMP]: { icon: IconName.LAMP, circle: styles.amberLight, circleNoData: styles.amberLightNoData },
   [MapMarkerType.SECURITY_LAMP]: { icon: IconName.LAMP, circle: styles.amber, circleNoData: styles.amberNoData },
-  [MapMarkerType.START]: { icon: IconName.PIN, circle: styles.neutral, circleNoData: styles.neutral },
-  [MapMarkerType.END]: { icon: IconName.PIN, circle: styles.neutral, circleNoData: styles.neutral },
+  [MapMarkerType.START]: { icon: IconName.PIN, circle: styles.plain, circleNoData: styles.plain },
+  [MapMarkerType.END]: { icon: IconName.PIN, circle: styles.plain, circleNoData: styles.plain },
   [MapMarkerType.CURRENT_LOCATION]: {
     icon: IconName.CURRENT_LOCATION,
-    circle: styles.neutral,
-    circleNoData: styles.neutral,
+    circle: styles.plain,
+    circleNoData: styles.plain,
   },
 };

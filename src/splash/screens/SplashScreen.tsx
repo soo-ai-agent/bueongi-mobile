@@ -9,7 +9,7 @@ import { useSplashDelay } from "../hooks/useSplashDelay";
 import { useNativeSplashHide } from "../hooks/useNativeSplashHide";
 import { useStartupCheck, type StartupCheck } from "../hooks/useStartupCheck";
 import { useStartupReady } from "../hooks/useStartupReady";
-import { useStartupWarmUp } from "../hooks/useStartupWarmUp";
+import { useStartupPrepare } from "../hooks/useStartupPrepare";
 import { useUpdateNotice } from "../hooks/useUpdateNotice";
 import { getAppInfoValues } from "../services/appInfo";
 import { getStartupResult, needsLocationPermission } from "../services/startup";
@@ -21,11 +21,11 @@ export function SplashScreen({ onReady }: { onReady: (shouldAskLocation: boolean
   const { appInfo, gpsRegion, checkStartup }: StartupCheck = useStartupCheck();
   const isSplashDelayDone: boolean = useSplashDelay();
   const appInfoValues: AppInfoValues = getAppInfoValues(appInfo);
-  const isUpdateCleared: boolean = useUpdateNotice(appInfoValues.updateRequirement);
+  const isUpdateCleared: boolean = useUpdateNotice(appInfoValues.updateNeed);
   const startup: StartupResult = getStartupResult(appInfo, gpsRegion, isUpdateCleared, isSplashDelayDone);
 
   useNativeSplashHide();
-  useStartupWarmUp();
+  useStartupPrepare();
 
   const shouldAskLocation: boolean = needsLocationPermission(gpsRegion);
   useStartupReady(startup.isReady, shouldAskLocation, onReady);

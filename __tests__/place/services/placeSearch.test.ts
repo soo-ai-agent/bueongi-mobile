@@ -1,14 +1,14 @@
 import { PlaceSearchMode } from "../../../src/common/enums/navigation";
 import { OriginSource } from "../../../src/common/enums/route";
 import { UserLocationStatus } from "../../../src/common/enums/location";
-import type { CarriedOrigin, NativeDestination, UserLocation } from "../../../src/common/types/types";
+import type { GivenOrigin, NativeDestination, UserLocation } from "../../../src/common/types/types";
 import { PlaceSearchStatus } from "../../../src/place/enums/placeSearch";
 import {
   getPlaceSearchStatus, getPlaceDistance, getPlaceSearchModeView
 } from "../../../src/place/services/placeSearch";
 import type { PlaceSearchProgress } from "../../../src/place/services/placeSearch";
 
-const NO_ORIGIN: CarriedOrigin = { source: OriginSource.NONE };
+const NO_ORIGIN: GivenOrigin = { source: OriginSource.NONE };
 const IDLE: PlaceSearchProgress = {
   keyword: "강남", searchedKeyword: "강남", resultCount: 0, isSearching: false, hasSearchFailed: false,
   isSearchUnavailable: false

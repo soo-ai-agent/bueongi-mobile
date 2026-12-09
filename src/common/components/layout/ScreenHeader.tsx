@@ -13,7 +13,7 @@ interface Props {
 }
 
 const BACK_ICON: ReactElement = <Icon name={IconName.BACK} size={BACK_ICON_SIZE} color={colors.text} />;
-const TITLE_BALANCER: ReactElement = <View style={styles.headerButton} />;
+const RIGHT_SPACE: ReactElement = <View style={styles.headerButton} />;
 
 export function ScreenHeader({ title, onBack }: Props): ReactElement {
   return (
@@ -30,7 +30,7 @@ export function ScreenHeader({ title, onBack }: Props): ReactElement {
         {BACK_ICON}
       </Pressable>
       <Text style={styles.headerTitle} accessibilityRole="header">{title}</Text>
-      {TITLE_BALANCER}
+      {RIGHT_SPACE}
     </View>
   );
 }

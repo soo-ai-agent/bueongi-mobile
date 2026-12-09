@@ -1,6 +1,6 @@
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import type { CarriedOrigin, NativeDestination, UserLocation } from "../../common/types/types";
+import type { GivenOrigin, NativeDestination, UserLocation } from "../../common/types/types";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { PlaceSearchMode } from "../../common/enums/navigation";
 import { NO_DESTINATION } from "../../common/lib/destinationSelection";
@@ -9,7 +9,7 @@ import { makeGpsOrigin } from "../lib/gpsOrigin";
 export interface HomeDestinations {
   openRoute: (destination: NativeDestination) => void;
   openPlaceSearch: () => void;
-  openHomeRegistration: () => void;
+  openHomeSetup: () => void;
   openLegal: () => void;
 }
 
@@ -22,7 +22,7 @@ export interface HomeDestinations {
 export function useHomeDestinations(userLocation: UserLocation): HomeDestinations {
   const navigation: NativeStackNavigationProp<RootStackParamList> =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const origin: CarriedOrigin = makeGpsOrigin(userLocation);
+  const origin: GivenOrigin = makeGpsOrigin(userLocation);
 
   const openRoute = (destination: NativeDestination): void => {
     navigation.navigate("RouteComparison", { destination, origin });
@@ -32,7 +32,7 @@ export function useHomeDestinations(userLocation: UserLocation): HomeDestination
     navigation.navigate("PlaceSearch", { mode: PlaceSearchMode.DESTINATION, origin, keyword: "" });
   };
 
-  const openHomeRegistration = (): void => {
+  const openHomeSetup = (): void => {
     navigation.navigate("HomeSetup", { place: NO_DESTINATION });
   };
 
@@ -40,5 +40,5 @@ export function useHomeDestinations(userLocation: UserLocation): HomeDestination
     navigation.navigate("AppLegal");
   };
 
-  return { openRoute, openPlaceSearch, openHomeRegistration, openLegal };
+  return { openRoute, openPlaceSearch, openHomeSetup, openLegal };
 }

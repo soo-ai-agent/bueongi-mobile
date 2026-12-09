@@ -11,7 +11,7 @@ interface SpeedInput {
   reportedMetersPerSecond: number;
   previous: LastLocation;
   current: LatLng;
-  elapsedSeconds: number;
+  passedSeconds: number;
 }
 
 export function pickSpeed(input: SpeedInput): number {
@@ -22,14 +22,14 @@ export function pickSpeed(input: SpeedInput): number {
     return 0;
   }
 
-  const hasTimePassed: boolean = input.elapsedSeconds > 0;
-  const isGapTooLong: boolean = input.elapsedSeconds > MAX_GAP_SECONDS;
+  const hasTimePassed: boolean = input.passedSeconds > 0;
+  const isGapTooLong: boolean = input.passedSeconds > MAX_GAP_SECONDS;
   if (!hasTimePassed || isGapTooLong) {
     return 0;
   }
 
   const movedMeters: number = getMetersBetween(input.previous.position, input.current);
-  return movedMeters / input.elapsedSeconds;
+  return movedMeters / input.passedSeconds;
 }
 
 export function pickIsMoving(wasMoving: boolean, speedMetersPerSecond: number): boolean {

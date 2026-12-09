@@ -51,7 +51,7 @@ describe("저장된 활성 공유 읽기", () => {
 
     const loaded: ActiveShareLoad = await loadActiveShare();
 
-    expect(loaded).toEqual({ status: ActiveShareStatus.UNREADABLE });
+    expect(loaded).toEqual({ status: ActiveShareStatus.BROKEN });
   });
 
   it("깨진 JSON 은 '읽지 못함'이다", async () => {
@@ -59,7 +59,7 @@ describe("저장된 활성 공유 읽기", () => {
 
     const loaded: ActiveShareLoad = await loadActiveShare();
 
-    expect(loaded).toEqual({ status: ActiveShareStatus.UNREADABLE });
+    expect(loaded).toEqual({ status: ActiveShareStatus.BROKEN });
   });
 
   it("공유 모양이 아닌 값은 공유로 내주지 않는다", async () => {
@@ -67,7 +67,7 @@ describe("저장된 활성 공유 읽기", () => {
 
     const loaded: ActiveShareLoad = await loadActiveShare();
 
-    expect(loaded).toEqual({ status: ActiveShareStatus.UNREADABLE });
+    expect(loaded).toEqual({ status: ActiveShareStatus.BROKEN });
   });
 
   it("만료 시각 없이 저장된 옛 공유는 만료되지 않는 공유로 읽는다", async () => {

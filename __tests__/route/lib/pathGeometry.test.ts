@@ -19,8 +19,8 @@ function midOfSegmentAwayFromVertexTie(path: LatLng[], index: number): LatLng {
 
 function straightPath(points: number): LatLng[] {
   const path: LatLng[] = [];
-  for (let i: number = 0; i < points; i += 1) {
-    path.push({ lat: BASE.lat + i * ABOUT_56_METERS_IN_LAT_DEGREES, lng: BASE.lng });
+  for (let index: number = 0; index < points; index += 1) {
+    path.push({ lat: BASE.lat + index * ABOUT_56_METERS_IN_LAT_DEGREES, lng: BASE.lng });
   }
   return path;
 }

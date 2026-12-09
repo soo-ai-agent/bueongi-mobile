@@ -38,7 +38,7 @@ export function ConsentItemRow({ item, isChecked, onToggle, onView }: Props): Re
           <Text style={styles.label}>
             <Text style={tagStyle}>{tag}</Text> {item.label}
           </Text>
-          <Text style={styles.sub}>{item.sub}</Text>
+          <Text style={styles.subtitle}>{item.subtitle}</Text>
         </View>
       </Pressable>
       <Pressable

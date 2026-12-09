@@ -5,9 +5,9 @@ import { getRecentLocation, saveIfTemporary, setTemporary, saveLocation } from "
 import type { LastLocation } from "../types/location";
 
 const FRESH_AGE_MS: number = 30_000;
-const WARM_UP_MAX_AGE_MS: number = 600_000;
+const FIRST_LOCATION_MAX_AGE_MS: number = 600_000;
 
-let isWarmedUp: boolean = false;
+let isFirstLoadStarted: boolean = false;
 
 function doNothing(): void {}
 
@@ -51,12 +51,12 @@ export function loadFirstLocationIfAllowed(): void {
 }
 
 export function loadFirstLocation(): void {
-  if (isWarmedUp) {
+  if (isFirstLoadStarted) {
     return;
   }
-  isWarmedUp = true;
+  isFirstLoadStarted = true;
 
-  void Location.getLastKnownPositionAsync({ maxAge: WARM_UP_MAX_AGE_MS })
+  void Location.getLastKnownPositionAsync({ maxAge: FIRST_LOCATION_MAX_AGE_MS })
     .then((position: Location.LocationObject | null) => {
       if (position) {
         const location: LatLng = makeLatLng(position);

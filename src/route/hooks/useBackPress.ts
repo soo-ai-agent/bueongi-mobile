@@ -11,11 +11,11 @@ import { useFocusEffect } from "@react-navigation/native";
  */
 export function useBackPress(onBackPress: () => void): void {
   const focusEffect: EffectCallback = useCallback(() => {
-    const subscription: NativeEventSubscription = BackHandler.addEventListener("hardwareBackPress", () => {
+    const listener: NativeEventSubscription = BackHandler.addEventListener("hardwareBackPress", () => {
       onBackPress();
       return true;
     });
-    return () => subscription.remove();
+    return () => listener.remove();
   }, [onBackPress]);
   useFocusEffect(focusEffect);
 }

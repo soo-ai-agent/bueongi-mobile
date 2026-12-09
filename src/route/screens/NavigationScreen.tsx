@@ -14,7 +14,7 @@ import { useDeviceDirection } from "../../common/hooks/useDeviceDirection";
 import { ConfirmSheet } from "../../common/components/ConfirmSheet";
 import { Icon } from "../../common/components/Icon";
 import { OwlSprite } from "../../common/components/OwlSprite";
-import { ButtonVariant } from "../../common/enums/button";
+import { ButtonKind } from "../../common/enums/button";
 import { IconName } from "../../common/enums/icon";
 import { OriginSource } from "../../common/enums/route";
 import { getStyleWhen } from "../../common/lib/styleWhen";
@@ -23,15 +23,15 @@ import type { LocationInfo } from "../../common/types/location";
 import type { ArrivalStats, RootStackParamList, SelectedRouteParams } from "../../common/types/navigationTypes";
 import type { LatLng } from "../../common/types/types";
 import { ShareSheet } from "../../share/components/ShareSheet";
-import { useShareDisclosure } from "../../share/hooks/useShareDisclosure";
-import type { BackgroundShareDisclosure } from "../../share/hooks/useShareDisclosure";
+import { useBackgroundShareNotice } from "../../share/hooks/useBackgroundShareNotice";
+import type { BackgroundShareNotice } from "../../share/hooks/useBackgroundShareNotice";
 import { useShareTracking } from "../../share/hooks/useShareTracking";
 import { useGuardianWatching } from "../../share/hooks/useGuardianWatching";
 import { useShareLink } from "../../share/hooks/useShareLink";
 import type { ShareLink } from "../../share/hooks/useShareLink";
 import { useShareSending } from "../../share/hooks/useShareSending";
-import { useRouteRegistration } from "../../share/hooks/useRouteRegistration";
-import { ShareDisclosureMessages } from "../../share/enums/share";
+import { useShareRouteSend } from "../../share/hooks/useShareRouteSend";
+import { BackgroundShareNoticeMessages } from "../../share/enums/share";
 import type { ShareStatus } from "../../share/enums/share";
 import type { CreateShareResponse, ShareRemaining, ShareRoute } from "../../share/types/share";
 
@@ -44,9 +44,9 @@ import { useCall112 } from "../hooks/useCall112";
 import { useKeepScreenAwake } from "../hooks/useKeepScreenAwake";
 import { useConfirmOpen } from "../hooks/useConfirmOpen";
 import type { ConfirmOpen } from "../hooks/useConfirmOpen";
-import { useElapsedWhile } from "../hooks/useElapsedWhile";
+import { usePassedMsWhile } from "../hooks/usePassedMsWhile";
 import { useEndOnce } from "../hooks/useEndOnce";
-import { useAdPreload } from "../hooks/useAdPreload";
+import { useEarlyAdLoad } from "../hooks/useEarlyAdLoad";
 import type { EndOnce } from "../hooks/useEndOnce";
 import { useNavigationExit } from "../hooks/useNavigationExit";
 import type { NavigationExit } from "../hooks/useNavigationExit";
@@ -70,7 +70,7 @@ import { useNearDestination } from "../hooks/useNearDestination";
 import type { NearDestination } from "../hooks/useNearDestination";
 import { useNavigationBanners } from "../hooks/useNavigationBanners";
 import { getArrivalStats } from "../services/arrivalStats";
-import { isGpsWeak, getElapsedMinutes, getNavigationMode } from "../services/navigationMode";
+import { isGpsWeak, getPassedMinutes, getNavigationMode } from "../services/navigationMode";
 import { getSafetySpotChips } from "../services/safetySpotChips";
 import { sendShareLink, getShareNotice, getShareRemaining } from "../services/shareLink";
 import type { NavigationBanner, SafetySpotChips as SafetySpotChipsData, ShareNotice } from "../types/navigation";
@@ -124,13 +124,13 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
     onRerouteFailed: failReroute,
     onBackOnRoute: clearRerouteFailure,
   });
-  const { isNear, countFix }: NearDestination = useNearDestination(destination);
+  const { isNear, countLocation }: NearDestination = useNearDestination(destination);
   const { livePosition, accuracyMeters }: NavigationGps = useNavigationGps({
     initialPosition: origin,
-    onGeoFix: (current: LatLng, info: LocationInfo) => {
+    onGpsLocation: (current: LatLng, info: LocationInfo) => {
       rerouteIfOffRoute(current, info, pathProgressIndex);
       moveProgress(current);
-      countFix(current);
+      countLocation(current);
     },
   });
   const {
@@ -148,20 +148,20 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
   const chips: SafetySpotChipsData = getSafetySpotChips(safetySpotMarkers, routeOption.scoreDetail.unscoredItems);
 
   const {
-    link, isShareActive, shareUrl, startAgainAfterExpiry, stopAfterRejection, endShare
+    link, isShareActive, shareUrl, startAgainWhenExpired, stopAfterRejection, endShare
   }: ShareLink = useShareLink(initialEtaMinutes);
   const shareRemaining: ShareRemaining = getShareRemaining(remaining);
   const shareStatus: ShareStatus = useShareSending(
     link, livePosition, shareRemaining,
-    (dead: CreateShareResponse) => void startAgainAfterExpiry(dead), stopAfterRejection,
+    (dead: CreateShareResponse) => void startAgainWhenExpired(dead), stopAfterRejection,
   );
   const isGuardianWatching: boolean = useGuardianWatching(link);
   const {
-    isDisclosureOpen, askBackgroundSharing, allowBackgroundSharing, denyBackgroundSharing
-  }: BackgroundShareDisclosure = useShareDisclosure();
+    isBackgroundNoticeOpen, askBackgroundSharing, allowBackgroundSharing, denyBackgroundSharing
+  }: BackgroundShareNotice = useBackgroundShareNotice();
   useShareTracking(isShareActive);
   const shareRoute: ShareRoute = useShareRoute(destination, routeOption, safetySpotMarkers, routeTotal);
-  useRouteRegistration(link, shareRoute);
+  useShareRouteSend(link, shareRoute);
   const shareSheet: ConfirmOpen = useConfirmOpen();
   const sentLink: ConfirmOpen = useConfirmOpen();
   const sendLink = async (): Promise<void> => {
@@ -176,7 +176,7 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
 
   const endOnce: EndOnce = useEndOnce(endShare);
   const farArrivalConfirm: ConfirmOpen = useConfirmOpen();
-  const nearPromptDismissal: ConfirmOpen = useConfirmOpen();
+  const nearQuestionClosed: ConfirmOpen = useConfirmOpen();
   const showArrived = (): void => {
     const now: number = Date.now();
     const stats: ArrivalStats = getArrivalStats(startedAtMs, now, walkedMeters, passedSafetySpotCount);
@@ -189,15 +189,15 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
   };
   const banners: NavigationBanner[] = useNavigationBanners(shareStatus, hasRerouteFailed);
   const shareNotice: ShareNotice = getShareNotice(shareStatus, sentLink.isOpen, isGuardianWatching);
-  const isNearPromptOpen: boolean = isNear && !nearPromptDismissal.isOpen;
-  const mode: NavigationMode = getNavigationMode({ isNearPromptOpen, isRerouting, accuracyMeters });
+  const isNearQuestionOpen: boolean = isNear && !nearQuestionClosed.isOpen;
+  const mode: NavigationMode = getNavigationMode({ isNearQuestionOpen, isRerouting, accuracyMeters });
   const isGuiding: boolean = mode === NavigationMode.GUIDING;
   const isWeakGps: boolean = isGpsWeak(accuracyMeters);
-  const weakGpsMs: number = useElapsedWhile(isWeakGps);
-  const weakGpsMinutes: number = getElapsedMinutes(weakGpsMs);
-  const watchingToastDismissal: ConfirmOpen = useConfirmOpen();
+  const weakGpsMs: number = usePassedMsWhile(isWeakGps);
+  const weakGpsMinutes: number = getPassedMinutes(weakGpsMs);
+  const watchingToastClosed: ConfirmOpen = useConfirmOpen();
   const isWatchingToastOpen: boolean =
-    isGuardianWatching && !markerCard.isOpen && !watchingToastDismissal.isOpen && isGuiding;
+    isGuardianWatching && !markerCard.isOpen && !watchingToastClosed.isOpen && isGuiding;
 
   const call112: () => Promise<void> = useCall112();
   const emergencyConfirm: ConfirmOpen = useConfirmOpen();
@@ -208,7 +208,7 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
 
   useKeepScreenAwake();
   const exitConfirm: ConfirmOpen = useConfirmOpen();
-  useAdPreload();
+  useEarlyAdLoad();
   useBackPress(exitConfirm.open);
   const goHome = (): void => {
     navigation.reset({ index: 0, routes: [{ name: "Home" }] });
@@ -293,10 +293,10 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
             <OwlSprite style={styles.watchingOwl} active />
             <View style={styles.watchingTexts}>
               <Text style={styles.watchingTitle}>{NavigationLabel.GUARDIAN_WATCHING}</Text>
-              <Text style={styles.watchingDesc}>{NavigationLabel.GUARDIAN_WATCHING_DESCRIPTION}</Text>
+              <Text style={styles.watchingDescription}>{NavigationLabel.GUARDIAN_WATCHING_DESCRIPTION}</Text>
             </View>
             <Pressable
-              onPress={watchingToastDismissal.open}
+              onPress={watchingToastClosed.open}
               accessibilityRole="button"
               accessibilityLabel={NavigationLabel.WATCHING_CLOSE}
               style={({ pressed }: PressableStateCallbackType) => [
@@ -313,7 +313,7 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
           mode={mode} shareNotice={shareNotice} lastSentText={getLastSentAgo(weakGpsMinutes)}
           nearText={remainingDisplay.nearText} bottomInset={insets.bottom} onShare={shareSheet.open}
           onArrive={onArrive} onConfirmArrival={arrive}
-          onNotYet={nearPromptDismissal.open} onBackToRoute={goBackToRoute} onEmergency={emergencyConfirm.open}
+          onNotYet={nearQuestionClosed.open} onBackToRoute={goBackToRoute} onEmergency={emergencyConfirm.open}
         />
       </View>
 
@@ -328,21 +328,21 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
         body={ArrivalConfirmMessages.FAR_BODY}
         primaryText={ArrivalConfirmMessages.FAR_STAY}
         secondaryText={ArrivalConfirmMessages.FAR_END}
-        primaryVariant={ButtonVariant.ACCENT}
+        primaryKind={ButtonKind.ACCENT}
         onPrimary={farArrivalConfirm.close}
         onSecondary={endFromFar}
-        onDismiss={farArrivalConfirm.close}
+        onClose={farArrivalConfirm.close}
       />
       <ConfirmSheet
-        visible={isDisclosureOpen}
-        title={ShareDisclosureMessages.TITLE}
-        body={ShareDisclosureMessages.BODY}
-        primaryText={ShareDisclosureMessages.ACCEPT}
-        secondaryText={ShareDisclosureMessages.DECLINE}
-        primaryVariant={ButtonVariant.ACCENT}
+        visible={isBackgroundNoticeOpen}
+        title={BackgroundShareNoticeMessages.TITLE}
+        body={BackgroundShareNoticeMessages.BODY}
+        primaryText={BackgroundShareNoticeMessages.ACCEPT}
+        secondaryText={BackgroundShareNoticeMessages.DECLINE}
+        primaryKind={ButtonKind.ACCENT}
         onPrimary={allowBackgroundSharing}
         onSecondary={denyBackgroundSharing}
-        onDismiss={denyBackgroundSharing}
+        onClose={denyBackgroundSharing}
       />
       <ConfirmSheet
         visible={exitConfirm.isOpen}
@@ -350,10 +350,10 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
         body={NavigationExitMessages.BODY}
         primaryText={NavigationExitMessages.LEAVE}
         secondaryText={NavigationExitMessages.STAY}
-        primaryVariant={ButtonVariant.DANGER}
+        primaryKind={ButtonKind.DANGER}
         onPrimary={closeAndExit}
         onSecondary={exitConfirm.close}
-        onDismiss={exitConfirm.close}
+        onClose={exitConfirm.close}
       />
     </View>
   );

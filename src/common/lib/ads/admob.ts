@@ -4,9 +4,9 @@ export type AdMobModule = typeof import("react-native-google-mobile-ads");
 export type AdMobLoad = { isAvailable: true; admob: AdMobModule } | { isAvailable: false };
 
 const ADS_OFF: AdMobLoad = { isAvailable: false };
-let cached: AdMobLoad = ADS_OFF;
+let last: AdMobLoad = ADS_OFF;
 let isLoaded: boolean = false;
-let isInitialized: boolean = false;
+let isStarted: boolean = false;
 
 function keepAdsOff(): void {}
 
@@ -27,10 +27,10 @@ function loadAdMob(): AdMobLoad {
 }
 
 export function startAds(): void {
-  if (isInitialized) {
+  if (isStarted) {
     return;
   }
-  isInitialized = true;
+  isStarted = true;
 
   const loaded: AdMobLoad = getAdMob();
   if (!loaded.isAvailable) {
@@ -45,9 +45,9 @@ export function startAds(): void {
 
 export function getAdMob(): AdMobLoad {
   if (isLoaded) {
-    return cached;
+    return last;
   }
   isLoaded = true;
-  cached = loadAdMob();
-  return cached;
+  last = loadAdMob();
+  return last;
 }

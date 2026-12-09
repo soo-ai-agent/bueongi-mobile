@@ -7,7 +7,7 @@ import { OriginStatus } from "../../../src/route/enums/origin";
 import type { OriginState } from "../../../src/route/types/origin";
 import { useSafeRoutes } from "../../../src/route/hooks/useSafeRoutes";
 import type { SafeRoutes } from "../../../src/route/hooks/useSafeRoutes";
-import { RouteSearchBasis, RouteSearchMessages } from "../../../src/route/enums/routeSearch";
+import { RouteSearchWay, RouteSearchMessages } from "../../../src/route/enums/routeSearch";
 import type { RouteSearchRequest } from "../../../src/route/types/routeComparison";
 import { findSafeRoutes } from "../../../src/route/services/safeRoutes";
 
@@ -20,8 +20,8 @@ const READY_ORIGIN: OriginState = {
 };
 const SELECTED_DESTINATION: DestinationSelection = { isSelected: true, destination: DESTINATION };
 
-const SAFE_REQUEST: RouteSearchRequest = { basis: RouteSearchBasis.SAFE, attempt: 0 };
-const MAIN_ROAD_REQUEST: RouteSearchRequest = { basis: RouteSearchBasis.MAIN_ROAD, attempt: 1 };
+const SAFE_REQUEST: RouteSearchRequest = { way: RouteSearchWay.SAFE, tryCount: 0 };
+const MAIN_ROAD_REQUEST: RouteSearchRequest = { way: RouteSearchWay.MAIN_ROAD, tryCount: 1 };
 
 let safeRoutes: SafeRoutes;
 let tree: ReactTestRenderer | undefined;

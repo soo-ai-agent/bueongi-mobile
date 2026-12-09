@@ -34,7 +34,7 @@ async function forgetShare(): Promise<void> {
 async function sendLatestLocation(latest: Location.LocationObject): Promise<void> {
   const stored: ActiveShareLoad = await loadActiveShare();
   switch (stored.status) {
-    case ActiveShareStatus.UNREADABLE:
+    case ActiveShareStatus.BROKEN:
       return;
     case ActiveShareStatus.NONE:
       await stopBackgroundShare();

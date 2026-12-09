@@ -4,7 +4,7 @@ export enum AppInfoStatus {
   FAILED = "FAILED",
 }
 
-export enum AppUpdateRequirement {
+export enum AppUpdateNeed {
   FORCE = "FORCE",
   RECOMMEND = "RECOMMEND",
   NONE = "NONE",

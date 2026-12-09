@@ -1,8 +1,8 @@
 import { UserLocationStatus } from "../../common/enums/location";
 import { OriginSource } from "../../common/enums/route";
-import type { CarriedOrigin, UserLocation } from "../../common/types/types";
+import type { GivenOrigin, UserLocation } from "../../common/types/types";
 
-export function makeGpsOrigin(userLocation: UserLocation): CarriedOrigin {
+export function makeGpsOrigin(userLocation: UserLocation): GivenOrigin {
   switch (userLocation.status) {
     case UserLocationStatus.LOCATED:
       return { source: OriginSource.GPS, position: userLocation.position };
@@ -10,8 +10,8 @@ export function makeGpsOrigin(userLocation: UserLocation): CarriedOrigin {
     case UserLocationStatus.FAILED:
       return { source: OriginSource.NONE };
     default: {
-      const unhandled: never = userLocation;
-      return unhandled;
+      const missed: never = userLocation;
+      return missed;
     }
   }
 }

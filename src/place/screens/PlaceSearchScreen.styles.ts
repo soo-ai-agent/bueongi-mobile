@@ -17,7 +17,7 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.bgElevated,
     borderWidth: 1.5,
     borderColor: colors.primary,
-    borderRadius: radius.md,
+    borderRadius: radius.medium,
     shadowColor: colors.shadow,
     shadowOpacity: 0.5,
     shadowRadius: 24,
@@ -29,7 +29,7 @@ export const styles = StyleSheet.create({
     height: TOUCH_TARGET,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: radius.sm,
+    borderRadius: radius.small,
   },
   pressed: { opacity: PRESSED_OPACITY },
   searchInput: {

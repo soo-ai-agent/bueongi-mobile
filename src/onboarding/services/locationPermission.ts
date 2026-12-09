@@ -66,8 +66,8 @@ export function getPermissionView(status: LocationPermissionStatus): LocationPer
         settingsHint: LocationPermissionLabel.SETTINGS_HINT,
       };
     default: {
-      const unhandled: never = status;
-      return unhandled;
+      const missed: never = status;
+      return missed;
     }
   }
 }

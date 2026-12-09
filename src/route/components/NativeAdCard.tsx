@@ -13,7 +13,7 @@ export function NativeAdCard(): ReactElement {
     case NativeAdStatus.UNAVAILABLE:
       return <></>;
     case NativeAdStatus.LOADING:
-      return <View style={styles.reserved} />;
+      return <View style={styles.adSpace} />;
     case NativeAdStatus.LOADED: {
       const { NativeAdView, NativeAsset, NativeAssetType }: AdMobModule = ad.admob;
       const iconUrl: string = ad.nativeAd.icon?.url ?? "";
@@ -28,7 +28,7 @@ export function NativeAdCard(): ReactElement {
             ) : (
               <></>
             )}
-            <View style={styles.textCol}>
+            <View style={styles.textColumn}>
               <View style={styles.headlineRow}>
                 <Text style={styles.badge}>{NativeAdLabel.BADGE}</Text>
                 <NativeAsset assetType={NativeAssetType.HEADLINE}>
@@ -49,8 +49,8 @@ export function NativeAdCard(): ReactElement {
             </View>
             {ad.nativeAd.callToAction ? (
               <NativeAsset assetType={NativeAssetType.CALL_TO_ACTION}>
-                <View style={styles.cta}>
-                  <Text style={styles.ctaText}>{ad.nativeAd.callToAction}</Text>
+                <View style={styles.adButton}>
+                  <Text style={styles.adButtonText}>{ad.nativeAd.callToAction}</Text>
                 </View>
               </NativeAsset>
             ) : (
@@ -61,8 +61,8 @@ export function NativeAdCard(): ReactElement {
       );
     }
     default: {
-      const unhandled: never = ad;
-      return unhandled;
+      const missed: never = ad;
+      return missed;
     }
   }
 }

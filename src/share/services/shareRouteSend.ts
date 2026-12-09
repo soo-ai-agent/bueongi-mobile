@@ -3,15 +3,15 @@ import type { CreateShareResponse, ShareRoute, ShareTimer } from "../types/share
 
 export const SHARE_ROUTE_RETRY_MS: number = 5000;
 
-export interface ShareRouteRegistration {
+export interface ShareRouteSending {
   stop: () => void;
 }
 
-function isRetryPointless(error: unknown): boolean {
+function shouldStopRetry(error: unknown): boolean {
   return error instanceof ShareExpiredError || error instanceof ShareRejectedError;
 }
 
-export function sendShareRoute(share: CreateShareResponse, route: ShareRoute): ShareRouteRegistration {
+export function sendShareRoute(share: CreateShareResponse, route: ShareRoute): ShareRouteSending {
   let isStopped: boolean = false;
   let retryTimer: ShareTimer = { isSet: false };
 
@@ -19,7 +19,7 @@ export function sendShareRoute(share: CreateShareResponse, route: ShareRoute): S
     try {
       await saveShareRoute(share.token, share.ownerSecret, route);
     } catch (error) {
-      if (isStopped || isRetryPointless(error)) {
+      if (isStopped || shouldStopRetry(error)) {
         return;
       }
       const id: ReturnType<typeof setTimeout> = setTimeout(() => void sendRoute(), SHARE_ROUTE_RETRY_MS);

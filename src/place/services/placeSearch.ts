@@ -10,7 +10,7 @@ import { getPlaceKey } from "../../common/lib/placeKey";
 import type { PlaceResponseDto } from "../types/dto";
 import type { PlaceSearchModeView } from "../types/place";
 
-const MIN_KEYWORD_LENGTH_WORTH_API_CALL: number = 2;
+const MIN_KEYWORD_LENGTH_TO_SEARCH: number = 2;
 
 export interface PlaceSearchProgress {
   keyword: string;
@@ -21,12 +21,12 @@ export interface PlaceSearchProgress {
   isSearchUnavailable: boolean;
 }
 
-export function isKeywordSearchable(keyword: string): boolean {
-  return keyword.length >= MIN_KEYWORD_LENGTH_WORTH_API_CALL;
+export function canSearchKeyword(keyword: string): boolean {
+  return keyword.length >= MIN_KEYWORD_LENGTH_TO_SEARCH;
 }
 
 export function getPlaceSearchStatus(progress: PlaceSearchProgress): PlaceSearchStatus {
-  if (!isKeywordSearchable(progress.keyword)) {
+  if (!canSearchKeyword(progress.keyword)) {
     return PlaceSearchStatus.KEYWORD_TOO_SHORT;
   }
   if (progress.keyword !== progress.searchedKeyword) {
@@ -72,8 +72,8 @@ export function getPlaceSearchModeView(params: PlaceSearchParams): PlaceSearchMo
     case PlaceSearchMode.DESTINATION:
       return { placeholder: PlaceSearchLabel.DESTINATION_PLACEHOLDER, initialKeyword: params.keyword };
     default: {
-      const unhandled: never = params;
-      return unhandled;
+      const missed: never = params;
+      return missed;
     }
   }
 }

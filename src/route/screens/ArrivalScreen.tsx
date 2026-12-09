@@ -7,11 +7,11 @@ import { BASIC_BUTTON } from "../../common/lib/basicButton";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { NativeAdCard } from "../components/NativeAdCard";
-import { ArrivalLabel } from "../enums/arrivalComplete";
+import { ArrivalLabel } from "../enums/arrivalEnd";
 import { getArrivalStatTexts } from "../services/arrivalStats";
 import type { ArrivalStatTexts } from "../services/arrivalStats";
-import { useArrivalComplete } from "../hooks/useArrivalComplete";
-import { useAdPreload } from "../hooks/useAdPreload";
+import { useArrivalEnd } from "../hooks/useArrivalEnd";
+import { useEarlyAdLoad } from "../hooks/useEarlyAdLoad";
 import { styles } from "./ArrivalScreen.styles";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Arrived">;
@@ -26,8 +26,8 @@ const OWL_BADGE: ReactElement = (
 export function ArrivalScreen({ navigation, route }: Props): ReactElement {
   const stats: ArrivalStatTexts = getArrivalStatTexts(route.params);
   const goHome = (): void => navigation.reset({ index: 0, routes: [{ name: "Home" }] });
-  useAdPreload();
-  const leave: () => void = useArrivalComplete(goHome);
+  useEarlyAdLoad();
+  const leave: () => void = useArrivalEnd(goHome);
 
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>

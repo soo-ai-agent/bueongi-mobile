@@ -4,7 +4,7 @@ import type { PressableStateCallbackType, TextStyle, ViewStyle } from "react-nat
 import { Button } from "../../common/components/Button";
 import { BASIC_BUTTON } from "../../common/lib/basicButton";
 import { Icon } from "../../common/components/Icon";
-import { ButtonVariant } from "../../common/enums/button";
+import { ButtonKind } from "../../common/enums/button";
 import { IconName } from "../../common/enums/icon";
 import { getStyleWhen } from "../../common/lib/styleWhen";
 import { colors } from "../../common/lib/theme";
@@ -77,7 +77,7 @@ function getShareButton(shareNotice: ShareNotice, isShared: boolean, onShare: ()
   if (isShared) {
     return (
       <ToneButton
-        label={shareNotice.shareLabel} container={styles.tonalButton} text={styles.tonalText} onPress={onShare}
+        label={shareNotice.shareLabel} container={styles.softButton} text={styles.softText} onPress={onShare}
       />
     );
   }
@@ -118,7 +118,7 @@ export function NavigationSheet({
             <Button
               {...BASIC_BUTTON}
               label={ArrivalConfirmMessages.NEAR_CANCEL}
-              variant={ButtonVariant.SECONDARY}
+              kind={ButtonKind.SECONDARY}
               onPress={onNotYet}
             />
           </View>
@@ -129,7 +129,7 @@ export function NavigationSheet({
         <View style={[styles.sheet, { paddingBottom: styles.sheet.paddingBottom + bottomInset }]}>
           {getReroutingNotice(shareNotice, isShared)}
           <ToneButton
-            label={NavigationLabel.BACK_TO_ROUTE} container={styles.tonalButton} text={styles.tonalText}
+            label={NavigationLabel.BACK_TO_ROUTE} container={styles.softButton} text={styles.softText}
             onPress={onBackToRoute}
           />
           {arrivedButton}
@@ -161,8 +161,8 @@ export function NavigationSheet({
         </View>
       );
     default: {
-      const unhandled: never = mode;
-      return unhandled;
+      const missed: never = mode;
+      return missed;
     }
   }
 }

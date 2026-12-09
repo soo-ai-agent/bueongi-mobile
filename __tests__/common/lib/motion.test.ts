@@ -10,20 +10,20 @@ const NO_PREVIOUS: LastLocation = { isKnown: false };
 describe("pickSpeed (이동 속도)", () => {
   it("OS 가 준 양수 속도를 그대로 쓴다", () => {
     expect(pickSpeed({
-      reportedMetersPerSecond: 1.4, previous: PREVIOUS, current: TO_10_METERS, elapsedSeconds: 5
+      reportedMetersPerSecond: 1.4, previous: PREVIOUS, current: TO_10_METERS, passedSeconds: 5
     })).toBe(1.4);
   });
 
   it("OS 가 0 을 주면 '모름'으로 보고 좌표로 계산한다 — 안드로이드가 속도를 모를 때 0 을 준다", () => {
     const speed: number = pickSpeed({
-      reportedMetersPerSecond: 0, previous: PREVIOUS, current: TO_10_METERS, elapsedSeconds: 5
+      reportedMetersPerSecond: 0, previous: PREVIOUS, current: TO_10_METERS, passedSeconds: 5
     });
     expect(speed).toBeGreaterThan(1.5);
   });
 
   it("OS 가 0 을 줘도 걷는 속도가 나온다 — 정지로 판정되면 부엉이가 날갯짓하지 않는다", () => {
     const speed: number = pickSpeed({
-      reportedMetersPerSecond: 0, previous: PREVIOUS, current: TO_10_METERS, elapsedSeconds: 5
+      reportedMetersPerSecond: 0, previous: PREVIOUS, current: TO_10_METERS, passedSeconds: 5
     });
     expect(pickIsMoving(false, speed)).toBe(true);
   });
@@ -31,20 +31,20 @@ describe("pickSpeed (이동 속도)", () => {
   it("음수(모름)도 좌표로 계산한다", () => {
     expect(
       pickSpeed({
-        reportedMetersPerSecond: -1, previous: PREVIOUS, current: TO_10_METERS, elapsedSeconds: 5
+        reportedMetersPerSecond: -1, previous: PREVIOUS, current: TO_10_METERS, passedSeconds: 5
       }),
     ).toBeGreaterThan(1.5);
   });
 
   it("첫 fix·시간 역전·오래된 간격은 0 — 잘못된 속도로 이동을 단정하지 않는다", () => {
     expect(pickSpeed({
-      reportedMetersPerSecond: 0, previous: NO_PREVIOUS, current: TO_10_METERS, elapsedSeconds: 5
+      reportedMetersPerSecond: 0, previous: NO_PREVIOUS, current: TO_10_METERS, passedSeconds: 5
     })).toBe(0);
     expect(pickSpeed({
-      reportedMetersPerSecond: 0, previous: PREVIOUS, current: TO_10_METERS, elapsedSeconds: 0
+      reportedMetersPerSecond: 0, previous: PREVIOUS, current: TO_10_METERS, passedSeconds: 0
     })).toBe(0);
     expect(pickSpeed({
-      reportedMetersPerSecond: 0, previous: PREVIOUS, current: TO_10_METERS, elapsedSeconds: 120
+      reportedMetersPerSecond: 0, previous: PREVIOUS, current: TO_10_METERS, passedSeconds: 120
     })).toBe(0);
   });
 });

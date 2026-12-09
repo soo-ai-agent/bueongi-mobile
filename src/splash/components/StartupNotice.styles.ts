@@ -7,7 +7,7 @@ export const styles = StyleSheet.create({
     marginTop: getSpacing(8),
     marginHorizontal: getSpacing(5),
     padding: getSpacing(5),
-    borderRadius: radius.lg,
+    borderRadius: radius.large,
     backgroundColor: colors.bgElevated,
     alignItems: "center",
   },

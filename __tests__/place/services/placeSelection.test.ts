@@ -1,17 +1,17 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { PlaceSearchMode } from "../../../src/common/enums/navigation";
 import { OriginSource } from "../../../src/common/enums/route";
-import type { CarriedOrigin, NativeDestination, RouteOrigin } from "../../../src/common/types/types";
+import type { GivenOrigin, NativeDestination, RouteOrigin } from "../../../src/common/types/types";
 import { loadSelectedDestination, readHomeAddress } from "../../../src/place/api/placeStorage";
 import { HomeAddressStatus } from "../../../src/place/enums/place";
 import { pickSearchedPlace } from "../../../src/place/services/placeSelection";
 import type { PlaceSelectionNavigation } from "../../../src/place/services/placeSelection";
 
 const PLACE: NativeDestination = { name: "서울역", address: "서울 용산구", lat: 37.55, lng: 126.97 };
-const GPS_ORIGIN: CarriedOrigin = { source: OriginSource.GPS, position: { lat: 37.5, lng: 127.03 } };
+const GPS_ORIGIN: GivenOrigin = { source: OriginSource.GPS, position: { lat: 37.5, lng: 127.03 } };
 
 const goToRouteComparisonWithOrigin: jest.Mock<void, [RouteOrigin]> = jest.fn();
-const goToRouteComparison: jest.Mock<void, [NativeDestination, CarriedOrigin]> = jest.fn();
+const goToRouteComparison: jest.Mock<void, [NativeDestination, GivenOrigin]> = jest.fn();
 const goToHomeSetup: jest.Mock<void, [NativeDestination]> = jest.fn();
 const navigation: PlaceSelectionNavigation = { goToRouteComparisonWithOrigin, goToRouteComparison, goToHomeSetup };
 
@@ -25,7 +25,7 @@ describe("검색한 장소를 골랐을 때", () => {
     await pickSearchedPlace(PLACE, { mode: PlaceSearchMode.ORIGIN }, navigation);
 
     expect(goToRouteComparisonWithOrigin).toHaveBeenCalledWith({
-      source: OriginSource.CHOSEN, position: { lat: 37.55, lng: 126.97 }, name: "서울역"
+      source: OriginSource.PICKED, position: { lat: 37.55, lng: 126.97 }, name: "서울역"
     });
     expect(await loadSelectedDestination()).toEqual({ isSelected: false });
   });

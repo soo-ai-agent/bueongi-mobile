@@ -26,8 +26,8 @@ export function getLastLocation(): LastLocation {
 
   const confirmedTime: number = Math.max(lastTime, stoppedTime);
   const ageMs: number = Date.now() - confirmedTime;
-  const isStale: boolean = !isWatching && ageMs > MAX_AGE_MS;
-  if (isStale) {
+  const isTooOld: boolean = !isWatching && ageMs > MAX_AGE_MS;
+  if (isTooOld) {
     return UNKNOWN;
   }
   return lastLocation;
@@ -48,12 +48,12 @@ export function getRecentLocation(maxAgeMs: number): LastLocation {
 export function saveLocation(
   location: LatLng, reported: LocationInfo = NO_INFO, now: number = Date.now()
 ): void {
-  const elapsedSeconds: number = (now - lastTime) / MS_PER_SECOND;
+  const passedSeconds: number = (now - lastTime) / MS_PER_SECOND;
   const speed: number = pickSpeed({
     reportedMetersPerSecond: reported.speed,
     previous: lastLocation,
     current: location,
-    elapsedSeconds,
+    passedSeconds,
   });
 
   lastInfo = { speed, accuracy: reported.accuracy };
@@ -62,7 +62,7 @@ export function saveLocation(
   lastTime = now;
   isTemporary = false;
 
-  listeners.callEach((listener: LocationHandler): void => listener.onFix(location, lastInfo));
+  listeners.callEach((listener: LocationHandler): void => listener.onLocation(location, lastInfo));
 }
 
 export function setTemporary(location: LatLng, timestamp: number): void {
@@ -79,9 +79,9 @@ export function saveIfTemporary(location: LatLng, timestamp: number): void {
 }
 
 export function sendLastLocation(handler: LocationHandler): void {
-  const cached: LastLocation = getLastLocation();
-  if (cached.isKnown) {
-    handler.onFix(cached.position, lastInfo);
+  const last: LastLocation = getLastLocation();
+  if (last.isKnown) {
+    handler.onLocation(last.position, lastInfo);
   }
 }
 

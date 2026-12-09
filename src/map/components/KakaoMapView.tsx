@@ -87,9 +87,9 @@ export function KakaoMapView({
 
   if (isKeyMissing) {
     return (
-      <View style={[styles.fallback, style]}>
-        <Text style={styles.fallbackText}>{MapControlLabel.KEY_MISSING}</Text>
-        <Text style={styles.fallbackHint}>{MapControlLabel.KEY_MISSING_HINT}</Text>
+      <View style={[styles.noKey, style]}>
+        <Text style={styles.noKeyText}>{MapControlLabel.KEY_MISSING}</Text>
+        <Text style={styles.noKeyHint}>{MapControlLabel.KEY_MISSING_HINT}</Text>
       </View>
     );
   }

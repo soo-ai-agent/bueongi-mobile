@@ -41,7 +41,7 @@ jest.mock("../../../src/common/hooks/useUserLocation", () => ({
 
 const DESTINATION: NativeDestination = { name: "강남역", address: "서울 강남구", lat: 37.498, lng: 127.028 };
 const PICKED_ORIGIN: RouteOrigin = {
-  source: OriginSource.CHOSEN, position: { lat: 37.55, lng: 126.9 }, name: "서울역"
+  source: OriginSource.PICKED, position: { lat: 37.55, lng: 126.9 }, name: "서울역"
 };
 
 const Stack: ReturnType<typeof createNativeStackNavigator<RootStackParamList>> =

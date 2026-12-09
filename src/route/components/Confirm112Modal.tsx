@@ -6,7 +6,7 @@ import { BottomSheet } from "../../common/components/BottomSheet";
 import { Button } from "../../common/components/Button";
 import { BASIC_BUTTON } from "../../common/lib/basicButton";
 import { Icon } from "../../common/components/Icon";
-import { ButtonVariant } from "../../common/enums/button";
+import { ButtonKind } from "../../common/enums/button";
 import { IconName } from "../../common/enums/icon";
 import { colors } from "../../common/lib/theme";
 import { EmergencyLabel } from "../enums/emergency";
@@ -48,9 +48,9 @@ export function Confirm112Modal({ visible, isSharing, address, awayText, onCance
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
-      <View style={styles.scrim}>
+      <View style={styles.backdrop}>
         <Pressable
-          style={styles.scrimTouch}
+          style={styles.backdropTouch}
           onPress={onCancel}
           accessibilityRole="button"
           accessibilityLabel={EmergencyLabel.CANCEL_112_LABEL}
@@ -69,9 +69,9 @@ export function Confirm112Modal({ visible, isSharing, address, awayText, onCance
             {isSharing ? SHARE_NOTICE : <></>}
             <View style={styles.actions}>
               <Button {...BASIC_BUTTON}
-                label={EmergencyLabel.DIAL_112} variant={ButtonVariant.DANGER} icon={IconName.PHONE} onPress={onCall}
+                label={EmergencyLabel.DIAL_112} kind={ButtonKind.DANGER} icon={IconName.PHONE} onPress={onCall}
               />
-              <Button {...BASIC_BUTTON} label={EmergencyLabel.CANCEL} variant={ButtonVariant.TEXT} onPress={onCancel} />
+              <Button {...BASIC_BUTTON} label={EmergencyLabel.CANCEL} kind={ButtonKind.TEXT} onPress={onCancel} />
             </View>
           </BottomSheet>
           <View style={[styles.bottomInset, { height: insets.bottom }]} />

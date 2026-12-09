@@ -9,7 +9,7 @@ export const styles = StyleSheet.create({
     paddingBottom: getSpacing(6),
     gap: getSpacing(3),
   },
-  card: { backgroundColor: colors.bgElevated, borderRadius: radius.lg, padding: getSpacing(5), gap: getSpacing(2) },
+  card: { backgroundColor: colors.bgElevated, borderRadius: radius.large, padding: getSpacing(5), gap: getSpacing(2) },
   sectionTitle: { color: colors.text, fontSize: fontSize.label, ...font.bold },
   body: { color: colors.textDim, ...font.regular, fontSize: 14, lineHeight: 21 },
   itemRow: {

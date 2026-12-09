@@ -20,7 +20,7 @@ const CHIP_KINDS: ChipKind[] = [
   { type: MapMarkerType.SECURITY_LAMP, label: SafetyChipLabel.SECURITY_LAMP, scoredAs: [] },
 ];
 
-const LABEL_SEPARATOR: string = "·";
+const LABEL_JOIN_TEXT: string = "·";
 
 function getChip(kind: ChipKind, markers: RouteMarker[], unscoredItems: SafetyItemName[]): SafetySpotChip {
   const count: number = markers.filter((marker: RouteMarker): boolean => marker.type === kind.type).length;
@@ -36,7 +36,7 @@ function getUnknownNotice(unknownLabels: string[]): string {
   if (unknownLabels.length === 0) {
     return "";
   }
-  const unknownText: string = unknownLabels.join(LABEL_SEPARATOR);
+  const unknownText: string = unknownLabels.join(LABEL_JOIN_TEXT);
   return getUnknownSpotNotice(unknownText);
 }
 

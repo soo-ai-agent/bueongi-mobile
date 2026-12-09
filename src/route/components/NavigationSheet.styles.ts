@@ -3,8 +3,8 @@ import { colors, font, fontSize, PRESSED_OPACITY, radius, getSpacing } from "../
 
 const sheet = {
   backgroundColor: colors.sheet,
-  borderTopLeftRadius: radius.xl,
-  borderTopRightRadius: radius.xl,
+  borderTopLeftRadius: radius.extraLarge,
+  borderTopRightRadius: radius.extraLarge,
   paddingHorizontal: getSpacing(5),
   paddingTop: getSpacing(5),
   paddingBottom: getSpacing(6),
@@ -15,7 +15,7 @@ const sheet = {
   shadowOffset: { width: 0, height: -12 },
   elevation: 16,
 };
-const button: ViewStyle = { height: 56, borderRadius: radius.md, alignItems: "center", justifyContent: "center" };
+const button: ViewStyle = { height: 56, borderRadius: radius.medium, alignItems: "center", justifyContent: "center" };
 const buttonText: TextStyle = { color: colors.text, fontSize: fontSize.button, ...font.semibold };
 const noticeText: TextStyle = {
   flex: 1,
@@ -35,8 +35,8 @@ export const styles = StyleSheet.create({
   noticeTextDim: { ...noticeText, color: colors.textDim },
   sharedDot: { ...dot, backgroundColor: colors.successSoft },
   warningDot: { ...dot, backgroundColor: colors.amberLight },
-  tonalButton: { ...button, backgroundColor: colors.panel },
-  tonalText: buttonText,
+  softButton: { ...button, backgroundColor: colors.panel },
+  softText: buttonText,
   outlineButton: { ...button, borderWidth: 1.5, borderColor: colors.outline },
   outlineText: buttonText,
   dangerButton: { ...button, borderWidth: 1.5, borderColor: colors.dangerBorder },

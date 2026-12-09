@@ -7,8 +7,8 @@ import { pickDirectionDegrees } from "../lib/direction";
 function keepInitialDirection(): void {}
 
 function getHeadingDegrees(heading: Location.LocationHeadingObject): number {
-  const isTrueNorthCalibrated: boolean = heading.trueHeading >= 0;
-  if (isTrueNorthCalibrated) {
+  const hasTrueNorth: boolean = heading.trueHeading >= 0;
+  if (hasTrueNorth) {
     return heading.trueHeading;
   }
   return heading.magHeading;
@@ -24,28 +24,28 @@ export function useDeviceDirection(): number {
 
   const focusEffect: EffectCallback = useCallback(() => {
     let isScreenVisible: boolean = true;
-    let removeSubscription: () => void = (): void => {};
+    let removeWatch: () => void = (): void => {};
 
     const saveDirection = (heading: Location.LocationHeadingObject): void => {
       const headingDegrees: number = getHeadingDegrees(heading);
       setDirectionDegrees((previous: number): number => pickDirectionDegrees(previous, headingDegrees));
     };
 
-    const keepSubscriptionWhileVisible = (created: Location.LocationSubscription): void => {
+    const keepWatchWhileVisible = (created: Location.LocationSubscription): void => {
       if (isScreenVisible) {
-        removeSubscription = (): void => created.remove();
+        removeWatch = (): void => created.remove();
       } else {
         created.remove();
       }
     };
 
     void Location.watchHeadingAsync(saveDirection)
-      .then(keepSubscriptionWhileVisible)
+      .then(keepWatchWhileVisible)
       .catch(keepInitialDirection);
 
     return () => {
       isScreenVisible = false;
-      removeSubscription();
+      removeWatch();
     };
   }, []);
   useFocusEffect(focusEffect);

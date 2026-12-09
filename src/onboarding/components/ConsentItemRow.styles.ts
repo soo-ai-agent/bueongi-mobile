@@ -24,7 +24,7 @@ export const styles = StyleSheet.create({
   label: { color: colors.text, ...font.regular, fontSize: fontSize.body, lineHeight: 22 },
   tagRequired: { color: colors.primary, ...font.bold },
   tagOptional: { color: colors.textDim, ...font.bold },
-  sub: { color: colors.textDim, ...font.regular, fontSize: fontSize.small, lineHeight: 20 },
+  subtitle: { color: colors.textDim, ...font.regular, fontSize: fontSize.small, lineHeight: 20 },
   view: { height: TOUCH_TARGET, paddingHorizontal: 6, justifyContent: "center" },
   viewText: { color: colors.textDim, ...font.regular, fontSize: fontSize.note, textDecorationLine: "underline" },
 });

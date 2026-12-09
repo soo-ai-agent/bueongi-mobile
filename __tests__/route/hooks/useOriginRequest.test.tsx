@@ -2,7 +2,7 @@ import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { getFreshLocation } from "../../../src/common/lib/locationMeasure";
 import { LocationResultMessages } from "../../../src/common/enums/messages";
 import { OriginSource } from "../../../src/common/enums/route";
-import type { CarriedOrigin, LatLng } from "../../../src/common/types/types";
+import type { GivenOrigin, LatLng } from "../../../src/common/types/types";
 import { OriginStatus } from "../../../src/route/enums/origin";
 import { useOriginRequest } from "../../../src/route/hooks/useOriginRequest";
 import type { OriginRequest } from "../../../src/route/hooks/useOriginRequest";
@@ -10,16 +10,16 @@ import type { OriginRequest } from "../../../src/route/hooks/useOriginRequest";
 jest.mock("../../../src/common/lib/locationMeasure");
 
 const GPS_ORIGIN: LatLng = { lat: 37.5, lng: 127.03 };
-const NO_ORIGIN: CarriedOrigin = { source: OriginSource.NONE };
-const CHOSEN_ORIGIN: CarriedOrigin = {
-  source: OriginSource.CHOSEN, position: { lat: 37.6, lng: 127.1 }, name: "서울역"
+const NO_ORIGIN: GivenOrigin = { source: OriginSource.NONE };
+const PICKED_ORIGIN: GivenOrigin = {
+  source: OriginSource.PICKED, position: { lat: 37.6, lng: 127.1 }, name: "서울역"
 };
 
 let originRequest: OriginRequest;
 let tree: ReactTestRenderer | undefined;
 
-function Host({ carriedOrigin }: { carriedOrigin: CarriedOrigin }): null {
-  originRequest = useOriginRequest(carriedOrigin);
+function Host({ givenOrigin }: { givenOrigin: GivenOrigin }): null {
+  originRequest = useOriginRequest(givenOrigin);
   return null;
 }
 
@@ -36,7 +36,7 @@ describe("경로 비교 출발지", () => {
     jest.mocked(getFreshLocation).mockResolvedValue(GPS_ORIGIN);
 
     await act(async () => {
-      tree = create(<Host carriedOrigin={NO_ORIGIN} />);
+      tree = create(<Host givenOrigin={NO_ORIGIN} />);
     });
 
     expect(originRequest.originState).toEqual({
@@ -52,22 +52,22 @@ describe("경로 비교 출발지", () => {
       }),
     );
     act(() => {
-      tree = create(<Host carriedOrigin={NO_ORIGIN} />);
+      tree = create(<Host givenOrigin={NO_ORIGIN} />);
     });
     act(() => {
-      tree?.update(<Host carriedOrigin={CHOSEN_ORIGIN} />);
+      tree?.update(<Host givenOrigin={PICKED_ORIGIN} />);
     });
 
     await act(async () => {
       resolveGps(GPS_ORIGIN);
     });
 
-    expect(originRequest.originState).toEqual({ status: OriginStatus.READY, origin: CHOSEN_ORIGIN });
+    expect(originRequest.originState).toEqual({ status: OriginStatus.READY, origin: PICKED_ORIGIN });
   });
 
   it("넘겨받은 출발지가 있으면 GPS 를 다시 묻지 않는다", async () => {
     await act(async () => {
-      tree = create(<Host carriedOrigin={CHOSEN_ORIGIN} />);
+      tree = create(<Host givenOrigin={PICKED_ORIGIN} />);
     });
 
     expect(getFreshLocation).not.toHaveBeenCalled();
@@ -77,7 +77,7 @@ describe("경로 비교 출발지", () => {
     jest.mocked(getFreshLocation).mockReturnValue(new Promise<LatLng>((): void => {}));
 
     act(() => {
-      tree = create(<Host carriedOrigin={NO_ORIGIN} />);
+      tree = create(<Host givenOrigin={NO_ORIGIN} />);
     });
 
     expect(originRequest.originState).toEqual({ status: OriginStatus.LOCATING });
@@ -87,7 +87,7 @@ describe("경로 비교 출발지", () => {
     jest.mocked(getFreshLocation).mockRejectedValue(new Error("gps off"));
 
     await act(async () => {
-      tree = create(<Host carriedOrigin={NO_ORIGIN} />);
+      tree = create(<Host givenOrigin={NO_ORIGIN} />);
     });
 
     expect(originRequest.originState).toEqual({

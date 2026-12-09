@@ -5,7 +5,7 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { ScreenHeader } from "../../common/components/layout/ScreenHeader";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { AppLegalLabel, PERMISSION_NOTICE_TEXT, SOURCE_NOTICE_TEXT } from "../enums/appLegal";
-import { OSS_LICENSES } from "../lib/ossLicenses";
+import { OPEN_SOURCE_LICENSES } from "../lib/openSourceLicenses";
 import { styles } from "./AppLegalScreen.styles";
 
 type Props = NativeStackScreenProps<RootStackParamList, "AppLegal">;
@@ -14,7 +14,7 @@ export function AppLegalScreen({ navigation }: Props): ReactElement {
   const goBack = (): void => navigation.goBack();
 
   const licenseRows: ReactElement[] = [];
-  for (const row of OSS_LICENSES) {
+  for (const row of OPEN_SOURCE_LICENSES) {
     licenseRows.push(
       <View key={row.name} style={styles.itemRow}>
         <Text style={styles.itemName}>{row.name} {row.version}</Text>

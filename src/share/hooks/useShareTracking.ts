@@ -13,27 +13,27 @@ export function useShareTracking(isShareActive: boolean): void {
       return;
     }
 
-    let lastTransition: Promise<void> = Promise.resolve();
-    const startAfterLastTransition = (): void => {
-      lastTransition = lastTransition.then(async (): Promise<void> => {
+    let lastChange: Promise<void> = Promise.resolve();
+    const startAfterLastChange = (): void => {
+      lastChange = lastChange.then(async (): Promise<void> => {
         await startBackgroundShare();
       });
     };
-    const stopAfterLastTransition = (): void => {
-      lastTransition = lastTransition.then(stopBackgroundShare);
+    const stopAfterLastChange = (): void => {
+      lastChange = lastChange.then(stopBackgroundShare);
     };
     const setBackgroundTracking = (state: AppStateStatus): void => {
       if (state === "background") {
-        startAfterLastTransition();
+        startAfterLastChange();
       } else if (state === "active") {
-        stopAfterLastTransition();
+        stopAfterLastChange();
       }
     };
 
-    const subscription: NativeEventSubscription = AppState.addEventListener("change", setBackgroundTracking);
+    const listener: NativeEventSubscription = AppState.addEventListener("change", setBackgroundTracking);
     return () => {
-      subscription.remove();
-      stopAfterLastTransition();
+      listener.remove();
+      stopAfterLastChange();
     };
   }, [isShareActive]);
 }

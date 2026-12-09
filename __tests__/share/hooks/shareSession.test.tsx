@@ -5,13 +5,15 @@ import { RouteType } from "../../../src/common/enums/route";
 import type { ActiveShareLoad, CreateShareResponse, ShareRoute } from "../../../src/share/types/share";
 import { ActiveShareStatus, ShareStatus } from "../../../src/share/enums/share";
 import { END_SHARE_RETRY_MS } from "../../../src/share/services/shareEnd";
-import { SHARE_ROUTE_RETRY_MS } from "../../../src/share/services/shareRouteRegistration";
-import { useShareDisclosure, type BackgroundShareDisclosure } from "../../../src/share/hooks/useShareDisclosure";
+import { SHARE_ROUTE_RETRY_MS } from "../../../src/share/services/shareRouteSend";
+import {
+  useBackgroundShareNotice, type BackgroundShareNotice
+} from "../../../src/share/hooks/useBackgroundShareNotice";
 import { useShareTracking } from "../../../src/share/hooks/useShareTracking";
 import { useGuardianWatching } from "../../../src/share/hooks/useGuardianWatching";
 import { useShareLink, type ShareLink } from "../../../src/share/hooks/useShareLink";
 import { useShareSending } from "../../../src/share/hooks/useShareSending";
-import { useRouteRegistration } from "../../../src/share/hooks/useRouteRegistration";
+import { useShareRouteSend } from "../../../src/share/hooks/useShareRouteSend";
 import type { ShareLocationLoopOptions } from "../../../src/share/services/shareLocationLoop";
 
 const HOUR_MS: number = 60 * 60 * 1000;
@@ -26,7 +28,7 @@ let mockEndFailures: Error[] = [];
 let mockEndedTokens: string[] = [];
 let mockWatchedTokens: string[] = [];
 let mockLoopOptions: ShareLocationLoopOptions | undefined;
-let mockDisclosureAsked: number = 0;
+let mockNoticeAsked: number = 0;
 let mockSavedRoutes: { token: string; route: ShareRoute }[] = [];
 let mockWatchingAnswers: (() => Promise<boolean>)[] = [];
 
@@ -84,9 +86,9 @@ jest.mock("../../../src/share/api/backgroundShareLocation", () => ({
   startBackgroundShare: () => Promise.resolve(true),
   stopBackgroundShare: () => Promise.resolve(),
 }));
-jest.mock("../../../src/share/services/backgroundShareDisclosure", () => ({
+jest.mock("../../../src/share/services/backgroundShareNotice", () => ({
   isBackgroundShareGranted: () => {
-    mockDisclosureAsked += 1;
+    mockNoticeAsked += 1;
     return Promise.resolve(false);
   },
 }));
@@ -114,16 +116,16 @@ const SAFE_ROUTE: ShareRoute = shareRoute(RouteType.SAFE);
 
 function Host({ route }: { route: ShareRoute }): null {
   const {
-    link, isShareActive, shareUrl, startAgainAfterExpiry, stopAfterRejection, endShare
+    link, isShareActive, shareUrl, startAgainWhenExpired, stopAfterRejection, endShare
   }: ShareLink = useShareLink(20);
   const shareStatus: ShareStatus = useShareSending(
     link, { lat: 37.5, lng: 127.03 }, { remainingMeters: 500, remainingSeconds: 400 },
-    (dead: CreateShareResponse): void => void startAgainAfterExpiry(dead), stopAfterRejection,
+    (dead: CreateShareResponse): void => void startAgainWhenExpired(dead), stopAfterRejection,
   );
   const isGuardianWatching: boolean = useGuardianWatching(link);
-  const { askBackgroundSharing }: BackgroundShareDisclosure = useShareDisclosure();
+  const { askBackgroundSharing }: BackgroundShareNotice = useBackgroundShareNotice();
   useShareTracking(isShareActive);
-  useRouteRegistration(link, route);
+  useShareRouteSend(link, route);
   session = {
     shareUrl, shareStatus, isGuardianWatching, askBackgroundSharing, endShareSession: endShare
   };
@@ -180,7 +182,7 @@ beforeEach(() => {
   mockEndFailures = [];
   mockEndedTokens = [];
   mockWatchedTokens = [];
-  mockDisclosureAsked = 0;
+  mockNoticeAsked = 0;
   mockSavedRoutes = [];
   mockWatchingAnswers = [];
 });
@@ -219,7 +221,7 @@ describe("화면 꺼짐 뒤 전송 고지", () => {
   it("공유 세션이 생겼다고 바로 묻지 않는다 — 사용자가 링크를 보낸 뒤에 묻는다", async () => {
     await startSharing();
 
-    expect(mockDisclosureAsked).toBe(0);
+    expect(mockNoticeAsked).toBe(0);
   });
 
   it("링크를 보내면 한 번 묻고, 다시 보내도 되묻지 않는다", async () => {
@@ -230,7 +232,7 @@ describe("화면 꺼짐 뒤 전송 고지", () => {
       await session.askBackgroundSharing();
     });
 
-    expect(mockDisclosureAsked).toBe(1);
+    expect(mockNoticeAsked).toBe(1);
   });
 });
 

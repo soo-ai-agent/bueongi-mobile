@@ -42,7 +42,7 @@ export function useLocationPermission(onDone: () => void): LocationPermission {
     };
     void reloadStatus();
 
-    const subscription: NativeEventSubscription = AppState.addEventListener("change", (appState: AppStateStatus) => {
+    const listener: NativeEventSubscription = AppState.addEventListener("change", (appState: AppStateStatus) => {
       if (appState === "active") {
         void reloadStatus();
       }
@@ -50,7 +50,7 @@ export function useLocationPermission(onDone: () => void): LocationPermission {
 
     return () => {
       isMountedRef.current = false;
-      subscription.remove();
+      listener.remove();
     };
   }, [onDone]);
 

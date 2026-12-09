@@ -1,17 +1,17 @@
 import { MapMarkerType } from "../../common/enums/map";
 import { SafetyItemName } from "../../common/enums/route";
 import type { RouteMarker } from "../../common/types/types";
-import { getNoDataNote, SafetyFacilityLabel } from "../enums/safetyFacility";
+import { getNoDataNote, SafetySpotLabel } from "../enums/safetySpot";
 import type { SafetySpotCount } from "../types/safetySpot";
 
 const COUNTED_SPOTS: { type: MapMarkerType; label: string }[] = [
-  { type: MapMarkerType.CCTV, label: SafetyFacilityLabel.CCTV },
-  { type: MapMarkerType.BELL, label: SafetyFacilityLabel.BELL },
-  { type: MapMarkerType.STORE, label: SafetyFacilityLabel.STORE },
-  { type: MapMarkerType.POLICE, label: SafetyFacilityLabel.POLICE },
-  { type: MapMarkerType.SAFEHOUSE, label: SafetyFacilityLabel.SAFEHOUSE },
-  { type: MapMarkerType.LAMP, label: SafetyFacilityLabel.LAMP },
-  { type: MapMarkerType.SECURITY_LAMP, label: SafetyFacilityLabel.SECURITY_LAMP },
+  { type: MapMarkerType.CCTV, label: SafetySpotLabel.CCTV },
+  { type: MapMarkerType.BELL, label: SafetySpotLabel.BELL },
+  { type: MapMarkerType.STORE, label: SafetySpotLabel.STORE },
+  { type: MapMarkerType.POLICE, label: SafetySpotLabel.POLICE },
+  { type: MapMarkerType.SAFEHOUSE, label: SafetySpotLabel.SAFEHOUSE },
+  { type: MapMarkerType.LAMP, label: SafetySpotLabel.LAMP },
+  { type: MapMarkerType.SECURITY_LAMP, label: SafetySpotLabel.SECURITY_LAMP },
 ];
 
 const UNSCORED_TYPES: Record<SafetyItemName, MapMarkerType[]> = {

@@ -2,9 +2,9 @@ import { StyleSheet } from "react-native";
 import { colors, font, fontSize, radius, getSpacing } from "../lib/theme";
 
 export const styles = StyleSheet.create({
-  scrim: {
+  backdrop: {
     flex: 1,
-    backgroundColor: colors.scrim,
+    backgroundColor: colors.backdrop,
     alignItems: "center",
     justifyContent: "center",
     padding: getSpacing(5),
@@ -13,7 +13,7 @@ export const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 360,
     backgroundColor: colors.sheet,
-    borderRadius: radius.xl,
+    borderRadius: radius.extraLarge,
     padding: getSpacing(6),
     gap: getSpacing(5),
     shadowColor: colors.shadow,

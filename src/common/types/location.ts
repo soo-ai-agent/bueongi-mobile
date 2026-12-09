@@ -6,7 +6,7 @@ export interface LocationInfo {
 }
 
 export interface LocationHandler {
-  onFix: (location: LatLng, info: LocationInfo) => void;
+  onLocation: (location: LatLng, info: LocationInfo) => void;
   onError: (error: Error) => void;
 }
 

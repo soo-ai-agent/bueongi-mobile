@@ -1,11 +1,11 @@
 import type { RouteOption } from "../../common/types/types";
 import type { RouteNameLabel, RouteSheetStatus } from "../enums/routeComparison";
-import type { RouteSearchBasis } from "../enums/routeSearch";
+import type { RouteSearchWay } from "../enums/routeSearch";
 import type { SafetySpotCount } from "./safetySpot";
 
 export interface RouteSearchRequest {
-  basis: RouteSearchBasis;
-  attempt: number;
+  way: RouteSearchWay;
+  tryCount: number;
 }
 
 export type RouteSheet =

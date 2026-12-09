@@ -1,18 +1,18 @@
 import { OriginSource } from "../../common/enums/route";
-import type { CarriedOrigin, RouteOrigin } from "../../common/types/types";
+import type { GivenOrigin, RouteOrigin } from "../../common/types/types";
 import { OriginLabel, OriginStatus } from "../enums/origin";
 import type { OriginState } from "../types/origin";
 
-export function pickOriginState(carriedOrigin: CarriedOrigin, gpsState: OriginState): OriginState {
-  switch (carriedOrigin.source) {
+export function pickOriginState(givenOrigin: GivenOrigin, gpsState: OriginState): OriginState {
+  switch (givenOrigin.source) {
     case OriginSource.NONE:
       return gpsState;
     case OriginSource.GPS:
-    case OriginSource.CHOSEN:
-      return { status: OriginStatus.READY, origin: carriedOrigin };
+    case OriginSource.PICKED:
+      return { status: OriginStatus.READY, origin: givenOrigin };
     default: {
-      const unhandled: never = carriedOrigin;
-      return unhandled;
+      const missed: never = givenOrigin;
+      return missed;
     }
   }
 }
@@ -21,11 +21,11 @@ export function getOriginName(origin: RouteOrigin): string {
   switch (origin.source) {
     case OriginSource.GPS:
       return OriginLabel.GPS;
-    case OriginSource.CHOSEN:
+    case OriginSource.PICKED:
       return origin.name;
     default: {
-      const unhandled: never = origin;
-      return unhandled;
+      const missed: never = origin;
+      return missed;
     }
   }
 }
@@ -38,13 +38,13 @@ export function getOriginLabel(originState: OriginState): string {
     case OriginStatus.FAILED:
       return OriginLabel.NOT_READY;
     default: {
-      const unhandled: never = originState;
-      return unhandled;
+      const missed: never = originState;
+      return missed;
     }
   }
 }
 
-export function makeCarriedOrigin(originState: OriginState): CarriedOrigin {
+export function makeGivenOrigin(originState: OriginState): GivenOrigin {
   switch (originState.status) {
     case OriginStatus.READY:
       return originState.origin;
@@ -52,8 +52,8 @@ export function makeCarriedOrigin(originState: OriginState): CarriedOrigin {
     case OriginStatus.FAILED:
       return { source: OriginSource.NONE };
     default: {
-      const unhandled: never = originState;
-      return unhandled;
+      const missed: never = originState;
+      return missed;
     }
   }
 }

@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import { Text, View, type TextStyle, type ViewStyle } from "react-native";
 import { Icon } from "../../common/components/Icon";
 import { colors } from "../../common/lib/theme";
-import { SafetyFacilityLabel } from "../enums/safetyFacility";
+import { SafetySpotLabel } from "../enums/safetySpot";
 import type { SafetySpotCount } from "../types/safetySpot";
 import { SPOT_ICON_SIZE, SPOT_LOOKS, styles, type SpotLook } from "./SafetySpotBadge.styles";
 
@@ -24,7 +24,7 @@ function getCountText(hasData: boolean, count: number): number | string {
   if (hasData) {
     return count;
   }
-  return SafetyFacilityLabel.NO_DATA;
+  return SafetySpotLabel.NO_DATA;
 }
 
 export function SafetySpotBadge({ type, hasData, count }: SafetySpotCount): ReactElement {

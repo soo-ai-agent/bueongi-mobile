@@ -3,7 +3,7 @@ import {
   getTrackingPermissionsAsync, PermissionStatus, requestTrackingPermissionsAsync
 } from "expo-tracking-transparency";
 import type { PermissionResponse } from "expo-tracking-transparency";
-import { setAdPersonalization } from "../../common/lib/ads/adRequest";
+import { setPersonalAds } from "../../common/lib/ads/adRequest";
 import { hasAgreedToAds } from "../api/consentStorage";
 
 /**
@@ -36,7 +36,7 @@ async function isTrackingAllowed(): Promise<boolean> {
   }
 }
 
-async function canPersonalizeAds(): Promise<boolean> {
+async function canUsePersonalAds(): Promise<boolean> {
   const hasAgreed: boolean = await hasAgreedToAds();
   if (!hasAgreed) {
     return false;
@@ -46,9 +46,9 @@ async function canPersonalizeAds(): Promise<boolean> {
   return isAllowed;
 }
 
-export async function checkAdPersonalization(): Promise<void> {
-  const canPersonalize: boolean = await canPersonalizeAds();
-  setAdPersonalization(canPersonalize);
+export async function checkPersonalAds(): Promise<void> {
+  const canUse: boolean = await canUsePersonalAds();
+  setPersonalAds(canUse);
 }
 
 export async function askAdTracking(): Promise<void> {
@@ -58,5 +58,5 @@ export async function askAdTracking(): Promise<void> {
     return;
   }
 
-  await checkAdPersonalization();
+  await checkPersonalAds();
 }

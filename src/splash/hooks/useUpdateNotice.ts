@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { notify } from "../../common/lib/notify";
-import { AppUpdateRequirement } from "../enums/appInfo";
+import { AppUpdateNeed } from "../enums/appInfo";
 import { UpdateMessages } from "../enums/startup";
 import { openStore, askUpdate } from "../services/openStore";
 
@@ -10,17 +10,17 @@ function askRecommendedUpdate(): Promise<boolean> {
     body: UpdateMessages.RECOMMEND_BODY,
     confirmText: UpdateMessages.RECOMMEND_CONFIRM,
     cancelText: UpdateMessages.RECOMMEND_LATER,
-    isDestructive: false,
+    isDanger: false,
   });
 }
 
 /**
  * 업데이트가 필요하면 한 번 알립니다.
  *
- * @param updateRequirement 업데이트 필요 정도
+ * @param updateNeed 업데이트 필요 정도
  * @returns 업데이트가 필요 없거나 알림에 답했으면 true
  */
-export function useUpdateNotice(updateRequirement: AppUpdateRequirement): boolean {
+export function useUpdateNotice(updateNeed: AppUpdateNeed): boolean {
   const [isAnswered, setIsAnswered] = useState<boolean>(false);
   const hasAsked: RefObject<boolean> = useRef<boolean>(false);
 
@@ -28,14 +28,14 @@ export function useUpdateNotice(updateRequirement: AppUpdateRequirement): boolea
     if (hasAsked.current) {
       return;
     }
-    switch (updateRequirement) {
-      case AppUpdateRequirement.NONE:
+    switch (updateNeed) {
+      case AppUpdateNeed.NONE:
         return;
-      case AppUpdateRequirement.FORCE:
+      case AppUpdateNeed.FORCE:
         hasAsked.current = true;
         void askUpdate();
         return;
-      case AppUpdateRequirement.RECOMMEND:
+      case AppUpdateNeed.RECOMMEND:
         hasAsked.current = true;
         void askRecommendedUpdate().then((isConfirmed: boolean) => {
           if (isConfirmed) {
@@ -45,11 +45,11 @@ export function useUpdateNotice(updateRequirement: AppUpdateRequirement): boolea
         });
         return;
       default: {
-        const unhandled: never = updateRequirement;
-        return unhandled;
+        const missed: never = updateNeed;
+        return missed;
       }
     }
-  }, [updateRequirement]);
+  }, [updateNeed]);
 
-  return updateRequirement === AppUpdateRequirement.NONE || isAnswered;
+  return updateNeed === AppUpdateNeed.NONE || isAnswered;
 }

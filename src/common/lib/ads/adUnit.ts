@@ -1,6 +1,6 @@
-export function pickAdUnitId(configuredId: string, testId: string): string {
+export function pickAdUnitId(realId: string, testId: string): string {
   if (__DEV__) {
     return testId;
   }
-  return configuredId.trim();
+  return realId.trim();
 }

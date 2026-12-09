@@ -40,8 +40,8 @@ export function useUserLocation(): UserLocation {
   const [userLocation, setUserLocation] = useState<UserLocation>(getLastUserLocation);
 
   const focusEffect: EffectCallback = useCallback(() => {
-    const unwatchLocation: () => void = watchLocation({
-      onFix: (location: LatLng, info: LocationInfo) => {
+    const stopWatch: () => void = watchLocation({
+      onLocation: (location: LatLng, info: LocationInfo) => {
         setUserLocation((previous: UserLocation) => makeLocated(previous, location, info));
       },
       onError: (error: Error) => {
@@ -50,15 +50,15 @@ export function useUserLocation(): UserLocation {
       },
     });
 
-    const subscription: NativeEventSubscription = AppState.addEventListener("change", (state: AppStateStatus) => {
+    const listener: NativeEventSubscription = AppState.addEventListener("change", (state: AppStateStatus) => {
       if (state === "active") {
         watchLocationAgain();
       }
     });
 
     return () => {
-      subscription.remove();
-      unwatchLocation();
+      listener.remove();
+      stopWatch();
     };
   }, []);
   useFocusEffect(focusEffect);

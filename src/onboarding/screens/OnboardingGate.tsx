@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import { AdTrackingStatus } from "../enums/adTracking";
 import { ConsentStatus } from "../enums/consent";
 import { OnboardingStatus } from "../enums/onboardingStatus";
-import { useAdPersonalization } from "../hooks/useAdPersonalization";
+import { usePersonalAds } from "../hooks/usePersonalAds";
 import { useAdTrackingStatus } from "../hooks/useAdTrackingStatus";
 import { useConsentStatus } from "../hooks/useConsentStatus";
 import { useOnboardingStatus, type OnboardingStatusState } from "../hooks/useOnboardingStatus";
@@ -12,27 +12,27 @@ import { OnboardingScreen } from "./OnboardingScreen";
 interface Props {
   isStartupDone: boolean;
   shouldAskLocation: boolean;
-  fallback: ReactElement;
+  loadingScreen: ReactElement;
   children: ReactElement;
 }
 
-export function OnboardingGate({ isStartupDone, shouldAskLocation, fallback, children }: Props): ReactElement {
+export function OnboardingGate({ isStartupDone, shouldAskLocation, loadingScreen, children }: Props): ReactElement {
   const { onboardingStatus, endOnboarding }: OnboardingStatusState = useOnboardingStatus();
   const consentStatus: ConsentStatus = useConsentStatus();
   const adTrackingStatus: AdTrackingStatus = useAdTrackingStatus();
-  useAdPersonalization();
+  usePersonalAds();
   const isCheckingEntry: boolean =
     consentStatus === ConsentStatus.CHECKING || adTrackingStatus === AdTrackingStatus.CHECKING;
 
   if (!isStartupDone || isCheckingEntry) {
-    return fallback;
+    return loadingScreen;
   }
 
   switch (onboardingStatus) {
     case OnboardingStatus.CHECKING:
-      return fallback;
+      return loadingScreen;
     case OnboardingStatus.NOT_SEEN:
-      return <OnboardingScreen onComplete={endOnboarding} />;
+      return <OnboardingScreen onEnd={endOnboarding} />;
     case OnboardingStatus.SEEN:
       return (
         <EntryStack
@@ -44,8 +44,8 @@ export function OnboardingGate({ isStartupDone, shouldAskLocation, fallback, chi
         </EntryStack>
       );
     default: {
-      const unhandled: never = onboardingStatus;
-      return unhandled;
+      const missed: never = onboardingStatus;
+      return missed;
     }
   }
 }

@@ -58,8 +58,8 @@ export function getShareNotice(
       }
       return NOT_SHARED_NOTICE;
     default: {
-      const unhandled: never = shareStatus;
-      return unhandled;
+      const missed: never = shareStatus;
+      return missed;
     }
   }
 }

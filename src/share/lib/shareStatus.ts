@@ -15,8 +15,8 @@ export function getShareStatus(link: ShareLinkState, isSendingDelayed: boolean):
     case ShareLinkStatus.FAILED:
       return ShareStatus.FAILED;
     default: {
-      const unhandled: never = link;
-      return unhandled;
+      const missed: never = link;
+      return missed;
     }
   }
 }

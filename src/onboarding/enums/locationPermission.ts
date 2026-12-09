@@ -5,7 +5,7 @@ export enum LocationPermissionLabel {
   GUIDE_TEXT = "지금 있는 곳에서 안전한 길을 찾아요.",
   SHARE_TITLE = "보호자에게 위치 보여 주기",
   SHARE_TEXT = "휴대폰 화면이 꺼져 있어도 위치를 보내야 해서 ",
-  SHARE_EMPHASIS = "항상 허용",
+  SHARE_STRONG_TEXT = "항상 허용",
   SHARE_TEXT_AFTER = "을 골라 주세요.",
   FOOTNOTE = "위치는 길안내와 공유 중에만 써요. 귀가 완료를 누르면 공유가 바로 끝나요.",
   ALLOW = "위치 권한 허용하기",
