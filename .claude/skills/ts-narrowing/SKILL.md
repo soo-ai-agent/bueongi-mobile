@@ -75,13 +75,13 @@ function isLatLng(value: unknown): value is LatLng {
   타입으로 허용된다.
 
 ```ts
-export type AppInfoResult =
-  | { status: AppInfoStatus.SUCCESS; serverVersion: string; ipCountryCode: string }
-  | { status: AppInfoStatus.LOADING }
-  | { status: AppInfoStatus.FAILED };
+export type AppInformationResult =
+  | { status: AppInformationStatus.SUCCESS; serverVersion: string; ipCountryCode: string }
+  | { status: AppInformationStatus.LOADING }
+  | { status: AppInformationStatus.FAILED };
 
-if (appInfo.status === AppInfoStatus.SUCCESS) {
-  appInfo.ipCountryCode;
+if (appInformation.status === AppInformationStatus.SUCCESS) {
+  appInformation.ipCountryCode;
 }
 ```
 
@@ -93,13 +93,13 @@ if (appInfo.status === AppInfoStatus.SUCCESS) {
   난다.
 
 ```ts
-function messageOf(status: AppInfoStatus): string {
+function messageOf(status: AppInformationStatus): string {
   switch (status) {
-    case AppInfoStatus.LOADING:
+    case AppInformationStatus.LOADING:
       return "서버에 연결하고 있어요";
-    case AppInfoStatus.FAILED:
+    case AppInformationStatus.FAILED:
       return "서버에 연결할 수 없어요";
-    case AppInfoStatus.SUCCESS:
+    case AppInformationStatus.SUCCESS:
       return "";
     default: {
       const missed: never = status;

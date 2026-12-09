@@ -43,7 +43,7 @@ try {
   await saveGuardian(guardian);
 } catch (error: unknown) {
   if (error instanceof ApiError) {
-    notify.info(error.message);
+    notify.information(error.message);
   }
 }
 ```
@@ -135,7 +135,7 @@ type ColorName = keyof typeof colors;
   (`items.map((item) => ...)`).
 
 ```ts
-const SPLASH_MINIMUM_MS: number = 3_000;
+const SPLASH_MINIMUM_MILLISECONDS: number = 3_000;
 const isReady: boolean = isAppInfoLoaded && isUpdateCleared;
 const { steps, path }: RouteOption = routeOption;
 const [places, setPlaces] = useState<SavedPlace[]>([]);

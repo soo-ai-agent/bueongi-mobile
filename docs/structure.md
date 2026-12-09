@@ -10,7 +10,7 @@
 - `App.tsx`: `Providers` 안에 `StartupFlow`를 띄웁니다. 그 밖의 코드는 두지 않습니다.
 - `src/app`: 어떤 도메인에도 속하지 않는 앱 조립 파일을 둡니다.
   - `Providers.tsx`: 앱 전체를 감싸는 provider(React Query, 안전 영역, 내비게이션)와 상태 표시줄입니다.
-  - `providerConfig.ts`: provider에 넘기는 `queryClient`와 `navigationTheme`입니다.
+  - `providerConfiguration.ts`: provider에 넘기는 `queryClient`와 `navigationTheme`입니다.
   - `StartupFlow.tsx`: `OnboardingGate` 안에 `Router`를 넣고, 기다리는 동안 보일 `SplashScreen`을 넘깁니다. 시작
     준비가 끝났는지만 갖고, 도메인의 훅은 부르지 않습니다.
   - `Router.tsx`: 본 화면의 네이티브 스택(`<Stack.Screen>`)을 등록합니다. 훅도 props도 없습니다.
