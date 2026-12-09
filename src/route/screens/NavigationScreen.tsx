@@ -17,8 +17,8 @@ import { ButtonKind } from "../../common/enums/button";
 import { IconName } from "../../common/enums/icon";
 import { OriginSource } from "../../common/enums/route";
 import { colors, getSpacing, PRESSED_OPACITY } from "../../common/lib/theme";
-import type { LocationInfo } from "../../common/types/location";
-import type { WalkResult, RootStackParamList, PickedRouteParams } from "../../common/types/navigationTypes";
+import type { LocationInformation } from "../../common/types/location";
+import type { WalkResult, RootStackParameterList, PickedRouteParameters } from "../../common/types/navigationTypes";
 import type { LatLng } from "../../common/types/types";
 import { ShareSheet } from "../../share/components/ShareSheet";
 import { useBackgroundShareNotice } from "../../share/hooks/useBackgroundShareNotice";
@@ -42,7 +42,7 @@ import { useCall112 } from "../hooks/useCall112";
 import { useKeepScreenAwake } from "../hooks/useKeepScreenAwake";
 import { useConfirmOpen } from "../hooks/useConfirmOpen";
 import type { ConfirmOpen } from "../hooks/useConfirmOpen";
-import { usePassedMsWhile } from "../hooks/usePassedMsWhile";
+import { usePassedMillisecondsWhile } from "../hooks/usePassedMillisecondsWhile";
 import { useEndOnce } from "../hooks/useEndOnce";
 import { useEarlyAdLoad } from "../hooks/useEarlyAdLoad";
 import type { EndOnce } from "../hooks/useEndOnce";
@@ -78,7 +78,7 @@ import {
 } from "../enums/navigation";
 import { BANNER_STYLES, styles } from "./NavigationScreen.styles";
 
-type Props = NativeStackScreenProps<RootStackParamList, "Navigation">;
+type Props = NativeStackScreenProps<RootStackParameterList, "Navigation">;
 
 const BANNER_ICON_SIZE: number = 22;
 const MARKER_CARD_GAP: number = 10;
@@ -91,7 +91,7 @@ function getOnArrive(isNear: boolean, arrive: () => void, openFarArrivalConfirm:
 }
 
 export function NavigationScreen({ navigation, route }: Props): ReactElement {
-  const { route: initialRoute, origin, destination }: PickedRouteParams = route.params;
+  const { route: initialRoute, origin, destination }: PickedRouteParameters = route.params;
   const insets: EdgeInsets = useSafeAreaInsets();
   const { sheetHeight, saveSheetHeight }: SheetInset = useSheetInset();
   const { sheetHeight: statusHeight, saveSheetHeight: measureStatus }: SheetInset = useSheetInset();
@@ -102,7 +102,7 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
 
   const {
     routeOption, routeOrigin, pathProgressIndex, walkedBeforeMeters, hasRerouteFailed, firstRouteMinutes,
-    countdownMinutes, startedAtMs, isRerouting, moveToNewRoute, startReroute, stopReroute, failReroute,
+    countdownMinutes, startedAtMilliseconds, isRerouting, moveToNewRoute, startReroute, stopReroute, failReroute,
     clearRerouteFailure, moveProgress
   }: NavigationRoute = useNavigationRoute(initialRoute, origin);
   const { rerouteIfOffRoute, stopRerouteRequest }: OffRouteReroute = useOffRouteReroute({
@@ -117,8 +117,8 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
   const { isNear, countLocation }: NearDestination = useNearDestination(destination);
   const { livePosition, gpsRangeMeters }: NavigationGps = useNavigationGps({
     initialPosition: origin,
-    onGpsLocation: (current: LatLng, info: LocationInfo) => {
-      rerouteIfOffRoute(current, info, pathProgressIndex);
+    onGpsLocation: (current: LatLng, information: LocationInformation) => {
+      rerouteIfOffRoute(current, information, pathProgressIndex);
       moveProgress(current);
       countLocation(current);
     },
@@ -169,7 +169,7 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
   const nearQuestionClosed: ConfirmOpen = useConfirmOpen();
   const showArrived = (): void => {
     const now: number = Date.now();
-    const walkResult: WalkResult = getWalkResult(startedAtMs, now, walkedMeters, passedSafetySpotCount);
+    const walkResult: WalkResult = getWalkResult(startedAtMilliseconds, now, walkedMeters, passedSafetySpotCount);
     navigation.replace("Arrived", walkResult);
   };
   const arrive: () => void = useArrive(endOnce, showArrived);
@@ -183,8 +183,8 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
   const mode: NavigationMode = getNavigationMode({ isNearQuestionOpen, isRerouting, gpsRangeMeters });
   const isGuiding: boolean = mode === NavigationMode.GUIDING;
   const isWeakGps: boolean = isGpsWeak(gpsRangeMeters);
-  const weakGpsMs: number = usePassedMsWhile(isWeakGps);
-  const weakGpsMinutes: number = getPassedMinutes(weakGpsMs);
+  const weakGpsMilliseconds: number = usePassedMillisecondsWhile(isWeakGps);
+  const weakGpsMinutes: number = getPassedMinutes(weakGpsMilliseconds);
   const watchingToastClosed: ConfirmOpen = useConfirmOpen();
   const isWatchingToastOpen: boolean =
     isGuardianWatching && !markerCard.isOpen && !watchingToastClosed.isOpen && isGuiding;

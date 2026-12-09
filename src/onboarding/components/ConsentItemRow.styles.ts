@@ -1,14 +1,14 @@
 import { StyleSheet, type TextStyle } from "react-native";
 import { colors, font, fontSize, getSpacing, TOUCH_TARGET } from "../../common/lib/theme";
 
-const ROW_MIN_HEIGHT: number = 56;
+const ROW_MINIMUM_HEIGHT: number = 56;
 
 export const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
     alignItems: "center",
     gap: getSpacing(2),
-    minHeight: ROW_MIN_HEIGHT,
+    minHeight: ROW_MINIMUM_HEIGHT,
     borderBottomWidth: 1,
     borderBottomColor: colors.adBandBorder,
   },

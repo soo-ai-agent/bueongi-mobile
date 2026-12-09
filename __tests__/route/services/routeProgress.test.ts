@@ -112,7 +112,7 @@ describe("경로선 진행 위치로 현재 안내 단계 정하기", () => {
 describe("남은 시간 표시", () => {
   it("남은 분이 있으면 도착까지 걸리는 분을 주고, 문구마다 목적지 이름과 남은 거리를 넣는다", () => {
     expect(getRemainingDisplay(9, "0.7km", "망원역")).toEqual({
-      headline: "도착까지 약 9분", infoText: "망원역까지 0.7km 남았어요", nearText: "망원역까지 0.7km",
+      headline: "도착까지 약 9분", informationText: "망원역까지 0.7km 남았어요", nearText: "망원역까지 0.7km",
       farArrivalTitle: "아직 목적지까지 0.7km 남았어요", awayText: "망원역에서 약 0.7km 떨어진 곳",
     });
   });

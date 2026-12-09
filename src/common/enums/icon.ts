@@ -21,7 +21,7 @@ export enum IconName {
   DIAMOND = "diamond-outline",
   PHONE = "call-outline",
   WARNING = "warning-outline",
-  INFO = "information-circle-outline",
+  INFORMATION = "information-circle-outline",
   REFRESH = "refresh",
   ALERT = "alert-circle-outline",
   EYE = "eye-outline",

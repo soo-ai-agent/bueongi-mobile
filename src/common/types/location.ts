@@ -1,12 +1,12 @@
 import type { LatLng } from "./types";
 
-export interface LocationInfo {
+export interface LocationInformation {
   rangeMeters: number;
   speed: number;
 }
 
 export interface LocationHandler {
-  onLocation: (location: LatLng, info: LocationInfo) => void;
+  onLocation: (location: LatLng, information: LocationInformation) => void;
   onError: (error: Error) => void;
 }
 

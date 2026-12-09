@@ -48,5 +48,5 @@ export const styles = StyleSheet.create({
   emergencyNumber: { color: colors.dangerText, fontSize: fontSize.label, lineHeight: 18, ...font.extrabold },
   emergencyReport: { color: colors.dangerText, fontSize: fontSize.tiny, lineHeight: 13, ...font.semibold },
   divider: { height: 1, backgroundColor: colors.border },
-  info: { color: colors.textDim, ...font.regular, fontSize: fontSize.note, fontVariant: ["tabular-nums"] },
+  information: { color: colors.textDim, ...font.regular, fontSize: fontSize.note, fontVariant: ["tabular-nums"] },
 });

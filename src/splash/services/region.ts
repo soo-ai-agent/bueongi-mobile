@@ -4,7 +4,7 @@ import type { LatLng } from "../../common/types/types";
 import { isInKorea } from "../lib/koreaRegion";
 import { GpsRegion } from "../enums/startup";
 
-const GPS_TIMEOUT_MS: number = 5_000;
+const GPS_TIMEOUT_MILLISECONDS: number = 5_000;
 const KOREA_COUNTRY_CODE: string = "KR";
 
 export async function checkGpsRegion(): Promise<GpsRegion> {
@@ -35,7 +35,7 @@ function waitForRegion(located: Promise<GpsRegion>): Promise<GpsRegion> {
   return new Promise<GpsRegion>((resolve: (value: GpsRegion | PromiseLike<GpsRegion>) => void) => {
     const timer: ReturnType<typeof setTimeout> = setTimeout(() => {
       resolve(GpsRegion.UNKNOWN);
-    }, GPS_TIMEOUT_MS);
+    }, GPS_TIMEOUT_MILLISECONDS);
     void located.then((region: GpsRegion): void => {
       clearTimeout(timer);
       resolve(region);

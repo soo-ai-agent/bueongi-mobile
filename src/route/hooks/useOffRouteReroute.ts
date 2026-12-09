@@ -7,12 +7,12 @@ import { isOffRoute, pickRerouteRoute } from "../services/routeProgress";
 import type { RerouteRoute } from "../services/routeProgress";
 import { findSafeRoutes } from "../services/safeRoutes";
 import { RouteType } from "../../common/enums/route";
-import type { LocationInfo } from "../../common/types/location";
+import type { LocationInformation } from "../../common/types/location";
 
 const ROUTE_CONFIRM_SAMPLES: number = 2;
-const REROUTE_WAIT_MS: number = 20_000;
+const REROUTE_WAIT_MILLISECONDS: number = 20_000;
 
-interface OffRouteRerouteParams {
+interface OffRouteRerouteParameters {
   destination: NativeDestination;
   routePath: LatLng[];
   currentType: RouteType;
@@ -23,20 +23,20 @@ interface OffRouteRerouteParams {
 }
 
 export interface OffRouteReroute {
-  rerouteIfOffRoute: (current: LatLng, info: LocationInfo, pathProgressIndex: number) => void;
+  rerouteIfOffRoute: (current: LatLng, information: LocationInformation, pathProgressIndex: number) => void;
   stopRerouteRequest: () => void;
 }
 
 /**
  * 경로를 벗어난 위치가 이어지면 새 경로를 요청합니다.
  *
- * @param params 현재 경로와 재탐색 결과 핸들러
+ * @param parameters 현재 경로와 재탐색 결과 핸들러
  * @returns 이탈 검사 함수와 재탐색 취소 함수
  */
-export function useOffRouteReroute(params: OffRouteRerouteParams): OffRouteReroute {
+export function useOffRouteReroute(parameters: OffRouteRerouteParameters): OffRouteReroute {
   const {
     destination, routePath, currentType, onRerouteStarted, onRerouted, onRerouteFailed, onBackOnRoute
-  }: OffRouteRerouteParams = params;
+  }: OffRouteRerouteParameters = parameters;
   const offRouteSampleCountRef: RefObject<number> = useRef<number>(0);
   const onRouteSampleCountRef: RefObject<number> = useRef<number>(0);
   const isRequestingRef: RefObject<boolean> = useRef<boolean>(false);
@@ -87,7 +87,7 @@ export function useOffRouteReroute(params: OffRouteRerouteParams): OffRouteRerou
     abortRef.current = new AbortController();
   };
 
-  const rerouteIfOffRoute = (current: LatLng, info: LocationInfo, pathProgressIndex: number): void => {
+  const rerouteIfOffRoute = (current: LatLng, information: LocationInformation, pathProgressIndex: number): void => {
     if (routePath.length < 2) {
       offRouteSampleCountRef.current = 0;
       return;
@@ -95,7 +95,7 @@ export function useOffRouteReroute(params: OffRouteRerouteParams): OffRouteRerou
 
     const closestPoint: ClosestPointOnPath = findClosestPoint(routePath, current, pathProgressIndex);
 
-    if (!isOffRoute(closestPoint.distanceMeters, info.rangeMeters)) {
+    if (!isOffRoute(closestPoint.distanceMeters, information.rangeMeters)) {
       offRouteSampleCountRef.current = 0;
       onRouteSampleCountRef.current += 1;
       if (onRouteSampleCountRef.current >= ROUTE_CONFIRM_SAMPLES) {
@@ -112,8 +112,8 @@ export function useOffRouteReroute(params: OffRouteRerouteParams): OffRouteRerou
     if (isRequestingRef.current) {
       return;
     }
-    const sinceLastRequestMs: number = Date.now() - lastRequestAtRef.current;
-    const isTooSoon: boolean = sinceLastRequestMs < REROUTE_WAIT_MS;
+    const sinceLastRequestMilliseconds: number = Date.now() - lastRequestAtRef.current;
+    const isTooSoon: boolean = sinceLastRequestMilliseconds < REROUTE_WAIT_MILLISECONDS;
     if (isTooSoon) {
       return;
     }

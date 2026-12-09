@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-const SPLASH_MINIMUM_MS: number = 3_000;
+const SPLASH_MINIMUM_MILLISECONDS: number = 3_000;
 
 /**
  * 스플래시를 최소 시간만큼 보여 줍니다.
@@ -13,7 +13,7 @@ export function useSplashDelay(): boolean {
   useEffect(() => {
     const timeout: ReturnType<typeof setTimeout> = setTimeout(() => {
       setIsDone(true);
-    }, SPLASH_MINIMUM_MS);
+    }, SPLASH_MINIMUM_MILLISECONDS);
 
     return () => clearTimeout(timeout);
   }, []);

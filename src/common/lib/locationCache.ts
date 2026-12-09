@@ -1,18 +1,18 @@
-import type { LastLocation, LocationHandler, LocationInfo } from "../types/location";
+import type { LastLocation, LocationHandler, LocationInformation } from "../types/location";
 import type { LatLng } from "../types/types";
 import { makeListeners, type Listeners } from "./listeners";
 import { pickSpeed } from "./motion";
 
-const MAX_AGE_MS: number = 600_000;
-const MS_PER_SECOND: number = 1_000;
+const MAXIMUM_AGE_MILLISECONDS: number = 600_000;
+const MILLISECONDS_PER_SECOND: number = 1_000;
 const UNKNOWN: LastLocation = { isKnown: false };
 
 export const UNKNOWN_RANGE: number = 0;
-const NO_INFO: LocationInfo = { rangeMeters: UNKNOWN_RANGE, speed: 0 };
+const NO_INFORMATION: LocationInformation = { rangeMeters: UNKNOWN_RANGE, speed: 0 };
 
 let lastLocation: LastLocation = UNKNOWN;
 let lastTime: number = 0;
-let lastInfo: LocationInfo = NO_INFO;
+let lastInformation: LocationInformation = NO_INFORMATION;
 let isGuess: boolean = false;
 let isWatching: boolean = false;
 let stoppedTime: number = 0;
@@ -25,30 +25,30 @@ export function getLastLocation(): LastLocation {
   }
 
   const confirmedTime: number = Math.max(lastTime, stoppedTime);
-  const ageMs: number = Date.now() - confirmedTime;
-  const isTooOld: boolean = !isWatching && ageMs > MAX_AGE_MS;
+  const ageMilliseconds: number = Date.now() - confirmedTime;
+  const isTooOld: boolean = !isWatching && ageMilliseconds > MAXIMUM_AGE_MILLISECONDS;
   if (isTooOld) {
     return UNKNOWN;
   }
   return lastLocation;
 }
 
-export function getRecentLocation(maxAgeMs: number): LastLocation {
+export function getRecentLocation(maximumAgeMilliseconds: number): LastLocation {
   if (!lastLocation.isKnown) {
     return UNKNOWN;
   }
 
-  const ageMs: number = Date.now() - lastTime;
-  if (ageMs > maxAgeMs) {
+  const ageMilliseconds: number = Date.now() - lastTime;
+  if (ageMilliseconds > maximumAgeMilliseconds) {
     return UNKNOWN;
   }
   return lastLocation;
 }
 
 export function saveLocation(
-  location: LatLng, reported: LocationInfo = NO_INFO, now: number = Date.now()
+  location: LatLng, reported: LocationInformation = NO_INFORMATION, now: number = Date.now()
 ): void {
-  const passedSeconds: number = (now - lastTime) / MS_PER_SECOND;
+  const passedSeconds: number = (now - lastTime) / MILLISECONDS_PER_SECOND;
   const speed: number = pickSpeed({
     reportedMetersPerSecond: reported.speed,
     previous: lastLocation,
@@ -56,32 +56,32 @@ export function saveLocation(
     passedSeconds,
   });
 
-  lastInfo = { speed, rangeMeters: reported.rangeMeters };
+  lastInformation = { speed, rangeMeters: reported.rangeMeters };
 
   lastLocation = { isKnown: true, position: location };
   lastTime = now;
   isGuess = false;
 
-  listeners.callEach((listener: LocationHandler): void => listener.onLocation(location, lastInfo));
+  listeners.callEach((listener: LocationHandler): void => listener.onLocation(location, lastInformation));
 }
 
-export function setGuess(location: LatLng, timeMs: number): void {
+export function setGuess(location: LatLng, timeMilliseconds: number): void {
   if (!lastLocation.isKnown) {
-    saveLocation(location, NO_INFO, timeMs);
+    saveLocation(location, NO_INFORMATION, timeMilliseconds);
     isGuess = true;
   }
 }
 
-export function saveIfGuess(location: LatLng, timeMs: number): void {
+export function saveIfGuess(location: LatLng, timeMilliseconds: number): void {
   if (!lastLocation.isKnown || isGuess) {
-    saveLocation(location, NO_INFO, timeMs);
+    saveLocation(location, NO_INFORMATION, timeMilliseconds);
   }
 }
 
 export function sendLastLocation(handler: LocationHandler): void {
   const last: LastLocation = getLastLocation();
   if (last.isKnown) {
-    handler.onLocation(last.position, lastInfo);
+    handler.onLocation(last.position, lastInformation);
   }
 }
 

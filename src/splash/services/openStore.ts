@@ -24,13 +24,13 @@ export async function askUpdate(): Promise<void> {
 export async function openStore(): Promise<void> {
   const url: string = getStoreUrl();
   if (url === "") {
-    notify.info(UpdateMessages.STORE_OPEN_FAILED);
+    notify.information(UpdateMessages.STORE_OPEN_FAILED);
     return;
   }
 
   try {
     await Linking.openURL(url);
   } catch {
-    notify.info(UpdateMessages.STORE_OPEN_FAILED);
+    notify.information(UpdateMessages.STORE_OPEN_FAILED);
   }
 }

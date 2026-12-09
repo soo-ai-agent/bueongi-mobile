@@ -20,16 +20,16 @@ const sent: SentRequest[] = [];
 const realAdapter: AxiosRequestConfig["adapter"] = httpClient.defaults.adapter;
 
 function answerWithoutNetwork(status: number, data: unknown = {}): void {
-  const adapter: AxiosAdapter = async (config: InternalAxiosRequestConfig) => {
+  const adapter: AxiosAdapter = async (configuration: InternalAxiosRequestConfig) => {
     sent.push({
-      url: config.url ?? "", body: JSON.parse(String(config.data ?? "{}")) as Record<string, unknown>
+      url: configuration.url ?? "", body: JSON.parse(String(configuration.data ?? "{}")) as Record<string, unknown>
     });
-    const response: AxiosResponse<unknown> = { status, statusText: "", data, headers: {}, config };
-    const accepts: AxiosRequestConfig["validateStatus"] = config.validateStatus;
+    const response: AxiosResponse<unknown> = { status, statusText: "", data, headers: {}, config: configuration };
+    const accepts: AxiosRequestConfig["validateStatus"] = configuration.validateStatus;
     if (!accepts || accepts(status)) {
       return response;
     }
-    throw new AxiosError("failed", undefined, config, null, response);
+    throw new AxiosError("failed", undefined, configuration, null, response);
   };
   httpClient.defaults.adapter = adapter;
 }

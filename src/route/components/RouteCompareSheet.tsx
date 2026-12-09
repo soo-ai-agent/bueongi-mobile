@@ -129,7 +129,7 @@ export function RouteCompareSheet({
           <Text style={mapSheetStyles.title}>{RouteCompareLabel.SHEET_TITLE}</Text>
           {sheet.noDataNote !== "" ? (
             <View accessibilityRole="text" style={styles.noDataNote}>
-              <Icon name={IconName.INFO} size={NOTE_ICON_SIZE} color={colors.noDataIcon} />
+              <Icon name={IconName.INFORMATION} size={NOTE_ICON_SIZE} color={colors.noDataIcon} />
               <Text style={styles.noDataNoteText}>{sheet.noDataNote}</Text>
             </View>
           ) : (

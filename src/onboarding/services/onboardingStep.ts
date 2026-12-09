@@ -1,18 +1,18 @@
-import { INTRO_SLIDES, type IntroSlide } from "../lib/onboardingSlides";
+import { INTRODUCTION_SLIDES, type IntroductionSlide } from "../lib/onboardingSlides";
 
 export interface OnboardingStep {
-  slide: IntroSlide;
+  slide: IntroductionSlide;
   totalSteps: number;
   isLastStep: boolean;
   canGoBack: boolean;
 }
 
 export function getOnboardingStep(step: number): OnboardingStep {
-  const totalSteps: number = INTRO_SLIDES.length;
+  const totalSteps: number = INTRODUCTION_SLIDES.length;
   const lastStep: number = totalSteps - 1;
 
   return {
-    slide: INTRO_SLIDES[step],
+    slide: INTRODUCTION_SLIDES[step],
     totalSteps,
     isLastStep: step === lastStep,
     canGoBack: step > 0,

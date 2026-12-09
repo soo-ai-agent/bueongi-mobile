@@ -6,7 +6,9 @@ import { ActiveShareStatus, ShareNotificationLabel } from "../enums/share";
 import { isShareTimeOver } from "../lib/shareTimeOver";
 import type { LatLng } from "../../common/types/types";
 import type { ActiveShareLoad, CreateShareResponse } from "../types/share";
-import { sendShareLocation, ShareTimeOverError, ShareBlockedError, SHARE_LOCATION_INTERVAL_MS } from "./share";
+import {
+  sendShareLocation, ShareTimeOverError, ShareBlockedError, SHARE_LOCATION_INTERVAL_MILLISECONDS
+} from "./share";
 
 const BACKGROUND_SHARE_LOCATION_TASK: string = "bueongi-share-location";
 const SHARE_DISTANCE_INTERVAL_METERS: number = 5;
@@ -106,7 +108,7 @@ export async function startBackgroundShare(): Promise<boolean> {
 
     await Location.startLocationUpdatesAsync(BACKGROUND_SHARE_LOCATION_TASK, {
       accuracy: Location.Accuracy.Balanced,
-      timeInterval: SHARE_LOCATION_INTERVAL_MS,
+      timeInterval: SHARE_LOCATION_INTERVAL_MILLISECONDS,
       distanceInterval: SHARE_DISTANCE_INTERVAL_METERS,
       pausesUpdatesAutomatically: false,
       showsBackgroundLocationIndicator: true,

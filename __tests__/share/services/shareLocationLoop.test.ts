@@ -1,4 +1,4 @@
-import { SHARE_LOCATION_INTERVAL_MS, ShareBlockedError } from "../../../src/share/api/share";
+import { SHARE_LOCATION_INTERVAL_MILLISECONDS, ShareBlockedError } from "../../../src/share/api/share";
 import {
   startShareLocationLoop, type ShareLocationLoopHandle, type ShareLocationLoopOptions
 } from "../../../src/share/services/shareLocationLoop";
@@ -59,7 +59,7 @@ afterEach(() => {
 
 describe("위치 전송 루프", () => {
   it("앞선 전송이 아직 끝나지 않았으면 다음 주기에 겹쳐 보내지 않는다", () => {
-    jest.advanceTimersByTime(SHARE_LOCATION_INTERVAL_MS);
+    jest.advanceTimersByTime(SHARE_LOCATION_INTERVAL_MILLISECONDS);
 
     expect(mockPendingSends).toHaveLength(1);
   });
@@ -68,7 +68,7 @@ describe("위치 전송 루프", () => {
     mockPendingSends[0].succeed();
     await settleSend();
 
-    jest.advanceTimersByTime(SHARE_LOCATION_INTERVAL_MS);
+    jest.advanceTimersByTime(SHARE_LOCATION_INTERVAL_MILLISECONDS);
 
     expect(mockPendingSends).toHaveLength(2);
   });
@@ -77,7 +77,7 @@ describe("위치 전송 루프", () => {
     mockPendingSends[0].fail(new ShareBlockedError());
     await settleSend();
 
-    jest.advanceTimersByTime(SHARE_LOCATION_INTERVAL_MS);
+    jest.advanceTimersByTime(SHARE_LOCATION_INTERVAL_MILLISECONDS);
 
     expect(rejectedCount).toBe(1);
     expect(errorCount).toBe(0);
@@ -88,7 +88,7 @@ describe("위치 전송 루프", () => {
     mockPendingSends[0].fail(new Error("network"));
     await settleSend();
 
-    jest.advanceTimersByTime(SHARE_LOCATION_INTERVAL_MS);
+    jest.advanceTimersByTime(SHARE_LOCATION_INTERVAL_MILLISECONDS);
 
     expect(errorCount).toBe(1);
     expect(rejectedCount).toBe(0);

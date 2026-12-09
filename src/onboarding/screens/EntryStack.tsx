@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { createNativeStackNavigator, type NativeStackScreenProps } from "@react-navigation/native-stack";
-import type { RootStackParamList } from "../../common/types/navigationTypes";
+import type { RootStackParameterList } from "../../common/types/navigationTypes";
 import { AppLegalScreen } from "../../legal/screens/AppLegalScreen";
 import { EntryStep } from "../enums/entryStep";
 import { useEntryFlow, type EntryFlow, type EntryFlowStart } from "../hooks/useEntryFlow";
@@ -12,8 +12,8 @@ import { PermissionScreen } from "./PermissionScreen";
  * 공식문서: 조건에 따라 등록하는 화면을 바꾸면 수동 navigate 없이 자동으로 넘어갑니다
  * https://reactnavigation.org/docs/auth-flow/
  */
-const Stack: ReturnType<typeof createNativeStackNavigator<RootStackParamList>> =
-  createNativeStackNavigator<RootStackParamList>();
+const Stack: ReturnType<typeof createNativeStackNavigator<RootStackParameterList>> =
+  createNativeStackNavigator<RootStackParameterList>();
 
 interface Props extends EntryFlowStart {
   children: ReactElement;
@@ -37,7 +37,7 @@ export function EntryStack({ children, ...start }: Props): ReactElement {
         return (
           <>
             <Stack.Screen name="Consent">
-              {(screen: NativeStackScreenProps<RootStackParamList, "Consent">) => (
+              {(screen: NativeStackScreenProps<RootStackParameterList, "Consent">) => (
                 <ConsentScreen
                   canGoBack={canReturnToLocation}
                   onBack={goBackToLocation}

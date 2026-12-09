@@ -10,9 +10,9 @@ const realAdapter: AxiosRequestConfig["adapter"] = httpClient.defaults.adapter;
 const sentBodies: unknown[] = [];
 
 function stubRoutes(data: SafeRouteResponseDto[]): void {
-  const adapter: AxiosAdapter = async (config: InternalAxiosRequestConfig) => {
-    sentBodies.push(JSON.parse(String(config.data)));
-    return { status: 200, statusText: "", data, headers: {}, config };
+  const adapter: AxiosAdapter = async (configuration: InternalAxiosRequestConfig) => {
+    sentBodies.push(JSON.parse(String(configuration.data)));
+    return { status: 200, statusText: "", data, headers: {}, config: configuration };
   };
   httpClient.defaults.adapter = adapter;
 }

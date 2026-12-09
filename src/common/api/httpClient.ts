@@ -1,10 +1,10 @@
 import axios, { AxiosError } from "axios";
 import type { AxiosInstance, AxiosRequestConfig, AxiosResponse, InternalAxiosRequestConfig } from "axios";
-import { API_BASE_URL } from "../lib/config";
+import { API_BASE_URL } from "../lib/configuration";
 import { loadClientId } from "./clientIdStorage";
 import { getClientPlatform } from "../lib/clientPlatform";
 
-const REQUEST_TIMEOUT_MS: number = 10_000;
+const REQUEST_TIMEOUT_MILLISECONDS: number = 10_000;
 
 export class ApiError extends Error {
   readonly status: number;
@@ -16,14 +16,14 @@ export class ApiError extends Error {
   }
 }
 
-async function addClientHeaders(requestConfig: InternalAxiosRequestConfig): Promise<InternalAxiosRequestConfig> {
+async function addClientHeaders(requestConfiguration: InternalAxiosRequestConfig): Promise<InternalAxiosRequestConfig> {
   const clientId: string = await loadClientId();
-  requestConfig.headers.set("X-Client-Id", clientId);
+  requestConfiguration.headers.set("X-Client-Id", clientId);
 
   const platform: string = getClientPlatform();
-  requestConfig.headers.set("X-Client-Platform", platform);
+  requestConfiguration.headers.set("X-Client-Platform", platform);
 
-  return requestConfig;
+  return requestConfiguration;
 }
 
 function keepResponse(response: AxiosResponse): AxiosResponse {
@@ -41,11 +41,11 @@ function failWithApiError(error: AxiosError): Promise<never> {
   return Promise.reject(error);
 }
 
-export const NO_CONFIG: AxiosRequestConfig = {};
+export const NO_CONFIGURATION: AxiosRequestConfig = {};
 
 export const httpClient: AxiosInstance = axios.create({
   baseURL: API_BASE_URL,
-  timeout: REQUEST_TIMEOUT_MS,
+  timeout: REQUEST_TIMEOUT_MILLISECONDS,
   headers: { Accept: "application/json" },
 });
 
@@ -53,17 +53,17 @@ httpClient.interceptors.request.use(addClientHeaders);
 httpClient.interceptors.response.use(keepResponse, failWithApiError);
 
 interface Api {
-  get<Response>(path: string, config: AxiosRequestConfig): Promise<Response>;
-  post<Response>(path: string, body: object, config: AxiosRequestConfig): Promise<Response>;
+  get<Response>(path: string, configuration: AxiosRequestConfig): Promise<Response>;
+  post<Response>(path: string, body: object, configuration: AxiosRequestConfig): Promise<Response>;
 }
 
 export const api: Api = {
-  async get<Response>(path: string, config: AxiosRequestConfig): Promise<Response> {
-    const response: AxiosResponse<Response> = await httpClient.get<Response>(path, config);
+  async get<Response>(path: string, configuration: AxiosRequestConfig): Promise<Response> {
+    const response: AxiosResponse<Response> = await httpClient.get<Response>(path, configuration);
     return response.data;
   },
-  async post<Response>(path: string, body: object, config: AxiosRequestConfig): Promise<Response> {
-    const response: AxiosResponse<Response> = await httpClient.post<Response>(path, body, config);
+  async post<Response>(path: string, body: object, configuration: AxiosRequestConfig): Promise<Response> {
+    const response: AxiosResponse<Response> = await httpClient.post<Response>(path, body, configuration);
     return response.data;
   },
 };

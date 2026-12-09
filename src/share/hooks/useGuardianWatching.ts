@@ -4,7 +4,7 @@ import { getShareWatching } from "../api/share";
 import { ShareLinkStatus } from "../enums/share";
 import type { ShareLinkState } from "../types/share";
 
-const WATCHING_CHECK_INTERVAL_MS: number = 5000;
+const WATCHING_CHECK_INTERVAL_MILLISECONDS: number = 5000;
 
 function getToken(link: ShareLinkState): string {
   if (link.status === ShareLinkStatus.ACTIVE) {
@@ -35,7 +35,7 @@ export function useGuardianWatching(link: ShareLinkState): boolean {
     queryKey: ["share-watching", token],
     queryFn: () => getShareWatching(token, ownerSecret),
     enabled: isActive,
-    refetchInterval: WATCHING_CHECK_INTERVAL_MS,
+    refetchInterval: WATCHING_CHECK_INTERVAL_MILLISECONDS,
   });
 
   return isActive && !isError && data === true;

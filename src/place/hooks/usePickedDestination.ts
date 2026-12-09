@@ -10,9 +10,9 @@ export interface PickedDestination {
   clearPicked: () => Promise<void>;
 }
 
-function pickDestination(fromParam: DestinationPick, fromStorage: DestinationPick): DestinationPick {
-  if (fromParam.isPicked) {
-    return fromParam;
+function pickDestination(fromParameter: DestinationPick, fromStorage: DestinationPick): DestinationPick {
+  if (fromParameter.isPicked) {
+    return fromParameter;
   }
   return fromStorage;
 }
@@ -20,15 +20,15 @@ function pickDestination(fromParam: DestinationPick, fromStorage: DestinationPic
 /**
  * 화면 인자로 받은 목적지가 없으면 저장된 목적지를 읽어 씁니다.
  *
- * @param paramDestination 화면 인자로 받은 목적지
+ * @param parameterDestination 화면 인자로 받은 목적지
  * @returns 쓸 목적지와 최근 목적지 기록, 선택 지우기 함수
  */
-export function usePickedDestination(paramDestination: DestinationPick): PickedDestination {
+export function usePickedDestination(parameterDestination: DestinationPick): PickedDestination {
   const [storedDestination, setStoredDestination] = useState<DestinationPick>(NO_DESTINATION);
-  const hasParamDestination: boolean = paramDestination.isPicked;
+  const hasParameterDestination: boolean = parameterDestination.isPicked;
 
   useEffect(() => {
-    if (hasParamDestination) {
+    if (hasParameterDestination) {
       return;
     }
 
@@ -41,13 +41,13 @@ export function usePickedDestination(paramDestination: DestinationPick): PickedD
     return () => {
       isActive = false;
     };
-  }, [hasParamDestination]);
+  }, [hasParameterDestination]);
 
   const clearPicked = async (): Promise<void> => {
     await clearPickedDestination();
   };
 
-  const destination: DestinationPick = pickDestination(paramDestination, storedDestination);
+  const destination: DestinationPick = pickDestination(parameterDestination, storedDestination);
 
   return { destination, saveRecent: saveRecentDestination, clearPicked };
 }

@@ -1,7 +1,7 @@
 import { StyleSheet } from "react-native";
 import { colors, font, fontSize, getSpacing, TOUCH_TARGET } from "../../common/lib/theme";
 
-const DESCRIPTION_MIN_HEIGHT: number = 45;
+const DESCRIPTION_MINIMUM_HEIGHT: number = 45;
 
 export const styles = StyleSheet.create({
   root: {
@@ -21,6 +21,6 @@ export const styles = StyleSheet.create({
     ...font.regular,
     fontSize: fontSize.body,
     lineHeight: 22,
-    minHeight: DESCRIPTION_MIN_HEIGHT,
+    minHeight: DESCRIPTION_MINIMUM_HEIGHT,
   },
 });

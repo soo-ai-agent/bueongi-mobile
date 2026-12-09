@@ -5,8 +5,8 @@ import { RecentDateLabel, getVisitedDate } from "../enums/place";
 import { getPlaceKey } from "../../common/lib/placeKey";
 import type { RecentDestination, RecentPlace, StoredRecentDestinations } from "../types/place";
 
-const MAX_RECENTS: number = 10;
-const MS_PER_DAY: number = 86_400_000;
+const MAXIMUM_RECENTS: number = 10;
+const MILLISECONDS_PER_DAY: number = 86_400_000;
 const inOrder: Queue = makeQueue();
 
 function getOtherRecents(recents: RecentDestination[], destination: NativeDestination): RecentDestination[] {
@@ -33,7 +33,7 @@ export function saveRecentDestination(destination: NativeDestination): Promise<v
 
     const others: RecentDestination[] = getOtherRecents(stored.destinations, destination);
     const visited: RecentDestination = getVisitedNow(destination);
-    const recents: RecentDestination[] = [visited, ...others].slice(0, MAX_RECENTS);
+    const recents: RecentDestination[] = [visited, ...others].slice(0, MAXIMUM_RECENTS);
     await writeRecentDestinations(recents);
   });
 }
@@ -49,7 +49,7 @@ function startOfDay(time: number): number {
 function countDaysBetween(earlier: number, later: number): number {
   const earlierDay: number = startOfDay(earlier);
   const laterDay: number = startOfDay(later);
-  return Math.round((laterDay - earlierDay) / MS_PER_DAY);
+  return Math.round((laterDay - earlierDay) / MILLISECONDS_PER_DAY);
 }
 
 export function getVisitedLabel(visitedAt: number, now: number): string {

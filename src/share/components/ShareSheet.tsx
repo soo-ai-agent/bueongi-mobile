@@ -53,7 +53,7 @@ export function ShareSheet({ visible, shareUrl, onSend, onLater }: Props): React
         />
         <View accessibilityViewIsModal>
           <BottomSheet>
-            <View style={styles.intro}>
+            <View style={styles.introduction}>
               <Text style={styles.title} accessibilityRole="header">{ShareSheetLabel.TITLE}</Text>
               <Text style={styles.description}>{ShareSheetLabel.DESCRIPTION}</Text>
             </View>

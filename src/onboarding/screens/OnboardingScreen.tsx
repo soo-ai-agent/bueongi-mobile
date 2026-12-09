@@ -3,7 +3,7 @@ import { Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "../../common/components/Button";
 import { BASIC_BUTTON } from "../../common/lib/basicButton";
-import { IntroPhone } from "../components/IntroPhone";
+import { IntroductionPhone } from "../components/IntroductionPhone";
 import { StepDots } from "../components/StepDots";
 import { OnboardingLabel } from "../enums/onboardingLabel";
 import { useOnboardingEnd, type OnboardingEnd } from "../hooks/useOnboardingEnd";
@@ -27,7 +27,7 @@ export function OnboardingScreen({ onEnd }: { onEnd: () => void }): ReactElement
         </Pressable>
       </View>
 
-      <IntroPhone slide={slide} />
+      <IntroductionPhone slide={slide} />
 
       <View style={styles.textBlock}>
         <StepDots step={step} totalSteps={totalSteps} />

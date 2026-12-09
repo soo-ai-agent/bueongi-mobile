@@ -12,9 +12,9 @@ afterEach(() => {
 
 describe("경로 검색 실패", () => {
   it("서버가 503 을 주면 검색 불가 오류로 바꾼다", async () => {
-    httpClient.defaults.adapter = async (config: InternalAxiosRequestConfig) => {
-      const response: AxiosResponse = { status: 503, statusText: "", data: {}, headers: {}, config };
-      throw new AxiosError("failed", undefined, config, null, response);
+    httpClient.defaults.adapter = async (configuration: InternalAxiosRequestConfig) => {
+      const response: AxiosResponse = { status: 503, statusText: "", data: {}, headers: {}, config: configuration };
+      throw new AxiosError("failed", undefined, configuration, null, response);
     };
 
     const signal: AbortSignal = new AbortController().signal;

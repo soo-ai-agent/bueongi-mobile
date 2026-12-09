@@ -4,8 +4,8 @@ import { stopIfNoLocationPermission, getCurrentOrigin, hasLocationPermission } f
 import { getRecentLocation, saveIfGuess, setGuess, saveLocation } from "./locationCache";
 import type { LastLocation } from "../types/location";
 
-const FRESH_AGE_MS: number = 30_000;
-const FIRST_LOCATION_MAX_AGE_MS: number = 600_000;
+const FRESH_AGE_MILLISECONDS: number = 30_000;
+const FIRST_LOCATION_MAXIMUM_AGE_MILLISECONDS: number = 600_000;
 
 let isFirstLoadStarted: boolean = false;
 
@@ -16,7 +16,7 @@ function makeLatLng(position: Location.LocationObject): LatLng {
 }
 
 export async function getFreshLocation(): Promise<LatLng> {
-  const recent: LastLocation = getRecentLocation(FRESH_AGE_MS);
+  const recent: LastLocation = getRecentLocation(FRESH_AGE_MILLISECONDS);
   if (recent.isKnown) {
     return recent.position;
   }
@@ -56,7 +56,7 @@ export function loadFirstLocation(): void {
   }
   isFirstLoadStarted = true;
 
-  void Location.getLastKnownPositionAsync({ maxAge: FIRST_LOCATION_MAX_AGE_MS })
+  void Location.getLastKnownPositionAsync({ maxAge: FIRST_LOCATION_MAXIMUM_AGE_MILLISECONDS })
     .then((position: Location.LocationObject | null) => {
       if (position) {
         const location: LatLng = makeLatLng(position);

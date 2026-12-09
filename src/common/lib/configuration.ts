@@ -4,9 +4,9 @@ import { Platform } from "react-native";
 const BACKEND_PORT: number = 8119;
 
 function pickApiBaseUrl(): string {
-  const devBundleHostUri: string = Constants.expoConfig?.hostUri ?? "";
-  if (devBundleHostUri !== "") {
-    const host: string = devBundleHostUri.split(":")[0];
+  const developmentBundleHostUri: string = Constants.expoConfig?.hostUri ?? "";
+  if (developmentBundleHostUri !== "") {
+    const host: string = developmentBundleHostUri.split(":")[0];
     return `http://${host}:${BACKEND_PORT}`;
   }
 

@@ -4,11 +4,11 @@ import { Text, TouchableOpacity, View } from "react-native";
 import type { StyleProp, ViewStyle } from "react-native";
 import { WebView } from "react-native-webview";
 import type { WebViewMessageEvent } from "react-native-webview";
-import { WEB_APP_URL } from "../../common/lib/config";
+import { WEB_APP_URL } from "../../common/lib/configuration";
 import { MapControlLabel } from "../enums/map";
 import { useMapCommands, type MapCommands } from "../hooks/useMapCommands";
 import { useMapMessages } from "../hooks/useMapMessages";
-import { useMapRenderSync, type MapRenderSync } from "../hooks/useMapRenderSync";
+import { useMapRenderSender, type MapRenderSender } from "../hooks/useMapRenderSender";
 import { useMapRotation, type MapRotation } from "../hooks/useMapRotation";
 import {
   CONTROL_ICON_SIZE, getContainerStyle, getControlButtonStyle, getControlsStyle, getNeedleWrapStyle, getNoKeyStyle,
@@ -56,7 +56,7 @@ export function KakaoMapView({
   style,
 }: Props): ReactElement {
   const webViewRef: RefObject<WebView | null> = useRef<WebView>(null);
-  const { isKeyMissing, html, renderJson, sendAfterLoad }: MapRenderSync = useMapRenderSync(webViewRef, {
+  const { isKeyMissing, html, renderJson, sendAfterLoad }: MapRenderSender = useMapRenderSender(webViewRef, {
     center,
     level,
     markers,

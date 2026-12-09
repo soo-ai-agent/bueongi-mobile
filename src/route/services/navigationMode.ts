@@ -1,10 +1,10 @@
 import { NavigationMode } from "../enums/navigation";
 
 const WEAK_GPS_RANGE_METERS: number = 100;
-const MS_PER_MINUTE: number = 60_000;
-const MIN_MINUTES: number = 1;
+const MILLISECONDS_PER_MINUTE: number = 60_000;
+const MINIMUM_MINUTES: number = 1;
 
-interface NavigationModeParams {
+interface NavigationModeParameters {
   isNearQuestionOpen: boolean;
   isRerouting: boolean;
   gpsRangeMeters: number;
@@ -15,7 +15,7 @@ export function isGpsWeak(gpsRangeMeters: number): boolean {
 }
 
 export function getNavigationMode(
-  { isNearQuestionOpen, isRerouting, gpsRangeMeters }: NavigationModeParams,
+  { isNearQuestionOpen, isRerouting, gpsRangeMeters }: NavigationModeParameters,
 ): NavigationMode {
   if (isNearQuestionOpen) {
     return NavigationMode.NEAR_DESTINATION;
@@ -29,7 +29,7 @@ export function getNavigationMode(
   return NavigationMode.GUIDING;
 }
 
-export function getPassedMinutes(passedMs: number): number {
-  const minutes: number = Math.round(passedMs / MS_PER_MINUTE);
-  return Math.max(MIN_MINUTES, minutes);
+export function getPassedMinutes(passedMilliseconds: number): number {
+  const minutes: number = Math.round(passedMilliseconds / MILLISECONDS_PER_MINUTE);
+  return Math.max(MINIMUM_MINUTES, minutes);
 }

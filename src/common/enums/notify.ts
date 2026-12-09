@@ -1,5 +1,5 @@
 export enum NotifyTitle {
-  INFO = "알림",
+  INFORMATION = "알림",
   LOCATION_ERROR = "위치 오류",
   LOCATION_PERMISSION = "위치 권한 필요",
   SHARE_PREPARING = "공유 준비 중",

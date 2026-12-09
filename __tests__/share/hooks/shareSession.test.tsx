@@ -4,8 +4,8 @@ import { QueryClient, QueryClientProvider, notifyManager } from "@tanstack/react
 import { RouteType } from "../../../src/common/enums/route";
 import type { ActiveShareLoad, CreateShareResponse, ShareRoute } from "../../../src/share/types/share";
 import { ActiveShareStatus, ShareStatus } from "../../../src/share/enums/share";
-import { END_SHARE_RETRY_MS } from "../../../src/share/services/shareEnd";
-import { SHARE_ROUTE_RETRY_MS } from "../../../src/share/services/shareRouteSend";
+import { END_SHARE_RETRY_MILLISECONDS } from "../../../src/share/services/shareEnd";
+import { SHARE_ROUTE_RETRY_MILLISECONDS } from "../../../src/share/services/shareRouteSend";
 import {
   useBackgroundShareNotice, type BackgroundShareNotice
 } from "../../../src/share/hooks/useBackgroundShareNotice";
@@ -17,7 +17,7 @@ import { useShareRouteSend } from "../../../src/share/hooks/useShareRouteSend";
 import type { ShareLocationLoopOptions } from "../../../src/share/services/shareLocationLoop";
 
 const HOUR_MS: number = 60 * 60 * 1000;
-const WATCHING_CHECK_INTERVAL_MS: number = 5000;
+const WATCHING_CHECK_INTERVAL_MILLISECONDS: number = 5000;
 const NOTHING_STORED: ActiveShareLoad = { status: ActiveShareStatus.NONE };
 let mockStored: ActiveShareLoad = NOTHING_STORED;
 let mockCreateCalls: number = 0;
@@ -275,7 +275,7 @@ describe("공유 세션이 서버에서 사라졌을 때", () => {
     mockSavedRoutes = [];
 
     await act(async () => {
-      jest.advanceTimersByTime(WATCHING_CHECK_INTERVAL_MS);
+      jest.advanceTimersByTime(WATCHING_CHECK_INTERVAL_MILLISECONDS);
       tree?.update(hostOf(shareRoute(RouteType.FAST)));
     });
     jest.useRealTimers();
@@ -362,7 +362,7 @@ describe("안내를 끝낼 때 공유 종료", () => {
       session.endShareSession();
     });
     await act(async () => {
-      jest.advanceTimersByTime(END_SHARE_RETRY_MS);
+      jest.advanceTimersByTime(END_SHARE_RETRY_MILLISECONDS);
     });
 
     expect(mockEndedTokens).toEqual(["t1", "t1"]);
@@ -395,7 +395,7 @@ describe("보호자 지도용 경로 등록", () => {
     await startSharing();
 
     await act(async () => {
-      jest.advanceTimersByTime(SHARE_ROUTE_RETRY_MS);
+      jest.advanceTimersByTime(SHARE_ROUTE_RETRY_MILLISECONDS);
     });
     jest.useRealTimers();
 
@@ -415,7 +415,7 @@ describe("보호자가 보고 있는지 확인", () => {
     expect(session.isGuardianWatching).toBe(true);
 
     await act(async () => {
-      jest.advanceTimersByTime(WATCHING_CHECK_INTERVAL_MS);
+      jest.advanceTimersByTime(WATCHING_CHECK_INTERVAL_MILLISECONDS);
     });
 
     expect(session.isGuardianWatching).toBe(false);

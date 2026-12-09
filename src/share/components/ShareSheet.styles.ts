@@ -4,7 +4,7 @@ import { colors, font, fontSize, radius, getSpacing, TOUCH_TARGET } from "../../
 export const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: colors.backdrop, justifyContent: "flex-end" },
   backdropTouch: StyleSheet.absoluteFillObject,
-  intro: { gap: getSpacing(2), marginTop: getSpacing(1) },
+  introduction: { gap: getSpacing(2), marginTop: getSpacing(1) },
   title: { color: colors.text, fontSize: fontSize.title, lineHeight: 30, ...font.bold },
   description: { color: colors.textDim, ...font.regular, fontSize: fontSize.body, lineHeight: 22 },
   points: {

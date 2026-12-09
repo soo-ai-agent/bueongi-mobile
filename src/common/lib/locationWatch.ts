@@ -3,13 +3,13 @@ import { LocationResultMessages } from "../enums/messages";
 import { stopIfNoLocationPermission } from "./location";
 import { listeners, sendLastLocation, setWatching, saveLocation } from "./locationCache";
 import { UNKNOWN_RANGE } from "./locationCache";
-import type { LocationHandler, LocationInfo } from "../types/location";
+import type { LocationHandler, LocationInformation } from "../types/location";
 import type { LatLng } from "../types/types";
 import { loadFirstLocation } from "./locationMeasure";
 
 type Watch = { isOn: false } | { isOn: true; listener: Location.LocationSubscription };
 
-const WATCH_INTERVAL_MS: number = 3_000;
+const WATCH_INTERVAL_MILLISECONDS: number = 3_000;
 const WATCH_DISTANCE_METERS: number = 5;
 const WATCH_OFF: Watch = { isOn: false };
 
@@ -47,7 +47,7 @@ async function startWatch(): Promise<void> {
     const listener: Location.LocationSubscription = await Location.watchPositionAsync(
       {
         accuracy: Location.Accuracy.Balanced,
-        timeInterval: WATCH_INTERVAL_MS,
+        timeInterval: WATCH_INTERVAL_MILLISECONDS,
         distanceInterval: WATCH_DISTANCE_METERS,
       },
       saveWatchedPosition,
@@ -70,7 +70,7 @@ async function startWatch(): Promise<void> {
 
 function saveWatchedPosition(position: Location.LocationObject): void {
   const location: LatLng = { lat: position.coords.latitude, lng: position.coords.longitude };
-  const reported: LocationInfo = {
+  const reported: LocationInformation = {
     speed: position.coords.speed ?? 0,
     rangeMeters: position.coords.accuracy ?? UNKNOWN_RANGE,
   };

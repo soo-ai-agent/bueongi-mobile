@@ -1,9 +1,9 @@
 import type { ReactElement } from "react";
 import { Image, View } from "react-native";
-import type { IntroSlide } from "../lib/onboardingSlides";
-import { getHighlightStyle, styles } from "./IntroPhone.styles";
+import type { IntroductionSlide } from "../lib/onboardingSlides";
+import { getHighlightStyle, styles } from "./IntroductionPhone.styles";
 
-export function IntroPhone({ slide }: { slide: IntroSlide }): ReactElement {
+export function IntroductionPhone({ slide }: { slide: IntroductionSlide }): ReactElement {
   return (
     <View style={styles.main}>
       <View style={styles.backGlow} />

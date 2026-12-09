@@ -3,12 +3,12 @@ import { ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { ScreenHeader } from "../../common/components/layout/ScreenHeader";
-import type { RootStackParamList } from "../../common/types/navigationTypes";
+import type { RootStackParameterList } from "../../common/types/navigationTypes";
 import { AppLegalLabel, PERMISSION_NOTICE_TEXT, SOURCE_NOTICE_TEXT } from "../enums/appLegal";
 import { OPEN_SOURCE_LICENSES } from "../lib/openSourceLicenses";
 import { styles } from "./AppLegalScreen.styles";
 
-type Props = NativeStackScreenProps<RootStackParamList, "AppLegal">;
+type Props = NativeStackScreenProps<RootStackParameterList, "AppLegal">;
 
 export function AppLegalScreen({ navigation }: Props): ReactElement {
   const goBack = (): void => navigation.goBack();
