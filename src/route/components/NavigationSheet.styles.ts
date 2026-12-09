@@ -30,7 +30,6 @@ const dot: ViewStyle = { width: 8, height: 8, borderRadius: radius.full };
 export const styles = StyleSheet.create({
   sheet,
   nearSheet: { ...sheet, paddingTop: getSpacing(3), gap: getSpacing(4) },
-  handle: { alignSelf: "center", width: 40, height: 4, borderRadius: radius.full, backgroundColor: colors.panelSoft },
   notice: { flexDirection: "row", alignItems: "center", gap: getSpacing(2), paddingBottom: 2 },
   noticeText,
   noticeTextDim: { ...noticeText, color: colors.textDim },

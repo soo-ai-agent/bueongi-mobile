@@ -4,6 +4,7 @@ import type { TextStyle, ViewStyle } from "react-native";
 import { Button } from "../../common/components/Button";
 import { BASIC_BUTTON } from "../../common/lib/basicButton";
 import { Icon } from "../../common/components/Icon";
+import { SheetHandle } from "../../common/components/SheetHandle";
 import { ButtonKind } from "../../common/enums/button";
 import { IconName } from "../../common/enums/icon";
 import { colors, PRESSED_OPACITY } from "../../common/lib/theme";
@@ -97,7 +98,7 @@ export function NavigationSheet({
     case NavigationMode.NEAR_DESTINATION:
       return (
         <View style={getNearSheetStyle(bottomInset)}>
-          <View style={styles.handle} />
+          <SheetHandle />
           <View style={styles.nearTexts}>
             <Text style={styles.nearDistance}>{nearText}</Text>
             <Text style={styles.nearTitle} accessibilityRole="header">{ArrivalConfirmMessages.NEAR_TITLE}</Text>

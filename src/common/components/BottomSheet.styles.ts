@@ -16,5 +16,4 @@ export const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: -12 },
     elevation: 16,
   },
-  handle: { alignSelf: "center", width: 40, height: 4, borderRadius: radius.full, backgroundColor: colors.panelSoft },
 });

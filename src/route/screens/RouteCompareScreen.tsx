@@ -1,18 +1,18 @@
 import { useMemo } from "react";
 import type { ReactElement } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import type { EdgeInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { BackButton } from "../../common/components/BackButton";
 import { Button } from "../../common/components/Button";
-import { BackIconSize } from "../../common/enums/backButton";
+import { SheetHandle } from "../../common/components/SheetHandle";
 import { BASIC_BUTTON } from "../../common/lib/basicButton";
 import { KakaoMapView } from "../../map/components/KakaoMapView";
 import { BASIC_MAP } from "../../map/enums/basicMap";
+import { MapHeader } from "../components/MapHeader";
 import { MissingDestination } from "../components/MissingDestination";
 import { RouteCompareSheet } from "../components/RouteCompareSheet";
-import { mapHeaderStyles, mapSheetStyles } from "../components/MapChrome.styles";
+import { mapSheetStyles } from "../components/MapChrome.styles";
 import { MARKER_CARD_GAP, MAP_HEADER_BOTTOM, SHEET_STYLE, styles } from "./RouteCompareScreen.styles";
 import { useSheetInset } from "../../common/hooks/useSheetInset";
 import type { SheetInset } from "../../common/hooks/useSheetInset";
@@ -98,18 +98,14 @@ export function RouteCompareScreen({ navigation, route }: Props): ReactElement {
         fitPathBottomInset={sheetHeight}
         style={styles.map}
       />
-      <SafeAreaView pointerEvents="box-none" style={mapHeaderStyles.safe} edges={["top"]}>
-        <View style={mapHeaderStyles.card}>
-          <BackButton onPress={navigation.goBack} iconSize={BackIconSize.ON_MAP} />
-          <View style={mapHeaderStyles.body}>
-            <Text style={mapHeaderStyles.caption} numberOfLines={1}>{getCompareOriginText(originState)}</Text>
-            <Text style={mapHeaderStyles.title} numberOfLines={1}>{getDestinationName(destination)}</Text>
-          </View>
-        </View>
-      </SafeAreaView>
+      <MapHeader
+        caption={getCompareOriginText(originState)}
+        title={getDestinationName(destination)}
+        onBack={navigation.goBack}
+      />
       <View pointerEvents="box-none" style={mapSheetStyles.bottomBox}>
         <SafeAreaView style={SHEET_STYLE} edges={["bottom"]} onLayout={saveSheetHeight}>
-          <View style={mapSheetStyles.handle} />
+          <SheetHandle />
           <ScrollView contentContainerStyle={mapSheetStyles.content} showsVerticalScrollIndicator={false}>
             <RouteCompareSheet
               sheet={getRouteSheet(originState, isRoutesLoading, routeOptions, routesError, canRetry)}

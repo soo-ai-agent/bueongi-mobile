@@ -1,7 +1,5 @@
 import { StyleSheet } from "react-native";
-import { colors, font, fontSize, radius, getSpacing, TOUCH_TARGET } from "../../common/lib/theme";
-
-const ALL_MIN_HEIGHT: number = 60;
+import { colors, font, fontSize, getSpacing, TOUCH_TARGET } from "../../common/lib/theme";
 
 export const styles = StyleSheet.create({
   root: {
@@ -18,16 +16,5 @@ export const styles = StyleSheet.create({
   header: { gap: getSpacing(2) },
   title: { color: colors.text, fontSize: fontSize.headline, lineHeight: 32, ...font.bold },
   description: { color: colors.textDim, ...font.regular, fontSize: fontSize.body, lineHeight: 22 },
-  all: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: getSpacing(3),
-    minHeight: ALL_MIN_HEIGHT,
-    paddingHorizontal: getSpacing(4),
-    backgroundColor: colors.backgroundRaised,
-    borderRadius: radius.medium,
-  },
-  allTitle: { color: colors.text, fontSize: fontSize.button, lineHeight: 26, ...font.bold },
-  allSubtitle: { color: colors.textDim, ...font.regular, fontSize: fontSize.small, lineHeight: 20 },
   items: { paddingHorizontal: getSpacing(1) },
 });

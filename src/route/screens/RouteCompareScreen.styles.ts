@@ -9,7 +9,7 @@ export const MARKER_CARD_GAP: number = getSpacing(3);
 export const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.mapBase },
   map: { ...StyleSheet.absoluteFillObject },
-  sheet: { maxHeight: "62%" },
+  sheet: { maxHeight: "62%", paddingTop: getSpacing(3) },
 });
 
 export const SHEET_STYLE: StyleProp<ViewStyle> = [mapSheetStyles.sheet, styles.sheet];

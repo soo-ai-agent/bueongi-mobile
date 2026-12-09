@@ -1,10 +1,8 @@
 import type { ReactElement } from "react";
-import { KeyboardAvoidingView, Platform, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Text, TouchableOpacity, View } from "react-native";
 import type { PlatformOSType, TextStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
-import { Button } from "../../common/components/Button";
-import { BASIC_BUTTON } from "../../common/lib/basicButton";
 import { BackButton } from "../../common/components/BackButton";
 import { Icon } from "../../common/components/Icon";
 import { BackIconSize } from "../../common/enums/backButton";
@@ -17,12 +15,14 @@ import type { MapMarker } from "../../common/types/map";
 import type { LatLng, UserLocation, DestinationPick } from "../../common/types/types";
 import { KakaoMapView } from "../../map/components/KakaoMapView";
 import { BASIC_MAP } from "../../map/enums/basicMap";
+import { HomeSetupPin } from "../components/HomeSetupPin";
+import { HomeSetupSheet } from "../components/HomeSetupSheet";
 import { HomeSetupLabel } from "../enums/homeSetup";
 import { useHomeSetupForm, type HomeSetupForm } from "../hooks/useHomeSetupForm";
 import { useHomeSetupPick, type HomeSetupPickState } from "../hooks/useHomeSetupPick";
 import { getHomeSetupCenter, getHomeSetupMapKey, getHomeSetupSearchText, getHomeSetupView } from "../services/homeSetup";
 import type { HomeSetupView } from "../types/place";
-import { ADDRESS_ICON_SIZE, HOME_SETUP_MAP_LEVEL, PIN_ICON_SIZE, SEARCH_ICON_SIZE, getSearchTextStyle, styles } from "./HomeSetupScreen.styles";
+import { HOME_SETUP_MAP_LEVEL, SEARCH_ICON_SIZE, getSearchTextStyle, styles } from "./HomeSetupScreen.styles";
 
 const NO_MARKERS: MapMarker[] = [];
 
@@ -62,17 +62,7 @@ export function HomeSetupScreen({ navigation, route }: Props): ReactElement {
           onCenterPick={pickCenter}
           style={styles.mapFill}
         />
-        <View style={styles.pinOverlay} pointerEvents="none">
-          <View style={styles.pinBox}>
-            <Text style={styles.mapHint}>{HomeSetupLabel.MAP_HINT}</Text>
-            <View style={styles.pinShadow} />
-            <View style={styles.pinHead} accessibilityRole="image" accessibilityLabel={HomeSetupLabel.PIN}>
-              <View style={styles.pinIcon}>
-                <Icon name={IconName.HOME} size={PIN_ICON_SIZE} color={colors.onPrimaryText} />
-              </View>
-            </View>
-          </View>
-        </View>
+        <HomeSetupPin />
       </View>
 
       <SafeAreaView style={styles.topOverlay} edges={["top"]} pointerEvents="box-none">
@@ -98,30 +88,14 @@ export function HomeSetupScreen({ navigation, route }: Props): ReactElement {
         behavior={keyboardBehavior}
         pointerEvents="box-none"
       >
-        <SafeAreaView style={styles.sheet} edges={["bottom"]}>
-          <Text style={styles.title} accessibilityRole="header">{HomeSetupLabel.TITLE}</Text>
-          <View style={styles.addressRow}>
-            <View style={styles.addressIcon}>
-              <Icon name={IconName.PIN} size={ADDRESS_ICON_SIZE} color={colors.primary} />
-            </View>
-            <View style={styles.addressBody}>
-              <Text style={styles.address}>{address}</Text>
-              <Text style={styles.addressHint}>{addressHint}</Text>
-            </View>
-          </View>
-          <View style={styles.detailField}>
-            <Text style={styles.detailLabel}>{HomeSetupLabel.DETAIL}</Text>
-            <TextInput
-              value={detail}
-              onChangeText={saveDetail}
-              placeholder={HomeSetupLabel.DETAIL_PLACEHOLDER}
-              placeholderTextColor={colors.textDim}
-              accessibilityLabel={HomeSetupLabel.DETAIL}
-              style={styles.detailInput}
-            />
-          </View>
-          <Button {...BASIC_BUTTON} label={HomeSetupLabel.SAVE} onPress={() => void save()} disabled={!canSave} />
-        </SafeAreaView>
+        <HomeSetupSheet
+          address={address}
+          addressHint={addressHint}
+          detail={detail}
+          canSave={canSave}
+          onChangeDetail={saveDetail}
+          onSave={(): void => void save()}
+        />
       </KeyboardAvoidingView>
     </View>
   );

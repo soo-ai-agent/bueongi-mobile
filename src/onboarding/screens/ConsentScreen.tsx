@@ -1,11 +1,11 @@
 import type { ReactElement } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { BackButton } from "../../common/components/BackButton";
 import { Button } from "../../common/components/Button";
 import { BackIconSize } from "../../common/enums/backButton";
 import { BASIC_BUTTON } from "../../common/lib/basicButton";
-import { ConsentCheckbox } from "../components/ConsentCheckbox";
+import { ConsentAllRow } from "../components/ConsentAllRow";
 import { ConsentItemRow } from "../components/ConsentItemRow";
 import { ConsentLabel } from "../enums/consent";
 import { useConsentForm, type ConsentForm } from "../hooks/useConsentForm";
@@ -44,19 +44,7 @@ export function ConsentScreen({ canGoBack, onBack, onAgree, onViewTerms }: Props
           <Text style={styles.description}>{ConsentLabel.DESCRIPTION}</Text>
         </View>
 
-        <Pressable
-          onPress={switchAll}
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked: isAllChecked }}
-          accessibilityLabel={ConsentLabel.ALL}
-          style={styles.all}
-        >
-          <ConsentCheckbox isChecked={isAllChecked} />
-          <View>
-            <Text style={styles.allTitle}>{ConsentLabel.ALL}</Text>
-            <Text style={styles.allSubtitle}>{ConsentLabel.ALL_SUBTITLE}</Text>
-          </View>
-        </Pressable>
+        <ConsentAllRow isChecked={isAllChecked} onPress={switchAll} />
 
         <View style={styles.items}>
           {CONSENT_ITEMS.map((item: ConsentItem) => (
