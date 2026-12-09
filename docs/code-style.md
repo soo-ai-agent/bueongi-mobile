@@ -10,7 +10,9 @@
   enum 멤버는 `UPPER_SNAKE_CASE`로 작성하고 enum 멤버로 비교/할당합니다.
 - 컴포넌트 스타일은 같은 폴더의 `컴포넌트명.styles.ts`에서 관리하고 `.tsx`에는 렌더링과 동작만 둡니다.
   스타일을 고르거나 합치는 코드(`getSearchButtonStyle` 같은 함수, 종류별 스타일 표)도 `.styles.ts`에 둡니다.
-  `.tsx`의 `style`에는 `styles.x`, `.styles.ts`의 값, `getXStyle(...)` 호출만 적습니다.
+  `.tsx`의 `style`에는 `styles.x`, `.styles.ts`의 값, `getXStyle(...)`, `makeXStyle(...)` 호출만 적습니다.
+  화살표 함수는 적지 않습니다. 눌림 상태 말고 다른 값도 필요하면 `makeButtonStyle(kindStyle, disabled)`처럼
+  값을 받아 눌림 상태 함수를 돌려주는 `makeXStyle`을 `.styles.ts`에 둡니다.
 - 버튼, 카드, 빈 상태처럼 독립적인 UI는 컴포넌트로 분리하고 전용 스타일도 해당 컴포넌트와 함께 둡니다.
   의미 없는 단일 태그 분리는 피합니다.
 - 스타일 이름이나 일부 값이 우연히 같아도 역할이 다르면 컴포넌트별로 유지합니다. 의미와 전체 속성이 같고 함께
