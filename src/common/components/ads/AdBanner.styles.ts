@@ -1,12 +1,16 @@
-import { StyleSheet, type ViewStyle } from "react-native";
-import { getStyleWhen } from "../../lib/styleWhen";
+import { StyleSheet } from "react-native";
 import { colors, font, fontSize, getSpacing } from "../../lib/theme";
 
 const PLACEHOLDER_RADIUS: number = 6;
 
+const band = { backgroundColor: colors.adBand };
+const topLine = { borderTopWidth: 1, borderTopColor: colors.adBandBorder };
+
 export const styles = StyleSheet.create({
-  fullWidthBand: { backgroundColor: colors.adBand, borderTopWidth: 1, borderTopColor: colors.adBandBorder },
+  fullWidthBand: { ...band, ...topLine },
+  band,
   labelRow: {
+    ...topLine,
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: getSpacing(3),
@@ -27,11 +31,3 @@ export const styles = StyleSheet.create({
   },
   placeholderText: { color: colors.textWeak, fontSize: fontSize.caption, ...font.semibold },
 });
-
-export function getBandStyle(isLoaded: boolean): ViewStyle {
-  return getStyleWhen(isLoaded, styles.fullWidthBand);
-}
-
-export function getFrameStyle(isLoaded: boolean): ViewStyle {
-  return getStyleWhen(isLoaded, styles.frame);
-}

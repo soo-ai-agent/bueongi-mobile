@@ -1,7 +1,6 @@
 import { StyleSheet } from "react-native";
 import type { StyleProp, TextStyle, ViewStyle } from "react-native";
 import { ButtonKind } from "../enums/button";
-import { getStyleWhen } from "../lib/styleWhen";
 import { colors, font, fontSize, radius, getSpacing } from "../lib/theme";
 
 export const BUTTON_ICON_SIZE: number = 20;
@@ -41,5 +40,8 @@ export const KIND_STYLES: Record<ButtonKind, ButtonKindStyle> = {
 };
 
 export function getButtonStyle(kindStyle: ButtonKindStyle, disabled: boolean): StyleProp<ViewStyle> {
-  return [styles.base, kindStyle.container, getStyleWhen(disabled, styles.disabled)];
+  if (disabled) {
+    return [styles.base, kindStyle.container, styles.disabled];
+  }
+  return [styles.base, kindStyle.container];
 }

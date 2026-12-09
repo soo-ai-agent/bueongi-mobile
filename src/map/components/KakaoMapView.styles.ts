@@ -1,5 +1,4 @@
 import { StyleSheet, type StyleProp, type ViewStyle } from "react-native";
-import { getStyleWhen } from "../../common/lib/styleWhen";
 import { colors, font, fontSize, getSpacing } from "../../common/lib/theme";
 
 export const CONTROL_ICON_SIZE: number = 22;
@@ -90,5 +89,8 @@ export function getContainerStyle(style: StyleProp<ViewStyle>): StyleProp<ViewSt
 }
 
 export function getControlButtonStyle(isActive: boolean): StyleProp<ViewStyle> {
-  return [styles.controlButton, getStyleWhen(isActive, styles.controlButtonActive)];
+  if (isActive) {
+    return [styles.controlButton, styles.controlButtonActive];
+  }
+  return styles.controlButton;
 }
