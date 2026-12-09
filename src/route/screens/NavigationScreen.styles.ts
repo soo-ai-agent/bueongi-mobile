@@ -1,23 +1,5 @@
-import { StyleSheet, type ViewStyle } from "react-native";
-import { colors, font, fontSize, radius, getSpacing, TOUCH_TARGET } from "../../common/lib/theme";
-import { BannerTone } from "../enums/navigation";
-
-const card = {
-  backgroundColor: colors.backgroundRaised,
-  borderRadius: radius.large,
-  shadowColor: colors.shadow,
-  shadowOpacity: 0.5,
-  shadowRadius: 24,
-  shadowOffset: { width: 0, height: 8 },
-  elevation: 8,
-};
-const bannerIcon = {
-  width: TOUCH_TARGET,
-  height: TOUCH_TARGET,
-  borderRadius: radius.full,
-  alignItems: "center",
-  justifyContent: "center",
-} as const;
+import { StyleSheet } from "react-native";
+import { colors, radius, getSpacing, TOUCH_TARGET } from "../../common/lib/theme";
 
 export const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.mapBase },
@@ -39,44 +21,5 @@ export const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     elevation: 6,
   },
-  banner: { ...card, flexDirection: "row", alignItems: "center", gap: 14, padding: getSpacing(4) },
-  dangerIcon: { ...bannerIcon, backgroundColor: colors.dangerGlass },
-  warningIcon: { ...bannerIcon, backgroundColor: colors.orangeGlass },
-  bannerText: { flex: 1, minWidth: 0, color: colors.text, fontSize: fontSize.body, lineHeight: 21, ...font.semibold },
   bottomSafe: { position: "absolute", left: 0, right: 0, bottom: 0 },
-  watchingToast: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: getSpacing(3),
-    marginHorizontal: getSpacing(3),
-    marginBottom: 10,
-    paddingVertical: 10,
-    paddingLeft: 10,
-    paddingRight: getSpacing(1),
-    backgroundColor: colors.panel,
-    borderWidth: 1.5,
-    borderColor: colors.primaryBorder,
-    borderRadius: radius.large,
-    shadowColor: colors.shadow,
-    shadowOpacity: 0.55,
-    shadowRadius: 32,
-    shadowOffset: { width: 0, height: 12 },
-    elevation: 8,
-  },
-  watchingOwl: { width: 48, height: 48 },
-  watchingTexts: { flex: 1, minWidth: 0 },
-  watchingTitle: { color: colors.primary, fontSize: fontSize.label, lineHeight: 22, ...font.bold },
-  watchingDescription: { color: colors.textLight, ...font.regular, fontSize: fontSize.small },
-  watchingClose: {
-    width: TOUCH_TARGET,
-    height: TOUCH_TARGET,
-    borderRadius: radius.small,
-    alignItems: "center",
-    justifyContent: "center",
-  },
 });
-
-export const BANNER_STYLES: Record<BannerTone, { iconWrap: ViewStyle; iconColor: string }> = {
-  [BannerTone.DANGER]: { iconWrap: styles.dangerIcon, iconColor: colors.dangerText },
-  [BannerTone.WARNING]: { iconWrap: styles.warningIcon, iconColor: colors.orangeLight },
-};

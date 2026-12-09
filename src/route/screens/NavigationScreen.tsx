@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { Text, TouchableOpacity, View } from "react-native";
+import { TouchableOpacity, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import type { EdgeInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -12,7 +12,6 @@ import type { SheetInset } from "../../common/hooks/useSheetInset";
 import { useDeviceDirection } from "../../common/hooks/useDeviceDirection";
 import { ConfirmSheet } from "../../common/components/ConfirmSheet";
 import { Icon } from "../../common/components/Icon";
-import { FlyingOwl } from "../../common/components/FlyingOwl";
 import { ButtonKind } from "../../common/enums/button";
 import { IconName } from "../../common/enums/icon";
 import { OriginSource } from "../../common/enums/route";
@@ -34,9 +33,11 @@ import type { ShareStatus } from "../../share/enums/share";
 import type { CreateShareResponse, ShareRemaining, ShareRoute } from "../../share/types/share";
 
 import { Confirm112Modal } from "../components/Confirm112Modal";
+import { NavigationBanners } from "../components/NavigationBanners";
 import { NavigationSheet } from "../components/NavigationSheet";
 import { NavigationStatusCard } from "../components/NavigationStatusCard";
 import { SafetySpotChips } from "../components/SafetySpotChips";
+import { WatchingToast } from "../components/WatchingToast";
 import { useBackPress } from "../hooks/useBackPress";
 import { useCall112 } from "../hooks/useCall112";
 import { useKeepScreenAwake } from "../hooks/useKeepScreenAwake";
@@ -73,11 +74,11 @@ import { getSafetySpotChips } from "../services/safetySpotChips";
 import { sendShareLink, getShareNotice, getShareRemaining } from "../services/shareLink";
 import type { NavigationBanner, SafetySpotChips as SafetySpotChipsData, ShareNotice } from "../types/navigation";
 import { ArrivalConfirmMessages, NAVIGATION_MAP_LEVEL, NavigationExitMessages, NavigationLabel, NavigationMode, getLastSentAgo } from "../enums/navigation";
-import { BANNER_STYLES, styles } from "./NavigationScreen.styles";
+import { styles } from "./NavigationScreen.styles";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Navigation">;
 
-const BANNER_ICON_SIZE: number = 22;
+const EXIT_ICON_SIZE: number = 22;
 const MARKER_CARD_GAP: number = 10;
 
 function getOnArrive(isNear: boolean, arrive: () => void, openFarArrivalConfirm: () => void): () => void {
@@ -216,17 +217,6 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
     }));
   };
 
-  const bannerViews: ReactElement[] = [];
-  for (const banner of banners) {
-    bannerViews.push(
-      <View key={banner.text} style={styles.banner}>
-        <View style={BANNER_STYLES[banner.tone].iconWrap}>
-          <Icon name={IconName.WARNING} size={BANNER_ICON_SIZE} color={BANNER_STYLES[banner.tone].iconColor} />
-        </View>
-        <Text style={styles.bannerText}>{banner.text}</Text>
-      </View>,
-    );
-  }
   const onArrive: () => void = getOnArrive(isNear, arrive, farArrivalConfirm.open);
 
   return (
@@ -267,32 +257,13 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
             activeOpacity={PRESSED_OPACITY}
             style={styles.exitButton}
           >
-            <Icon name={IconName.CLOSE} size={BANNER_ICON_SIZE} color={colors.text} />
+            <Icon name={IconName.CLOSE} size={EXIT_ICON_SIZE} color={colors.text} />
           </TouchableOpacity>
-          {bannerViews}
+          <NavigationBanners banners={banners} />
         </View>
       </SafeAreaView>
       <View pointerEvents="box-none" style={styles.bottomSafe} onLayout={saveSheetHeight}>
-        {isWatchingToastOpen ? (
-          <View style={styles.watchingToast} accessibilityRole="alert">
-            <FlyingOwl style={styles.watchingOwl} active />
-            <View style={styles.watchingTexts}>
-              <Text style={styles.watchingTitle}>{NavigationLabel.GUARDIAN_WATCHING}</Text>
-              <Text style={styles.watchingDescription}>{NavigationLabel.GUARDIAN_WATCHING_DESCRIPTION}</Text>
-            </View>
-            <TouchableOpacity
-              onPress={watchingToastClosed.open}
-              accessibilityRole="button"
-              accessibilityLabel={NavigationLabel.WATCHING_CLOSE}
-              activeOpacity={PRESSED_OPACITY}
-              style={styles.watchingClose}
-            >
-              <Icon name={IconName.CLOSE} size={BANNER_ICON_SIZE} color={colors.textDim} />
-            </TouchableOpacity>
-          </View>
-        ) : (
-          <></>
-        )}
+        {isWatchingToastOpen ? <WatchingToast onClose={watchingToastClosed.open} /> : <></>}
         <NavigationSheet
           mode={mode} shareNotice={shareNotice} lastSentText={getLastSentAgo(weakGpsMinutes)}
           nearText={remainingDisplay.nearText} bottomInset={insets.bottom} onShare={shareSheet.open}
