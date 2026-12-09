@@ -1,7 +1,7 @@
 import { endShare, ShareRejectedError } from "../api/share";
 import type { CreateShareResponse } from "../types/share";
 
-export const END_SHARE_MAX_ATTEMPTS: number = 3;
+const END_SHARE_MAX_ATTEMPTS: number = 3;
 export const END_SHARE_RETRY_MS: number = 3000;
 
 function waitBeforeRetry(): Promise<void> {

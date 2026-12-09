@@ -13,7 +13,7 @@ export class CurrentOriginError extends Error {
   }
 }
 
-export async function checkLocationPermission(): Promise<LocationPermissionCheck> {
+async function checkLocationPermission(): Promise<LocationPermissionCheck> {
   try {
     const permission: Location.LocationPermissionResponse = await Location.getForegroundPermissionsAsync();
     switch (permission.status) {

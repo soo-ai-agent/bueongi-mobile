@@ -10,7 +10,7 @@ export type HomeShortcut =
   | { kind: HomeShortcutKind.REGISTER; title: string; subtitle: string }
   | { kind: HomeShortcutKind.GO; place: NativeDestination; title: string; subtitle: string };
 
-export interface HomeShortcutActions {
+interface HomeShortcutActions {
   onGo: (place: NativeDestination) => void;
   onRegister: () => void;
 }

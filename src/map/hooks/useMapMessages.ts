@@ -16,7 +16,7 @@ function showMapLoadFailureOnce(): void {
   notify.mapLoadFailed(MapResultMessages.LOAD_FAILED);
 }
 
-export interface MapMessageHandlers {
+interface MapMessageHandlers {
   onMarkerCardHeightChange: (height: number) => void;
   onRouteToMarker: (place: MapRoutePlace) => void;
   onCenterPick: (center: MapCenterPick) => void;

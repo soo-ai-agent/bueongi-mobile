@@ -8,7 +8,7 @@ const MS_PER_SECOND: number = 1_000;
 const UNKNOWN: LastLocation = { isKnown: false };
 
 export const UNKNOWN_ACCURACY: number = 0;
-export const NO_INFO: LocationInfo = { accuracy: UNKNOWN_ACCURACY, speed: 0 };
+const NO_INFO: LocationInfo = { accuracy: UNKNOWN_ACCURACY, speed: 0 };
 
 let lastLocation: LastLocation = UNKNOWN;
 let lastTime: number = 0;

@@ -35,7 +35,7 @@ export enum RouteNameLabel {
   FAST = "빠른 길",
 }
 
-export enum RouteStartLabel {
+enum RouteStartLabel {
   SAFE = "안심 경로로 출발",
   MAIN = "큰길 경로로 출발",
   FAST = "빠른 길로 출발",

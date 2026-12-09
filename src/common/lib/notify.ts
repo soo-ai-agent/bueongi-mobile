@@ -24,7 +24,7 @@ function getConfirmButtonStyle(isDestructive: boolean): AlertButton["style"] {
   return "default";
 }
 
-export interface Notify {
+interface Notify {
   info(message: string): void;
   locationError(message: string): void;
   locationPermission(message: string): void;

@@ -1,4 +1,4 @@
-export interface Colors {
+interface Colors {
   white: string;
   text: string;
   textLight: string;
@@ -114,7 +114,7 @@ export const colors: Colors = {
   onColorTint: "rgba(255, 255, 255, 0.2)",
 };
 
-export interface Radius {
+interface Radius {
   sm: number;
   md: number;
   lg: number;
@@ -124,7 +124,7 @@ export interface Radius {
 
 export const radius: Radius = { sm: 12, md: 16, lg: 20, xl: 24, full: 999 };
 
-export interface FontSize {
+interface FontSize {
   tiny: number;
   caption: number;
   small: number;
@@ -158,11 +158,11 @@ export const fontSize: FontSize = {
   hero: 30,
 };
 
-export interface FontFace {
+interface FontFace {
   fontFamily: string;
 }
 
-export interface Font {
+interface Font {
   regular: FontFace;
   medium: FontFace;
   semibold: FontFace;

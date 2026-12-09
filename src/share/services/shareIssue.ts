@@ -14,7 +14,7 @@ export type ShareIssue =
   | { status: ShareIssueStatus.FAILED }
   | { status: ShareIssueStatus.CANCELLED };
 
-export type IsShareCancelled = () => boolean;
+type IsShareCancelled = () => boolean;
 
 async function makeAndSaveShare(etaMinutes: number, isCancelled: IsShareCancelled): Promise<ShareIssue> {
   if (isCancelled()) {

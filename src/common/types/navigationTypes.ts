@@ -12,7 +12,7 @@ export type PlaceSearchParams =
   | { mode: PlaceSearchMode.ORIGIN }
   | { mode: PlaceSearchMode.HOME };
 
-export interface HomeSetupParams {
+interface HomeSetupParams {
   place: DestinationSelection;
 }
 
@@ -22,7 +22,7 @@ export interface ArrivalStats {
   safetySpotCount: number;
 }
 
-export interface RouteComparisonParams {
+interface RouteComparisonParams {
   destination?: NativeDestination;
   origin: CarriedOrigin;
 }
