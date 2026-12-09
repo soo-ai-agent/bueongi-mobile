@@ -40,6 +40,23 @@ export default tseslint.config(
     },
   },
   {
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/common/api/deviceStorage.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@react-native-async-storage/async-storage",
+              message: "기기 저장은 src/common/api/deviceStorage.ts 의 함수로만 씁니다.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ["**/*.styles.ts"],
     rules: { "@typescript-eslint/typedef": "off" },
   },
