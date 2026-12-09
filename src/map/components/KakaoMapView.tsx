@@ -5,13 +5,15 @@ import type { PressableStateCallbackType, StyleProp, ViewStyle } from "react-nat
 import { WebView } from "react-native-webview";
 import type { WebViewMessageEvent } from "react-native-webview";
 import { WEB_APP_URL } from "../../common/lib/config";
-import { getStyleWhen } from "../../common/lib/styleWhen";
 import { MapControlLabel } from "../enums/map";
 import { useMapCommands, type MapCommands } from "../hooks/useMapCommands";
 import { useMapMessages } from "../hooks/useMapMessages";
 import { useMapRenderSync, type MapRenderSync } from "../hooks/useMapRenderSync";
 import { useMapRotation, type MapRotation } from "../hooks/useMapRotation";
-import { CONTROL_ICON_SIZE, styles } from "./KakaoMapView.styles";
+import {
+  CONTROL_ICON_SIZE, getContainerStyle, getControlButtonStyle, getControlsStyle, getNeedleWrapStyle, getNoKeyStyle,
+  getZoomButtonStyle, styles
+} from "./KakaoMapView.styles";
 import type { MapOptions } from "../types/map";
 import type { MapMarker } from "../../common/types/map";
 import type { LatLng } from "../../common/types/types";
@@ -87,7 +89,7 @@ export function KakaoMapView({
 
   if (isKeyMissing) {
     return (
-      <View style={[styles.noKey, style]}>
+      <View style={getNoKeyStyle(style)}>
         <Text style={styles.noKeyText}>{MapControlLabel.KEY_MISSING}</Text>
         <Text style={styles.noKeyHint}>{MapControlLabel.KEY_MISSING_HINT}</Text>
       </View>
@@ -95,7 +97,7 @@ export function KakaoMapView({
   }
 
   return (
-    <View style={[styles.container, style]}>
+    <View style={getContainerStyle(style)}>
       <WebView
         ref={webViewRef}
         style={styles.web}
@@ -109,16 +111,13 @@ export function KakaoMapView({
         androidLayerType="hardware"
       />
       {shouldShowLocationControls ? (
-        <View style={styles.controls(locationControlsBottomInset)}>
+        <View style={getControlsStyle(locationControlsBottomInset)}>
           <View style={styles.zoomGroup}>
             <Pressable
               onPress={zoomIn}
               accessibilityRole="button"
               accessibilityLabel={MapControlLabel.ZOOM_IN}
-              style={({ pressed }: PressableStateCallbackType) => [
-                styles.zoomButton,
-                getStyleWhen(pressed, styles.controlButtonPressed),
-              ]}
+              style={getZoomButtonStyle}
             >
               {ZOOM_IN_ICON}
             </Pressable>
@@ -127,10 +126,7 @@ export function KakaoMapView({
               onPress={zoomOut}
               accessibilityRole="button"
               accessibilityLabel={MapControlLabel.ZOOM_OUT}
-              style={({ pressed }: PressableStateCallbackType) => [
-                styles.zoomButton,
-                getStyleWhen(pressed, styles.controlButtonPressed),
-              ]}
+              style={getZoomButtonStyle}
             >
               {ZOOM_OUT_ICON}
             </Pressable>
@@ -149,7 +145,7 @@ export function KakaoMapView({
                 onPress={switchRotation}
                 isActive={isRotationOn}
               >
-                <View style={styles.needleWrap(deviceDirection)}>
+                <View style={getNeedleWrapStyle(deviceDirection)}>
                   <View style={styles.needleNorth} />
                   <View style={styles.needleSouth} />
                 </View>
@@ -180,11 +176,7 @@ function MapControlButton({ label, onPress, isActive, children }: MapControlButt
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected: isActive }}
-      style={({ pressed }: PressableStateCallbackType) => [
-        styles.controlButton,
-        getStyleWhen(isActive, styles.controlButtonActive),
-        getStyleWhen(pressed, styles.controlButtonPressed),
-      ]}
+      style={({ pressed }: PressableStateCallbackType) => getControlButtonStyle(isActive, pressed)}
     >
       {children}
     </Pressable>

@@ -1,4 +1,5 @@
-import { StyleSheet } from "react-native";
+import { StyleSheet, type ViewStyle } from "react-native";
+import { getStyleWhen } from "../../lib/styleWhen";
 import { colors, font, fontSize, getSpacing } from "../../lib/theme";
 
 const PLACEHOLDER_RADIUS: number = 6;
@@ -26,3 +27,11 @@ export const styles = StyleSheet.create({
   },
   placeholderText: { color: colors.textWeak, fontSize: fontSize.caption, ...font.semibold },
 });
+
+export function getBandStyle(isLoaded: boolean): ViewStyle {
+  return getStyleWhen(isLoaded, styles.fullWidthBand);
+}
+
+export function getFrameStyle(isLoaded: boolean): ViewStyle {
+  return getStyleWhen(isLoaded, styles.frame);
+}

@@ -1,4 +1,5 @@
-import { StyleSheet } from "react-native";
+import { StyleSheet, type PressableStateCallbackType, type StyleProp, type ViewStyle } from "react-native";
+import { getStyleWhen } from "../../common/lib/styleWhen";
 import { colors, font, fontSize, PRESSED_OPACITY, radius, getSpacing, TOUCH_TARGET } from "../../common/lib/theme";
 
 export const styles = StyleSheet.create({
@@ -42,3 +43,11 @@ export const styles = StyleSheet.create({
   actions: { gap: 10 },
   bottomInset: { backgroundColor: colors.sheet },
 });
+
+export function getCopyStyle({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
+  return [styles.copy, getStyleWhen(pressed, styles.pressed)];
+}
+
+export function getBottomInsetStyle(height: number): StyleProp<ViewStyle> {
+  return [styles.bottomInset, { height }];
+}

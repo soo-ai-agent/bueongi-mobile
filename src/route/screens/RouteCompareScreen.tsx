@@ -12,7 +12,7 @@ import { MapBackButton } from "../components/MapBackButton";
 import { MissingDestination } from "../components/MissingDestination";
 import { RouteCompareSheet } from "../components/RouteCompareSheet";
 import { mapHeaderStyles, mapSheetStyles } from "../components/MapChrome.styles";
-import { MARKER_CARD_GAP, MAP_HEADER_BOTTOM, styles } from "./RouteCompareScreen.styles";
+import { MARKER_CARD_GAP, MAP_HEADER_BOTTOM, SHEET_STYLE, styles } from "./RouteCompareScreen.styles";
 import { useSheetInset } from "../../common/hooks/useSheetInset";
 import type { SheetInset } from "../../common/hooks/useSheetInset";
 import { useUserLocation } from "../../common/hooks/useUserLocation";
@@ -110,7 +110,7 @@ export function RouteCompareScreen({ navigation, route }: Props): ReactElement {
         </View>
       </SafeAreaView>
       <View pointerEvents="box-none" style={mapSheetStyles.bottomBox}>
-        <SafeAreaView style={[mapSheetStyles.sheet, styles.sheet]} edges={["bottom"]} onLayout={saveSheetHeight}>
+        <SafeAreaView style={SHEET_STYLE} edges={["bottom"]} onLayout={saveSheetHeight}>
           <View style={mapSheetStyles.handle} />
           <ScrollView contentContainerStyle={mapSheetStyles.content} showsVerticalScrollIndicator={false}>
             <RouteCompareSheet

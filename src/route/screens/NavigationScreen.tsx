@@ -1,6 +1,5 @@
 import type { ReactElement } from "react";
 import { Pressable, Text, View } from "react-native";
-import type { PressableStateCallbackType, ViewStyle } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import type { EdgeInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -17,7 +16,6 @@ import { FlyingOwl } from "../../common/components/FlyingOwl";
 import { ButtonKind } from "../../common/enums/button";
 import { IconName } from "../../common/enums/icon";
 import { OriginSource } from "../../common/enums/route";
-import { getStyleWhen } from "../../common/lib/styleWhen";
 import { colors, getSpacing } from "../../common/lib/theme";
 import type { LocationInfo } from "../../common/types/location";
 import type { WalkResult, RootStackParamList, PickedRouteParams } from "../../common/types/navigationTypes";
@@ -75,20 +73,15 @@ import { getSafetySpotChips } from "../services/safetySpotChips";
 import { sendShareLink, getShareNotice, getShareRemaining } from "../services/shareLink";
 import type { NavigationBanner, SafetySpotChips as SafetySpotChipsData, ShareNotice } from "../types/navigation";
 import {
-  ArrivalConfirmMessages, BannerTone, NAVIGATION_MAP_LEVEL, NavigationExitMessages, NavigationLabel,
+  ArrivalConfirmMessages, NAVIGATION_MAP_LEVEL, NavigationExitMessages, NavigationLabel,
   NavigationMode, getLastSentAgo
 } from "../enums/navigation";
-import { styles } from "./NavigationScreen.styles";
+import { BANNER_STYLES, getExitButtonStyle, getWatchingCloseStyle, styles } from "./NavigationScreen.styles";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Navigation">;
 
 const BANNER_ICON_SIZE: number = 22;
 const MARKER_CARD_GAP: number = 10;
-
-const BANNER_STYLES: Record<BannerTone, { iconWrap: ViewStyle; iconColor: string }> = {
-  [BannerTone.DANGER]: { iconWrap: styles.dangerIcon, iconColor: colors.dangerText },
-  [BannerTone.WARNING]: { iconWrap: styles.warningIcon, iconColor: colors.orangeLight },
-};
 
 const EXIT_ICON: ReactElement = <Icon name={IconName.CLOSE} size={BANNER_ICON_SIZE} color={colors.text} />;
 const TOAST_CLOSE_ICON: ReactElement = <Icon name={IconName.CLOSE} size={BANNER_ICON_SIZE} color={colors.textDim} />;
@@ -277,10 +270,7 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
             onPress={exitConfirm.open}
             accessibilityRole="button"
             accessibilityLabel={NavigationLabel.EXIT}
-            style={({ pressed }: PressableStateCallbackType) => [
-              styles.exitButton,
-              getStyleWhen(pressed, styles.pressed),
-            ]}
+            style={getExitButtonStyle}
           >
             {EXIT_ICON}
           </Pressable>
@@ -299,9 +289,7 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
               onPress={watchingToastClosed.open}
               accessibilityRole="button"
               accessibilityLabel={NavigationLabel.WATCHING_CLOSE}
-              style={({ pressed }: PressableStateCallbackType) => [
-                styles.watchingClose, getStyleWhen(pressed, styles.pressed)
-              ]}
+              style={getWatchingCloseStyle}
             >
               {TOAST_CLOSE_ICON}
             </Pressable>

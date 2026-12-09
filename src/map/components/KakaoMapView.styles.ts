@@ -1,11 +1,12 @@
-import { StyleSheet, type StyleProp, type ViewStyle } from "react-native";
+import { StyleSheet, type StyleProp, type ViewStyle, type PressableStateCallbackType } from "react-native";
+import { getStyleWhen } from "../../common/lib/styleWhen";
 import { colors, font, fontSize, PRESSED_OPACITY, getSpacing } from "../../common/lib/theme";
 
 export const CONTROL_ICON_SIZE: number = 22;
 const CONTROL_SIZE: number = 48;
 const CONTROL_RADIUS: number = 14;
 
-const sheet = StyleSheet.create({
+export const styles = StyleSheet.create({
   container: { overflow: "hidden", backgroundColor: colors.mapBase },
   web: { ...StyleSheet.absoluteFillObject, backgroundColor: colors.mapBase },
   noKey: {
@@ -73,10 +74,30 @@ const sheet = StyleSheet.create({
   },
 });
 
-export const styles = {
-  ...sheet,
-  controls: (bottomInset: number): StyleProp<ViewStyle> => [sheet.controls, { bottom: bottomInset }],
-  needleWrap: (deviceDirection: number): StyleProp<ViewStyle> => [
-    sheet.needleWrap, { transform: [{ rotate: `${deviceDirection}deg` }] }
-  ],
-};
+export function getControlsStyle(bottomInset: number): StyleProp<ViewStyle> {
+  return [styles.controls, { bottom: bottomInset }];
+}
+
+export function getNeedleWrapStyle(deviceDirection: number): StyleProp<ViewStyle> {
+  return [styles.needleWrap, { transform: [{ rotate: `${deviceDirection}deg` }] }];
+}
+
+export function getNoKeyStyle(style: StyleProp<ViewStyle>): StyleProp<ViewStyle> {
+  return [styles.noKey, style];
+}
+
+export function getContainerStyle(style: StyleProp<ViewStyle>): StyleProp<ViewStyle> {
+  return [styles.container, style];
+}
+
+export function getZoomButtonStyle({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
+  return [styles.zoomButton, getStyleWhen(pressed, styles.controlButtonPressed)];
+}
+
+export function getControlButtonStyle(isActive: boolean, pressed: boolean): StyleProp<ViewStyle> {
+  return [
+    styles.controlButton,
+    getStyleWhen(isActive, styles.controlButtonActive),
+    getStyleWhen(pressed, styles.controlButtonPressed),
+  ];
+}

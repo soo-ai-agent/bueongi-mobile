@@ -1,4 +1,5 @@
-import { StyleSheet } from "react-native";
+import { StyleSheet, type PressableStateCallbackType, type StyleProp, type ViewStyle } from "react-native";
+import { getStyleWhen } from "../../common/lib/styleWhen";
 import { colors, font, fontSize, PRESSED_OPACITY, radius, getSpacing, TOUCH_TARGET } from "../../common/lib/theme";
 
 export const BACK_ICON_SIZE: number = 24;
@@ -48,3 +49,7 @@ export const styles = StyleSheet.create({
     gap: getSpacing(5),
   },
 });
+
+export function getBarButtonStyle({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
+  return [styles.barButton, getStyleWhen(pressed, styles.pressed)];
+}

@@ -59,3 +59,14 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
   },
 });
+
+export interface LoadingBars {
+  name: ViewStyle;
+  spots: ViewStyle;
+}
+
+export const LOADING_BARS: LoadingBars[] = [
+  { name: styles.loadingNameFirst, spots: styles.loadingSpotsFirst },
+  { name: styles.loadingNameSecond, spots: styles.loadingSpotsSecond },
+  { name: styles.loadingNameThird, spots: styles.loadingSpotsThird },
+];

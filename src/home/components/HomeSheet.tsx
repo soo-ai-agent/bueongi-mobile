@@ -1,15 +1,17 @@
 import type { ReactElement } from "react";
-import { Pressable, Text, View, type PressableStateCallbackType } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { BottomSheet } from "../../common/components/BottomSheet";
 import { Icon } from "../../common/components/Icon";
 import { IconName } from "../../common/enums/icon";
 import { colors } from "../../common/lib/theme";
-import { getStyleWhen } from "../../common/lib/styleWhen";
 import { getPlaceKey } from "../../common/lib/placeKey";
 import type { RecentPlace } from "../../place/types/place";
 import { HomeSheetLabel, HomeShortcutKind } from "../enums/homeSheet";
 import type { HomeShortcut } from "../services/homeShortcut";
-import { RECENT_ICON_SIZE, SHORTCUT_CHEVRON_SIZE, SHORTCUT_ICON_SIZE, styles } from "./HomeSheet.styles";
+import {
+  RECENT_ICON_SIZE, SHORTCUT_CHEVRON_SIZE, SHORTCUT_ICON_SIZE, getLegalLinkStyle, getRecentRowStyle, getShortcutStyle,
+  styles
+} from "./HomeSheet.styles";
 
 interface Props {
   shortcut: HomeShortcut;
@@ -56,7 +58,7 @@ function HomeShortcutCard({ shortcut, onPress }: { shortcut: HomeShortcut; onPre
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={shortcut.title}
-      style={({ pressed }: PressableStateCallbackType) => [styles.shortcut, getStyleWhen(pressed, styles.pressed)]}
+      style={getShortcutStyle}
     >
       {shortcutIcon}
       <View style={styles.shortcutBody}>
@@ -75,7 +77,7 @@ function RecentRow({ place, onOpen }: { place: RecentPlace; onOpen: (place: Rece
     <Pressable
       onPress={() => onOpen(place)}
       accessibilityRole="button"
-      style={({ pressed }: PressableStateCallbackType) => [styles.recentRow, getStyleWhen(pressed, styles.pressed)]}
+      style={getRecentRowStyle}
     >
       {RECENT_ICON}
       <Text style={styles.recentName} numberOfLines={1}>{place.name}</Text>
@@ -117,7 +119,7 @@ export function HomeSheet({ shortcut, recents, onOpenShortcut, onOpenRecent, onO
       <Pressable
         onPress={onOpenLegal}
         accessibilityRole="link"
-        style={({ pressed }: PressableStateCallbackType) => [styles.legalLink, getStyleWhen(pressed, styles.pressed)]}
+        style={getLegalLinkStyle}
       >
         <Text style={styles.legalLinkText}>{HomeSheetLabel.LEGAL_LINK}</Text>
       </Pressable>

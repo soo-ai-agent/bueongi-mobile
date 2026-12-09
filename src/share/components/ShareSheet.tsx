@@ -1,6 +1,5 @@
 import type { ReactElement } from "react";
 import { Modal, Pressable, Text, View } from "react-native";
-import type { PressableStateCallbackType } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { EdgeInsets } from "react-native-safe-area-context";
 import { BottomSheet } from "../../common/components/BottomSheet";
@@ -10,11 +9,10 @@ import { Icon } from "../../common/components/Icon";
 import { ButtonKind } from "../../common/enums/button";
 import { IconName } from "../../common/enums/icon";
 import { colors } from "../../common/lib/theme";
-import { getStyleWhen } from "../../common/lib/styleWhen";
 import { ShareSheetLabel } from "../enums/share";
 import { useLinkCopy } from "../hooks/useLinkCopy";
 import type { LinkCopy } from "../hooks/useLinkCopy";
-import { styles } from "./ShareSheet.styles";
+import { getBottomInsetStyle, getCopyStyle, styles } from "./ShareSheet.styles";
 
 interface Props {
   visible: boolean;
@@ -86,10 +84,7 @@ export function ShareSheet({ visible, shareUrl, onSend, onLater }: Props): React
                 <Pressable
                   onPress={() => void copy()} disabled={isLinkPreparing} accessibilityRole="button"
                   accessibilityLabel={copyLabel}
-                  style={({ pressed }: PressableStateCallbackType) => [
-                    styles.copy,
-                    getStyleWhen(pressed, styles.pressed),
-                  ]}
+                  style={getCopyStyle}
                 >
                   <Text style={styles.copyText}>{copyLabel}</Text>
                 </Pressable>
@@ -100,7 +95,7 @@ export function ShareSheet({ visible, shareUrl, onSend, onLater }: Props): React
               <Button {...BASIC_BUTTON} label={ShareSheetLabel.LATER} kind={ButtonKind.TEXT} onPress={onLater} />
             </View>
           </BottomSheet>
-          <View style={[styles.bottomInset, { height: insets.bottom }]} />
+          <View style={getBottomInsetStyle(insets.bottom)} />
         </View>
       </View>
     </Modal>

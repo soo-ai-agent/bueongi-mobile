@@ -1,4 +1,4 @@
-import { StyleSheet } from "react-native";
+import { StyleSheet, type TextStyle } from "react-native";
 import { colors, font, fontSize, getSpacing, TOUCH_TARGET } from "../../common/lib/theme";
 
 const ROW_MIN_HEIGHT: number = 56;
@@ -28,3 +28,10 @@ export const styles = StyleSheet.create({
   view: { height: TOUCH_TARGET, paddingHorizontal: 6, justifyContent: "center" },
   viewText: { color: colors.textDim, ...font.regular, fontSize: fontSize.note, textDecorationLine: "underline" },
 });
+
+export function getTagStyle(isRequired: boolean): TextStyle {
+  if (isRequired) {
+    return styles.tagRequired;
+  }
+  return styles.tagOptional;
+}

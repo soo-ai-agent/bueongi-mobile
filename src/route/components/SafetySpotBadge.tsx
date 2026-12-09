@@ -4,21 +4,9 @@ import { Icon } from "../../common/components/Icon";
 import { colors } from "../../common/lib/theme";
 import { SafetySpotLabel } from "../enums/safetySpot";
 import type { SafetySpotCount } from "../types/safetySpot";
-import { SPOT_ICON_SIZE, SPOT_LOOKS, styles, type SpotLook } from "./SafetySpotBadge.styles";
-
-function getCircleStyle(look: SpotLook, hasData: boolean): ViewStyle {
-  if (hasData) {
-    return look.circle;
-  }
-  return look.circleNoData;
-}
-
-function getCountStyle(hasSpots: boolean): TextStyle {
-  if (hasSpots) {
-    return styles.count;
-  }
-  return styles.countEmpty;
-}
+import {
+  SPOT_ICON_SIZE, SPOT_LOOKS, getCircleStyle, getCountStyle, styles, type SpotLook
+} from "./SafetySpotBadge.styles";
 
 function getCountText(hasData: boolean, count: number): number | string {
   if (hasData) {

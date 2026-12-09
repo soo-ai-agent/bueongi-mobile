@@ -4,8 +4,7 @@ import { AdBannerLabel, AdBannerStatus } from "../../enums/ads";
 import { useAdBanner, type AdBannerState } from "../../hooks/useAdBanner";
 import { getAdRequestOptions } from "../../lib/ads/adRequest";
 import type { AdMobModule } from "../../lib/ads/admob";
-import { getStyleWhen } from "../../lib/styleWhen";
-import { styles } from "./AdBanner.styles";
+import { getBandStyle, getFrameStyle, styles } from "./AdBanner.styles";
 
 export function AdBanner(): ReactElement {
   const banner: AdBannerState = useAdBanner();
@@ -24,7 +23,7 @@ export function AdBanner(): ReactElement {
     case AdBannerStatus.AD: {
       const { BannerAd, BannerAdSize }: AdMobModule = banner.admob;
       return (
-        <View style={getStyleWhen(banner.isLoaded, styles.fullWidthBand)}>
+        <View style={getBandStyle(banner.isLoaded)}>
           {banner.isLoaded ? (
             <View style={styles.labelRow}>
               <Text style={styles.label}>{AdBannerLabel.BADGE}</Text>
@@ -32,7 +31,7 @@ export function AdBanner(): ReactElement {
           ) : (
             <></>
           )}
-          <View style={getStyleWhen(banner.isLoaded, styles.frame)}>
+          <View style={getFrameStyle(banner.isLoaded)}>
             <BannerAd
               unitId={banner.adUnitId}
               size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER}

@@ -1,14 +1,12 @@
 import type { ReactElement } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
-import type { PressableStateCallbackType } from "react-native";
 import { Icon } from "../../common/components/Icon";
 import { FlyingOwl } from "../../common/components/FlyingOwl";
 import { IconName } from "../../common/enums/icon";
-import { getStyleWhen } from "../../common/lib/styleWhen";
 import { colors } from "../../common/lib/theme";
 import { NavigationLabel, NavigationMode } from "../enums/navigation";
 import type { RemainingDisplay } from "../types/navigation";
-import { styles } from "./NavigationStatusCard.styles";
+import { getEmergencyButtonStyle, styles } from "./NavigationStatusCard.styles";
 
 interface Props {
   mode: NavigationMode;
@@ -79,9 +77,7 @@ export function NavigationStatusCard({ mode, remainingDisplay, onEmergency }: Pr
               onPress={onEmergency}
               accessibilityRole="button"
               accessibilityLabel={NavigationLabel.EMERGENCY}
-              style={({ pressed }: PressableStateCallbackType) => [
-                styles.emergencyButton, getStyleWhen(pressed, styles.pressed)
-              ]}
+              style={getEmergencyButtonStyle}
             >
               <Text style={styles.emergencyNumber}>{NavigationLabel.EMERGENCY_NUMBER}</Text>
               <Text style={styles.emergencyReport}>{NavigationLabel.EMERGENCY_REPORT}</Text>

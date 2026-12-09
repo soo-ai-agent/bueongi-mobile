@@ -4,20 +4,13 @@ import { ConsentLabel, type ConsentItemKey } from "../enums/consent";
 import type { ConsentItem } from "../lib/consentItems";
 import { getConsentTag } from "../services/consent";
 import { ConsentCheckbox } from "./ConsentCheckbox";
-import { styles } from "./ConsentItemRow.styles";
+import { getTagStyle, styles } from "./ConsentItemRow.styles";
 
 interface Props {
   item: ConsentItem;
   isChecked: boolean;
   onToggle: (key: ConsentItemKey) => void;
   onView: () => void;
-}
-
-function getTagStyle(isRequired: boolean): TextStyle {
-  if (isRequired) {
-    return styles.tagRequired;
-  }
-  return styles.tagOptional;
 }
 
 export function ConsentItemRow({ item, isChecked, onToggle, onView }: Props): ReactElement {

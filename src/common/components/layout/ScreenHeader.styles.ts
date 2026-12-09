@@ -1,4 +1,5 @@
-import { StyleSheet } from "react-native";
+import { StyleSheet, type PressableStateCallbackType, type StyleProp, type ViewStyle } from "react-native";
+import { getStyleWhen } from "../../lib/styleWhen";
 import { colors, font, fontSize, PRESSED_OPACITY, radius, getSpacing, TOUCH_TARGET } from "../../lib/theme";
 
 export const BACK_ICON_SIZE: number = 24;
@@ -21,3 +22,7 @@ export const styles = StyleSheet.create({
   headerTitle: { color: colors.text, fontSize: fontSize.heading, ...font.bold },
   pressed: { opacity: PRESSED_OPACITY },
 });
+
+export function getHeaderButtonStyle({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
+  return [styles.headerButton, getStyleWhen(pressed, styles.pressed)];
+}

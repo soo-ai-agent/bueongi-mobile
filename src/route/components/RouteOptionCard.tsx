@@ -5,7 +5,7 @@ import { getSpotCountLabel, getSpotNoDataLabel } from "../enums/safetySpot";
 import type { RouteCard } from "../types/routeCompare";
 import type { SafetySpotCount } from "../types/safetySpot";
 import { SafetySpotBadge } from "./SafetySpotBadge";
-import { styles } from "./RouteOptionCard.styles";
+import { getCardStyle, styles } from "./RouteOptionCard.styles";
 
 interface Props extends RouteCard {
   onPreview: () => void;
@@ -32,13 +32,6 @@ function getPickedState(isActive: boolean): AccessibilityState {
     return PICKED_STATE;
   }
   return NOT_PICKED_STATE;
-}
-
-function getCardStyle(isActive: boolean): ViewStyle {
-  if (isActive) {
-    return styles.cardActive;
-  }
-  return styles.card;
 }
 
 export function RouteOptionCard({

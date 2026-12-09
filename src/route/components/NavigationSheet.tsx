@@ -6,11 +6,12 @@ import { BASIC_BUTTON } from "../../common/lib/basicButton";
 import { Icon } from "../../common/components/Icon";
 import { ButtonKind } from "../../common/enums/button";
 import { IconName } from "../../common/enums/icon";
-import { getStyleWhen } from "../../common/lib/styleWhen";
 import { colors } from "../../common/lib/theme";
 import { ArrivalConfirmMessages, NavigationLabel, NavigationMode, ShareNoticeTone } from "../enums/navigation";
 import type { ShareNotice } from "../types/navigation";
-import { styles } from "./NavigationSheet.styles";
+import {
+  getNearSheetStyle, getNoticeTextStyle, getSheetStyle, getToneButtonStyle, styles
+} from "./NavigationSheet.styles";
 
 interface Props {
   mode: NavigationMode;
@@ -49,7 +50,7 @@ function ToneButton({ label, container, text, onPress }: ToneButtonProps): React
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={({ pressed }: PressableStateCallbackType) => [container, getStyleWhen(pressed, styles.pressed)]}
+      style={({ pressed }: PressableStateCallbackType) => getToneButtonStyle(container, pressed)}
     >
       <Text style={text}>{label}</Text>
     </Pressable>
@@ -84,13 +85,6 @@ function getShareButton(shareNotice: ShareNotice, isShared: boolean, onShare: ()
   return <Button {...BASIC_BUTTON} label={shareNotice.shareLabel} onPress={onShare} />;
 }
 
-function getNoticeTextStyle(isShared: boolean): TextStyle {
-  if (isShared) {
-    return styles.noticeText;
-  }
-  return styles.noticeTextDim;
-}
-
 export function NavigationSheet({
   mode, shareNotice, lastSentText, nearText, bottomInset, onShare, onArrive, onConfirmArrival, onNotYet,
   onBackToRoute, onEmergency
@@ -106,7 +100,7 @@ export function NavigationSheet({
   switch (mode) {
     case NavigationMode.NEAR_DESTINATION:
       return (
-        <View style={[styles.nearSheet, { paddingBottom: styles.nearSheet.paddingBottom + bottomInset }]}>
+        <View style={getNearSheetStyle(bottomInset)}>
           {HANDLE}
           <View style={styles.nearTexts}>
             <Text style={styles.nearDistance}>{nearText}</Text>
@@ -126,7 +120,7 @@ export function NavigationSheet({
       );
     case NavigationMode.REROUTING:
       return (
-        <View style={[styles.sheet, { paddingBottom: styles.sheet.paddingBottom + bottomInset }]}>
+        <View style={getSheetStyle(bottomInset)}>
           {getReroutingNotice(shareNotice, isShared)}
           <ToneButton
             label={NavigationLabel.BACK_TO_ROUTE} container={styles.softButton} text={styles.softText}
@@ -137,7 +131,7 @@ export function NavigationSheet({
       );
     case NavigationMode.WEAK_GPS:
       return (
-        <View style={[styles.sheet, { paddingBottom: styles.sheet.paddingBottom + bottomInset }]}>
+        <View style={getSheetStyle(bottomInset)}>
           <View style={styles.notice}>
             {WARNING_DOT}
             <Text style={styles.noticeText}>{lastSentText}</Text>
@@ -151,7 +145,7 @@ export function NavigationSheet({
       );
     case NavigationMode.GUIDING:
       return (
-        <View style={[styles.sheet, { paddingBottom: styles.sheet.paddingBottom + bottomInset }]}>
+        <View style={getSheetStyle(bottomInset)}>
           <View style={styles.notice}>
             {NOTICE_ICONS[shareNotice.tone]}
             <Text style={noticeTextStyle}>{shareNotice.text}</Text>

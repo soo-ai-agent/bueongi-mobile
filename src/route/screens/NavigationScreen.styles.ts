@@ -1,5 +1,7 @@
-import { StyleSheet } from "react-native";
+import { StyleSheet, type PressableStateCallbackType, type StyleProp, type ViewStyle } from "react-native";
+import { getStyleWhen } from "../../common/lib/styleWhen";
 import { colors, font, fontSize, PRESSED_OPACITY, radius, getSpacing, TOUCH_TARGET } from "../../common/lib/theme";
+import { BannerTone } from "../enums/navigation";
 
 const card = {
   backgroundColor: colors.backgroundRaised,
@@ -75,3 +77,16 @@ export const styles = StyleSheet.create({
   },
   pressed: { opacity: PRESSED_OPACITY },
 });
+
+export const BANNER_STYLES: Record<BannerTone, { iconWrap: ViewStyle; iconColor: string }> = {
+  [BannerTone.DANGER]: { iconWrap: styles.dangerIcon, iconColor: colors.dangerText },
+  [BannerTone.WARNING]: { iconWrap: styles.warningIcon, iconColor: colors.orangeLight },
+};
+
+export function getExitButtonStyle({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
+  return [styles.exitButton, getStyleWhen(pressed, styles.pressed)];
+}
+
+export function getWatchingCloseStyle({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
+  return [styles.watchingClose, getStyleWhen(pressed, styles.pressed)];
+}

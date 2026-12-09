@@ -10,7 +10,7 @@ import { ButtonKind } from "../../common/enums/button";
 import { IconName } from "../../common/enums/icon";
 import { colors } from "../../common/lib/theme";
 import { EmergencyLabel } from "../enums/emergency";
-import { styles } from "./Confirm112Modal.styles";
+import { getBottomInsetStyle, styles } from "./Confirm112Modal.styles";
 
 interface Props {
   visible: boolean;
@@ -74,7 +74,7 @@ export function Confirm112Modal({ visible, isSharing, address, awayText, onCance
               <Button {...BASIC_BUTTON} label={EmergencyLabel.CANCEL} kind={ButtonKind.TEXT} onPress={onCancel} />
             </View>
           </BottomSheet>
-          <View style={[styles.bottomInset, { height: insets.bottom }]} />
+          <View style={getBottomInsetStyle(insets.bottom)} />
         </View>
       </View>
     </Modal>

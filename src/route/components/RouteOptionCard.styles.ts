@@ -32,3 +32,10 @@ export const styles = StyleSheet.create({
   timeUnit: { fontSize: fontSize.body, ...font.semibold },
   spotRow: { flexDirection: "row", justifyContent: "space-between" },
 });
+
+export function getCardStyle(isActive: boolean): ViewStyle {
+  if (isActive) {
+    return styles.cardActive;
+  }
+  return styles.card;
+}

@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { Pressable, Text, View, type PressableStateCallbackType } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-context";
 import { AdBanner } from "../../common/components/ads/AdBanner";
 import { Icon } from "../../common/components/Icon";
@@ -8,7 +8,6 @@ import { useDeviceDirection } from "../../common/hooks/useDeviceDirection";
 import { useSheetInset, type SheetInset } from "../../common/hooks/useSheetInset";
 import { useUserLocation } from "../../common/hooks/useUserLocation";
 import { colors } from "../../common/lib/theme";
-import { getStyleWhen } from "../../common/lib/styleWhen";
 import type { NativeDestination, UserLocation } from "../../common/types/types";
 import { KakaoMapView } from "../../map/components/KakaoMapView";
 import { BASIC_MAP } from "../../map/enums/basicMap";
@@ -28,7 +27,9 @@ import { getHomeInsets, type HomeInsets } from "../services/homeInsets";
 import { isLocationPermissionOff, getLocationFailure, openAppSettings, type HomeMap } from "../services/homeMap";
 import { getHomeRecents, getHomeShortcut, openHomeDestination, openHomeShortcut } from "../services/homeShortcut";
 import type { HomeShortcut } from "../services/homeShortcut";
-import { SEARCH_ICON_SIZE, styles } from "./HomeScreen.styles";
+import {
+  SEARCH_ICON_SIZE, getBottomBoxStyle, getMapStyle, getSearchButtonStyle, styles
+} from "./HomeScreen.styles";
 
 const SEARCH_ICON: ReactElement = <Icon name={IconName.SEARCH} size={SEARCH_ICON_SIZE} color={colors.textDim} />;
 
@@ -80,7 +81,7 @@ export function HomeScreen(): ReactElement {
         isMarkerCardAtBottom
         markerCardBottomInset={insets.markerCardBottom}
         onRouteToMarker={openMarkerPlace}
-        style={[styles.mapFill, { bottom: insets.mapBottom }]}
+        style={getMapStyle(insets.mapBottom)}
       />
 
       <SafeAreaView style={styles.topOverlay} edges={["top"]} pointerEvents="box-none">
@@ -88,9 +89,7 @@ export function HomeScreen(): ReactElement {
           onPress={destinations.openPlaceSearch}
           accessibilityRole="button"
           accessibilityLabel={HomeSearchLabel.ACCESSIBILITY}
-          style={({ pressed }: PressableStateCallbackType) => [
-            styles.searchButton, getStyleWhen(pressed, styles.pressed),
-          ]}
+          style={getSearchButtonStyle}
         >
           {SEARCH_ICON}
           <Text style={styles.searchButtonText}>{HomeSearchLabel.PLACEHOLDER}</Text>
@@ -98,7 +97,7 @@ export function HomeScreen(): ReactElement {
         {isPermissionOff ? <LocationOffCard onOpenSettings={openAppSettings} /> : <></>}
       </SafeAreaView>
 
-      <View style={[styles.bottomBox, { bottom: insets.bottomBoxInset }]} onLayout={measureBottomBox}>
+      <View style={getBottomBoxStyle(insets.bottomBoxInset)} onLayout={measureBottomBox}>
         <HomeSheet
           shortcut={shortcut}
           recents={homeRecents}

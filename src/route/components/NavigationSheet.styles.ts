@@ -1,4 +1,5 @@
-import { StyleSheet, type TextStyle, type ViewStyle } from "react-native";
+import { StyleSheet, type TextStyle, type ViewStyle, type StyleProp } from "react-native";
+import { getStyleWhen } from "../../common/lib/styleWhen";
 import { colors, font, fontSize, PRESSED_OPACITY, radius, getSpacing } from "../../common/lib/theme";
 
 const sheet = {
@@ -48,3 +49,22 @@ export const styles = StyleSheet.create({
   actions: { gap: 10 },
   pressed: { opacity: PRESSED_OPACITY },
 });
+
+export function getNoticeTextStyle(isShared: boolean): TextStyle {
+  if (isShared) {
+    return styles.noticeText;
+  }
+  return styles.noticeTextDim;
+}
+
+export function getToneButtonStyle(container: ViewStyle, pressed: boolean): StyleProp<ViewStyle> {
+  return [container, getStyleWhen(pressed, styles.pressed)];
+}
+
+export function getSheetStyle(bottomInset: number): StyleProp<ViewStyle> {
+  return [styles.sheet, { paddingBottom: styles.sheet.paddingBottom + bottomInset }];
+}
+
+export function getNearSheetStyle(bottomInset: number): StyleProp<ViewStyle> {
+  return [styles.nearSheet, { paddingBottom: styles.nearSheet.paddingBottom + bottomInset }];
+}

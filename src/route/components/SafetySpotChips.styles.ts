@@ -1,5 +1,10 @@
-import { StyleSheet, type TextStyle, type ViewStyle } from "react-native";
+import {
+  StyleSheet, type TextStyle, type ViewStyle, type PressableStateCallbackType, type StyleProp
+} from "react-native";
+import type { MapMarkerType } from "../../common/enums/map";
+import { getStyleWhen } from "../../common/lib/styleWhen";
 import { colors, font, fontSize, PRESSED_OPACITY, radius, getSpacing } from "../../common/lib/theme";
+import { SPOT_LOOKS } from "./SafetySpotBadge.styles";
 
 const chip: ViewStyle = {
   height: 32,
@@ -56,3 +61,11 @@ export const styles = StyleSheet.create({
   },
   noticeText: { color: colors.textLight, ...font.regular, fontSize: fontSize.small },
 });
+
+export function getChipStyle({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
+  return [styles.chip, getStyleWhen(pressed, styles.pressed)];
+}
+
+export function getIconStyle(type: MapMarkerType): StyleProp<ViewStyle> {
+  return [SPOT_LOOKS[type].circle, styles.icon];
+}

@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { Text, View, type ViewStyle } from "react-native";
+import { Text, View } from "react-native";
 import { Button } from "../../common/components/Button";
 import { BASIC_BUTTON } from "../../common/lib/basicButton";
 import { Icon } from "../../common/components/Icon";
@@ -13,7 +13,9 @@ import { getStartLabel, RouteCompareLabel, RouteSheetStatus } from "../enums/rou
 import type { PreviewRoute, RouteCard, RouteSheet } from "../types/routeCompare";
 import { mapSheetStyles } from "./MapChrome.styles";
 import { RouteOptionCard } from "./RouteOptionCard";
-import { FAILED_ICON_SIZE, NOTE_ICON_SIZE, styles } from "./RouteCompareSheet.styles";
+import {
+  FAILED_ICON_SIZE, LOADING_BARS, NOTE_ICON_SIZE, styles, type LoadingBars
+} from "./RouteCompareSheet.styles";
 
 interface Props {
   sheet: RouteSheet;
@@ -27,11 +29,7 @@ interface Props {
   startRoute: (option: RouteOption) => Promise<void>;
 }
 
-const LOADING_CARDS: ReactElement[] = [
-  { name: styles.loadingNameFirst, spots: styles.loadingSpotsFirst },
-  { name: styles.loadingNameSecond, spots: styles.loadingSpotsSecond },
-  { name: styles.loadingNameThird, spots: styles.loadingSpotsThird },
-].map((bars: { name: ViewStyle; spots: ViewStyle }, index: number): ReactElement => (
+const LOADING_CARDS: ReactElement[] = LOADING_BARS.map((bars: LoadingBars, index: number): ReactElement => (
   <View key={index} style={styles.loadingCard}>
     <View style={styles.loadingHeader}>
       <View style={bars.name} />

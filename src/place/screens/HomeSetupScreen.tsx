@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from "react-native";
-import type { PlatformOSType, PressableStateCallbackType, StyleProp, TextStyle, ViewStyle } from "react-native";
+import type { PlatformOSType, TextStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Button } from "../../common/components/Button";
@@ -9,7 +9,6 @@ import { Icon } from "../../common/components/Icon";
 import { IconName } from "../../common/enums/icon";
 import { PlaceSearchMode } from "../../common/enums/navigation";
 import { useUserLocation } from "../../common/hooks/useUserLocation";
-import { getStyleWhen } from "../../common/lib/styleWhen";
 import { colors } from "../../common/lib/theme";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import type { MapMarker } from "../../common/types/map";
@@ -24,7 +23,8 @@ import {
 } from "../services/homeSetup";
 import type { HomeSetupView } from "../types/place";
 import {
-  ADDRESS_ICON_SIZE, BACK_ICON_SIZE, HOME_SETUP_MAP_LEVEL, PIN_ICON_SIZE, SEARCH_ICON_SIZE, styles
+  ADDRESS_ICON_SIZE, BACK_ICON_SIZE, HOME_SETUP_MAP_LEVEL, PIN_ICON_SIZE, SEARCH_ICON_SIZE, getBackButtonStyle,
+  getSearchButtonStyle, getSearchTextStyle, styles
 } from "./HomeSetupScreen.styles";
 
 const NO_MARKERS: MapMarker[] = [];
@@ -54,21 +54,6 @@ const HOME_PIN: ReactElement = (
     </View>
   </View>
 );
-
-function getBackButtonStyle({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
-  return [styles.backButton, getStyleWhen(pressed, styles.pressed)];
-}
-
-function getSearchButtonStyle({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
-  return [styles.searchButton, getStyleWhen(pressed, styles.pressed)];
-}
-
-function getSearchTextStyle(isPicked: boolean): TextStyle {
-  if (isPicked) {
-    return styles.searchTextFilled;
-  }
-  return styles.searchText;
-}
 
 function getKeyboardBehavior(os: PlatformOSType): KeyboardBehavior {
   if (os === "ios") {

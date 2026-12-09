@@ -1,4 +1,5 @@
-import { StyleSheet } from "react-native";
+import { StyleSheet, type StyleProp, type ViewStyle } from "react-native";
+import { getStyleWhen } from "../../common/lib/styleWhen";
 import { colors, radius } from "../../common/lib/theme";
 
 const DOT_SIZE: number = 6;
@@ -9,3 +10,7 @@ export const styles = StyleSheet.create({
   dot: { height: DOT_SIZE, width: DOT_SIZE, borderRadius: radius.full, backgroundColor: colors.border },
   dotActive: { width: ACTIVE_DOT_WIDTH, backgroundColor: colors.primary },
 });
+
+export function getDotStyle(isCurrent: boolean): StyleProp<ViewStyle> {
+  return [styles.dot, getStyleWhen(isCurrent, styles.dotActive)];
+}

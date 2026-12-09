@@ -62,3 +62,17 @@ export const SPOT_LOOKS: Record<MapMarkerType, SpotLook> = {
     circleNoData: styles.plain,
   },
 };
+
+export function getCircleStyle(look: SpotLook, hasData: boolean): ViewStyle {
+  if (hasData) {
+    return look.circle;
+  }
+  return look.circleNoData;
+}
+
+export function getCountStyle(hasSpots: boolean): TextStyle {
+  if (hasSpots) {
+    return styles.count;
+  }
+  return styles.countEmpty;
+}

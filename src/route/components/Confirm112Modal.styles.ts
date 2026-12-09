@@ -1,4 +1,4 @@
-import { StyleSheet } from "react-native";
+import { StyleSheet, type StyleProp, type ViewStyle } from "react-native";
 import { colors, font, fontSize, radius, getSpacing } from "../../common/lib/theme";
 
 export const styles = StyleSheet.create({
@@ -30,3 +30,7 @@ export const styles = StyleSheet.create({
   actions: { gap: 10 },
   bottomInset: { backgroundColor: colors.sheet },
 });
+
+export function getBottomInsetStyle(height: number): StyleProp<ViewStyle> {
+  return [styles.bottomInset, { height }];
+}

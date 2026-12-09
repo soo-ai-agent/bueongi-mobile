@@ -1,4 +1,5 @@
-import { StyleSheet } from "react-native";
+import { StyleSheet, type PressableStateCallbackType, type StyleProp, type ViewStyle } from "react-native";
+import { getStyleWhen } from "../../common/lib/styleWhen";
 import { colors, font, fontSize, PRESSED_OPACITY, radius, getSpacing } from "../../common/lib/theme";
 
 export const RESULT_ICON_SIZE: number = 20;
@@ -28,3 +29,7 @@ export const styles = StyleSheet.create({
   resultAddress: { color: colors.textDim, ...font.regular, fontSize: fontSize.small },
   resultDistance: { color: colors.textDim, ...font.regular, fontSize: fontSize.small, fontVariant: ["tabular-nums"] },
 });
+
+export function getRowStyle({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
+  return [styles.resultRow, getStyleWhen(pressed, styles.resultRowPressed)];
+}
