@@ -62,7 +62,7 @@ export function StartupNotice({ title, body, children }: Props): ReactElement {
 - **허용 값이 정해진 props 는 enum 으로 받는다.** `string` 으로 받으면 오타가 컴파일을 통과한다.
 - **`boolean` props 여러 개가 서로 배타적이면 enum 하나로 합친다.** `isLoading`, `isError`, `isEmpty` 가 동시에
   참일 수 없다면 상태 하나다.
-- **콜백은 하는 일로 이름 짓는다.** `onRetry`, `onComplete` 처럼 `on` + 일어난 일이고, 인자는 받는 쪽이 쓰는
+- **콜백은 하는 일로 이름 짓는다.** `onRetry`, `onEnd` 처럼 `on` + 일어난 일이고, 인자는 받는 쪽이 쓰는
   값만 넘긴다.
 - **`children` 은 `ReactNode` 다.** 자식이 없어도 되면 `children?: ReactNode` 로 적는다.
 

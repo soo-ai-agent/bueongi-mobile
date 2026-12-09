@@ -66,6 +66,14 @@ function stopSharingLocation(share: Share) {}
 
 판단 기준: 처음 보는 사람이 이름만 읽고 무엇을 하는지 한 문장으로 말할 수 있는가.
 
+명사와 형용사도 더 쉬운 낱말이 있으면 그것을 쓴다: `elapsed` -> `passed`, `fallback` -> `default`,
+`stale` -> `tooOld`, `nearest` -> `closest`, `requirement` -> `need`, `variant` -> `kind`, `attempt` -> `tryCount`,
+`disclosure` -> `notice`, `subscription` -> `listener`. 줄임말은 풀어 쓴다: `desc` -> `description`,
+`sub` -> `subtitle`, `i` -> `index`, `sm` -> `small`.
+
+바꾸지 않는 낱말은 세 가지다. 서버가 쓰는 필드 이름(`dist`, `eta`), 라이브러리가 정한 이름(`onDismiss`,
+`hitSlop`, `interstitial`), 지도 WebView 스크립트가 읽는 키(`payload`, `alternativeRoutes`).
+
 ## 한 개념은 한 낱말로 부른다
 
 같은 것을 가리키는 말이 둘이면(장소/위치, 보호자/연락처, 삭제/제거) 읽는 사람은 둘이 다른 것인지부터 의심한다.

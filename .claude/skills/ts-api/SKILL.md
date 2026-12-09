@@ -66,7 +66,7 @@ export async function getAppInfo(): Promise<AppInfoResult> {
     return {
       status: AppInfoStatus.SUCCESS,
       serverVersion: data.serverVersion ?? "",
-      updateRequirement: getUpdateRequirement(data),
+      updateNeed: getUpdateNeed(data),
       ipCountryCode: data.ipCountryCode ?? "",
     };
   } catch {

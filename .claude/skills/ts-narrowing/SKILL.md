@@ -102,8 +102,8 @@ function messageOf(status: AppInfoStatus): string {
     case AppInfoStatus.SUCCESS:
       return "";
     default: {
-      const unhandled: never = status;
-      return unhandled;
+      const missed: never = status;
+      return missed;
     }
   }
 }
