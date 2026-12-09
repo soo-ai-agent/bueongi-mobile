@@ -1,9 +1,9 @@
 import type { ReactElement } from "react";
-import { Pressable, Text, type AccessibilityState, type PressableStateCallbackType } from "react-native";
+import { Pressable, Text, type AccessibilityState } from "react-native";
 import { IconName } from "../enums/icon";
 import type { ButtonLook } from "../types/button";
 import { Icon } from "./Icon";
-import { BUTTON_ICON_SIZE, KIND_STYLES, getButtonStyle, type ButtonKindStyle } from "./Button.styles";
+import { BUTTON_ICON_SIZE, KIND_STYLES, makeButtonStyle, type ButtonKindStyle } from "./Button.styles";
 
 interface Props extends ButtonLook {
   label: string;
@@ -32,7 +32,7 @@ export function Button({ label, onPress, kind, icon, disabled }: Props): ReactEl
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={accessibilityState}
-      style={({ pressed }: PressableStateCallbackType) => getButtonStyle(kindStyle, disabled, pressed)}
+      style={makeButtonStyle(kindStyle, disabled)}
     >
       {hasIcon ? <Icon name={icon} size={BUTTON_ICON_SIZE} color={kindStyle.iconColor} /> : <></>}
       <Text style={kindStyle.text}>{label}</Text>

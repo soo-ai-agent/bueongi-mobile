@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { Pressable, Text, View } from "react-native";
-import type { PressableStateCallbackType, TextStyle, ViewStyle } from "react-native";
+import type { TextStyle, ViewStyle } from "react-native";
 import { Button } from "../../common/components/Button";
 import { BASIC_BUTTON } from "../../common/lib/basicButton";
 import { Icon } from "../../common/components/Icon";
@@ -10,7 +10,7 @@ import { colors } from "../../common/lib/theme";
 import { ArrivalConfirmMessages, NavigationLabel, NavigationMode, ShareNoticeTone } from "../enums/navigation";
 import type { ShareNotice } from "../types/navigation";
 import {
-  getNearSheetStyle, getNoticeTextStyle, getSheetStyle, getToneButtonStyle, styles
+  getNearSheetStyle, getNoticeTextStyle, getSheetStyle, makeToneButtonStyle, styles
 } from "./NavigationSheet.styles";
 
 interface Props {
@@ -50,7 +50,7 @@ function ToneButton({ label, container, text, onPress }: ToneButtonProps): React
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={({ pressed }: PressableStateCallbackType) => getToneButtonStyle(container, pressed)}
+      style={makeToneButtonStyle(container)}
     >
       <Text style={text}>{label}</Text>
     </Pressable>

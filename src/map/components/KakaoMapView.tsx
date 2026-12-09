@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import type { ReactElement, ReactNode, RefObject } from "react";
 import { Pressable, Text, View } from "react-native";
-import type { PressableStateCallbackType, StyleProp, ViewStyle } from "react-native";
+import type { StyleProp, ViewStyle } from "react-native";
 import { WebView } from "react-native-webview";
 import type { WebViewMessageEvent } from "react-native-webview";
 import { WEB_APP_URL } from "../../common/lib/config";
@@ -11,8 +11,8 @@ import { useMapMessages } from "../hooks/useMapMessages";
 import { useMapRenderSync, type MapRenderSync } from "../hooks/useMapRenderSync";
 import { useMapRotation, type MapRotation } from "../hooks/useMapRotation";
 import {
-  CONTROL_ICON_SIZE, getContainerStyle, getControlButtonStyle, getControlsStyle, getNeedleWrapStyle, getNoKeyStyle,
-  getZoomButtonStyle, styles
+  CONTROL_ICON_SIZE, getContainerStyle, getControlsStyle, getNeedleWrapStyle, getNoKeyStyle, getZoomButtonStyle,
+  makeControlButtonStyle, styles
 } from "./KakaoMapView.styles";
 import type { MapOptions } from "../types/map";
 import type { MapMarker } from "../../common/types/map";
@@ -176,7 +176,7 @@ function MapControlButton({ label, onPress, isActive, children }: MapControlButt
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected: isActive }}
-      style={({ pressed }: PressableStateCallbackType) => getControlButtonStyle(isActive, pressed)}
+      style={makeControlButtonStyle(isActive)}
     >
       {children}
     </Pressable>

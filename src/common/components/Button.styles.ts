@@ -1,7 +1,9 @@
-import { StyleSheet, type TextStyle, type ViewStyle, type StyleProp } from "react-native";
+import { StyleSheet } from "react-native";
+import type { PressableStateCallbackType, StyleProp, TextStyle, ViewStyle } from "react-native";
 import { ButtonKind } from "../enums/button";
 import { getStyleWhen } from "../lib/styleWhen";
 import { colors, font, fontSize, PRESSED_OPACITY, radius, getSpacing } from "../lib/theme";
+import type { PressStyle } from "../types/button";
 
 export const BUTTON_ICON_SIZE: number = 20;
 
@@ -40,11 +42,15 @@ export const KIND_STYLES: Record<ButtonKind, ButtonKindStyle> = {
   [ButtonKind.TEXT]: { container: styles.text, text: styles.textText, iconColor: colors.textDim },
 };
 
-export function getButtonStyle(kindStyle: ButtonKindStyle, disabled: boolean, pressed: boolean): StyleProp<ViewStyle> {
-  return [
-    styles.base,
-    kindStyle.container,
-    getStyleWhen(pressed, styles.pressed),
-    getStyleWhen(disabled, styles.disabled),
-  ];
+export function makeButtonStyle(kindStyle: ButtonKindStyle, disabled: boolean): PressStyle {
+  function getButtonStyle({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
+    return [
+      styles.base,
+      kindStyle.container,
+      getStyleWhen(pressed, styles.pressed),
+      getStyleWhen(disabled, styles.disabled),
+    ];
+  }
+
+  return getButtonStyle;
 }

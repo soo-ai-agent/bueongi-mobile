@@ -1,6 +1,8 @@
-import { StyleSheet, type TextStyle, type ViewStyle, type StyleProp } from "react-native";
+import { StyleSheet } from "react-native";
+import type { PressableStateCallbackType, StyleProp, TextStyle, ViewStyle } from "react-native";
 import { getStyleWhen } from "../../common/lib/styleWhen";
 import { colors, font, fontSize, PRESSED_OPACITY, radius, getSpacing } from "../../common/lib/theme";
+import type { PressStyle } from "../../common/types/button";
 
 const sheet = {
   backgroundColor: colors.sheet,
@@ -57,8 +59,12 @@ export function getNoticeTextStyle(isShared: boolean): TextStyle {
   return styles.noticeTextDim;
 }
 
-export function getToneButtonStyle(container: ViewStyle, pressed: boolean): StyleProp<ViewStyle> {
-  return [container, getStyleWhen(pressed, styles.pressed)];
+export function makeToneButtonStyle(container: ViewStyle): PressStyle {
+  function getToneButtonStyle({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
+    return [container, getStyleWhen(pressed, styles.pressed)];
+  }
+
+  return getToneButtonStyle;
 }
 
 export function getSheetStyle(bottomInset: number): StyleProp<ViewStyle> {
