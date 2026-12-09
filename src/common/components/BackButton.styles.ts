@@ -1,7 +1,5 @@
 import { StyleSheet } from "react-native";
-import { radius, TOUCH_TARGET } from "../../common/lib/theme";
-
-export const BACK_ICON_SIZE: number = 22;
+import { radius, TOUCH_TARGET } from "../lib/theme";
 
 export const styles = StyleSheet.create({
   button: {

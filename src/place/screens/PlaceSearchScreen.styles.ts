@@ -1,7 +1,6 @@
 import { StyleSheet } from "react-native";
 import { colors, font, fontSize, radius, getSpacing, TOUCH_TARGET } from "../../common/lib/theme";
 
-export const BACK_ICON_SIZE: number = 24;
 export const CLEAR_ICON_SIZE: number = 22;
 
 export const styles = StyleSheet.create({

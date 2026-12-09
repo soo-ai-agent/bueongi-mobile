@@ -3,8 +3,6 @@ import { colors, font, fontSize, radius, getSpacing, TOUCH_TARGET } from "../../
 
 const ALL_MIN_HEIGHT: number = 60;
 
-export const BACK_ICON_SIZE: number = 24;
-
 export const styles = StyleSheet.create({
   root: {
     flex: 1,
@@ -14,14 +12,7 @@ export const styles = StyleSheet.create({
     paddingBottom: getSpacing(6),
     gap: getSpacing(5),
   },
-  backButton: {
-    width: TOUCH_TARGET,
-    height: TOUCH_TARGET,
-    marginLeft: -10,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: radius.small,
-  },
+  backWrap: { marginLeft: -10, alignSelf: "flex-start" },
   backSpacer: { height: TOUCH_TARGET },
   content: { gap: getSpacing(5) },
   header: { gap: getSpacing(2) },

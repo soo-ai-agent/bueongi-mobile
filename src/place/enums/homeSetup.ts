@@ -1,5 +1,4 @@
 export enum HomeSetupLabel {
-  BACK = "뒤로 가기",
   SEARCH = "집 주소 검색",
   SEARCH_PLACEHOLDER = "집 주소를 검색하세요",
   MAP_HINT = "지도를 움직여 집 위치를 맞춰 주세요",

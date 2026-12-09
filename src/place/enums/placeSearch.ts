@@ -8,7 +8,6 @@ export enum PlaceSearchStatus {
 }
 
 export enum PlaceSearchLabel {
-  BACK = "뒤로 가기",
   CLEAR_KEYWORD = "검색어 지우기",
   HOME_PLACEHOLDER = "집 주소를 검색하세요",
   ORIGIN_PLACEHOLDER = "출발지로 지정할 장소 검색",

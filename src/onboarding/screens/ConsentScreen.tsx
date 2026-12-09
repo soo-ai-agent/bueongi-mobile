@@ -1,31 +1,25 @@
 import type { ReactElement } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { BackButton } from "../../common/components/BackButton";
 import { Button } from "../../common/components/Button";
+import { BackIconSize } from "../../common/enums/backButton";
 import { BASIC_BUTTON } from "../../common/lib/basicButton";
-import { Icon } from "../../common/components/Icon";
-import { IconName } from "../../common/enums/icon";
-import { colors } from "../../common/lib/theme";
 import { ConsentCheckbox } from "../components/ConsentCheckbox";
 import { ConsentItemRow } from "../components/ConsentItemRow";
 import { ConsentLabel } from "../enums/consent";
 import { useConsentForm, type ConsentForm } from "../hooks/useConsentForm";
 import { CONSENT_ITEMS, type ConsentItem } from "../lib/consentItems";
-import { BACK_ICON_SIZE, styles } from "./ConsentScreen.styles";
+import { styles } from "./ConsentScreen.styles";
 
 function getBackButton(canGoBack: boolean, onBack: () => void): ReactElement {
   if (!canGoBack) {
     return <View style={styles.backSpacer} />;
   }
   return (
-    <Pressable
-      onPress={onBack}
-      accessibilityRole="button"
-      accessibilityLabel={ConsentLabel.BACK}
-      style={styles.backButton}
-    >
-      <Icon name={IconName.BACK} size={BACK_ICON_SIZE} color={colors.text} />
-    </Pressable>
+    <View style={styles.backWrap}>
+      <BackButton onPress={onBack} iconSize={BackIconSize.PLAIN} />
+    </View>
   );
 }
 

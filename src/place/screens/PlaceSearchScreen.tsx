@@ -2,7 +2,9 @@ import type { ReactElement } from "react";
 import { ScrollView, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { BackButton } from "../../common/components/BackButton";
 import { Icon } from "../../common/components/Icon";
+import { BackIconSize } from "../../common/enums/backButton";
 import { IconName } from "../../common/enums/icon";
 import { colors, PRESSED_OPACITY } from "../../common/lib/theme";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
@@ -15,7 +17,7 @@ import { usePlaceSearch, type PlaceSearch } from "../hooks/usePlaceSearch";
 import { usePlacePick } from "../hooks/usePlacePick";
 import { getPlaceSearchModeView } from "../services/placeSearch";
 import type { PlaceSearchModeView } from "../types/place";
-import { BACK_ICON_SIZE, CLEAR_ICON_SIZE, styles } from "./PlaceSearchScreen.styles";
+import { CLEAR_ICON_SIZE, styles } from "./PlaceSearchScreen.styles";
 
 type Props = NativeStackScreenProps<RootStackParamList, "PlaceSearch">;
 
@@ -40,15 +42,7 @@ export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
       <View style={styles.searchBar}>
-        <TouchableOpacity
-          onPress={goBack}
-          accessibilityRole="button"
-          accessibilityLabel={PlaceSearchLabel.BACK}
-          activeOpacity={PRESSED_OPACITY}
-          style={styles.barButton}
-        >
-          <Icon name={IconName.BACK} size={BACK_ICON_SIZE} color={colors.text} />
-        </TouchableOpacity>
+        <BackButton onPress={goBack} iconSize={BackIconSize.PLAIN} />
         <TextInput
           autoFocus
           placeholder={placeholder}

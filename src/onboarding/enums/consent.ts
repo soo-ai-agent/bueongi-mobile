@@ -12,7 +12,6 @@ export enum ConsentItemKey {
 }
 
 export enum ConsentLabel {
-  BACK = "뒤로",
   TITLE = "서비스 이용에 동의해 주세요",
   DESCRIPTION = "내 위치를 다루는 서비스라서 아래 동의가 필요해요.",
   ALL = "전체 동의",

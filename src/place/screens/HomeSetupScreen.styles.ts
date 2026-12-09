@@ -1,7 +1,6 @@
 import { StyleSheet, type DimensionValue, type TextStyle } from "react-native";
-import { colors, font, fontSize, radius, getSpacing, TOUCH_TARGET } from "../../common/lib/theme";
+import { colors, font, fontSize, radius, getSpacing } from "../../common/lib/theme";
 
-export const BACK_ICON_SIZE: number = 22;
 export const SEARCH_ICON_SIZE: number = 22;
 export const ADDRESS_ICON_SIZE: number = 20;
 export const PIN_ICON_SIZE: number = 18;
@@ -65,13 +64,6 @@ export const styles = StyleSheet.create({
     shadowRadius: 24,
     shadowOffset: { width: 0, height: 8 },
     elevation: 8,
-  },
-  backButton: {
-    width: TOUCH_TARGET,
-    height: TOUCH_TARGET,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: radius.small,
   },
   searchButton: {
     flex: 1,

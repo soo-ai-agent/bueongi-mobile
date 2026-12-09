@@ -4,11 +4,12 @@ import { ScrollView, Text, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import type { EdgeInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { BackButton } from "../../common/components/BackButton";
 import { Button } from "../../common/components/Button";
+import { BackIconSize } from "../../common/enums/backButton";
 import { BASIC_BUTTON } from "../../common/lib/basicButton";
 import { KakaoMapView } from "../../map/components/KakaoMapView";
 import { BASIC_MAP } from "../../map/enums/basicMap";
-import { MapBackButton } from "../components/MapBackButton";
 import { MissingDestination } from "../components/MissingDestination";
 import { RouteCompareSheet } from "../components/RouteCompareSheet";
 import { mapHeaderStyles, mapSheetStyles } from "../components/MapChrome.styles";
@@ -99,7 +100,7 @@ export function RouteCompareScreen({ navigation, route }: Props): ReactElement {
       />
       <SafeAreaView pointerEvents="box-none" style={mapHeaderStyles.safe} edges={["top"]}>
         <View style={mapHeaderStyles.card}>
-          <MapBackButton onPress={navigation.goBack} />
+          <BackButton onPress={navigation.goBack} iconSize={BackIconSize.ON_MAP} />
           <View style={mapHeaderStyles.body}>
             <Text style={mapHeaderStyles.caption} numberOfLines={1}>{getCompareOriginText(originState)}</Text>
             <Text style={mapHeaderStyles.title} numberOfLines={1}>{getDestinationName(destination)}</Text>

@@ -5,7 +5,9 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Button } from "../../common/components/Button";
 import { BASIC_BUTTON } from "../../common/lib/basicButton";
+import { BackButton } from "../../common/components/BackButton";
 import { Icon } from "../../common/components/Icon";
+import { BackIconSize } from "../../common/enums/backButton";
 import { IconName } from "../../common/enums/icon";
 import { PlaceSearchMode } from "../../common/enums/navigation";
 import { useUserLocation } from "../../common/hooks/useUserLocation";
@@ -20,7 +22,7 @@ import { useHomeSetupForm, type HomeSetupForm } from "../hooks/useHomeSetupForm"
 import { useHomeSetupPick, type HomeSetupPickState } from "../hooks/useHomeSetupPick";
 import { getHomeSetupCenter, getHomeSetupMapKey, getHomeSetupSearchText, getHomeSetupView } from "../services/homeSetup";
 import type { HomeSetupView } from "../types/place";
-import { ADDRESS_ICON_SIZE, BACK_ICON_SIZE, HOME_SETUP_MAP_LEVEL, PIN_ICON_SIZE, SEARCH_ICON_SIZE, getSearchTextStyle, styles } from "./HomeSetupScreen.styles";
+import { ADDRESS_ICON_SIZE, HOME_SETUP_MAP_LEVEL, PIN_ICON_SIZE, SEARCH_ICON_SIZE, getSearchTextStyle, styles } from "./HomeSetupScreen.styles";
 
 const NO_MARKERS: MapMarker[] = [];
 
@@ -75,15 +77,7 @@ export function HomeSetupScreen({ navigation, route }: Props): ReactElement {
 
       <SafeAreaView style={styles.topOverlay} edges={["top"]} pointerEvents="box-none">
         <View style={styles.searchBar}>
-          <TouchableOpacity
-            onPress={goBack}
-            accessibilityRole="button"
-            accessibilityLabel={HomeSetupLabel.BACK}
-            activeOpacity={PRESSED_OPACITY}
-            style={styles.backButton}
-          >
-            <Icon name={IconName.BACK} size={BACK_ICON_SIZE} color={colors.text} />
-          </TouchableOpacity>
+          <BackButton onPress={goBack} iconSize={BackIconSize.ON_MAP} />
           <TouchableOpacity
             onPress={openSearch}
             accessibilityRole="button"
