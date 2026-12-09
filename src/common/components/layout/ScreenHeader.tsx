@@ -1,10 +1,10 @@
 import type { ReactElement } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
 import { IconName } from "../../enums/icon";
 import { ScreenHeaderLabel } from "../../enums/screenHeader";
-import { colors } from "../../lib/theme";
+import { colors, PRESSED_OPACITY } from "../../lib/theme";
 import { Icon } from "../Icon";
-import { BACK_ICON_SIZE, getHeaderButtonStyle, styles } from "./ScreenHeader.styles";
+import { BACK_ICON_SIZE, styles } from "./ScreenHeader.styles";
 
 interface Props {
   title: string;
@@ -17,14 +17,15 @@ const RIGHT_SPACE: ReactElement = <View style={styles.headerButton} />;
 export function ScreenHeader({ title, onBack }: Props): ReactElement {
   return (
     <View style={styles.header}>
-      <Pressable
+      <TouchableOpacity
         onPress={onBack}
         accessibilityRole="button"
         accessibilityLabel={ScreenHeaderLabel.BACK}
-        style={getHeaderButtonStyle}
+        activeOpacity={PRESSED_OPACITY}
+        style={styles.headerButton}
       >
         {BACK_ICON}
-      </Pressable>
+      </TouchableOpacity>
       <Text style={styles.headerTitle} accessibilityRole="header">{title}</Text>
       {RIGHT_SPACE}
     </View>

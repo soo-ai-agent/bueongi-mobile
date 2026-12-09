@@ -1,6 +1,5 @@
-import { StyleSheet, type PressableStateCallbackType, type StyleProp, type ViewStyle } from "react-native";
-import { getStyleWhen } from "../../common/lib/styleWhen";
-import { colors, font, fontSize, PRESSED_OPACITY, radius, getSpacing } from "../../common/lib/theme";
+import { StyleSheet, type StyleProp, type ViewStyle } from "react-native";
+import { colors, font, fontSize, radius, getSpacing } from "../../common/lib/theme";
 
 export const SEARCH_ICON_SIZE: number = 22;
 
@@ -26,13 +25,8 @@ export const styles = StyleSheet.create({
     elevation: 8,
   },
   searchButtonText: { flex: 1, color: colors.textDim, ...font.regular, fontSize: fontSize.button },
-  pressed: { opacity: PRESSED_OPACITY },
   bottomBox: { position: "absolute", left: 0, right: 0 },
 });
-
-export function getSearchButtonStyle({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
-  return [styles.searchButton, getStyleWhen(pressed, styles.pressed)];
-}
 
 export function getMapStyle(bottom: number): StyleProp<ViewStyle> {
   return [styles.mapFill, { bottom }];

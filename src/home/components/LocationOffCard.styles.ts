@@ -1,6 +1,5 @@
-import { StyleSheet, type PressableStateCallbackType, type StyleProp, type ViewStyle } from "react-native";
-import { getStyleWhen } from "../../common/lib/styleWhen";
-import { colors, font, fontSize, PRESSED_OPACITY, radius, getSpacing, TOUCH_TARGET } from "../../common/lib/theme";
+import { StyleSheet } from "react-native";
+import { colors, font, fontSize, radius, getSpacing, TOUCH_TARGET } from "../../common/lib/theme";
 
 export const LOCATION_OFF_ICON_SIZE: number = 20;
 
@@ -39,9 +38,4 @@ export const styles = StyleSheet.create({
     borderRadius: radius.small,
   },
   settingsText: { color: colors.primary, fontSize: fontSize.body, ...font.bold },
-  pressed: { opacity: PRESSED_OPACITY },
 });
-
-export function getSettingsButtonStyle({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
-  return [styles.settingsButton, getStyleWhen(pressed, styles.pressed)];
-}

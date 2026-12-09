@@ -1,15 +1,15 @@
 import type { ReactElement } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
 import { BottomSheet } from "../../common/components/BottomSheet";
 import { Icon } from "../../common/components/Icon";
 import { IconName } from "../../common/enums/icon";
-import { colors } from "../../common/lib/theme";
+import { colors, PRESSED_OPACITY } from "../../common/lib/theme";
 import { getPlaceKey } from "../../common/lib/placeKey";
 import type { RecentPlace } from "../../place/types/place";
 import { HomeSheetLabel, HomeShortcutKind } from "../enums/homeSheet";
 import type { HomeShortcut } from "../services/homeShortcut";
 import {
-  RECENT_ICON_SIZE, SHORTCUT_CHEVRON_SIZE, SHORTCUT_ICON_SIZE, getLegalLinkStyle, getRecentRowStyle, getShortcutStyle,
+  RECENT_ICON_SIZE, SHORTCUT_CHEVRON_SIZE, SHORTCUT_ICON_SIZE,
   styles
 } from "./HomeSheet.styles";
 
@@ -54,11 +54,12 @@ function HomeShortcutCard({ shortcut, onPress }: { shortcut: HomeShortcut; onPre
   }
 
   return (
-    <Pressable
+    <TouchableOpacity
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={shortcut.title}
-      style={getShortcutStyle}
+      activeOpacity={PRESSED_OPACITY}
+      style={styles.shortcut}
     >
       {shortcutIcon}
       <View style={styles.shortcutBody}>
@@ -66,7 +67,7 @@ function HomeShortcutCard({ shortcut, onPress }: { shortcut: HomeShortcut; onPre
         <Text style={styles.shortcutSubtitle} numberOfLines={1}>{shortcut.subtitle}</Text>
       </View>
       {SHORTCUT_CHEVRON}
-    </Pressable>
+    </TouchableOpacity>
   );
 }
 
@@ -74,15 +75,16 @@ function RecentRow({ place, onOpen }: { place: RecentPlace; onOpen: (place: Rece
   const hasVisitedLabel: boolean = place.visitedLabel.length > 0;
 
   return (
-    <Pressable
+    <TouchableOpacity
       onPress={() => onOpen(place)}
       accessibilityRole="button"
-      style={getRecentRowStyle}
+      activeOpacity={PRESSED_OPACITY}
+      style={styles.recentRow}
     >
       {RECENT_ICON}
       <Text style={styles.recentName} numberOfLines={1}>{place.name}</Text>
       {hasVisitedLabel ? <Text style={styles.recentDate}>{place.visitedLabel}</Text> : <></>}
-    </Pressable>
+    </TouchableOpacity>
   );
 }
 
@@ -116,13 +118,14 @@ export function HomeSheet({ shortcut, recents, onOpenShortcut, onOpenRecent, onO
       </View>
       <HomeShortcutCard shortcut={shortcut} onPress={onOpenShortcut} />
       <HomeRecents recents={recents} onOpen={onOpenRecent} />
-      <Pressable
+      <TouchableOpacity
         onPress={onOpenLegal}
         accessibilityRole="link"
-        style={getLegalLinkStyle}
+        activeOpacity={PRESSED_OPACITY}
+        style={styles.legalLink}
       >
         <Text style={styles.legalLinkText}>{HomeSheetLabel.LEGAL_LINK}</Text>
-      </Pressable>
+      </TouchableOpacity>
     </BottomSheet>
   );
 }

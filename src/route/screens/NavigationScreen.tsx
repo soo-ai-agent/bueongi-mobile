@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import type { EdgeInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -16,7 +16,7 @@ import { FlyingOwl } from "../../common/components/FlyingOwl";
 import { ButtonKind } from "../../common/enums/button";
 import { IconName } from "../../common/enums/icon";
 import { OriginSource } from "../../common/enums/route";
-import { colors, getSpacing } from "../../common/lib/theme";
+import { colors, getSpacing, PRESSED_OPACITY } from "../../common/lib/theme";
 import type { LocationInfo } from "../../common/types/location";
 import type { WalkResult, RootStackParamList, PickedRouteParams } from "../../common/types/navigationTypes";
 import type { LatLng } from "../../common/types/types";
@@ -76,7 +76,7 @@ import {
   ArrivalConfirmMessages, NAVIGATION_MAP_LEVEL, NavigationExitMessages, NavigationLabel,
   NavigationMode, getLastSentAgo
 } from "../enums/navigation";
-import { BANNER_STYLES, getExitButtonStyle, getWatchingCloseStyle, styles } from "./NavigationScreen.styles";
+import { BANNER_STYLES, styles } from "./NavigationScreen.styles";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Navigation">;
 
@@ -266,14 +266,15 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
         </View>
 
         <View pointerEvents="box-none" style={styles.notices}>
-          <Pressable
+          <TouchableOpacity
             onPress={exitConfirm.open}
             accessibilityRole="button"
             accessibilityLabel={NavigationLabel.EXIT}
-            style={getExitButtonStyle}
+            activeOpacity={PRESSED_OPACITY}
+            style={styles.exitButton}
           >
             {EXIT_ICON}
-          </Pressable>
+          </TouchableOpacity>
           {bannerViews}
         </View>
       </SafeAreaView>
@@ -285,14 +286,15 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
               <Text style={styles.watchingTitle}>{NavigationLabel.GUARDIAN_WATCHING}</Text>
               <Text style={styles.watchingDescription}>{NavigationLabel.GUARDIAN_WATCHING_DESCRIPTION}</Text>
             </View>
-            <Pressable
+            <TouchableOpacity
               onPress={watchingToastClosed.open}
               accessibilityRole="button"
               accessibilityLabel={NavigationLabel.WATCHING_CLOSE}
-              style={getWatchingCloseStyle}
+              activeOpacity={PRESSED_OPACITY}
+              style={styles.watchingClose}
             >
               {TOAST_CLOSE_ICON}
-            </Pressable>
+            </TouchableOpacity>
           </View>
         ) : (
           <></>

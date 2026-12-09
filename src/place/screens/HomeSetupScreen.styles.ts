@@ -1,8 +1,5 @@
-import {
-  StyleSheet, type DimensionValue, type PressableStateCallbackType, type StyleProp, type TextStyle, type ViewStyle
-} from "react-native";
-import { getStyleWhen } from "../../common/lib/styleWhen";
-import { colors, font, fontSize, PRESSED_OPACITY, radius, getSpacing, TOUCH_TARGET } from "../../common/lib/theme";
+import { StyleSheet, type DimensionValue, type TextStyle } from "react-native";
+import { colors, font, fontSize, radius, getSpacing, TOUCH_TARGET } from "../../common/lib/theme";
 
 export const BACK_ICON_SIZE: number = 22;
 export const SEARCH_ICON_SIZE: number = 22;
@@ -98,7 +95,6 @@ export const styles = StyleSheet.create({
     ...font.bold,
     overflow: "hidden",
   },
-  pressed: { opacity: PRESSED_OPACITY },
   keyboardBox: { flex: 1, justifyContent: "flex-end" },
   sheet: {
     paddingTop: getSpacing(5),
@@ -149,14 +145,6 @@ export const styles = StyleSheet.create({
     fontSize: fontSize.label,
   },
 });
-
-export function getBackButtonStyle({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
-  return [styles.backButton, getStyleWhen(pressed, styles.pressed)];
-}
-
-export function getSearchButtonStyle({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
-  return [styles.searchButton, getStyleWhen(pressed, styles.pressed)];
-}
 
 export function getSearchTextStyle(isPicked: boolean): TextStyle {
   if (isPicked) {

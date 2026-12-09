@@ -1,8 +1,6 @@
 import { StyleSheet } from "react-native";
-import type { PressableStateCallbackType, StyleProp, TextStyle, ViewStyle } from "react-native";
-import { getStyleWhen } from "../../common/lib/styleWhen";
-import { colors, font, fontSize, PRESSED_OPACITY, radius, getSpacing } from "../../common/lib/theme";
-import type { PressStyle } from "../../common/types/button";
+import type { StyleProp, TextStyle, ViewStyle } from "react-native";
+import { colors, font, fontSize, radius, getSpacing } from "../../common/lib/theme";
 
 const sheet = {
   backgroundColor: colors.sheet,
@@ -49,7 +47,6 @@ export const styles = StyleSheet.create({
   nearTitle: { color: colors.text, fontSize: fontSize.headline, lineHeight: 32, ...font.bold },
   nearBody: { color: colors.textDim, ...font.regular, fontSize: fontSize.body, lineHeight: 22 },
   actions: { gap: 10 },
-  pressed: { opacity: PRESSED_OPACITY },
 });
 
 export function getNoticeTextStyle(isShared: boolean): TextStyle {
@@ -57,14 +54,6 @@ export function getNoticeTextStyle(isShared: boolean): TextStyle {
     return styles.noticeText;
   }
   return styles.noticeTextDim;
-}
-
-export function makeToneButtonStyle(container: ViewStyle): PressStyle {
-  function getToneButtonStyle({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
-    return [container, getStyleWhen(pressed, styles.pressed)];
-  }
-
-  return getToneButtonStyle;
 }
 
 export function getSheetStyle(bottomInset: number): StyleProp<ViewStyle> {

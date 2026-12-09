@@ -1,11 +1,11 @@
 import type { ReactElement } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
 import { Icon } from "../../common/components/Icon";
 import { IconName } from "../../common/enums/icon";
-import { colors } from "../../common/lib/theme";
+import { colors, PRESSED_OPACITY } from "../../common/lib/theme";
 import type { NativeDestination } from "../../common/types/types";
 import { getNameHighlight, type NameHighlight } from "../lib/nameHighlight";
-import { RESULT_ICON_SIZE, getRowStyle, styles } from "./PlaceResultRow.styles";
+import { RESULT_ICON_SIZE, styles } from "./PlaceResultRow.styles";
 
 interface Props {
   place: NativeDestination;
@@ -26,7 +26,12 @@ export function PlaceResultRow({ place, distance, keyword, onPress }: Props): Re
   const hasDistance: boolean = distance.length > 0;
 
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={getRowStyle}>
+    <TouchableOpacity
+      onPress={onPress}
+      accessibilityRole="button"
+      activeOpacity={PRESSED_OPACITY}
+      style={styles.resultRow}
+    >
       {RESULT_ICON}
       <View style={styles.resultBody}>
         <Text style={styles.resultName}>
@@ -37,6 +42,6 @@ export function PlaceResultRow({ place, distance, keyword, onPress }: Props): Re
         {hasAddress ? <Text style={styles.resultAddress}>{place.address}</Text> : <></>}
       </View>
       {hasDistance ? <Text style={styles.resultDistance}>{distance}</Text> : <></>}
-    </Pressable>
+    </TouchableOpacity>
   );
 }

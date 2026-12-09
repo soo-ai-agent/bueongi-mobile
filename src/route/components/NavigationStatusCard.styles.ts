@@ -1,6 +1,5 @@
-import { StyleSheet, type PressableStateCallbackType, type StyleProp, type ViewStyle } from "react-native";
-import { getStyleWhen } from "../../common/lib/styleWhen";
-import { colors, font, fontSize, PRESSED_OPACITY, radius, getSpacing, TOUCH_TARGET } from "../../common/lib/theme";
+import { StyleSheet } from "react-native";
+import { colors, font, fontSize, radius, getSpacing, TOUCH_TARGET } from "../../common/lib/theme";
 
 export const styles = StyleSheet.create({
   card: {
@@ -50,9 +49,4 @@ export const styles = StyleSheet.create({
   emergencyReport: { color: colors.dangerText, fontSize: fontSize.tiny, lineHeight: 13, ...font.semibold },
   divider: { height: 1, backgroundColor: colors.border },
   info: { color: colors.textDim, ...font.regular, fontSize: fontSize.note, fontVariant: ["tabular-nums"] },
-  pressed: { opacity: PRESSED_OPACITY },
 });
-
-export function getEmergencyButtonStyle({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
-  return [styles.emergencyButton, getStyleWhen(pressed, styles.pressed)];
-}

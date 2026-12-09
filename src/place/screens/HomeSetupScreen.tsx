@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Text, TextInput, TouchableOpacity, View } from "react-native";
 import type { PlatformOSType, TextStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -9,7 +9,7 @@ import { Icon } from "../../common/components/Icon";
 import { IconName } from "../../common/enums/icon";
 import { PlaceSearchMode } from "../../common/enums/navigation";
 import { useUserLocation } from "../../common/hooks/useUserLocation";
-import { colors } from "../../common/lib/theme";
+import { colors, PRESSED_OPACITY } from "../../common/lib/theme";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import type { MapMarker } from "../../common/types/map";
 import type { LatLng, UserLocation, DestinationPick } from "../../common/types/types";
@@ -23,8 +23,8 @@ import {
 } from "../services/homeSetup";
 import type { HomeSetupView } from "../types/place";
 import {
-  ADDRESS_ICON_SIZE, BACK_ICON_SIZE, HOME_SETUP_MAP_LEVEL, PIN_ICON_SIZE, SEARCH_ICON_SIZE, getBackButtonStyle,
-  getSearchButtonStyle, getSearchTextStyle, styles
+  ADDRESS_ICON_SIZE, BACK_ICON_SIZE, HOME_SETUP_MAP_LEVEL, PIN_ICON_SIZE, SEARCH_ICON_SIZE,
+  getSearchTextStyle, styles
 } from "./HomeSetupScreen.styles";
 
 const NO_MARKERS: MapMarker[] = [];
@@ -92,25 +92,27 @@ export function HomeSetupScreen({ navigation, route }: Props): ReactElement {
 
       <SafeAreaView style={styles.topOverlay} edges={["top"]} pointerEvents="box-none">
         <View style={styles.searchBar}>
-          <Pressable
+          <TouchableOpacity
             onPress={goBack}
             accessibilityRole="button"
             accessibilityLabel={HomeSetupLabel.BACK}
-            style={getBackButtonStyle}
+            activeOpacity={PRESSED_OPACITY}
+            style={styles.backButton}
           >
             {BACK_ICON}
-          </Pressable>
-          <Pressable
+          </TouchableOpacity>
+          <TouchableOpacity
             onPress={openSearch}
             accessibilityRole="button"
             accessibilityLabel={HomeSetupLabel.SEARCH}
-            style={getSearchButtonStyle}
+            activeOpacity={PRESSED_OPACITY}
+            style={styles.searchButton}
           >
             <Text style={searchTextStyle} numberOfLines={1}>
               {getHomeSetupSearchText(destinationPick)}
             </Text>
             {SEARCH_ICON}
-          </Pressable>
+          </TouchableOpacity>
         </View>
       </SafeAreaView>
 

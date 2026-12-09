@@ -1,7 +1,6 @@
-import { StyleSheet, type StyleProp, type ViewStyle, type PressableStateCallbackType } from "react-native";
+import { StyleSheet, type StyleProp, type ViewStyle } from "react-native";
 import { getStyleWhen } from "../../common/lib/styleWhen";
-import { colors, font, fontSize, PRESSED_OPACITY, getSpacing } from "../../common/lib/theme";
-import type { PressStyle } from "../../common/types/button";
+import { colors, font, fontSize, getSpacing } from "../../common/lib/theme";
 
 export const CONTROL_ICON_SIZE: number = 22;
 const CONTROL_SIZE: number = 48;
@@ -50,7 +49,6 @@ export const styles = StyleSheet.create({
     elevation: 6,
   },
   controlButtonActive: { borderColor: colors.primary },
-  controlButtonPressed: { opacity: PRESSED_OPACITY },
 
   needleWrap: { alignItems: "center" },
   needleNorth: {
@@ -91,18 +89,6 @@ export function getContainerStyle(style: StyleProp<ViewStyle>): StyleProp<ViewSt
   return [styles.container, style];
 }
 
-export function getZoomButtonStyle({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
-  return [styles.zoomButton, getStyleWhen(pressed, styles.controlButtonPressed)];
-}
-
-export function makeControlButtonStyle(isActive: boolean): PressStyle {
-  function getControlButtonStyle({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
-    return [
-      styles.controlButton,
-      getStyleWhen(isActive, styles.controlButtonActive),
-      getStyleWhen(pressed, styles.controlButtonPressed),
-    ];
-  }
-
-  return getControlButtonStyle;
+export function getControlButtonStyle(isActive: boolean): StyleProp<ViewStyle> {
+  return [styles.controlButton, getStyleWhen(isActive, styles.controlButtonActive)];
 }

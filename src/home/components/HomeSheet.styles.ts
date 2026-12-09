@@ -1,6 +1,5 @@
-import { StyleSheet, type PressableStateCallbackType, type StyleProp, type ViewStyle } from "react-native";
-import { getStyleWhen } from "../../common/lib/styleWhen";
-import { colors, font, fontSize, PRESSED_OPACITY, radius, getSpacing, TOUCH_TARGET } from "../../common/lib/theme";
+import { StyleSheet } from "react-native";
+import { colors, font, fontSize, radius, getSpacing, TOUCH_TARGET } from "../../common/lib/theme";
 
 export const SHORTCUT_CHEVRON_SIZE: number = 22;
 export const SHORTCUT_ICON_SIZE: number = 26;
@@ -44,17 +43,4 @@ export const styles = StyleSheet.create({
   recentDate: { color: colors.textDim, ...font.regular, fontSize: fontSize.small },
   legalLink: { minHeight: TOUCH_TARGET, alignSelf: "center", justifyContent: "center" },
   legalLinkText: { color: colors.textDim, ...font.regular, fontSize: fontSize.caption },
-  pressed: { opacity: PRESSED_OPACITY },
 });
-
-export function getShortcutStyle({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
-  return [styles.shortcut, getStyleWhen(pressed, styles.pressed)];
-}
-
-export function getRecentRowStyle({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
-  return [styles.recentRow, getStyleWhen(pressed, styles.pressed)];
-}
-
-export function getLegalLinkStyle({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
-  return [styles.legalLink, getStyleWhen(pressed, styles.pressed)];
-}

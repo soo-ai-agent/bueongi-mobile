@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { Modal, Pressable, Text, View } from "react-native";
+import { Modal, Pressable, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { EdgeInsets } from "react-native-safe-area-context";
 import { BottomSheet } from "../../common/components/BottomSheet";
@@ -8,11 +8,11 @@ import { BASIC_BUTTON } from "../../common/lib/basicButton";
 import { Icon } from "../../common/components/Icon";
 import { ButtonKind } from "../../common/enums/button";
 import { IconName } from "../../common/enums/icon";
-import { colors } from "../../common/lib/theme";
+import { colors, PRESSED_OPACITY } from "../../common/lib/theme";
 import { ShareSheetLabel } from "../enums/share";
 import { useLinkCopy } from "../hooks/useLinkCopy";
 import type { LinkCopy } from "../hooks/useLinkCopy";
-import { getBottomInsetStyle, getCopyStyle, styles } from "./ShareSheet.styles";
+import { getBottomInsetStyle, styles } from "./ShareSheet.styles";
 
 interface Props {
   visible: boolean;
@@ -81,13 +81,14 @@ export function ShareSheet({ visible, shareUrl, onSend, onLater }: Props): React
                 <Text style={styles.linkText} numberOfLines={1} selectable>
                   {linkText}
                 </Text>
-                <Pressable
+                <TouchableOpacity
                   onPress={() => void copy()} disabled={isLinkPreparing} accessibilityRole="button"
                   accessibilityLabel={copyLabel}
-                  style={getCopyStyle}
+                  activeOpacity={PRESSED_OPACITY}
+                  style={styles.copy}
                 >
                   <Text style={styles.copyText}>{copyLabel}</Text>
-                </Pressable>
+                </TouchableOpacity>
               </View>
             </View>
             <View style={styles.actions}>

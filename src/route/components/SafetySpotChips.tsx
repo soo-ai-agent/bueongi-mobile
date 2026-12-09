@@ -1,13 +1,13 @@
 import type { ReactElement } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import type { MapMarkerType } from "../../common/enums/map";
 import { Icon } from "../../common/components/Icon";
 import { IconName } from "../../common/enums/icon";
-import { colors } from "../../common/lib/theme";
+import { colors, PRESSED_OPACITY } from "../../common/lib/theme";
 import { NavigationLabel } from "../enums/navigation";
 import type { SafetySpotChip, SafetySpotChips as SafetySpotChipsData } from "../types/navigation";
 import { SPOT_LOOKS } from "./SafetySpotBadge.styles";
-import { getChipStyle, getIconStyle, styles } from "./SafetySpotChips.styles";
+import { getIconStyle, styles } from "./SafetySpotChips.styles";
 
 interface Props {
   data: SafetySpotChipsData;
@@ -39,16 +39,17 @@ export function SafetySpotChips({ data, onPressChip }: Props): ReactElement {
       );
     }
     return (
-      <Pressable
+      <TouchableOpacity
         key={chip.type} onPress={() => onPressChip(chip.type)} hitSlop={CHIP_TOUCH_SPACE} accessibilityRole="button"
         accessibilityLabel={getChipLabel(chip)}
-        style={getChipStyle}
+        activeOpacity={PRESSED_OPACITY}
+        style={styles.chip}
       >
         <View style={getIconStyle(chip.type)}>
           <Icon name={SPOT_LOOKS[chip.type].icon} size={CHIP_ICON_SIZE} color={colors.primaryDark} />
         </View>
         <Text style={styles.text}>{`${chip.label} ${chip.countText}`}</Text>
-      </Pressable>
+      </TouchableOpacity>
     );
   });
 

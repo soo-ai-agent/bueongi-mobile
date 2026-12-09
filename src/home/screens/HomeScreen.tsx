@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-context";
 import { AdBanner } from "../../common/components/ads/AdBanner";
 import { Icon } from "../../common/components/Icon";
@@ -7,7 +7,7 @@ import { IconName } from "../../common/enums/icon";
 import { useDeviceDirection } from "../../common/hooks/useDeviceDirection";
 import { useSheetInset, type SheetInset } from "../../common/hooks/useSheetInset";
 import { useUserLocation } from "../../common/hooks/useUserLocation";
-import { colors } from "../../common/lib/theme";
+import { colors, PRESSED_OPACITY } from "../../common/lib/theme";
 import type { NativeDestination, UserLocation } from "../../common/types/types";
 import { KakaoMapView } from "../../map/components/KakaoMapView";
 import { BASIC_MAP } from "../../map/enums/basicMap";
@@ -28,7 +28,7 @@ import { isLocationPermissionOff, getLocationFailure, openAppSettings, type Home
 import { getHomeRecents, getHomeShortcut, openHomeDestination, openHomeShortcut } from "../services/homeShortcut";
 import type { HomeShortcut } from "../services/homeShortcut";
 import {
-  SEARCH_ICON_SIZE, getBottomBoxStyle, getMapStyle, getSearchButtonStyle, styles
+  SEARCH_ICON_SIZE, getBottomBoxStyle, getMapStyle, styles
 } from "./HomeScreen.styles";
 
 const SEARCH_ICON: ReactElement = <Icon name={IconName.SEARCH} size={SEARCH_ICON_SIZE} color={colors.textDim} />;
@@ -85,15 +85,16 @@ export function HomeScreen(): ReactElement {
       />
 
       <SafeAreaView style={styles.topOverlay} edges={["top"]} pointerEvents="box-none">
-        <Pressable
+        <TouchableOpacity
           onPress={destinations.openPlaceSearch}
           accessibilityRole="button"
           accessibilityLabel={HomeSearchLabel.ACCESSIBILITY}
-          style={getSearchButtonStyle}
+          activeOpacity={PRESSED_OPACITY}
+          style={styles.searchButton}
         >
           {SEARCH_ICON}
           <Text style={styles.searchButtonText}>{HomeSearchLabel.PLACEHOLDER}</Text>
-        </Pressable>
+        </TouchableOpacity>
         {isPermissionOff ? <LocationOffCard onOpenSettings={openAppSettings} /> : <></>}
       </SafeAreaView>
 

@@ -1,10 +1,10 @@
 import type { ReactElement } from "react";
-import { Pressable, ScrollView, TextInput, View } from "react-native";
+import { ScrollView, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Icon } from "../../common/components/Icon";
 import { IconName } from "../../common/enums/icon";
-import { colors } from "../../common/lib/theme";
+import { colors, PRESSED_OPACITY } from "../../common/lib/theme";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { useUserLocation } from "../../common/hooks/useUserLocation";
 import type {
@@ -17,7 +17,7 @@ import { usePlaceSearch, type PlaceSearch } from "../hooks/usePlaceSearch";
 import { usePlacePick } from "../hooks/usePlacePick";
 import { getPlaceSearchModeView } from "../services/placeSearch";
 import type { PlaceSearchModeView } from "../types/place";
-import { BACK_ICON_SIZE, CLEAR_ICON_SIZE, getBarButtonStyle, styles } from "./PlaceSearchScreen.styles";
+import { BACK_ICON_SIZE, CLEAR_ICON_SIZE, styles } from "./PlaceSearchScreen.styles";
 
 type Props = NativeStackScreenProps<RootStackParamList, "PlaceSearch">;
 
@@ -45,14 +45,15 @@ export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
       <View style={styles.searchBar}>
-        <Pressable
+        <TouchableOpacity
           onPress={goBack}
           accessibilityRole="button"
           accessibilityLabel={PlaceSearchLabel.BACK}
-          style={getBarButtonStyle}
+          activeOpacity={PRESSED_OPACITY}
+          style={styles.barButton}
         >
           {BACK_ICON}
-        </Pressable>
+        </TouchableOpacity>
         <TextInput
           autoFocus
           placeholder={placeholder}
@@ -64,14 +65,15 @@ export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
           style={styles.searchInput}
         />
         {canClearKeyword ? (
-          <Pressable
+          <TouchableOpacity
             onPress={clearKeyword}
             accessibilityRole="button"
             accessibilityLabel={PlaceSearchLabel.CLEAR_KEYWORD}
-            style={getBarButtonStyle}
+            activeOpacity={PRESSED_OPACITY}
+            style={styles.barButton}
           >
             {CLEAR_ICON}
-          </Pressable>
+          </TouchableOpacity>
         ) : (
           <></>
         )}

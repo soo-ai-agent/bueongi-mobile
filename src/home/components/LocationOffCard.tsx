@@ -1,10 +1,10 @@
 import type { ReactElement } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
 import { Icon } from "../../common/components/Icon";
 import { IconName } from "../../common/enums/icon";
-import { colors } from "../../common/lib/theme";
+import { colors, PRESSED_OPACITY } from "../../common/lib/theme";
 import { HomeLocationOffLabel } from "../enums/homeSheet";
-import { LOCATION_OFF_ICON_SIZE, getSettingsButtonStyle, styles } from "./LocationOffCard.styles";
+import { LOCATION_OFF_ICON_SIZE, styles } from "./LocationOffCard.styles";
 
 interface Props {
   onOpenSettings: () => void;
@@ -26,13 +26,14 @@ export function LocationOffCard({ onOpenSettings }: Props): ReactElement {
           <Text style={styles.description}>{HomeLocationOffLabel.DESCRIPTION}</Text>
         </View>
       </View>
-      <Pressable
+      <TouchableOpacity
         onPress={onOpenSettings}
         accessibilityRole="button"
-        style={getSettingsButtonStyle}
+        activeOpacity={PRESSED_OPACITY}
+        style={styles.settingsButton}
       >
         <Text style={styles.settingsText}>{HomeLocationOffLabel.OPEN_SETTINGS}</Text>
-      </Pressable>
+      </TouchableOpacity>
     </View>
   );
 }

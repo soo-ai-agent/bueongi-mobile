@@ -1,6 +1,5 @@
-import { StyleSheet, type PressableStateCallbackType, type StyleProp, type ViewStyle } from "react-native";
-import { getStyleWhen } from "../../common/lib/styleWhen";
-import { colors, font, fontSize, PRESSED_OPACITY, radius, getSpacing, TOUCH_TARGET } from "../../common/lib/theme";
+import { StyleSheet } from "react-native";
+import { colors, font, fontSize, radius, getSpacing, TOUCH_TARGET } from "../../common/lib/theme";
 
 export const BACK_ICON_SIZE: number = 24;
 export const CLEAR_ICON_SIZE: number = 22;
@@ -32,7 +31,6 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
     borderRadius: radius.small,
   },
-  pressed: { opacity: PRESSED_OPACITY },
   searchInput: {
     flex: 1,
     minWidth: 0,
@@ -49,7 +47,3 @@ export const styles = StyleSheet.create({
     gap: getSpacing(5),
   },
 });
-
-export function getBarButtonStyle({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
-  return [styles.barButton, getStyleWhen(pressed, styles.pressed)];
-}

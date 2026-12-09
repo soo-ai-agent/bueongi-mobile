@@ -1,12 +1,12 @@
 import type { ReactElement } from "react";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
 import { Icon } from "../../common/components/Icon";
 import { FlyingOwl } from "../../common/components/FlyingOwl";
 import { IconName } from "../../common/enums/icon";
-import { colors } from "../../common/lib/theme";
+import { colors, PRESSED_OPACITY } from "../../common/lib/theme";
 import { NavigationLabel, NavigationMode } from "../enums/navigation";
 import type { RemainingDisplay } from "../types/navigation";
-import { getEmergencyButtonStyle, styles } from "./NavigationStatusCard.styles";
+import { styles } from "./NavigationStatusCard.styles";
 
 interface Props {
   mode: NavigationMode;
@@ -73,15 +73,16 @@ export function NavigationStatusCard({ mode, remainingDisplay, onEmergency }: Pr
                 {remainingDisplay.headline}
               </Text>
             </View>
-            <Pressable
+            <TouchableOpacity
               onPress={onEmergency}
               accessibilityRole="button"
               accessibilityLabel={NavigationLabel.EMERGENCY}
-              style={getEmergencyButtonStyle}
+              activeOpacity={PRESSED_OPACITY}
+              style={styles.emergencyButton}
             >
               <Text style={styles.emergencyNumber}>{NavigationLabel.EMERGENCY_NUMBER}</Text>
               <Text style={styles.emergencyReport}>{NavigationLabel.EMERGENCY_REPORT}</Text>
-            </Pressable>
+            </TouchableOpacity>
           </View>
           {DIVIDER}
           <Text style={styles.info}>{remainingDisplay.infoText}</Text>

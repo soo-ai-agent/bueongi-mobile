@@ -1,9 +1,8 @@
 import { StyleSheet } from "react-native";
-import type { PressableStateCallbackType, StyleProp, TextStyle, ViewStyle } from "react-native";
+import type { StyleProp, TextStyle, ViewStyle } from "react-native";
 import { ButtonKind } from "../enums/button";
 import { getStyleWhen } from "../lib/styleWhen";
-import { colors, font, fontSize, PRESSED_OPACITY, radius, getSpacing } from "../lib/theme";
-import type { PressStyle } from "../types/button";
+import { colors, font, fontSize, radius, getSpacing } from "../lib/theme";
 
 export const BUTTON_ICON_SIZE: number = 20;
 
@@ -25,7 +24,6 @@ export const styles = StyleSheet.create({
   dangerText: { color: colors.white, fontSize: fontSize.heading, ...font.extrabold },
   text: { height: 48 },
   textText: { color: colors.textDim, fontSize: fontSize.label, ...font.semibold },
-  pressed: { opacity: PRESSED_OPACITY },
   disabled: { opacity: 0.5 },
 });
 
@@ -42,15 +40,6 @@ export const KIND_STYLES: Record<ButtonKind, ButtonKindStyle> = {
   [ButtonKind.TEXT]: { container: styles.text, text: styles.textText, iconColor: colors.textDim },
 };
 
-export function makeButtonStyle(kindStyle: ButtonKindStyle, disabled: boolean): PressStyle {
-  function getButtonStyle({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> {
-    return [
-      styles.base,
-      kindStyle.container,
-      getStyleWhen(pressed, styles.pressed),
-      getStyleWhen(disabled, styles.disabled),
-    ];
-  }
-
-  return getButtonStyle;
+export function getButtonStyle(kindStyle: ButtonKindStyle, disabled: boolean): StyleProp<ViewStyle> {
+  return [styles.base, kindStyle.container, getStyleWhen(disabled, styles.disabled)];
 }

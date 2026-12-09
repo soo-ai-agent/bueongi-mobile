@@ -1,16 +1,16 @@
 import type { ReactElement } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
 import type { TextStyle, ViewStyle } from "react-native";
 import { Button } from "../../common/components/Button";
 import { BASIC_BUTTON } from "../../common/lib/basicButton";
 import { Icon } from "../../common/components/Icon";
 import { ButtonKind } from "../../common/enums/button";
 import { IconName } from "../../common/enums/icon";
-import { colors } from "../../common/lib/theme";
+import { colors, PRESSED_OPACITY } from "../../common/lib/theme";
 import { ArrivalConfirmMessages, NavigationLabel, NavigationMode, ShareNoticeTone } from "../enums/navigation";
 import type { ShareNotice } from "../types/navigation";
 import {
-  getNearSheetStyle, getNoticeTextStyle, getSheetStyle, makeToneButtonStyle, styles
+  getNearSheetStyle, getNoticeTextStyle, getSheetStyle, styles
 } from "./NavigationSheet.styles";
 
 interface Props {
@@ -46,14 +46,15 @@ interface ToneButtonProps {
 
 function ToneButton({ label, container, text, onPress }: ToneButtonProps): ReactElement {
   return (
-    <Pressable
+    <TouchableOpacity
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={makeToneButtonStyle(container)}
+      activeOpacity={PRESSED_OPACITY}
+      style={container}
     >
       <Text style={text}>{label}</Text>
-    </Pressable>
+    </TouchableOpacity>
   );
 }
 

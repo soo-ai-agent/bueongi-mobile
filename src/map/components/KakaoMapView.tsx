@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import type { ReactElement, ReactNode, RefObject } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
 import type { StyleProp, ViewStyle } from "react-native";
 import { WebView } from "react-native-webview";
 import type { WebViewMessageEvent } from "react-native-webview";
@@ -11,15 +11,15 @@ import { useMapMessages } from "../hooks/useMapMessages";
 import { useMapRenderSync, type MapRenderSync } from "../hooks/useMapRenderSync";
 import { useMapRotation, type MapRotation } from "../hooks/useMapRotation";
 import {
-  CONTROL_ICON_SIZE, getContainerStyle, getControlsStyle, getNeedleWrapStyle, getNoKeyStyle, getZoomButtonStyle,
-  makeControlButtonStyle, styles
+  CONTROL_ICON_SIZE, getContainerStyle, getControlButtonStyle, getControlsStyle, getNeedleWrapStyle, getNoKeyStyle,
+  styles
 } from "./KakaoMapView.styles";
 import type { MapOptions } from "../types/map";
 import type { MapMarker } from "../../common/types/map";
 import type { LatLng } from "../../common/types/types";
 import { Icon } from "../../common/components/Icon";
 import { IconName } from "../../common/enums/icon";
-import { colors } from "../../common/lib/theme";
+import { colors, PRESSED_OPACITY } from "../../common/lib/theme";
 
 interface Props extends MapOptions {
   center: LatLng;
@@ -113,23 +113,25 @@ export function KakaoMapView({
       {shouldShowLocationControls ? (
         <View style={getControlsStyle(locationControlsBottomInset)}>
           <View style={styles.zoomGroup}>
-            <Pressable
+            <TouchableOpacity
               onPress={zoomIn}
               accessibilityRole="button"
               accessibilityLabel={MapControlLabel.ZOOM_IN}
-              style={getZoomButtonStyle}
+              activeOpacity={PRESSED_OPACITY}
+              style={styles.zoomButton}
             >
               {ZOOM_IN_ICON}
-            </Pressable>
+            </TouchableOpacity>
             <View style={styles.zoomDivider} />
-            <Pressable
+            <TouchableOpacity
               onPress={zoomOut}
               accessibilityRole="button"
               accessibilityLabel={MapControlLabel.ZOOM_OUT}
-              style={getZoomButtonStyle}
+              activeOpacity={PRESSED_OPACITY}
+              style={styles.zoomButton}
             >
               {ZOOM_OUT_ICON}
-            </Pressable>
+            </TouchableOpacity>
           </View>
           {canMoveToCurrentLocation ? (
             <>
@@ -171,14 +173,15 @@ interface MapControlButtonProps {
 
 function MapControlButton({ label, onPress, isActive, children }: MapControlButtonProps): ReactElement {
   return (
-    <Pressable
+    <TouchableOpacity
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected: isActive }}
-      style={makeControlButtonStyle(isActive)}
+      activeOpacity={PRESSED_OPACITY}
+      style={getControlButtonStyle(isActive)}
     >
       {children}
-    </Pressable>
+    </TouchableOpacity>
   );
 }
