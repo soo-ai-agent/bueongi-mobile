@@ -29,7 +29,8 @@
   업데이트는 안내 창에 답한 뒤에 넘어갑니다.
 - `src/<도메인>`: `home`, `place`, `route`, `map`, `share`, `onboarding`, `legal`, `splash`입니다. 도메인마다
   `screens`, `components`, `hooks`, `services`, `api`, `lib`, `types`, `enums`를 필요한 만큼 갖습니다. 기기
-  저장(AsyncStorage)도 그 도메인의 `api/*Storage.ts`에 있습니다.
+  저장도 그 도메인의 `api/*Storage.ts`에 있습니다. AsyncStorage는 직접 부르지 않고
+  `src/common/api/deviceStorage.ts`의 `readStored`, `writeStored`, `removeStored`로만 씁니다.
 - `src/map`: Kakao 지도입니다. `KakaoMapView`와 WebView에 명령을 보내고 메시지를 받는 훅이 있습니다.
 - `src/common`: 여러 도메인이 쓰는 것만 둡니다(위치, HTTP 클라이언트, 알림, 테마, 광고, 순서 큐).
 - 기기 저장을 읽고 고쳐 쓰는 일(최근 목적지)은 `src/common/lib/queue.ts`의 순서 큐로 하나씩 처리합니다. 집
