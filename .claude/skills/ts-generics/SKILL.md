@@ -72,7 +72,7 @@ function sortByName<Item extends { name: string }>(items: Item[]): Item[] {
 
 ```ts
 type SavedPlaceDraft = Omit<SavedPlace, "id">;
-type AppInformation = Awaited<ReturnType<typeof getAppInformation>>;
+type AppInfo = Awaited<ReturnType<typeof getAppInfo>>;
 ```
 
 ## 인덱스 접근과 매핑 타입

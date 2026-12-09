@@ -105,8 +105,8 @@ const [places, setPlaces] = useState<SavedPlace[]>([]);
 const hasShownDialog = useRef<boolean>(false);
 
 useEffect(() => {
-  void loadAppInformation();
-}, [loadAppInformation]);
+  void loadAppInfo();
+}, [loadAppInfo]);
 ```
 
 ## 커스텀 훅

@@ -78,7 +78,7 @@ function stopSharingLocation(share: Share) {}
 // 서버 응답 -> 앱 타입 (src/route/services/safeRoutes.ts)
 distance: dto.dist,
 
-// 앱 값 -> 지도 스크립트 키 (src/map/hooks/useMapRenderSender.ts)
+// 앱 값 -> 지도 스크립트 키 (src/map/hooks/useMapRenderSync.ts)
 alternativeRoutes: otherRoutes,
 ```
 
@@ -158,11 +158,11 @@ function totalDistance(steps: RouteStep[]): number {
 ```ts
 // 피할 형태 - 함수 이름이 명사이고, 동사가 어렵다
 function cardStyleOf(isActive: boolean): ViewStyle {}
-function judgeStartup(appInformation: AppInformationResult): StartupJudgment {}
+function judgeStartup(appInfo: AppInfoResult): StartupJudgment {}
 
 // 이렇게 쓴다
 function getCardStyle(isActive: boolean): ViewStyle {}
-function getStartupResult(appInformation: AppInformationResult): StartupResult {}
+function getStartupResult(appInfo: AppInfoResult): StartupResult {}
 ```
 
 판단 기준: 함수 이름의 첫 낱말이 동사인가. 그 동사를 초등 영어 수준에서 아는가.
@@ -224,7 +224,7 @@ function getStartupResult(appInformation: AppInformationResult): StartupResult {
 const delay = 3000; // 스플래시 최소 표시 시간(ms)
 
 // 이렇게 쓴다 - 이름이 설명한다
-const SPLASH_MINIMUM_MILLISECONDS = 3_000;
+const SPLASH_MINIMUM_MS = 3_000;
 ```
 
 판단 기준: 주석을 지워도 코드만으로 같은 정보를 읽을 수 있는가. 읽을 수 있으면 지운다.

@@ -38,8 +38,8 @@ description: >-
   타입을 넘긴다. 응답을 `as` 로 단언하지 않는다.
 
 ```ts
-export function loadAppInformation(): Promise<ServerInformation> {
-  return api.get<ServerInformation>("/api/app-info");
+export function loadAppInfo(): Promise<ServerInfo> {
+  return api.get<ServerInfo>("/api/app-info");
 }
 ```
 
@@ -60,17 +60,17 @@ export function loadAppInformation(): Promise<ServerInformation> {
 - 성공/실패/대기는 판별 필드가 있는 유니온으로 돌려준다. 실패를 `null` 이나 빈 객체로 표현하지 않는다.
 
 ```ts
-export async function getAppInformation(): Promise<AppInformationResult> {
+export async function getAppInfo(): Promise<AppInfoResult> {
   try {
-    const data = await loadAppInformation();
+    const data = await loadAppInfo();
     return {
-      status: AppInformationStatus.SUCCESS,
+      status: AppInfoStatus.SUCCESS,
       serverVersion: data.serverVersion ?? "",
       updateNeed: getUpdateNeed(data),
       ipCountryCode: data.ipCountryCode ?? "",
     };
   } catch {
-    return { status: AppInformationStatus.FAILED };
+    return { status: AppInfoStatus.FAILED };
   }
 }
 ```
@@ -132,8 +132,8 @@ const isDown: boolean = isError && error instanceof PlaceSearchDownError;
 - 성공 한 번만 보지 않는다. 필드가 빠진 응답과 실패(`ApiError`, 네트워크 오류)도 한 번씩 넣어 본다.
 
 ```ts
-jest.mock("../../../src/splash/api/appInformation");
+jest.mock("../../../src/splash/api/appInfo");
 
-const serverInformation: ServerInformation = { serverVersion: "1.2.0" };
-jest.mocked(loadAppInformation).mockResolvedValue(serverInformation);
+const serverInfo: ServerInfo = { serverVersion: "1.2.0" };
+jest.mocked(loadAppInfo).mockResolvedValue(serverInfo);
 ```
