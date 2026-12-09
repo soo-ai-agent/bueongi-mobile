@@ -83,9 +83,6 @@ type Props = NativeStackScreenProps<RootStackParamList, "Navigation">;
 const BANNER_ICON_SIZE: number = 22;
 const MARKER_CARD_GAP: number = 10;
 
-const EXIT_ICON: ReactElement = <Icon name={IconName.CLOSE} size={BANNER_ICON_SIZE} color={colors.text} />;
-const TOAST_CLOSE_ICON: ReactElement = <Icon name={IconName.CLOSE} size={BANNER_ICON_SIZE} color={colors.textDim} />;
-
 function getOnArrive(isNear: boolean, arrive: () => void, openFarArrivalConfirm: () => void): () => void {
   if (isNear) {
     return arrive;
@@ -273,7 +270,7 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
             activeOpacity={PRESSED_OPACITY}
             style={styles.exitButton}
           >
-            {EXIT_ICON}
+            <Icon name={IconName.CLOSE} size={BANNER_ICON_SIZE} color={colors.text} />
           </TouchableOpacity>
           {bannerViews}
         </View>
@@ -293,7 +290,7 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
               activeOpacity={PRESSED_OPACITY}
               style={styles.watchingClose}
             >
-              {TOAST_CLOSE_ICON}
+              <Icon name={IconName.CLOSE} size={BANNER_ICON_SIZE} color={colors.textDim} />
             </TouchableOpacity>
           </View>
         ) : (

@@ -23,23 +23,6 @@ interface Props {
 
 const POINT_ICON_SIZE: number = 20;
 
-const POINTS: ReactElement = (
-  <View style={styles.points}>
-    <View style={styles.point}>
-      <Icon name={IconName.REFRESH} size={POINT_ICON_SIZE} color={colors.primary} />
-      <Text style={styles.pointText}>{ShareSheetLabel.POINT_INTERVAL}</Text>
-    </View>
-    <View style={styles.point}>
-      <Icon name={IconName.HOME} size={POINT_ICON_SIZE} color={colors.primary} />
-      <Text style={styles.pointText}>{ShareSheetLabel.POINT_END}</Text>
-    </View>
-    <View style={styles.point}>
-      <Icon name={IconName.POLICE} size={POINT_ICON_SIZE} color={colors.primary} />
-      <Text style={styles.pointText}>{ShareSheetLabel.POINT_TRUST}</Text>
-    </View>
-  </View>
-);
-
 function getCopyLabel(isCopied: boolean): string {
   if (isCopied) {
     return ShareSheetLabel.COPIED;
@@ -74,7 +57,20 @@ export function ShareSheet({ visible, shareUrl, onSend, onLater }: Props): React
               <Text style={styles.title} accessibilityRole="header">{ShareSheetLabel.TITLE}</Text>
               <Text style={styles.description}>{ShareSheetLabel.DESCRIPTION}</Text>
             </View>
-            {POINTS}
+            <View style={styles.points}>
+              <View style={styles.point}>
+                <Icon name={IconName.REFRESH} size={POINT_ICON_SIZE} color={colors.primary} />
+                <Text style={styles.pointText}>{ShareSheetLabel.POINT_INTERVAL}</Text>
+              </View>
+              <View style={styles.point}>
+                <Icon name={IconName.HOME} size={POINT_ICON_SIZE} color={colors.primary} />
+                <Text style={styles.pointText}>{ShareSheetLabel.POINT_END}</Text>
+              </View>
+              <View style={styles.point}>
+                <Icon name={IconName.POLICE} size={POINT_ICON_SIZE} color={colors.primary} />
+                <Text style={styles.pointText}>{ShareSheetLabel.POINT_TRUST}</Text>
+              </View>
+            </View>
             <View style={styles.linkGroup}>
               <Text style={styles.linkLabel}>{ShareSheetLabel.LINK}</Text>
               <View style={styles.linkField}>

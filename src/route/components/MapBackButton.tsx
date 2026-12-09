@@ -10,8 +10,6 @@ interface Props {
   onPress: () => void;
 }
 
-const BACK_ICON: ReactElement = <Icon name={IconName.BACK} size={BACK_ICON_SIZE} color={colors.text} />;
-
 export function MapBackButton({ onPress }: Props): ReactElement {
   return (
     <TouchableOpacity
@@ -21,7 +19,7 @@ export function MapBackButton({ onPress }: Props): ReactElement {
       activeOpacity={PRESSED_OPACITY}
       style={styles.button}
     >
-      {BACK_ICON}
+      <Icon name={IconName.BACK} size={BACK_ICON_SIZE} color={colors.text} />
     </TouchableOpacity>
   );
 }

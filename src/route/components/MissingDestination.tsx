@@ -7,16 +7,12 @@ import { colors } from "../../common/lib/theme";
 import { RouteCompareLabel } from "../enums/routeCompare";
 import { MISSING_ICON_SIZE, styles } from "./MissingDestination.styles";
 
-const MISSING_ICON: ReactElement = (
-  <View style={styles.iconCircle}>
-    <Icon name={IconName.PIN} size={MISSING_ICON_SIZE} color={colors.primary} />
-  </View>
-);
-
 export function MissingDestination({ action }: { action: ReactNode }): ReactElement {
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
-      {MISSING_ICON}
+      <View style={styles.iconCircle}>
+        <Icon name={IconName.PIN} size={MISSING_ICON_SIZE} color={colors.primary} />
+      </View>
       <Text style={styles.title}>{RouteCompareLabel.MISSING_TITLE}</Text>
       <Text style={styles.description}>{RouteCompareLabel.MISSING_DESCRIPTION}</Text>
       <View style={styles.action}>{action}</View>

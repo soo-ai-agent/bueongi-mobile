@@ -28,12 +28,6 @@ interface Props extends MapOptions {
   style: StyleProp<ViewStyle>;
 }
 
-const ZOOM_IN_ICON: ReactElement = <Icon name={IconName.ADD} size={CONTROL_ICON_SIZE} color={colors.text} />;
-const ZOOM_OUT_ICON: ReactElement = <Icon name={IconName.REMOVE} size={CONTROL_ICON_SIZE} color={colors.text} />;
-const LOCATE_ICON: ReactElement = (
-  <Icon name={IconName.CURRENT_LOCATION} size={CONTROL_ICON_SIZE} color={colors.text} />
-);
-
 export function KakaoMapView({
   center,
   level,
@@ -120,7 +114,7 @@ export function KakaoMapView({
               activeOpacity={PRESSED_OPACITY}
               style={styles.zoomButton}
             >
-              {ZOOM_IN_ICON}
+              <Icon name={IconName.ADD} size={CONTROL_ICON_SIZE} color={colors.text} />
             </TouchableOpacity>
             <View style={styles.zoomDivider} />
             <TouchableOpacity
@@ -130,7 +124,7 @@ export function KakaoMapView({
               activeOpacity={PRESSED_OPACITY}
               style={styles.zoomButton}
             >
-              {ZOOM_OUT_ICON}
+              <Icon name={IconName.REMOVE} size={CONTROL_ICON_SIZE} color={colors.text} />
             </TouchableOpacity>
           </View>
           {canMoveToCurrentLocation ? (
@@ -140,7 +134,7 @@ export function KakaoMapView({
                 onPress={moveToCurrentLocation}
                 isActive={false}
               >
-                {LOCATE_ICON}
+                <Icon name={IconName.CURRENT_LOCATION} size={CONTROL_ICON_SIZE} color={colors.text} />
               </MapControlButton>
               <MapControlButton
                 label={MapControlLabel.ROTATE_TO_PHONE}

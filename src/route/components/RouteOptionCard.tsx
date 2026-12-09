@@ -14,12 +14,6 @@ interface Props extends RouteCard {
 const NOT_PICKED_STATE: AccessibilityState = { selected: false };
 const PICKED_STATE: AccessibilityState = { selected: true };
 
-const RECOMMENDED_BADGE: ReactElement = (
-  <View style={styles.recommended}>
-    <Text style={styles.recommendedText}>{RouteCompareLabel.RECOMMENDED}</Text>
-  </View>
-);
-
 function getSpotText(spot: SafetySpotCount): string {
   if (spot.hasData) {
     return getSpotCountLabel(spot.label, spot.count);
@@ -58,7 +52,13 @@ export function RouteOptionCard({
     >
       <View style={styles.header}>
         <Text style={styles.name} numberOfLines={1}>{name}</Text>
-        {isRecommended ? RECOMMENDED_BADGE : <></>}
+        {isRecommended ? (
+          <View style={styles.recommended}>
+            <Text style={styles.recommendedText}>{RouteCompareLabel.RECOMMENDED}</Text>
+          </View>
+        ) : (
+          <></>
+        )}
         <Text style={styles.distance}>{option.distance}</Text>
         <Text style={styles.time}>
           {time.value}

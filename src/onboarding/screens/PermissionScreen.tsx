@@ -12,24 +12,6 @@ import { useLocationPermission, type LocationPermission } from "../hooks/useLoca
 import { LOCATION_USES, type LocationUse } from "../lib/locationUses";
 import { MAIN_ICON_SIZE, USE_ICON_SIZE, styles } from "./PermissionScreen.styles";
 
-const MAIN_ICON: ReactElement = <Icon name={IconName.NAVIGATE} size={MAIN_ICON_SIZE} color={colors.primary} />;
-
-const USE_ROWS: ReactElement[] = LOCATION_USES.map((use: LocationUse) => (
-  <View key={use.title} style={styles.use}>
-    <View style={styles.useCircle}>
-      <Icon name={use.icon} size={USE_ICON_SIZE} color={colors.primary} />
-    </View>
-    <View style={styles.useTexts}>
-      <Text style={styles.useTitle}>{use.title}</Text>
-      <Text style={styles.useText}>
-        {use.text}
-        <Text style={styles.useStrongText}>{use.strongText}</Text>
-        {use.textAfter}
-      </Text>
-    </View>
-  </View>
-));
-
 interface Props {
   onDone: () => void;
   onLater: () => void;
@@ -42,13 +24,29 @@ export function PermissionScreen({ onDone, onLater }: Props): ReactElement {
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
       <View style={styles.header}>
-        <View style={styles.mainCircle}>{MAIN_ICON}</View>
+        <View style={styles.mainCircle}>
+          <Icon name={IconName.NAVIGATE} size={MAIN_ICON_SIZE} color={colors.primary} />
+        </View>
         <Text style={styles.title}>{LocationPermissionLabel.TITLE}</Text>
         <Text style={styles.description}>{LocationPermissionLabel.DESCRIPTION}</Text>
       </View>
 
       <View style={styles.card}>
-        {USE_ROWS}
+        {LOCATION_USES.map((use: LocationUse) => (
+          <View key={use.title} style={styles.use}>
+            <View style={styles.useCircle}>
+              <Icon name={use.icon} size={USE_ICON_SIZE} color={colors.primary} />
+            </View>
+            <View style={styles.useTexts}>
+              <Text style={styles.useTitle}>{use.title}</Text>
+              <Text style={styles.useText}>
+                {use.text}
+                <Text style={styles.useStrongText}>{use.strongText}</Text>
+                {use.textAfter}
+              </Text>
+            </View>
+          </View>
+        ))}
         <Text style={styles.footnote}>{LocationPermissionLabel.FOOTNOTE}</Text>
       </View>
 

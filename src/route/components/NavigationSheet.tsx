@@ -28,12 +28,9 @@ interface Props {
 }
 
 const NOTICE_ICON_SIZE: number = 18;
-const HANDLE: ReactElement = <View style={styles.handle} />;
-const SHARED_DOT: ReactElement = <View style={styles.sharedDot} />;
-const WARNING_DOT: ReactElement = <View style={styles.warningDot} />;
 const NOTICE_ICONS: Record<ShareNoticeTone, ReactElement> = {
   [ShareNoticeTone.NOT_SHARED]: <Icon name={IconName.ALERT} size={NOTICE_ICON_SIZE} color={colors.textDim} />,
-  [ShareNoticeTone.SHARED]: SHARED_DOT,
+  [ShareNoticeTone.SHARED]: <View style={styles.sharedDot} />,
   [ShareNoticeTone.WATCHED]: <Icon name={IconName.EYE} size={NOTICE_ICON_SIZE} color={colors.successSoft} />,
 };
 
@@ -62,7 +59,7 @@ function getReroutingNotice(shareNotice: ShareNotice, isShared: boolean): ReactE
   if (isShared) {
     return (
       <View style={styles.notice}>
-        {SHARED_DOT}
+        <View style={styles.sharedDot} />
         <Text style={styles.noticeText}>{NavigationLabel.REROUTING_SHARE}</Text>
       </View>
     );
@@ -102,7 +99,7 @@ export function NavigationSheet({
     case NavigationMode.NEAR_DESTINATION:
       return (
         <View style={getNearSheetStyle(bottomInset)}>
-          {HANDLE}
+          <View style={styles.handle} />
           <View style={styles.nearTexts}>
             <Text style={styles.nearDistance}>{nearText}</Text>
             <Text style={styles.nearTitle} accessibilityRole="header">{ArrivalConfirmMessages.NEAR_TITLE}</Text>
@@ -134,7 +131,7 @@ export function NavigationSheet({
       return (
         <View style={getSheetStyle(bottomInset)}>
           <View style={styles.notice}>
-            {WARNING_DOT}
+            <View style={styles.warningDot} />
             <Text style={styles.noticeText}>{lastSentText}</Text>
           </View>
           <ToneButton

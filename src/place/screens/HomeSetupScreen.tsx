@@ -33,14 +33,6 @@ type Props = NativeStackScreenProps<RootStackParamList, "HomeSetup">;
 
 type KeyboardBehavior = "padding" | "height";
 
-const BACK_ICON: ReactElement = <Icon name={IconName.BACK} size={BACK_ICON_SIZE} color={colors.text} />;
-const SEARCH_ICON: ReactElement = <Icon name={IconName.SEARCH} size={SEARCH_ICON_SIZE} color={colors.textDim} />;
-const ADDRESS_ICON: ReactElement = (
-  <View style={styles.addressIcon}>
-    <Icon name={IconName.PIN} size={ADDRESS_ICON_SIZE} color={colors.primary} />
-  </View>
-);
-
 function getKeyboardBehavior(os: PlatformOSType): KeyboardBehavior {
   if (os === "ios") {
     return "padding";
@@ -95,7 +87,7 @@ export function HomeSetupScreen({ navigation, route }: Props): ReactElement {
             activeOpacity={PRESSED_OPACITY}
             style={styles.backButton}
           >
-            {BACK_ICON}
+            <Icon name={IconName.BACK} size={BACK_ICON_SIZE} color={colors.text} />
           </TouchableOpacity>
           <TouchableOpacity
             onPress={openSearch}
@@ -107,7 +99,7 @@ export function HomeSetupScreen({ navigation, route }: Props): ReactElement {
             <Text style={searchTextStyle} numberOfLines={1}>
               {getHomeSetupSearchText(destinationPick)}
             </Text>
-            {SEARCH_ICON}
+            <Icon name={IconName.SEARCH} size={SEARCH_ICON_SIZE} color={colors.textDim} />
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -120,7 +112,9 @@ export function HomeSetupScreen({ navigation, route }: Props): ReactElement {
         <SafeAreaView style={styles.sheet} edges={["bottom"]}>
           <Text style={styles.title} accessibilityRole="header">{HomeSetupLabel.TITLE}</Text>
           <View style={styles.addressRow}>
-            {ADDRESS_ICON}
+            <View style={styles.addressIcon}>
+              <Icon name={IconName.PIN} size={ADDRESS_ICON_SIZE} color={colors.primary} />
+            </View>
             <View style={styles.addressBody}>
               <Text style={styles.address}>{address}</Text>
               <Text style={styles.addressHint}>{addressHint}</Text>

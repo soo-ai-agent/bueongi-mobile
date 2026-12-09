@@ -21,30 +21,19 @@ interface Props {
   onOpenLegal: () => void;
 }
 
-const SHORTCUT_CHEVRON: ReactElement = (
-  <Icon name={IconName.FORWARD} size={SHORTCUT_CHEVRON_SIZE} color={colors.onPrimaryText} />
-);
-const GO_ICON: ReactElement = (
-  <View style={styles.shortcutIcon}>
-    <Icon name={IconName.HOME} size={SHORTCUT_ICON_SIZE} color={colors.onPrimaryText} />
-  </View>
-);
-const ADD_ICON: ReactElement = (
-  <View style={styles.shortcutIcon}>
-    <Icon name={IconName.HOME_ADD} size={SHORTCUT_ICON_SIZE} color={colors.onPrimaryText} />
-  </View>
-);
-const RECENT_ICON: ReactElement = (
-  <View style={styles.recentIcon}>
-    <Icon name={IconName.TIME} size={RECENT_ICON_SIZE} color={colors.textDim} />
-  </View>
-);
-
 function getShortcutIcon(kind: HomeShortcutKind): ReactElement {
   if (kind === HomeShortcutKind.GO) {
-    return GO_ICON;
+    return (
+      <View style={styles.shortcutIcon}>
+        <Icon name={IconName.HOME} size={SHORTCUT_ICON_SIZE} color={colors.onPrimaryText} />
+      </View>
+    );
   }
-  return ADD_ICON;
+  return (
+    <View style={styles.shortcutIcon}>
+      <Icon name={IconName.HOME_ADD} size={SHORTCUT_ICON_SIZE} color={colors.onPrimaryText} />
+    </View>
+  );
 }
 
 function HomeShortcutCard({ shortcut, onPress }: { shortcut: HomeShortcut; onPress: () => void }): ReactElement {
@@ -66,7 +55,7 @@ function HomeShortcutCard({ shortcut, onPress }: { shortcut: HomeShortcut; onPre
         <Text style={styles.shortcutTitle} numberOfLines={1}>{shortcut.title}</Text>
         <Text style={styles.shortcutSubtitle} numberOfLines={1}>{shortcut.subtitle}</Text>
       </View>
-      {SHORTCUT_CHEVRON}
+      <Icon name={IconName.FORWARD} size={SHORTCUT_CHEVRON_SIZE} color={colors.onPrimaryText} />
     </TouchableOpacity>
   );
 }
@@ -81,7 +70,9 @@ function RecentRow({ place, onOpen }: { place: RecentPlace; onOpen: (place: Rece
       activeOpacity={PRESSED_OPACITY}
       style={styles.recentRow}
     >
-      {RECENT_ICON}
+      <View style={styles.recentIcon}>
+        <Icon name={IconName.TIME} size={RECENT_ICON_SIZE} color={colors.textDim} />
+      </View>
       <Text style={styles.recentName} numberOfLines={1}>{place.name}</Text>
       {hasVisitedLabel ? <Text style={styles.recentDate}>{place.visitedLabel}</Text> : <></>}
     </TouchableOpacity>

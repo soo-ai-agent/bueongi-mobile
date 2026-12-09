@@ -11,9 +11,6 @@ interface Props {
   onBack: () => void;
 }
 
-const BACK_ICON: ReactElement = <Icon name={IconName.BACK} size={BACK_ICON_SIZE} color={colors.text} />;
-const RIGHT_SPACE: ReactElement = <View style={styles.headerButton} />;
-
 export function ScreenHeader({ title, onBack }: Props): ReactElement {
   return (
     <View style={styles.header}>
@@ -24,10 +21,10 @@ export function ScreenHeader({ title, onBack }: Props): ReactElement {
         activeOpacity={PRESSED_OPACITY}
         style={styles.headerButton}
       >
-        {BACK_ICON}
+        <Icon name={IconName.BACK} size={BACK_ICON_SIZE} color={colors.text} />
       </TouchableOpacity>
       <Text style={styles.headerTitle} accessibilityRole="header">{title}</Text>
-      {RIGHT_SPACE}
+      <View style={styles.headerButton} />
     </View>
   );
 }

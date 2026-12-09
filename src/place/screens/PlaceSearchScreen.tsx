@@ -21,9 +21,6 @@ import { BACK_ICON_SIZE, CLEAR_ICON_SIZE, styles } from "./PlaceSearchScreen.sty
 
 type Props = NativeStackScreenProps<RootStackParamList, "PlaceSearch">;
 
-const BACK_ICON: ReactElement = <Icon name={IconName.BACK} size={BACK_ICON_SIZE} color={colors.text} />;
-const CLEAR_ICON: ReactElement = <Icon name={IconName.CLOSE} size={CLEAR_ICON_SIZE} color={colors.textDim} />;
-
 export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
   const goBack = (): void => navigation.goBack();
   const { placeholder, initialKeyword }: PlaceSearchModeView = getPlaceSearchModeView(route.params);
@@ -52,7 +49,7 @@ export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
           activeOpacity={PRESSED_OPACITY}
           style={styles.barButton}
         >
-          {BACK_ICON}
+          <Icon name={IconName.BACK} size={BACK_ICON_SIZE} color={colors.text} />
         </TouchableOpacity>
         <TextInput
           autoFocus
@@ -72,7 +69,7 @@ export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
             activeOpacity={PRESSED_OPACITY}
             style={styles.barButton}
           >
-            {CLEAR_ICON}
+            <Icon name={IconName.CLOSE} size={CLEAR_ICON_SIZE} color={colors.textDim} />
           </TouchableOpacity>
         ) : (
           <></>

@@ -6,12 +6,10 @@ interface Props {
   children: ReactNode;
 }
 
-const HANDLE: ReactElement = <View style={styles.handle} />;
-
 export function BottomSheet({ children }: Props): ReactElement {
   return (
     <View style={styles.sheet}>
-      {HANDLE}
+      <View style={styles.handle} />
       {children}
     </View>
   );

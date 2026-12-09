@@ -29,35 +29,6 @@ interface Props {
   startRoute: (option: RouteOption) => Promise<void>;
 }
 
-const LOADING_CARDS: ReactElement[] = LOADING_BARS.map((bars: LoadingBars, index: number): ReactElement => (
-  <View key={index} style={styles.loadingCard}>
-    <View style={styles.loadingHeader}>
-      <View style={bars.name} />
-      <View style={styles.loadingTime} />
-    </View>
-    <View style={bars.spots} />
-  </View>
-));
-
-const LOADING_BODY: ReactElement = (
-  <>
-    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.cards}>
-      {LOADING_CARDS}
-    </View>
-    <View style={styles.loadingButton}>
-      <Text style={styles.loadingButtonText}>{RouteCompareLabel.LOADING_BUTTON}</Text>
-    </View>
-  </>
-);
-
-const NO_DATA_ICON: ReactElement = <Icon name={IconName.INFO} size={NOTE_ICON_SIZE} color={colors.noDataIcon} />;
-
-const FAILED_ICON: ReactElement = (
-  <View style={styles.failedIcon}>
-    <Icon name={IconName.ROUTE} size={FAILED_ICON_SIZE} color={colors.primary} />
-  </View>
-);
-
 function getRequestLabel(isLocating: boolean): string {
   if (isLocating) {
     return RouteCompareLabel.LOCATING;
@@ -105,14 +76,29 @@ export function RouteCompareSheet({
               <Text style={styles.loadingDescription}>{RouteCompareLabel.LOADING_DESCRIPTION}</Text>
             </View>
           </View>
-          {LOADING_BODY}
+          <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.cards}>
+            {LOADING_BARS.map((bars: LoadingBars, index: number): ReactElement => (
+              <View key={index} style={styles.loadingCard}>
+                <View style={styles.loadingHeader}>
+                  <View style={bars.name} />
+                  <View style={styles.loadingTime} />
+                </View>
+                <View style={bars.spots} />
+              </View>
+            ))}
+          </View>
+          <View style={styles.loadingButton}>
+            <Text style={styles.loadingButtonText}>{RouteCompareLabel.LOADING_BUTTON}</Text>
+          </View>
         </>
       );
     case RouteSheetStatus.FAILED:
       return (
         <View style={styles.failed}>
           <View accessibilityRole="alert" style={styles.textBlock}>
-            {FAILED_ICON}
+            <View style={styles.failedIcon}>
+              <Icon name={IconName.ROUTE} size={FAILED_ICON_SIZE} color={colors.primary} />
+            </View>
             <Text style={mapSheetStyles.title}>{RouteCompareLabel.FAILED_TITLE}</Text>
             <Text style={styles.description}>{sheet.message}</Text>
           </View>
@@ -143,7 +129,7 @@ export function RouteCompareSheet({
           <Text style={mapSheetStyles.title}>{RouteCompareLabel.SHEET_TITLE}</Text>
           {sheet.noDataNote !== "" ? (
             <View accessibilityRole="text" style={styles.noDataNote}>
-              {NO_DATA_ICON}
+              <Icon name={IconName.INFO} size={NOTE_ICON_SIZE} color={colors.noDataIcon} />
               <Text style={styles.noDataNoteText}>{sheet.noDataNote}</Text>
             </View>
           ) : (

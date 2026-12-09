@@ -13,8 +13,6 @@ import { useConsentForm, type ConsentForm } from "../hooks/useConsentForm";
 import { CONSENT_ITEMS, type ConsentItem } from "../lib/consentItems";
 import { BACK_ICON_SIZE, styles } from "./ConsentScreen.styles";
 
-const BACK_ICON: ReactElement = <Icon name={IconName.BACK} size={BACK_ICON_SIZE} color={colors.text} />;
-
 function getBackButton(canGoBack: boolean, onBack: () => void): ReactElement {
   if (!canGoBack) {
     return <View style={styles.backSpacer} />;
@@ -26,7 +24,7 @@ function getBackButton(canGoBack: boolean, onBack: () => void): ReactElement {
       accessibilityLabel={ConsentLabel.BACK}
       style={styles.backButton}
     >
-      {BACK_ICON}
+      <Icon name={IconName.BACK} size={BACK_ICON_SIZE} color={colors.text} />
     </Pressable>
   );
 }

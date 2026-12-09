@@ -13,15 +13,6 @@ import { POINT_ICON_SIZE, styles } from "./AdTrackingScreen.styles";
 
 const OWL_SOURCE: { uri: string } = { uri: OWL_STATIC_DATA_URI };
 
-const POINT_ROWS: ReactElement[] = AD_TRACKING_POINTS.map((point: AdTrackingPoint) => (
-  <View key={point.text} style={styles.point}>
-    <View style={styles.pointIcon}>
-      <Icon name={point.icon} size={POINT_ICON_SIZE} color={colors.primary} />
-    </View>
-    <Text style={styles.pointText}>{point.text}</Text>
-  </View>
-));
-
 export function AdTrackingScreen({ onDone }: { onDone: () => void }): ReactElement {
   const { askTracking }: AdTrackingRequest = useAdTrackingRequest(onDone);
 
@@ -34,7 +25,16 @@ export function AdTrackingScreen({ onDone }: { onDone: () => void }): ReactEleme
         <Text style={styles.title}>{AdTrackingLabel.TITLE}</Text>
         <Text style={styles.description}>{AdTrackingLabel.DESCRIPTION}</Text>
       </View>
-      <View style={styles.card}>{POINT_ROWS}</View>
+      <View style={styles.card}>
+        {AD_TRACKING_POINTS.map((point: AdTrackingPoint) => (
+          <View key={point.text} style={styles.point}>
+            <View style={styles.pointIcon}>
+              <Icon name={point.icon} size={POINT_ICON_SIZE} color={colors.primary} />
+            </View>
+            <Text style={styles.pointText}>{point.text}</Text>
+          </View>
+        ))}
+      </View>
       <Text style={styles.note}>{AdTrackingLabel.SETTINGS_NOTE}</Text>
       <View style={styles.footer}>
         <Button {...BASIC_BUTTON} label={AdTrackingLabel.CONTINUE} onPress={askTracking} />

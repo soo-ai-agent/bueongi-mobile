@@ -31,8 +31,6 @@ import {
   SEARCH_ICON_SIZE, getBottomBoxStyle, getMapStyle, styles
 } from "./HomeScreen.styles";
 
-const SEARCH_ICON: ReactElement = <Icon name={IconName.SEARCH} size={SEARCH_ICON_SIZE} color={colors.textDim} />;
-
 export function HomeScreen(): ReactElement {
   useDoubleBackExit();
 
@@ -92,7 +90,7 @@ export function HomeScreen(): ReactElement {
           activeOpacity={PRESSED_OPACITY}
           style={styles.searchButton}
         >
-          {SEARCH_ICON}
+          <Icon name={IconName.SEARCH} size={SEARCH_ICON_SIZE} color={colors.textDim} />
           <Text style={styles.searchButtonText}>{HomeSearchLabel.PLACEHOLDER}</Text>
         </TouchableOpacity>
         {isPermissionOff ? <LocationOffCard onOpenSettings={openAppSettings} /> : <></>}

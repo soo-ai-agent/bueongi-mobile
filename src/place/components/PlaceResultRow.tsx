@@ -14,12 +14,6 @@ interface Props {
   onPress: () => void;
 }
 
-const RESULT_ICON: ReactElement = (
-  <View style={styles.resultIcon}>
-    <Icon name={IconName.PIN} size={RESULT_ICON_SIZE} color={colors.primary} />
-  </View>
-);
-
 export function PlaceResultRow({ place, distance, keyword, onPress }: Props): ReactElement {
   const { before, match, after }: NameHighlight = getNameHighlight(place.name, keyword);
   const hasAddress: boolean = place.address.length > 0;
@@ -32,7 +26,9 @@ export function PlaceResultRow({ place, distance, keyword, onPress }: Props): Re
       activeOpacity={PRESSED_OPACITY}
       style={styles.resultRow}
     >
-      {RESULT_ICON}
+      <View style={styles.resultIcon}>
+        <Icon name={IconName.PIN} size={RESULT_ICON_SIZE} color={colors.primary} />
+      </View>
       <View style={styles.resultBody}>
         <Text style={styles.resultName}>
           {before}

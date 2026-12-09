@@ -13,18 +13,6 @@ import { getPlaceDistance } from "../services/placeSearch";
 import { PlaceResultRow } from "./PlaceResultRow";
 import { STATE_ICON_SIZE, styles } from "./PlaceResults.styles";
 
-const NOT_FOUND_ICON: ReactElement = (
-  <View style={styles.stateIcon}>
-    <Icon name={IconName.SEARCH_OFF} size={STATE_ICON_SIZE} color={colors.textDim} />
-  </View>
-);
-const FAILURE_ICON: ReactElement = (
-  <View style={styles.stateIcon}>
-    <Icon name={IconName.WARNING} size={STATE_ICON_SIZE} color={colors.orangeLight} />
-  </View>
-);
-const SEARCHING_INDICATOR: ReactElement = <ActivityIndicator size="small" color={colors.primary} />;
-
 function PlaceSearchFailure({ title, description, onRetry }: {
   title: string;
   description: string;
@@ -32,7 +20,9 @@ function PlaceSearchFailure({ title, description, onRetry }: {
 }): ReactElement {
   return (
     <View style={styles.stateBox} accessibilityRole="alert">
-      {FAILURE_ICON}
+      <View style={styles.stateIcon}>
+        <Icon name={IconName.WARNING} size={STATE_ICON_SIZE} color={colors.orangeLight} />
+      </View>
       <Text style={styles.stateTitle}>{title}</Text>
       <Text style={styles.stateDescription}>{description}</Text>
       <View style={styles.retry}>
@@ -104,7 +94,7 @@ export function PlaceResults({ keyword, userLocation, results, searchStatus, onR
     case PlaceSearchStatus.SEARCHING:
       return (
         <View style={styles.stateBox}>
-          {SEARCHING_INDICATOR}
+          <ActivityIndicator size="small" color={colors.primary} />
           <Text style={styles.stateDescription}>{PlaceSearchLabel.SEARCHING}</Text>
         </View>
       );
@@ -113,7 +103,9 @@ export function PlaceResults({ keyword, userLocation, results, searchStatus, onR
     case PlaceSearchStatus.NOT_FOUND:
       return (
         <View style={styles.stateBox}>
-          {NOT_FOUND_ICON}
+          <View style={styles.stateIcon}>
+            <Icon name={IconName.SEARCH_OFF} size={STATE_ICON_SIZE} color={colors.textDim} />
+          </View>
           <Text style={styles.stateTitle}>{getNotFoundTitle(keyword)}</Text>
           <Text style={styles.stateDescription}>{PlaceSearchLabel.NOT_FOUND_DESCRIPTION}</Text>
         </View>

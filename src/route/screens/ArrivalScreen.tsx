@@ -17,11 +17,6 @@ import { styles } from "./ArrivalScreen.styles";
 type Props = NativeStackScreenProps<RootStackParamList, "Arrived">;
 
 const OWL_SOURCE: { uri: string } = { uri: OWL_STATIC_DATA_URI };
-const OWL_BADGE: ReactElement = (
-  <View style={styles.owlBadge}>
-    <Image source={OWL_SOURCE} style={styles.owl} accessible={false} />
-  </View>
-);
 
 export function ArrivalScreen({ navigation, route }: Props): ReactElement {
   const walkResult: WalkResultTexts = getWalkResultTexts(route.params);
@@ -32,7 +27,9 @@ export function ArrivalScreen({ navigation, route }: Props): ReactElement {
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {OWL_BADGE}
+        <View style={styles.owlBadge}>
+          <Image source={OWL_SOURCE} style={styles.owl} accessible={false} />
+        </View>
         <View style={styles.texts}>
           <Text style={styles.title} accessibilityRole="header">{ArrivalLabel.TITLE}</Text>
           <Text style={styles.subtitle}>{ArrivalLabel.SUBTITLE}</Text>

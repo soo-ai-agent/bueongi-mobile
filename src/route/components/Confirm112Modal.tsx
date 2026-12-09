@@ -22,14 +22,6 @@ interface Props {
 }
 
 const PHONE_ICON_SIZE: number = 28;
-const PHONE_ICON: ReactElement = <Icon name={IconName.PHONE} size={PHONE_ICON_SIZE} color={colors.dangerText} />;
-const SHARE_NOTICE: ReactElement = (
-  <View style={styles.shareNotice}>
-    <View style={styles.shareDot} />
-    <Text style={styles.shareText}>{EmergencyLabel.SHARE_CONTINUES}</Text>
-  </View>
-);
-
 function getLocationTexts(address: string, awayText: string): ReactElement {
   if (address === "") {
     return <Text style={styles.locationText}>{awayText}</Text>;
@@ -58,7 +50,9 @@ export function Confirm112Modal({ visible, isSharing, address, awayText, onCance
         <View accessibilityViewIsModal>
           <BottomSheet>
             <View style={styles.intro}>
-              <View style={styles.icon}>{PHONE_ICON}</View>
+              <View style={styles.icon}>
+                <Icon name={IconName.PHONE} size={PHONE_ICON_SIZE} color={colors.dangerText} />
+              </View>
               <Text style={styles.title} accessibilityRole="header">{EmergencyLabel.CONFIRM_112_TITLE}</Text>
               <Text style={styles.body}>{EmergencyLabel.CONFIRM_112_BODY}</Text>
             </View>
@@ -66,7 +60,14 @@ export function Confirm112Modal({ visible, isSharing, address, awayText, onCance
               <Text style={styles.locationLabel}>{EmergencyLabel.LOCATION}</Text>
               {locationTexts}
             </View>
-            {isSharing ? SHARE_NOTICE : <></>}
+            {isSharing ? (
+              <View style={styles.shareNotice}>
+                <View style={styles.shareDot} />
+                <Text style={styles.shareText}>{EmergencyLabel.SHARE_CONTINUES}</Text>
+              </View>
+            ) : (
+              <></>
+            )}
             <View style={styles.actions}>
               <Button {...BASIC_BUTTON}
                 label={EmergencyLabel.DIAL_112} kind={ButtonKind.DANGER} icon={IconName.PHONE} onPress={onCall}
