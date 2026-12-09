@@ -41,20 +41,6 @@ const ADDRESS_ICON: ReactElement = (
   </View>
 );
 
-const HOME_PIN: ReactElement = (
-  <View style={styles.pinOverlay} pointerEvents="none">
-    <View style={styles.pinBox}>
-      <Text style={styles.mapHint}>{HomeSetupLabel.MAP_HINT}</Text>
-      <View style={styles.pinShadow} />
-      <View style={styles.pinHead} accessibilityRole="image" accessibilityLabel={HomeSetupLabel.PIN}>
-        <View style={styles.pinIcon}>
-          <Icon name={IconName.HOME} size={PIN_ICON_SIZE} color={colors.onPrimaryText} />
-        </View>
-      </View>
-    </View>
-  </View>
-);
-
 function getKeyboardBehavior(os: PlatformOSType): KeyboardBehavior {
   if (os === "ios") {
     return "padding";
@@ -87,7 +73,17 @@ export function HomeSetupScreen({ navigation, route }: Props): ReactElement {
           onCenterPick={pickCenter}
           style={styles.mapFill}
         />
-        {HOME_PIN}
+        <View style={styles.pinOverlay} pointerEvents="none">
+          <View style={styles.pinBox}>
+            <Text style={styles.mapHint}>{HomeSetupLabel.MAP_HINT}</Text>
+            <View style={styles.pinShadow} />
+            <View style={styles.pinHead} accessibilityRole="image" accessibilityLabel={HomeSetupLabel.PIN}>
+              <View style={styles.pinIcon}>
+                <Icon name={IconName.HOME} size={PIN_ICON_SIZE} color={colors.onPrimaryText} />
+              </View>
+            </View>
+          </View>
+        </View>
       </View>
 
       <SafeAreaView style={styles.topOverlay} edges={["top"]} pointerEvents="box-none">
