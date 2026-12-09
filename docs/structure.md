@@ -55,5 +55,5 @@
 - 아이콘/스플래시: `assets/`(부엉이 브랜드, `app.json`에 배선)에 있습니다.
 - 디자인 토큰과 공용 조각: 색, 모서리, 글자 크기는 `src/common/lib/theme.ts`에 있습니다. 아이콘은
   `src/common/enums/icon.ts`의 `IconName`과 `src/common/components/Icon.tsx`로만 그립니다(Ionicons, 값이 `mci:`로
-  시작하면 MaterialCommunityIcons). 버튼, 바텀시트, 확인 창은 `src/common/components`의 `Button`, `BottomSheet`,
-  `ConfirmSheet`를 씁니다.
+  시작하면 MaterialCommunityIcons). 버튼, 뒤로 버튼, 바텀시트, 시트 손잡이, 확인 창은 `src/common/components`의
+  `Button`, `BackButton`, `BottomSheet`, `SheetHandle`, `ConfirmSheet`를 씁니다.
