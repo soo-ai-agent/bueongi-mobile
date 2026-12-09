@@ -9,9 +9,7 @@ import { IconName } from "../../common/enums/icon";
 import { colors, PRESSED_OPACITY } from "../../common/lib/theme";
 import { ArrivalConfirmMessages, NavigationLabel, NavigationMode, ShareNoticeTone } from "../enums/navigation";
 import type { ShareNotice } from "../types/navigation";
-import {
-  getNearSheetStyle, getNoticeTextStyle, getSheetStyle, styles
-} from "./NavigationSheet.styles";
+import { getNearSheetStyle, getNoticeTextStyle, getSheetStyle, styles } from "./NavigationSheet.styles";
 
 interface Props {
   mode: NavigationMode;

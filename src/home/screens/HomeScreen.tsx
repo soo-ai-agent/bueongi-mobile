@@ -27,9 +27,7 @@ import { getHomeInsets, type HomeInsets } from "../services/homeInsets";
 import { isLocationPermissionOff, getLocationFailure, openAppSettings, type HomeMap } from "../services/homeMap";
 import { getHomeRecents, getHomeShortcut, openHomeDestination, openHomeShortcut } from "../services/homeShortcut";
 import type { HomeShortcut } from "../services/homeShortcut";
-import {
-  SEARCH_ICON_SIZE, getBottomBoxStyle, getMapStyle, styles
-} from "./HomeScreen.styles";
+import { SEARCH_ICON_SIZE, getBottomBoxStyle, getMapStyle, styles } from "./HomeScreen.styles";
 
 export function HomeScreen(): ReactElement {
   useDoubleBackExit();

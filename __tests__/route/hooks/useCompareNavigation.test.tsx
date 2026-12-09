@@ -2,9 +2,7 @@ import { act, create } from "react-test-renderer";
 import { OriginSource, RouteType } from "../../../src/common/enums/route";
 import type { NativeDestination, RouteOption } from "../../../src/common/types/types";
 import { OriginStatus } from "../../../src/route/enums/origin";
-import {
-  useCompareNavigation, type RouteCompareNavigation
-} from "../../../src/route/hooks/useCompareNavigation";
+import { useCompareNavigation, type RouteCompareNavigation } from "../../../src/route/hooks/useCompareNavigation";
 import type { OriginState } from "../../../src/route/types/origin";
 
 const mockNavigate: jest.Mock = jest.fn();

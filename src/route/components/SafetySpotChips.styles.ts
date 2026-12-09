@@ -1,6 +1,4 @@
-import {
-  StyleSheet, type TextStyle, type ViewStyle, type StyleProp
-} from "react-native";
+import { StyleSheet, type TextStyle, type ViewStyle, type StyleProp } from "react-native";
 import type { MapMarkerType } from "../../common/enums/map";
 import { colors, font, fontSize, radius, getSpacing } from "../../common/lib/theme";
 import { SPOT_LOOKS } from "./SafetySpotBadge.styles";

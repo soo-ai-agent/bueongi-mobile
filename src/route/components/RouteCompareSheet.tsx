@@ -13,9 +13,7 @@ import { getStartLabel, RouteCompareLabel, RouteSheetStatus } from "../enums/rou
 import type { PreviewRoute, RouteCard, RouteSheet } from "../types/routeCompare";
 import { mapSheetStyles } from "./MapChrome.styles";
 import { RouteOptionCard } from "./RouteOptionCard";
-import {
-  FAILED_ICON_SIZE, LOADING_BARS, NOTE_ICON_SIZE, styles, type LoadingBars
-} from "./RouteCompareSheet.styles";
+import { FAILED_ICON_SIZE, LOADING_BARS, NOTE_ICON_SIZE, styles, type LoadingBars } from "./RouteCompareSheet.styles";
 
 interface Props {
   sheet: RouteSheet;

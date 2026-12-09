@@ -8,10 +8,7 @@ import { getPlaceKey } from "../../common/lib/placeKey";
 import type { RecentPlace } from "../../place/types/place";
 import { HomeSheetLabel, HomeShortcutKind } from "../enums/homeSheet";
 import type { HomeShortcut } from "../services/homeShortcut";
-import {
-  RECENT_ICON_SIZE, SHORTCUT_CHEVRON_SIZE, SHORTCUT_ICON_SIZE,
-  styles
-} from "./HomeSheet.styles";
+import { RECENT_ICON_SIZE, SHORTCUT_CHEVRON_SIZE, SHORTCUT_ICON_SIZE, styles } from "./HomeSheet.styles";
 
 interface Props {
   shortcut: HomeShortcut;
