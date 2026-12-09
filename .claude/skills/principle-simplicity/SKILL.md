@@ -176,8 +176,8 @@ function getStartupResult(appInfo: AppInfoResult): StartupResult {}
 - "아직 없음"은 상태 enum 이나 `{ isKnown: false } | { isKnown: true; position: LatLng }` 같은 판별 유니온으로 둔다.
 - 화면에서 그릴 것이 없으면 `null` 이 아니라 빈 태그 `<></>` 를 돌려준다.
 - 누르는 동안의 모양은 조건문으로 쓰지 않는다. `<TouchableOpacity activeOpacity={PRESSED_OPACITY}>` 가 맡는다.
-- 그 밖에 상태에 따라 붙는 스타일은 `getStyleWhen(isActive, styles.controlButtonActive)` 로 쓴다.
-  붙일 것이 없으면 빈 스타일이 된다. 이 코드는 `.styles.ts` 의 `getXStyle` 함수 안에 두고, `.tsx` 는 그 함수만 부른다.
+- 스타일 배열 안에 조건을 넣지 않는다. 항상 붙여도 되는 스타일이면 조건 없이 붙인다.
+  상태에 따라 모양이 달라지면 `.styles.ts` 의 `getXStyle` 함수가 `if` 로 둘 중 하나를 돌려주고, `.tsx` 는 그 함수만 부른다.
 - 컴포넌트 props 와 함수 인자에도 `?` 를 쓰지 않는다. 자주 같은 값을 넘기는 props 는 `BASIC_BUTTON` 같은 상수로 두고,
   쓰는 쪽에서 `<Button {...BASIC_BUTTON} label={label} />` 처럼 먼저 펼친 뒤 필요한 값만 덮어쓴다.
 
