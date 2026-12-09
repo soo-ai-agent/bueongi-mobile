@@ -167,7 +167,7 @@ const MARKER_LABELS: Record<MapMarkerType, string> = {
 
 ```text
 피할 형태: src/common/utils/helpers.ts 의 check()
-이렇게 쓴다: src/share/services/shareExpiry.ts 의 isShareExpired()
+이렇게 쓴다: src/share/lib/shareTimeOver.ts 의 isShareTimeOver()
 ```
 
 판단 기준: 요구 문장의 명사(공유, 보호자, 경로, 장소)로 파일을 찾을 수 있는가.

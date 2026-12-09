@@ -86,10 +86,10 @@ const guardianName: string = guardian.name;
 
 ```ts
 // 피할 형태 - 무엇이 들어오는지 몰라 전부 받는다
-function readEtaMinutes(value: any): number {}
+function readRouteMinutes(value: any): number {}
 
 // 이렇게 쓴다 - 실제로 들어오는 것은 문자열 하나다
-function readEtaMinutes(time: string, fallbackMinutes: number): number {}
+function readRouteMinutes(time: string, defaultMinutes: number): number {}
 
 // 피할 형태 - 이미 string 인 값에 String() 을 덧씌운다
 const label: string = String(place.name);

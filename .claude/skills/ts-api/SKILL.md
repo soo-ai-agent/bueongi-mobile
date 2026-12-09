@@ -88,7 +88,7 @@ export async function getAppInfo(): Promise<AppInfoResult> {
 try {
   await sendShareLocation(token, location);
 } catch (error) {
-  if (error instanceof ShareExpiredError) {
+  if (error instanceof ShareTimeOverError) {
     stopSharing();
     return;
   }
@@ -121,7 +121,7 @@ const { data, isError, error }: UseQueryResult<NativeDestination[], Error> = use
   queryFn: () => findPlaces(keyword),
 });
 const places: NativeDestination[] = data ?? [];
-const isUnavailable: boolean = isError && error instanceof PlaceSearchUnavailableError;
+const isDown: boolean = isError && error instanceof PlaceSearchDownError;
 ```
 
 ## 테스트에서 API 를 대신하는 법

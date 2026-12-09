@@ -78,7 +78,7 @@ const registeredPlaces: SavedPlace[] = savedPlaces.filter((savedPlace) => savedP
 피할 형태: 경로 목록 정렬 오류를 고친다 (+ 파일 전체 포맷 정리, 함수 이름 변경)
 
 이렇게 쓴다:
-  useRouteComparison 의 함수 이름을 정리한다
+  useRouteCompare 의 함수 이름을 정리한다
   경로 목록 정렬 오류를 고친다
 ```
 

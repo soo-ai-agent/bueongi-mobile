@@ -71,8 +71,16 @@ function stopSharingLocation(share: Share) {}
 `disclosure` -> `notice`, `subscription` -> `listener`. 줄임말은 풀어 쓴다: `desc` -> `description`,
 `sub` -> `subtitle`, `i` -> `index`, `sm` -> `small`.
 
-바꾸지 않는 낱말은 세 가지다. 서버가 쓰는 필드 이름(`dist`, `eta`), 라이브러리가 정한 이름(`onDismiss`,
-`hitSlop`, `interstitial`), 지도 WebView 스크립트가 읽는 키(`payload`, `alternativeRoutes`).
+서버 필드, 라이브러리 옵션, 지도 WebView 스크립트가 읽는 키처럼 글자가 그대로 맞아야 하는 이름은 경계 한 곳에만
+둔다. 앱 쪽 타입과 변수는 쉬운 낱말로 짓고, 경계에서 한 번 옮겨 적는다.
+
+```ts
+// 서버 응답 -> 앱 타입 (src/route/services/safeRoutes.ts)
+distance: dto.dist,
+
+// 앱 값 -> 지도 스크립트 키 (src/map/hooks/useMapRenderSync.ts)
+alternativeRoutes: otherRoutes,
+```
 
 ## 한 개념은 한 낱말로 부른다
 
