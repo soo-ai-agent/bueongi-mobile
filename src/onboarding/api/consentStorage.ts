@@ -23,7 +23,7 @@ export async function hasAgreedToAds(): Promise<boolean> {
       return false;
     }
 
-    const consent: Partial<StoredConsent> = JSON.parse(raw) as Partial<StoredConsent>;
+    const consent: Partial<StoredConsent> = JSON.parse(raw);
     return consent.isAdsAgreed === true;
   } catch {
     return false;

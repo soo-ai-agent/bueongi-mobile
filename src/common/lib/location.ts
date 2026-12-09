@@ -65,7 +65,7 @@ export async function getCurrentOrigin(): Promise<LatLng> {
   }
 }
 
-export function getOriginErrorMessage(error: Error): string {
+export function getOriginErrorMessage(error: unknown): string {
   if (error instanceof CurrentOriginError) {
     return error.message;
   }

@@ -5,7 +5,7 @@ import { getClientPlatform } from "../../../src/common/lib/clientPlatform";
 jest.mock("expo-device", () => ({ isDevice: true }));
 
 describe("접속한 것이 무엇인지 밝히기 — 실기기와 가상기기가 로그에서 갈린다", () => {
-  const mocked: { isDevice: boolean } = Device as { isDevice: boolean };
+  const mocked: { isDevice: boolean } = Device;
 
   it("실기기는 에뮬레이터 표시가 붙지 않는다", () => {
     mocked.isDevice = true;

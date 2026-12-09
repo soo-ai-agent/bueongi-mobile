@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { RefObject } from "react";
 import type { GivenOrigin, LatLng } from "../../common/types/types";
-import { LocationResultMessages } from "../../common/enums/messages";
 import { OriginSource } from "../../common/enums/route";
 import { getOriginErrorMessage } from "../../common/lib/location";
 import { getFreshLocation } from "../../common/lib/locationMeasure";
@@ -12,13 +11,6 @@ import type { OriginState } from "../types/origin";
 export interface OriginRequest {
   originState: OriginState;
   loadOrigin: () => Promise<void>;
-}
-
-function getOriginFailureMessage(error: unknown): string {
-  if (error instanceof Error) {
-    return getOriginErrorMessage(error);
-  }
-  return LocationResultMessages.ORIGIN_RETRY_LATER;
 }
 
 /**
@@ -40,7 +32,7 @@ export function useOriginRequest(givenOrigin: GivenOrigin): OriginRequest {
       const position: LatLng = await getFreshLocation();
       setGpsState({ status: OriginStatus.READY, origin: { source: OriginSource.GPS, position } });
     } catch (error) {
-      const message: string = getOriginFailureMessage(error);
+      const message: string = getOriginErrorMessage(error);
       setGpsState({ status: OriginStatus.FAILED, message });
     }
   }, []);

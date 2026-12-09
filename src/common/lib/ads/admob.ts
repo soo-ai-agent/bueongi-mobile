@@ -19,7 +19,7 @@ function loadAdMob(): AdMobLoad {
     return ADS_OFF;
   }
   try {
-    const admob: AdMobModule = require("react-native-google-mobile-ads") as AdMobModule;
+    const admob: AdMobModule = require("react-native-google-mobile-ads");
     return { isAvailable: true, admob };
   } catch {
     return ADS_OFF;
