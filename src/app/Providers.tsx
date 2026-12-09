@@ -3,7 +3,7 @@ import { SafeAreaProvider, initialWindowMetrics } from "react-native-safe-area-c
 import { StatusBar } from "expo-status-bar";
 import { NavigationContainer } from "@react-navigation/native";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { navigationTheme, queryClient } from "./providerConfiguration";
+import { navigationTheme, queryClient } from "./providerConfig";
 
 export function Providers({ children }: { children: ReactNode }): ReactElement {
   return (

@@ -1,15 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import type { UseQueryResult } from "@tanstack/react-query";
-import { AppInformationStatus } from "../enums/appInformation";
+import { AppInfoStatus } from "../enums/appInfo";
 import { GpsRegion } from "../enums/startup";
-import { getAppInformation } from "../services/appInformation";
+import { getAppInfo } from "../services/appInfo";
 import { checkGpsRegion } from "../services/region";
-import type { AppInformationResult } from "../types/appInformation";
+import type { AppInfoResult } from "../types/appInfo";
 
-const APP_INFORMATION_LOADING: AppInformationResult = { status: AppInformationStatus.LOADING };
+const APP_INFO_LOADING: AppInfoResult = { status: AppInfoStatus.LOADING };
 
 export interface StartupCheck {
-  appInformation: AppInformationResult;
+  appInfo: AppInfoResult;
   gpsRegion: GpsRegion;
   checkStartup: () => void;
 }
@@ -20,9 +20,9 @@ export interface StartupCheck {
  * @returns 앱 정보, 위치 국가와 다시 확인하는 함수
  */
 export function useStartupCheck(): StartupCheck {
-  const appInformationQuery: UseQueryResult<AppInformationResult, Error> = useQuery({
+  const appInfoQuery: UseQueryResult<AppInfoResult, Error> = useQuery({
     queryKey: ["app-info"],
-    queryFn: getAppInformation,
+    queryFn: getAppInfo,
   });
   const gpsRegionQuery: UseQueryResult<GpsRegion, Error> = useQuery({
     queryKey: ["gps-region"],
@@ -30,23 +30,23 @@ export function useStartupCheck(): StartupCheck {
   });
 
   const checkStartup = (): void => {
-    void appInformationQuery.refetch();
+    void appInfoQuery.refetch();
     void gpsRegionQuery.refetch();
   };
 
   return {
-    appInformation: readAppInformation(appInformationQuery),
+    appInfo: readAppInfo(appInfoQuery),
     gpsRegion: getGpsRegion(gpsRegionQuery),
     checkStartup
   };
 }
 
-function readAppInformation(query: UseQueryResult<AppInformationResult, Error>): AppInformationResult {
+function readAppInfo(query: UseQueryResult<AppInfoResult, Error>): AppInfoResult {
   if (query.isFetching) {
-    return APP_INFORMATION_LOADING;
+    return APP_INFO_LOADING;
   }
   if (!query.isSuccess) {
-    return APP_INFORMATION_LOADING;
+    return APP_INFO_LOADING;
   }
   return query.data;
 }

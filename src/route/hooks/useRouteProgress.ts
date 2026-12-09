@@ -10,7 +10,7 @@ import {
 import type { RouteRemaining } from "../services/routeProgress";
 import type { RemainingDisplay } from "../types/navigation";
 
-interface RouteProgressParameters {
+interface RouteProgressParams {
   routeOption: RouteOption;
   routeOrigin: LatLng;
   destination: NativeDestination;
@@ -35,13 +35,13 @@ export interface RouteProgress {
 /**
  * 현재 위치로 남은 경로, 남은 거리와 시간, 지도 마커를 계산합니다.
  *
- * @param parameters 경로, 현재 위치와 진행 위치
+ * @param params 경로, 현재 위치와 진행 위치
  * @returns 남은 경로와 거리, 걸은 거리, 지나온 안전 지점 수
  */
-export function useRouteProgress(parameters: RouteProgressParameters): RouteProgress {
+export function useRouteProgress(params: RouteProgressParams): RouteProgress {
   const {
     routeOption, routeOrigin, destination, livePosition, pathProgressIndex, walkedBeforeMeters, countdownMinutes
-  }: RouteProgressParameters = parameters;
+  }: RouteProgressParams = params;
   const { steps, path: routePath }: RouteOption = routeOption;
 
   const stepIndexesOnPath: number[] = useMemo<number[]>(

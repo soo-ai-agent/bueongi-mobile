@@ -9,15 +9,15 @@ import { RouteCompareScreen } from "../route/screens/RouteCompareScreen";
 import { NavigationScreen } from "../route/screens/NavigationScreen";
 import { AppLegalScreen } from "../legal/screens/AppLegalScreen";
 
-import type { RootStackParameterList } from "../common/types/navigationTypes";
+import type { RootStackParamList } from "../common/types/navigationTypes";
 
 /** [Native Stack Navigator]
  *  - createNativeStackNavigator 는 화면을 쌓아 이동하는 스택의 `Navigator` 와 `Screen` 컴포넌트를 만든다.
- *    `RootStackParameterList` 를 넘기면 화면 이름과 화면별 파라미터를 타입으로 검사한다.
+ *    `RootStackParamList` 를 넘기면 화면 이름과 화면별 파라미터를 타입으로 검사한다.
  *  - 공식 문서: https://reactnavigation.org/docs/native-stack-navigator/
  **/
-const Stack: ReturnType<typeof createNativeStackNavigator<RootStackParameterList>> =
-  createNativeStackNavigator<RootStackParameterList>();
+const Stack: ReturnType<typeof createNativeStackNavigator<RootStackParamList>> =
+  createNativeStackNavigator<RootStackParamList>();
 
 export function Router(): ReactElement {
   return (

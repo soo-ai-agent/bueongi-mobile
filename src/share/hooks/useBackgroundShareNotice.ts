@@ -38,7 +38,7 @@ export function useBackgroundShareNotice(): BackgroundShareNotice {
 
   const denyBackgroundSharing: () => void = useCallback((): void => {
     setIsBackgroundNoticeOpen(false);
-    notify.information(BackgroundShareResultMessages.FOREGROUND_ONLY);
+    notify.info(BackgroundShareResultMessages.FOREGROUND_ONLY);
   }, []);
 
   return { isBackgroundNoticeOpen, askBackgroundSharing, allowBackgroundSharing, denyBackgroundSharing };

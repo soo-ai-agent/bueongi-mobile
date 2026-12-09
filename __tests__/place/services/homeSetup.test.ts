@@ -84,7 +84,7 @@ describe("집 주소 저장", () => {
 
   it("저장에 실패하면 저장 공간 문제라고 알리고 화면에 남는다", async () => {
     const onSaved: jest.Mock<void, []> = jest.fn();
-    const infoSpy: jest.SpyInstance = jest.spyOn(notify, "information").mockImplementationOnce(() => {});
+    const infoSpy: jest.SpyInstance = jest.spyOn(notify, "info").mockImplementationOnce(() => {});
     jest.spyOn(AsyncStorage, "setItem").mockRejectedValueOnce(new Error("저장 공간 부족"));
 
     await saveHomeAddress(PICKED, "", onSaved);

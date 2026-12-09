@@ -77,5 +77,5 @@ export async function saveHomeAddress(pick: HomeSetupPick, detail: string, onSav
     onSaved();
     return;
   }
-  notify.information(PlaceResultMessages.SAVE_FAILED);
+  notify.info(PlaceResultMessages.SAVE_FAILED);
 }

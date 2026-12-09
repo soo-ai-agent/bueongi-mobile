@@ -7,7 +7,7 @@ import { UserLocationStatus } from "../enums/location";
 import { getOriginErrorMessage } from "../lib/location";
 import { pickIsMoving } from "../lib/motion";
 import { getLastLocation } from "../lib/locationCache";
-import type { LastLocation, LocationInformation } from "../types/location";
+import type { LastLocation, LocationInfo } from "../types/location";
 import { watchLocationAgain, watchLocation } from "../lib/locationWatch";
 
 function getLastUserLocation(): UserLocation {
@@ -18,9 +18,9 @@ function getLastUserLocation(): UserLocation {
   return { status: UserLocationStatus.LOCATED, position: last.position, isMoving: false, failureMessage: "" };
 }
 
-function makeLocated(previous: UserLocation, location: LatLng, information: LocationInformation): UserLocation {
+function makeLocated(previous: UserLocation, location: LatLng, info: LocationInfo): UserLocation {
   const wasMoving: boolean = previous.status === UserLocationStatus.LOCATED && previous.isMoving;
-  const isMoving: boolean = pickIsMoving(wasMoving, information.speed);
+  const isMoving: boolean = pickIsMoving(wasMoving, info.speed);
   return { status: UserLocationStatus.LOCATED, position: location, isMoving, failureMessage: "" };
 }
 
@@ -41,8 +41,8 @@ export function useUserLocation(): UserLocation {
 
   const focusEffect: EffectCallback = useCallback(() => {
     const stopWatch: () => void = watchLocation({
-      onLocation: (location: LatLng, information: LocationInformation) => {
-        setUserLocation((previous: UserLocation) => makeLocated(previous, location, information));
+      onLocation: (location: LatLng, info: LocationInfo) => {
+        setUserLocation((previous: UserLocation) => makeLocated(previous, location, info));
       },
       onError: (error: Error) => {
         const failureMessage: string = getOriginErrorMessage(error);

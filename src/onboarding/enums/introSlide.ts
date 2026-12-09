@@ -1,4 +1,4 @@
-export enum IntroductionSlideKey {
+export enum IntroSlideKey {
   ROUTES = "ROUTES",
   GUIDE = "GUIDE",
   GUARDIAN = "GUARDIAN",

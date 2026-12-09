@@ -1,7 +1,7 @@
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { RouteType } from "../../../src/common/enums/route";
 import { getLastLocation } from "../../../src/common/lib/locationCache";
-import type { LocationHandler, LocationInformation } from "../../../src/common/types/location";
+import type { LocationHandler, LocationInfo } from "../../../src/common/types/location";
 import { watchLocation } from "../../../src/common/lib/locationWatch";
 import type { LatLng, NativeDestination, NavigationStep, RouteOption } from "../../../src/common/types/types";
 import { useNavigationGps } from "../../../src/route/hooks/useNavigationGps";
@@ -24,7 +24,7 @@ const LAT_DEGREES_PER_METER: number = 1 / 111_320;
 const LNG_DEGREES_PER_METER: number = 1 / (111_320 * Math.cos((START.lat * Math.PI) / 180));
 const PATH_POINT_GAP_METERS: number = 50;
 const STRAIGHT_PATH_METERS: number = 600;
-const GPS_INFO: LocationInformation = { rangeMeters: 10, speed: 1.2 };
+const GPS_INFO: LocationInfo = { rangeMeters: 10, speed: 1.2 };
 
 function northOfStart(meters: number, eastMeters: number = 0): LatLng {
   return { lat: START.lat + meters * LAT_DEGREES_PER_METER, lng: START.lng + eastMeters * LNG_DEGREES_PER_METER };
@@ -62,8 +62,8 @@ function Host(): null {
   });
   const { livePosition }: NavigationGps = useNavigationGps({
     initialPosition: START,
-    onGpsLocation: (current: LatLng, information: LocationInformation): void => {
-      rerouteIfOffRoute(current, information, pathProgressIndex);
+    onGpsLocation: (current: LatLng, info: LocationInfo): void => {
+      rerouteIfOffRoute(current, info, pathProgressIndex);
       navigationRoute.moveProgress(current);
     },
   });

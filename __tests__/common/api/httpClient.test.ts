@@ -1,17 +1,17 @@
 import { AxiosError, type AxiosAdapter, type AxiosRequestConfig, type AxiosResponse } from "axios";
 import type { InternalAxiosRequestConfig } from "axios";
-import { api, ApiError, httpClient, NO_CONFIGURATION } from "../../../src/common/api/httpClient";
+import { api, ApiError, httpClient, NO_CONFIG } from "../../../src/common/api/httpClient";
 
 function respondLikeXhrAdapter(status: number, data: unknown): AxiosAdapter {
-  return async (configuration: InternalAxiosRequestConfig) => {
+  return async (config: InternalAxiosRequestConfig) => {
     const response: AxiosResponse = {
-      status, statusText: "", data, headers: {}, config: configuration
+      status, statusText: "", data, headers: {}, config
     };
-    const isStatusAccepted: AxiosRequestConfig["validateStatus"] = configuration.validateStatus;
+    const isStatusAccepted: AxiosRequestConfig["validateStatus"] = config.validateStatus;
     if (!isStatusAccepted || isStatusAccepted(status)) {
       return response;
     }
-    throw new AxiosError(`Request failed with status code ${status}`, undefined, configuration, null, response);
+    throw new AxiosError(`Request failed with status code ${status}`, undefined, config, null, response);
   };
 }
 
@@ -44,9 +44,9 @@ describe("api (get/post)", () => {
   const sentMethods: string[] = [];
 
   beforeEach(() => {
-    httpClient.defaults.adapter = async (configuration: InternalAxiosRequestConfig) => {
-      sentMethods.push(configuration.method ?? "");
-      return { status: 200, statusText: "", data: { ok: true }, headers: {}, config: configuration };
+    httpClient.defaults.adapter = async (config: InternalAxiosRequestConfig) => {
+      sentMethods.push(config.method ?? "");
+      return { status: 200, statusText: "", data: { ok: true }, headers: {}, config };
     };
   });
   afterEach(() => {
@@ -55,8 +55,8 @@ describe("api (get/post)", () => {
 
   it("메서드마다 맞는 요청을 보내고 응답 본문만 돌려준다", async () => {
     const bodies: unknown[] = [
-      await api.get("/x", NO_CONFIGURATION),
-      await api.post("/x", {}, NO_CONFIGURATION),
+      await api.get("/x", NO_CONFIG),
+      await api.post("/x", {}, NO_CONFIG),
     ];
 
     expect(sentMethods).toEqual(["get", "post"]);

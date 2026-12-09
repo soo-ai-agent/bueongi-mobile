@@ -6,7 +6,7 @@ import { PlaceSearchDownError } from "../api/places";
 import { PlaceSearchStatus } from "../enums/placeSearch";
 import { canSearchKeyword, getPlaceSearchStatus, findPlaceList } from "../services/placeSearch";
 
-const SEARCH_WAIT_MILLISECONDS: number = 500;
+const SEARCH_WAIT_MS: number = 500;
 
 export interface PlaceSearch {
   results: NativeDestination[];
@@ -25,7 +25,7 @@ export function usePlaceSearch(trimmedKeyword: string): PlaceSearch {
   const [searchedKeyword, setSearchedKeyword] = useState<string>(trimmedKeyword);
   useEffect(() => {
     const findTyped = (): void => setSearchedKeyword(trimmedKeyword);
-    const timer: ReturnType<typeof setTimeout> = setTimeout(findTyped, SEARCH_WAIT_MILLISECONDS);
+    const timer: ReturnType<typeof setTimeout> = setTimeout(findTyped, SEARCH_WAIT_MS);
     return () => clearTimeout(timer);
   }, [trimmedKeyword]);
 

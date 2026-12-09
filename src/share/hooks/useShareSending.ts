@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 import type { LatLng } from "../../common/types/types";
-import { SHARE_LOCATION_INTERVAL_MILLISECONDS } from "../api/share";
+import { SHARE_LOCATION_INTERVAL_MS } from "../api/share";
 import { startShareLocationLoop, type ShareLocationLoopHandle } from "../services/shareLocationLoop";
 import { ShareLinkStatus, ShareStatus } from "../enums/share";
 import { getShareStatus } from "../lib/shareStatus";
 import type { CreateShareResponse, ShareLinkState, ShareRemaining, ShareTimer } from "../types/share";
 
-const SENDING_DELAYED_CLEAR_MILLISECONDS: number = SHARE_LOCATION_INTERVAL_MILLISECONDS * 2;
+const SENDING_DELAYED_CLEAR_MS: number = SHARE_LOCATION_INTERVAL_MS * 2;
 
 type ShareTimeOverHandler = (dead: CreateShareResponse) => void;
 
@@ -74,7 +74,7 @@ export function useShareSending(
         stopDelayedClear();
         const id: ReturnType<typeof setTimeout> = setTimeout(() => {
           setIsSendingDelayed(false);
-        }, SENDING_DELAYED_CLEAR_MILLISECONDS);
+        }, SENDING_DELAYED_CLEAR_MS);
         clearDelayedTimer = { isSet: true, id };
       },
     });

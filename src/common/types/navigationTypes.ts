@@ -1,18 +1,18 @@
 import type { PlaceSearchMode } from "../enums/navigation";
 import type { GivenOrigin, DestinationPick, LatLng, NativeDestination, RouteOption } from "./types";
 
-export interface PickedRouteParameters {
+export interface PickedRouteParams {
   route: RouteOption;
   origin: LatLng;
   destination: NativeDestination;
 }
 
-export type PlaceSearchParameters =
+export type PlaceSearchParams =
   | { mode: PlaceSearchMode.DESTINATION; origin: GivenOrigin; keyword: string }
   | { mode: PlaceSearchMode.ORIGIN }
   | { mode: PlaceSearchMode.HOME };
 
-interface HomeSetupParameters {
+interface HomeSetupParams {
   place: DestinationPick;
 }
 
@@ -22,14 +22,14 @@ export interface WalkResult {
   safetySpotCount: number;
 }
 
-interface RouteCompareParameters {
+interface RouteCompareParams {
   destination?: NativeDestination;
   origin: GivenOrigin;
 }
 
 // https://reactnavigation.org/docs/typescript/?config=static
 // `undefined` 는 넘길 값이 없는 화면이다.
-export type RootStackParameterList = {
+export type RootStackParamList = {
   LocationPermission: undefined;
   Consent: undefined;
   AdTracking: undefined;
@@ -37,8 +37,8 @@ export type RootStackParameterList = {
   AppLegal: undefined;
   Arrived: WalkResult;
 
-  Navigation: PickedRouteParameters;
-  HomeSetup: HomeSetupParameters;
-  PlaceSearch: PlaceSearchParameters;
-  RouteCompare: RouteCompareParameters;
+  Navigation: PickedRouteParams;
+  HomeSetup: HomeSetupParams;
+  PlaceSearch: PlaceSearchParams;
+  RouteCompare: RouteCompareParams;
 };

@@ -25,7 +25,7 @@ function getConfirmButtonStyle(isDanger: boolean): AlertButton["style"] {
 }
 
 interface Notify {
-  information(message: string): void;
+  info(message: string): void;
   locationError(message: string): void;
   locationPermission(message: string): void;
   sharePreparing(message: string): void;
@@ -38,8 +38,8 @@ interface Notify {
 }
 
 export const notify: Notify = {
-  information(message: string): void {
-    showToastOrAlert(NotifyTitle.INFORMATION, message);
+  info(message: string): void {
+    showToastOrAlert(NotifyTitle.INFO, message);
   },
 
   locationError(message: string): void {

@@ -4,7 +4,7 @@ import { getAdRequestOptions } from "../../common/lib/ads/adRequest";
 import { getAdMob } from "../../common/lib/ads/admob";
 import type { AdMobLoad, AdMobModule } from "../../common/lib/ads/admob";
 import { pickAdUnitId } from "../../common/lib/ads/adUnit";
-import { ADMOB_NATIVE_ID } from "../../common/lib/configuration";
+import { ADMOB_NATIVE_ID } from "../../common/lib/config";
 import { NativeAdStatus } from "../enums/nativeAd";
 
 export type NativeAdState =

@@ -1,14 +1,14 @@
 import type { LatLng } from "../../common/types/types";
-import { getMetersBetween, getRadians } from "../../common/utils/geography";
+import { getMetersBetween, getRadians } from "../../common/utils/geo";
 
 const METERS_PER_DEGREE_LAT: number = 111_320;
-const MAXIMUM_LATITUDE: number = 90;
-const MAXIMUM_LONGITUDE: number = 180;
+const MAX_LATITUDE: number = 90;
+const MAX_LONGITUDE: number = 180;
 
 export function hasValidLatLng(point: LatLng): boolean {
   const isNumber: boolean = Number.isFinite(point.lat) && Number.isFinite(point.lng);
-  const isLatInRange: boolean = Math.abs(point.lat) <= MAXIMUM_LATITUDE;
-  const isLngInRange: boolean = Math.abs(point.lng) <= MAXIMUM_LONGITUDE;
+  const isLatInRange: boolean = Math.abs(point.lat) <= MAX_LATITUDE;
+  const isLngInRange: boolean = Math.abs(point.lng) <= MAX_LONGITUDE;
   return isNumber && isLatInRange && isLngInRange;
 }
 

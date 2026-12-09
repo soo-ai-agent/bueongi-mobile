@@ -1,31 +1,31 @@
 import type { LatLng, NavigationStep, RouteMarker, RouteOption } from "../../common/types/types";
 import type { RouteType } from "../../common/enums/route";
-import { getMetersBetween } from "../../common/utils/geography";
+import { getMetersBetween } from "../../common/utils/geo";
 import {
-  NavigationLabel, getAwayFromDestination, getArrivalText, getFarArrivalTitle, getNearDistance, getRemainingInformation
+  NavigationLabel, getAwayFromDestination, getArrivalText, getFarArrivalTitle, getNearDistance, getRemainingInfo
 } from "../enums/navigation";
 import { getPathLengthMeters } from "../lib/pathGeometry";
 import type { RemainingDisplay } from "../types/navigation";
 
-const METERS_PER_KILOMETER: number = 1000;
+const METERS_PER_KM: number = 1000;
 const SECONDS_PER_MINUTE: number = 60;
 const MINUTES_PER_HOUR: number = 60;
 const DEFAULT_PACE_SECONDS_PER_METER: number = 0.83;
-const MINIMUM_MINUTES: number = 1;
+const MIN_MINUTES: number = 1;
 const ARRIVAL_METERS: number = 30;
 const OFF_ROUTE_METERS: number = 40;
 
 export function makeDistanceText(distanceMeters: number): string {
-  if (distanceMeters < METERS_PER_KILOMETER) {
+  if (distanceMeters < METERS_PER_KM) {
     return `${Math.round(distanceMeters)}m`;
   }
-  const kilometers: number = distanceMeters / METERS_PER_KILOMETER;
+  const kilometers: number = distanceMeters / METERS_PER_KM;
   return `${kilometers.toFixed(1)}km`;
 }
 
 function getMinutesFromSeconds(seconds: number): number {
   const minutes: number = Math.round(seconds / SECONDS_PER_MINUTE);
-  return Math.max(MINIMUM_MINUTES, minutes);
+  return Math.max(MIN_MINUTES, minutes);
 }
 
 function getMatchNumber(match: string[], groupIndex: number): number {
@@ -175,7 +175,7 @@ export function getRemainingDisplay(
 ): RemainingDisplay {
   return {
     headline: getHeadline(minutesLeft),
-    informationText: getRemainingInformation(destinationName, distanceText),
+    infoText: getRemainingInfo(destinationName, distanceText),
     nearText: getNearDistance(destinationName, distanceText),
     farArrivalTitle: getFarArrivalTitle(distanceText),
     awayText: getAwayFromDestination(destinationName, distanceText),

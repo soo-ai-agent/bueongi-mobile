@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { RefObject } from "react";
 import type { WebView } from "react-native-webview";
-import { KAKAO_JS_KEY } from "../../common/lib/configuration";
+import { KAKAO_JS_KEY } from "../../common/lib/config";
 import { makeKakaoMapHtml } from "../lib/kakaoMapHtml";
 import { runInWebView } from "../lib/runInWebView";
 import type { MapRenderData, MapScriptData } from "../types/map";
 
-export interface MapRenderSender {
+export interface MapRenderSync {
   isKeyMissing: boolean;
   html: string;
   renderJson: string;
@@ -17,16 +17,16 @@ export interface MapRenderSender {
  * 지도에 그릴 값이 바뀌면 WebView 로 보냅니다.
  *
  * @param webViewRef 지도 WebView 참조
- * @param parameters 지도에 그릴 값
+ * @param params 지도에 그릴 값
  * @returns 지도 HTML, 보낸 값, 로드 완료 핸들러
  */
-export function useMapRenderSender(webViewRef: RefObject<WebView | null>, parameters: MapRenderData): MapRenderSender {
+export function useMapRenderSync(webViewRef: RefObject<WebView | null>, params: MapRenderData): MapRenderSync {
   const {
     center, level, markers, path, isCurrentLocationMoving, shouldShowDirection,
     currentLocationBubbleTitle, currentLocationBubbleText, markerCardTopInset, markerCardBottomInset,
     isMarkerCardAtBottom, fitPathBottomInset, otherRoutes, pickedRouteLabel, isCenterPickEnabled,
     isPositionAddressEnabled, focusedMarkerType
-  }: MapRenderData = parameters;
+  }: MapRenderData = params;
 
   const [html] = useState<string>(() => makeKakaoMapHtml(KAKAO_JS_KEY));
 

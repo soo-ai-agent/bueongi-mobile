@@ -29,7 +29,7 @@ jest.mock("../../../src/share/services/backgroundShareNotice", () => ({
   isBackgroundShareGranted: (): Promise<boolean> => Promise.resolve(mockIsGranted),
 }));
 jest.mock("../../../src/common/lib/notify", () => ({
-  notify: { information: (message: string): void => void mockCalls.push(`info:${message}`) },
+  notify: { info: (message: string): void => void mockCalls.push(`info:${message}`) },
 }));
 
 let tree: ReactTestRenderer | undefined;

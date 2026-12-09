@@ -1,4 +1,4 @@
-export enum AppInformationStatus {
+export enum AppInfoStatus {
   SUCCESS = "SUCCESS",
   LOADING = "LOADING",
   FAILED = "FAILED",

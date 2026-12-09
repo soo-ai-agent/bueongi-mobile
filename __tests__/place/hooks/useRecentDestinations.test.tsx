@@ -5,7 +5,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createNavigationContainerRef, NavigationContainer } from "@react-navigation/native";
 import type { NavigationContainerRefWithCurrent } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import type { RootStackParameterList } from "../../../src/common/types/navigationTypes";
+import type { RootStackParamList } from "../../../src/common/types/navigationTypes";
 import type { NativeDestination } from "../../../src/common/types/types";
 import { saveRecentDestination } from "../../../src/place/services/recentDestinations";
 import type { RecentPlace } from "../../../src/place/types/place";
@@ -13,8 +13,8 @@ import { useRecentDestinations } from "../../../src/place/hooks/useRecentDestina
 
 const GANGNAM: NativeDestination = { name: "강남역", address: "서울 강남구", lat: 37.498, lng: 127.028 };
 
-const Stack: ReturnType<typeof createNativeStackNavigator<RootStackParameterList>> =
-  createNativeStackNavigator<RootStackParameterList>();
+const Stack: ReturnType<typeof createNativeStackNavigator<RootStackParamList>> =
+  createNativeStackNavigator<RootStackParamList>();
 
 let seen: RecentPlace[] = [];
 
@@ -28,7 +28,7 @@ function Blank(): null {
 }
 
 function SearchScreenUnderAnotherScreen({ navigationRef }: {
-  navigationRef: NavigationContainerRefWithCurrent<RootStackParameterList>;
+  navigationRef: NavigationContainerRefWithCurrent<RootStackParamList>;
 }): ReactElement {
   return (
     <NavigationContainer ref={navigationRef}>
@@ -54,8 +54,8 @@ afterEach(async () => {
 
 describe("최근 목적지 목록", () => {
   it("다른 화면에서 목적지를 고르고 돌아오면 새 목적지가 보인다", async () => {
-    const navigationRef: NavigationContainerRefWithCurrent<RootStackParameterList> =
-      createNavigationContainerRef<RootStackParameterList>();
+    const navigationRef: NavigationContainerRefWithCurrent<RootStackParamList> =
+      createNavigationContainerRef<RootStackParamList>();
     await act(async () => {
       mounted.push(create(<SearchScreenUnderAnotherScreen navigationRef={navigationRef} />));
     });

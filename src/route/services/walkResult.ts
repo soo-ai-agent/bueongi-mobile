@@ -9,13 +9,13 @@ export interface WalkResultTexts {
 }
 
 export function getWalkResult(
-  startedAtMilliseconds: number,
-  endedAtMilliseconds: number,
+  startedAtMs: number,
+  endedAtMs: number,
   walkedMeters: number,
   safetySpotCount: number,
 ): WalkResult {
-  const passedMilliseconds: number = endedAtMilliseconds - startedAtMilliseconds;
-  const durationMinutes: number = getPassedMinutes(passedMilliseconds);
+  const passedMs: number = endedAtMs - startedAtMs;
+  const durationMinutes: number = getPassedMinutes(passedMs);
   return { durationMinutes, walkedMeters, safetySpotCount };
 }
 

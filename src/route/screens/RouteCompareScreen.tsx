@@ -34,21 +34,21 @@ import {
   getPickedRouteLabel
 } from "../services/routeCompare";
 import type { MapOtherRoute } from "../../map/types/map";
-import type { RootStackParameterList } from "../../common/types/navigationTypes";
+import type { RootStackParamList } from "../../common/types/navigationTypes";
 import type { UserLocation, DestinationPick } from "../../common/types/types";
 import { ROUTE_COMPARE_MAP_LEVEL, RouteCompareLabel } from "../enums/routeCompare";
 
-type Props = NativeStackScreenProps<RootStackParameterList, "RouteCompare">;
+type Props = NativeStackScreenProps<RootStackParamList, "RouteCompare">;
 
 export function RouteCompareScreen({ navigation, route }: Props): ReactElement {
   const insets: EdgeInsets = useSafeAreaInsets();
   const { sheetHeight, saveSheetHeight }: SheetInset = useSheetInset();
   const userLocation: UserLocation = useUserLocation();
-  const parameterDestination: DestinationPick = useMemo<DestinationPick>(
+  const paramDestination: DestinationPick = useMemo<DestinationPick>(
     (): DestinationPick => getDestinationPick(route.params.destination),
     [route.params.destination],
   );
-  const { destination, saveRecent, clearPicked }: PickedDestination = usePickedDestination(parameterDestination);
+  const { destination, saveRecent, clearPicked }: PickedDestination = usePickedDestination(paramDestination);
   const { originState, loadOrigin }: OriginRequest = useOriginRequest(route.params.origin);
   const { searchRequest, findByMainRoad }: RouteSearchWayControl = useRouteSearchWay();
   const canRequestRoute: boolean = canRequestRouteTo(destination);

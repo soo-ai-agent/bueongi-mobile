@@ -10,7 +10,7 @@ import { IconName } from "../../common/enums/icon";
 import { PlaceSearchMode } from "../../common/enums/navigation";
 import { useUserLocation } from "../../common/hooks/useUserLocation";
 import { colors, PRESSED_OPACITY } from "../../common/lib/theme";
-import type { RootStackParameterList } from "../../common/types/navigationTypes";
+import type { RootStackParamList } from "../../common/types/navigationTypes";
 import type { MapMarker } from "../../common/types/map";
 import type { LatLng, UserLocation, DestinationPick } from "../../common/types/types";
 import { KakaoMapView } from "../../map/components/KakaoMapView";
@@ -29,7 +29,7 @@ import {
 
 const NO_MARKERS: MapMarker[] = [];
 
-type Props = NativeStackScreenProps<RootStackParameterList, "HomeSetup">;
+type Props = NativeStackScreenProps<RootStackParamList, "HomeSetup">;
 
 type KeyboardBehavior = "padding" | "height";
 

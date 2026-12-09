@@ -5,7 +5,7 @@ import type { ReactTestRenderer } from "react-test-renderer";
 import { createNavigationContainerRef, NavigationContainer } from "@react-navigation/native";
 import type { NavigationContainerRefWithCurrent } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import type { RootStackParameterList } from "../../../src/common/types/navigationTypes";
+import type { RootStackParamList } from "../../../src/common/types/navigationTypes";
 import { PlaceSearchMode } from "../../../src/common/enums/navigation";
 import { OriginSource } from "../../../src/common/enums/route";
 import { UserLocationStatus } from "../../../src/common/enums/location";
@@ -44,15 +44,15 @@ const PICKED_ORIGIN: RouteOrigin = {
   source: OriginSource.PICKED, position: { lat: 37.55, lng: 126.9 }, name: "서울역"
 };
 
-const Stack: ReturnType<typeof createNativeStackNavigator<RootStackParameterList>> =
-  createNativeStackNavigator<RootStackParameterList>();
+const Stack: ReturnType<typeof createNativeStackNavigator<RootStackParamList>> =
+  createNativeStackNavigator<RootStackParamList>();
 
 function Blank(): null {
   return null;
 }
 
 function OriginSearchOpenedFromRouteComparison({ navigationRef }: {
-  navigationRef: NavigationContainerRefWithCurrent<RootStackParameterList>;
+  navigationRef: NavigationContainerRefWithCurrent<RootStackParamList>;
 }): ReactElement {
   return (
     <NavigationContainer
@@ -84,8 +84,8 @@ afterEach(async () => {
 
 describe("출발지 검색에서 장소를 고른 뒤", () => {
   it("새 경로 비교 화면을 쌓지 않고, 열어 둔 경로 비교 화면으로 돌아가 목적지를 유지한 채 출발지만 바꾼다", async () => {
-    const navigationRef: NavigationContainerRefWithCurrent<RootStackParameterList> =
-      createNavigationContainerRef<RootStackParameterList>();
+    const navigationRef: NavigationContainerRefWithCurrent<RootStackParamList> =
+      createNavigationContainerRef<RootStackParamList>();
     await act(async () => {
       mounted.push(create(<OriginSearchOpenedFromRouteComparison navigationRef={navigationRef} />));
     });
@@ -100,8 +100,8 @@ describe("출발지 검색에서 장소를 고른 뒤", () => {
   });
 
   it("키보드의 검색 버튼을 누르면 기다리지 않고 바로 검색한다", async () => {
-    const navigationRef: NavigationContainerRefWithCurrent<RootStackParameterList> =
-      createNavigationContainerRef<RootStackParameterList>();
+    const navigationRef: NavigationContainerRefWithCurrent<RootStackParamList> =
+      createNavigationContainerRef<RootStackParamList>();
     await act(async () => {
       mounted.push(create(<OriginSearchOpenedFromRouteComparison navigationRef={navigationRef} />));
     });

@@ -5,7 +5,7 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Icon } from "../../common/components/Icon";
 import { IconName } from "../../common/enums/icon";
 import { colors, PRESSED_OPACITY } from "../../common/lib/theme";
-import type { RootStackParameterList } from "../../common/types/navigationTypes";
+import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { useUserLocation } from "../../common/hooks/useUserLocation";
 import type {
   GivenOrigin, DestinationPick, NativeDestination, RouteOrigin, UserLocation,
@@ -19,7 +19,7 @@ import { getPlaceSearchModeView } from "../services/placeSearch";
 import type { PlaceSearchModeView } from "../types/place";
 import { BACK_ICON_SIZE, CLEAR_ICON_SIZE, styles } from "./PlaceSearchScreen.styles";
 
-type Props = NativeStackScreenProps<RootStackParameterList, "PlaceSearch">;
+type Props = NativeStackScreenProps<RootStackParamList, "PlaceSearch">;
 
 export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
   const goBack = (): void => navigation.goBack();

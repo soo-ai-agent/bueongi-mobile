@@ -1,0 +1,37 @@
+import { loadAppInfo } from "../api/appInfo";
+import { AppInfoStatus, AppUpdateNeed } from "../enums/appInfo";
+import { APP_VERSION, isVersionBefore } from "../lib/appVersion";
+import type { AppInfoResult, AppInfoValues } from "../types/appInfo";
+import type { AppInfoResponseDto } from "../types/dto";
+
+const NO_APP_INFO: AppInfoValues = { updateNeed: AppUpdateNeed.NONE, ipCountryCode: "" };
+
+export function getAppInfoValues(appInfo: AppInfoResult): AppInfoValues {
+  if (appInfo.status === AppInfoStatus.SUCCESS) {
+    return appInfo;
+  }
+  return NO_APP_INFO;
+}
+
+export async function getAppInfo(): Promise<AppInfoResult> {
+  try {
+    const dto: AppInfoResponseDto = await loadAppInfo();
+    return {
+      status: AppInfoStatus.SUCCESS,
+      updateNeed: getUpdateNeed(dto),
+      ipCountryCode: dto.ipCountryCode ?? "",
+    };
+  } catch {
+    return { status: AppInfoStatus.FAILED };
+  }
+}
+
+function getUpdateNeed(dto: AppInfoResponseDto): AppUpdateNeed {
+  if (isVersionBefore(APP_VERSION, dto.minVersion ?? "")) {
+    return AppUpdateNeed.FORCE;
+  }
+  if (isVersionBefore(APP_VERSION, dto.latestVersion ?? "")) {
+    return AppUpdateNeed.RECOMMEND;
+  }
+  return AppUpdateNeed.NONE;
+}

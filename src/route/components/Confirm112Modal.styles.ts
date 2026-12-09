@@ -4,7 +4,7 @@ import { colors, font, fontSize, radius, getSpacing } from "../../common/lib/the
 export const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: colors.backdrop, justifyContent: "flex-end" },
   backdropTouch: StyleSheet.absoluteFillObject,
-  introduction: { alignItems: "flex-start", gap: getSpacing(3), marginTop: getSpacing(1) },
+  intro: { alignItems: "flex-start", gap: getSpacing(3), marginTop: getSpacing(1) },
   icon: {
     width: 56,
     height: 56,

@@ -82,7 +82,7 @@ export function getArrivalText(minutesLeft: number): string {
   return `도착까지 약 ${minutesLeft}분`;
 }
 
-export function getRemainingInformation(destinationName: string, distanceText: string): string {
+export function getRemainingInfo(destinationName: string, distanceText: string): string {
   return `${destinationName}까지 ${distanceText} 남았어요`;
 }
 

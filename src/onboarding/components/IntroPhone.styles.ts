@@ -1,6 +1,6 @@
 import { StyleSheet, type DimensionValue, type ViewStyle, type StyleProp } from "react-native";
 import { colors, radius } from "../../common/lib/theme";
-import { IntroductionSlideKey } from "../enums/introductionSlide";
+import { IntroSlideKey } from "../enums/introSlide";
 
 const BACK_GLOW_SIZE: number = 320;
 const FRAME_PADDING: number = 6;
@@ -61,12 +61,12 @@ export const styles = StyleSheet.create({
   highlightBorder: { flex: 1, borderWidth: 2, borderColor: colors.primary, borderRadius: HIGHLIGHT_RADIUS },
 });
 
-const HIGHLIGHT_STYLES: Record<IntroductionSlideKey, ViewStyle> = StyleSheet.create({
-  [IntroductionSlideKey.ROUTES]: getHighlight(15, 272, 209, 54),
-  [IntroductionSlideKey.GUIDE]: getHighlight(12, 11, 213, 77),
-  [IntroductionSlideKey.GUARDIAN]: getHighlight(11, 261, 216, 45),
+const HIGHLIGHT_STYLES: Record<IntroSlideKey, ViewStyle> = StyleSheet.create({
+  [IntroSlideKey.ROUTES]: getHighlight(15, 272, 209, 54),
+  [IntroSlideKey.GUIDE]: getHighlight(12, 11, 213, 77),
+  [IntroSlideKey.GUARDIAN]: getHighlight(11, 261, 216, 45),
 });
 
-export function getHighlightStyle(key: IntroductionSlideKey): StyleProp<ViewStyle> {
+export function getHighlightStyle(key: IntroSlideKey): StyleProp<ViewStyle> {
   return [styles.highlight, HIGHLIGHT_STYLES[key]];
 }

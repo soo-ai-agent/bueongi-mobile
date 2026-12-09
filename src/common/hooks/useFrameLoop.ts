@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-const FRAME_DURATION_MILLISECONDS: number = 90;
+const FRAME_DURATION_MS: number = 90;
 const FIRST_FRAME: number = 0;
 
 /**
@@ -20,7 +20,7 @@ export function useFrameLoop(active: boolean, frameCount: number): number {
 
     const timer: ReturnType<typeof setInterval> = setInterval(() => {
       setFrame((current: number): number => (current + 1) % frameCount);
-    }, FRAME_DURATION_MILLISECONDS);
+    }, FRAME_DURATION_MS);
 
     return (): void => clearInterval(timer);
   }, [active, frameCount]);

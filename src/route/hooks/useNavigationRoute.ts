@@ -3,7 +3,7 @@ import type { LatLng, RouteOption } from "../../common/types/types";
 import { getRemainingPath, getWalkedMeters } from "../lib/pathGeometry";
 import { getRouteMinutes } from "../services/routeProgress";
 
-const COUNTDOWN_INTERVAL_MILLISECONDS: number = 60_000;
+const COUNTDOWN_INTERVAL_MS: number = 60_000;
 
 export interface NavigationRoute {
   routeOption: RouteOption;
@@ -13,7 +13,7 @@ export interface NavigationRoute {
   hasRerouteFailed: boolean;
   firstRouteMinutes: number;
   countdownMinutes: number;
-  startedAtMilliseconds: number;
+  startedAtMs: number;
   isRerouting: boolean;
   moveToNewRoute: (next: RouteOption, current: LatLng) => void;
   startReroute: () => void;
@@ -35,7 +35,7 @@ export function useNavigationRoute(initialRoute: RouteOption, origin: LatLng): N
   const [routeOrigin, setRouteOrigin] = useState<LatLng>(origin);
   const [firstRouteMinutes] = useState<number>(() => getRouteMinutes(initialRoute));
   const [countdownMinutes, setCountdownMinutes] = useState<number>(firstRouteMinutes);
-  const [startedAtMilliseconds] = useState<number>(() => Date.now());
+  const [startedAtMs] = useState<number>(() => Date.now());
   const [isRerouting, setIsRerouting] = useState<boolean>(false);
   const [hasRerouteFailed, setHasRerouteFailed] = useState<boolean>(false);
   const [pathProgressIndex, setPathProgressIndex] = useState<number>(0);
@@ -49,7 +49,7 @@ export function useNavigationRoute(initialRoute: RouteOption, origin: LatLng): N
     }
     const timer: ReturnType<typeof setInterval> = setInterval(() => {
       setCountdownMinutes((previous: number) => Math.max(0, previous - 1));
-    }, COUNTDOWN_INTERVAL_MILLISECONDS);
+    }, COUNTDOWN_INTERVAL_MS);
     return () => clearInterval(timer);
   }, [hasSteps]);
 
@@ -98,7 +98,7 @@ export function useNavigationRoute(initialRoute: RouteOption, origin: LatLng): N
     hasRerouteFailed,
     firstRouteMinutes,
     countdownMinutes,
-    startedAtMilliseconds,
+    startedAtMs,
     isRerouting,
     moveToNewRoute,
     startReroute,

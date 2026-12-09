@@ -1,21 +1,20 @@
-import { AppInformationStatus } from "../enums/appInformation";
+import { AppInfoStatus } from "../enums/appInfo";
 import { GpsRegion } from "../enums/startup";
-import type { AppInformationResult, AppInformationValues } from "../types/appInformation";
+import type { AppInfoResult, AppInfoValues } from "../types/appInfo";
 import type { StartupResult } from "../types/startup";
-import { getAppInformationValues } from "./appInformation";
+import { getAppInfoValues } from "./appInfo";
 import { isOutsideKorea } from "./region";
 
 export function getStartupResult(
-  appInformation: AppInformationResult,
+  appInfo: AppInfoResult,
   gpsRegion: GpsRegion,
   isUpdateCleared: boolean,
   isSplashDelayDone: boolean
 ): StartupResult {
-  const appInformationValues: AppInformationValues = getAppInformationValues(appInformation);
-  const isOutside: boolean = isOutsideKorea(gpsRegion, appInformationValues.ipCountryCode);
-  const isServerFailed: boolean = appInformation.status === AppInformationStatus.FAILED && !isOutside;
-  const isAppInformationLoading: boolean = appInformation.status === AppInformationStatus.LOADING;
-  const isChecking: boolean = isAppInformationLoading || gpsRegion === GpsRegion.CHECKING;
+  const appInfoValues: AppInfoValues = getAppInfoValues(appInfo);
+  const isOutside: boolean = isOutsideKorea(gpsRegion, appInfoValues.ipCountryCode);
+  const isServerFailed: boolean = appInfo.status === AppInfoStatus.FAILED && !isOutside;
+  const isChecking: boolean = appInfo.status === AppInfoStatus.LOADING || gpsRegion === GpsRegion.CHECKING;
   const isWaiting: boolean = isChecking || !isUpdateCleared || !isSplashDelayDone;
   const isReady: boolean = !isWaiting && !isOutside && !isServerFailed;
 

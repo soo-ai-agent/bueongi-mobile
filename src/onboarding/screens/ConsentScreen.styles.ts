@@ -1,7 +1,7 @@
 import { StyleSheet } from "react-native";
 import { colors, font, fontSize, radius, getSpacing, TOUCH_TARGET } from "../../common/lib/theme";
 
-const ALL_MINIMUM_HEIGHT: number = 60;
+const ALL_MIN_HEIGHT: number = 60;
 
 export const BACK_ICON_SIZE: number = 24;
 
@@ -31,7 +31,7 @@ export const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: getSpacing(3),
-    minHeight: ALL_MINIMUM_HEIGHT,
+    minHeight: ALL_MIN_HEIGHT,
     paddingHorizontal: getSpacing(4),
     backgroundColor: colors.backgroundRaised,
     borderRadius: radius.medium,

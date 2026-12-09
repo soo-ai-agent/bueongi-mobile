@@ -43,7 +43,7 @@ export function NavigationStatusCard({ mode, remainingDisplay, onEmergency }: Pr
             </View>
           </View>
           <View style={styles.divider} />
-          <Text style={styles.information}>{NavigationLabel.WEAK_GPS_HINT}</Text>
+          <Text style={styles.info}>{NavigationLabel.WEAK_GPS_HINT}</Text>
         </View>
       );
     case NavigationMode.NEAR_DESTINATION:
@@ -81,7 +81,7 @@ export function NavigationStatusCard({ mode, remainingDisplay, onEmergency }: Pr
             </TouchableOpacity>
           </View>
           <View style={styles.divider} />
-          <Text style={styles.information}>{remainingDisplay.informationText}</Text>
+          <Text style={styles.info}>{remainingDisplay.infoText}</Text>
         </View>
       );
     default: {

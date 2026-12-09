@@ -5,7 +5,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import { notify } from "../../common/lib/notify";
 import { AppExitMessages } from "../enums/appExit";
 
-const EXIT_WINDOW_MILLISECONDS: number = 2_000;
+const EXIT_WINDOW_MS: number = 2_000;
 
 /**
  * 안드로이드에서 뒤로가기를 2초 안에 두 번 눌러야 앱이 종료되게 합니다.
@@ -24,7 +24,7 @@ export function useDoubleBackExit(): void {
      */
     const listener: NativeEventSubscription = BackHandler.addEventListener("hardwareBackPress", () => {
       const now: number = Date.now();
-      const isPressedAgainInTime: boolean = now - lastPressAtRef.current < EXIT_WINDOW_MILLISECONDS;
+      const isPressedAgainInTime: boolean = now - lastPressAtRef.current < EXIT_WINDOW_MS;
       if (isPressedAgainInTime) {
         return false;
       }

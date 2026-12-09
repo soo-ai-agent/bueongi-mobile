@@ -2,7 +2,7 @@ import { useState } from "react";
 import { AdBannerStatus } from "../enums/ads";
 import { getAdMob, type AdMobLoad, type AdMobModule } from "../lib/ads/admob";
 import { pickAdUnitId } from "../lib/ads/adUnit";
-import { ADMOB_BANNER_ID } from "../lib/configuration";
+import { ADMOB_BANNER_ID } from "../lib/config";
 
 interface AdBannerEmpty {
   status: AdBannerStatus.HIDDEN | AdBannerStatus.PLACEHOLDER;

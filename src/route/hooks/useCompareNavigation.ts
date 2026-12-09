@@ -4,14 +4,14 @@ import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { PlaceSearchMode } from "../../common/enums/navigation";
 import { OriginSource } from "../../common/enums/route";
-import type { RootStackParameterList } from "../../common/types/navigationTypes";
+import type { RootStackParamList } from "../../common/types/navigationTypes";
 import type { NativeDestination, RouteOption, DestinationPick } from "../../common/types/types";
 import { OriginStatus } from "../enums/origin";
 import { makeGivenOrigin } from "../lib/origin";
 import { getDestinationName } from "../services/routeCompare";
 import type { OriginState } from "../types/origin";
 
-interface RouteCompareNavigationParameters {
+interface RouteCompareNavigationParams {
   originState: OriginState;
   destination: DestinationPick;
   saveRecent: (destination: NativeDestination) => Promise<void>;
@@ -29,13 +29,13 @@ export interface RouteCompareNavigation {
 /**
  * 경로 비교 화면에서 다른 화면으로 이동하는 함수를 만듭니다.
  *
- * @param parameters 출발지, 목적지와 목적지 저장 함수
+ * @param params 출발지, 목적지와 목적지 저장 함수
  * @returns 안내 시작, 목적지 검색과 변경, 출발지 선택 함수
  */
-export function useCompareNavigation(parameters: RouteCompareNavigationParameters): RouteCompareNavigation {
-  const { originState, destination, saveRecent, clearPicked }: RouteCompareNavigationParameters = parameters;
-  const navigation: NativeStackNavigationProp<RootStackParameterList> =
-    useNavigation<NativeStackNavigationProp<RootStackParameterList>>();
+export function useCompareNavigation(params: RouteCompareNavigationParams): RouteCompareNavigation {
+  const { originState, destination, saveRecent, clearPicked }: RouteCompareNavigationParams = params;
+  const navigation: NativeStackNavigationProp<RootStackParamList> =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const isPickingRef: RefObject<boolean> = useRef<boolean>(false);
 
   const startRoute = async (option: RouteOption): Promise<void> => {

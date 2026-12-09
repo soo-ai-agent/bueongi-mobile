@@ -1,8 +1,8 @@
 import type { LastLocation } from "../types/location";
 import type { LatLng } from "../types/types";
-import { getMetersBetween } from "../utils/geography";
+import { getMetersBetween } from "../utils/geo";
 
-const MAXIMUM_GAP_SECONDS: number = 30;
+const MAX_GAP_SECONDS: number = 30;
 const ANDROID_UNKNOWN_SPEED: number = 0;
 const MOVING_ON_METERS_PER_SECOND: number = 0.7;
 const MOVING_OFF_METERS_PER_SECOND: number = 0.3;
@@ -23,7 +23,7 @@ export function pickSpeed(input: SpeedInput): number {
   }
 
   const hasTimePassed: boolean = input.passedSeconds > 0;
-  const isGapTooLong: boolean = input.passedSeconds > MAXIMUM_GAP_SECONDS;
+  const isGapTooLong: boolean = input.passedSeconds > MAX_GAP_SECONDS;
   if (!hasTimePassed || isGapTooLong) {
     return 0;
   }

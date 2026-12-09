@@ -5,14 +5,14 @@ import { LocationResultMessages } from "../../common/enums/messages";
 import { OriginFailureCode } from "../../common/enums/location";
 import { CurrentOriginError, getOriginErrorMessage } from "../../common/lib/location";
 import { getLastLocation } from "../../common/lib/locationCache";
-import type { LastLocation, LocationHandler, LocationInformation } from "../../common/types/location";
+import type { LastLocation, LocationHandler, LocationInfo } from "../../common/types/location";
 import { loadCurrentLocation } from "../../common/lib/locationMeasure";
 import { watchLocation } from "../../common/lib/locationWatch";
 import type { LatLng } from "../../common/types/types";
 
-interface NavigationGpsParameters {
+interface NavigationGpsParams {
   initialPosition: LatLng;
-  onGpsLocation: (current: LatLng, information: LocationInformation) => void;
+  onGpsLocation: (current: LatLng, info: LocationInfo) => void;
 }
 
 export interface NavigationGps {
@@ -34,10 +34,10 @@ function showLocationError(error: Error): void {
 /**
  * 안내 중 실시간 위치를 구독합니다. 위치 오류는 한 번만 알립니다.
  *
- * @param parameters 처음 위치와 위치 수신 핸들러
+ * @param params 처음 위치와 위치 수신 핸들러
  * @returns 실시간 위치와 정확도(m)
  */
-export function useNavigationGps({ initialPosition, onGpsLocation }: NavigationGpsParameters): NavigationGps {
+export function useNavigationGps({ initialPosition, onGpsLocation }: NavigationGpsParams): NavigationGps {
   const [livePosition, setLivePosition] = useState<LatLng>((): LatLng => {
     const last: LastLocation = getLastLocation();
     if (last.isKnown) {
@@ -66,7 +66,7 @@ export function useNavigationGps({ initialPosition, onGpsLocation }: NavigationG
     void loadCurrentLocation();
 
     const stopWatch: () => void = watchLocation({
-      onLocation: (current: LatLng, information: LocationInformation) => {
+      onLocation: (current: LatLng, info: LocationInfo) => {
         setLivePosition((previous: LatLng) => {
           const isSamePosition: boolean = previous.lat === current.lat && previous.lng === current.lng;
           if (isSamePosition) {
@@ -74,8 +74,8 @@ export function useNavigationGps({ initialPosition, onGpsLocation }: NavigationG
           }
           return current;
         });
-        setGpsRangeMeters(information.rangeMeters);
-        onGpsLocationRef.current(current, information);
+        setGpsRangeMeters(info.rangeMeters);
+        onGpsLocationRef.current(current, info);
       },
       onError: showOnce,
     });

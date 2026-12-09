@@ -2,7 +2,7 @@ import type { InterstitialAd, RequestOptions } from "react-native-google-mobile-
 import { getAdRequestOptions } from "../../common/lib/ads/adRequest";
 import { getAdMob, type AdMobLoad, type AdMobModule } from "../../common/lib/ads/admob";
 import { pickAdUnitId } from "../../common/lib/ads/adUnit";
-import { ADMOB_FULL_AD_ID } from "../../common/lib/configuration";
+import { ADMOB_FULL_AD_ID } from "../../common/lib/config";
 
 type CreatedAd = { isCreated: true; fullAd: InterstitialAd } | { isCreated: false };
 

@@ -1,8 +1,8 @@
 import { PlaceSearchMode } from "../../common/enums/navigation";
-import type { PlaceSearchParameters } from "../../common/types/navigationTypes";
+import type { PlaceSearchParams } from "../../common/types/navigationTypes";
 import { UserLocationStatus } from "../../common/enums/location";
 import type { NativeDestination, UserLocation } from "../../common/types/types";
-import { getMetersBetween } from "../../common/utils/geography";
+import { getMetersBetween } from "../../common/utils/geo";
 import { makeDistanceText } from "../../route/services/routeProgress";
 import { findPlaces } from "../api/places";
 import { PlaceSearchLabel, PlaceSearchStatus } from "../enums/placeSearch";
@@ -10,7 +10,7 @@ import { getPlaceKey } from "../../common/lib/placeKey";
 import type { PlaceResponseDto } from "../types/dto";
 import type { PlaceSearchModeView } from "../types/place";
 
-const MINIMUM_KEYWORD_LENGTH_TO_SEARCH: number = 2;
+const MIN_KEYWORD_LENGTH_TO_SEARCH: number = 2;
 
 export interface PlaceSearchProgress {
   keyword: string;
@@ -22,7 +22,7 @@ export interface PlaceSearchProgress {
 }
 
 export function canSearchKeyword(keyword: string): boolean {
-  return keyword.length >= MINIMUM_KEYWORD_LENGTH_TO_SEARCH;
+  return keyword.length >= MIN_KEYWORD_LENGTH_TO_SEARCH;
 }
 
 export function getPlaceSearchStatus(progress: PlaceSearchProgress): PlaceSearchStatus {
@@ -63,16 +63,16 @@ export async function findPlaceList(keyword: string, signal: AbortSignal): Promi
   return places;
 }
 
-export function getPlaceSearchModeView(parameters: PlaceSearchParameters): PlaceSearchModeView {
-  switch (parameters.mode) {
+export function getPlaceSearchModeView(params: PlaceSearchParams): PlaceSearchModeView {
+  switch (params.mode) {
     case PlaceSearchMode.ORIGIN:
       return { placeholder: PlaceSearchLabel.ORIGIN_PLACEHOLDER, initialKeyword: "" };
     case PlaceSearchMode.HOME:
       return { placeholder: PlaceSearchLabel.HOME_PLACEHOLDER, initialKeyword: "" };
     case PlaceSearchMode.DESTINATION:
-      return { placeholder: PlaceSearchLabel.DESTINATION_PLACEHOLDER, initialKeyword: parameters.keyword };
+      return { placeholder: PlaceSearchLabel.DESTINATION_PLACEHOLDER, initialKeyword: params.keyword };
     default: {
-      const missed: never = parameters;
+      const missed: never = params;
       return missed;
     }
   }

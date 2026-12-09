@@ -1,7 +1,7 @@
 import { saveShareRoute, ShareTimeOverError, ShareBlockedError } from "../api/share";
 import type { CreateShareResponse, ShareRoute, ShareTimer } from "../types/share";
 
-export const SHARE_ROUTE_RETRY_MILLISECONDS: number = 5000;
+export const SHARE_ROUTE_RETRY_MS: number = 5000;
 
 export interface ShareRouteSending {
   stop: () => void;
@@ -22,7 +22,7 @@ export function sendShareRoute(share: CreateShareResponse, route: ShareRoute): S
       if (isStopped || shouldStopRetry(error)) {
         return;
       }
-      const id: ReturnType<typeof setTimeout> = setTimeout(() => void sendRoute(), SHARE_ROUTE_RETRY_MILLISECONDS);
+      const id: ReturnType<typeof setTimeout> = setTimeout(() => void sendRoute(), SHARE_ROUTE_RETRY_MS);
       retryTimer = { isSet: true, id };
     }
   };

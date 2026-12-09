@@ -62,7 +62,7 @@ export function SafetySpotChips({ data, onPressChip }: Props): ReactElement {
       </ScrollView>
       {data.unknownNotice !== "" ? (
         <View style={styles.notice} accessibilityRole="alert">
-          <Icon name={IconName.INFORMATION} size={NOTICE_ICON_SIZE} color={colors.orangeLight} />
+          <Icon name={IconName.INFO} size={NOTICE_ICON_SIZE} color={colors.orangeLight} />
           <Text style={styles.noticeText}>{data.unknownNotice}</Text>
         </View>
       ) : (

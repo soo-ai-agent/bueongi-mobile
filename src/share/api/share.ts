@@ -1,19 +1,19 @@
 import type { LatLng, RouteMarker } from "../../common/types/types";
-import { api, ApiError, NO_CONFIGURATION } from "../../common/api/httpClient";
+import { api, ApiError, NO_CONFIG } from "../../common/api/httpClient";
 import type {
   CreateShareRequestDto, CreateShareResponseDto, SaveShareRouteRequestDto,
   ShareRouteMarkerRequestDto, ShareWatchingResponseDto, UpdateShareLocationRequestDto
 } from "../types/dto";
 import type { CreateShareResponse, ShareRemaining, ShareRoute } from "../types/share";
 
-export const SHARE_LOCATION_INTERVAL_MILLISECONDS: number = 5000;
+export const SHARE_LOCATION_INTERVAL_MS: number = 5000;
 const NOT_FOUND_STATUS: number = 404;
 const REQUEST_TIMEOUT_STATUS: number = 408;
 const TOO_MANY_REQUESTS_STATUS: number = 429;
-const CLIENT_ERROR_MINIMUM_STATUS: number = 400;
-const SERVER_ERROR_MINIMUM_STATUS: number = 500;
-const MAXIMUM_LATITUDE: number = 90;
-const MAXIMUM_LONGITUDE: number = 180;
+const CLIENT_ERROR_MIN_STATUS: number = 400;
+const SERVER_ERROR_MIN_STATUS: number = 500;
+const MAX_LATITUDE: number = 90;
+const MAX_LONGITUDE: number = 180;
 const NO_REMAINING: ShareRemaining = { remainingMeters: 0, remainingSeconds: 0 };
 
 export class ShareTimeOverError extends Error {
@@ -34,12 +34,12 @@ function isRetryBlocked(status: number): boolean {
   if (status === REQUEST_TIMEOUT_STATUS || status === TOO_MANY_REQUESTS_STATUS) {
     return false;
   }
-  return status >= CLIENT_ERROR_MINIMUM_STATUS && status < SERVER_ERROR_MINIMUM_STATUS;
+  return status >= CLIENT_ERROR_MIN_STATUS && status < SERVER_ERROR_MIN_STATUS;
 }
 
 async function sendToShare(path: string, body: object): Promise<void> {
   try {
-    await api.post<unknown>(path, body, NO_CONFIGURATION);
+    await api.post<unknown>(path, body, NO_CONFIG);
   } catch (error) {
     if (error instanceof ApiError && error.status === NOT_FOUND_STATUS) {
       throw new ShareTimeOverError();
@@ -60,8 +60,8 @@ function checkToken(token: string): string {
 }
 
 function isOutsideEarth(location: LatLng): boolean {
-  const isLatitudeTooBig: boolean = Math.abs(location.lat) > MAXIMUM_LATITUDE;
-  const isLongitudeTooBig: boolean = Math.abs(location.lng) > MAXIMUM_LONGITUDE;
+  const isLatitudeTooBig: boolean = Math.abs(location.lat) > MAX_LATITUDE;
+  const isLongitudeTooBig: boolean = Math.abs(location.lng) > MAX_LONGITUDE;
   return isLatitudeTooBig || isLongitudeTooBig;
 }
 
@@ -124,7 +124,7 @@ export async function makeShare(lastsHours: number, routeSeconds: number): Promi
     body.eta_seconds = seconds;
   }
 
-  const dto: CreateShareResponseDto = await api.post<CreateShareResponseDto>("/share/create", body, NO_CONFIGURATION);
+  const dto: CreateShareResponseDto = await api.post<CreateShareResponseDto>("/share/create", body, NO_CONFIG);
   return { token: dto.token, ownerSecret: dto.owner_secret, shareUrl: dto.share_url, endsAt: dto.expires_at };
 }
 
@@ -166,7 +166,7 @@ export async function getShareWatching(token: string, ownerSecret: string): Prom
   const dto: ShareWatchingResponseDto = await api.post<ShareWatchingResponseDto>(
     `/share/${encodeURIComponent(shareToken)}/watching`,
     { owner_secret: ownerSecret },
-    NO_CONFIGURATION,
+    NO_CONFIG,
   );
   return dto.watching;
 }

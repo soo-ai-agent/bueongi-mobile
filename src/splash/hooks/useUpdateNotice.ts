@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { notify } from "../../common/lib/notify";
-import { AppUpdateNeed } from "../enums/appInformation";
+import { AppUpdateNeed } from "../enums/appInfo";
 import { UpdateMessages } from "../enums/startup";
 import { openStore, askUpdate } from "../services/openStore";
 

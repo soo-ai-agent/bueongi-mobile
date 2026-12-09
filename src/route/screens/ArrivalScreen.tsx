@@ -5,7 +5,7 @@ import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { Button } from "../../common/components/Button";
 import { BASIC_BUTTON } from "../../common/lib/basicButton";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
-import type { RootStackParameterList } from "../../common/types/navigationTypes";
+import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { NativeAdCard } from "../components/NativeAdCard";
 import { ArrivalLabel } from "../enums/arrivalEnd";
 import { getWalkResultTexts } from "../services/walkResult";
@@ -14,7 +14,7 @@ import { useArrivalEnd } from "../hooks/useArrivalEnd";
 import { useEarlyAdLoad } from "../hooks/useEarlyAdLoad";
 import { styles } from "./ArrivalScreen.styles";
 
-type Props = NativeStackScreenProps<RootStackParameterList, "Arrived">;
+type Props = NativeStackScreenProps<RootStackParamList, "Arrived">;
 
 const OWL_SOURCE: { uri: string } = { uri: OWL_STATIC_DATA_URI };
 

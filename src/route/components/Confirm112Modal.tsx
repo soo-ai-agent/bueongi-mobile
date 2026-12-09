@@ -49,7 +49,7 @@ export function Confirm112Modal({ visible, isSharing, address, awayText, onCance
         />
         <View accessibilityViewIsModal>
           <BottomSheet>
-            <View style={styles.introduction}>
+            <View style={styles.intro}>
               <View style={styles.icon}>
                 <Icon name={IconName.PHONE} size={PHONE_ICON_SIZE} color={colors.dangerText} />
               </View>
