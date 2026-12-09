@@ -45,7 +45,7 @@ export async function stopIfNoLocationPermission(): Promise<void> {
     case LocationPermissionCheck.DENIED:
       throw new CurrentOriginError(OriginFailureCode.PERMISSION_DENIED, LocationResultMessages.PERMISSION_DENIED);
     case LocationPermissionCheck.CHECK_FAILED:
-      throw new CurrentOriginError(OriginFailureCode.UNAVAILABLE, LocationResultMessages.PERMISSION_CHECK_FAILED);
+      throw new CurrentOriginError(OriginFailureCode.CANNOT_USE, LocationResultMessages.PERMISSION_CHECK_FAILED);
     default: {
       const missed: never = check;
       return missed;
@@ -61,7 +61,7 @@ export async function getCurrentOrigin(): Promise<LatLng> {
     });
     return { lat: position.coords.latitude, lng: position.coords.longitude };
   } catch {
-    throw new CurrentOriginError(OriginFailureCode.UNAVAILABLE, LocationResultMessages.ORIGIN_UNAVAILABLE);
+    throw new CurrentOriginError(OriginFailureCode.CANNOT_USE, LocationResultMessages.NO_ORIGIN);
   }
 }
 

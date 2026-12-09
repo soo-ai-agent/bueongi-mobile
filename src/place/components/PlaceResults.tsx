@@ -20,7 +20,7 @@ const NOT_FOUND_ICON: ReactElement = (
 );
 const FAILURE_ICON: ReactElement = (
   <View style={styles.stateIcon}>
-    <Icon name={IconName.WARNING} size={STATE_ICON_SIZE} color={colors.amberLight} />
+    <Icon name={IconName.WARNING} size={STATE_ICON_SIZE} color={colors.orangeLight} />
   </View>
 );
 const SEARCHING_INDICATOR: ReactElement = <ActivityIndicator size="small" color={colors.primary} />;
@@ -85,11 +85,11 @@ export function PlaceResults({ keyword, userLocation, results, searchStatus, onR
   switch (searchStatus) {
     case PlaceSearchStatus.KEYWORD_TOO_SHORT:
       return <Text style={styles.stateDescription}>{PlaceSearchLabel.KEYWORD_HINT}</Text>;
-    case PlaceSearchStatus.UNAVAILABLE:
+    case PlaceSearchStatus.CANNOT_USE:
       return (
         <PlaceSearchFailure
-          title={PlaceSearchLabel.UNAVAILABLE_TITLE}
-          description={PlaceSearchLabel.UNAVAILABLE_DESCRIPTION}
+          title={PlaceSearchLabel.CANNOT_USE_TITLE}
+          description={PlaceSearchLabel.CANNOT_USE_DESCRIPTION}
           onRetry={onRetry}
         />
       );

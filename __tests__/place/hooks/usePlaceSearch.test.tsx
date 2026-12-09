@@ -9,7 +9,7 @@ import type { PlaceSearch } from "../../../src/place/hooks/usePlaceSearch";
 const mockSearchPlaces: jest.Mock = jest.fn(() => Promise.resolve([]));
 
 jest.mock("../../../src/place/api/places", () => ({
-  PlaceSearchUnavailableError: class extends Error {},
+  PlaceSearchDownError: class extends Error {},
   findPlaces: (keyword: string): Promise<never[]> => mockSearchPlaces(keyword),
 }));
 

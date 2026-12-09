@@ -3,18 +3,18 @@ import type { RefObject } from "react";
 import type { WebView } from "react-native-webview";
 import { runInWebView } from "../lib/runInWebView";
 
-const NORTH_UP_HEADING: number = 0;
+const NORTH_UP_DEGREES: number = 0;
 
 export interface MapRotation {
-  isHeadingEnabled: boolean;
-  switchHeading: () => void;
+  isRotationOn: boolean;
+  switchRotation: () => void;
 }
 
-function getMapHeading(isHeadingEnabled: boolean, deviceDirection: number): number {
-  if (isHeadingEnabled) {
+function getMapDegrees(isRotationOn: boolean, deviceDirection: number): number {
+  if (isRotationOn) {
     return deviceDirection;
   }
-  return NORTH_UP_HEADING;
+  return NORTH_UP_DEGREES;
 }
 
 /**
@@ -25,20 +25,20 @@ function getMapHeading(isHeadingEnabled: boolean, deviceDirection: number): numb
  * @returns 방향 회전 사용 여부와 전환 함수
  */
 export function useMapRotation(webViewRef: RefObject<WebView | null>, deviceDirection: number): MapRotation {
-  const [isHeadingEnabled, setIsHeadingEnabled] = useState<boolean>(false);
-  const mapHeading: number = getMapHeading(isHeadingEnabled, deviceDirection);
+  const [isRotationOn, setIsRotationOn] = useState<boolean>(false);
+  const mapDegrees: number = getMapDegrees(isRotationOn, deviceDirection);
 
   useEffect(() => {
     runInWebView(webViewRef, `window.__setOwlDirection && window.__setOwlDirection(${deviceDirection});`);
   }, [webViewRef, deviceDirection]);
 
   useEffect(() => {
-    runInWebView(webViewRef, `window.__setHeading && window.__setHeading(${mapHeading});`);
-  }, [webViewRef, mapHeading]);
+    runInWebView(webViewRef, `window.__setHeading && window.__setHeading(${mapDegrees});`);
+  }, [webViewRef, mapDegrees]);
 
-  const switchHeading: () => void = useCallback(() => {
-    setIsHeadingEnabled((previous: boolean) => !previous);
+  const switchRotation: () => void = useCallback(() => {
+    setIsRotationOn((previous: boolean) => !previous);
   }, []);
 
-  return { isHeadingEnabled, switchHeading };
+  return { isRotationOn, switchRotation };
 }

@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react";
 import { RouteType } from "../../common/enums/route";
 import type { MapMarker } from "../../common/types/map";
-import type { LatLng, RouteOption, UserLocation, DestinationSelection } from "../../common/types/types";
-import { makeComparisonMarkers, pickComparisonMapCenter } from "../lib/comparisonMarkers";
-import { pickPreviewRoute } from "../services/routeComparison";
+import type { LatLng, RouteOption, UserLocation, DestinationPick } from "../../common/types/types";
+import { makeCompareMarkers, pickCompareMapCenter } from "../lib/compareMarkers";
+import { pickPreviewRoute } from "../services/routeCompare";
 import type { OriginState } from "../types/origin";
-import type { PreviewRoute } from "../types/routeComparison";
+import type { PreviewRoute } from "../types/routeCompare";
 
 export interface RoutePreview {
   previewRoute: PreviewRoute;
@@ -35,7 +35,7 @@ function getPreviewPath(previewRoute: PreviewRoute): LatLng[] {
  */
 export function useRoutePreview(
   routeOptions: RouteOption[],
-  destination: DestinationSelection,
+  destination: DestinationPick,
   originState: OriginState,
   userLocation: UserLocation,
 ): RoutePreview {
@@ -47,12 +47,12 @@ export function useRoutePreview(
   );
 
   const mapMarkers: MapMarker[] = useMemo<MapMarker[]>(
-    (): MapMarker[] => makeComparisonMarkers(previewRoute, destination, originState, userLocation),
+    (): MapMarker[] => makeCompareMarkers(previewRoute, destination, originState, userLocation),
     [previewRoute, destination, originState, userLocation],
   );
 
   const previewPath: LatLng[] = getPreviewPath(previewRoute);
-  const mapCenter: LatLng = pickComparisonMapCenter(originState, userLocation, destination);
+  const mapCenter: LatLng = pickCompareMapCenter(originState, userLocation, destination);
 
   return { previewRoute, pickPreviewType: setPreviewType, previewPath, mapCenter, mapMarkers };
 }

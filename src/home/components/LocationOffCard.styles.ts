@@ -9,7 +9,7 @@ export const styles = StyleSheet.create({
     marginHorizontal: getSpacing(4),
     paddingVertical: 14,
     paddingHorizontal: getSpacing(4),
-    backgroundColor: colors.bgElevated,
+    backgroundColor: colors.backgroundRaised,
     borderRadius: radius.medium,
     shadowColor: colors.shadow,
     shadowOpacity: 0.5,

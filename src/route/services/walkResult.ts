@@ -1,28 +1,28 @@
-import type { ArrivalStats } from "../../common/types/navigationTypes";
+import type { WalkResult } from "../../common/types/navigationTypes";
 import { getPassedMinutes } from "./navigationMode";
 import { makeDistanceText } from "./routeProgress";
 
-export interface ArrivalStatTexts {
+export interface WalkResultTexts {
   duration: string;
   distance: string;
   safetySpots: string;
 }
 
-export function getArrivalStats(
+export function getWalkResult(
   startedAtMs: number,
   endedAtMs: number,
   walkedMeters: number,
   safetySpotCount: number,
-): ArrivalStats {
+): WalkResult {
   const passedMs: number = endedAtMs - startedAtMs;
   const durationMinutes: number = getPassedMinutes(passedMs);
   return { durationMinutes, walkedMeters, safetySpotCount };
 }
 
-export function getArrivalStatTexts(stats: ArrivalStats): ArrivalStatTexts {
+export function getWalkResultTexts(walkResult: WalkResult): WalkResultTexts {
   return {
-    duration: `${stats.durationMinutes}분`,
-    distance: makeDistanceText(stats.walkedMeters),
-    safetySpots: `${stats.safetySpotCount}곳`,
+    duration: `${walkResult.durationMinutes}분`,
+    distance: makeDistanceText(walkResult.walkedMeters),
+    safetySpots: `${walkResult.safetySpotCount}곳`,
   };
 }

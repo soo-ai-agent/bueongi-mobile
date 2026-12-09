@@ -12,7 +12,7 @@ export const mapHeaderStyles = StyleSheet.create({
     marginTop: getSpacing(4),
     paddingLeft: 6,
     paddingRight: getSpacing(4),
-    backgroundColor: colors.bgElevated,
+    backgroundColor: colors.backgroundRaised,
     borderRadius: radius.medium,
     shadowColor: colors.shadow,
     shadowOpacity: 0.5,
@@ -26,7 +26,7 @@ export const mapHeaderStyles = StyleSheet.create({
 });
 
 export const mapSheetStyles = StyleSheet.create({
-  dock: { ...StyleSheet.absoluteFillObject, justifyContent: "flex-end" },
+  bottomBox: { ...StyleSheet.absoluteFillObject, justifyContent: "flex-end" },
   sheet: {
     backgroundColor: colors.sheet,
     borderTopLeftRadius: radius.extraLarge,

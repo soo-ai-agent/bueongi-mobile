@@ -30,16 +30,16 @@ function getVersionPart(parts: number[], index: number): number {
   return 0;
 }
 
-const VERSION_SUFFIX_START: RegExp = /[-+]/;
+const VERSION_TAIL_START: RegExp = /[-+]/;
 
 function getVersionNumbers(version: string): number[] {
   const trimmed: string = version.trim();
-  const withoutSuffix: string = trimmed.split(VERSION_SUFFIX_START)[0];
-  if (withoutSuffix === "") {
+  const withoutTail: string = trimmed.split(VERSION_TAIL_START)[0];
+  if (withoutTail === "") {
     return [];
   }
 
-  const parts: string[] = withoutSuffix.split(".");
+  const parts: string[] = withoutTail.split(".");
   const numbers: number[] = [];
   for (const part of parts) {
     const value: number = Number(part);

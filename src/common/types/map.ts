@@ -4,7 +4,7 @@ import type { LatLng } from "./types";
 export interface MapMarker extends LatLng {
   type: MapMarkerType;
   name: string;
-  purpose: string;
+  usedFor: string;
   cameraCount: number;
   address: string;
   phone: string;

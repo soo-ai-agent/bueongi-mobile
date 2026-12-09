@@ -27,7 +27,7 @@ function pickByPlatform(iosValue: string, androidValue: string): string {
 export const API_BASE_URL: string = pickApiBaseUrl();
 export const WEB_APP_URL: string = process.env.EXPO_PUBLIC_WEB_APP_URL ?? "";
 export const KAKAO_JS_KEY: string = process.env.EXPO_PUBLIC_KAKAO_JS_KEY ?? "";
-export const ADMOB_INTERSTITIAL_ID: string = pickByPlatform(
+export const ADMOB_FULL_AD_ID: string = pickByPlatform(
   process.env.EXPO_PUBLIC_ADMOB_INTERSTITIAL_ID_IOS ?? "",
   process.env.EXPO_PUBLIC_ADMOB_INTERSTITIAL_ID_ANDROID ?? "",
 );

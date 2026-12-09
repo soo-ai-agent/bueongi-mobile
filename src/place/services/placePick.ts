@@ -2,11 +2,11 @@ import type { GivenOrigin, NativeDestination, RouteOrigin } from "../../common/t
 import type { PlaceSearchParams } from "../../common/types/navigationTypes";
 import { PlaceSearchMode } from "../../common/enums/navigation";
 import { OriginSource } from "../../common/enums/route";
-import { setSelectedDestination } from "../api/placeStorage";
+import { setPickedDestination } from "../api/placeStorage";
 
-export interface PlaceSelectionNavigation {
-  goToRouteComparisonWithOrigin: (origin: RouteOrigin) => void;
-  goToRouteComparison: (destination: NativeDestination, origin: GivenOrigin) => void;
+export interface PlacePickNavigation {
+  goToRouteCompareWithOrigin: (origin: RouteOrigin) => void;
+  goToRouteCompare: (destination: NativeDestination, origin: GivenOrigin) => void;
   goToHomeSetup: (place: NativeDestination) => void;
 }
 
@@ -17,20 +17,20 @@ function getPickedOrigin(place: NativeDestination): RouteOrigin {
 export async function pickSearchedPlace(
   place: NativeDestination,
   params: PlaceSearchParams,
-  navigation: PlaceSelectionNavigation,
+  navigation: PlacePickNavigation,
 ): Promise<void> {
   switch (params.mode) {
     case PlaceSearchMode.ORIGIN: {
       const origin: RouteOrigin = getPickedOrigin(place);
-      navigation.goToRouteComparisonWithOrigin(origin);
+      navigation.goToRouteCompareWithOrigin(origin);
       return;
     }
     case PlaceSearchMode.HOME:
       navigation.goToHomeSetup(place);
       return;
     case PlaceSearchMode.DESTINATION:
-      await setSelectedDestination(place);
-      navigation.goToRouteComparison(place, params.origin);
+      await setPickedDestination(place);
+      navigation.goToRouteCompare(place, params.origin);
       return;
     default: {
       const missed: never = params;
@@ -40,8 +40,8 @@ export async function pickSearchedPlace(
 }
 
 export async function saveDestination(
-  place: NativeDestination, onSelected: (place: NativeDestination) => void
+  place: NativeDestination, onPicked: (place: NativeDestination) => void
 ): Promise<void> {
-  await setSelectedDestination(place);
-  onSelected(place);
+  await setPickedDestination(place);
+  onPicked(place);
 }

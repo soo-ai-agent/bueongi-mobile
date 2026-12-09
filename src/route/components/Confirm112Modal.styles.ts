@@ -9,7 +9,7 @@ export const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: radius.full,
-    backgroundColor: colors.dangerTint,
+    backgroundColor: colors.dangerGlass,
     alignItems: "center",
     justifyContent: "center",
   },

@@ -4,7 +4,7 @@ export enum PlaceSearchStatus {
   FOUND = "FOUND",
   NOT_FOUND = "NOT_FOUND",
   FAILED = "FAILED",
-  UNAVAILABLE = "UNAVAILABLE",
+  CANNOT_USE = "CANNOT_USE",
 }
 
 export enum PlaceSearchLabel {
@@ -13,8 +13,8 @@ export enum PlaceSearchLabel {
   HOME_PLACEHOLDER = "집 주소를 검색하세요",
   ORIGIN_PLACEHOLDER = "출발지로 지정할 장소 검색",
   DESTINATION_PLACEHOLDER = "어디로 갈까요?",
-  UNAVAILABLE_TITLE = "지금은 장소 검색을 쓸 수 없어요",
-  UNAVAILABLE_DESCRIPTION = "서버가 장소 검색을 제공하지 못하는 상태예요. 잠시 후에도 계속되면 관리자에게 문의해 주세요.",
+  CANNOT_USE_TITLE = "지금은 장소 검색을 쓸 수 없어요",
+  CANNOT_USE_DESCRIPTION = "서버가 장소 검색을 제공하지 못하는 상태예요. 잠시 후에도 계속되면 관리자에게 문의해 주세요.",
   FAILED_TITLE = "검색 결과를 불러올 수 없어요",
   FAILED_DESCRIPTION = "잠시 후 다시 시도하거나, 다른 검색어로 검색해 보세요.",
   RETRY = "다시 시도",

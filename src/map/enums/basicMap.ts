@@ -1,9 +1,9 @@
 import type { LatLng } from "../../common/types/types";
 import { NO_MARKER_FOCUS } from "./map";
-import type { MapAlternativeRoute, MapOptions } from "../types/map";
+import type { MapOtherRoute, MapOptions } from "../types/map";
 
 const NO_PATH: LatLng[] = [];
-const NO_ALTERNATIVE_ROUTES: MapAlternativeRoute[] = [];
+const NO_OTHER_ROUTES: MapOtherRoute[] = [];
 
 function skipMarkerCardHeight(): void {}
 
@@ -16,7 +16,7 @@ function skipPositionAddress(): void {}
 export const BASIC_MAP: MapOptions = {
   path: NO_PATH,
   isCurrentLocationMoving: false,
-  shouldShowHeadingIndicator: false,
+  shouldShowDirection: false,
   currentLocationBubbleTitle: "",
   currentLocationBubbleText: "",
   deviceDirection: 0,
@@ -24,12 +24,12 @@ export const BASIC_MAP: MapOptions = {
   locationControlsBottomInset: 0,
   markerCardTopInset: 0,
   markerCardBottomInset: 0,
-  isMarkerCardDocked: false,
+  isMarkerCardAtBottom: false,
   fitPathBottomInset: 0,
   onMarkerCardHeightChange: skipMarkerCardHeight,
   onRouteToMarker: skipRouteToMarker,
-  alternativeRoutes: NO_ALTERNATIVE_ROUTES,
-  selectedRouteLabel: "",
+  otherRoutes: NO_OTHER_ROUTES,
+  pickedRouteLabel: "",
   isCenterPickEnabled: false,
   onCenterPick: skipCenterPick,
   isPositionAddressEnabled: false,

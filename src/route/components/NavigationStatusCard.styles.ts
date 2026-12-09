@@ -3,7 +3,7 @@ import { colors, font, fontSize, PRESSED_OPACITY, radius, getSpacing, TOUCH_TARG
 
 export const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.bgElevated,
+    backgroundColor: colors.backgroundRaised,
     borderRadius: radius.large,
     shadowColor: colors.shadow,
     shadowOpacity: 0.5,
@@ -21,7 +21,7 @@ export const styles = StyleSheet.create({
     width: TOUCH_TARGET,
     height: TOUCH_TARGET,
     borderRadius: radius.full,
-    backgroundColor: colors.amberTint,
+    backgroundColor: colors.orangeGlass,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -34,7 +34,7 @@ export const styles = StyleSheet.create({
     ...font.bold,
     fontVariant: ["tabular-nums"],
   },
-  warningCaption: { color: colors.amberLight, fontSize: fontSize.note, ...font.bold },
+  warningCaption: { color: colors.orangeLight, fontSize: fontSize.note, ...font.bold },
   warningHeadline: { color: colors.text, fontSize: fontSize.button, lineHeight: 24, ...font.semibold },
   emergencyButton: {
     width: 52,

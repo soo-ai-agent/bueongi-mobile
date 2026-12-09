@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { RouteSearchWay } from "../enums/routeSearch";
-import type { RouteSearchRequest } from "../types/routeComparison";
+import type { RouteSearchRequest } from "../types/routeCompare";
 
 export interface RouteSearchWayControl {
   searchRequest: RouteSearchRequest;

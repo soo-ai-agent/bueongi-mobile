@@ -50,7 +50,7 @@ beforeEach(() => {
 describe("화면이 쓰는 현재 위치", () => {
   it("위치를 잡은 뒤에 추적이 실패해도 마지막 위치를 버리지 않고 실패 안내 문구를 함께 준다", () => {
     const handler: LocationHandler = watchUserLocation();
-    act(() => handler.onLocation(HERE, { accuracy: 10, speed: 0 }));
+    act(() => handler.onLocation(HERE, { rangeMeters: 10, speed: 0 }));
 
     act(() => handler.onError(new Error("gps off")));
 
@@ -76,7 +76,7 @@ describe("화면이 쓰는 현재 위치", () => {
     const handler: LocationHandler = watchUserLocation();
     act(() => handler.onError(new Error("gps off")));
 
-    act(() => handler.onLocation(HERE, { accuracy: 10, speed: 0 }));
+    act(() => handler.onLocation(HERE, { rangeMeters: 10, speed: 0 }));
 
     expect(latest).toEqual({ status: UserLocationStatus.LOCATED, position: HERE, isMoving: false, failureMessage: "" });
   });

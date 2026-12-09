@@ -17,7 +17,7 @@ interface NavigationGpsParams {
 
 export interface NavigationGps {
   livePosition: LatLng;
-  accuracyMeters: number;
+  gpsRangeMeters: number;
 }
 
 function showLocationError(error: Error): void {
@@ -45,7 +45,7 @@ export function useNavigationGps({ initialPosition, onGpsLocation }: NavigationG
     }
     return initialPosition;
   });
-  const [accuracyMeters, setAccuracyMeters] = useState<number>(0);
+  const [gpsRangeMeters, setGpsRangeMeters] = useState<number>(0);
   const onGpsLocationRef: RefObject<LocationHandler["onLocation"]> =
     useRef<LocationHandler["onLocation"]>(onGpsLocation);
   const hasWarnedGpsRef: RefObject<boolean> = useRef<boolean>(false);
@@ -74,7 +74,7 @@ export function useNavigationGps({ initialPosition, onGpsLocation }: NavigationG
           }
           return current;
         });
-        setAccuracyMeters(info.accuracy);
+        setGpsRangeMeters(info.rangeMeters);
         onGpsLocationRef.current(current, info);
       },
       onError: showOnce,
@@ -83,5 +83,5 @@ export function useNavigationGps({ initialPosition, onGpsLocation }: NavigationG
     return stopWatch;
   }, []);
 
-  return { livePosition, accuracyMeters };
+  return { livePosition, gpsRangeMeters };
 }

@@ -5,7 +5,7 @@ export enum PlaceResultMessages {
 export enum HomeAddressStatus {
   LOADING = "LOADING",
   NONE = "NONE",
-  REGISTERED = "REGISTERED",
+  SAVED = "SAVED",
 }
 
 export enum RecentDateLabel {

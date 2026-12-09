@@ -7,7 +7,7 @@ export function makeMapMarker(marker: RouteMarker): MapMarker {
     lng: marker.lng,
     type: marker.type,
     name: marker.name,
-    purpose: marker.purpose,
+    usedFor: marker.usedFor,
     cameraCount: marker.cameraCount,
     address: marker.address,
     phone: marker.phone,

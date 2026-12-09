@@ -1,4 +1,4 @@
-import { saveShareRoute, ShareExpiredError, ShareRejectedError } from "../api/share";
+import { saveShareRoute, ShareTimeOverError, ShareBlockedError } from "../api/share";
 import type { CreateShareResponse, ShareRoute, ShareTimer } from "../types/share";
 
 export const SHARE_ROUTE_RETRY_MS: number = 5000;
@@ -8,7 +8,7 @@ export interface ShareRouteSending {
 }
 
 function shouldStopRetry(error: unknown): boolean {
-  return error instanceof ShareExpiredError || error instanceof ShareRejectedError;
+  return error instanceof ShareTimeOverError || error instanceof ShareBlockedError;
 }
 
 export function sendShareRoute(share: CreateShareResponse, route: ShareRoute): ShareRouteSending {

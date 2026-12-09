@@ -11,8 +11,8 @@ export const navigationTheme: Theme = {
   colors: {
     ...DarkTheme.colors,
     primary: colors.primary,
-    background: colors.bg,
-    card: colors.bgElevated,
+    background: colors.background,
+    card: colors.backgroundRaised,
     text: colors.text,
     border: colors.border,
   },

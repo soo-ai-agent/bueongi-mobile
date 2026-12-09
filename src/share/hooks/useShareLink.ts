@@ -11,20 +11,20 @@ export interface ShareLink {
   link: ShareLinkState;
   isShareActive: boolean;
   shareUrl: string;
-  startAgainWhenExpired: (dead: CreateShareResponse) => Promise<void>;
-  stopAfterRejection: () => void;
+  startAgainWhenTimeOver: (dead: CreateShareResponse) => Promise<void>;
+  stopAfterBlocked: () => void;
   endShare: () => void;
 }
 
 /**
  * 공유 링크를 발급하고, 만료 재발급과 종료를 처리합니다.
  *
- * @param etaMinutes 처음 예상 소요 시간(분)
+ * @param routeMinutes 처음 예상 소요 시간(분)
  * @returns 링크 상태, 공유 주소와 재발급, 중단, 종료 함수
  */
-export function useShareLink(etaMinutes: number): ShareLink {
+export function useShareLink(routeMinutes: number): ShareLink {
   const [link, setLink] = useState<ShareLinkState>({ status: ShareLinkStatus.PREPARING });
-  const initialEtaMinutesRef: RefObject<number> = useRef<number>(etaMinutes);
+  const firstRouteMinutesRef: RefObject<number> = useRef<number>(routeMinutes);
   const isStoppedRef: RefObject<boolean> = useRef<boolean>(false);
   const linkRef: RefObject<ShareLinkState> = useRef<ShareLinkState>(link);
 
@@ -37,8 +37,8 @@ export function useShareLink(etaMinutes: number): ShareLink {
       case ShareStartStatus.READY:
         setLink({ status: ShareLinkStatus.ACTIVE, share: result.share });
         return;
-      case ShareStartStatus.EXPIRED:
-        setLink({ status: ShareLinkStatus.EXPIRED });
+      case ShareStartStatus.TIME_OVER:
+        setLink({ status: ShareLinkStatus.TIME_OVER });
         return;
       case ShareStartStatus.FAILED:
         setLink({ status: ShareLinkStatus.FAILED });
@@ -57,7 +57,7 @@ export function useShareLink(etaMinutes: number): ShareLink {
     isStoppedRef.current = false;
     const isCancelled = (): boolean => isEffectCancelled || isStoppedRef.current;
     const startAndShowShare = async (): Promise<void> => {
-      const startResult: ShareStartResult = await startShare(initialEtaMinutesRef.current, isCancelled);
+      const startResult: ShareStartResult = await startShare(firstRouteMinutesRef.current, isCancelled);
       if (!isCancelled()) {
         showStartResult(startResult);
       }
@@ -70,17 +70,17 @@ export function useShareLink(etaMinutes: number): ShareLink {
     };
   }, [showStartResult]);
 
-  const startAgainWhenExpired: ShareLink["startAgainWhenExpired"] = useCallback(async (dead: CreateShareResponse) => {
+  const startAgainWhenTimeOver: ShareLink["startAgainWhenTimeOver"] = useCallback(async (dead: CreateShareResponse) => {
     setLink({ status: ShareLinkStatus.PREPARING });
 
     const isCancelled = (): boolean => isStoppedRef.current;
-    const startResult: ShareStartResult = await makeLostShareAgain(dead, initialEtaMinutesRef.current, isCancelled);
+    const startResult: ShareStartResult = await makeLostShareAgain(dead, firstRouteMinutesRef.current, isCancelled);
     if (!isCancelled()) {
       showStartResult(startResult);
     }
   }, [showStartResult]);
 
-  const stopAfterRejection: () => void = useCallback((): void => {
+  const stopAfterBlocked: () => void = useCallback((): void => {
     setLink({ status: ShareLinkStatus.FAILED });
     void clearActiveShare();
   }, []);
@@ -100,8 +100,8 @@ export function useShareLink(etaMinutes: number): ShareLink {
     link,
     isShareActive: isShareActive(link),
     shareUrl: getShareUrl(link),
-    startAgainWhenExpired,
-    stopAfterRejection,
+    startAgainWhenTimeOver,
+    stopAfterBlocked,
     endShare,
   };
 }

@@ -5,18 +5,18 @@ const OWL_CIRCLE_SIZE: number = 232;
 const OWL_SIZE: number = 160;
 
 export const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.bg },
+  container: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background },
   owlCircle: {
     width: OWL_CIRCLE_SIZE,
     height: OWL_CIRCLE_SIZE,
     borderRadius: radius.full,
-    backgroundColor: colors.bgElevated,
+    backgroundColor: colors.backgroundRaised,
     alignItems: "center",
     justifyContent: "center",
   },
   owl: { width: OWL_SIZE, height: OWL_SIZE },
   textBlock: { marginTop: getSpacing(5), alignItems: "center", gap: 6 },
-  title: { color: colors.text, fontSize: fontSize.hero, lineHeight: 40, ...font.extrabold, letterSpacing: -0.6 },
+  title: { color: colors.text, fontSize: fontSize.biggest, lineHeight: 40, ...font.extrabold, letterSpacing: -0.6 },
   description: {
     color: colors.textDim,
     ...font.regular,

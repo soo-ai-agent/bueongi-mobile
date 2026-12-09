@@ -21,7 +21,7 @@ export function getPathLengthMeters(path: LatLng[]): number {
 }
 
 export interface ClosestPointOnPath {
-  segmentIndex: number;
+  lineIndex: number;
   point: LatLng;
   distanceMeters: number;
 }
@@ -41,44 +41,44 @@ function getMetersFromCurrent(current: LatLng, point: LatLng): MetersOffset {
   return { x, y };
 }
 
-function getRatioAlongSegment(segmentStart: MetersOffset, segmentEnd: MetersOffset): number {
-  const segmentX: number = segmentEnd.x - segmentStart.x;
-  const segmentY: number = segmentEnd.y - segmentStart.y;
-  const lengthSquared: number = segmentX * segmentX + segmentY * segmentY;
+function getRatioAlongLine(lineStart: MetersOffset, lineEnd: MetersOffset): number {
+  const lineX: number = lineEnd.x - lineStart.x;
+  const lineY: number = lineEnd.y - lineStart.y;
+  const lengthSquared: number = lineX * lineX + lineY * lineY;
   if (lengthSquared > 0) {
-    const ratio: number = -(segmentStart.x * segmentX + segmentStart.y * segmentY) / lengthSquared;
+    const ratio: number = -(lineStart.x * lineX + lineStart.y * lineY) / lengthSquared;
     const forward: number = Math.max(0, ratio);
     return Math.min(1, forward);
   }
   return 0;
 }
 
-function findClosestPointOnSegment(path: LatLng[], segmentIndex: number, current: LatLng): ClosestPointOnPath {
-  const from: LatLng = path[segmentIndex];
-  const to: LatLng = path[segmentIndex + 1];
-  const segmentStart: MetersOffset = getMetersFromCurrent(current, from);
-  const segmentEnd: MetersOffset = getMetersFromCurrent(current, to);
-  const ratio: number = getRatioAlongSegment(segmentStart, segmentEnd);
-  const closestX: number = segmentStart.x + ratio * (segmentEnd.x - segmentStart.x);
-  const closestY: number = segmentStart.y + ratio * (segmentEnd.y - segmentStart.y);
+function findClosestPointOnLine(path: LatLng[], lineIndex: number, current: LatLng): ClosestPointOnPath {
+  const from: LatLng = path[lineIndex];
+  const to: LatLng = path[lineIndex + 1];
+  const lineStart: MetersOffset = getMetersFromCurrent(current, from);
+  const lineEnd: MetersOffset = getMetersFromCurrent(current, to);
+  const ratio: number = getRatioAlongLine(lineStart, lineEnd);
+  const closestX: number = lineStart.x + ratio * (lineEnd.x - lineStart.x);
+  const closestY: number = lineStart.y + ratio * (lineEnd.y - lineStart.y);
   const point: LatLng = {
     lat: from.lat + ratio * (to.lat - from.lat),
     lng: from.lng + ratio * (to.lng - from.lng),
   };
-  return { segmentIndex, point, distanceMeters: Math.hypot(closestX, closestY) };
+  return { lineIndex, point, distanceMeters: Math.hypot(closestX, closestY) };
 }
 
 export function findClosestPoint(path: LatLng[], current: LatLng, fromIndex: number): ClosestPointOnPath {
   const from: number = Math.max(0, fromIndex);
   const start: number = Math.min(from, path.length - 2);
-  let best: ClosestPointOnPath = { segmentIndex: start, point: path[start], distanceMeters: Infinity };
+  let best: ClosestPointOnPath = { lineIndex: start, point: path[start], distanceMeters: Infinity };
   let checkedMeters: number = 0;
-  for (let segmentIndex: number = start; segmentIndex < path.length - 1; segmentIndex += 1) {
-    const pointOnSegment: ClosestPointOnPath = findClosestPointOnSegment(path, segmentIndex, current);
-    if (pointOnSegment.distanceMeters < best.distanceMeters) {
-      best = pointOnSegment;
+  for (let lineIndex: number = start; lineIndex < path.length - 1; lineIndex += 1) {
+    const pointOnLine: ClosestPointOnPath = findClosestPointOnLine(path, lineIndex, current);
+    if (pointOnLine.distanceMeters < best.distanceMeters) {
+      best = pointOnLine;
     }
-    checkedMeters += getMetersBetween(path[segmentIndex], path[segmentIndex + 1]);
+    checkedMeters += getMetersBetween(path[lineIndex], path[lineIndex + 1]);
     if (checkedMeters > FORWARD_WINDOW_METERS) {
       break;
     }
@@ -88,17 +88,17 @@ export function findClosestPoint(path: LatLng[], current: LatLng, fromIndex: num
 
 export interface RemainingPath {
   points: LatLng[];
-  segmentIndex: number;
+  lineIndex: number;
 }
 
 export function getRemainingPath(path: LatLng[], current: LatLng, fromIndex: number): RemainingPath {
   if (path.length < 2) {
-    return { points: path, segmentIndex: 0 };
+    return { points: path, lineIndex: 0 };
   }
   const closestPoint: ClosestPointOnPath = findClosestPoint(path, current, fromIndex);
-  const rest: LatLng[] = path.slice(closestPoint.segmentIndex + 1);
+  const rest: LatLng[] = path.slice(closestPoint.lineIndex + 1);
   const points: LatLng[] = [closestPoint.point, ...rest];
-  return { points, segmentIndex: closestPoint.segmentIndex };
+  return { points, lineIndex: closestPoint.lineIndex };
 }
 
 export function getWalkedMeters(path: LatLng[], current: LatLng, fromIndex: number): number {

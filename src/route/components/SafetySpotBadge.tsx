@@ -37,7 +37,7 @@ export function SafetySpotBadge({ type, hasData, count }: SafetySpotCount): Reac
   return (
     <View style={styles.badge}>
       <View style={circleStyle}>
-        <Icon name={look.icon} size={SPOT_ICON_SIZE} color={colors.primaryDeep} />
+        <Icon name={look.icon} size={SPOT_ICON_SIZE} color={colors.primaryDark} />
       </View>
       <Text style={countStyle}>
         {countText}

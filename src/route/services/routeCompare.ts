@@ -1,28 +1,28 @@
-import type { RouteOption, DestinationSelection } from "../../common/types/types";
+import type { RouteOption, DestinationPick } from "../../common/types/types";
 import { RouteType } from "../../common/enums/route";
-import type { MapAlternativeRoute } from "../../map/types/map";
-import { RouteSearchUnavailableError } from "../api/routes";
+import type { MapOtherRoute } from "../../map/types/map";
+import { RouteSearchDownError } from "../api/routes";
 import { OriginStatus } from "../enums/origin";
-import { getOriginFrom, getRouteName, RouteSheetStatus, RouteTimeUnit } from "../enums/routeComparison";
+import { getOriginFrom, getRouteName, RouteSheetStatus, RouteTimeUnit } from "../enums/routeCompare";
 import { RouteSearchMessages } from "../enums/routeSearch";
 import { getOriginLabel } from "../lib/origin";
 import { hasValidLatLng } from "../lib/pathGeometry";
 import type { OriginState } from "../types/origin";
-import type { PreviewRoute, RouteCard, RouteSheet, RouteTime } from "../types/routeComparison";
+import type { PreviewRoute, RouteCard, RouteSheet, RouteTime } from "../types/routeCompare";
 import { countSafetySpots, getSafetyNoDataNote } from "./safetySpotCounts";
 
-export function canRequestRouteTo(destination: DestinationSelection): boolean {
-  return destination.isSelected && hasValidLatLng(destination.destination);
+export function canRequestRouteTo(destination: DestinationPick): boolean {
+  return destination.isPicked && hasValidLatLng(destination.destination);
 }
 
-export function getDestinationName(destination: DestinationSelection): string {
-  if (destination.isSelected) {
+export function getDestinationName(destination: DestinationPick): string {
+  if (destination.isPicked) {
     return destination.destination.name;
   }
   return "";
 }
 
-export function getComparisonOriginText(originState: OriginState): string {
+export function getCompareOriginText(originState: OriginState): string {
   const originLabel: string = getOriginLabel(originState);
   if (originState.status === OriginStatus.READY) {
     return getOriginFrom(originLabel);
@@ -48,8 +48,8 @@ export function getRoutesError(
   canRequestRoute: boolean,
   isEmptyResult: boolean,
 ): string {
-  if (isError && error instanceof RouteSearchUnavailableError) {
-    return RouteSearchMessages.UNAVAILABLE;
+  if (isError && error instanceof RouteSearchDownError) {
+    return RouteSearchMessages.CANNOT_USE;
   }
   if (isError) {
     return RouteSearchMessages.LOAD_FAILED;
@@ -75,7 +75,7 @@ function getSearchedRouteSheet(
   if (routeOptions.length === 0) {
     return { status: RouteSheetStatus.FAILED, message: routesError, canRetry };
   }
-  const noDataNote: string = getSafetyNoDataNote(routeOptions[0].scoreDetail.unscoredItems);
+  const noDataNote: string = getSafetyNoDataNote(routeOptions[0].scoreDetail.noScoreItems);
   return { status: RouteSheetStatus.ROUTES, noDataNote };
 }
 
@@ -121,7 +121,7 @@ function getRouteCard(option: RouteOption, previewRoute: PreviewRoute): RouteCar
     time: getRouteTime(option.time),
     isActive: isPreviewRoute(option, previewRoute),
     isRecommended: option.type === RouteType.SAFE,
-    safetySpots: countSafetySpots(option.markers, option.scoreDetail.unscoredItems),
+    safetySpots: countSafetySpots(option.markers, option.scoreDetail.noScoreItems),
   };
 }
 
@@ -134,18 +134,18 @@ export function getRouteCards(routeOptions: RouteOption[], previewRoute: Preview
   return cards;
 }
 
-export function getAlternativeRoutes(routeOptions: RouteOption[], previewRoute: PreviewRoute): MapAlternativeRoute[] {
-  const alternatives: MapAlternativeRoute[] = [];
+export function getOtherRoutes(routeOptions: RouteOption[], previewRoute: PreviewRoute): MapOtherRoute[] {
+  const others: MapOtherRoute[] = [];
   for (const option of routeOptions) {
-    const isSelected: boolean = isPreviewRoute(option, previewRoute);
-    if (!isSelected) {
-      alternatives.push({ id: option.id, path: option.path, label: option.time });
+    const isPicked: boolean = isPreviewRoute(option, previewRoute);
+    if (!isPicked) {
+      others.push({ id: option.id, path: option.path, label: option.time });
     }
   }
-  return alternatives;
+  return others;
 }
 
-export function getSelectedRouteLabel(previewRoute: PreviewRoute): string {
+export function getPickedRouteLabel(previewRoute: PreviewRoute): string {
   if (previewRoute.hasRoute) {
     return previewRoute.route.time;
   }

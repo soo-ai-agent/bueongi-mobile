@@ -9,7 +9,7 @@ import type { CreateShareResponse, ShareLinkState, ShareRemaining, ShareTimer } 
 
 const SENDING_DELAYED_CLEAR_MS: number = SHARE_LOCATION_INTERVAL_MS * 2;
 
-type ShareExpiredHandler = (dead: CreateShareResponse) => void;
+type ShareTimeOverHandler = (dead: CreateShareResponse) => void;
 
 /**
  * 공유가 활성인 동안 위치를 주기적으로 보냅니다.
@@ -17,29 +17,29 @@ type ShareExpiredHandler = (dead: CreateShareResponse) => void;
  * @param link 공유 링크 상태
  * @param livePosition 실시간 위치
  * @param remaining 남은 거리와 시간
- * @param onExpired 공유가 만료됐을 때 부를 함수
- * @param onRejected 서버가 거절했을 때 부를 함수
+ * @param onTimeOver 공유가 만료됐을 때 부를 함수
+ * @param onBlocked 서버가 거절했을 때 부를 함수
  * @returns 화면에 보일 공유 상태
  */
 export function useShareSending(
   link: ShareLinkState,
   livePosition: LatLng,
   remaining: ShareRemaining,
-  onExpired: ShareExpiredHandler,
-  onRejected: () => void,
+  onTimeOver: ShareTimeOverHandler,
+  onBlocked: () => void,
 ): ShareStatus {
   const [isSendingDelayed, setIsSendingDelayed] = useState<boolean>(false);
   const livePositionRef: RefObject<LatLng> = useRef<LatLng>(livePosition);
   const remainingRef: RefObject<ShareRemaining> = useRef<ShareRemaining>(remaining);
-  const onExpiredRef: RefObject<ShareExpiredHandler> = useRef<ShareExpiredHandler>(onExpired);
-  const onRejectedRef: RefObject<() => void> = useRef<() => void>(onRejected);
+  const onTimeOverRef: RefObject<ShareTimeOverHandler> = useRef<ShareTimeOverHandler>(onTimeOver);
+  const onBlockedRef: RefObject<() => void> = useRef<() => void>(onBlocked);
 
   useEffect(() => {
     livePositionRef.current = livePosition;
     remainingRef.current = remaining;
-    onExpiredRef.current = onExpired;
-    onRejectedRef.current = onRejected;
-  }, [livePosition, remaining, onExpired, onRejected]);
+    onTimeOverRef.current = onTimeOver;
+    onBlockedRef.current = onBlocked;
+  }, [livePosition, remaining, onTimeOver, onBlocked]);
 
   useEffect(() => {
     if (link.status !== ShareLinkStatus.ACTIVE) {
@@ -61,13 +61,13 @@ export function useShareSending(
       getLocation: () => livePositionRef.current,
       getRemaining: () => remainingRef.current,
       ownerSecret: activeShare.ownerSecret,
-      onExpired: () => {
+      onTimeOver: () => {
         stopDelayedClear();
-        onExpiredRef.current(activeShare);
+        onTimeOverRef.current(activeShare);
       },
-      onRejected: () => {
+      onBlocked: () => {
         stopDelayedClear();
-        onRejectedRef.current();
+        onBlockedRef.current();
       },
       onError: () => {
         setIsSendingDelayed(true);

@@ -2,7 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { LocationObject } from "expo-location";
 import type { TaskManagerError, TaskManagerTaskExecutor } from "expo-task-manager";
 import { addBackgroundTask } from "../../../src/share/api/backgroundShareLocation";
-import { ShareExpiredError, ShareRejectedError } from "../../../src/share/api/share";
+import { ShareTimeOverError, ShareBlockedError } from "../../../src/share/api/share";
 import { loadActiveShare, saveActiveShare } from "../../../src/share/api/shareStorage";
 import { ActiveShareStatus } from "../../../src/share/enums/share";
 import type { ActiveShareLoad, CreateShareResponse } from "../../../src/share/types/share";
@@ -58,7 +58,7 @@ const HERE: LocationObject = {
 function shareExpiringIn(offsetMs: number): CreateShareResponse {
   return {
     token: "t1", ownerSecret: "s1", shareUrl: "https://x/share/t1",
-    expiresAt: new Date(Date.now() + offsetMs).toISOString()
+    endsAt: new Date(Date.now() + offsetMs).toISOString()
   };
 }
 
@@ -128,9 +128,9 @@ describe("백그라운드 위치 작업", () => {
 
   it("서버가 404 여도 만료 시각이 남았으면 공유를 지우지 않는다 — 화면이 돌아오면 새 링크로 이어 간다", async () => {
     await saveActiveShare(shareExpiringIn(HOUR_MS));
-    mockSendFailures = [new ShareExpiredError()];
+    mockSendFailures = [new ShareTimeOverError()];
 
-    await expect(osDeliversLocation()).rejects.toBeInstanceOf(ShareExpiredError);
+    await expect(osDeliversLocation()).rejects.toBeInstanceOf(ShareTimeOverError);
 
     expect(mockIsTracking).toBe(true);
     expect(await storedShareStatus()).toBe(ActiveShareStatus.ACTIVE);
@@ -138,9 +138,9 @@ describe("백그라운드 위치 작업", () => {
 
   it("서버가 거절하면(권한 없음) 공유를 지우고 멈춘다", async () => {
     await saveActiveShare(shareExpiringIn(HOUR_MS));
-    mockSendFailures = [new ShareRejectedError()];
+    mockSendFailures = [new ShareBlockedError()];
 
-    await expect(osDeliversLocation()).rejects.toBeInstanceOf(ShareRejectedError);
+    await expect(osDeliversLocation()).rejects.toBeInstanceOf(ShareBlockedError);
 
     expect(mockIsTracking).toBe(false);
     expect(await storedShareStatus()).toBe(ActiveShareStatus.NONE);

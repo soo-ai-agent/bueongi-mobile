@@ -10,19 +10,19 @@ import { KakaoMapView } from "../../map/components/KakaoMapView";
 import { BASIC_MAP } from "../../map/enums/basicMap";
 import { MapBackButton } from "../components/MapBackButton";
 import { MissingDestination } from "../components/MissingDestination";
-import { RouteComparisonSheet } from "../components/RouteComparisonSheet";
+import { RouteCompareSheet } from "../components/RouteCompareSheet";
 import { mapHeaderStyles, mapSheetStyles } from "../components/MapChrome.styles";
-import { MARKER_CARD_GAP, MAP_HEADER_BOTTOM, styles } from "./RouteComparisonScreen.styles";
+import { MARKER_CARD_GAP, MAP_HEADER_BOTTOM, styles } from "./RouteCompareScreen.styles";
 import { useSheetInset } from "../../common/hooks/useSheetInset";
 import type { SheetInset } from "../../common/hooks/useSheetInset";
 import { useUserLocation } from "../../common/hooks/useUserLocation";
-import { useSelectedDestination } from "../../place/hooks/useSelectedDestination";
-import { getDestinationSelection } from "../../common/lib/destinationSelection";
-import type { SelectedDestination } from "../../place/hooks/useSelectedDestination";
+import { usePickedDestination } from "../../place/hooks/usePickedDestination";
+import { getDestinationPick } from "../../common/lib/destinationPick";
+import type { PickedDestination } from "../../place/hooks/usePickedDestination";
 import { useOriginRequest } from "../hooks/useOriginRequest";
 import type { OriginRequest } from "../hooks/useOriginRequest";
-import { useComparisonNavigation } from "../hooks/useComparisonNavigation";
-import type { RouteComparisonNavigation } from "../hooks/useComparisonNavigation";
+import { useCompareNavigation } from "../hooks/useCompareNavigation";
+import type { RouteCompareNavigation } from "../hooks/useCompareNavigation";
 import { useRouteSearchWay } from "../hooks/useRouteSearchWay";
 import type { RouteSearchWayControl } from "../hooks/useRouteSearchWay";
 import { useRoutePreview } from "../hooks/useRoutePreview";
@@ -30,25 +30,25 @@ import type { RoutePreview } from "../hooks/useRoutePreview";
 import { useSafeRoutes } from "../hooks/useSafeRoutes";
 import type { SafeRoutes } from "../hooks/useSafeRoutes";
 import {
-  getAlternativeRoutes, canRequestRouteTo, getComparisonOriginText, getDestinationName, getRouteCards, getRouteSheet,
-  getSelectedRouteLabel
-} from "../services/routeComparison";
-import type { MapAlternativeRoute } from "../../map/types/map";
+  getOtherRoutes, canRequestRouteTo, getCompareOriginText, getDestinationName, getRouteCards, getRouteSheet,
+  getPickedRouteLabel
+} from "../services/routeCompare";
+import type { MapOtherRoute } from "../../map/types/map";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
-import type { UserLocation, DestinationSelection } from "../../common/types/types";
-import { ROUTE_COMPARISON_MAP_LEVEL, RouteComparisonLabel } from "../enums/routeComparison";
+import type { UserLocation, DestinationPick } from "../../common/types/types";
+import { ROUTE_COMPARE_MAP_LEVEL, RouteCompareLabel } from "../enums/routeCompare";
 
-type Props = NativeStackScreenProps<RootStackParamList, "RouteComparison">;
+type Props = NativeStackScreenProps<RootStackParamList, "RouteCompare">;
 
-export function RouteComparisonScreen({ navigation, route }: Props): ReactElement {
+export function RouteCompareScreen({ navigation, route }: Props): ReactElement {
   const insets: EdgeInsets = useSafeAreaInsets();
   const { sheetHeight, saveSheetHeight }: SheetInset = useSheetInset();
   const userLocation: UserLocation = useUserLocation();
-  const paramDestination: DestinationSelection = useMemo<DestinationSelection>(
-    (): DestinationSelection => getDestinationSelection(route.params.destination),
+  const paramDestination: DestinationPick = useMemo<DestinationPick>(
+    (): DestinationPick => getDestinationPick(route.params.destination),
     [route.params.destination],
   );
-  const { destination, saveRecent, clearSelected }: SelectedDestination = useSelectedDestination(paramDestination);
+  const { destination, saveRecent, clearPicked }: PickedDestination = usePickedDestination(paramDestination);
   const { originState, loadOrigin }: OriginRequest = useOriginRequest(route.params.origin);
   const { searchRequest, findByMainRoad }: RouteSearchWayControl = useRouteSearchWay();
   const canRequestRoute: boolean = canRequestRouteTo(destination);
@@ -64,20 +64,20 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
     originState,
     userLocation,
   );
-  const alternativeRoutes: MapAlternativeRoute[] = useMemo<MapAlternativeRoute[]>(
-    (): MapAlternativeRoute[] => getAlternativeRoutes(routeOptions, previewRoute),
+  const otherRoutes: MapOtherRoute[] = useMemo<MapOtherRoute[]>(
+    (): MapOtherRoute[] => getOtherRoutes(routeOptions, previewRoute),
     [routeOptions, previewRoute],
   );
-  const comparisonNavigation: RouteComparisonNavigation =
-    useComparisonNavigation({ originState, destination, saveRecent, clearSelected });
+  const compareNavigation: RouteCompareNavigation =
+    useCompareNavigation({ originState, destination, saveRecent, clearPicked });
 
-  if (!destination.isSelected) {
+  if (!destination.isPicked) {
     return (
       <MissingDestination
         action={
           <Button {...BASIC_BUTTON}
-            label={RouteComparisonLabel.SEARCH_DESTINATION}
-            onPress={(): void => void comparisonNavigation.openDestinationSearch()}
+            label={RouteCompareLabel.SEARCH_DESTINATION}
+            onPress={(): void => void compareNavigation.openDestinationSearch()}
           />
         }
       />
@@ -89,14 +89,14 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
       <KakaoMapView
         {...BASIC_MAP}
         center={mapCenter}
-        level={ROUTE_COMPARISON_MAP_LEVEL}
+        level={ROUTE_COMPARE_MAP_LEVEL}
         markers={mapMarkers}
         path={previewPath}
-        alternativeRoutes={alternativeRoutes}
-        selectedRouteLabel={getSelectedRouteLabel(previewRoute)}
+        otherRoutes={otherRoutes}
+        pickedRouteLabel={getPickedRouteLabel(previewRoute)}
         markerCardTopInset={insets.top + MAP_HEADER_BOTTOM}
         markerCardBottomInset={sheetHeight + MARKER_CARD_GAP}
-        onRouteToMarker={comparisonNavigation.findRouteToPlace}
+        onRouteToMarker={compareNavigation.findRouteToPlace}
         fitPathBottomInset={sheetHeight}
         style={styles.map}
       />
@@ -104,25 +104,25 @@ export function RouteComparisonScreen({ navigation, route }: Props): ReactElemen
         <View style={mapHeaderStyles.card}>
           <MapBackButton onPress={navigation.goBack} />
           <View style={mapHeaderStyles.body}>
-            <Text style={mapHeaderStyles.caption} numberOfLines={1}>{getComparisonOriginText(originState)}</Text>
+            <Text style={mapHeaderStyles.caption} numberOfLines={1}>{getCompareOriginText(originState)}</Text>
             <Text style={mapHeaderStyles.title} numberOfLines={1}>{getDestinationName(destination)}</Text>
           </View>
         </View>
       </SafeAreaView>
-      <View pointerEvents="box-none" style={mapSheetStyles.dock}>
+      <View pointerEvents="box-none" style={mapSheetStyles.bottomBox}>
         <SafeAreaView style={[mapSheetStyles.sheet, styles.sheet]} edges={["bottom"]} onLayout={saveSheetHeight}>
           <View style={mapSheetStyles.handle} />
           <ScrollView contentContainerStyle={mapSheetStyles.content} showsVerticalScrollIndicator={false}>
-            <RouteComparisonSheet
+            <RouteCompareSheet
               sheet={getRouteSheet(originState, isRoutesLoading, routeOptions, routesError, canRetry)}
               routeCards={getRouteCards(routeOptions, previewRoute)}
               previewRoute={previewRoute}
               loadOrigin={loadOrigin}
-              pickOrigin={comparisonNavigation.pickOrigin}
-              openDestinationChange={comparisonNavigation.openDestinationChange}
+              pickOrigin={compareNavigation.pickOrigin}
+              openDestinationChange={compareNavigation.openDestinationChange}
               findByMainRoad={findByMainRoad}
               pickPreviewType={pickPreviewType}
-              startRoute={comparisonNavigation.startRoute}
+              startRoute={compareNavigation.startRoute}
             />
           </ScrollView>
         </SafeAreaView>

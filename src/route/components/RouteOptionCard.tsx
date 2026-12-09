@@ -1,8 +1,8 @@
 import type { ReactElement } from "react";
 import { Pressable, Text, View, type AccessibilityState, type ViewStyle } from "react-native";
-import { RouteComparisonLabel, getRouteCardLabel } from "../enums/routeComparison";
+import { RouteCompareLabel, getRouteCardLabel } from "../enums/routeCompare";
 import { getSpotCountLabel, getSpotNoDataLabel } from "../enums/safetySpot";
-import type { RouteCard } from "../types/routeComparison";
+import type { RouteCard } from "../types/routeCompare";
 import type { SafetySpotCount } from "../types/safetySpot";
 import { SafetySpotBadge } from "./SafetySpotBadge";
 import { styles } from "./RouteOptionCard.styles";
@@ -11,12 +11,12 @@ interface Props extends RouteCard {
   onPreview: () => void;
 }
 
-const UNSELECTED_STATE: AccessibilityState = { selected: false };
-const SELECTED_STATE: AccessibilityState = { selected: true };
+const NOT_PICKED_STATE: AccessibilityState = { selected: false };
+const PICKED_STATE: AccessibilityState = { selected: true };
 
 const RECOMMENDED_BADGE: ReactElement = (
   <View style={styles.recommended}>
-    <Text style={styles.recommendedText}>{RouteComparisonLabel.RECOMMENDED}</Text>
+    <Text style={styles.recommendedText}>{RouteCompareLabel.RECOMMENDED}</Text>
   </View>
 );
 
@@ -27,11 +27,11 @@ function getSpotText(spot: SafetySpotCount): string {
   return getSpotNoDataLabel(spot.label);
 }
 
-function getSelectedState(isActive: boolean): AccessibilityState {
+function getPickedState(isActive: boolean): AccessibilityState {
   if (isActive) {
-    return SELECTED_STATE;
+    return PICKED_STATE;
   }
-  return UNSELECTED_STATE;
+  return NOT_PICKED_STATE;
 }
 
 function getCardStyle(isActive: boolean): ViewStyle {
@@ -44,7 +44,7 @@ function getCardStyle(isActive: boolean): ViewStyle {
 export function RouteOptionCard({
   option, name, time, isActive, isRecommended, safetySpots, onPreview
 }: Props): ReactElement {
-  const selectedState: AccessibilityState = getSelectedState(isActive);
+  const pickedState: AccessibilityState = getPickedState(isActive);
   const cardStyle: ViewStyle = getCardStyle(isActive);
 
   const spotBadges: ReactElement[] = [];
@@ -59,14 +59,14 @@ export function RouteOptionCard({
     <Pressable
       onPress={onPreview}
       accessibilityRole="radio"
-      accessibilityState={selectedState}
-      accessibilityLabel={getRouteCardLabel(name, option.time, option.dist, spotTexts)}
+      accessibilityState={pickedState}
+      accessibilityLabel={getRouteCardLabel(name, option.time, option.distance, spotTexts)}
       style={cardStyle}
     >
       <View style={styles.header}>
         <Text style={styles.name} numberOfLines={1}>{name}</Text>
         {isRecommended ? RECOMMENDED_BADGE : <></>}
-        <Text style={styles.dist}>{option.dist}</Text>
+        <Text style={styles.distance}>{option.distance}</Text>
         <Text style={styles.time}>
           {time.value}
           <Text style={styles.timeUnit}>{time.unit}</Text>

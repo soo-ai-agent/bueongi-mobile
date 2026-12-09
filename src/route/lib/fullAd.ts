@@ -2,9 +2,9 @@ import type { InterstitialAd, RequestOptions } from "react-native-google-mobile-
 import { getAdRequestOptions } from "../../common/lib/ads/adRequest";
 import { getAdMob, type AdMobLoad, type AdMobModule } from "../../common/lib/ads/admob";
 import { pickAdUnitId } from "../../common/lib/ads/adUnit";
-import { ADMOB_INTERSTITIAL_ID } from "../../common/lib/config";
+import { ADMOB_FULL_AD_ID } from "../../common/lib/config";
 
-type CreatedAd = { isCreated: true; interstitial: InterstitialAd } | { isCreated: false };
+type CreatedAd = { isCreated: true; fullAd: InterstitialAd } | { isCreated: false };
 
 const NOT_CREATED: CreatedAd = { isCreated: false };
 
@@ -45,7 +45,7 @@ function getOrMakeAd(): CreatedAd {
     return NOT_CREATED;
   }
   const admob: AdMobModule = admobLoad.admob;
-  const adUnitId: string = pickAdUnitId(ADMOB_INTERSTITIAL_ID, admob.TestIds.INTERSTITIAL);
+  const adUnitId: string = pickAdUnitId(ADMOB_FULL_AD_ID, admob.TestIds.INTERSTITIAL);
   if (adUnitId === "") {
     return NOT_CREATED;
   }
@@ -53,26 +53,26 @@ function getOrMakeAd(): CreatedAd {
   const options: RequestOptions = getAdRequestOptions();
   const created: InterstitialAd = admob.InterstitialAd.createForAdRequest(adUnitId, options);
   watchAdEvents(created, admob);
-  ad = { isCreated: true, interstitial: created };
+  ad = { isCreated: true, fullAd: created };
   return ad;
 }
 
-export function loadInterstitial(): void {
+export function loadFullAd(): void {
   try {
     const instance: CreatedAd = getOrMakeAd();
     if (instance.isCreated && !isLoaded) {
-      instance.interstitial.load();
+      instance.fullAd.load();
     }
   } catch {
     return;
   }
 }
 
-export function showInterstitial(): void {
+export function showFullAd(): void {
   try {
     if (isLoaded && ad.isCreated && !isShowing) {
       isShowing = true;
-      void ad.interstitial.show().catch(endShowing);
+      void ad.fullAd.show().catch(endShowing);
     }
   } catch {
     endShowing();

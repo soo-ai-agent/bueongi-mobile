@@ -10,13 +10,13 @@ import { colors } from "../../common/lib/theme";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { useUserLocation } from "../../common/hooks/useUserLocation";
 import type {
-  GivenOrigin, DestinationSelection, NativeDestination, RouteOrigin, UserLocation,
+  GivenOrigin, DestinationPick, NativeDestination, RouteOrigin, UserLocation,
 } from "../../common/types/types";
 import { PlaceResults } from "../components/PlaceResults";
 import { PlaceSearchLabel } from "../enums/placeSearch";
 import { usePlaceKeyword, type PlaceKeyword } from "../hooks/usePlaceKeyword";
 import { usePlaceSearch, type PlaceSearch } from "../hooks/usePlaceSearch";
-import { usePlaceSelection } from "../hooks/usePlaceSelection";
+import { usePlacePick } from "../hooks/usePlacePick";
 import { getPlaceSearchModeView } from "../services/placeSearch";
 import type { PlaceSearchModeView } from "../types/place";
 import { BACK_ICON_SIZE, CLEAR_ICON_SIZE, styles } from "./PlaceSearchScreen.styles";
@@ -37,13 +37,13 @@ export function PlaceSearchScreen({ navigation, route }: Props): ReactElement {
     usePlaceKeyword(initialKeyword);
   const { results, searchStatus, tryAgain, findNow }: PlaceSearch = usePlaceSearch(trimmedKeyword);
   const userLocation: UserLocation = useUserLocation();
-  const pickPlace: (place: NativeDestination) => Promise<void> = usePlaceSelection(route.params, {
-    goToRouteComparisonWithOrigin: (origin: RouteOrigin) =>
-      navigation.navigate("RouteComparison", { origin }, { merge: true, pop: true }),
-    goToRouteComparison: (destination: NativeDestination, origin: GivenOrigin) =>
-      navigation.navigate("RouteComparison", { destination, origin }),
+  const pickPlace: (place: NativeDestination) => Promise<void> = usePlacePick(route.params, {
+    goToRouteCompareWithOrigin: (origin: RouteOrigin) =>
+      navigation.navigate("RouteCompare", { origin }, { merge: true, pop: true }),
+    goToRouteCompare: (destination: NativeDestination, origin: GivenOrigin) =>
+      navigation.navigate("RouteCompare", { destination, origin }),
     goToHomeSetup: (destination: NativeDestination) => {
-      const place: DestinationSelection = { isSelected: true, destination };
+      const place: DestinationPick = { isPicked: true, destination };
       navigation.navigate("HomeSetup", { place }, { merge: true, pop: true });
     },
   });

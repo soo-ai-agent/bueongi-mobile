@@ -2,7 +2,7 @@ import type { LatLng, NavigationStep, RouteMarker, RouteOption } from "../../com
 import type { RouteType } from "../../common/enums/route";
 import { getMetersBetween } from "../../common/utils/geo";
 import {
-  NavigationLabel, getAwayFromDestination, getEtaText, getFarArrivalTitle, getNearDistance, getRemainingInfo
+  NavigationLabel, getAwayFromDestination, getArrivalText, getFarArrivalTitle, getNearDistance, getRemainingInfo
 } from "../enums/navigation";
 import { getPathLengthMeters } from "../lib/pathGeometry";
 import type { RemainingDisplay } from "../types/navigation";
@@ -35,7 +35,7 @@ function getMatchNumber(match: string[], groupIndex: number): number {
   return parseInt(match[groupIndex], 10);
 }
 
-export function readEtaMinutes(time: string, defaultMinutes: number): number {
+export function readRouteMinutes(time: string, defaultMinutes: number): number {
   const hoursMatch: string[] = time.match(/(\d+)\s*시간/) ?? [];
   const timeWithoutHours: string = time.replace(/\d+\s*시간/, "");
   const minutesMatch: string[] = timeWithoutHours.match(/\d+/) ?? [];
@@ -48,12 +48,12 @@ export function readEtaMinutes(time: string, defaultMinutes: number): number {
   return hours * MINUTES_PER_HOUR + minutes;
 }
 
-export function getRouteEtaMinutes(route: RouteOption): number {
+export function getRouteMinutes(route: RouteOption): number {
   const pathMeters: number = getPathLengthMeters(route.path);
   const walkingMinutes: number = getMinutesFromSeconds(pathMeters * DEFAULT_PACE_SECONDS_PER_METER);
   const stepsTotal: RouteRemaining = sumSteps(route.steps);
-  const etaMinutes: number = readEtaMinutes(route.time, walkingMinutes);
-  return getRemainingMinutes(stepsTotal.timeSeconds, etaMinutes);
+  const routeMinutes: number = readRouteMinutes(route.time, walkingMinutes);
+  return getRemainingMinutes(stepsTotal.timeSeconds, routeMinutes);
 }
 
 export type RerouteRoute = { hasRoute: true; route: RouteOption } | { hasRoute: false };
@@ -163,7 +163,7 @@ export function findStepIndex(stepIndexesOnPath: number[], pathProgressIndex: nu
 
 function getHeadline(minutesLeft: number): string {
   if (minutesLeft > 0) {
-    return getEtaText(minutesLeft);
+    return getArrivalText(minutesLeft);
   }
   return NavigationLabel.ALMOST_THERE;
 }
@@ -186,8 +186,8 @@ export function isNearDestination(livePosition: LatLng, destination: LatLng): bo
   return getMetersBetween(livePosition, destination) <= ARRIVAL_METERS;
 }
 
-export function isOffRoute(distanceFromRouteMeters: number, accuracyMeters: number): boolean {
-  const allowedMeters: number = Math.max(OFF_ROUTE_METERS, accuracyMeters);
+export function isOffRoute(distanceFromRouteMeters: number, gpsRangeMeters: number): boolean {
+  const allowedMeters: number = Math.max(OFF_ROUTE_METERS, gpsRangeMeters);
   return distanceFromRouteMeters > allowedMeters;
 }
 

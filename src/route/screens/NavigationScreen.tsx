@@ -13,14 +13,14 @@ import type { SheetInset } from "../../common/hooks/useSheetInset";
 import { useDeviceDirection } from "../../common/hooks/useDeviceDirection";
 import { ConfirmSheet } from "../../common/components/ConfirmSheet";
 import { Icon } from "../../common/components/Icon";
-import { OwlSprite } from "../../common/components/OwlSprite";
+import { FlyingOwl } from "../../common/components/FlyingOwl";
 import { ButtonKind } from "../../common/enums/button";
 import { IconName } from "../../common/enums/icon";
 import { OriginSource } from "../../common/enums/route";
 import { getStyleWhen } from "../../common/lib/styleWhen";
 import { colors, getSpacing } from "../../common/lib/theme";
 import type { LocationInfo } from "../../common/types/location";
-import type { ArrivalStats, RootStackParamList, SelectedRouteParams } from "../../common/types/navigationTypes";
+import type { WalkResult, RootStackParamList, PickedRouteParams } from "../../common/types/navigationTypes";
 import type { LatLng } from "../../common/types/types";
 import { ShareSheet } from "../../share/components/ShareSheet";
 import { useBackgroundShareNotice } from "../../share/hooks/useBackgroundShareNotice";
@@ -69,7 +69,7 @@ import { useArrive } from "../hooks/useArrive";
 import { useNearDestination } from "../hooks/useNearDestination";
 import type { NearDestination } from "../hooks/useNearDestination";
 import { useNavigationBanners } from "../hooks/useNavigationBanners";
-import { getArrivalStats } from "../services/arrivalStats";
+import { getWalkResult } from "../services/walkResult";
 import { isGpsWeak, getPassedMinutes, getNavigationMode } from "../services/navigationMode";
 import { getSafetySpotChips } from "../services/safetySpotChips";
 import { sendShareLink, getShareNotice, getShareRemaining } from "../services/shareLink";
@@ -87,7 +87,7 @@ const MARKER_CARD_GAP: number = 10;
 
 const BANNER_STYLES: Record<BannerTone, { iconWrap: ViewStyle; iconColor: string }> = {
   [BannerTone.DANGER]: { iconWrap: styles.dangerIcon, iconColor: colors.dangerText },
-  [BannerTone.WARNING]: { iconWrap: styles.warningIcon, iconColor: colors.amberLight },
+  [BannerTone.WARNING]: { iconWrap: styles.warningIcon, iconColor: colors.orangeLight },
 };
 
 const EXIT_ICON: ReactElement = <Icon name={IconName.CLOSE} size={BANNER_ICON_SIZE} color={colors.text} />;
@@ -101,7 +101,7 @@ function getOnArrive(isNear: boolean, arrive: () => void, openFarArrivalConfirm:
 }
 
 export function NavigationScreen({ navigation, route }: Props): ReactElement {
-  const { route: initialRoute, origin, destination }: SelectedRouteParams = route.params;
+  const { route: initialRoute, origin, destination }: PickedRouteParams = route.params;
   const insets: EdgeInsets = useSafeAreaInsets();
   const { sheetHeight, saveSheetHeight }: SheetInset = useSheetInset();
   const { sheetHeight: statusHeight, saveSheetHeight: measureStatus }: SheetInset = useSheetInset();
@@ -111,7 +111,7 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
   const { address, saveAddress }: PositionAddress = usePositionAddress();
 
   const {
-    routeOption, routeOrigin, pathProgressIndex, walkedBeforeMeters, hasRerouteFailed, initialEtaMinutes,
+    routeOption, routeOrigin, pathProgressIndex, walkedBeforeMeters, hasRerouteFailed, firstRouteMinutes,
     countdownMinutes, startedAtMs, isRerouting, moveToNewRoute, startReroute, stopReroute, failReroute,
     clearRerouteFailure, moveProgress
   }: NavigationRoute = useNavigationRoute(initialRoute, origin);
@@ -125,7 +125,7 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
     onBackOnRoute: clearRerouteFailure,
   });
   const { isNear, countLocation }: NearDestination = useNearDestination(destination);
-  const { livePosition, accuracyMeters }: NavigationGps = useNavigationGps({
+  const { livePosition, gpsRangeMeters }: NavigationGps = useNavigationGps({
     initialPosition: origin,
     onGpsLocation: (current: LatLng, info: LocationInfo) => {
       rerouteIfOffRoute(current, info, pathProgressIndex);
@@ -145,15 +145,15 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
     walkedBeforeMeters,
     countdownMinutes,
   });
-  const chips: SafetySpotChipsData = getSafetySpotChips(safetySpotMarkers, routeOption.scoreDetail.unscoredItems);
+  const chips: SafetySpotChipsData = getSafetySpotChips(safetySpotMarkers, routeOption.scoreDetail.noScoreItems);
 
   const {
-    link, isShareActive, shareUrl, startAgainWhenExpired, stopAfterRejection, endShare
-  }: ShareLink = useShareLink(initialEtaMinutes);
+    link, isShareActive, shareUrl, startAgainWhenTimeOver, stopAfterBlocked, endShare
+  }: ShareLink = useShareLink(firstRouteMinutes);
   const shareRemaining: ShareRemaining = getShareRemaining(remaining);
   const shareStatus: ShareStatus = useShareSending(
     link, livePosition, shareRemaining,
-    (dead: CreateShareResponse) => void startAgainWhenExpired(dead), stopAfterRejection,
+    (dead: CreateShareResponse) => void startAgainWhenTimeOver(dead), stopAfterBlocked,
   );
   const isGuardianWatching: boolean = useGuardianWatching(link);
   const {
@@ -179,8 +179,8 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
   const nearQuestionClosed: ConfirmOpen = useConfirmOpen();
   const showArrived = (): void => {
     const now: number = Date.now();
-    const stats: ArrivalStats = getArrivalStats(startedAtMs, now, walkedMeters, passedSafetySpotCount);
-    navigation.replace("Arrived", stats);
+    const walkResult: WalkResult = getWalkResult(startedAtMs, now, walkedMeters, passedSafetySpotCount);
+    navigation.replace("Arrived", walkResult);
   };
   const arrive: () => void = useArrive(endOnce, showArrived);
   const endFromFar = (): void => {
@@ -190,9 +190,9 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
   const banners: NavigationBanner[] = useNavigationBanners(shareStatus, hasRerouteFailed);
   const shareNotice: ShareNotice = getShareNotice(shareStatus, sentLink.isOpen, isGuardianWatching);
   const isNearQuestionOpen: boolean = isNear && !nearQuestionClosed.isOpen;
-  const mode: NavigationMode = getNavigationMode({ isNearQuestionOpen, isRerouting, accuracyMeters });
+  const mode: NavigationMode = getNavigationMode({ isNearQuestionOpen, isRerouting, gpsRangeMeters });
   const isGuiding: boolean = mode === NavigationMode.GUIDING;
-  const isWeakGps: boolean = isGpsWeak(accuracyMeters);
+  const isWeakGps: boolean = isGpsWeak(gpsRangeMeters);
   const weakGpsMs: number = usePassedMsWhile(isWeakGps);
   const weakGpsMinutes: number = getPassedMinutes(weakGpsMs);
   const watchingToastClosed: ConfirmOpen = useConfirmOpen();
@@ -223,7 +223,7 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
     stopReroute();
   };
   const findRouteToMarker = (place: MapRoutePlace): void => {
-    endOnce(() => navigation.replace("RouteComparison", {
+    endOnce(() => navigation.replace("RouteCompare", {
       destination: place,
       origin: { source: OriginSource.GPS, position: livePosition },
     }));
@@ -251,7 +251,7 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
         markers={mapMarkers}
         path={displayPath}
         isCurrentLocationMoving
-        shouldShowHeadingIndicator
+        shouldShowDirection
         deviceDirection={deviceDirection}
         shouldShowLocationControls
         locationControlsBottomInset={sheetHeight + getSpacing(3)}
@@ -290,7 +290,7 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
       <View pointerEvents="box-none" style={styles.bottomSafe} onLayout={saveSheetHeight}>
         {isWatchingToastOpen ? (
           <View style={styles.watchingToast} accessibilityRole="alert">
-            <OwlSprite style={styles.watchingOwl} active />
+            <FlyingOwl style={styles.watchingOwl} active />
             <View style={styles.watchingTexts}>
               <Text style={styles.watchingTitle}>{NavigationLabel.GUARDIAN_WATCHING}</Text>
               <Text style={styles.watchingDescription}>{NavigationLabel.GUARDIAN_WATCHING_DESCRIPTION}</Text>

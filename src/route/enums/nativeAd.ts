@@ -1,5 +1,5 @@
 export enum NativeAdStatus {
-  UNAVAILABLE = "UNAVAILABLE",
+  CANNOT_USE = "CANNOT_USE",
   LOADING = "LOADING",
   LOADED = "LOADED",
 }

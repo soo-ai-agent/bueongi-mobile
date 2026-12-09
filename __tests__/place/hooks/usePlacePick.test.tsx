@@ -2,24 +2,24 @@ import { act, create } from "react-test-renderer";
 import type { ReactTestRenderer } from "react-test-renderer";
 import { PlaceSearchMode } from "../../../src/common/enums/navigation";
 import type { NativeDestination } from "../../../src/common/types/types";
-import { usePlaceSelection } from "../../../src/place/hooks/usePlaceSelection";
-import type { PlaceSelectionNavigation } from "../../../src/place/services/placeSelection";
+import { usePlacePick } from "../../../src/place/hooks/usePlacePick";
+import type { PlacePickNavigation } from "../../../src/place/services/placePick";
 
 const PLACE: NativeDestination = { name: "서울역", address: "서울 용산구", lat: 37.55, lng: 126.97 };
 const mockSelectSearchedPlace: jest.Mock<Promise<void>, []> = jest.fn(() => Promise.resolve());
 
-jest.mock("../../../src/place/services/placeSelection", () => ({
+jest.mock("../../../src/place/services/placePick", () => ({
   pickSearchedPlace: (): Promise<void> => mockSelectSearchedPlace(),
 }));
 
-const navigation: PlaceSelectionNavigation = {
-  goToRouteComparisonWithOrigin: () => {}, goToRouteComparison: () => {}, goToHomeSetup: () => {}
+const navigation: PlacePickNavigation = {
+  goToRouteCompareWithOrigin: () => {}, goToRouteCompare: () => {}, goToHomeSetup: () => {}
 };
 type SelectPlace = (place: NativeDestination) => Promise<void>;
 const seen: SelectPlace[] = [];
 
 function Host(): null {
-  seen.push(usePlaceSelection({ mode: PlaceSearchMode.HOME }, navigation));
+  seen.push(usePlacePick({ mode: PlaceSearchMode.HOME }, navigation));
   return null;
 }
 

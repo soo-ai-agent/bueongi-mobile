@@ -95,7 +95,7 @@ export function useOffRouteReroute(params: OffRouteRerouteParams): OffRouteRerou
 
     const closestPoint: ClosestPointOnPath = findClosestPoint(routePath, current, pathProgressIndex);
 
-    if (!isOffRoute(closestPoint.distanceMeters, info.accuracy)) {
+    if (!isOffRoute(closestPoint.distanceMeters, info.rangeMeters)) {
       offRouteSampleCountRef.current = 0;
       onRouteSampleCountRef.current += 1;
       if (onRouteSampleCountRef.current >= ROUTE_CONFIRM_SAMPLES) {

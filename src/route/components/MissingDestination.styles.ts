@@ -6,7 +6,7 @@ export const MISSING_ICON_SIZE: number = 32;
 export const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: colors.bg,
+    backgroundColor: colors.background,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: getSpacing(5),

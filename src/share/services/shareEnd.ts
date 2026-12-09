@@ -1,4 +1,4 @@
-import { endShare, ShareRejectedError } from "../api/share";
+import { endShare, ShareBlockedError } from "../api/share";
 import type { CreateShareResponse } from "../types/share";
 
 const END_SHARE_MAX_TRIES: number = 3;
@@ -15,7 +15,7 @@ async function hasServerAnsweredEnd(share: CreateShareResponse): Promise<boolean
     await endShare(share.token, share.ownerSecret);
     return true;
   } catch (error) {
-    return error instanceof ShareRejectedError;
+    return error instanceof ShareBlockedError;
   }
 }
 

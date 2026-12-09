@@ -40,15 +40,14 @@ export interface RouteMarker {
   lat: number;
   lng: number;
   name: string;
-  purpose: string;
+  usedFor: string;
   cameraCount: number;
   address: string;
   phone: string;
 }
 
 interface RouteScoreDetail {
-  safePathOverlap: number;
-  unscoredItems: SafetyItemName[];
+  noScoreItems: SafetyItemName[];
 }
 
 interface RouteSource {
@@ -59,7 +58,7 @@ interface RouteSource {
 export interface RouteOption {
   id: string;
   time: string;
-  dist: string;
+  distance: string;
   type: RouteType;
   path: LatLng[];
   steps: NavigationStep[];
@@ -69,4 +68,4 @@ export interface RouteOption {
   source: RouteSource;
 }
 
-export type DestinationSelection = { isSelected: false } | { isSelected: true; destination: NativeDestination };
+export type DestinationPick = { isPicked: false } | { isPicked: true; destination: NativeDestination };

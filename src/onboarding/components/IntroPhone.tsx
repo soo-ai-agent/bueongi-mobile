@@ -5,7 +5,7 @@ import { HIGHLIGHT_STYLES, styles } from "./IntroPhone.styles";
 
 export function IntroPhone({ slide }: { slide: IntroSlide }): ReactElement {
   return (
-    <View style={styles.hero}>
+    <View style={styles.main}>
       <View style={styles.backGlow} />
       <View style={styles.frame}>
         <Image source={slide.image} resizeMode="cover" accessibilityLabel={slide.imageLabel} style={styles.screen} />

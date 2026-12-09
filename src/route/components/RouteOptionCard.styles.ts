@@ -11,7 +11,7 @@ const card: ViewStyle = {
 
 export const styles = StyleSheet.create({
   card: { ...card, backgroundColor: colors.panelInner, borderColor: colors.panelInner },
-  cardActive: { ...card, backgroundColor: colors.panelSelected, borderColor: colors.primary },
+  cardActive: { ...card, backgroundColor: colors.panelPicked, borderColor: colors.primary },
   header: { flexDirection: "row", alignItems: "center", gap: getSpacing(2) },
   name: { flexShrink: 1, color: colors.text, fontSize: fontSize.button, ...font.bold },
   recommended: {
@@ -20,8 +20,8 @@ export const styles = StyleSheet.create({
     paddingHorizontal: getSpacing(2),
     paddingVertical: 2,
   },
-  recommendedText: { color: colors.primaryInk, fontSize: fontSize.caption, ...font.bold },
-  dist: {
+  recommendedText: { color: colors.onPrimaryText, fontSize: fontSize.caption, ...font.bold },
+  distance: {
     marginLeft: "auto",
     color: colors.textDim,
     ...font.regular,

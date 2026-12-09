@@ -31,7 +31,7 @@ const GRANTED: Location.LocationPermissionResponse = {
   expires: "never",
 };
 
-function positionAt(location: LatLng, timestamp: number): Location.LocationObject {
+function positionAt(location: LatLng, timeMs: number): Location.LocationObject {
   return {
     coords: {
       latitude: location.lat,
@@ -42,7 +42,7 @@ function positionAt(location: LatLng, timestamp: number): Location.LocationObjec
       heading: null,
       speed: null,
     },
-    timestamp,
+    timestamp: timeMs,
   };
 }
 

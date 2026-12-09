@@ -9,7 +9,7 @@ const chip: ViewStyle = {
   paddingLeft: getSpacing(1),
   paddingRight: 10,
   borderRadius: radius.full,
-  backgroundColor: colors.bgElevated,
+  backgroundColor: colors.backgroundRaised,
 };
 const text: TextStyle = { fontSize: fontSize.small, ...font.semibold, color: colors.text };
 
@@ -20,7 +20,7 @@ export const styles = StyleSheet.create({
   pressed: { opacity: PRESSED_OPACITY },
   chipUnknown: {
     ...chip,
-    backgroundColor: colors.bg,
+    backgroundColor: colors.background,
     borderWidth: 1,
     borderStyle: "dashed",
     borderColor: colors.outline,
@@ -35,7 +35,7 @@ export const styles = StyleSheet.create({
     justifyContent: "center",
   },
   text,
-  textUnknown: { ...text, color: colors.textMuted },
+  textUnknown: { ...text, color: colors.textWeak },
   notice: {
     alignSelf: "flex-start",
     marginLeft: getSpacing(4),
@@ -44,7 +44,7 @@ export const styles = StyleSheet.create({
     gap: getSpacing(2),
     paddingVertical: getSpacing(2),
     paddingHorizontal: getSpacing(3),
-    backgroundColor: colors.bgElevated,
+    backgroundColor: colors.backgroundRaised,
     borderWidth: 1,
     borderColor: colors.outline,
     borderRadius: radius.small,

@@ -6,12 +6,12 @@ export const MAP_TILE_DARK_FILTER: string = "invert(0.92) hue-rotate(200deg) sat
 
 export const MARKER_BORDER: Record<MapMarkerType, string> = {
   [MapMarkerType.CCTV]: colors.success,
-  [MapMarkerType.BELL]: colors.rose,
+  [MapMarkerType.BELL]: colors.lightRed,
   [MapMarkerType.STORE]: colors.blue,
-  [MapMarkerType.POLICE]: colors.blueDeep,
+  [MapMarkerType.POLICE]: colors.blueDark,
   [MapMarkerType.SAFEHOUSE]: colors.purple,
-  [MapMarkerType.LAMP]: colors.amberLight,
-  [MapMarkerType.SECURITY_LAMP]: colors.amber,
+  [MapMarkerType.LAMP]: colors.orangeLight,
+  [MapMarkerType.SECURITY_LAMP]: colors.orange,
   [MapMarkerType.START]: colors.outline,
   [MapMarkerType.END]: colors.primary,
   [MapMarkerType.CURRENT_LOCATION]: colors.primary,
@@ -19,7 +19,7 @@ export const MARKER_BORDER: Record<MapMarkerType, string> = {
 
 type SafetySpotPopupTable = Partial<Record<MapMarkerType, string>>;
 
-export const MARKER_GLYPH: SafetySpotPopupTable = {
+export const MARKER_ICON_SVG: SafetySpotPopupTable = {
   [MapMarkerType.CCTV]:
     '<path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2"/>',
   [MapMarkerType.BELL]:

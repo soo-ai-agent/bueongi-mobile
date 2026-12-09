@@ -13,7 +13,7 @@ import { getStyleWhen } from "../../common/lib/styleWhen";
 import { colors } from "../../common/lib/theme";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import type { MapMarker } from "../../common/types/map";
-import type { LatLng, UserLocation, DestinationSelection } from "../../common/types/types";
+import type { LatLng, UserLocation, DestinationPick } from "../../common/types/types";
 import { KakaoMapView } from "../../map/components/KakaoMapView";
 import { BASIC_MAP } from "../../map/enums/basicMap";
 import { HomeSetupLabel } from "../enums/homeSetup";
@@ -48,7 +48,7 @@ const HOME_PIN: ReactElement = (
       <View style={styles.pinShadow} />
       <View style={styles.pinHead} accessibilityRole="image" accessibilityLabel={HomeSetupLabel.PIN}>
         <View style={styles.pinIcon}>
-          <Icon name={IconName.HOME} size={PIN_ICON_SIZE} color={colors.primaryInk} />
+          <Icon name={IconName.HOME} size={PIN_ICON_SIZE} color={colors.onPrimaryText} />
         </View>
       </View>
     </View>
@@ -63,8 +63,8 @@ function getSearchButtonStyle({ pressed }: PressableStateCallbackType): StylePro
   return [styles.searchButton, getStyleWhen(pressed, styles.pressed)];
 }
 
-function getSearchTextStyle(isSelected: boolean): TextStyle {
-  if (isSelected) {
+function getSearchTextStyle(isPicked: boolean): TextStyle {
+  if (isPicked) {
     return styles.searchTextFilled;
   }
   return styles.searchText;
@@ -80,13 +80,13 @@ function getKeyboardBehavior(os: PlatformOSType): KeyboardBehavior {
 export function HomeSetupScreen({ navigation, route }: Props): ReactElement {
   const goBack = (): void => navigation.goBack();
   const openSearch = (): void => navigation.navigate("PlaceSearch", { mode: PlaceSearchMode.HOME });
-  const selection: DestinationSelection = route.params.place;
+  const destinationPick: DestinationPick = route.params.place;
   const userLocation: UserLocation = useUserLocation();
-  const center: LatLng = getHomeSetupCenter(selection, userLocation);
+  const center: LatLng = getHomeSetupCenter(destinationPick, userLocation);
   const { pick, pickCenter }: HomeSetupPickState = useHomeSetupPick();
   const { address, addressHint, canSave }: HomeSetupView = getHomeSetupView(pick);
   const { detail, saveDetail, save }: HomeSetupForm = useHomeSetupForm(pick, goBack);
-  const searchTextStyle: TextStyle = getSearchTextStyle(selection.isSelected);
+  const searchTextStyle: TextStyle = getSearchTextStyle(destinationPick.isPicked);
   const keyboardBehavior: KeyboardBehavior = getKeyboardBehavior(Platform.OS);
 
   return (
@@ -94,7 +94,7 @@ export function HomeSetupScreen({ navigation, route }: Props): ReactElement {
       <View style={styles.mapArea}>
         <KakaoMapView
           {...BASIC_MAP}
-          key={getHomeSetupMapKey(selection)}
+          key={getHomeSetupMapKey(destinationPick)}
           center={center}
           level={HOME_SETUP_MAP_LEVEL}
           markers={NO_MARKERS}
@@ -122,7 +122,7 @@ export function HomeSetupScreen({ navigation, route }: Props): ReactElement {
             style={getSearchButtonStyle}
           >
             <Text style={searchTextStyle} numberOfLines={1}>
-              {getHomeSetupSearchText(selection)}
+              {getHomeSetupSearchText(destinationPick)}
             </Text>
             {SEARCH_ICON}
           </Pressable>
@@ -130,7 +130,7 @@ export function HomeSetupScreen({ navigation, route }: Props): ReactElement {
       </SafeAreaView>
 
       <KeyboardAvoidingView
-        style={styles.keyboardAvoider}
+        style={styles.keyboardBox}
         behavior={keyboardBehavior}
         pointerEvents="box-none"
       >

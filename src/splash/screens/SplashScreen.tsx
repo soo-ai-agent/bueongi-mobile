@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import { Text, View } from "react-native";
 import { Button } from "../../common/components/Button";
 import { BASIC_BUTTON } from "../../common/lib/basicButton";
-import { OwlSprite } from "../../common/components/OwlSprite";
+import { FlyingOwl } from "../../common/components/FlyingOwl";
 import { StartupNotice } from "../components/StartupNotice";
 import { SplashLabel, StartupMessages } from "../enums/startup";
 import { useSplashDelay } from "../hooks/useSplashDelay";
@@ -33,7 +33,7 @@ export function SplashScreen({ onReady }: { onReady: (shouldAskLocation: boolean
   return (
     <View style={styles.container}>
       <View style={styles.owlCircle}>
-        <OwlSprite style={styles.owl} active />
+        <FlyingOwl style={styles.owl} active />
       </View>
       <View style={styles.textBlock}>
         <Text style={styles.title}>{SplashLabel.TITLE}</Text>

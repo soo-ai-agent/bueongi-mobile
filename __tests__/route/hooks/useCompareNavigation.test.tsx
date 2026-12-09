@@ -3,8 +3,8 @@ import { OriginSource, RouteType } from "../../../src/common/enums/route";
 import type { NativeDestination, RouteOption } from "../../../src/common/types/types";
 import { OriginStatus } from "../../../src/route/enums/origin";
 import {
-  useComparisonNavigation, type RouteComparisonNavigation
-} from "../../../src/route/hooks/useComparisonNavigation";
+  useCompareNavigation, type RouteCompareNavigation
+} from "../../../src/route/hooks/useCompareNavigation";
 import type { OriginState } from "../../../src/route/types/origin";
 
 const mockNavigate: jest.Mock = jest.fn();
@@ -19,11 +19,11 @@ const ORIGIN: OriginState = {
   status: OriginStatus.READY, origin: { source: OriginSource.GPS, position: { lat: 37.4, lng: 127 } }
 };
 const ROUTE: RouteOption = {
-  id: "safe", time: "", dist: "", type: RouteType.SAFE, path: [], steps: [], score: 0,
-  markers: [], scoreDetail: { safePathOverlap: 0, unscoredItems: [] }, source: { basedOn: "", origin: "" }
+  id: "safe", time: "", distance: "", type: RouteType.SAFE, path: [], steps: [], score: 0,
+  markers: [], scoreDetail: { noScoreItems: [] }, source: { basedOn: "", origin: "" }
 };
 
-let comparisonNavigation: RouteComparisonNavigation;
+let compareNavigation: RouteCompareNavigation;
 let finishCommit: () => void = (): void => {};
 const saveRecent: jest.Mock<Promise<void>, []> = jest.fn(
   (): Promise<void> => new Promise<void>((resolve: () => void): void => {
@@ -32,9 +32,9 @@ const saveRecent: jest.Mock<Promise<void>, []> = jest.fn(
 );
 
 function Host(): null {
-  comparisonNavigation = useComparisonNavigation({
-    originState: ORIGIN, destination: { isSelected: true, destination: HOME }, saveRecent,
-    clearSelected: async (): Promise<void> => {},
+  compareNavigation = useCompareNavigation({
+    originState: ORIGIN, destination: { isPicked: true, destination: HOME }, saveRecent,
+    clearPicked: async (): Promise<void> => {},
   });
   return null;
 }
@@ -44,8 +44,8 @@ test("출발을 연달아 눌러도 안내 화면으로 한 번만 간다", asyn
     create(<Host />);
   });
 
-  const first: Promise<void> = comparisonNavigation.startRoute(ROUTE);
-  const second: Promise<void> = comparisonNavigation.startRoute(ROUTE);
+  const first: Promise<void> = compareNavigation.startRoute(ROUTE);
+  const second: Promise<void> = compareNavigation.startRoute(ROUTE);
   finishCommit();
   await Promise.all([first, second]);
 
@@ -60,7 +60,7 @@ test("시설 카드에서 길안내를 누르면 그 장소를 목적지로 경�
   });
   const store: NativeDestination = { name: "편의점", address: "서울 마포구", lat: 37.45, lng: 127.01 };
 
-  comparisonNavigation.findRouteToPlace(store);
+  compareNavigation.findRouteToPlace(store);
 
-  expect(mockPush).toHaveBeenCalledWith("RouteComparison", { destination: store, origin: ORIGIN.origin });
+  expect(mockPush).toHaveBeenCalledWith("RouteCompare", { destination: store, origin: ORIGIN.origin });
 });

@@ -1,12 +1,12 @@
 import { api, ApiError } from "../../common/api/httpClient";
 import type { RouteRequestDto, SafeRouteResponseDto } from "../types/dto";
 
-const SERVICE_UNAVAILABLE_STATUS: number = 503;
+const SERVER_DOWN_STATUS: number = 503;
 
-export class RouteSearchUnavailableError extends Error {
+export class RouteSearchDownError extends Error {
   constructor() {
     super("route search unavailable");
-    this.name = "RouteSearchUnavailableError";
+    this.name = "RouteSearchDownError";
   }
 }
 
@@ -14,8 +14,8 @@ export async function loadSafeRoutes(body: RouteRequestDto, signal: AbortSignal)
   try {
     return await api.post<SafeRouteResponseDto[]>("/api/routes", body, { signal });
   } catch (error) {
-    if (error instanceof ApiError && error.status === SERVICE_UNAVAILABLE_STATUS) {
-      throw new RouteSearchUnavailableError();
+    if (error instanceof ApiError && error.status === SERVER_DOWN_STATUS) {
+      throw new RouteSearchDownError();
     }
     throw error;
   }

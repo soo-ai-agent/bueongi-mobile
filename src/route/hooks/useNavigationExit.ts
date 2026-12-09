@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
 import type { RefObject } from "react";
-import { showInterstitial } from "../lib/interstitial";
+import { showFullAd } from "../lib/fullAd";
 import type { EndOnce } from "./useEndOnce";
 
 export interface NavigationExit {
@@ -23,7 +23,7 @@ export function useNavigationExit(endOnce: EndOnce, goHome: () => void): Navigat
 
   const exit: () => void = useCallback((): void => {
     endOnce(() => {
-      showInterstitial();
+      showFullAd();
       goHomeRef.current();
     });
   }, [endOnce]);

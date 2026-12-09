@@ -2,13 +2,13 @@ import { UserLocationStatus } from "../../../src/common/enums/location";
 import { makePositionMarker } from "../../../src/common/lib/mapMarker";
 import { MapMarkerType } from "../../../src/common/enums/map";
 import { OriginSource } from "../../../src/common/enums/route";
-import type { UserLocation, DestinationSelection } from "../../../src/common/types/types";
+import type { UserLocation, DestinationPick } from "../../../src/common/types/types";
 import type { LatLng } from "../../../src/common/types/types";
 import { DEFAULT_MAP_CENTER } from "../../../src/map/enums/map";
 import { OriginStatus } from "../../../src/route/enums/origin";
-import { makeComparisonMarkers, pickComparisonMapCenter } from "../../../src/route/lib/comparisonMarkers";
+import { makeCompareMarkers, pickCompareMapCenter } from "../../../src/route/lib/compareMarkers";
 import type { OriginState } from "../../../src/route/types/origin";
-import type { PreviewRoute } from "../../../src/route/types/routeComparison";
+import type { PreviewRoute } from "../../../src/route/types/routeCompare";
 
 const ORIGIN: LatLng = { lat: 37.5, lng: 127.03 };
 const HERE: LatLng = { lat: 37.49, lng: 127.02 };
@@ -19,35 +19,35 @@ const LOCATED: UserLocation = {
   status: UserLocationStatus.LOCATED, position: HERE, isMoving: false, failureMessage: ""
 };
 const WAITING: UserLocation = { status: UserLocationStatus.WAITING };
-const SELECTED: DestinationSelection = { isSelected: true, destination: { name: "집", address: "", ...HOME } };
-const NOT_SELECTED: DestinationSelection = { isSelected: false };
+const SELECTED: DestinationPick = { isPicked: true, destination: { name: "집", address: "", ...HOME } };
+const NOT_SELECTED: DestinationPick = { isPicked: false };
 const NO_PREVIEW: PreviewRoute = { hasRoute: false };
 
 describe("경로 비교 지도의 중심", () => {
   it("출발지가 준비되면 출발지가 중심이다", () => {
-    expect(pickComparisonMapCenter(READY, LOCATED, SELECTED)).toEqual(ORIGIN);
+    expect(pickCompareMapCenter(READY, LOCATED, SELECTED)).toEqual(ORIGIN);
   });
 
   it("출발지가 없으면 현재 위치가 중심이다", () => {
-    expect(pickComparisonMapCenter(LOCATING, LOCATED, SELECTED)).toEqual(HERE);
+    expect(pickCompareMapCenter(LOCATING, LOCATED, SELECTED)).toEqual(HERE);
   });
 
   it("출발지도 현재 위치도 없으면 목적지가 중심이다", () => {
-    expect(pickComparisonMapCenter(LOCATING, WAITING, SELECTED)).toEqual(HOME);
+    expect(pickCompareMapCenter(LOCATING, WAITING, SELECTED)).toEqual(HOME);
   });
 
   it("아무것도 없으면 기본 중심이다", () => {
-    expect(pickComparisonMapCenter(LOCATING, WAITING, NOT_SELECTED)).toEqual(DEFAULT_MAP_CENTER);
+    expect(pickCompareMapCenter(LOCATING, WAITING, NOT_SELECTED)).toEqual(DEFAULT_MAP_CENTER);
   });
 });
 
 describe("경로 비교 지도의 마커", () => {
   it("목적지가 없으면 마커를 그리지 않는다", () => {
-    expect(makeComparisonMarkers(NO_PREVIEW, NOT_SELECTED, READY, LOCATED)).toEqual([]);
+    expect(makeCompareMarkers(NO_PREVIEW, NOT_SELECTED, READY, LOCATED)).toEqual([]);
   });
 
   it("경로가 아직 없으면 출발지, 목적지, 현재 위치를 그린다", () => {
-    expect(makeComparisonMarkers(NO_PREVIEW, SELECTED, READY, LOCATED)).toEqual([
+    expect(makeCompareMarkers(NO_PREVIEW, SELECTED, READY, LOCATED)).toEqual([
       makePositionMarker(MapMarkerType.START, ORIGIN),
       makePositionMarker(MapMarkerType.END, HOME),
       makePositionMarker(MapMarkerType.CURRENT_LOCATION, HERE),
@@ -55,7 +55,7 @@ describe("경로 비교 지도의 마커", () => {
   });
 
   it("출발지와 현재 위치를 모르면 목적지만 그린다", () => {
-    expect(makeComparisonMarkers(NO_PREVIEW, SELECTED, LOCATING, WAITING)).toEqual([
+    expect(makeCompareMarkers(NO_PREVIEW, SELECTED, LOCATING, WAITING)).toEqual([
       makePositionMarker(MapMarkerType.END, HOME),
     ]);
   });

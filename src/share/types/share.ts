@@ -6,7 +6,7 @@ export interface CreateShareResponse {
   token: string;
   ownerSecret: string;
   shareUrl: string;
-  expiresAt: string;
+  endsAt: string;
 }
 
 export interface ShareRemaining {
@@ -26,13 +26,13 @@ export interface ShareRoute {
 export type ActiveShareLoad =
   | { status: ActiveShareStatus.NONE }
   | { status: ActiveShareStatus.ACTIVE; share: CreateShareResponse }
-  | { status: ActiveShareStatus.EXPIRED }
+  | { status: ActiveShareStatus.TIME_OVER }
   | { status: ActiveShareStatus.BROKEN };
 
 export type ShareLinkState =
   | { status: ShareLinkStatus.PREPARING }
   | { status: ShareLinkStatus.ACTIVE; share: CreateShareResponse }
-  | { status: ShareLinkStatus.EXPIRED }
+  | { status: ShareLinkStatus.TIME_OVER }
   | { status: ShareLinkStatus.FAILED };
 
 export type ShareTimer = { isSet: false } | { isSet: true; id: ReturnType<typeof setTimeout> };

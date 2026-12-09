@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { QueryFunctionContext, UseQueryResult } from "@tanstack/react-query";
 import type { NativeDestination } from "../../common/types/types";
-import { PlaceSearchUnavailableError } from "../api/places";
+import { PlaceSearchDownError } from "../api/places";
 import { PlaceSearchStatus } from "../enums/placeSearch";
 import { canSearchKeyword, getPlaceSearchStatus, findPlaceList } from "../services/placeSearch";
 
@@ -36,14 +36,14 @@ export function usePlaceSearch(trimmedKeyword: string): PlaceSearch {
   });
 
   const results: NativeDestination[] = data ?? [];
-  const isSearchUnavailable: boolean = error instanceof PlaceSearchUnavailableError;
+  const isSearchDown: boolean = error instanceof PlaceSearchDownError;
   const searchStatus: PlaceSearchStatus = getPlaceSearchStatus({
     keyword: trimmedKeyword,
     searchedKeyword,
     resultCount: results.length,
     isSearching: isFetching,
     hasSearchFailed: isError,
-    isSearchUnavailable,
+    isSearchDown,
   });
 
   const tryAgain = (): void => {

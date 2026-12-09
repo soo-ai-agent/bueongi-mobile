@@ -91,9 +91,12 @@ describe("KakaoMapView (지도 payload 전달)", () => {
     ) => script.includes("__update"))).toContain('"shouldShowHeadingIndicator":false');
 
     injected.length = 0;
-    renderMap({ deviceDirection: 45, shouldShowHeadingIndicator: true });
+    renderMap({ deviceDirection: 45, shouldShowDirection: true });
     const update: string | undefined = injected.find((script: string) => script.includes("__update"));
     expect(update).toContain('"shouldShowHeadingIndicator":true');
+    expect(update).toContain('"isMarkerCardDocked":');
+    expect(update).toContain('"alternativeRoutes":');
+    expect(update).toContain('"selectedRouteLabel":');
   });
 
   it("휴대폰 방향은 갱신 payload 가 아니라 전용 창구로 보낸다 — 매번 다시 그리면 날갯짓이 끊긴다", () => {

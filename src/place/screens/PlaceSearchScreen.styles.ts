@@ -5,7 +5,7 @@ export const BACK_ICON_SIZE: number = 24;
 export const CLEAR_ICON_SIZE: number = 22;
 
 export const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg },
+  root: { flex: 1, backgroundColor: colors.background },
   searchBar: {
     height: 56,
     flexDirection: "row",
@@ -14,7 +14,7 @@ export const styles = StyleSheet.create({
     marginTop: getSpacing(4),
     marginHorizontal: getSpacing(4),
     paddingRight: 6,
-    backgroundColor: colors.bgElevated,
+    backgroundColor: colors.backgroundRaised,
     borderWidth: 1.5,
     borderColor: colors.primary,
     borderRadius: radius.medium,

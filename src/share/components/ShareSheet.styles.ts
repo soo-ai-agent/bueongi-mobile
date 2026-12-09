@@ -24,7 +24,7 @@ export const styles = StyleSheet.create({
     gap: getSpacing(2),
     paddingLeft: getSpacing(4),
     paddingRight: 6,
-    backgroundColor: colors.bg,
+    backgroundColor: colors.background,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radius.medium,

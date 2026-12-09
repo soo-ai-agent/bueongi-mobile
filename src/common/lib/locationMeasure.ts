@@ -1,7 +1,7 @@
 import * as Location from "expo-location";
 import type { LatLng } from "../types/types";
 import { stopIfNoLocationPermission, getCurrentOrigin, hasLocationPermission } from "./location";
-import { getRecentLocation, saveIfTemporary, setTemporary, saveLocation } from "./locationCache";
+import { getRecentLocation, saveIfGuess, setGuess, saveLocation } from "./locationCache";
 import type { LastLocation } from "../types/location";
 
 const FRESH_AGE_MS: number = 30_000;
@@ -60,7 +60,7 @@ export function loadFirstLocation(): void {
     .then((position: Location.LocationObject | null) => {
       if (position) {
         const location: LatLng = makeLatLng(position);
-        setTemporary(location, position.timestamp);
+        setGuess(location, position.timestamp);
       }
     })
     .catch(doNothing);
@@ -68,7 +68,7 @@ export function loadFirstLocation(): void {
   void Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low })
     .then((position: Location.LocationObject) => {
       const location: LatLng = makeLatLng(position);
-      saveIfTemporary(location, position.timestamp);
+      saveIfGuess(location, position.timestamp);
     })
     .catch(doNothing);
 }

@@ -2749,4 +2749,4 @@ const BASE64_PARTS: string[] = [
   "AAAABJRU5ErkJggg==",
 ];
 
-export const OWL_FLIGHT_SPRITE_DATA_URI: string = "data:image/png;base64," + BASE64_PARTS.join("");
+export const OWL_FLIGHT_IMAGE_DATA_URI: string = "data:image/png;base64," + BASE64_PARTS.join("");

@@ -1,7 +1,7 @@
 import type { PlaceSearchMode } from "../enums/navigation";
-import type { GivenOrigin, DestinationSelection, LatLng, NativeDestination, RouteOption } from "./types";
+import type { GivenOrigin, DestinationPick, LatLng, NativeDestination, RouteOption } from "./types";
 
-export interface SelectedRouteParams {
+export interface PickedRouteParams {
   route: RouteOption;
   origin: LatLng;
   destination: NativeDestination;
@@ -13,16 +13,16 @@ export type PlaceSearchParams =
   | { mode: PlaceSearchMode.HOME };
 
 interface HomeSetupParams {
-  place: DestinationSelection;
+  place: DestinationPick;
 }
 
-export interface ArrivalStats {
+export interface WalkResult {
   durationMinutes: number;
   walkedMeters: number;
   safetySpotCount: number;
 }
 
-interface RouteComparisonParams {
+interface RouteCompareParams {
   destination?: NativeDestination;
   origin: GivenOrigin;
 }
@@ -35,10 +35,10 @@ export type RootStackParamList = {
   AdTracking: undefined;
   Home: undefined;
   AppLegal: undefined;
-  Arrived: ArrivalStats;
+  Arrived: WalkResult;
 
-  Navigation: SelectedRouteParams;
+  Navigation: PickedRouteParams;
   HomeSetup: HomeSetupParams;
   PlaceSearch: PlaceSearchParams;
-  RouteComparison: RouteComparisonParams;
+  RouteCompare: RouteCompareParams;
 };

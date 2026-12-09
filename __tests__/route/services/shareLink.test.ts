@@ -41,7 +41,7 @@ describe("안내 화면 아래 공유 상태 문구", () => {
   it("공유가 살아 있지 않으면 아직 보내지 않았다고 알린다", () => {
     expect(getShareNotice(ShareStatus.PREPARING, false, false).text).toBe(NavigationLabel.NOT_SHARED);
     expect(getShareNotice(ShareStatus.FAILED, true, true).tone).toBe(ShareNoticeTone.NOT_SHARED);
-    expect(getShareNotice(ShareStatus.EXPIRED, true, false).shareLabel).toBe(NavigationLabel.SHARE);
+    expect(getShareNotice(ShareStatus.TIME_OVER, true, false).shareLabel).toBe(NavigationLabel.SHARE);
   });
 
   it("공유 중이어도 링크를 보내기 전에는 아직 보내지 않았다고 알린다", () => {

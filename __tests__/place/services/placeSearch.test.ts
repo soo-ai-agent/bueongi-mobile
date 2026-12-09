@@ -11,7 +11,7 @@ import type { PlaceSearchProgress } from "../../../src/place/services/placeSearc
 const NO_ORIGIN: GivenOrigin = { source: OriginSource.NONE };
 const IDLE: PlaceSearchProgress = {
   keyword: "강남", searchedKeyword: "강남", resultCount: 0, isSearching: false, hasSearchFailed: false,
-  isSearchUnavailable: false
+  isSearchDown: false
 };
 
 describe("장소 검색 상태 판정", () => {
@@ -40,9 +40,9 @@ describe("장소 검색 상태 판정", () => {
 
   it("서버가 장소 검색을 못 쓰는 상태는 일반 실패보다 먼저 알린다", () => {
     const status: PlaceSearchStatus = getPlaceSearchStatus({
-      ...IDLE, hasSearchFailed: true, isSearchUnavailable: true
+      ...IDLE, hasSearchFailed: true, isSearchDown: true
     });
-    expect(status).toBe(PlaceSearchStatus.UNAVAILABLE);
+    expect(status).toBe(PlaceSearchStatus.CANNOT_USE);
   });
 
   it("실패한 뒤 다시 시도하는 동안에는 검색 중이다", () => {

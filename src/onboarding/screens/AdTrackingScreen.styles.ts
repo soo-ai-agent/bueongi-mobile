@@ -10,7 +10,7 @@ export const POINT_ICON_SIZE: number = 20;
 export const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: colors.bg,
+    backgroundColor: colors.background,
     paddingHorizontal: getSpacing(5),
     paddingTop: getSpacing(14),
     paddingBottom: getSpacing(6),
@@ -21,7 +21,7 @@ export const styles = StyleSheet.create({
     width: OWL_CIRCLE_SIZE,
     height: OWL_CIRCLE_SIZE,
     borderRadius: radius.full,
-    backgroundColor: colors.bgElevated,
+    backgroundColor: colors.backgroundRaised,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -29,7 +29,7 @@ export const styles = StyleSheet.create({
   header: { gap: getSpacing(2) },
   title: { color: colors.text, fontSize: fontSize.headline, lineHeight: 32, ...font.bold },
   description: { color: colors.textDim, ...font.regular, fontSize: fontSize.body, lineHeight: TEXT_LINE_HEIGHT },
-  card: { gap: 14, padding: getSpacing(4), backgroundColor: colors.bgElevated, borderRadius: radius.large },
+  card: { gap: 14, padding: getSpacing(4), backgroundColor: colors.backgroundRaised, borderRadius: radius.large },
   point: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
   pointIcon: { height: TEXT_LINE_HEIGHT, justifyContent: "center" },
   pointText: { flex: 1, color: colors.text, ...font.regular, fontSize: fontSize.body, lineHeight: TEXT_LINE_HEIGHT },

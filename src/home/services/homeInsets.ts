@@ -1,23 +1,23 @@
 import { radius, getSpacing } from "../../common/lib/theme";
 
 export interface HomeInsets {
-  dockBottom: number;
+  bottomBoxInset: number;
   mapBottom: number;
   locationControlsBottom: number;
   markerCardBottom: number;
 }
 
-const SHEET_CORNER_OVERLAP: number = radius.extraLarge;
+const SHEET_CORNER_HEIGHT: number = radius.extraLarge;
 
-export function getHomeInsets(safeAreaBottom: number, dockHeight: number): HomeInsets {
-  const dockHeightWithoutCorner: number = Math.max(0, dockHeight - SHEET_CORNER_OVERLAP);
-  const mapBottom: number = safeAreaBottom + dockHeightWithoutCorner;
-  const locationControlsBottom: number = SHEET_CORNER_OVERLAP + getSpacing(3);
+export function getHomeInsets(safeAreaBottom: number, bottomBoxHeight: number): HomeInsets {
+  const bottomBoxHeightWithoutCorner: number = Math.max(0, bottomBoxHeight - SHEET_CORNER_HEIGHT);
+  const mapBottom: number = safeAreaBottom + bottomBoxHeightWithoutCorner;
+  const locationControlsBottom: number = SHEET_CORNER_HEIGHT + getSpacing(3);
 
   return {
-    dockBottom: safeAreaBottom,
+    bottomBoxInset: safeAreaBottom,
     mapBottom,
     locationControlsBottom,
-    markerCardBottom: SHEET_CORNER_OVERLAP
+    markerCardBottom: SHEET_CORNER_HEIGHT
   };
 }

@@ -8,7 +8,7 @@ export const styles = StyleSheet.create({
     marginHorizontal: getSpacing(5),
     padding: getSpacing(5),
     borderRadius: radius.large,
-    backgroundColor: colors.bgElevated,
+    backgroundColor: colors.backgroundRaised,
     alignItems: "center",
   },
   title: { color: colors.text, fontSize: fontSize.heading, ...font.bold, textAlign: "center" },

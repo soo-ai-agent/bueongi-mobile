@@ -6,12 +6,12 @@ import { pickDirectionDegrees } from "../lib/direction";
 
 function keepInitialDirection(): void {}
 
-function getHeadingDegrees(heading: Location.LocationHeadingObject): number {
-  const hasTrueNorth: boolean = heading.trueHeading >= 0;
+function getCompassDegrees(compass: Location.LocationHeadingObject): number {
+  const hasTrueNorth: boolean = compass.trueHeading >= 0;
   if (hasTrueNorth) {
-    return heading.trueHeading;
+    return compass.trueHeading;
   }
-  return heading.magHeading;
+  return compass.magHeading;
 }
 
 /**
@@ -26,9 +26,9 @@ export function useDeviceDirection(): number {
     let isScreenVisible: boolean = true;
     let removeWatch: () => void = (): void => {};
 
-    const saveDirection = (heading: Location.LocationHeadingObject): void => {
-      const headingDegrees: number = getHeadingDegrees(heading);
-      setDirectionDegrees((previous: number): number => pickDirectionDegrees(previous, headingDegrees));
+    const saveDirection = (compass: Location.LocationHeadingObject): void => {
+      const compassDegrees: number = getCompassDegrees(compass);
+      setDirectionDegrees((previous: number): number => pickDirectionDegrees(previous, compassDegrees));
     };
 
     const keepWatchWhileVisible = (created: Location.LocationSubscription): void => {

@@ -10,8 +10,8 @@ export function getShareStatus(link: ShareLinkState, isSendingDelayed: boolean):
         return ShareStatus.DELAYED;
       }
       return ShareStatus.OK;
-    case ShareLinkStatus.EXPIRED:
-      return ShareStatus.EXPIRED;
+    case ShareLinkStatus.TIME_OVER:
+      return ShareStatus.TIME_OVER;
     case ShareLinkStatus.FAILED:
       return ShareStatus.FAILED;
     default: {

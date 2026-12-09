@@ -10,9 +10,9 @@ import { colors } from "../../common/lib/theme";
 import { LocationPermissionLabel } from "../enums/locationPermission";
 import { useLocationPermission, type LocationPermission } from "../hooks/useLocationPermission";
 import { LOCATION_USES, type LocationUse } from "../lib/locationUses";
-import { HERO_ICON_SIZE, USE_ICON_SIZE, styles } from "./PermissionScreen.styles";
+import { MAIN_ICON_SIZE, USE_ICON_SIZE, styles } from "./PermissionScreen.styles";
 
-const HERO_ICON: ReactElement = <Icon name={IconName.NAVIGATE} size={HERO_ICON_SIZE} color={colors.primary} />;
+const MAIN_ICON: ReactElement = <Icon name={IconName.NAVIGATE} size={MAIN_ICON_SIZE} color={colors.primary} />;
 
 const USE_ROWS: ReactElement[] = LOCATION_USES.map((use: LocationUse) => (
   <View key={use.title} style={styles.use}>
@@ -42,7 +42,7 @@ export function PermissionScreen({ onDone, onLater }: Props): ReactElement {
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
       <View style={styles.header}>
-        <View style={styles.heroCircle}>{HERO_ICON}</View>
+        <View style={styles.mainCircle}>{MAIN_ICON}</View>
         <Text style={styles.title}>{LocationPermissionLabel.TITLE}</Text>
         <Text style={styles.description}>{LocationPermissionLabel.DESCRIPTION}</Text>
       </View>

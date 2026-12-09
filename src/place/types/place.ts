@@ -4,7 +4,7 @@ import type { HomeAddressStatus } from "../enums/place";
 
 export type StoredHomeAddress =
   | { status: HomeAddressStatus.NONE }
-  | { status: HomeAddressStatus.REGISTERED; place: NativeDestination };
+  | { status: HomeAddressStatus.SAVED; place: NativeDestination };
 
 export type HomeAddress = { status: HomeAddressStatus.LOADING } | StoredHomeAddress;
 

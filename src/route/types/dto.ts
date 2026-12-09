@@ -1,12 +1,12 @@
 import { RouteType } from "../../common/enums/route";
 import type { LatLng } from "../../common/types/types";
 import type { SafetyItemName } from "../../common/enums/route";
-import type { SafetyPreference } from "../enums/routeSearch";
+import type { SafetyChoice } from "../enums/routeSearch";
 
 export interface RouteRequestDto {
   origin: LatLng;
   destination: LatLng & { name?: string };
-  safetyPreference?: SafetyPreference;
+  safetyPreference?: SafetyChoice;
   reroute?: boolean;
 }
 

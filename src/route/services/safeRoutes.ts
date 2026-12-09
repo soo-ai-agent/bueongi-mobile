@@ -1,7 +1,7 @@
 import { loadSafeRoutes } from "../api/routes";
 import type { LatLng, NativeDestination, RouteMarker, RouteOption } from "../../common/types/types";
 import type { RouteMarkerResponseDto, RouteRequestDto, SafeRouteResponseDto } from "../types/dto";
-import { SafetyPreference } from "../enums/routeSearch";
+import { SafetyChoice } from "../enums/routeSearch";
 import { MapMarkerType } from "../../common/enums/map";
 
 const DRAWN_MARKER_TYPES: MapMarkerType[] = Object.values(MapMarkerType);
@@ -16,7 +16,18 @@ function makeRouteMarkers(markers: RouteMarkerResponseDto[]): RouteMarker[] {
   for (const marker of markers) {
     const type: string = marker.type;
     if (isDrawnType(type)) {
-      routeMarkers.push({ ...marker, type, cameraCount: marker.cameraCount ?? 0 });
+      routeMarkers.push({
+        type,
+        x: marker.x,
+        y: marker.y,
+        lat: marker.lat,
+        lng: marker.lng,
+        name: marker.name,
+        usedFor: marker.purpose,
+        cameraCount: marker.cameraCount ?? 0,
+        address: marker.address,
+        phone: marker.phone,
+      });
     }
   }
   return routeMarkers;
@@ -42,7 +53,7 @@ function makeRequestBody(
     body.destination.name = destinationName;
   }
   if (options.isSafeFirst) {
-    body.safetyPreference = SafetyPreference.SAFE;
+    body.safetyPreference = SafetyChoice.SAFE;
   }
   if (options.isReroute) {
     body.reroute = true;
@@ -52,12 +63,15 @@ function makeRequestBody(
 
 function makeRouteOption(dto: SafeRouteResponseDto): RouteOption {
   return {
-    ...dto,
+    id: dto.id,
+    time: dto.time,
+    distance: dto.dist,
+    type: dto.type,
     path: dto.path ?? [],
     steps: dto.steps ?? [],
     score: dto.score ?? 0,
     markers: makeRouteMarkers(dto.markers ?? []),
-    scoreDetail: dto.scoreDetail ?? { safePathOverlap: 0, unscoredItems: [] },
+    scoreDetail: { noScoreItems: dto.scoreDetail?.unscoredItems ?? [] },
     source: dto.source ?? { basedOn: "", origin: "" },
   };
 }

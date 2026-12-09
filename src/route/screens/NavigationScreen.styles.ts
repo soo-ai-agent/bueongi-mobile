@@ -2,7 +2,7 @@ import { StyleSheet } from "react-native";
 import { colors, font, fontSize, PRESSED_OPACITY, radius, getSpacing, TOUCH_TARGET } from "../../common/lib/theme";
 
 const card = {
-  backgroundColor: colors.bgElevated,
+  backgroundColor: colors.backgroundRaised,
   borderRadius: radius.large,
   shadowColor: colors.shadow,
   shadowOpacity: 0.5,
@@ -39,8 +39,8 @@ export const styles = StyleSheet.create({
     elevation: 6,
   },
   banner: { ...card, flexDirection: "row", alignItems: "center", gap: 14, padding: getSpacing(4) },
-  dangerIcon: { ...bannerIcon, backgroundColor: colors.dangerTint },
-  warningIcon: { ...bannerIcon, backgroundColor: colors.amberTint },
+  dangerIcon: { ...bannerIcon, backgroundColor: colors.dangerGlass },
+  warningIcon: { ...bannerIcon, backgroundColor: colors.orangeGlass },
   bannerText: { flex: 1, minWidth: 0, color: colors.text, fontSize: fontSize.body, lineHeight: 21, ...font.semibold },
   bottomSafe: { position: "absolute", left: 0, right: 0, bottom: 0 },
   watchingToast: {

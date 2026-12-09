@@ -1,14 +1,14 @@
 import type { ReactElement } from "react";
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { LatLng, NativeDestination, RouteOption, DestinationSelection } from "../../../src/common/types/types";
+import type { LatLng, NativeDestination, RouteOption, DestinationPick } from "../../../src/common/types/types";
 import { OriginSource } from "../../../src/common/enums/route";
 import { OriginStatus } from "../../../src/route/enums/origin";
 import type { OriginState } from "../../../src/route/types/origin";
 import { useSafeRoutes } from "../../../src/route/hooks/useSafeRoutes";
 import type { SafeRoutes } from "../../../src/route/hooks/useSafeRoutes";
 import { RouteSearchWay, RouteSearchMessages } from "../../../src/route/enums/routeSearch";
-import type { RouteSearchRequest } from "../../../src/route/types/routeComparison";
+import type { RouteSearchRequest } from "../../../src/route/types/routeCompare";
 import { findSafeRoutes } from "../../../src/route/services/safeRoutes";
 
 jest.mock("../../../src/route/services/safeRoutes");
@@ -18,7 +18,7 @@ const DESTINATION: NativeDestination = { name: "집", address: "", lat: 37.51, l
 const READY_ORIGIN: OriginState = {
   status: OriginStatus.READY, origin: { source: OriginSource.GPS, position: ORIGIN }
 };
-const SELECTED_DESTINATION: DestinationSelection = { isSelected: true, destination: DESTINATION };
+const SELECTED_DESTINATION: DestinationPick = { isPicked: true, destination: DESTINATION };
 
 const SAFE_REQUEST: RouteSearchRequest = { way: RouteSearchWay.SAFE, tryCount: 0 };
 const MAIN_ROAD_REQUEST: RouteSearchRequest = { way: RouteSearchWay.MAIN_ROAD, tryCount: 1 };

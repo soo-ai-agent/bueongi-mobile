@@ -14,7 +14,7 @@ const COUNTED_SPOTS: { type: MapMarkerType; label: string }[] = [
   { type: MapMarkerType.SECURITY_LAMP, label: SafetySpotLabel.SECURITY_LAMP },
 ];
 
-const UNSCORED_TYPES: Record<SafetyItemName, MapMarkerType[]> = {
+const NO_SCORE_TYPES: Record<SafetyItemName, MapMarkerType[]> = {
   [SafetyItemName.CCTV]: [MapMarkerType.CCTV],
   [SafetyItemName.LAMP]: [MapMarkerType.LAMP, MapMarkerType.SECURITY_LAMP],
   [SafetyItemName.BELL]: [MapMarkerType.BELL],
@@ -23,10 +23,10 @@ const UNSCORED_TYPES: Record<SafetyItemName, MapMarkerType[]> = {
   [SafetyItemName.SAFE_PATH]: [],
 };
 
-function getTypesWithoutData(unscoredItems: SafetyItemName[]): MapMarkerType[] {
+function getTypesWithoutData(noScoreItems: SafetyItemName[]): MapMarkerType[] {
   const types: MapMarkerType[] = [];
-  for (const item of unscoredItems) {
-    types.push(...UNSCORED_TYPES[item]);
+  for (const item of noScoreItems) {
+    types.push(...NO_SCORE_TYPES[item]);
   }
   return types;
 }
@@ -41,8 +41,8 @@ function countMarkersOfType(markers: RouteMarker[], type: MapMarkerType): number
   return count;
 }
 
-export function countSafetySpots(markers: RouteMarker[], unscoredItems: SafetyItemName[]): SafetySpotCount[] {
-  const noDataTypes: MapMarkerType[] = getTypesWithoutData(unscoredItems);
+export function countSafetySpots(markers: RouteMarker[], noScoreItems: SafetyItemName[]): SafetySpotCount[] {
+  const noDataTypes: MapMarkerType[] = getTypesWithoutData(noScoreItems);
   const counts: SafetySpotCount[] = [];
   for (const spot of COUNTED_SPOTS) {
     const count: number = countMarkersOfType(markers, spot.type);
@@ -52,8 +52,8 @@ export function countSafetySpots(markers: RouteMarker[], unscoredItems: SafetyIt
   return counts;
 }
 
-export function getSafetyNoDataNote(unscoredItems: SafetyItemName[]): string {
-  const noDataTypes: MapMarkerType[] = getTypesWithoutData(unscoredItems);
+export function getSafetyNoDataNote(noScoreItems: SafetyItemName[]): string {
+  const noDataTypes: MapMarkerType[] = getTypesWithoutData(noScoreItems);
   const labels: string[] = [];
   for (const spot of COUNTED_SPOTS) {
     if (noDataTypes.includes(spot.type)) {

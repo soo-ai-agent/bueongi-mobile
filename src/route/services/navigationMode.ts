@@ -1,21 +1,21 @@
 import { NavigationMode } from "../enums/navigation";
 
-const WEAK_GPS_ACCURACY_METERS: number = 100;
+const WEAK_GPS_RANGE_METERS: number = 100;
 const MS_PER_MINUTE: number = 60_000;
 const MIN_MINUTES: number = 1;
 
 interface NavigationModeParams {
   isNearQuestionOpen: boolean;
   isRerouting: boolean;
-  accuracyMeters: number;
+  gpsRangeMeters: number;
 }
 
-export function isGpsWeak(accuracyMeters: number): boolean {
-  return accuracyMeters > WEAK_GPS_ACCURACY_METERS;
+export function isGpsWeak(gpsRangeMeters: number): boolean {
+  return gpsRangeMeters > WEAK_GPS_RANGE_METERS;
 }
 
 export function getNavigationMode(
-  { isNearQuestionOpen, isRerouting, accuracyMeters }: NavigationModeParams,
+  { isNearQuestionOpen, isRerouting, gpsRangeMeters }: NavigationModeParams,
 ): NavigationMode {
   if (isNearQuestionOpen) {
     return NavigationMode.NEAR_DESTINATION;
@@ -23,7 +23,7 @@ export function getNavigationMode(
   if (isRerouting) {
     return NavigationMode.REROUTING;
   }
-  if (isGpsWeak(accuracyMeters)) {
+  if (isGpsWeak(gpsRangeMeters)) {
     return NavigationMode.WEAK_GPS;
   }
   return NavigationMode.GUIDING;

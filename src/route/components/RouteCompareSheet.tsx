@@ -3,17 +3,17 @@ import { Text, View, type ViewStyle } from "react-native";
 import { Button } from "../../common/components/Button";
 import { BASIC_BUTTON } from "../../common/lib/basicButton";
 import { Icon } from "../../common/components/Icon";
-import { OwlSprite } from "../../common/components/OwlSprite";
+import { FlyingOwl } from "../../common/components/FlyingOwl";
 import { ButtonKind } from "../../common/enums/button";
 import { IconName } from "../../common/enums/icon";
 import type { RouteType } from "../../common/enums/route";
 import { colors } from "../../common/lib/theme";
 import type { RouteOption } from "../../common/types/types";
-import { getStartLabel, RouteComparisonLabel, RouteSheetStatus } from "../enums/routeComparison";
-import type { PreviewRoute, RouteCard, RouteSheet } from "../types/routeComparison";
+import { getStartLabel, RouteCompareLabel, RouteSheetStatus } from "../enums/routeCompare";
+import type { PreviewRoute, RouteCard, RouteSheet } from "../types/routeCompare";
 import { mapSheetStyles } from "./MapChrome.styles";
 import { RouteOptionCard } from "./RouteOptionCard";
-import { FAILED_ICON_SIZE, NOTE_ICON_SIZE, styles } from "./RouteComparisonSheet.styles";
+import { FAILED_ICON_SIZE, NOTE_ICON_SIZE, styles } from "./RouteCompareSheet.styles";
 
 interface Props {
   sheet: RouteSheet;
@@ -27,15 +27,15 @@ interface Props {
   startRoute: (option: RouteOption) => Promise<void>;
 }
 
-const SKELETON_CARDS: ReactElement[] = [
-  { name: styles.skeletonNameFirst, spots: styles.skeletonSpotsFirst },
-  { name: styles.skeletonNameSecond, spots: styles.skeletonSpotsSecond },
-  { name: styles.skeletonNameThird, spots: styles.skeletonSpotsThird },
+const LOADING_CARDS: ReactElement[] = [
+  { name: styles.loadingNameFirst, spots: styles.loadingSpotsFirst },
+  { name: styles.loadingNameSecond, spots: styles.loadingSpotsSecond },
+  { name: styles.loadingNameThird, spots: styles.loadingSpotsThird },
 ].map((bars: { name: ViewStyle; spots: ViewStyle }, index: number): ReactElement => (
-  <View key={index} style={styles.skeletonCard}>
-    <View style={styles.skeletonHeader}>
+  <View key={index} style={styles.loadingCard}>
+    <View style={styles.loadingHeader}>
       <View style={bars.name} />
-      <View style={styles.skeletonTime} />
+      <View style={styles.loadingTime} />
     </View>
     <View style={bars.spots} />
   </View>
@@ -44,15 +44,15 @@ const SKELETON_CARDS: ReactElement[] = [
 const LOADING_BODY: ReactElement = (
   <>
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.cards}>
-      {SKELETON_CARDS}
+      {LOADING_CARDS}
     </View>
     <View style={styles.loadingButton}>
-      <Text style={styles.loadingButtonText}>{RouteComparisonLabel.LOADING_BUTTON}</Text>
+      <Text style={styles.loadingButtonText}>{RouteCompareLabel.LOADING_BUTTON}</Text>
     </View>
   </>
 );
 
-const NO_DATA_ICON: ReactElement = <Icon name={IconName.INFO} size={NOTE_ICON_SIZE} color={colors.apricot} />;
+const NO_DATA_ICON: ReactElement = <Icon name={IconName.INFO} size={NOTE_ICON_SIZE} color={colors.noDataIcon} />;
 
 const FAILED_ICON: ReactElement = (
   <View style={styles.failedIcon}>
@@ -62,12 +62,12 @@ const FAILED_ICON: ReactElement = (
 
 function getRequestLabel(isLocating: boolean): string {
   if (isLocating) {
-    return RouteComparisonLabel.LOCATING;
+    return RouteCompareLabel.LOCATING;
   }
-  return RouteComparisonLabel.REQUEST_ORIGIN;
+  return RouteCompareLabel.REQUEST_ORIGIN;
 }
 
-export function RouteComparisonSheet({
+export function RouteCompareSheet({
   sheet, routeCards, previewRoute, loadOrigin, pickOrigin, openDestinationChange, findByMainRoad,
   pickPreviewType, startRoute
 }: Props): ReactElement {
@@ -77,8 +77,8 @@ export function RouteComparisonSheet({
       return (
         <>
           <View style={styles.textBlock}>
-            <Text style={mapSheetStyles.title}>{RouteComparisonLabel.ORIGIN_TITLE}</Text>
-            <Text style={styles.description}>{RouteComparisonLabel.ORIGIN_DESCRIPTION}</Text>
+            <Text style={mapSheetStyles.title}>{RouteCompareLabel.ORIGIN_TITLE}</Text>
+            <Text style={styles.description}>{RouteCompareLabel.ORIGIN_DESCRIPTION}</Text>
             {sheet.errorMessage !== "" ? <Text style={styles.errorText}>{sheet.errorMessage}</Text> : <></>}
           </View>
           <View style={styles.buttons}>
@@ -89,7 +89,7 @@ export function RouteComparisonSheet({
             />
             <Button
               {...BASIC_BUTTON}
-              label={RouteComparisonLabel.PICK_ORIGIN}
+              label={RouteCompareLabel.PICK_ORIGIN}
               kind={ButtonKind.TEXT}
               onPress={pickOrigin}
             />
@@ -101,10 +101,10 @@ export function RouteComparisonSheet({
       return (
         <>
           <View accessibilityRole="progressbar" style={styles.loadingHead}>
-            <OwlSprite style={styles.owl} active />
+            <FlyingOwl style={styles.owl} active />
             <View style={styles.loadingTexts}>
-              <Text style={mapSheetStyles.title}>{RouteComparisonLabel.LOADING_TITLE}</Text>
-              <Text style={styles.loadingDescription}>{RouteComparisonLabel.LOADING_DESCRIPTION}</Text>
+              <Text style={mapSheetStyles.title}>{RouteCompareLabel.LOADING_TITLE}</Text>
+              <Text style={styles.loadingDescription}>{RouteCompareLabel.LOADING_DESCRIPTION}</Text>
             </View>
           </View>
           {LOADING_BODY}
@@ -115,14 +115,14 @@ export function RouteComparisonSheet({
         <View style={styles.failed}>
           <View accessibilityRole="alert" style={styles.textBlock}>
             {FAILED_ICON}
-            <Text style={mapSheetStyles.title}>{RouteComparisonLabel.FAILED_TITLE}</Text>
+            <Text style={mapSheetStyles.title}>{RouteCompareLabel.FAILED_TITLE}</Text>
             <Text style={styles.description}>{sheet.message}</Text>
           </View>
           <View style={styles.buttons}>
-            <Button {...BASIC_BUTTON} label={RouteComparisonLabel.SEARCH_AGAIN} onPress={openDestinationChange} />
+            <Button {...BASIC_BUTTON} label={RouteCompareLabel.SEARCH_AGAIN} onPress={openDestinationChange} />
             {sheet.canRetry ? (
               <Button {...BASIC_BUTTON}
-                label={RouteComparisonLabel.SEARCH_BY_MAIN_ROAD}
+                label={RouteCompareLabel.SEARCH_BY_MAIN_ROAD}
                 kind={ButtonKind.SECONDARY}
                 onPress={findByMainRoad}
               />
@@ -142,7 +142,7 @@ export function RouteComparisonSheet({
 
       return (
         <>
-          <Text style={mapSheetStyles.title}>{RouteComparisonLabel.SHEET_TITLE}</Text>
+          <Text style={mapSheetStyles.title}>{RouteCompareLabel.SHEET_TITLE}</Text>
           {sheet.noDataNote !== "" ? (
             <View accessibilityRole="text" style={styles.noDataNote}>
               {NO_DATA_ICON}
@@ -153,7 +153,7 @@ export function RouteComparisonSheet({
           )}
           <View
             accessibilityRole="radiogroup"
-            accessibilityLabel={RouteComparisonLabel.ROUTE_GROUP}
+            accessibilityLabel={RouteCompareLabel.ROUTE_GROUP}
             style={styles.cards}
           >
             {cards}

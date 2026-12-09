@@ -1,14 +1,14 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ActiveShareStatus } from "../enums/share";
 import type { ActiveShareLoad, CreateShareResponse } from "../types/share";
-import { isShareExpired } from "../lib/shareExpiry";
+import { isShareTimeOver } from "../lib/shareTimeOver";
 
 const ACTIVE_SHARE_KEY: string = "bueongi-active-share-v1";
-const NEVER_EXPIRES: string = "";
+const NEVER_ENDS: string = "";
 
-type ShareStoredBeforeExpiresAt = Omit<CreateShareResponse, "expiresAt">;
+type ShareStoredBeforeEndsAt = Omit<CreateShareResponse, "endsAt">;
 
-function isOldShare(value: unknown): value is ShareStoredBeforeExpiresAt {
+function isOldShare(value: unknown): value is ShareStoredBeforeEndsAt {
   if (typeof value !== "object" || value === null) {
     return false;
   }
@@ -18,11 +18,14 @@ function isOldShare(value: unknown): value is ShareStoredBeforeExpiresAt {
   return hasToken && hasOwnerSecret && hasShareUrl;
 }
 
-function getStoredExpiresAt(stored: ShareStoredBeforeExpiresAt): string {
+function getStoredEndsAt(stored: ShareStoredBeforeEndsAt): string {
+  if ("endsAt" in stored && typeof stored.endsAt === "string") {
+    return stored.endsAt;
+  }
   if ("expiresAt" in stored && typeof stored.expiresAt === "string") {
     return stored.expiresAt;
   }
-  return NEVER_EXPIRES;
+  return NEVER_ENDS;
 }
 
 function readStoredShare(raw: string): ActiveShareLoad {
@@ -40,10 +43,10 @@ function readStoredShare(raw: string): ActiveShareLoad {
     token: stored.token,
     ownerSecret: stored.ownerSecret,
     shareUrl: stored.shareUrl,
-    expiresAt: getStoredExpiresAt(stored),
+    endsAt: getStoredEndsAt(stored),
   };
-  if (isShareExpired(share)) {
-    return { status: ActiveShareStatus.EXPIRED };
+  if (isShareTimeOver(share)) {
+    return { status: ActiveShareStatus.TIME_OVER };
   }
   return { status: ActiveShareStatus.ACTIVE, share };
 }

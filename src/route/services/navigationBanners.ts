@@ -4,8 +4,8 @@ import type { NavigationBanner } from "../types/navigation";
 
 function getShareBanners(shareStatus: ShareStatus): NavigationBanner[] {
   switch (shareStatus) {
-    case ShareStatus.EXPIRED:
-      return [{ tone: BannerTone.DANGER, text: ShareBannerMessages.EXPIRED }];
+    case ShareStatus.TIME_OVER:
+      return [{ tone: BannerTone.DANGER, text: ShareBannerMessages.TIME_OVER }];
     case ShareStatus.FAILED:
       return [{ tone: BannerTone.DANGER, text: ShareBannerMessages.FAILED }];
     case ShareStatus.DELAYED:

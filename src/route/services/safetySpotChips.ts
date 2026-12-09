@@ -22,10 +22,10 @@ const CHIP_KINDS: ChipKind[] = [
 
 const LABEL_JOIN_TEXT: string = "·";
 
-function getChip(kind: ChipKind, markers: RouteMarker[], unscoredItems: SafetyItemName[]): SafetySpotChip {
+function getChip(kind: ChipKind, markers: RouteMarker[], noScoreItems: SafetyItemName[]): SafetySpotChip {
   const count: number = markers.filter((marker: RouteMarker): boolean => marker.type === kind.type).length;
-  const isUnscored: boolean = kind.scoredAs.some((item: SafetyItemName): boolean => unscoredItems.includes(item));
-  const isUnknown: boolean = isUnscored && count === 0;
+  const hasNoScore: boolean = kind.scoredAs.some((item: SafetyItemName): boolean => noScoreItems.includes(item));
+  const isUnknown: boolean = hasNoScore && count === 0;
   if (isUnknown) {
     return { type: kind.type, label: kind.label, isUnknown, countText: NavigationLabel.CHIP_UNKNOWN };
   }
@@ -40,11 +40,11 @@ function getUnknownNotice(unknownLabels: string[]): string {
   return getUnknownSpotNotice(unknownText);
 }
 
-export function getSafetySpotChips(markers: RouteMarker[], unscoredItems: SafetyItemName[]): SafetySpotChips {
+export function getSafetySpotChips(markers: RouteMarker[], noScoreItems: SafetyItemName[]): SafetySpotChips {
   const chips: SafetySpotChip[] = [];
   const unknownLabels: string[] = [];
   for (const kind of CHIP_KINDS) {
-    const chip: SafetySpotChip = getChip(kind, markers, unscoredItems);
+    const chip: SafetySpotChip = getChip(kind, markers, noScoreItems);
     chips.push(chip);
     if (chip.isUnknown) {
       unknownLabels.push(chip.label);

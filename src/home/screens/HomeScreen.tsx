@@ -59,12 +59,12 @@ export function HomeScreen(): ReactElement {
   };
 
   const openShortcut = (): void => {
-    openHomeShortcut(shortcut, { onGo: openPlace, onRegister: destinations.openHomeSetup });
+    openHomeShortcut(shortcut, { onGo: openPlace, onAdd: destinations.openHomeSetup });
   };
 
   const safeArea: EdgeInsets = useSafeAreaInsets();
-  const { sheetHeight: dockHeight, saveSheetHeight: measureDock }: SheetInset = useSheetInset();
-  const insets: HomeInsets = getHomeInsets(safeArea.bottom, dockHeight);
+  const { sheetHeight: bottomBoxHeight, saveSheetHeight: measureBottomBox }: SheetInset = useSheetInset();
+  const insets: HomeInsets = getHomeInsets(safeArea.bottom, bottomBoxHeight);
 
   return (
     <View style={styles.root}>
@@ -77,7 +77,7 @@ export function HomeScreen(): ReactElement {
         deviceDirection={deviceDirection}
         shouldShowLocationControls={homeMap.isLocated}
         locationControlsBottomInset={insets.locationControlsBottom}
-        isMarkerCardDocked
+        isMarkerCardAtBottom
         markerCardBottomInset={insets.markerCardBottom}
         onRouteToMarker={openMarkerPlace}
         style={[styles.mapFill, { bottom: insets.mapBottom }]}
@@ -98,7 +98,7 @@ export function HomeScreen(): ReactElement {
         {isPermissionOff ? <LocationOffCard onOpenSettings={openAppSettings} /> : <></>}
       </SafeAreaView>
 
-      <View style={[styles.dock, { bottom: insets.dockBottom }]} onLayout={measureDock}>
+      <View style={[styles.bottomBox, { bottom: insets.bottomBoxInset }]} onLayout={measureBottomBox}>
         <HomeSheet
           shortcut={shortcut}
           recents={homeRecents}

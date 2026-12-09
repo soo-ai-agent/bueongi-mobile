@@ -16,7 +16,7 @@ export const styles = StyleSheet.create({
     marginTop: getSpacing(4),
     marginHorizontal: getSpacing(4),
     paddingHorizontal: getSpacing(4),
-    backgroundColor: colors.bgElevated,
+    backgroundColor: colors.backgroundRaised,
     borderRadius: radius.medium,
     shadowColor: colors.shadow,
     shadowOpacity: 0.5,
@@ -26,5 +26,5 @@ export const styles = StyleSheet.create({
   },
   searchButtonText: { flex: 1, color: colors.textDim, ...font.regular, fontSize: fontSize.button },
   pressed: { opacity: PRESSED_OPACITY },
-  dock: { position: "absolute", left: 0, right: 0 },
+  bottomBox: { position: "absolute", left: 0, right: 0 },
 });

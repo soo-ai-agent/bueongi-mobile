@@ -1,4 +1,4 @@
-import { SHARE_LOCATION_INTERVAL_MS, ShareRejectedError } from "../../../src/share/api/share";
+import { SHARE_LOCATION_INTERVAL_MS, ShareBlockedError } from "../../../src/share/api/share";
 import {
   startShareLocationLoop, type ShareLocationLoopHandle, type ShareLocationLoopOptions
 } from "../../../src/share/services/shareLocationLoop";
@@ -30,8 +30,8 @@ const OPTIONS: ShareLocationLoopOptions = {
   getLocation: () => ({ lat: 37.5, lng: 127.03 }),
   getRemaining: () => ({ remainingMeters: 500, remainingSeconds: 400 }),
   ownerSecret: "s",
-  onExpired: () => {},
-  onRejected: () => {
+  onTimeOver: () => {},
+  onBlocked: () => {
     rejectedCount += 1;
   },
   onError: () => {
@@ -74,7 +74,7 @@ describe("위치 전송 루프", () => {
   });
 
   it("서버가 거절하면(권한 없음, 형식 오류) 거절로 알리고 더 보내지 않는다 — 다시 보내도 같은 답이다", async () => {
-    mockPendingSends[0].fail(new ShareRejectedError());
+    mockPendingSends[0].fail(new ShareBlockedError());
     await settleSend();
 
     jest.advanceTimersByTime(SHARE_LOCATION_INTERVAL_MS);

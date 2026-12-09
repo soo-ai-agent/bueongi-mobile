@@ -10,7 +10,7 @@ export function NativeAdCard(): ReactElement {
   const ad: NativeAdState = useNativeAd();
 
   switch (ad.status) {
-    case NativeAdStatus.UNAVAILABLE:
+    case NativeAdStatus.CANNOT_USE:
       return <></>;
     case NativeAdStatus.LOADING:
       return <View style={styles.adSpace} />;

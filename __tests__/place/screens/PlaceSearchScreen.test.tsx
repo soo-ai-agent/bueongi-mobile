@@ -15,10 +15,10 @@ import type { PlaceSearch } from "../../../src/place/hooks/usePlaceSearch";
 import { PlaceSearchScreen } from "../../../src/place/screens/PlaceSearchScreen";
 
 interface OriginNavigation {
-  goToRouteComparisonWithOrigin: (origin: RouteOrigin) => void;
+  goToRouteCompareWithOrigin: (origin: RouteOrigin) => void;
 }
 
-let mockNavigation: OriginNavigation = { goToRouteComparisonWithOrigin: () => {} };
+let mockNavigation: OriginNavigation = { goToRouteCompareWithOrigin: () => {} };
 
 const mockWaiting: UserLocationStatus.WAITING = UserLocationStatus.WAITING;
 const mockSearchNow: jest.Mock<void, []> = jest.fn();
@@ -26,8 +26,8 @@ const mockPlaceSearch: PlaceSearch = {
   results: [], searchStatus: PlaceSearchStatus.KEYWORD_TOO_SHORT, tryAgain: () => {}, findNow: mockSearchNow
 };
 
-jest.mock("../../../src/place/hooks/usePlaceSelection", () => ({
-  usePlaceSelection: (_params: object | undefined, navigation: OriginNavigation): (() => Promise<void>) => {
+jest.mock("../../../src/place/hooks/usePlacePick", () => ({
+  usePlacePick: (_params: object | undefined, navigation: OriginNavigation): (() => Promise<void>) => {
     mockNavigation = navigation;
     return () => Promise.resolve();
   },
@@ -60,14 +60,14 @@ function OriginSearchOpenedFromRouteComparison({ navigationRef }: {
       initialState={{
         routes: [
           { name: "Home" },
-          { name: "RouteComparison", params: { destination: DESTINATION, origin: { source: OriginSource.NONE } } },
+          { name: "RouteCompare", params: { destination: DESTINATION, origin: { source: OriginSource.NONE } } },
           { name: "PlaceSearch", params: { mode: PlaceSearchMode.ORIGIN } },
         ],
       }}
     >
       <Stack.Navigator>
         <Stack.Screen name="Home" component={Blank} />
-        <Stack.Screen name="RouteComparison" component={Blank} />
+        <Stack.Screen name="RouteCompare" component={Blank} />
         <Stack.Screen name="PlaceSearch" component={PlaceSearchScreen} />
       </Stack.Navigator>
     </NavigationContainer>
@@ -91,11 +91,11 @@ describe("출발지 검색에서 장소를 고른 뒤", () => {
     });
 
     await act(async () => {
-      mockNavigation.goToRouteComparisonWithOrigin(PICKED_ORIGIN);
+      mockNavigation.goToRouteCompareWithOrigin(PICKED_ORIGIN);
     });
 
     const routes: { name: string; params?: object }[] = navigationRef.getRootState()?.routes ?? [];
-    expect(routes.map((route: { name: string; params?: object; }) => route.name)).toEqual(["Home", "RouteComparison"]);
+    expect(routes.map((route: { name: string; params?: object; }) => route.name)).toEqual(["Home", "RouteCompare"]);
     expect(routes[1].params).toEqual({ destination: DESTINATION, origin: PICKED_ORIGIN });
   });
 

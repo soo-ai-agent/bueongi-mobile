@@ -41,7 +41,7 @@ jest.mock("../../../src/share/api/share", () => {
       mockCreateCalls += 1;
       const created: CreateShareResponse = {
         token: `t${mockCreateCalls}`, ownerSecret: "s", shareUrl: `https://x/share/t${mockCreateCalls}`,
-        expiresAt: new Date(Date.now() + HOUR_MS).toISOString()
+        endsAt: new Date(Date.now() + HOUR_MS).toISOString()
       };
       await mockPendingCreate;
       return created;
@@ -116,11 +116,11 @@ const SAFE_ROUTE: ShareRoute = shareRoute(RouteType.SAFE);
 
 function Host({ route }: { route: ShareRoute }): null {
   const {
-    link, isShareActive, shareUrl, startAgainWhenExpired, stopAfterRejection, endShare
+    link, isShareActive, shareUrl, startAgainWhenTimeOver, stopAfterBlocked, endShare
   }: ShareLink = useShareLink(20);
   const shareStatus: ShareStatus = useShareSending(
     link, { lat: 37.5, lng: 127.03 }, { remainingMeters: 500, remainingSeconds: 400 },
-    (dead: CreateShareResponse): void => void startAgainWhenExpired(dead), stopAfterRejection,
+    (dead: CreateShareResponse): void => void startAgainWhenTimeOver(dead), stopAfterBlocked,
   );
   const isGuardianWatching: boolean = useGuardianWatching(link);
   const { askBackgroundSharing }: BackgroundShareNotice = useBackgroundShareNotice();
@@ -151,13 +151,13 @@ async function startSharing(): Promise<void> {
 
 async function serverAnswersSessionNotFound(): Promise<void> {
   await act(async () => {
-    mockLoopOptions?.onExpired();
+    mockLoopOptions?.onTimeOver();
   });
 }
 
 async function serverRejectsLocation(): Promise<void> {
   await act(async () => {
-    mockLoopOptions?.onRejected();
+    mockLoopOptions?.onBlocked();
   });
 }
 
@@ -166,7 +166,7 @@ function storedShareExpiringIn(offsetMs: number): ActiveShareLoad {
     status: ActiveShareStatus.ACTIVE,
     share: {
       token: "old", ownerSecret: "s", shareUrl: "https://x/share/old",
-      expiresAt: new Date(Date.now() + offsetMs).toISOString()
+      endsAt: new Date(Date.now() + offsetMs).toISOString()
     }
   };
 }
@@ -254,7 +254,7 @@ describe("공유 세션이 서버에서 사라졌을 때", () => {
 
     await serverAnswersSessionNotFound();
 
-    expect(session.shareStatus).toBe(ShareStatus.EXPIRED);
+    expect(session.shareStatus).toBe(ShareStatus.TIME_OVER);
   });
 
   it("만료된 뒤에는 죽은 링크를 내주지 않는다 — 공유 버튼이 죽은 주소를 보내지 못한다", async () => {

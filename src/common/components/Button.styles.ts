@@ -15,7 +15,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: getSpacing(4),
   },
   accent: { height: 56, backgroundColor: colors.primary },
-  accentText: { color: colors.primaryInk, fontSize: fontSize.button, ...font.bold },
+  accentText: { color: colors.onPrimaryText, fontSize: fontSize.button, ...font.bold },
   secondary: { height: 52, borderWidth: 1.5, borderColor: colors.outline },
   secondaryText: { color: colors.text, fontSize: fontSize.label, ...font.semibold },
   danger: { height: 60, backgroundColor: colors.danger },
@@ -33,7 +33,7 @@ export interface ButtonKindStyle {
 }
 
 export const KIND_STYLES: Record<ButtonKind, ButtonKindStyle> = {
-  [ButtonKind.ACCENT]: { container: styles.accent, text: styles.accentText, iconColor: colors.primaryInk },
+  [ButtonKind.ACCENT]: { container: styles.accent, text: styles.accentText, iconColor: colors.onPrimaryText },
   [ButtonKind.SECONDARY]: { container: styles.secondary, text: styles.secondaryText, iconColor: colors.text },
   [ButtonKind.DANGER]: { container: styles.danger, text: styles.dangerText, iconColor: colors.white },
   [ButtonKind.TEXT]: { container: styles.text, text: styles.textText, iconColor: colors.textDim },

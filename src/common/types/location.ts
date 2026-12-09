@@ -1,7 +1,7 @@
 import type { LatLng } from "./types";
 
 export interface LocationInfo {
-  accuracy: number;
+  rangeMeters: number;
   speed: number;
 }
 

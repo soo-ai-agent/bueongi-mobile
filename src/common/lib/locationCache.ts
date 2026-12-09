@@ -7,13 +7,13 @@ const MAX_AGE_MS: number = 600_000;
 const MS_PER_SECOND: number = 1_000;
 const UNKNOWN: LastLocation = { isKnown: false };
 
-export const UNKNOWN_ACCURACY: number = 0;
-const NO_INFO: LocationInfo = { accuracy: UNKNOWN_ACCURACY, speed: 0 };
+export const UNKNOWN_RANGE: number = 0;
+const NO_INFO: LocationInfo = { rangeMeters: UNKNOWN_RANGE, speed: 0 };
 
 let lastLocation: LastLocation = UNKNOWN;
 let lastTime: number = 0;
 let lastInfo: LocationInfo = NO_INFO;
-let isTemporary: boolean = false;
+let isGuess: boolean = false;
 let isWatching: boolean = false;
 let stoppedTime: number = 0;
 
@@ -56,25 +56,25 @@ export function saveLocation(
     passedSeconds,
   });
 
-  lastInfo = { speed, accuracy: reported.accuracy };
+  lastInfo = { speed, rangeMeters: reported.rangeMeters };
 
   lastLocation = { isKnown: true, position: location };
   lastTime = now;
-  isTemporary = false;
+  isGuess = false;
 
   listeners.callEach((listener: LocationHandler): void => listener.onLocation(location, lastInfo));
 }
 
-export function setTemporary(location: LatLng, timestamp: number): void {
+export function setGuess(location: LatLng, timeMs: number): void {
   if (!lastLocation.isKnown) {
-    saveLocation(location, NO_INFO, timestamp);
-    isTemporary = true;
+    saveLocation(location, NO_INFO, timeMs);
+    isGuess = true;
   }
 }
 
-export function saveIfTemporary(location: LatLng, timestamp: number): void {
-  if (!lastLocation.isKnown || isTemporary) {
-    saveLocation(location, NO_INFO, timestamp);
+export function saveIfGuess(location: LatLng, timeMs: number): void {
+  if (!lastLocation.isKnown || isGuess) {
+    saveLocation(location, NO_INFO, timeMs);
   }
 }
 

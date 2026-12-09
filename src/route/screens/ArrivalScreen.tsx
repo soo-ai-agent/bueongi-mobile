@@ -8,8 +8,8 @@ import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { NativeAdCard } from "../components/NativeAdCard";
 import { ArrivalLabel } from "../enums/arrivalEnd";
-import { getArrivalStatTexts } from "../services/arrivalStats";
-import type { ArrivalStatTexts } from "../services/arrivalStats";
+import { getWalkResultTexts } from "../services/walkResult";
+import type { WalkResultTexts } from "../services/walkResult";
 import { useArrivalEnd } from "../hooks/useArrivalEnd";
 import { useEarlyAdLoad } from "../hooks/useEarlyAdLoad";
 import { styles } from "./ArrivalScreen.styles";
@@ -24,7 +24,7 @@ const OWL_BADGE: ReactElement = (
 );
 
 export function ArrivalScreen({ navigation, route }: Props): ReactElement {
-  const stats: ArrivalStatTexts = getArrivalStatTexts(route.params);
+  const walkResult: WalkResultTexts = getWalkResultTexts(route.params);
   const goHome = (): void => navigation.reset({ index: 0, routes: [{ name: "Home" }] });
   useEarlyAdLoad();
   const leave: () => void = useArrivalEnd(goHome);
@@ -37,18 +37,18 @@ export function ArrivalScreen({ navigation, route }: Props): ReactElement {
           <Text style={styles.title} accessibilityRole="header">{ArrivalLabel.TITLE}</Text>
           <Text style={styles.subtitle}>{ArrivalLabel.SUBTITLE}</Text>
         </View>
-        <View style={styles.stats}>
-          <View style={styles.stat}>
-            <Text style={styles.statValue}>{stats.duration}</Text>
-            <Text style={styles.statLabel}>{ArrivalLabel.DURATION}</Text>
+        <View style={styles.walkResult}>
+          <View style={styles.resultItem}>
+            <Text style={styles.resultValue}>{walkResult.duration}</Text>
+            <Text style={styles.resultLabel}>{ArrivalLabel.DURATION}</Text>
           </View>
-          <View style={styles.stat}>
-            <Text style={styles.statValue}>{stats.distance}</Text>
-            <Text style={styles.statLabel}>{ArrivalLabel.DISTANCE}</Text>
+          <View style={styles.resultItem}>
+            <Text style={styles.resultValue}>{walkResult.distance}</Text>
+            <Text style={styles.resultLabel}>{ArrivalLabel.DISTANCE}</Text>
           </View>
-          <View style={styles.stat}>
-            <Text style={styles.statValue}>{stats.safetySpots}</Text>
-            <Text style={styles.statLabel}>{ArrivalLabel.SAFETY_SPOTS}</Text>
+          <View style={styles.resultItem}>
+            <Text style={styles.resultValue}>{walkResult.safetySpots}</Text>
+            <Text style={styles.resultLabel}>{ArrivalLabel.SAFETY_SPOTS}</Text>
           </View>
         </View>
         <View style={styles.adSlot}>

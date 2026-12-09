@@ -31,20 +31,20 @@ describe("집 주소 등록 지도", () => {
 
     const waiting: UserLocation = { status: UserLocationStatus.WAITING };
 
-    expect(getHomeSetupCenter({ isSelected: false }, waiting)).toEqual(DEFAULT_MAP_CENTER);
-    expect(getHomeSetupCenter({ isSelected: false }, located)).toEqual({ lat: 37.5, lng: 127 });
+    expect(getHomeSetupCenter({ isPicked: false }, waiting)).toEqual(DEFAULT_MAP_CENTER);
+    expect(getHomeSetupCenter({ isPicked: false }, located)).toEqual({ lat: 37.5, lng: 127 });
   });
 
   it("검색으로 고른 곳이 있으면 그곳으로 지도를 옮기고 검색창에 이름을 보여 준다", () => {
-    const selection: { isSelected: true; destination: NativeDestination } = { isSelected: true, destination: PLACE };
+    const destinationPick: { isPicked: true; destination: NativeDestination } = { isPicked: true, destination: PLACE };
 
-    expect(getHomeSetupCenter(selection, { status: UserLocationStatus.WAITING })).toBe(PLACE);
-    expect(getHomeSetupSearchText(selection)).toBe("망원동 주민센터");
-    expect(getHomeSetupMapKey(selection)).not.toBe(getHomeSetupMapKey({ isSelected: false }));
+    expect(getHomeSetupCenter(destinationPick, { status: UserLocationStatus.WAITING })).toBe(PLACE);
+    expect(getHomeSetupSearchText(destinationPick)).toBe("망원동 주민센터");
+    expect(getHomeSetupMapKey(destinationPick)).not.toBe(getHomeSetupMapKey({ isPicked: false }));
   });
 
   it("검색 전에는 검색창에 안내 문구를 보여 준다", () => {
-    expect(getHomeSetupSearchText({ isSelected: false })).toBe(HomeSetupLabel.SEARCH_PLACEHOLDER);
+    expect(getHomeSetupSearchText({ isPicked: false })).toBe(HomeSetupLabel.SEARCH_PLACEHOLDER);
   });
 });
 
@@ -78,7 +78,7 @@ describe("집 주소 저장", () => {
 
     await saveHomeAddress(PICKED, "", onSaved);
 
-    expect(await readHomeAddress()).toEqual({ status: HomeAddressStatus.REGISTERED, place: HOME });
+    expect(await readHomeAddress()).toEqual({ status: HomeAddressStatus.SAVED, place: HOME });
     expect(onSaved).toHaveBeenCalledTimes(1);
   });
 

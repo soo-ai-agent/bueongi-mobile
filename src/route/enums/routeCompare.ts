@@ -1,6 +1,6 @@
 import { RouteType } from "../../common/enums/route";
 
-export const ROUTE_COMPARISON_MAP_LEVEL: number = 4;
+export const ROUTE_COMPARE_MAP_LEVEL: number = 4;
 
 export enum RouteSheetStatus {
   ORIGIN_NEEDED = "ORIGIN_NEEDED",
@@ -9,7 +9,7 @@ export enum RouteSheetStatus {
   ROUTES = "ROUTES",
 }
 
-export enum RouteComparisonLabel {
+export enum RouteCompareLabel {
   SEARCH_DESTINATION = "목적지 검색하기",
   SHEET_TITLE = "어느 길로 갈까요?",
   ROUTE_GROUP = "경로",
@@ -79,6 +79,6 @@ export function getOriginFrom(originName: string): string {
   return `${originName}에서`;
 }
 
-export function getRouteCardLabel(routeName: string, time: string, dist: string, spotTexts: string[]): string {
-  return [routeName, time, dist, ...spotTexts].join(", ");
+export function getRouteCardLabel(routeName: string, time: string, distance: string, spotTexts: string[]): string {
+  return [routeName, time, distance, ...spotTexts].join(", ");
 }

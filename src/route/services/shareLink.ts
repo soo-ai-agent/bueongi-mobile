@@ -45,7 +45,7 @@ export function getShareNotice(
 ): ShareNotice {
   switch (shareStatus) {
     case ShareStatus.PREPARING:
-    case ShareStatus.EXPIRED:
+    case ShareStatus.TIME_OVER:
     case ShareStatus.FAILED:
       return NOT_SHARED_NOTICE;
     case ShareStatus.OK:

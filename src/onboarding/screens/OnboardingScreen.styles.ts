@@ -6,7 +6,7 @@ const DESCRIPTION_MIN_HEIGHT: number = 45;
 export const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: colors.bg,
+    backgroundColor: colors.background,
     paddingHorizontal: getSpacing(5),
     paddingTop: getSpacing(3),
     paddingBottom: getSpacing(6),

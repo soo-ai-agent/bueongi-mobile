@@ -17,7 +17,7 @@ export const styles = StyleSheet.create({
   textColumn: { flex: 1, minWidth: 0, gap: 2 },
   headlineRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   badge: {
-    color: colors.bg,
+    color: colors.background,
     backgroundColor: colors.text,
     fontSize: fontSize.tiny,
     ...font.bold,

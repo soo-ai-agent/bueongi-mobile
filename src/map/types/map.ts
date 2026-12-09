@@ -7,7 +7,7 @@ export interface MapCenterPick extends LatLng {
   address: string;
 }
 
-export interface MapAlternativeRoute {
+export interface MapOtherRoute {
   id: string;
   path: LatLng[];
   label: string;
@@ -18,24 +18,33 @@ export interface MapFocusTarget {
   requestId: number;
 }
 
-export interface MapRenderPayload {
+export interface MapRenderData {
   center: LatLng;
   level: number;
   markers: MapMarker[];
   path: LatLng[];
   isCurrentLocationMoving: boolean;
-  shouldShowHeadingIndicator: boolean;
+  shouldShowDirection: boolean;
   currentLocationBubbleTitle: string;
   currentLocationBubbleText: string;
   markerCardTopInset: number;
   markerCardBottomInset: number;
-  isMarkerCardDocked: boolean;
+  isMarkerCardAtBottom: boolean;
   fitPathBottomInset: number;
-  alternativeRoutes: MapAlternativeRoute[];
-  selectedRouteLabel: string;
+  otherRoutes: MapOtherRoute[];
+  pickedRouteLabel: string;
   isCenterPickEnabled: boolean;
   isPositionAddressEnabled: boolean;
   focusedMarkerType: MapFocusTarget;
+}
+
+type MapScriptOwnKey = "shouldShowDirection" | "isMarkerCardAtBottom" | "otherRoutes" | "pickedRouteLabel";
+
+export interface MapScriptData extends Omit<MapRenderData, MapScriptOwnKey> {
+  shouldShowHeadingIndicator: boolean;
+  isMarkerCardDocked: boolean;
+  alternativeRoutes: MapOtherRoute[];
+  selectedRouteLabel: string;
 }
 
 export interface MapRoutePlace extends LatLng {
@@ -54,7 +63,7 @@ export type MapWebViewMessage =
 export interface MapOptions {
   path: LatLng[];
   isCurrentLocationMoving: boolean;
-  shouldShowHeadingIndicator: boolean;
+  shouldShowDirection: boolean;
   currentLocationBubbleTitle: string;
   currentLocationBubbleText: string;
   deviceDirection: number;
@@ -62,12 +71,12 @@ export interface MapOptions {
   locationControlsBottomInset: number;
   markerCardTopInset: number;
   markerCardBottomInset: number;
-  isMarkerCardDocked: boolean;
+  isMarkerCardAtBottom: boolean;
   fitPathBottomInset: number;
   onMarkerCardHeightChange: (height: number) => void;
   onRouteToMarker: (place: MapRoutePlace) => void;
-  alternativeRoutes: MapAlternativeRoute[];
-  selectedRouteLabel: string;
+  otherRoutes: MapOtherRoute[];
+  pickedRouteLabel: string;
   isCenterPickEnabled: boolean;
   onCenterPick: (center: MapCenterPick) => void;
   isPositionAddressEnabled: boolean;

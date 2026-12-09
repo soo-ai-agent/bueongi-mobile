@@ -15,33 +15,33 @@ export enum ShareStatus {
   PREPARING = "preparing",
   OK = "ok",
   DELAYED = "delayed",
-  EXPIRED = "expired",
+  TIME_OVER = "expired",
   FAILED = "failed",
 }
 
 export enum ShareLinkStatus {
   PREPARING = "PREPARING",
   ACTIVE = "ACTIVE",
-  EXPIRED = "EXPIRED",
+  TIME_OVER = "TIME_OVER",
   FAILED = "FAILED",
 }
 
 export enum ActiveShareStatus {
   NONE = "NONE",
   ACTIVE = "ACTIVE",
-  EXPIRED = "EXPIRED",
+  TIME_OVER = "TIME_OVER",
   BROKEN = "BROKEN",
 }
 
 export enum ShareStartStatus {
   READY = "READY",
-  EXPIRED = "EXPIRED",
+  TIME_OVER = "TIME_OVER",
   FAILED = "FAILED",
   CANCELLED = "CANCELLED",
 }
 
 export enum ShareBannerMessages {
-  EXPIRED = "위치 공유가 만료됐어요 · 안내를 끝내고 다시 시작해 주세요",
+  TIME_OVER = "위치 공유가 만료됐어요 · 안내를 끝내고 다시 시작해 주세요",
   FAILED = "공유 링크를 만들지 못했어요 · 보호자에게 위치가 공유되지 않아요",
   DELAYED = "위치 전송이 지연되고 있어요 · 재연결 중…",
 }

@@ -20,16 +20,16 @@ interface Props {
 }
 
 const SHORTCUT_CHEVRON: ReactElement = (
-  <Icon name={IconName.FORWARD} size={SHORTCUT_CHEVRON_SIZE} color={colors.primaryInk} />
+  <Icon name={IconName.FORWARD} size={SHORTCUT_CHEVRON_SIZE} color={colors.onPrimaryText} />
 );
 const GO_ICON: ReactElement = (
   <View style={styles.shortcutIcon}>
-    <Icon name={IconName.HOME} size={SHORTCUT_ICON_SIZE} color={colors.primaryInk} />
+    <Icon name={IconName.HOME} size={SHORTCUT_ICON_SIZE} color={colors.onPrimaryText} />
   </View>
 );
-const REGISTER_ICON: ReactElement = (
+const ADD_ICON: ReactElement = (
   <View style={styles.shortcutIcon}>
-    <Icon name={IconName.HOME_ADD} size={SHORTCUT_ICON_SIZE} color={colors.primaryInk} />
+    <Icon name={IconName.HOME_ADD} size={SHORTCUT_ICON_SIZE} color={colors.onPrimaryText} />
   </View>
 );
 const RECENT_ICON: ReactElement = (
@@ -42,7 +42,7 @@ function getShortcutIcon(kind: HomeShortcutKind): ReactElement {
   if (kind === HomeShortcutKind.GO) {
     return GO_ICON;
   }
-  return REGISTER_ICON;
+  return ADD_ICON;
 }
 
 function HomeShortcutCard({ shortcut, onPress }: { shortcut: HomeShortcut; onPress: () => void }): ReactElement {

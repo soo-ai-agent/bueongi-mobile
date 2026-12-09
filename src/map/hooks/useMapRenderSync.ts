@@ -4,12 +4,12 @@ import type { WebView } from "react-native-webview";
 import { KAKAO_JS_KEY } from "../../common/lib/config";
 import { makeKakaoMapHtml } from "../lib/kakaoMapHtml";
 import { runInWebView } from "../lib/runInWebView";
-import type { MapRenderPayload } from "../types/map";
+import type { MapRenderData, MapScriptData } from "../types/map";
 
 export interface MapRenderSync {
   isKeyMissing: boolean;
   html: string;
-  payload: string;
+  renderJson: string;
   sendAfterLoad: () => void;
 }
 
@@ -20,49 +20,49 @@ export interface MapRenderSync {
  * @param params 지도에 그릴 값
  * @returns 지도 HTML, 보낸 값, 로드 완료 핸들러
  */
-export function useMapRenderSync(webViewRef: RefObject<WebView | null>, params: MapRenderPayload): MapRenderSync {
+export function useMapRenderSync(webViewRef: RefObject<WebView | null>, params: MapRenderData): MapRenderSync {
   const {
-    center, level, markers, path, isCurrentLocationMoving, shouldShowHeadingIndicator,
+    center, level, markers, path, isCurrentLocationMoving, shouldShowDirection,
     currentLocationBubbleTitle, currentLocationBubbleText, markerCardTopInset, markerCardBottomInset,
-    isMarkerCardDocked, fitPathBottomInset, alternativeRoutes, selectedRouteLabel, isCenterPickEnabled,
+    isMarkerCardAtBottom, fitPathBottomInset, otherRoutes, pickedRouteLabel, isCenterPickEnabled,
     isPositionAddressEnabled, focusedMarkerType
-  }: MapRenderPayload = params;
+  }: MapRenderData = params;
 
   const [html] = useState<string>(() => makeKakaoMapHtml(KAKAO_JS_KEY));
 
-  const payload: string = useMemo<string>(() => {
-    const renderPayload: MapRenderPayload = {
+  const renderJson: string = useMemo<string>(() => {
+    const renderData: MapScriptData = {
       center,
       level,
       markers,
       path,
       isCurrentLocationMoving,
-      shouldShowHeadingIndicator,
+      shouldShowHeadingIndicator: shouldShowDirection,
       currentLocationBubbleTitle,
       currentLocationBubbleText,
       markerCardTopInset,
       markerCardBottomInset,
-      isMarkerCardDocked,
+      isMarkerCardDocked: isMarkerCardAtBottom,
       fitPathBottomInset,
-      alternativeRoutes,
-      selectedRouteLabel,
+      alternativeRoutes: otherRoutes,
+      selectedRouteLabel: pickedRouteLabel,
       isCenterPickEnabled,
       isPositionAddressEnabled,
       focusedMarkerType,
     };
-    return JSON.stringify(renderPayload);
+    return JSON.stringify(renderData);
   }, [
-    center, level, markers, path, isCurrentLocationMoving, shouldShowHeadingIndicator,
+    center, level, markers, path, isCurrentLocationMoving, shouldShowDirection,
     currentLocationBubbleTitle, currentLocationBubbleText, markerCardTopInset, markerCardBottomInset,
-    isMarkerCardDocked, fitPathBottomInset, alternativeRoutes, selectedRouteLabel, isCenterPickEnabled,
+    isMarkerCardAtBottom, fitPathBottomInset, otherRoutes, pickedRouteLabel, isCenterPickEnabled,
     isPositionAddressEnabled, focusedMarkerType
   ]);
 
-  const pushPayload: () => void = useCallback(() => {
-    runInWebView(webViewRef, `window.__update && window.__update(${payload});`);
-  }, [webViewRef, payload]);
+  const sendRenderData: () => void = useCallback(() => {
+    runInWebView(webViewRef, `window.__update && window.__update(${renderJson});`);
+  }, [webViewRef, renderJson]);
 
-  useEffect(pushPayload, [pushPayload]);
+  useEffect(sendRenderData, [sendRenderData]);
 
-  return { isKeyMissing: KAKAO_JS_KEY === "", html, payload, sendAfterLoad: pushPayload };
+  return { isKeyMissing: KAKAO_JS_KEY === "", html, renderJson, sendAfterLoad: sendRenderData };
 }

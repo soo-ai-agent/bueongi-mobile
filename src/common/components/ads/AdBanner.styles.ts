@@ -12,7 +12,7 @@ export const styles = StyleSheet.create({
     paddingTop: 3,
     paddingBottom: 1,
   },
-  label: { color: colors.textMuted, fontSize: 9, ...font.extrabold, letterSpacing: 0.4 },
+  label: { color: colors.textWeak, fontSize: 9, ...font.extrabold, letterSpacing: 0.4 },
   frame: { alignItems: "center", justifyContent: "center" },
   placeholder: {
     height: 54,
@@ -24,5 +24,5 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  placeholderText: { color: colors.textMuted, fontSize: fontSize.caption, ...font.semibold },
+  placeholderText: { color: colors.textWeak, fontSize: fontSize.caption, ...font.semibold },
 });

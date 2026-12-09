@@ -5,7 +5,7 @@ import { HomeScreen } from "../home/screens/HomeScreen";
 import { ArrivalScreen } from "../route/screens/ArrivalScreen";
 import { HomeSetupScreen } from "../place/screens/HomeSetupScreen";
 import { PlaceSearchScreen } from "../place/screens/PlaceSearchScreen";
-import { RouteComparisonScreen } from "../route/screens/RouteComparisonScreen";
+import { RouteCompareScreen } from "../route/screens/RouteCompareScreen";
 import { NavigationScreen } from "../route/screens/NavigationScreen";
 import { AppLegalScreen } from "../legal/screens/AppLegalScreen";
 
@@ -33,7 +33,7 @@ export function Router(): ReactElement {
       <Stack.Screen name="Arrived" component={ArrivalScreen} />
       <Stack.Screen name="HomeSetup" component={HomeSetupScreen} />
       <Stack.Screen name="PlaceSearch" component={PlaceSearchScreen} />
-      <Stack.Screen name="RouteComparison" component={RouteComparisonScreen} />
+      <Stack.Screen name="RouteCompare" component={RouteCompareScreen} />
     </Stack.Navigator>
   );
 }

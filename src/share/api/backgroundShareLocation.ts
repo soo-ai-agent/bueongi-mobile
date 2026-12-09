@@ -3,10 +3,10 @@ import * as TaskManager from "expo-task-manager";
 import { loadActiveShare, clearActiveShare } from "./shareStorage";
 import { colors } from "../../common/lib/theme";
 import { ActiveShareStatus, ShareNotificationLabel } from "../enums/share";
-import { isShareExpired } from "../lib/shareExpiry";
+import { isShareTimeOver } from "../lib/shareTimeOver";
 import type { LatLng } from "../../common/types/types";
 import type { ActiveShareLoad, CreateShareResponse } from "../types/share";
-import { sendShareLocation, ShareExpiredError, ShareRejectedError, SHARE_LOCATION_INTERVAL_MS } from "./share";
+import { sendShareLocation, ShareTimeOverError, ShareBlockedError, SHARE_LOCATION_INTERVAL_MS } from "./share";
 
 const BACKGROUND_SHARE_LOCATION_TASK: string = "bueongi-share-location";
 const SHARE_DISTANCE_INTERVAL_METERS: number = 5;
@@ -16,10 +16,10 @@ interface LocationTaskData {
 }
 
 function isShareDead(share: CreateShareResponse, sendError: unknown): boolean {
-  if (sendError instanceof ShareRejectedError) {
+  if (sendError instanceof ShareBlockedError) {
     return true;
   }
-  return sendError instanceof ShareExpiredError && isShareExpired(share);
+  return sendError instanceof ShareTimeOverError && isShareTimeOver(share);
 }
 
 function isGranted(permission: Location.PermissionResponse): boolean {
@@ -39,7 +39,7 @@ async function sendLatestLocation(latest: Location.LocationObject): Promise<void
     case ActiveShareStatus.NONE:
       await stopBackgroundShare();
       return;
-    case ActiveShareStatus.EXPIRED:
+    case ActiveShareStatus.TIME_OVER:
       await forgetShare();
       return;
     case ActiveShareStatus.ACTIVE:
@@ -113,7 +113,7 @@ export async function startBackgroundShare(): Promise<boolean> {
       foregroundService: {
         notificationTitle: ShareNotificationLabel.TITLE,
         notificationBody: ShareNotificationLabel.BODY,
-        notificationColor: colors.bg,
+        notificationColor: colors.background,
       },
     });
     return true;

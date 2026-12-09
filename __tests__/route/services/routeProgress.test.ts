@@ -1,6 +1,6 @@
 import {
-  getRouteRemaining, countPassedSafetySpots, makeDistanceText, readEtaMinutes, getRemainingDisplay,
-  getRouteEtaMinutes, findStepIndex, getStepPathIndexes
+  getRouteRemaining, countPassedSafetySpots, makeDistanceText, readRouteMinutes, getRemainingDisplay,
+  getRouteMinutes, findStepIndex, getStepPathIndexes
 } from "../../../src/route/services/routeProgress";
 import { MapMarkerType } from "../../../src/common/enums/map";
 import { RouteType } from "../../../src/common/enums/route";
@@ -46,20 +46,20 @@ describe("표기 유틸", () => {
   });
 
   it("경로 시간 문구에서 분을 읽고, 숫자가 없으면 폴백값을 쓴다", () => {
-    expect(readEtaMinutes("33분", 0)).toBe(33);
-    expect(readEtaMinutes("정보 없음", 24)).toBe(24);
+    expect(readRouteMinutes("33분", 0)).toBe(33);
+    expect(readRouteMinutes("정보 없음", 24)).toBe(24);
   });
 
   it("시간과 분이 함께 적힌 문구는 분으로 합쳐 읽는다", () => {
-    expect(readEtaMinutes("1시간 5분", 0)).toBe(65);
-    expect(readEtaMinutes("2시간", 0)).toBe(120);
+    expect(readRouteMinutes("1시간 5분", 0)).toBe(65);
+    expect(readRouteMinutes("2시간", 0)).toBe(120);
   });
 });
 
 function routeWith(time: string, steps: NavigationStep[]): RouteOption {
   return {
-    id: "safe", time, dist: "", type: RouteType.SAFE, path: [], steps, score: 0, markers: [],
-    scoreDetail: { safePathOverlap: 0, unscoredItems: [] }, source: { basedOn: "", origin: "" }
+    id: "safe", time, distance: "", type: RouteType.SAFE, path: [], steps, score: 0, markers: [],
+    scoreDetail: { noScoreItems: [] }, source: { basedOn: "", origin: "" }
   };
 }
 
@@ -67,23 +67,23 @@ function stepOf(point: LatLng, timeSeconds: number): NavigationStep {
   return { ...point, distanceMeters: 0, timeSeconds };
 }
 
-describe("getRouteEtaMinutes (경로 예상 소요 시간)", () => {
+describe("getRouteMinutes (경로 예상 소요 시간)", () => {
   it("단계별 시간이 있으면 문구 대신 단계 시간 합계(3900초 = 65분)를 쓴다", () => {
     const steps: NavigationStep[] = [stepOf({ lat: 37.5, lng: 127 }, 3000), stepOf({ lat: 37.51, lng: 127 }, 900)];
-    expect(getRouteEtaMinutes(routeWith("1시간 5분", steps))).toBe(65);
+    expect(getRouteMinutes(routeWith("1시간 5분", steps))).toBe(65);
   });
 
   it("단계가 없으면 문구를 읽는다", () => {
-    expect(getRouteEtaMinutes(routeWith("1시간 5분", []))).toBe(65);
+    expect(getRouteMinutes(routeWith("1시간 5분", []))).toBe(65);
   });
 
   it("문구에도 숫자가 없으면 경로 길이(약 1.1km)를 걷는 시간으로 어림한다", () => {
     const path: LatLng[] = [{ lat: 37.5, lng: 127 }, { lat: 37.51, lng: 127 }];
-    expect(getRouteEtaMinutes({ ...routeWith("정보 없음", []), path })).toBe(15);
+    expect(getRouteMinutes({ ...routeWith("정보 없음", []), path })).toBe(15);
   });
 
   it("경로도 시간도 없으면 1분으로 본다", () => {
-    expect(getRouteEtaMinutes(routeWith("정보 없음", []))).toBe(1);
+    expect(getRouteMinutes(routeWith("정보 없음", []))).toBe(1);
   });
 });
 
@@ -125,7 +125,7 @@ describe("남은 시간 표시", () => {
 describe("지나온 안전시설 수", () => {
   const path: LatLng[] = [{ lat: 37.5, lng: 127 }, { lat: 37.501, lng: 127 }, { lat: 37.502, lng: 127 }];
   const markerAt = (lat: number): RouteMarker => ({
-    type: MapMarkerType.CCTV, x: 0, y: 0, lat, lng: 127, name: "", purpose: "", cameraCount: 0, address: "",
+    type: MapMarkerType.CCTV, x: 0, y: 0, lat, lng: 127, name: "", usedFor: "", cameraCount: 0, address: "",
     phone: "",
   });
 

@@ -4,7 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Icon } from "../../common/components/Icon";
 import { IconName } from "../../common/enums/icon";
 import { colors } from "../../common/lib/theme";
-import { RouteComparisonLabel } from "../enums/routeComparison";
+import { RouteCompareLabel } from "../enums/routeCompare";
 import { MISSING_ICON_SIZE, styles } from "./MissingDestination.styles";
 
 const MISSING_ICON: ReactElement = (
@@ -17,8 +17,8 @@ export function MissingDestination({ action }: { action: ReactNode }): ReactElem
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
       {MISSING_ICON}
-      <Text style={styles.title}>{RouteComparisonLabel.MISSING_TITLE}</Text>
-      <Text style={styles.description}>{RouteComparisonLabel.MISSING_DESCRIPTION}</Text>
+      <Text style={styles.title}>{RouteCompareLabel.MISSING_TITLE}</Text>
+      <Text style={styles.description}>{RouteCompareLabel.MISSING_DESCRIPTION}</Text>
       <View style={styles.action}>{action}</View>
     </SafeAreaView>
   );

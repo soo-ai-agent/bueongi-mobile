@@ -32,7 +32,7 @@ describe("findClosestPoint", () => {
 
     const closestPoint: ClosestPointOnPath = findClosestPoint(path, backwards, 5);
 
-    expect(closestPoint.segmentIndex).toBeGreaterThanOrEqual(5);
+    expect(closestPoint.lineIndex).toBeGreaterThanOrEqual(5);
   });
 
   it("한 번의 fix 로 전방 창(200m) 너머까지 건너뛰지 않는다", () => {
@@ -41,7 +41,7 @@ describe("findClosestPoint", () => {
 
     const closestPoint: ClosestPointOnPath = findClosestPoint(path, farAhead, 0);
 
-    expect(closestPoint.segmentIndex).toBeLessThanOrEqual(4);
+    expect(closestPoint.lineIndex).toBeLessThanOrEqual(4);
   });
 
   it("창 안에서는 가장 가까운 구간을 고른다", () => {
@@ -50,7 +50,7 @@ describe("findClosestPoint", () => {
 
     const closestPoint: ClosestPointOnPath = findClosestPoint(path, onThirdSegment, 2);
 
-    expect(closestPoint.segmentIndex).toBe(3);
+    expect(closestPoint.lineIndex).toBe(3);
   });
 });
 
@@ -60,7 +60,7 @@ describe("getRemainingPath", () => {
 
     const remaining: RemainingPath = getRemainingPath(path, midOfSegmentAwayFromVertexTie(path, 2), 0);
 
-    expect(remaining.segmentIndex).toBe(2);
+    expect(remaining.lineIndex).toBe(2);
     expect(remaining.points[0].lat).toBeCloseTo(midOfSegmentAwayFromVertexTie(path, 2).lat, 6);
     expect(remaining.points[remaining.points.length - 1]).toEqual(path[5]);
   });
@@ -69,7 +69,7 @@ describe("getRemainingPath", () => {
     const path: LatLng[] = straightPath(6);
     const advanced: RemainingPath = getRemainingPath(path, path[3], 0);
 
-    const afterJitter: RemainingPath = getRemainingPath(path, path[1], advanced.segmentIndex);
+    const afterJitter: RemainingPath = getRemainingPath(path, path[1], advanced.lineIndex);
 
     expect(afterJitter.points.length).toBeLessThanOrEqual(advanced.points.length);
   });

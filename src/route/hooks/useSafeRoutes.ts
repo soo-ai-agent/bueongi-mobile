@@ -1,12 +1,12 @@
 import { skipToken, useQuery } from "@tanstack/react-query";
 import type { QueryFunction, QueryFunctionContext, SkipToken, UseQueryResult } from "@tanstack/react-query";
-import { getRoutesError } from "../services/routeComparison";
+import { getRoutesError } from "../services/routeCompare";
 import { findSafeRoutes } from "../services/safeRoutes";
-import type { LatLng, NativeDestination, RouteOption, DestinationSelection } from "../../common/types/types";
+import type { LatLng, NativeDestination, RouteOption, DestinationPick } from "../../common/types/types";
 import { OriginStatus } from "../enums/origin";
 import { RouteSearchWay } from "../enums/routeSearch";
 import type { OriginState } from "../types/origin";
-import type { RouteSearchRequest } from "../types/routeComparison";
+import type { RouteSearchRequest } from "../types/routeCompare";
 
 const NO_ROUTES: RouteOption[] = [];
 
@@ -19,14 +19,14 @@ export interface SafeRoutes {
 
 function getRouteQuery(
   originState: OriginState,
-  destination: DestinationSelection,
+  destination: DestinationPick,
   canRequestRoute: boolean,
   searchRequest: RouteSearchRequest,
 ): QueryFunction<RouteOption[]> | SkipToken {
   if (originState.status !== OriginStatus.READY) {
     return skipToken;
   }
-  if (!destination.isSelected) {
+  if (!destination.isPicked) {
     return skipToken;
   }
   if (!canRequestRoute) {
@@ -34,10 +34,10 @@ function getRouteQuery(
   }
 
   const origin: LatLng = originState.origin.position;
-  const selected: NativeDestination = destination.destination;
+  const picked: NativeDestination = destination.destination;
   const isSafeFirst: boolean = searchRequest.way === RouteSearchWay.SAFE;
   return ({ signal }: QueryFunctionContext): Promise<RouteOption[]> => {
-    return findSafeRoutes(origin, selected, { isSafeFirst, isReroute: false, signal });
+    return findSafeRoutes(origin, picked, { isSafeFirst, isReroute: false, signal });
   };
 }
 
@@ -52,7 +52,7 @@ function getRouteQuery(
  */
 export function useSafeRoutes(
   originState: OriginState,
-  destination: DestinationSelection,
+  destination: DestinationPick,
   canRequestRoute: boolean,
   searchRequest: RouteSearchRequest,
 ): SafeRoutes {

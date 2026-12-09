@@ -24,7 +24,7 @@ const LAT_DEGREES_PER_METER: number = 1 / 111_320;
 const LNG_DEGREES_PER_METER: number = 1 / (111_320 * Math.cos((START.lat * Math.PI) / 180));
 const PATH_POINT_GAP_METERS: number = 50;
 const STRAIGHT_PATH_METERS: number = 600;
-const GPS_INFO: LocationInfo = { accuracy: 10, speed: 1.2 };
+const GPS_INFO: LocationInfo = { rangeMeters: 10, speed: 1.2 };
 
 function northOfStart(meters: number, eastMeters: number = 0): LatLng {
   return { lat: START.lat + meters * LAT_DEGREES_PER_METER, lng: START.lng + eastMeters * LNG_DEGREES_PER_METER };
@@ -41,9 +41,9 @@ for (let meters: number = 0; meters <= STRAIGHT_PATH_METERS; meters += PATH_POIN
 
 const DESTINATION: NativeDestination = { name: "집", address: "", ...northOfStart(STRAIGHT_PATH_METERS) };
 const STRAIGHT_ROUTE: RouteOption = {
-  id: "safe", time: "9분", dist: "600m", type: RouteType.SAFE, path: STRAIGHT_PATH,
+  id: "safe", time: "9분", distance: "600m", type: RouteType.SAFE, path: STRAIGHT_PATH,
   steps: [stepAt(0), stepAt(200), stepAt(STRAIGHT_PATH_METERS)],
-  score: 0, markers: [], scoreDetail: { safePathOverlap: 0, unscoredItems: [] }, source: { basedOn: "", origin: "" }
+  score: 0, markers: [], scoreDetail: { noScoreItems: [] }, source: { basedOn: "", origin: "" }
 };
 
 let navigationRoute: NavigationRoute;

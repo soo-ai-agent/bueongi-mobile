@@ -16,7 +16,7 @@ function readJson(raw: string): ParsedJson {
   }
 }
 
-function isFiniteNumber(value: unknown): value is number {
+function isRealNumber(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);
 }
 
@@ -27,7 +27,7 @@ function isPoint(value: unknown): value is LatLng {
   if (!("lat" in value) || !("lng" in value)) {
     return false;
   }
-  return isFiniteNumber(value.lat) && isFiniteNumber(value.lng);
+  return isRealNumber(value.lat) && isRealNumber(value.lng);
 }
 
 function isRoutePlace(place: unknown): place is MapRoutePlace {
@@ -79,7 +79,7 @@ function readPositionAddressMessage(message: object): MapWebViewMessage {
 }
 
 function readMarkerCardHeightMessage(message: object): MapWebViewMessage {
-  if (!("height" in message) || !isFiniteNumber(message.height)) {
+  if (!("height" in message) || !isRealNumber(message.height)) {
     return UNKNOWN_MESSAGE;
   }
   return { type: MapWebViewMessageType.MARKER_CARD_HEIGHT, height: message.height };

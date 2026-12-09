@@ -80,7 +80,7 @@ export function useRouteProgress(params: RouteProgressParams): RouteProgress {
   );
 
   const minutesLeft: number = getRemainingMinutes(remaining.timeSeconds, countdownMinutes);
-  const distanceText: string = getRemainingDistanceText(remaining.distanceMeters, routeOption.dist);
+  const distanceText: string = getRemainingDistanceText(remaining.distanceMeters, routeOption.distance);
 
   const remainingDisplay: RemainingDisplay = getRemainingDisplay(minutesLeft, distanceText, destination.name);
 

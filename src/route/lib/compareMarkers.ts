@@ -1,4 +1,4 @@
-import type { LatLng, UserLocation, DestinationSelection } from "../../common/types/types";
+import type { LatLng, UserLocation, DestinationPick } from "../../common/types/types";
 import type { MapMarker } from "../../common/types/map";
 import { MapMarkerType } from "../../common/enums/map";
 import { makePositionMarker } from "../../common/lib/mapMarker";
@@ -6,16 +6,16 @@ import { UserLocationStatus } from "../../common/enums/location";
 import { DEFAULT_MAP_CENTER } from "../../map/enums/map";
 import { OriginStatus } from "../enums/origin";
 import type { OriginState } from "../types/origin";
-import type { PreviewRoute } from "../types/routeComparison";
+import type { PreviewRoute } from "../types/routeCompare";
 import { makeMapMarker } from "./toMapMarker";
 
-export function makeComparisonMarkers(
+export function makeCompareMarkers(
   previewRoute: PreviewRoute,
-  destination: DestinationSelection,
+  destination: DestinationPick,
   originState: OriginState,
   userLocation: UserLocation,
 ): MapMarker[] {
-  if (!destination.isSelected) {
+  if (!destination.isPicked) {
     return [];
   }
 
@@ -44,10 +44,10 @@ export function makeComparisonMarkers(
   return markers;
 }
 
-export function pickComparisonMapCenter(
+export function pickCompareMapCenter(
   originState: OriginState,
   userLocation: UserLocation,
-  destination: DestinationSelection,
+  destination: DestinationPick,
 ): LatLng {
   if (originState.status === OriginStatus.READY) {
     return originState.origin.position;
@@ -55,7 +55,7 @@ export function pickComparisonMapCenter(
   if (userLocation.status === UserLocationStatus.LOCATED) {
     return userLocation.position;
   }
-  if (destination.isSelected) {
+  if (destination.isPicked) {
     return { lat: destination.destination.lat, lng: destination.destination.lng };
   }
   return DEFAULT_MAP_CENTER;

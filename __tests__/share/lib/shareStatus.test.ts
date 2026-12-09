@@ -4,7 +4,7 @@ import type { ShareLinkState } from "../../../src/share/types/share";
 
 const ACTIVE: ShareLinkState = {
   status: ShareLinkStatus.ACTIVE,
-  share: { token: "t", ownerSecret: "s", shareUrl: "https://x/share/t", expiresAt: "" }
+  share: { token: "t", ownerSecret: "s", shareUrl: "https://x/share/t", endsAt: "" }
 };
 const PREPARING: ShareLinkState = { status: ShareLinkStatus.PREPARING };
 
@@ -26,7 +26,7 @@ describe("공유 상태 판정", () => {
   });
 
   it("만료와 실패는 전송 지연보다 먼저 알린다", () => {
-    expect(getShareStatus({ status: ShareLinkStatus.EXPIRED }, true)).toBe(ShareStatus.EXPIRED);
+    expect(getShareStatus({ status: ShareLinkStatus.TIME_OVER }, true)).toBe(ShareStatus.TIME_OVER);
     expect(getShareStatus({ status: ShareLinkStatus.FAILED }, true)).toBe(ShareStatus.FAILED);
   });
 });
@@ -38,7 +38,7 @@ describe("공유 주소", () => {
 
   it("준비 중, 만료, 실패면 빈 주소다", () => {
     expect(getShareUrl(PREPARING)).toBe("");
-    expect(getShareUrl({ status: ShareLinkStatus.EXPIRED })).toBe("");
+    expect(getShareUrl({ status: ShareLinkStatus.TIME_OVER })).toBe("");
     expect(getShareUrl({ status: ShareLinkStatus.FAILED })).toBe("");
   });
 });

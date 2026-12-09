@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import type { PressableStateCallbackType } from "react-native";
 import { Icon } from "../../common/components/Icon";
-import { OwlSprite } from "../../common/components/OwlSprite";
+import { FlyingOwl } from "../../common/components/FlyingOwl";
 import { IconName } from "../../common/enums/icon";
 import { getStyleWhen } from "../../common/lib/styleWhen";
 import { colors } from "../../common/lib/theme";
@@ -21,7 +21,7 @@ const DIVIDER: ReactElement = <View style={styles.divider} />;
 const REROUTING_CARD: ReactElement = (
   <View style={styles.card} accessibilityRole="alert">
     <View style={styles.row}>
-      <ActivityIndicator color={colors.amberLight} style={styles.spinner} />
+      <ActivityIndicator color={colors.orangeLight} style={styles.spinner} />
       <View style={styles.texts}>
         <Text style={styles.warningCaption}>{NavigationLabel.REROUTING_CAPTION}</Text>
         <Text style={styles.warningHeadline}>{NavigationLabel.REROUTING_HEADLINE}</Text>
@@ -33,7 +33,7 @@ const WEAK_GPS_CARD: ReactElement = (
   <View style={styles.card} accessibilityRole="alert">
     <View style={styles.row}>
       <View style={styles.weakIcon}>
-        <Icon name={IconName.SIGNAL} size={WEAK_ICON_SIZE} color={colors.amberLight} />
+        <Icon name={IconName.SIGNAL} size={WEAK_ICON_SIZE} color={colors.orangeLight} />
       </View>
       <View style={styles.texts}>
         <Text style={styles.warningCaption}>{NavigationLabel.WEAK_GPS_CAPTION}</Text>
@@ -47,7 +47,7 @@ const WEAK_GPS_CARD: ReactElement = (
 const NEAR_CARD: ReactElement = (
   <View style={styles.card}>
     <View style={styles.row}>
-      <OwlSprite style={styles.owl} active />
+      <FlyingOwl style={styles.owl} active />
       <View style={styles.texts}>
         <Text style={styles.caption}>{NavigationLabel.OWL_WITH}</Text>
         <Text style={styles.headline}>{NavigationLabel.ALMOST_THERE}</Text>
@@ -68,7 +68,7 @@ export function NavigationStatusCard({ mode, remainingDisplay, onEmergency }: Pr
       return (
         <View style={styles.card}>
           <View style={styles.row}>
-            <OwlSprite style={styles.owl} active />
+            <FlyingOwl style={styles.owl} active />
             <View style={styles.texts}>
               <Text style={styles.caption}>{NavigationLabel.OWL_WITH}</Text>
               <Text style={styles.headline} numberOfLines={1} adjustsFontSizeToFit>

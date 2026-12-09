@@ -1,5 +1,5 @@
 import type { RouteOption } from "../../common/types/types";
-import type { RouteNameLabel, RouteSheetStatus } from "../enums/routeComparison";
+import type { RouteNameLabel, RouteSheetStatus } from "../enums/routeCompare";
 import type { RouteSearchWay } from "../enums/routeSearch";
 import type { SafetySpotCount } from "./safetySpot";
 

@@ -2,7 +2,7 @@ import * as Location from "expo-location";
 import { LocationResultMessages } from "../enums/messages";
 import { stopIfNoLocationPermission } from "./location";
 import { listeners, sendLastLocation, setWatching, saveLocation } from "./locationCache";
-import { UNKNOWN_ACCURACY } from "./locationCache";
+import { UNKNOWN_RANGE } from "./locationCache";
 import type { LocationHandler, LocationInfo } from "../types/location";
 import type { LatLng } from "../types/types";
 import { loadFirstLocation } from "./locationMeasure";
@@ -72,7 +72,7 @@ function saveWatchedPosition(position: Location.LocationObject): void {
   const location: LatLng = { lat: position.coords.latitude, lng: position.coords.longitude };
   const reported: LocationInfo = {
     speed: position.coords.speed ?? 0,
-    accuracy: position.coords.accuracy ?? UNKNOWN_ACCURACY,
+    rangeMeters: position.coords.accuracy ?? UNKNOWN_RANGE,
   };
   saveLocation(location, reported);
 }
@@ -81,7 +81,7 @@ function makeWatchError(error: unknown): Error {
   if (error instanceof Error) {
     return error;
   }
-  return new Error(LocationResultMessages.LOCATION_UNAVAILABLE);
+  return new Error(LocationResultMessages.NO_LOCATION);
 }
 
 function stopWatch(): void {

@@ -1,6 +1,6 @@
 import { AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from "axios";
 import { httpClient } from "../../../src/common/api/httpClient";
-import { loadSafeRoutes, RouteSearchUnavailableError } from "../../../src/route/api/routes";
+import { loadSafeRoutes, RouteSearchDownError } from "../../../src/route/api/routes";
 import type { RouteRequestDto } from "../../../src/route/types/dto";
 
 const realAdapter: typeof httpClient.defaults.adapter = httpClient.defaults.adapter;
@@ -19,6 +19,6 @@ describe("경로 검색 실패", () => {
 
     const signal: AbortSignal = new AbortController().signal;
 
-    await expect(loadSafeRoutes(REQUEST, signal)).rejects.toBeInstanceOf(RouteSearchUnavailableError);
+    await expect(loadSafeRoutes(REQUEST, signal)).rejects.toBeInstanceOf(RouteSearchDownError);
   });
 });

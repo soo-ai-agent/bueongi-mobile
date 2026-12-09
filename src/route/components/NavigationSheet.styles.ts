@@ -34,7 +34,7 @@ export const styles = StyleSheet.create({
   noticeText,
   noticeTextDim: { ...noticeText, color: colors.textDim },
   sharedDot: { ...dot, backgroundColor: colors.successSoft },
-  warningDot: { ...dot, backgroundColor: colors.amberLight },
+  warningDot: { ...dot, backgroundColor: colors.orangeLight },
   softButton: { ...button, backgroundColor: colors.panel },
   softText: buttonText,
   outlineButton: { ...button, borderWidth: 1.5, borderColor: colors.outline },

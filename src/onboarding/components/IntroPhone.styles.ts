@@ -25,7 +25,7 @@ function getHighlight(left: number, top: number, width: number, height: number):
 }
 
 export const styles = StyleSheet.create({
-  hero: { flex: 1, minHeight: 0, alignItems: "center", justifyContent: "center" },
+  main: { flex: 1, minHeight: 0, alignItems: "center", justifyContent: "center" },
   backGlow: {
     position: "absolute",
     width: BACK_GLOW_SIZE,
@@ -55,7 +55,7 @@ export const styles = StyleSheet.create({
     bottom: -GLOW_WIDTH,
     left: -GLOW_WIDTH,
     borderWidth: GLOW_WIDTH,
-    borderColor: colors.primaryTint,
+    borderColor: colors.primaryGlass,
     borderRadius: HIGHLIGHT_RADIUS + GLOW_WIDTH,
   },
   highlightBorder: { flex: 1, borderWidth: 2, borderColor: colors.primary, borderRadius: HIGHLIGHT_RADIUS },

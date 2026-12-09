@@ -21,7 +21,7 @@ export enum MapControlLabel {
   ZOOM_IN = "지도 확대",
   ZOOM_OUT = "지도 축소",
   MOVE_TO_CURRENT_LOCATION = "현재 위치로 이동",
-  ROTATE_TO_HEADING = "휴대폰 방향으로 지도 회전",
+  ROTATE_TO_PHONE = "휴대폰 방향으로 지도 회전",
 }
 
 export enum MarkerCardLabel {
@@ -30,9 +30,9 @@ export enum MarkerCardLabel {
   ADDRESS = "주소",
   ROUTE_HERE = "여기로 길안내",
   SOURCE_NOTE = "공공데이터 기준이라 실제와 다를 수 있어요.",
-  FROM_ME_PREFIX = "내 위치에서 ",
-  AHEAD_PREFIX = "경로 옆 · 약 ",
-  AHEAD_SUFFIX = " 앞",
+  FROM_ME_FRONT = "내 위치에서 ",
+  AHEAD_FRONT = "경로 옆 · 약 ",
+  AHEAD_BACK = " 앞",
   PASSED = "지나온 길",
 }
 

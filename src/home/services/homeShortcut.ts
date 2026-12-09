@@ -2,17 +2,17 @@ import type { NativeDestination } from "../../common/types/types";
 import type { RecentPlace } from "../../place/types/place";
 import { HomeAddressStatus } from "../../place/enums/place";
 import type { HomeAddress } from "../../place/types/place";
-import { saveDestination } from "../../place/services/placeSelection";
+import { saveDestination } from "../../place/services/placePick";
 import { HOME_RECENT_LIMIT, HomeSheetLabel, HomeShortcutKind } from "../enums/homeSheet";
 
 export type HomeShortcut =
   | { kind: HomeShortcutKind.NONE }
-  | { kind: HomeShortcutKind.REGISTER; title: string; subtitle: string }
+  | { kind: HomeShortcutKind.ADD; title: string; subtitle: string }
   | { kind: HomeShortcutKind.GO; place: NativeDestination; title: string; subtitle: string };
 
 interface HomeShortcutActions {
   onGo: (place: NativeDestination) => void;
-  onRegister: () => void;
+  onAdd: () => void;
 }
 
 export function getHomeShortcut(homeAddress: HomeAddress): HomeShortcut {
@@ -21,11 +21,11 @@ export function getHomeShortcut(homeAddress: HomeAddress): HomeShortcut {
       return { kind: HomeShortcutKind.NONE };
     case HomeAddressStatus.NONE:
       return {
-        kind: HomeShortcutKind.REGISTER,
-        title: HomeSheetLabel.REGISTER_TITLE,
-        subtitle: HomeSheetLabel.REGISTER_SUBTITLE
+        kind: HomeShortcutKind.ADD,
+        title: HomeSheetLabel.ADD_TITLE,
+        subtitle: HomeSheetLabel.ADD_SUBTITLE
       };
-    case HomeAddressStatus.REGISTERED:
+    case HomeAddressStatus.SAVED:
       return {
         kind: HomeShortcutKind.GO,
         place: homeAddress.place,
@@ -46,8 +46,8 @@ export function openHomeShortcut(shortcut: HomeShortcut, actions: HomeShortcutAc
     case HomeShortcutKind.GO:
       actions.onGo(shortcut.place);
       return;
-    case HomeShortcutKind.REGISTER:
-      actions.onRegister();
+    case HomeShortcutKind.ADD:
+      actions.onAdd();
       return;
     default: {
       const missed: never = shortcut;

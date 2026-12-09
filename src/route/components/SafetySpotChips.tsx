@@ -17,9 +17,9 @@ interface Props {
 }
 
 const CHIP_ICON_SIZE: number = 13;
-const CHIP_HIT_SLOP: number = 6;
+const CHIP_TOUCH_SPACE: number = 6;
 const NOTICE_ICON_SIZE: number = 16;
-const NOTICE_ICON: ReactElement = <Icon name={IconName.INFO} size={NOTICE_ICON_SIZE} color={colors.amberLight} />;
+const NOTICE_ICON: ReactElement = <Icon name={IconName.INFO} size={NOTICE_ICON_SIZE} color={colors.orangeLight} />;
 
 function getChipLabel(chip: SafetySpotChip): string {
   if (chip.isUnknown) {
@@ -34,7 +34,7 @@ export function SafetySpotChips({ data, onPressChip }: Props): ReactElement {
       return (
         <View key={chip.type} style={styles.chipUnknown} accessible accessibilityLabel={getChipLabel(chip)}>
           <View style={styles.iconUnknown}>
-            <Icon name={SPOT_LOOKS[chip.type].icon} size={CHIP_ICON_SIZE} color={colors.textMuted} />
+            <Icon name={SPOT_LOOKS[chip.type].icon} size={CHIP_ICON_SIZE} color={colors.textWeak} />
           </View>
           <Text style={styles.textUnknown}>{`${chip.label} ${chip.countText}`}</Text>
         </View>
@@ -42,12 +42,12 @@ export function SafetySpotChips({ data, onPressChip }: Props): ReactElement {
     }
     return (
       <Pressable
-        key={chip.type} onPress={() => onPressChip(chip.type)} hitSlop={CHIP_HIT_SLOP} accessibilityRole="button"
+        key={chip.type} onPress={() => onPressChip(chip.type)} hitSlop={CHIP_TOUCH_SPACE} accessibilityRole="button"
         accessibilityLabel={getChipLabel(chip)}
         style={({ pressed }: PressableStateCallbackType) => [styles.chip, getStyleWhen(pressed, styles.pressed)]}
       >
         <View style={[SPOT_LOOKS[chip.type].circle, styles.icon]}>
-          <Icon name={SPOT_LOOKS[chip.type].icon} size={CHIP_ICON_SIZE} color={colors.primaryDeep} />
+          <Icon name={SPOT_LOOKS[chip.type].icon} size={CHIP_ICON_SIZE} color={colors.primaryDark} />
         </View>
         <Text style={styles.text}>{`${chip.label} ${chip.countText}`}</Text>
       </Pressable>

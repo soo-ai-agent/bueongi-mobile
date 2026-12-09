@@ -4,16 +4,16 @@ interface Colors {
   textLight: string;
   textSoft: string;
   textDim: string;
-  textMuted: string;
+  textWeak: string;
   panelSoft: string;
   panel: string;
   panelInner: string;
-  panelSelected: string;
+  panelPicked: string;
   border: string;
   outline: string;
-  bgElevated: string;
+  backgroundRaised: string;
   sheet: string;
-  bg: string;
+  background: string;
   mapBase: string;
   adBand: string;
   adBandBorder: string;
@@ -22,30 +22,30 @@ interface Colors {
   primarySoft: string;
   primaryLight: string;
   primary: string;
-  primaryDeep: string;
-  primaryInk: string;
-  primaryInkSoft: string;
-  primaryTint: string;
+  primaryDark: string;
+  onPrimaryText: string;
+  onPrimaryTextSoft: string;
+  primaryGlass: string;
   primaryBorder: string;
-  onPrimaryTint: string;
-  amberSoft: string;
-  amberLight: string;
-  amber: string;
-  amberDeep: string;
-  amberInk: string;
-  amberTint: string;
-  apricot: string;
+  onPrimaryGlass: string;
+  orangeSoft: string;
+  orangeLight: string;
+  orange: string;
+  orangeDark: string;
+  onOrangeText: string;
+  orangeGlass: string;
+  noDataIcon: string;
   dangerSoft: string;
   dangerBorder: string;
   danger: string;
-  dangerDeep: string;
-  dangerTint: string;
+  dangerDark: string;
+  dangerGlass: string;
   dangerText: string;
   blue: string;
-  blueDeep: string;
-  blueTint: string;
+  blueDark: string;
+  blueGlass: string;
   blueBorder: string;
-  rose: string;
+  lightRed: string;
   success: string;
   successSoft: string;
   purple: string;
@@ -53,7 +53,7 @@ interface Colors {
   mapSurface: string;
   mapShadow: string;
   backdrop: string;
-  onColorTint: string;
+  onColorGlass: string;
 }
 
 export const colors: Colors = {
@@ -62,16 +62,16 @@ export const colors: Colors = {
   textLight: "#E4DEF7",
   textSoft: "#E4DEF7",
   textDim: "#B9B0D9",
-  textMuted: "#8E85B5",
+  textWeak: "#8E85B5",
   panelSoft: "#3A3263",
   panel: "#2C2550",
   panelInner: "#241E44",
-  panelSelected: "#2A2350",
+  panelPicked: "#2A2350",
   border: "#3A3263",
   outline: "#4A4178",
-  bgElevated: "#211B3D",
+  backgroundRaised: "#211B3D",
   sheet: "#1E1838",
-  bg: "#15112A",
+  background: "#15112A",
   mapBase: "#191430",
   adBand: "#0F0C1F",
   adBandBorder: "#2A2350",
@@ -80,30 +80,30 @@ export const colors: Colors = {
   primarySoft: "#FDEDE2",
   primaryLight: "#FDCC4C",
   primary: "#FDCC4C",
-  primaryDeep: "#2A2140",
-  primaryInk: "#241A05",
-  primaryInkSoft: "#4A3A0E",
-  primaryTint: "rgba(253, 204, 76, 0.22)",
+  primaryDark: "#2A2140",
+  onPrimaryText: "#241A05",
+  onPrimaryTextSoft: "#4A3A0E",
+  primaryGlass: "rgba(253, 204, 76, 0.22)",
   primaryBorder: "rgba(253, 204, 76, 0.55)",
-  onPrimaryTint: "rgba(36, 26, 5, 0.1)",
-  amberSoft: "#fef3c7",
-  amberLight: "#fbbf24",
-  amber: "#f59e0b",
-  amberDeep: "#78350f",
-  amberInk: "#451a03",
-  amberTint: "rgba(245, 158, 11, 0.15)",
-  apricot: "#FFB27A",
+  onPrimaryGlass: "rgba(36, 26, 5, 0.1)",
+  orangeSoft: "#fef3c7",
+  orangeLight: "#fbbf24",
+  orange: "#f59e0b",
+  orangeDark: "#78350f",
+  onOrangeText: "#451a03",
+  orangeGlass: "rgba(245, 158, 11, 0.15)",
+  noDataIcon: "#FFB27A",
   dangerSoft: "#fee2e2",
   dangerBorder: "#FF6B5B",
   danger: "#D93A2B",
-  dangerDeep: "#7f1d1d",
-  dangerTint: "rgba(217, 58, 43, 0.18)",
+  dangerDark: "#7f1d1d",
+  dangerGlass: "rgba(217, 58, 43, 0.18)",
   dangerText: "#FF8A7A",
   blue: "#60a5fa",
-  blueDeep: "#3b82f6",
-  blueTint: "rgba(96, 165, 250, 0.12)",
+  blueDark: "#3b82f6",
+  blueGlass: "rgba(96, 165, 250, 0.12)",
   blueBorder: "rgba(96, 165, 250, 0.4)",
-  rose: "#f87171",
+  lightRed: "#f87171",
   success: "#34d399",
   successSoft: "#7FD6A8",
   purple: "#a78bfa",
@@ -111,7 +111,7 @@ export const colors: Colors = {
   mapSurface: "rgba(33, 27, 61, 0.94)",
   mapShadow: "rgba(8, 5, 20, 0.5)",
   backdrop: "rgba(8, 5, 20, 0.7)",
-  onColorTint: "rgba(255, 255, 255, 0.2)",
+  onColorGlass: "rgba(255, 255, 255, 0.2)",
 };
 
 interface Radius {
@@ -138,7 +138,7 @@ interface FontSize {
   display: number;
   note: number;
   large: number;
-  hero: number;
+  biggest: number;
 }
 
 export const fontSize: FontSize = {
@@ -155,7 +155,7 @@ export const fontSize: FontSize = {
   display: 26,
   note: 14,
   large: 28,
-  hero: 30,
+  biggest: 30,
 };
 
 interface FontFace {

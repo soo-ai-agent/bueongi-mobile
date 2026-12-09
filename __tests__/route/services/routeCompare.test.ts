@@ -1,17 +1,17 @@
 import { OriginSource, RouteType } from "../../../src/common/enums/route";
 import type { RouteOption, RouteOrigin } from "../../../src/common/types/types";
 import { OriginLabel, OriginStatus } from "../../../src/route/enums/origin";
-import { getStartLabel } from "../../../src/route/enums/routeComparison";
+import { getStartLabel } from "../../../src/route/enums/routeCompare";
 import {
-  getAlternativeRoutes, canRequestRouteTo, getComparisonOriginText, pickPreviewRoute, getRouteCards, getRouteTime,
-  getSelectedRouteLabel
-} from "../../../src/route/services/routeComparison";
-import type { RouteCard } from "../../../src/route/types/routeComparison";
+  getOtherRoutes, canRequestRouteTo, getCompareOriginText, pickPreviewRoute, getRouteCards, getRouteTime,
+  getPickedRouteLabel
+} from "../../../src/route/services/routeCompare";
+import type { RouteCard } from "../../../src/route/types/routeCompare";
 
 function routeOf(id: string, type: RouteType): RouteOption {
   return {
-    id, time: "", dist: "", type, path: [], steps: [], score: 0, markers: [],
-    scoreDetail: { safePathOverlap: 0, unscoredItems: [] }, source: { basedOn: "", origin: "" }
+    id, time: "", distance: "", type, path: [], steps: [], score: 0, markers: [],
+    scoreDetail: { noScoreItems: [] }, source: { basedOn: "", origin: "" }
   };
 }
 
@@ -39,10 +39,10 @@ describe("미리 볼 경로 고르기", () => {
 
 describe("경로를 요청할 수 있는 목적지인지", () => {
   it("목적지를 고르지 않았거나 좌표가 올바르지 않으면 요청하지 않는다", () => {
-    expect(canRequestRouteTo({ isSelected: false })).toBe(false);
-    expect(canRequestRouteTo({ isSelected: true, destination: { name: "집", address: "", lat: NaN, lng: 127 } }))
+    expect(canRequestRouteTo({ isPicked: false })).toBe(false);
+    expect(canRequestRouteTo({ isPicked: true, destination: { name: "집", address: "", lat: NaN, lng: 127 } }))
       .toBe(false);
-    expect(canRequestRouteTo({ isSelected: true, destination: { name: "집", address: "", lat: 37.5, lng: 127 } }))
+    expect(canRequestRouteTo({ isPicked: true, destination: { name: "집", address: "", lat: 37.5, lng: 127 } }))
       .toBe(true);
   });
 });
@@ -57,8 +57,8 @@ describe("경로 비교 화면 표시", () => {
   it("출발지가 정해졌을 때만 '에서'를 붙인다", () => {
     const origin: RouteOrigin = { source: OriginSource.PICKED, position: { lat: 37.6, lng: 127.1 }, name: "서울역" };
 
-    expect(getComparisonOriginText({ status: OriginStatus.READY, origin })).toBe("서울역에서");
-    expect(getComparisonOriginText({ status: OriginStatus.LOCATING })).toBe(OriginLabel.NOT_READY);
+    expect(getCompareOriginText({ status: OriginStatus.READY, origin })).toBe("서울역에서");
+    expect(getCompareOriginText({ status: OriginStatus.LOCATING })).toBe(OriginLabel.NOT_READY);
   });
 
   it("카드 이름과 출발 버튼은 경로 종류로 정한다", () => {
@@ -80,14 +80,14 @@ describe("지도에 그릴 다른 경로", () => {
   const fast: RouteOption = { ...routeOf("fast", RouteType.FAST), time: "10분" };
 
   it("고른 경로는 빼고 나머지를 시간 배지와 함께 돌려준다", () => {
-    expect(getAlternativeRoutes([safe, fast], { hasRoute: true, route: safe })).toEqual([
+    expect(getOtherRoutes([safe, fast], { hasRoute: true, route: safe })).toEqual([
       { id: "fast", path: [], label: "10분" },
     ]);
-    expect(getSelectedRouteLabel({ hasRoute: true, route: safe })).toBe("15분");
+    expect(getPickedRouteLabel({ hasRoute: true, route: safe })).toBe("15분");
   });
 
   it("고른 경로가 없으면 배지 글자가 없다", () => {
-    expect(getAlternativeRoutes([], { hasRoute: false })).toEqual([]);
-    expect(getSelectedRouteLabel({ hasRoute: false })).toBe("");
+    expect(getOtherRoutes([], { hasRoute: false })).toEqual([]);
+    expect(getPickedRouteLabel({ hasRoute: false })).toBe("");
   });
 });

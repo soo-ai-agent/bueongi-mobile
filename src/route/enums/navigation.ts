@@ -78,7 +78,7 @@ export enum SafetyChipLabel {
   SECURITY_LAMP = "보안등",
 }
 
-export function getEtaText(minutesLeft: number): string {
+export function getArrivalText(minutesLeft: number): string {
   return `도착까지 약 ${minutesLeft}분`;
 }
 

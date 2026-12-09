@@ -8,13 +8,13 @@ import { ADMOB_NATIVE_ID } from "../../common/lib/config";
 import { NativeAdStatus } from "../enums/nativeAd";
 
 export type NativeAdState =
-  | { status: NativeAdStatus.UNAVAILABLE }
+  | { status: NativeAdStatus.CANNOT_USE }
   | { status: NativeAdStatus.LOADING }
   | { status: NativeAdStatus.LOADED; nativeAd: NativeAd; admob: AdMobModule };
 
 type NativeAdSource = { isAvailable: true; admob: AdMobModule; adUnitId: string } | { isAvailable: false };
 
-const UNAVAILABLE: NativeAdState = { status: NativeAdStatus.UNAVAILABLE };
+const CANNOT_USE: NativeAdState = { status: NativeAdStatus.CANNOT_USE };
 const LOADING: NativeAdState = { status: NativeAdStatus.LOADING };
 
 function findNativeAdSource(): NativeAdSource {
@@ -34,7 +34,7 @@ function getFirstAdState(source: NativeAdSource): NativeAdState {
   if (source.isAvailable) {
     return LOADING;
   }
-  return UNAVAILABLE;
+  return CANNOT_USE;
 }
 
 /**
@@ -67,7 +67,7 @@ export function useNativeAd(): NativeAdState {
       })
       .catch(() => {
         if (!isCancelled) {
-          setAd(UNAVAILABLE);
+          setAd(CANNOT_USE);
         }
       });
 

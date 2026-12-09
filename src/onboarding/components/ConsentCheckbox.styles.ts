@@ -11,7 +11,7 @@ const box: ViewStyle = {
   height: BOX_SIZE,
   borderRadius: BOX_RADIUS,
   borderWidth: 1.5,
-  borderColor: colors.textMuted,
+  borderColor: colors.textWeak,
   alignItems: "center",
   justifyContent: "center",
 };

@@ -6,7 +6,7 @@ import { MapMarkerType } from "../../../src/common/enums/map";
 import { makePositionMarker } from "../../../src/common/lib/mapMarker";
 import { readMapMessage } from "../../../src/map/lib/mapWebViewMessage";
 import { MapWebViewMessageType, MarkerCardLabel, NO_MARKER_FOCUS } from "../../../src/map/enums/map";
-import type { MapRenderPayload, MapWebViewMessage } from "../../../src/map/types/map";
+import type { MapScriptData, MapWebViewMessage } from "../../../src/map/types/map";
 import type { MapMarker } from "../../../src/common/types/map";
 import type { LatLng } from "../../../src/common/types/types";
 
@@ -14,7 +14,7 @@ declare global {
   interface Window {
     kakao: unknown;
     ReactNativeWebView: { postMessage: (message: string) => void };
-    __update: (payload: MapRenderPayload) => void;
+    __update: (data: MapScriptData) => void;
     __setOwlDirection: (degrees: number) => void;
     __setHeading: (degrees: number) => void;
     __zoomBy: (zoomInSteps: number) => void;
@@ -188,7 +188,7 @@ function runMapDocument(): void {
 
 const HERE: LatLng = { lat: 37.4981, lng: 127.0276 };
 
-function payloadWithMe(overrides: Partial<MapRenderPayload> = {}): MapRenderPayload {
+function payloadWithMe(overrides: Partial<MapScriptData> = {}): MapScriptData {
   return {
     center: HERE, level: 3, isCurrentLocationMoving: true, shouldShowHeadingIndicator: true, path: [],
     markerCardTopInset: 0, markerCardBottomInset: 0, isMarkerCardDocked: false, fitPathBottomInset: 0,
@@ -531,7 +531,7 @@ describe("지도 바탕", () => {
 
 describe("안심시설 카드", () => {
   const STORE: MapMarker = {
-    type: MapMarkerType.STORE, lat: 37.4990, lng: 127.0276, name: "GS25 강남점", purpose: "", cameraCount: 0,
+    type: MapMarkerType.STORE, lat: 37.4990, lng: 127.0276, name: "GS25 강남점", usedFor: "", cameraCount: 0,
     address: "서울특별시 강남구 테헤란로 1", phone: "02-123-4567",
   };
   const CCTV: MapMarker = {
@@ -744,7 +744,7 @@ describe("칩으로 시설 고르기", () => {
   });
 
   it("같은 요청으로는 다시 고르지 않고, 요청 번호가 바뀌면 다시 고른다", () => {
-    const focused: MapRenderPayload = payloadWithMe({
+    const focused: MapScriptData = payloadWithMe({
       markers: [ME, FAR, NEAR], focusedMarkerType: { type: MapMarkerType.CCTV, requestId: 1 },
     });
     window.__update(focused);

@@ -106,7 +106,7 @@ describe("import 경계", () => {
 
     expect(isAllowed(edgeOf("app/Router.tsx", "../onboarding/hooks/useEntryFlow"))).toBe(false);
     expect(isAllowed(edgeOf("app/Router.tsx", "../home/screens/HomeScreen"))).toBe(true);
-    expect(isAllowed(edgeOf("home/screens/HomeScreen.tsx", "../../place/services/placeSelection"))).toBe(false);
+    expect(isAllowed(edgeOf("home/screens/HomeScreen.tsx", "../../place/services/placePick"))).toBe(false);
     expect(isAllowed(edgeOf("home/screens/HomeScreen.tsx", "../../place/hooks/useHomeAddress"))).toBe(true);
     expect(isAllowed(edgeOf("home/services/home.ts", "../hooks/useHome"))).toBe(false);
     expect(isAllowed(edgeOf("common/lib/tool.ts", "../../place/lib/placeKey"))).toBe(false);

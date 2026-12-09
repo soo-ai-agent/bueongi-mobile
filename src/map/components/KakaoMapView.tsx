@@ -38,7 +38,7 @@ export function KakaoMapView({
   markers,
   path,
   isCurrentLocationMoving,
-  shouldShowHeadingIndicator,
+  shouldShowDirection,
   currentLocationBubbleTitle,
   currentLocationBubbleText,
   deviceDirection,
@@ -46,12 +46,12 @@ export function KakaoMapView({
   locationControlsBottomInset,
   markerCardTopInset,
   markerCardBottomInset,
-  isMarkerCardDocked,
+  isMarkerCardAtBottom,
   fitPathBottomInset,
   onMarkerCardHeightChange,
   onRouteToMarker,
-  alternativeRoutes,
-  selectedRouteLabel,
+  otherRoutes,
+  pickedRouteLabel,
   isCenterPickEnabled,
   onCenterPick,
   isPositionAddressEnabled,
@@ -60,26 +60,26 @@ export function KakaoMapView({
   style,
 }: Props): ReactElement {
   const webViewRef: RefObject<WebView | null> = useRef<WebView>(null);
-  const { isKeyMissing, html, payload, sendAfterLoad }: MapRenderSync = useMapRenderSync(webViewRef, {
+  const { isKeyMissing, html, renderJson, sendAfterLoad }: MapRenderSync = useMapRenderSync(webViewRef, {
     center,
     level,
     markers,
     path,
     isCurrentLocationMoving,
-    shouldShowHeadingIndicator,
+    shouldShowDirection,
     currentLocationBubbleTitle,
     currentLocationBubbleText,
     markerCardTopInset,
     markerCardBottomInset,
-    isMarkerCardDocked,
+    isMarkerCardAtBottom,
     fitPathBottomInset,
-    alternativeRoutes,
-    selectedRouteLabel,
+    otherRoutes,
+    pickedRouteLabel,
     isCenterPickEnabled,
     isPositionAddressEnabled,
     focusedMarkerType,
   });
-  const { isHeadingEnabled, switchHeading }: MapRotation = useMapRotation(webViewRef, deviceDirection);
+  const { isRotationOn, switchRotation }: MapRotation = useMapRotation(webViewRef, deviceDirection);
   const { zoomIn, zoomOut, moveToCurrentLocation, canMoveToCurrentLocation }: MapCommands =
     useMapCommands(webViewRef, markers);
   const handleWebViewMessage: (event: WebViewMessageEvent) => void =
@@ -101,7 +101,7 @@ export function KakaoMapView({
         style={styles.web}
         originWhitelist={["*"]}
         source={{ html: html, baseUrl: WEB_APP_URL }}
-        injectedJavaScriptBeforeContentLoaded={`window.__INITIAL__ = ${payload}; true;`}
+        injectedJavaScriptBeforeContentLoaded={`window.__INITIAL__ = ${renderJson}; true;`}
         onMessage={handleWebViewMessage}
         onLoadEnd={sendAfterLoad}
         javaScriptEnabled
@@ -145,9 +145,9 @@ export function KakaoMapView({
                 {LOCATE_ICON}
               </MapControlButton>
               <MapControlButton
-                label={MapControlLabel.ROTATE_TO_HEADING}
-                onPress={switchHeading}
-                isActive={isHeadingEnabled}
+                label={MapControlLabel.ROTATE_TO_PHONE}
+                onPress={switchRotation}
+                isActive={isRotationOn}
               >
                 <View style={styles.needleWrap(deviceDirection)}>
                   <View style={styles.needleNorth} />

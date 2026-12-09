@@ -18,7 +18,7 @@ export interface PlaceSearchProgress {
   resultCount: number;
   isSearching: boolean;
   hasSearchFailed: boolean;
-  isSearchUnavailable: boolean;
+  isSearchDown: boolean;
 }
 
 export function canSearchKeyword(keyword: string): boolean {
@@ -38,8 +38,8 @@ export function getPlaceSearchStatus(progress: PlaceSearchProgress): PlaceSearch
   if (progress.isSearching) {
     return PlaceSearchStatus.SEARCHING;
   }
-  if (progress.isSearchUnavailable) {
-    return PlaceSearchStatus.UNAVAILABLE;
+  if (progress.isSearchDown) {
+    return PlaceSearchStatus.CANNOT_USE;
   }
   if (progress.hasSearchFailed) {
     return PlaceSearchStatus.FAILED;

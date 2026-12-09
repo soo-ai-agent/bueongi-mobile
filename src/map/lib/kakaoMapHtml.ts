@@ -2,7 +2,7 @@ import { DEFAULT_MAP_CENTER, MapWebViewMessageType, MarkerCardLabel } from "../e
 import { MapMarkerType } from "../../common/enums/map";
 import { colors } from "../../common/lib/theme";
 import {
-  MAP_TILE_DARK_FILTER, MARKER_BORDER, MARKER_GLYPH, MARKER_HINT, MARKER_LABEL, MARKER_SEARCHABLE
+  MAP_TILE_DARK_FILTER, MARKER_BORDER, MARKER_ICON_SVG, MARKER_HINT, MARKER_LABEL, MARKER_SEARCHABLE
 } from "./kakaoMapMarkers";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 
@@ -34,7 +34,7 @@ export function makeKakaoMapHtml(jsKey: string): string {
     #map img[src*="daumcdn"]:not([src*="mapjsapi"]){filter:${MAP_TILE_DARK_FILTER};}
 
     #poi-card{display:none;position:absolute;z-index:100;left:12px;right:12px;bottom:0;box-sizing:border-box;
-      flex-direction:column;gap:10px;padding:12px 8px 14px 14px;background:${colors.bgElevated};
+      flex-direction:column;gap:10px;padding:12px 8px 14px 14px;background:${colors.backgroundRaised};
       border:1px solid ${colors.border};border-radius:20px;box-shadow:0 12px 32px ${MAP_SHADOW};
       color:${colors.text};}
     #poi-card.docked{left:0;right:0;gap:14px;padding:12px 20px 20px;background:${colors.sheet};border:0;
@@ -58,8 +58,8 @@ export function makeKakaoMapHtml(jsKey: string): string {
     .poi-fact dt{flex:none;color:${colors.textDim};}
     .poi-fact dd{margin:0;font-weight:600;text-align:right;}
     #poi-go{display:none;align-items:center;justify-content:center;height:52px;border:0;border-radius:16px;
-      background:${colors.primary};color:${colors.primaryInk};font-size:16px;font-weight:700;font-family:inherit;}
-    #poi-note{margin:0;font-size:12px;color:${colors.textMuted};}
+      background:${colors.primary};color:${colors.onPrimaryText};font-size:16px;font-weight:700;font-family:inherit;}
+    #poi-note{margin:0;font-size:12px;color:${colors.textWeak};}
 
     @keyframes owl-float{0%,100%{transform:translateY(0) rotate(-3deg);}50%{transform:translateY(-6px) rotate(3deg);}}
     @keyframes owl-fly{0%,100%{transform:translateY(0) rotate(-2deg);}50%{transform:translateY(-10px) rotate(2deg);}}
@@ -96,7 +96,7 @@ export function makeKakaoMapHtml(jsKey: string): string {
     .route-badge{display:flex;align-items:center;justify-content:center;box-sizing:border-box;height:28px;
       min-width:56px;padding:0 10px;border-radius:14px;font-size:15px;font-weight:700;white-space:nowrap;
       background:${colors.panel};color:${colors.text};}
-    .route-badge.selected{background:${colors.primary};color:${colors.primaryInk};}
+    .route-badge.selected{background:${colors.primary};color:${colors.onPrimaryText};}
     .path-arrow{width:0;height:0;border-left:3px solid transparent;border-right:3px solid transparent;
       border-bottom:7px solid ${colors.mapBase};}
 
@@ -154,7 +154,7 @@ export function makeKakaoMapHtml(jsKey: string): string {
     var showsDirection = false;
     var pendingPayload = null;
     var BORDER = ${JSON.stringify(MARKER_BORDER)};
-    var GLYPH = ${JSON.stringify(MARKER_GLYPH)};
+    var GLYPH = ${JSON.stringify(MARKER_ICON_SVG)};
     var LABEL = ${JSON.stringify(MARKER_LABEL)};
     var HINT = ${JSON.stringify(MARKER_HINT)};
     var SEARCHABLE = ${JSON.stringify(MARKER_SEARCHABLE)};
@@ -212,7 +212,7 @@ export function makeKakaoMapHtml(jsKey: string): string {
       return '<div class="spot" style="display:flex;align-items:center;justify-content:center;width:' + size
         + 'px;height:' + size + 'px;box-sizing:border-box;border-radius:9999px;background:${colors.markerFill};'
         + 'border:3px solid ' + color + ';box-shadow:' + shadow + ';transform:translate(-50%,-50%)">'
-        + '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="${colors.primaryDeep}"'
+        + '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="${colors.primaryDark}"'
         + ' stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (GLYPH[type] || '') + '</svg></div>';
     }
 
@@ -386,10 +386,10 @@ export function makeKakaoMapHtml(jsKey: string): string {
         if (mine.off <= ON_PATH_M) {
           var ahead = pathProgress(path, marker).along - mine.along;
           return ahead < 0 ? '${MarkerCardLabel.PASSED}'
-            : '${MarkerCardLabel.AHEAD_PREFIX}' + formatMeters(ahead) + '${MarkerCardLabel.AHEAD_SUFFIX}';
+            : '${MarkerCardLabel.AHEAD_FRONT}' + formatMeters(ahead) + '${MarkerCardLabel.AHEAD_BACK}';
         }
       }
-      return '${MarkerCardLabel.FROM_ME_PREFIX}' + formatMeters(metersBetween(me, marker));
+      return '${MarkerCardLabel.FROM_ME_FRONT}' + formatMeters(metersBetween(me, marker));
     }
 
     function hideCard() {
@@ -402,7 +402,7 @@ export function makeKakaoMapHtml(jsKey: string): string {
     function showCard(marker, payload) {
       var dot = document.getElementById('poi-dot');
       dot.style.borderColor = BORDER[marker.type] || '${colors.outline}';
-      dot.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="${colors.primaryDeep}"'
+      dot.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="${colors.primaryDark}"'
         + ' stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (GLYPH[marker.type] || '') + '</svg>';
       document.getElementById('poi-label').textContent = LABEL[marker.type] || marker.type;
       document.getElementById('poi-meta').textContent = cardMeta(marker, payload);
@@ -503,7 +503,7 @@ export function makeKakaoMapHtml(jsKey: string): string {
       var mine = me ? pathProgress(path, me) : null;
       if (mine && mine.off <= ON_PATH_M && mine.along >= LINK_MIN_M) {
         var here = { lat: mine.lat, lng: mine.lng };
-        drawLine(path.slice(0, mine.index).concat([here]), 6, '${colors.textMuted}', 0.8, 'shortdot');
+        drawLine(path.slice(0, mine.index).concat([here]), 6, '${colors.textWeak}', 0.8, 'shortdot');
         ahead = [here].concat(path.slice(mine.index));
       }
       drawLine(ahead, 14, '${colors.mapBase}', 1, 'solid');
@@ -547,7 +547,7 @@ export function makeKakaoMapHtml(jsKey: string): string {
 
     function drawAlternativeRoutes(payload) {
       (payload.alternativeRoutes || []).forEach(function (route) {
-        drawLine(route.path, 5, '${colors.textMuted}', 1, 'solid');
+        drawLine(route.path, 5, '${colors.textWeak}', 1, 'solid');
       });
     }
 

@@ -8,7 +8,7 @@ export const BACK_ICON_SIZE: number = 24;
 export const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: colors.bg,
+    backgroundColor: colors.background,
     paddingHorizontal: getSpacing(5),
     paddingTop: getSpacing(2),
     paddingBottom: getSpacing(6),
@@ -33,7 +33,7 @@ export const styles = StyleSheet.create({
     gap: getSpacing(3),
     minHeight: ALL_MIN_HEIGHT,
     paddingHorizontal: getSpacing(4),
-    backgroundColor: colors.bgElevated,
+    backgroundColor: colors.backgroundRaised,
     borderRadius: radius.medium,
   },
   allTitle: { color: colors.text, fontSize: fontSize.button, lineHeight: 26, ...font.bold },

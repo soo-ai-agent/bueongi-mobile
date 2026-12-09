@@ -1,4 +1,4 @@
-import { showInterstitial } from "../lib/interstitial";
+import { showFullAd } from "../lib/fullAd";
 
 /**
  * 도착 화면을 떠날 때 전면 광고를 보여 주고 홈으로 갑니다.
@@ -8,7 +8,7 @@ import { showInterstitial } from "../lib/interstitial";
  */
 export function useArrivalEnd(goHome: () => void): () => void {
   return (): void => {
-    showInterstitial();
+    showFullAd();
     goHome();
   };
 }

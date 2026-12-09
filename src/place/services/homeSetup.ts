@@ -1,6 +1,6 @@
 import { UserLocationStatus } from "../../common/enums/location";
 import { notify } from "../../common/lib/notify";
-import type { LatLng, NativeDestination, UserLocation, DestinationSelection } from "../../common/types/types";
+import type { LatLng, NativeDestination, UserLocation, DestinationPick } from "../../common/types/types";
 import { DEFAULT_MAP_CENTER } from "../../map/enums/map";
 import type { MapCenterPick } from "../../map/types/map";
 import { writeHomeAddress } from "../api/placeStorage";
@@ -10,9 +10,9 @@ import type { HomeSetupPick, HomeSetupView } from "../types/place";
 
 const CURRENT_LOCATION_MAP_KEY: string = "current";
 
-export function getHomeSetupCenter(selection: DestinationSelection, userLocation: UserLocation): LatLng {
-  if (selection.isSelected) {
-    return selection.destination;
+export function getHomeSetupCenter(destinationPick: DestinationPick, userLocation: UserLocation): LatLng {
+  if (destinationPick.isPicked) {
+    return destinationPick.destination;
   }
   if (userLocation.status === UserLocationStatus.LOCATED) {
     return userLocation.position;
@@ -20,16 +20,16 @@ export function getHomeSetupCenter(selection: DestinationSelection, userLocation
   return DEFAULT_MAP_CENTER;
 }
 
-export function getHomeSetupMapKey(selection: DestinationSelection): string {
-  if (!selection.isSelected) {
+export function getHomeSetupMapKey(destinationPick: DestinationPick): string {
+  if (!destinationPick.isPicked) {
     return CURRENT_LOCATION_MAP_KEY;
   }
-  return `${selection.destination.lat},${selection.destination.lng}`;
+  return `${destinationPick.destination.lat},${destinationPick.destination.lng}`;
 }
 
-export function getHomeSetupSearchText(selection: DestinationSelection): string {
-  if (selection.isSelected) {
-    return selection.destination.name;
+export function getHomeSetupSearchText(destinationPick: DestinationPick): string {
+  if (destinationPick.isPicked) {
+    return destinationPick.destination.name;
   }
   return HomeSetupLabel.SEARCH_PLACEHOLDER;
 }

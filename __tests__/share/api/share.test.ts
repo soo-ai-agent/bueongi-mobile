@@ -2,7 +2,7 @@ import { AxiosError } from "axios";
 import type { AxiosAdapter, AxiosRequestConfig, AxiosResponse, InternalAxiosRequestConfig } from "axios";
 import { ApiError, httpClient } from "../../../src/common/api/httpClient";
 import {
-  makeShare, endShare, getShareWatching, saveShareRoute, ShareExpiredError, ShareRejectedError,
+  makeShare, endShare, getShareWatching, saveShareRoute, ShareTimeOverError, ShareBlockedError,
   sendShareLocation
 } from "../../../src/share/api/share";
 import type { CreateShareResponse, ShareRoute } from "../../../src/share/types/share";
@@ -46,7 +46,7 @@ describe("공유 세션 API", () => {
     });
     const created: CreateShareResponse = await makeShare(EXPIRES_IN_HOURS, 1800);
     expect(created).toEqual({
-      token: "t1", ownerSecret: "s1", shareUrl: "https://x/share/t1", expiresAt: "2026-08-17T12:00:00Z"
+      token: "t1", ownerSecret: "s1", shareUrl: "https://x/share/t1", endsAt: "2026-08-17T12:00:00Z"
     });
   });
 
@@ -66,25 +66,25 @@ describe("공유 세션 API", () => {
     answerWithoutNetwork(404);
     await expect(
       sendShareLocation("t1", { lat: 37.5, lng: 127.03 }, "s1"),
-    ).rejects.toBeInstanceOf(ShareExpiredError);
+    ).rejects.toBeInstanceOf(ShareTimeOverError);
   });
 
   it("위치 갱신 403 은 거절로 읽는다 — 다시 보내도 같은 답이라 재연결로 보이면 안 된다", async () => {
     answerWithoutNetwork(403);
     await expect(
       sendShareLocation("t1", { lat: 37.5, lng: 127.03 }, "s1"),
-    ).rejects.toBeInstanceOf(ShareRejectedError);
+    ).rejects.toBeInstanceOf(ShareBlockedError);
   });
 
   it("위치 갱신 5xx 와 429 는 거절이 아니다 — 잠시 뒤 다시 보내면 된다", async () => {
     answerWithoutNetwork(503);
     await expect(
       sendShareLocation("t1", { lat: 37.5, lng: 127.03 }, "s1"),
-    ).rejects.not.toBeInstanceOf(ShareRejectedError);
+    ).rejects.not.toBeInstanceOf(ShareBlockedError);
     answerWithoutNetwork(429);
     await expect(
       sendShareLocation("t1", { lat: 37.5, lng: 127.03 }, "s1"),
-    ).rejects.not.toBeInstanceOf(ShareRejectedError);
+    ).rejects.not.toBeInstanceOf(ShareBlockedError);
   });
 
   it("잔여 거리·시간이 없으면 그 키를 아예 보내지 않는다(백그라운드 전송 계약)", async () => {
@@ -120,7 +120,7 @@ describe("공유 세션 API", () => {
       destination: { name: "집", address: "서울시", lat: 37.56, lng: 126.97 },
       path: [{ lat: 37.5, lng: 127.03 }, { lat: 37.56, lng: 126.97 }],
       safetySpotMarkers: [{
-        type: MapMarkerType.CCTV, x: 1, y: 2, lat: 37.51, lng: 127.02, name: "CCTV", purpose: "생활방범",
+        type: MapMarkerType.CCTV, x: 1, y: 2, lat: 37.51, lng: 127.02, name: "CCTV", usedFor: "생활방범",
         cameraCount: 2, address: "서울시", phone: ""
       }],
       type: RouteType.SAFE, totalDistanceMeters: 1200, totalTimeSeconds: 900
@@ -150,7 +150,7 @@ describe("공유 세션 API", () => {
       type: RouteType.SAFE, totalDistanceMeters: 0, totalTimeSeconds: 0
     };
 
-    await expect(saveShareRoute("t1", "s1", route)).rejects.toBeInstanceOf(ShareExpiredError);
+    await expect(saveShareRoute("t1", "s1", route)).rejects.toBeInstanceOf(ShareTimeOverError);
   });
 
   it("보호자 시청 조회 실패는 그대로 던진다 — '보고 있지 않음'으로 바꾸는 일은 훅이 한다", async () => {
