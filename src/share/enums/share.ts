@@ -49,7 +49,6 @@ export enum ShareBannerMessages {
 export enum ShareResultMessages {
   LINK_PREPARING = "공유 링크를 준비하고 있어요. 잠시 후 다시 눌러 주세요.",
   SHEET_FAILED = "공유 화면을 열지 못했어요. 다시 시도해 주세요.",
-  NOTIFY_FAILED = "알림 전송에 실패했어요. 다시 시도해 주세요.",
 }
 
 export enum ShareSheetLabel {

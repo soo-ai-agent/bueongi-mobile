@@ -29,13 +29,8 @@ export interface NativeDestination {
 export interface NavigationStep {
   lat: number;
   lng: number;
-  description: string;
   distanceMeters: number;
   timeSeconds: number;
-}
-
-interface RouteOptionTag {
-  text: string;
 }
 
 export interface RouteMarker {
@@ -63,10 +58,8 @@ interface RouteSource {
 
 export interface RouteOption {
   id: string;
-  name: string;
   time: string;
   dist: string;
-  tags: RouteOptionTag[];
   type: RouteType;
   path: LatLng[];
   steps: NavigationStep[];

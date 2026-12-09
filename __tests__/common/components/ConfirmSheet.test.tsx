@@ -38,7 +38,7 @@ describe("Button", () => {
     let renderer: ReactTestRenderer | undefined;
 
     act(() => {
-      renderer = create(<Button {...BASIC_BUTTON} label="공유" icon={IconName.SHARE} onPress={jest.fn()} disabled />);
+      renderer = create(<Button {...BASIC_BUTTON} label="공유" icon={IconName.REFRESH} onPress={jest.fn()} disabled />);
     });
 
     expect(renderer?.root.findByProps({ accessibilityLabel: "공유" }).props.accessibilityState).toEqual({

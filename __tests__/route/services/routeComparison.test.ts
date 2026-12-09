@@ -10,7 +10,7 @@ import type { RouteCard } from "../../../src/route/types/routeComparison";
 
 function routeOf(id: string, type: RouteType): RouteOption {
   return {
-    id, name: id, time: "", dist: "", tags: [], type, path: [], steps: [], score: 0, markers: [],
+    id, time: "", dist: "", type, path: [], steps: [], score: 0, markers: [],
     scoreDetail: { safePathOverlap: 0, unscoredItems: [] }, source: { basedOn: "", origin: "" }
   };
 }

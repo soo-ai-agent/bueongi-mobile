@@ -40,7 +40,7 @@ describe("중앙 axios 클라이언트", () => {
   });
 });
 
-describe("api (get/post/put/delete)", () => {
+describe("api (get/post)", () => {
   const sentMethods: string[] = [];
 
   beforeEach(() => {
@@ -57,11 +57,9 @@ describe("api (get/post/put/delete)", () => {
     const bodies: unknown[] = [
       await api.get("/x", NO_CONFIG),
       await api.post("/x", {}, NO_CONFIG),
-      await api.put("/x", {}, NO_CONFIG),
-      await api.delete("/x", NO_CONFIG),
     ];
 
-    expect(sentMethods).toEqual(["get", "post", "put", "delete"]);
-    expect(bodies).toEqual([{ ok: true }, { ok: true }, { ok: true }, { ok: true }]);
+    expect(sentMethods).toEqual(["get", "post"]);
+    expect(bodies).toEqual([{ ok: true }, { ok: true }]);
   });
 });

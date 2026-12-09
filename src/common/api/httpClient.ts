@@ -52,11 +52,9 @@ export const httpClient: AxiosInstance = axios.create({
 httpClient.interceptors.request.use(addClientHeaders);
 httpClient.interceptors.response.use(keepResponse, failWithApiError);
 
-export interface Api {
+interface Api {
   get<Response>(path: string, config: AxiosRequestConfig): Promise<Response>;
   post<Response>(path: string, body: object, config: AxiosRequestConfig): Promise<Response>;
-  put<Response>(path: string, body: object, config: AxiosRequestConfig): Promise<Response>;
-  delete<Response>(path: string, config: AxiosRequestConfig): Promise<Response>;
 }
 
 export const api: Api = {
@@ -66,14 +64,6 @@ export const api: Api = {
   },
   async post<Response>(path: string, body: object, config: AxiosRequestConfig): Promise<Response> {
     const response: AxiosResponse<Response> = await httpClient.post<Response>(path, body, config);
-    return response.data;
-  },
-  async put<Response>(path: string, body: object, config: AxiosRequestConfig): Promise<Response> {
-    const response: AxiosResponse<Response> = await httpClient.put<Response>(path, body, config);
-    return response.data;
-  },
-  async delete<Response>(path: string, config: AxiosRequestConfig): Promise<Response> {
-    const response: AxiosResponse<Response> = await httpClient.delete<Response>(path, config);
     return response.data;
   },
 };

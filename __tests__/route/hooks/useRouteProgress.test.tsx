@@ -30,8 +30,8 @@ function northOfStart(meters: number, eastMeters: number = 0): LatLng {
   return { lat: START.lat + meters * LAT_DEGREES_PER_METER, lng: START.lng + eastMeters * LNG_DEGREES_PER_METER };
 }
 
-function stepAt(meters: number, description: string): NavigationStep {
-  return { ...northOfStart(meters), description, distanceMeters: 0, timeSeconds: 0 };
+function stepAt(meters: number): NavigationStep {
+  return { ...northOfStart(meters), distanceMeters: 0, timeSeconds: 0 };
 }
 
 const STRAIGHT_PATH: LatLng[] = [];
@@ -41,8 +41,8 @@ for (let meters: number = 0; meters <= STRAIGHT_PATH_METERS; meters += PATH_POIN
 
 const DESTINATION: NativeDestination = { name: "집", address: "", ...northOfStart(STRAIGHT_PATH_METERS) };
 const STRAIGHT_ROUTE: RouteOption = {
-  id: "safe", name: "안심 경로", time: "9분", dist: "600m", tags: [], type: RouteType.SAFE, path: STRAIGHT_PATH,
-  steps: [stepAt(0, "출발"), stepAt(200, "좌회전"), stepAt(STRAIGHT_PATH_METERS, "도착")],
+  id: "safe", time: "9분", dist: "600m", type: RouteType.SAFE, path: STRAIGHT_PATH,
+  steps: [stepAt(0), stepAt(200), stepAt(STRAIGHT_PATH_METERS)],
   score: 0, markers: [], scoreDetail: { safePathOverlap: 0, unscoredItems: [] }, source: { basedOn: "", origin: "" }
 };
 

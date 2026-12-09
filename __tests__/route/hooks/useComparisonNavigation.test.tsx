@@ -19,7 +19,7 @@ const ORIGIN: OriginState = {
   status: OriginStatus.READY, origin: { source: OriginSource.GPS, position: { lat: 37.4, lng: 127 } }
 };
 const ROUTE: RouteOption = {
-  id: "safe", name: "안심", time: "", dist: "", tags: [], type: RouteType.SAFE, path: [], steps: [], score: 0,
+  id: "safe", time: "", dist: "", type: RouteType.SAFE, path: [], steps: [], score: 0,
   markers: [], scoreDetail: { safePathOverlap: 0, unscoredItems: [] }, source: { basedOn: "", origin: "" }
 };
 

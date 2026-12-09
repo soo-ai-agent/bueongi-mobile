@@ -58,13 +58,13 @@ describe("표기 유틸", () => {
 
 function routeWith(time: string, steps: NavigationStep[]): RouteOption {
   return {
-    id: "safe", name: "", time, dist: "", tags: [], type: RouteType.SAFE, path: [], steps, score: 0, markers: [],
+    id: "safe", time, dist: "", type: RouteType.SAFE, path: [], steps, score: 0, markers: [],
     scoreDetail: { safePathOverlap: 0, unscoredItems: [] }, source: { basedOn: "", origin: "" }
   };
 }
 
 function stepOf(point: LatLng, timeSeconds: number): NavigationStep {
-  return { ...point, description: "", distanceMeters: 0, timeSeconds };
+  return { ...point, distanceMeters: 0, timeSeconds };
 }
 
 describe("getRouteEtaMinutes (경로 예상 소요 시간)", () => {
