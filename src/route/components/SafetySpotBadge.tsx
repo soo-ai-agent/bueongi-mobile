@@ -4,9 +4,7 @@ import { Icon } from "../../common/components/Icon";
 import { colors } from "../../common/lib/theme";
 import { SafetySpotLabel } from "../enums/safetySpot";
 import type { SafetySpotCount } from "../types/safetySpot";
-import {
-  SPOT_ICON_SIZE, SPOT_LOOKS, getCircleStyle, getCountStyle, styles, type SpotLook
-} from "./SafetySpotBadge.styles";
+import { SPOT_ICON_SIZE, SPOT_LOOKS, getCircleStyle, getCountStyle, styles, type SpotLook } from "./SafetySpotBadge.styles";
 
 function getCountText(hasData: boolean, count: number): number | string {
   if (hasData) {

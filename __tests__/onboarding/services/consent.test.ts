@@ -1,7 +1,5 @@
 import { ConsentItemKey } from "../../../src/onboarding/enums/consent";
-import {
-  canAgreeConsent, isAllConsentChecked, switchAllConsent, switchConsent
-} from "../../../src/onboarding/services/consent";
+import { canAgreeConsent, isAllConsentChecked, switchAllConsent, switchConsent } from "../../../src/onboarding/services/consent";
 
 const REQUIRED_KEYS: ConsentItemKey[] = [ConsentItemKey.TERMS, ConsentItemKey.COLLECT, ConsentItemKey.PROVIDE];
 

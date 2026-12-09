@@ -1,10 +1,7 @@
 import { AxiosError } from "axios";
 import type { AxiosAdapter, AxiosRequestConfig, AxiosResponse, InternalAxiosRequestConfig } from "axios";
 import { ApiError, httpClient } from "../../../src/common/api/httpClient";
-import {
-  makeShare, endShare, getShareWatching, saveShareRoute, ShareTimeOverError, ShareBlockedError,
-  sendShareLocation
-} from "../../../src/share/api/share";
+import { makeShare, endShare, getShareWatching, saveShareRoute, ShareTimeOverError, ShareBlockedError, sendShareLocation } from "../../../src/share/api/share";
 import type { CreateShareResponse, ShareRoute } from "../../../src/share/types/share";
 import { MapMarkerType } from "../../../src/common/enums/map";
 import { RouteType } from "../../../src/common/enums/route";

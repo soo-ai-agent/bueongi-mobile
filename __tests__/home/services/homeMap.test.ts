@@ -2,9 +2,7 @@ import { UserLocationStatus } from "../../../src/common/enums/location";
 import { MapMarkerType } from "../../../src/common/enums/map";
 import type { LatLng } from "../../../src/common/types/types";
 import { LocationResultMessages } from "../../../src/common/enums/messages";
-import {
-  getHomeMap, isLocationPermissionOff, getLocationFailure, type HomeMap
-} from "../../../src/home/services/homeMap";
+import { getHomeMap, isLocationPermissionOff, getLocationFailure, type HomeMap } from "../../../src/home/services/homeMap";
 import { DEFAULT_MAP_CENTER } from "../../../src/map/enums/map";
 
 const HERE: LatLng = { lat: 37.4981, lng: 127.0276 };

@@ -2,10 +2,7 @@ import { OriginSource, RouteType } from "../../../src/common/enums/route";
 import type { RouteOption, RouteOrigin } from "../../../src/common/types/types";
 import { OriginLabel, OriginStatus } from "../../../src/route/enums/origin";
 import { getStartLabel } from "../../../src/route/enums/routeCompare";
-import {
-  getOtherRoutes, canRequestRouteTo, getCompareOriginText, pickPreviewRoute, getRouteCards, getRouteTime,
-  getPickedRouteLabel
-} from "../../../src/route/services/routeCompare";
+import { getOtherRoutes, canRequestRouteTo, getCompareOriginText, pickPreviewRoute, getRouteCards, getRouteTime, getPickedRouteLabel } from "../../../src/route/services/routeCompare";
 import type { RouteCard } from "../../../src/route/types/routeCompare";
 
 function routeOf(id: string, type: RouteType): RouteOption {

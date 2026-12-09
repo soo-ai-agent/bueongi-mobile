@@ -3,9 +3,7 @@ import { OriginSource } from "../../../src/common/enums/route";
 import { UserLocationStatus } from "../../../src/common/enums/location";
 import type { GivenOrigin, NativeDestination, UserLocation } from "../../../src/common/types/types";
 import { PlaceSearchStatus } from "../../../src/place/enums/placeSearch";
-import {
-  getPlaceSearchStatus, getPlaceDistance, getPlaceSearchModeView
-} from "../../../src/place/services/placeSearch";
+import { getPlaceSearchStatus, getPlaceDistance, getPlaceSearchModeView } from "../../../src/place/services/placeSearch";
 import type { PlaceSearchProgress } from "../../../src/place/services/placeSearch";
 
 const NO_ORIGIN: GivenOrigin = { source: OriginSource.NONE };

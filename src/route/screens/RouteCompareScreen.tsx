@@ -29,10 +29,7 @@ import { useRoutePreview } from "../hooks/useRoutePreview";
 import type { RoutePreview } from "../hooks/useRoutePreview";
 import { useSafeRoutes } from "../hooks/useSafeRoutes";
 import type { SafeRoutes } from "../hooks/useSafeRoutes";
-import {
-  getOtherRoutes, canRequestRouteTo, getCompareOriginText, getDestinationName, getRouteCards, getRouteSheet,
-  getPickedRouteLabel
-} from "../services/routeCompare";
+import { getOtherRoutes, canRequestRouteTo, getCompareOriginText, getDestinationName, getRouteCards, getRouteSheet, getPickedRouteLabel } from "../services/routeCompare";
 import type { MapOtherRoute } from "../../map/types/map";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import type { UserLocation, DestinationPick } from "../../common/types/types";

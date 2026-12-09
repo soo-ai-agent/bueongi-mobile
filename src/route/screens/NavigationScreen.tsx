@@ -72,10 +72,7 @@ import { isGpsWeak, getPassedMinutes, getNavigationMode } from "../services/navi
 import { getSafetySpotChips } from "../services/safetySpotChips";
 import { sendShareLink, getShareNotice, getShareRemaining } from "../services/shareLink";
 import type { NavigationBanner, SafetySpotChips as SafetySpotChipsData, ShareNotice } from "../types/navigation";
-import {
-  ArrivalConfirmMessages, NAVIGATION_MAP_LEVEL, NavigationExitMessages, NavigationLabel,
-  NavigationMode, getLastSentAgo
-} from "../enums/navigation";
+import { ArrivalConfirmMessages, NAVIGATION_MAP_LEVEL, NavigationExitMessages, NavigationLabel, NavigationMode, getLastSentAgo } from "../enums/navigation";
 import { BANNER_STYLES, styles } from "./NavigationScreen.styles";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Navigation">;

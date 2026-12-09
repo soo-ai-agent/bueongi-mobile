@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { AppState, type AppStateStatus, type NativeEventSubscription } from "react-native";
 import { LocationPermissionStatus } from "../enums/locationPermission";
-import {
-  getPermissionView, openLocationSettings, readPermissionStatus, askLocationPermission
-} from "../services/locationPermission";
+import { getPermissionView, openLocationSettings, readPermissionStatus, askLocationPermission } from "../services/locationPermission";
 import type { LocationPermissionView } from "../services/locationPermission";
 
 export interface LocationPermission {

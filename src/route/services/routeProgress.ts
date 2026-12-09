@@ -1,9 +1,7 @@
 import type { LatLng, NavigationStep, RouteMarker, RouteOption } from "../../common/types/types";
 import type { RouteType } from "../../common/enums/route";
 import { getMetersBetween } from "../../common/utils/geo";
-import {
-  NavigationLabel, getAwayFromDestination, getArrivalText, getFarArrivalTitle, getNearDistance, getRemainingInfo
-} from "../enums/navigation";
+import { NavigationLabel, getAwayFromDestination, getArrivalText, getFarArrivalTitle, getNearDistance, getRemainingInfo } from "../enums/navigation";
 import { getPathLengthMeters } from "../lib/pathGeometry";
 import type { RemainingDisplay } from "../types/navigation";
 

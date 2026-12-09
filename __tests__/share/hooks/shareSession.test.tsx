@@ -6,9 +6,7 @@ import type { ActiveShareLoad, CreateShareResponse, ShareRoute } from "../../../
 import { ActiveShareStatus, ShareStatus } from "../../../src/share/enums/share";
 import { END_SHARE_RETRY_MS } from "../../../src/share/services/shareEnd";
 import { SHARE_ROUTE_RETRY_MS } from "../../../src/share/services/shareRouteSend";
-import {
-  useBackgroundShareNotice, type BackgroundShareNotice
-} from "../../../src/share/hooks/useBackgroundShareNotice";
+import { useBackgroundShareNotice, type BackgroundShareNotice } from "../../../src/share/hooks/useBackgroundShareNotice";
 import { useShareTracking } from "../../../src/share/hooks/useShareTracking";
 import { useGuardianWatching } from "../../../src/share/hooks/useGuardianWatching";
 import { useShareLink, type ShareLink } from "../../../src/share/hooks/useShareLink";

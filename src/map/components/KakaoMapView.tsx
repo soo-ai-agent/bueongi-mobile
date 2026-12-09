@@ -10,10 +10,7 @@ import { useMapCommands, type MapCommands } from "../hooks/useMapCommands";
 import { useMapMessages } from "../hooks/useMapMessages";
 import { useMapRenderSync, type MapRenderSync } from "../hooks/useMapRenderSync";
 import { useMapRotation, type MapRotation } from "../hooks/useMapRotation";
-import {
-  CONTROL_ICON_SIZE, getContainerStyle, getControlButtonStyle, getControlsStyle, getNeedleWrapStyle, getNoKeyStyle,
-  styles
-} from "./KakaoMapView.styles";
+import { CONTROL_ICON_SIZE, getContainerStyle, getControlButtonStyle, getControlsStyle, getNeedleWrapStyle, getNoKeyStyle, styles } from "./KakaoMapView.styles";
 import type { MapOptions } from "../types/map";
 import type { MapMarker } from "../../common/types/map";
 import type { LatLng } from "../../common/types/types";

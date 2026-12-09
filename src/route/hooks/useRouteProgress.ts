@@ -3,10 +3,7 @@ import type { LatLng, NativeDestination, NavigationStep, RouteMarker, RouteOptio
 import type { MapMarker } from "../../common/types/map";
 import { getPathLengthMeters, getRemainingPath, getWalkedMeters } from "../lib/pathGeometry";
 import { makeNavigationMarkers, pickSafetySpotMarkers } from "../lib/navigationMarkers";
-import {
-  getRouteRemaining, countPassedSafetySpots, getRemainingDisplay, getRemainingDistanceText, getRemainingMinutes,
-  findStepIndex, getStepPathIndexes, sumSteps
-} from "../services/routeProgress";
+import { getRouteRemaining, countPassedSafetySpots, getRemainingDisplay, getRemainingDistanceText, getRemainingMinutes, findStepIndex, getStepPathIndexes, sumSteps } from "../services/routeProgress";
 import type { RouteRemaining } from "../services/routeProgress";
 import type { RemainingDisplay } from "../types/navigation";
 

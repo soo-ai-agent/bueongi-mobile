@@ -1,7 +1,5 @@
 import { SHARE_LOCATION_INTERVAL_MS, ShareBlockedError } from "../../../src/share/api/share";
-import {
-  startShareLocationLoop, type ShareLocationLoopHandle, type ShareLocationLoopOptions
-} from "../../../src/share/services/shareLocationLoop";
+import { startShareLocationLoop, type ShareLocationLoopHandle, type ShareLocationLoopOptions } from "../../../src/share/services/shareLocationLoop";
 
 interface PendingSend {
   succeed: () => void;

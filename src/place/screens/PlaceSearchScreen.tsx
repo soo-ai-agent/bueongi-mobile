@@ -7,9 +7,7 @@ import { IconName } from "../../common/enums/icon";
 import { colors, PRESSED_OPACITY } from "../../common/lib/theme";
 import type { RootStackParamList } from "../../common/types/navigationTypes";
 import { useUserLocation } from "../../common/hooks/useUserLocation";
-import type {
-  GivenOrigin, DestinationPick, NativeDestination, RouteOrigin, UserLocation,
-} from "../../common/types/types";
+import type { GivenOrigin, DestinationPick, NativeDestination, RouteOrigin, UserLocation } from "../../common/types/types";
 import { PlaceResults } from "../components/PlaceResults";
 import { PlaceSearchLabel } from "../enums/placeSearch";
 import { usePlaceKeyword, type PlaceKeyword } from "../hooks/usePlaceKeyword";

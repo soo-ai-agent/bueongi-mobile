@@ -1,7 +1,5 @@
 import { Platform } from "react-native";
-import {
-  getTrackingPermissionsAsync, PermissionStatus, requestTrackingPermissionsAsync
-} from "expo-tracking-transparency";
+import { getTrackingPermissionsAsync, PermissionStatus, requestTrackingPermissionsAsync } from "expo-tracking-transparency";
 import type { PermissionResponse } from "expo-tracking-transparency";
 import { setPersonalAds } from "../../common/lib/ads/adRequest";
 import { hasAgreedToAds } from "../api/consentStorage";

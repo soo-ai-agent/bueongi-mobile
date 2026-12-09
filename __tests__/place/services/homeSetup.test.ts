@@ -7,9 +7,7 @@ import type { MapCenterPick } from "../../../src/map/types/map";
 import { readHomeAddress } from "../../../src/place/api/placeStorage";
 import { HomeSetupLabel } from "../../../src/place/enums/homeSetup";
 import { HomeAddressStatus, PlaceResultMessages } from "../../../src/place/enums/place";
-import {
-  getHomeAddress, getHomeSetupCenter, getHomeSetupMapKey, getHomeSetupSearchText, getHomeSetupView, saveHomeAddress
-} from "../../../src/place/services/homeSetup";
+import { getHomeAddress, getHomeSetupCenter, getHomeSetupMapKey, getHomeSetupSearchText, getHomeSetupView, saveHomeAddress } from "../../../src/place/services/homeSetup";
 import type { HomeSetupPick } from "../../../src/place/types/place";
 
 const PLACE: NativeDestination = { name: "망원동 주민센터", address: "서울 마포구 망원동", lat: 37.556, lng: 126.905 };

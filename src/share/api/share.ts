@@ -1,9 +1,6 @@
 import type { LatLng, RouteMarker } from "../../common/types/types";
 import { api, ApiError, NO_CONFIG } from "../../common/api/httpClient";
-import type {
-  CreateShareRequestDto, CreateShareResponseDto, SaveShareRouteRequestDto,
-  ShareRouteMarkerRequestDto, ShareWatchingResponseDto, UpdateShareLocationRequestDto
-} from "../types/dto";
+import type { CreateShareRequestDto, CreateShareResponseDto, SaveShareRouteRequestDto, ShareRouteMarkerRequestDto, ShareWatchingResponseDto, UpdateShareLocationRequestDto } from "../types/dto";
 import type { CreateShareResponse, ShareRemaining, ShareRoute } from "../types/share";
 
 export const SHARE_LOCATION_INTERVAL_MS: number = 5000;

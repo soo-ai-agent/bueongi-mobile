@@ -1,10 +1,4 @@
-import {
-  findClosestPoint,
-  getRemainingPath,
-  getWalkedMeters,
-  type ClosestPointOnPath,
-  type RemainingPath,
-} from "../../../src/route/lib/pathGeometry";
+import { findClosestPoint, getRemainingPath, getWalkedMeters, type ClosestPointOnPath, type RemainingPath } from "../../../src/route/lib/pathGeometry";
 import type { LatLng } from "../../../src/common/types/types";
 
 const BASE: LatLng = { lat: 37.5665, lng: 126.978 };

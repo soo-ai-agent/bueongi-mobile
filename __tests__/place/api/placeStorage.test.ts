@@ -1,7 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import {
-  clearPickedDestination, loadPickedDestination, setPickedDestination
-} from "../../../src/place/api/placeStorage";
+import { clearPickedDestination, loadPickedDestination, setPickedDestination } from "../../../src/place/api/placeStorage";
 import type { NativeDestination } from "../../../src/common/types/types";
 
 const PLACE: NativeDestination = { name: "집", address: "서울 강남구 역삼로", lat: 37.5, lng: 127.03 };

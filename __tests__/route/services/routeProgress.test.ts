@@ -1,7 +1,4 @@
-import {
-  getRouteRemaining, countPassedSafetySpots, makeDistanceText, readRouteMinutes, getRemainingDisplay,
-  getRouteMinutes, findStepIndex, getStepPathIndexes
-} from "../../../src/route/services/routeProgress";
+import { getRouteRemaining, countPassedSafetySpots, makeDistanceText, readRouteMinutes, getRemainingDisplay, getRouteMinutes, findStepIndex, getStepPathIndexes } from "../../../src/route/services/routeProgress";
 import { MapMarkerType } from "../../../src/common/enums/map";
 import { RouteType } from "../../../src/common/enums/route";
 import type { LatLng, NavigationStep, RouteMarker, RouteOption } from "../../../src/common/types/types";

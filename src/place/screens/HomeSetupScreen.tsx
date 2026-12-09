@@ -18,14 +18,9 @@ import { BASIC_MAP } from "../../map/enums/basicMap";
 import { HomeSetupLabel } from "../enums/homeSetup";
 import { useHomeSetupForm, type HomeSetupForm } from "../hooks/useHomeSetupForm";
 import { useHomeSetupPick, type HomeSetupPickState } from "../hooks/useHomeSetupPick";
-import {
-  getHomeSetupCenter, getHomeSetupMapKey, getHomeSetupSearchText, getHomeSetupView,
-} from "../services/homeSetup";
+import { getHomeSetupCenter, getHomeSetupMapKey, getHomeSetupSearchText, getHomeSetupView } from "../services/homeSetup";
 import type { HomeSetupView } from "../types/place";
-import {
-  ADDRESS_ICON_SIZE, BACK_ICON_SIZE, HOME_SETUP_MAP_LEVEL, PIN_ICON_SIZE, SEARCH_ICON_SIZE,
-  getSearchTextStyle, styles
-} from "./HomeSetupScreen.styles";
+import { ADDRESS_ICON_SIZE, BACK_ICON_SIZE, HOME_SETUP_MAP_LEVEL, PIN_ICON_SIZE, SEARCH_ICON_SIZE, getSearchTextStyle, styles } from "./HomeSetupScreen.styles";
 
 const NO_MARKERS: MapMarker[] = [];
 

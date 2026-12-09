@@ -1,9 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { NativeDestination } from "../../../src/common/types/types";
 import { loadRecentDestinations } from "../../../src/place/api/placeStorage";
-import {
-  saveRecentDestination, getRecentPlaces, getVisitedLabel
-} from "../../../src/place/services/recentDestinations";
+import { saveRecentDestination, getRecentPlaces, getVisitedLabel } from "../../../src/place/services/recentDestinations";
 
 const GANGNAM: NativeDestination = { name: "강남역", address: "서울 강남구", lat: 37.498, lng: 127.028 };
 const NOW: number = new Date(2026, 10, 6, 22, 30).getTime();

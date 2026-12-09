@@ -1,9 +1,7 @@
 import { DEFAULT_MAP_CENTER, MapWebViewMessageType, MarkerCardLabel } from "../enums/map";
 import { MapMarkerType } from "../../common/enums/map";
 import { colors } from "../../common/lib/theme";
-import {
-  MAP_TILE_DARK_FILTER, MARKER_BORDER, MARKER_ICON_SVG, MARKER_HINT, MARKER_LABEL, MARKER_SEARCHABLE
-} from "./kakaoMapMarkers";
+import { MAP_TILE_DARK_FILTER, MARKER_BORDER, MARKER_ICON_SVG, MARKER_HINT, MARKER_LABEL, MARKER_SEARCHABLE } from "./kakaoMapMarkers";
 import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
 
 const MAP_SHADOW: string = colors.mapShadow;
