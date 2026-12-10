@@ -27,7 +27,7 @@ description: >-
 | 눌렀을 때 부르는 함수    | `() => void`                                   |
 | 값을 올려 보내는 함수    | `(value: 값 타입) => void`                     |
 | 밖에서 넘기는 스타일     | `StyleProp<ViewStyle>`, `StyleProp<TextStyle>` |
-| 기본 컴포넌트를 감싼다   | `ComponentProps<typeof Pressable>`             |
+| 기본 컴포넌트를 감싼다   | `ComponentProps<typeof TouchableOpacity>`      |
 | 뷰를 가리키는 ref        | `useRef<View>(null)`                           |
 | 타이머 id                | `ReturnType<typeof setTimeout>`                |
 
@@ -42,7 +42,7 @@ description: >-
 interface Props {
   title: string;
   body: string;
-  children?: ReactNode;
+  children: ReactNode;
 }
 
 export function StartupNotice({ title, body, children }: Props): ReactElement {
@@ -64,21 +64,23 @@ export function StartupNotice({ title, body, children }: Props): ReactElement {
   참일 수 없다면 상태 하나다.
 - **콜백은 하는 일로 이름 짓는다.** `onRetry`, `onEnd` 처럼 `on` + 일어난 일이고, 인자는 받는 쪽이 쓰는
   값만 넘긴다.
-- **`children` 은 `ReactNode` 다.** 자식이 없어도 되면 `children?: ReactNode` 로 적는다.
+- **`children` 은 `ReactNode` 다.** `?` 를 붙이지 않는다. 넘길 자식이 없는 자리에는 `<></>` 를 넘긴다.
 
 ## 기본 컴포넌트를 감쌀 때
 
 - 감싼 컴포넌트의 props 를 다시 적지 않는다. `ComponentProps<typeof 컴포넌트>` 에서 가져오고, 바꾸는 것만
   `Omit` 으로 빼고 다시 적는다.
-- 밖에서 스타일을 받을 때는 `StyleProp<ViewStyle>` 을 쓴다. 배열과 조건부 스타일(`false`)도 받는다.
+- 밖에서 스타일을 받을 때는 `StyleProp<ViewStyle>` 을 쓴다. 스타일 배열에 조건을 넣지 않는다. 상태에 따라 달라지는
+  모양은 `.styles.ts` 의 `getXStyle` 함수가 `if` 로 골라 돌려준다.
+- 누르는 컴포넌트는 `TouchableOpacity` 를 감싸고 `activeOpacity={PRESSED_OPACITY}` 를 준다.
 
 ```tsx
-type PressableProps = ComponentProps<typeof Pressable>;
+type TouchableProps = ComponentProps<typeof TouchableOpacity>;
 
-type Props = Omit<PressableProps, "onPress"> & { onRetry: () => void };
+type Props = Omit<TouchableProps, "onPress"> & { onRetry: () => void };
 
 export function RetryButton({ onRetry, ...rest }: Props): ReactElement {
-  return <Pressable onPress={onRetry} {...rest} />;
+  return <TouchableOpacity onPress={onRetry} activeOpacity={PRESSED_OPACITY} {...rest} />;
 }
 ```
 

@@ -62,7 +62,7 @@ export function loadAppInfo(): Promise<ServerInfo> {
 ```ts
 export async function getAppInfo(): Promise<AppInfoResult> {
   try {
-    const data = await loadAppInfo();
+    const data: ServerInfo = await loadAppInfo();
     return {
       status: AppInfoStatus.SUCCESS,
       serverVersion: data.serverVersion ?? "",
