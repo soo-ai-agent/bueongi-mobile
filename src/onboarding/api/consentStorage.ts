@@ -7,6 +7,13 @@ interface StoredConsent {
   isAdsAgreed: boolean;
 }
 
+function hasAdsAgreement(value: unknown): boolean {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  return "isAdsAgreed" in value && value.isAdsAgreed === true;
+}
+
 export async function hasAgreedConsent(): Promise<boolean> {
   try {
     const raw: string = await readStored(CONSENT_KEY);
@@ -23,8 +30,8 @@ export async function hasAgreedToAds(): Promise<boolean> {
       return false;
     }
 
-    const consent: Partial<StoredConsent> = JSON.parse(raw);
-    return consent.isAdsAgreed === true;
+    const consent: unknown = JSON.parse(raw);
+    return hasAdsAgreement(consent);
   } catch {
     return false;
   }
