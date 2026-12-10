@@ -3,6 +3,6 @@ export enum BackButtonLabel {
 }
 
 export enum BackIconSize {
-  PLAIN = 24,
-  ON_MAP = 22,
+  PLAIN = "PLAIN",
+  ON_MAP = "ON_MAP",
 }
