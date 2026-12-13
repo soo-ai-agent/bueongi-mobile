@@ -13,13 +13,13 @@ description: >-
 
 # 제 1원칙: 단순함이 최우선
 
-> 출처: 부엉이 백엔드 저장소의 `kotlin-principle-simplicity` 스킬을 TypeScript/React Native 에 맞게 옮겼다.
+> 출처: `kotlin-principle-simplicity` 스킬을 TypeScript/React Native 에 맞게 옮겼다.
 > 제 2, 3, 4원칙은 **principle-minimal-change**, **principle-change-points**, **principle-data-flow** 에 있고,
-> 제 5원칙은 이 저장소에 없다. 원본과 자동으로 동기화되지 않는다.<br>
+> 제 5원칙은 옮기지 않았다. 원본과 자동으로 동기화되지 않는다.<br>
 > 함께 보는 스킬: **ponytail** - 지금 필요 없는 것을 만들지 않는 규칙, **frontend-fundamentals** - 변경하기
 > 쉬운 코드의 4가지 기준, **ts-types**/**ts-narrowing** - 타입 선언과 분기
 >
-> **`README.md` 가 앞선다.** 이 스킬과 `README.md` 의 "코드 스타일"이 어긋나면 `README.md` 를 따른다.
+> **프로젝트 문서가 앞선다.** 이 스킬과 적용한 저장소의 문서(`README.md`, `docs/`)가 어긋나면 저장소 문서를 따른다.
 
 누구든지 처음 봐도 위에서 아래로 읽어 내려가며 이해되는 코드를 쓴다. 영리함보다 명료함, 압축보다 풀어쓰기.
 
@@ -71,14 +71,14 @@ function stopSharingLocation(share: Share) {}
 `disclosure` -> `notice`, `subscription` -> `listener`. 줄임말은 풀어 쓴다: `desc` -> `description`,
 `sub` -> `subtitle`, `i` -> `index`, `sm` -> `small`.
 
-서버 필드, 라이브러리 옵션, 지도 WebView 스크립트가 읽는 키처럼 글자가 그대로 맞아야 하는 이름은 경계 한 곳에만
+서버 필드, 라이브러리 옵션, WebView 스크립트가 읽는 키처럼 글자가 그대로 맞아야 하는 이름은 경계 한 곳에만
 둔다. 앱 쪽 타입과 변수는 쉬운 낱말로 짓고, 경계에서 한 번 옮겨 적는다.
 
 ```ts
-// 서버 응답 -> 앱 타입 (src/route/services/safeRoutes.ts)
+// 서버 응답 -> 앱 타입
 distance: dto.dist,
 
-// 앱 값 -> 지도 스크립트 키 (src/map/hooks/useMapRenderSync.ts)
+// 앱 값 -> WebView 스크립트 키
 alternativeRoutes: otherRoutes,
 ```
 
@@ -216,8 +216,7 @@ function getStartupResult(appInfo: AppInfoResult): StartupResult {}
 "이 형태를 바꾸면 깨진다"를 주석으로만 지키는 코드는 구조가 약하다. 미묘한 패턴 + 사유 주석보다, 주석이 필요
 없는 더 단순한 형태(관용구/이름 붙인 함수)가 먼저다.
 
-그래도 남는 주석은 이 저장소 `README.md` 가 허용하는 두 가지뿐이다: `TODO` 와, 라이브러리를 쓰는 자리의 공식
-문서 링크.
+그래도 남는 주석은 두 가지뿐이다: `TODO` 와, 라이브러리를 쓰는 자리의 공식 문서 링크.
 
 ```ts
 // 피할 형태 - 주석이 값이 "무엇"인지 설명한다

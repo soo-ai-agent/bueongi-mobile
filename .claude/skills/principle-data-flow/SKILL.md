@@ -11,12 +11,12 @@ description: >-
 
 # 제 4원칙: 데이터 흐름
 
-> 출처: 부엉이 백엔드 저장소의 `kotlin-principle-data-flow` 스킬을 TypeScript/React Native 에 맞게 옮겼다.
+> 출처: `kotlin-principle-data-flow` 스킬을 TypeScript/React Native 에 맞게 옮겼다.
 > 원본과 자동으로 동기화되지 않는다.<br>
 > 함께 보는 스킬: **ts-api** - 요청/응답 타입과 API 경계, **ts-types** - 타입 선언,
 > **ts-react** - 상태를 어디에 둘지
 >
-> **`README.md` 가 앞선다.** 이 스킬과 `README.md` 가 어긋나면 `README.md` 를 따른다.
+> **프로젝트 문서가 앞선다.** 이 스킬과 적용한 저장소의 문서(`README.md`, `docs/`)가 어긋나면 저장소 문서를 따른다.
 
 하나의 값은 경계를 지나도 그 이름과 형태가 변하지 않는다.
 
@@ -62,7 +62,7 @@ const guardianName: string = guardian.name;
 정한다.
 
 서버가 정말 빠뜨릴 수 있는 필드는 응답 DTO 에만 `?` 로 적고, `api`/`services` 경계에서 **한 번** 빈 문자열, 빈 배열,
-`0` 으로 바꾼다. 그 안쪽의 타입은 필수 필드다. (`README.md` 규칙)
+`0` 으로 바꾼다. 그 안쪽의 타입은 필수 필드다.
 
 판단 기준: 보정 코드를 지웠을 때 깨지는 것이 실제 데이터인가, 어긋난 타입 선언인가. 선언이면 선언을 맞춘다.
 

@@ -15,7 +15,7 @@ description: >-
 > [Coding-Village-Protector/woowahan-ts](https://github.com/Coding-Village-Protector/woowahan-ts) 의 주제를
 > 따랐다. 원문을 옮기지 않고, 에이전트가 지킬 규칙으로 다시 썼다. 원본과 자동으로 동기화되지 않는다.
 >
-> **`README.md` 가 앞선다.** 이 스킬과 `README.md` 의 "코드 스타일"이 어긋나면 `README.md` 를 따른다.
+> **프로젝트 문서가 앞선다.** 이 스킬과 적용한 저장소의 문서(`README.md`, `docs/`)가 어긋나면 저장소 문서를 따른다.
 
 ## 먼저 필요한지 묻는다
 

@@ -15,7 +15,7 @@ description: >-
 > [Coding-Village-Protector/woowahan-ts](https://github.com/Coding-Village-Protector/woowahan-ts) 의 주제를
 > 따랐다. 원문을 옮기지 않고, 에이전트가 지킬 규칙으로 다시 썼다. 원본과 자동으로 동기화되지 않는다.
 >
-> **`README.md` 가 앞선다.** 이 스킬과 `README.md` 의 "코드 스타일"이 어긋나면 `README.md` 를 따른다.
+> **프로젝트 문서가 앞선다.** 이 스킬과 적용한 저장소의 문서(`README.md`, `docs/`)가 어긋나면 저장소 문서를 따른다.
 
 ## 한눈에 보기
 
@@ -29,10 +29,9 @@ description: >-
 ## 요청은 api 층에서만 한다
 
 - 화면과 훅에서 `axios` 를 직접 부르지 않는다. 도메인의 `api` 파일에 함수로 둔다.
-- 요청은 `src/common/api/httpClient.ts` 의 `api.get`/`api.post`/`api.put`/`api.delete` 로만 보낸다. 응답 본문만
-  돌려주고, HTTP 오류는 `ApiError` 로 던진다.
-- 공통 설정(기본 주소, 제한 시간, 공통 헤더)은 `src/common/api/httpClient.ts` 한 곳에 있다. 요청마다 다시 적지
-  않는다.
+- 요청은 공용 HTTP 모듈(예: `src/common/api/httpClient.ts`)의 `api.get`/`api.post`/`api.put`/`api.delete` 로만
+  보낸다. 이 모듈은 응답 본문만 돌려주고, HTTP 오류는 `ApiError` 로 던진다.
+- 공통 설정(기본 주소, 제한 시간, 공통 헤더)은 공용 HTTP 모듈 한 곳에 둔다. 요청마다 다시 적지 않는다.
 - 경로는 상수로 빼지 않고 `api.get("/api/app-info")` 처럼 호출하는 자리에 문자열로 적는다.
 - 요청 함수의 반환 타입은 `Promise<응답 타입>` 으로 적고, `api.get<응답 타입>(...)` 처럼 제네릭으로 응답
   타입을 넘긴다. 응답을 `as` 로 단언하지 않는다.
@@ -56,7 +55,7 @@ export function loadAppInfo(): Promise<ServerInfo> {
 - 응답 DTO 를 화면까지 그대로 내려보내지 않는다. `services` 에서 앱이 쓰는 타입으로 한 번 바꾼다. 서버 필드가
   바뀌어도 고칠 곳이 한 곳이다.
 - 선택 필드는 이 자리에서 빈 문자열, 빈 배열, `0` 으로 정규화한다. 안쪽 코드에 `null`/`undefined` 검사가 퍼지지
-  않는다. (`README.md` 규칙)
+  않는다.
 - 성공/실패/대기는 판별 필드가 있는 유니온으로 돌려준다. 실패를 `null` 이나 빈 객체로 표현하지 않는다.
 
 ```ts

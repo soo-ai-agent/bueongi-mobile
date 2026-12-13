@@ -120,7 +120,8 @@ git diff HEAD | grep -n '^+.*shortcut:'
 
 - `git status --porcelain` 이 비어 있는 것만으로는 부족합니다.
   조각을 빠뜨린 채 전부 커밋해도 깨끗해 보입니다.
-- 이 저장소의 검사는 `npx tsc --noEmit`, `npx eslint .`, `npx jest` 입니다.
+- 검사 명령은 저장소가 정한 것을 씁니다.
+  TypeScript 저장소라면 `npx tsc --noEmit`, `npx eslint .`, `npx jest` 같은 것입니다.
 
 세부 방법은 [검증](references/verification.md)에 있습니다.
 

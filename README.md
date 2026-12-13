@@ -5,8 +5,8 @@ Expo와 React Native로 구현한 네이티브 앱입니다. 사용자 화면은
 
 이 문서는 목차입니다. 내용은 `docs` 아래 문서에 주제별로 있습니다.
 
-`.claude/skills`의 스킬이 "`README.md` 규칙"이라고 부르는 것은 [코드 스타일](docs/code-style.md)과
-[구조](docs/structure.md) 문서입니다.
+`.claude/skills`의 스킬이 "저장소 문서"라고 부르는 것은 [코드 스타일](docs/code-style.md), [구조](docs/structure.md)
+문서와 [`CLAUDE.md`](CLAUDE.md)입니다.
 
 ## 문서
 

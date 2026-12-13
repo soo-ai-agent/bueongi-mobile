@@ -12,12 +12,12 @@ description: >-
 
 # 제 3원칙: 변경 지점 통제
 
-> 출처: 부엉이 백엔드 저장소의 `kotlin-principle-change-points` 스킬을 TypeScript/React Native 에 맞게 옮겼다.
+> 출처: `kotlin-principle-change-points` 스킬을 TypeScript/React Native 에 맞게 옮겼다.
 > 원본과 자동으로 동기화되지 않는다.<br>
 > 함께 보는 스킬: **ts-narrowing** - `never` 검사와 판별 유니온, **ts-types** - enum 과 `Record`,
 > **frontend-fundamentals** - 응집도와 결합도, **ponytail** - 과설계 막기
 >
-> **`README.md` 가 앞선다.** 이 스킬과 `README.md` 가 어긋나면 `README.md` 를 따른다.
+> **프로젝트 문서가 앞선다.** 이 스킬과 적용한 저장소의 문서(`README.md`, `docs/`)가 어긋나면 저장소 문서를 따른다.
 
 요구는 반드시 바뀐다. 필드가 늘고, 이름이 바뀌고, 새 종류가 생긴다.
 
