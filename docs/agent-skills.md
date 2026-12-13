@@ -25,6 +25,7 @@
 | `frontend-fundamentals`       | react      | 변경하기 쉬운 코드의 4가지 기준(가독성, 예측 가능성, 응집도, 결합도)   |
 | `layer-app-main`              | react      | 진입 파일과 전역 provider에 둘 것과 두지 않을 것                       |
 | `layer-app-root`              | react      | 루트 컴포넌트 `App.tsx`에 둘 것과 다른 곳으로 보낼 것                  |
+| `layer-app-router`            | react      | 화면 스택 파일과 param list 타입에 둘 것과 두지 않을 것                |
 | `review-react`                | react      | React 리뷰: Rules of React, 리렌더링, 렌더링 성능                      |
 | `ts-api`                      | react      | 서버 통신: `api.get`/`post`/`put`/`delete`, DTO, 오류 클래스           |
 | `ts-react`                    | react      | 컴포넌트와 훅의 타입, 상태 위치                                        |
