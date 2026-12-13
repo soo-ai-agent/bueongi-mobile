@@ -2,6 +2,17 @@
 
 `.claude/skills`의 스킬은 여러 저장소가 함께 쓰는 규칙만 담고, 이 문서는 이 저장소에만 해당하는 사실을 담습니다.
 
+## 스킬이 보이지 않을 때
+
+- 공유 스킬은 `.claude/agent-skills` 서브모듈에 있고 `.claude/skills`의 링크로 읽습니다.
+- `.claude/skills`의 링크가 끊겨 있으면 일을 시작하기 전에 아래 명령으로 서브모듈을 받습니다.
+
+  ```bash
+  git submodule update --init
+  ```
+
+- 받지 못하면 공유 스킬 없이 진행하지 않고 사용자에게 알립니다.
+
 ## 먼저 읽을 문서
 
 - [코드 스타일](docs/code-style.md)과 [구조](docs/structure.md)가 스킬보다 앞섭니다.
