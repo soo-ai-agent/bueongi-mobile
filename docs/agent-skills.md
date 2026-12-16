@@ -27,6 +27,7 @@
 | `layer-app-pages`             | react      | 도메인의 화면 파일과 그 옆 스타일 파일에 둘 것과 두지 않을 것          |
 | `layer-app-root`              | react      | 루트 컴포넌트 `App.tsx`에 둘 것과 다른 곳으로 보낼 것                  |
 | `layer-app-router`            | react      | 화면 스택 파일과 param list 타입에 둘 것과 두지 않을 것                |
+| `layer-features-api`          | react      | 도메인의 요청, 기기 저장, 판단과 변환, 타입에 둘 것과 import 방향      |
 | `review-react`                | react      | React 리뷰: Rules of React, 리렌더링, 렌더링 성능                      |
 | `ts-api`                      | react      | 서버 통신: `api.get`/`post`/`put`/`delete`, DTO, 오류 클래스           |
 | `ts-react`                    | react      | 컴포넌트와 훅의 타입, 상태 위치                                        |
