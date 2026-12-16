@@ -29,6 +29,7 @@
 | `layer-app-router`                 | react      | 화면 스택 파일과 param list 타입에 둘 것과 두지 않을 것                |
 | `layer-features-api`               | react      | 도메인의 요청, 기기 저장, 판단과 변환, 타입에 둘 것과 import 방향      |
 | `layer-features-components`        | react      | 도메인의 컴포넌트와 스타일 파일, 상태별 그리기, 접근성, 테스트         |
+| `layer-features-components-button` | react      | 버튼과 누르는 것의 역할과 이름, `onPress`에 넘길 것                    |
 | `review-react`                     | react      | React 리뷰: Rules of React, 리렌더링, 렌더링 성능                      |
 | `ts-api`                           | react      | 서버 통신: `api.get`/`post`/`put`/`delete`, DTO, 오류 클래스           |
 | `ts-react`                         | react      | 컴포넌트와 훅의 타입, 상태 위치                                        |
