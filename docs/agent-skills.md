@@ -21,30 +21,30 @@
 | `ts-narrowing`                    | typescript   | 분기에서 타입 좁히기, 판별 유니온, `never` 검사                        |
 | `ts-generics`                     | typescript   | 제네릭, 유틸리티 타입, 조건부 타입                                     |
 | `ts-project`                      | typescript   | 타입 검사, tsconfig, 타입 파일 위치                                    |
-| `code-conventions`                | react        | 여러 저장소가 함께 지키는 코드 스타일과 구조 관례                      |
 | `frontend-fundamentals`           | react        | 변경하기 쉬운 코드의 4가지 기준(가독성, 예측 가능성, 응집도, 결합도)   |
-| `layer-app-main`                  | react        | 진입 파일과 전역 provider에 둘 것과 두지 않을 것                       |
-| `layer-app-root`                  | react        | 루트 컴포넌트 `App.tsx`에 둘 것과 다른 곳으로 보낼 것                  |
-| `layer-app-router`                | react        | 화면 스택 파일과 param list 타입에 둘 것과 두지 않을 것                |
-| `layer-common-components`         | react        | 공용 컴포넌트에 둘 것과 공용으로 내리는 기준                           |
-| `layer-common-lib`                | react        | HTTP 모듈, 기기 저장 모듈, 환경 값, 토큰, 공용 타입                    |
-| `layer-domain-api`                | react        | 도메인의 요청, 기기 저장, 판단과 변환, 타입에 둘 것과 import 방향      |
-| `layer-domain-components`         | react        | 도메인의 컴포넌트와 스타일 파일, 상태별 그리기, 접근성, 테스트         |
-| `layer-domain-components-button`  | react        | 버튼과 누르는 것의 역할과 이름, `onPress`에 넘길 것                    |
-| `layer-domain-components-dialog`  | react        | 확인 창과 시트의 열림 상태와 닫는 길, 알림 도구                        |
-| `layer-domain-hooks`              | react        | 도메인의 훅을 만드는 때, 이름, 돌려주는 값, 훅끼리 잇는 법             |
-| `layer-domain-hooks-use-context`  | react        | Context 를 만들기 전에 볼 것과 만들 때 지킬 것                         |
-| `layer-domain-hooks-use-effect`   | react        | `useEffect`, `useFocusEffect`를 쓰는 때, 정리 함수, 의존성 배열        |
-| `layer-domain-hooks-use-memo`     | react        | `useMemo`, `useCallback`을 쓰는 경우와 쓰지 않는 경우                  |
-| `layer-domain-hooks-use-mutation` | react        | 서버 데이터와 기기 저장을 바꾸는 훅, 진행 중 표시, 실패 알림           |
-| `layer-domain-hooks-use-query`    | react        | 조회 훅이 `useQuery` 결과를 그릴 값과 상태로 바꾸는 법                 |
-| `layer-domain-hooks-use-reducer`  | react        | 여러 사건이 한 상태를 바꿀 때 다음 상태를 만드는 순수 함수             |
-| `layer-domain-hooks-use-ref`      | react        | 그리는 데 쓰지 않는 값을 `useRef`에 두는 법                            |
-| `layer-domain-hooks-use-state`    | react        | 상태를 최소로 두는 원칙과 상태를 두는 자리                             |
-| `layer-domain-screens`            | react        | 도메인의 화면 파일과 그 옆 스타일 파일에 둘 것과 두지 않을 것          |
 | `review-react`                    | react        | React 리뷰: Rules of React, 리렌더링, 렌더링 성능                      |
 | `ts-api`                          | react        | 서버 통신: `api.get`/`post`/`put`/`delete`, DTO, 오류 클래스           |
-| `ts-react`                        | react        | 컴포넌트와 훅의 타입, 상태 위치                                        |
+| `code-conventions`                | react-native | 여러 저장소가 함께 지키는 코드 스타일과 구조 관례                      |
+| `layer-app-main`                  | react-native | 진입 파일과 전역 provider에 둘 것과 두지 않을 것                       |
+| `layer-app-root`                  | react-native | 루트 컴포넌트 `App.tsx`에 둘 것과 다른 곳으로 보낼 것                  |
+| `layer-app-router`                | react-native | 화면 스택 파일과 param list 타입에 둘 것과 두지 않을 것                |
+| `layer-common-components`         | react-native | 공용 컴포넌트에 둘 것과 공용으로 내리는 기준                           |
+| `layer-common-lib`                | react-native | HTTP 모듈, 기기 저장 모듈, 환경 값, 토큰, 공용 타입                    |
+| `layer-domain-api`                | react-native | 도메인의 요청, 기기 저장, 판단과 변환, 타입에 둘 것과 import 방향      |
+| `layer-domain-components`         | react-native | 도메인의 컴포넌트와 스타일 파일, 상태별 그리기, 접근성, 테스트         |
+| `layer-domain-components-button`  | react-native | 버튼과 누르는 것의 역할과 이름, `onPress`에 넘길 것                    |
+| `layer-domain-components-dialog`  | react-native | 확인 창과 시트의 열림 상태와 닫는 길, 알림 도구                        |
+| `layer-domain-hooks`              | react-native | 도메인의 훅을 만드는 때, 이름, 돌려주는 값, 훅끼리 잇는 법             |
+| `layer-domain-hooks-use-context`  | react-native | Context 를 만들기 전에 볼 것과 만들 때 지킬 것                         |
+| `layer-domain-hooks-use-effect`   | react-native | `useEffect`, `useFocusEffect`를 쓰는 때, 정리 함수, 의존성 배열        |
+| `layer-domain-hooks-use-memo`     | react-native | `useMemo`, `useCallback`을 쓰는 경우와 쓰지 않는 경우                  |
+| `layer-domain-hooks-use-mutation` | react-native | 서버 데이터와 기기 저장을 바꾸는 훅, 진행 중 표시, 실패 알림           |
+| `layer-domain-hooks-use-query`    | react-native | 조회 훅이 `useQuery` 결과를 그릴 값과 상태로 바꾸는 법                 |
+| `layer-domain-hooks-use-reducer`  | react-native | 여러 사건이 한 상태를 바꿀 때 다음 상태를 만드는 순수 함수             |
+| `layer-domain-hooks-use-ref`      | react-native | 그리는 데 쓰지 않는 값을 `useRef`에 두는 법                            |
+| `layer-domain-hooks-use-state`    | react-native | 상태를 최소로 두는 원칙과 상태를 두는 자리                             |
+| `layer-domain-screens`            | react-native | 도메인의 화면 파일과 그 옆 스타일 파일에 둘 것과 두지 않을 것          |
+| `ts-react`                        | react-native | 컴포넌트와 훅의 타입, 상태 위치                                        |
 | `import-boundaries`               | 이 저장소    | 계층과 도메인의 import 경계, `src/app`과 `src/common`의 규칙           |
 | `vercel-react-native-skills`      | 외부         | React Native/Expo 성능과 UI 패턴: 목록, 애니메이션, 내비게이션, 렌더링 |
 | `react-native-best-practices`     | 외부         | React Native 성능 최적화: FPS, TTI, 번들 크기, 메모리, 리렌더링        |
@@ -52,7 +52,7 @@
 
 ## 공유 스킬
 
-"두는 곳"이 `common`, `typescript`, `react`인 스킬은 여러 저장소가 함께 쓰는
+"두는 곳"이 `common`, `typescript`, `react`, `react-native`인 스킬은 여러 저장소가 함께 쓰는
 [agent-skills](https://github.com/soo-ai-agent/agent-skills) 저장소에 있습니다.
 
 - 이 저장소는 agent-skills를 `.claude/agent-skills`에 서브모듈로 붙이고, `.claude/skills/<이름>` 링크로 읽습니다.
@@ -71,7 +71,7 @@
 - 그룹에 스킬이 늘었으면 링크를 다시 만듭니다.
 
   ```bash
-  .claude/agent-skills/apply.sh common typescript react
+  .claude/agent-skills/apply.sh common typescript react react-native
   ```
 
 - 이 저장소에만 해당하는 사실은 스킬이 아니라 [`CLAUDE.md`](../CLAUDE.md)에 적습니다.
