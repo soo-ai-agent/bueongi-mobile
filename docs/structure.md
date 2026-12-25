@@ -19,7 +19,8 @@
   그립니다. `EntryStack`은 위치 권한 화면(권한이 없을 때), 이용 동의(동의한 적이 없을 때), 광고 추적 안내(iOS에서
   아직 묻지 않았을 때)를 차례로 띄우고, 끝나면 넘겨받은 본 화면을 그립니다. 순서는 `services/entryStep.ts`가
   정합니다.
-- `src/splash`: 시작 준비를 맡습니다. 위치 예열과 광고 초기화를 시작합니다. `SplashScreen`이 훅을 각각 부릅니다.
+- `src/splash`: 시작 준비를 맡습니다. 위치 예열과 광고 초기화를 시작하고, 예전 버전이 남긴
+  최근 목적지 기록을 지웁니다. `SplashScreen`이 훅을 각각 부릅니다.
   `useStartupCheck`는 서버 앱 정보와 현재 위치의 국가를 확인하고, `useSplashDelay`는 최소 노출 시간을,
   `useUpdateNotice`는 업데이트 안내를 맡습니다. 모두 끝나면 `useStartupReady`가 `StartupFlow`에 알립니다.
   판단은 `services/startup.ts`에 있습니다. 현재 위치가 한국 밖이면 들어가지 않습니다. GPS로 위치를 모르면 서버가

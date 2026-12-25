@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { QueryClient, QueryClientProvider as MockQueryClientProvider, notifyManager } from "@tanstack/react-query";
 import { act, create, type ReactTestInstance, type ReactTestRenderer } from "react-test-renderer";
 import { AppInfoStatus, AppUpdateNeed } from "../../src/splash/enums/appInfo";
@@ -120,6 +121,16 @@ describe("앱 진입 관문", () => {
     await bootApp();
 
     expect(mockEntryStart).toBeDefined();
+  });
+
+  it("켜면 예전 버전이 남긴 최근 목적지 기록만 지운다", async () => {
+    await AsyncStorage.setItem("bueongi-recent-destinations-v1", "[]");
+    await AsyncStorage.setItem("bueongi-home-address-v1", "{}");
+
+    await bootApp();
+
+    expect(await AsyncStorage.getItem("bueongi-recent-destinations-v1")).toBeNull();
+    expect(await AsyncStorage.getItem("bueongi-home-address-v1")).toBe("{}");
   });
 
   it("서버 응답을 기다리는 동안에는 들어가지 않는다", async () => {
