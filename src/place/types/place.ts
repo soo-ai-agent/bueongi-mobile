@@ -8,16 +8,6 @@ export type StoredHomeAddress =
 
 export type HomeAddress = { status: HomeAddressStatus.LOADING } | StoredHomeAddress;
 
-export interface RecentDestination extends NativeDestination {
-  visitedAt: number;
-}
-
-export interface RecentPlace extends NativeDestination {
-  visitedLabel: string;
-}
-
-export type StoredRecentDestinations = { isReadable: false } | { isReadable: true; destinations: RecentDestination[] };
-
 export interface PlaceSearchModeView {
   placeholder: string;
   initialKeyword: string;

@@ -1,13 +1,11 @@
 import { NOT_STORED, readStored, removeStored, writeStored } from "../../common/api/deviceStorage";
 import type { NativeDestination, DestinationPick } from "../../common/types/types";
-import type { RecentDestination, StoredHomeAddress, StoredRecentDestinations } from "../types/place";
+import type { StoredHomeAddress } from "../types/place";
 import { HomeAddressStatus } from "../enums/place";
 import { NO_DESTINATION } from "../../common/lib/destinationPick";
 
 const HOME_ADDRESS_KEY: string = "bueongi-home-address-v1";
-const RECENTS_KEY: string = "bueongi-recent-destinations-v1";
 const PICKED_DESTINATION_KEY: string = "bueongi-selected-destination-v1";
-export const NEVER_VISITED: number = 0;
 const NO_HOME_ADDRESS: StoredHomeAddress = { status: HomeAddressStatus.NONE };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -23,28 +21,6 @@ function isPlace(value: unknown): value is NativeDestination {
   const hasAddress: boolean = typeof value.address === "string";
   const hasPosition: boolean = typeof value.lat === "number" && typeof value.lng === "number";
   return hasName && hasAddress && hasPosition;
-}
-
-function getVisitedAt(value: unknown): number {
-  if (typeof value === "number") {
-    return value;
-  }
-  return NEVER_VISITED;
-}
-
-function makeRecentDestinations(value: unknown): RecentDestination[] {
-  if (!Array.isArray(value)) {
-    return [];
-  }
-
-  const recents: RecentDestination[] = [];
-  for (const item of value) {
-    if (isRecord(item) && isPlace(item)) {
-      const visitedAt: number = getVisitedAt(item.visitedAt);
-      recents.push({ name: item.name, address: item.address, lat: item.lat, lng: item.lng, visitedAt });
-    }
-  }
-  return recents;
 }
 
 async function setItem(key: string, value: object): Promise<boolean> {
@@ -77,37 +53,6 @@ export async function readHomeAddress(): Promise<StoredHomeAddress> {
 
 export function writeHomeAddress(place: NativeDestination): Promise<boolean> {
   return setItem(HOME_ADDRESS_KEY, place);
-}
-
-export async function readRecentDestinations(): Promise<StoredRecentDestinations> {
-  let raw: string;
-  try {
-    raw = await readStored(RECENTS_KEY);
-  } catch {
-    return { isReadable: false };
-  }
-  if (raw === NOT_STORED) {
-    return { isReadable: true, destinations: [] };
-  }
-
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    return { isReadable: true, destinations: makeRecentDestinations(parsed) };
-  } catch {
-    return { isReadable: true, destinations: [] };
-  }
-}
-
-export async function loadRecentDestinations(): Promise<RecentDestination[]> {
-  const stored: StoredRecentDestinations = await readRecentDestinations();
-  if (!stored.isReadable) {
-    return [];
-  }
-  return stored.destinations;
-}
-
-export function writeRecentDestinations(destinations: RecentDestination[]): Promise<boolean> {
-  return setItem(RECENTS_KEY, destinations);
 }
 
 export async function loadPickedDestination(): Promise<DestinationPick> {

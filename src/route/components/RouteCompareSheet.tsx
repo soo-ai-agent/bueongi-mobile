@@ -24,7 +24,7 @@ interface Props {
   openDestinationChange: () => void;
   findByMainRoad: () => void;
   pickPreviewType: (routeType: RouteType) => void;
-  startRoute: (option: RouteOption) => Promise<void>;
+  startRoute: (option: RouteOption) => void;
 }
 
 function getRequestLabel(isLocating: boolean): string {
@@ -143,7 +143,7 @@ export function RouteCompareSheet({
           {previewRoute.hasRoute ? (
             <Button {...BASIC_BUTTON}
               label={getStartLabel(previewRoute.route.type)}
-              onPress={(): void => void startRoute(previewRoute.route)}
+              onPress={(): void => startRoute(previewRoute.route)}
             />
           ) : (
             <></>

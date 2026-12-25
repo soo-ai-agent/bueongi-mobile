@@ -46,7 +46,7 @@ export function RouteCompareScreen({ navigation, route }: Props): ReactElement {
     (): DestinationPick => getDestinationPick(route.params.destination),
     [route.params.destination],
   );
-  const { destination, saveRecent, clearPicked }: PickedDestination = usePickedDestination(paramDestination);
+  const { destination, clearPicked }: PickedDestination = usePickedDestination(paramDestination);
   const { originState, loadOrigin }: OriginRequest = useOriginRequest(route.params.origin);
   const { searchRequest, findByMainRoad }: RouteSearchWayControl = useRouteSearchWay();
   const canRequestRoute: boolean = canRequestRouteTo(destination);
@@ -66,8 +66,7 @@ export function RouteCompareScreen({ navigation, route }: Props): ReactElement {
     (): MapOtherRoute[] => getOtherRoutes(routeOptions, previewRoute),
     [routeOptions, previewRoute],
   );
-  const compareNavigation: RouteCompareNavigation =
-    useCompareNavigation({ originState, destination, saveRecent, clearPicked });
+  const compareNavigation: RouteCompareNavigation = useCompareNavigation({ originState, destination, clearPicked });
 
   if (!destination.isPicked) {
     return (

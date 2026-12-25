@@ -11,7 +11,6 @@ export enum IconName {
   PIN = "location-outline",
   CURRENT_LOCATION = "locate",
   NAVIGATE = "navigate-outline",
-  TIME = "time-outline",
   CCTV = "videocam-outline",
   BELL = "notifications-outline",
   STORE = "storefront-outline",

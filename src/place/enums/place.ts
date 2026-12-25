@@ -7,12 +7,3 @@ export enum HomeAddressStatus {
   NONE = "NONE",
   SAVED = "SAVED",
 }
-
-export enum RecentDateLabel {
-  TODAY = "오늘",
-  YESTERDAY = "어제",
-}
-
-export function getVisitedDate(month: number, day: number): string {
-  return `${month}월 ${day}일`;
-}

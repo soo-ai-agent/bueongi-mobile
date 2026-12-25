@@ -1,5 +1,3 @@
-import { useRef } from "react";
-import type { RefObject } from "react";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { PlaceSearchMode } from "../../common/enums/navigation";
@@ -14,12 +12,11 @@ import type { OriginState } from "../types/origin";
 interface RouteCompareNavigationParams {
   originState: OriginState;
   destination: DestinationPick;
-  saveRecent: (destination: NativeDestination) => Promise<void>;
   clearPicked: () => Promise<void>;
 }
 
 export interface RouteCompareNavigation {
-  startRoute: (option: RouteOption) => Promise<void>;
+  startRoute: (option: RouteOption) => void;
   openDestinationSearch: () => Promise<void>;
   openDestinationChange: () => void;
   pickOrigin: () => void;
@@ -29,37 +26,27 @@ export interface RouteCompareNavigation {
 /**
  * 경로 비교 화면에서 다른 화면으로 이동하는 함수를 만듭니다.
  *
- * @param params 출발지, 목적지와 목적지 저장 함수
+ * @param params 출발지, 목적지와 선택 지우기 함수
  * @returns 안내 시작, 목적지 검색과 변경, 출발지 선택 함수
  */
 export function useCompareNavigation(params: RouteCompareNavigationParams): RouteCompareNavigation {
-  const { originState, destination, saveRecent, clearPicked }: RouteCompareNavigationParams = params;
+  const { originState, destination, clearPicked }: RouteCompareNavigationParams = params;
   const navigation: NativeStackNavigationProp<RootStackParamList> =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const isPickingRef: RefObject<boolean> = useRef<boolean>(false);
 
-  const startRoute = async (option: RouteOption): Promise<void> => {
+  const startRoute = (option: RouteOption): void => {
     if (originState.status !== OriginStatus.READY) {
       return;
     }
     if (!destination.isPicked) {
       return;
     }
-    if (isPickingRef.current) {
-      return;
-    }
 
-    isPickingRef.current = true;
-    try {
-      await saveRecent(destination.destination);
-      navigation.navigate("Navigation", {
-        route: option,
-        origin: originState.origin.position,
-        destination: destination.destination,
-      });
-    } finally {
-      isPickingRef.current = false;
-    }
+    navigation.navigate("Navigation", {
+      route: option,
+      origin: originState.origin.position,
+      destination: destination.destination,
+    });
   };
 
   const openDestinationSearch = async (): Promise<void> => {

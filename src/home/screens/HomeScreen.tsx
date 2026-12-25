@@ -12,9 +12,8 @@ import type { NativeDestination, UserLocation } from "../../common/types/types";
 import { KakaoMapView } from "../../map/components/KakaoMapView";
 import { BASIC_MAP } from "../../map/enums/basicMap";
 import type { MapRoutePlace } from "../../map/types/map";
-import { useRecentDestinations } from "../../place/hooks/useRecentDestinations";
 import { useHomeAddress } from "../../place/hooks/useHomeAddress";
-import type { HomeAddress, RecentPlace } from "../../place/types/place";
+import type { HomeAddress } from "../../place/types/place";
 import { LocationOffCard } from "../components/LocationOffCard";
 import { HomeSheet } from "../components/HomeSheet";
 import { HomeSearchLabel } from "../enums/homeSearch";
@@ -25,7 +24,7 @@ import { useHomeMap } from "../hooks/useHomeMap";
 import { useLocationNotice } from "../hooks/useLocationNotice";
 import { getHomeInsets, type HomeInsets } from "../services/homeInsets";
 import { isLocationPermissionOff, getLocationFailure, openAppSettings, type HomeMap } from "../services/homeMap";
-import { getHomeRecents, getHomeShortcut, openHomeDestination, openHomeShortcut } from "../services/homeShortcut";
+import { getHomeShortcut, openHomeDestination, openHomeShortcut } from "../services/homeShortcut";
 import type { HomeShortcut } from "../services/homeShortcut";
 import { SEARCH_ICON_SIZE, getBottomBoxStyle, getMapStyle, styles } from "./HomeScreen.styles";
 
@@ -42,8 +41,6 @@ export function HomeScreen(): ReactElement {
 
   const destinations: HomeDestinations = useHomeDestinations(userLocation);
   const homeAddress: HomeAddress = useHomeAddress();
-  const recents: RecentPlace[] = useRecentDestinations();
-  const homeRecents: RecentPlace[] = getHomeRecents(recents);
   const shortcut: HomeShortcut = getHomeShortcut(homeAddress);
 
   const openPlace = (place: NativeDestination): void => {
@@ -97,9 +94,7 @@ export function HomeScreen(): ReactElement {
       <View style={getBottomBoxStyle(insets.bottomBoxInset)} onLayout={measureBottomBox}>
         <HomeSheet
           shortcut={shortcut}
-          recents={homeRecents}
           onOpenShortcut={openShortcut}
-          onOpenRecent={openPlace}
           onOpenLegal={destinations.openLegal}
         />
         <AdBanner />

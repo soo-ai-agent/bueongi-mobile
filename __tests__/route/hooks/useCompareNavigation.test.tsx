@@ -22,33 +22,22 @@ const ROUTE: RouteOption = {
 };
 
 let compareNavigation: RouteCompareNavigation;
-let finishCommit: () => void = (): void => {};
-const saveRecent: jest.Mock<Promise<void>, []> = jest.fn(
-  (): Promise<void> => new Promise<void>((resolve: () => void): void => {
-    finishCommit = resolve;
-  }),
-);
 
 function Host(): null {
   compareNavigation = useCompareNavigation({
-    originState: ORIGIN, destination: { isPicked: true, destination: HOME }, saveRecent,
+    originState: ORIGIN, destination: { isPicked: true, destination: HOME },
     clearPicked: async (): Promise<void> => {},
   });
   return null;
 }
 
-test("출발을 연달아 눌러도 안내 화면으로 한 번만 간다", async () => {
+test("출발을 누르면 고른 길과 목적지로 안내 화면을 연다", () => {
   act(() => {
     create(<Host />);
   });
 
-  const first: Promise<void> = compareNavigation.startRoute(ROUTE);
-  const second: Promise<void> = compareNavigation.startRoute(ROUTE);
-  finishCommit();
-  await Promise.all([first, second]);
+  compareNavigation.startRoute(ROUTE);
 
-  expect(saveRecent).toHaveBeenCalledTimes(1);
-  expect(mockNavigate).toHaveBeenCalledTimes(1);
   expect(mockNavigate).toHaveBeenCalledWith("Navigation", expect.objectContaining({ route: ROUTE, destination: HOME }));
 });
 

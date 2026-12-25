@@ -4,17 +4,13 @@ import { BottomSheet } from "../../common/components/BottomSheet";
 import { Icon } from "../../common/components/Icon";
 import { IconName } from "../../common/enums/icon";
 import { colors, PRESSED_OPACITY } from "../../common/lib/theme";
-import { getPlaceKey } from "../../common/lib/placeKey";
-import type { RecentPlace } from "../../place/types/place";
 import { HomeSheetLabel, HomeShortcutKind } from "../enums/homeSheet";
 import type { HomeShortcut } from "../services/homeShortcut";
-import { RECENT_ICON_SIZE, SHORTCUT_CHEVRON_SIZE, SHORTCUT_ICON_SIZE, styles } from "./HomeSheet.styles";
+import { SHORTCUT_CHEVRON_SIZE, SHORTCUT_ICON_SIZE, styles } from "./HomeSheet.styles";
 
 interface Props {
   shortcut: HomeShortcut;
-  recents: RecentPlace[];
   onOpenShortcut: () => void;
-  onOpenRecent: (place: RecentPlace) => void;
   onOpenLegal: () => void;
 }
 
@@ -57,47 +53,7 @@ function HomeShortcutCard({ shortcut, onPress }: { shortcut: HomeShortcut; onPre
   );
 }
 
-function RecentRow({ place, onOpen }: { place: RecentPlace; onOpen: (place: RecentPlace) => void }): ReactElement {
-  const hasVisitedLabel: boolean = place.visitedLabel.length > 0;
-
-  return (
-    <TouchableOpacity
-      onPress={() => onOpen(place)}
-      accessibilityRole="button"
-      activeOpacity={PRESSED_OPACITY}
-      style={styles.recentRow}
-    >
-      <View style={styles.recentIcon}>
-        <Icon name={IconName.TIME} size={RECENT_ICON_SIZE} color={colors.textDim} />
-      </View>
-      <Text style={styles.recentName} numberOfLines={1}>{place.name}</Text>
-      {hasVisitedLabel ? <Text style={styles.recentDate}>{place.visitedLabel}</Text> : <></>}
-    </TouchableOpacity>
-  );
-}
-
-function HomeRecents({ recents, onOpen }: {
-  recents: RecentPlace[];
-  onOpen: (place: RecentPlace) => void;
-}): ReactElement {
-  if (recents.length === 0) {
-    return <></>;
-  }
-
-  const rows: ReactElement[] = [];
-  for (const place of recents) {
-    rows.push(<RecentRow key={getPlaceKey(place)} place={place} onOpen={onOpen} />);
-  }
-
-  return (
-    <View>
-      <Text style={styles.recentTitle}>{HomeSheetLabel.RECENT_TITLE}</Text>
-      {rows}
-    </View>
-  );
-}
-
-export function HomeSheet({ shortcut, recents, onOpenShortcut, onOpenRecent, onOpenLegal }: Props): ReactElement {
+export function HomeSheet({ shortcut, onOpenShortcut, onOpenLegal }: Props): ReactElement {
   return (
     <BottomSheet>
       <View>
@@ -105,7 +61,6 @@ export function HomeSheet({ shortcut, recents, onOpenShortcut, onOpenRecent, onO
         <Text style={styles.subtitle}>{HomeSheetLabel.SUBTITLE}</Text>
       </View>
       <HomeShortcutCard shortcut={shortcut} onPress={onOpenShortcut} />
-      <HomeRecents recents={recents} onOpen={onOpenRecent} />
       <TouchableOpacity
         onPress={onOpenLegal}
         accessibilityRole="link"
