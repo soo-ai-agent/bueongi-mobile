@@ -74,8 +74,6 @@ export function makeKakaoMapHtml(jsKey: string): string {
       animation:owl-float 2.2s ease-in-out infinite,owl-flap .72s steps(8,end) infinite;}
     .owl-shadow{position:absolute;bottom:2px;left:14px;width:28px;height:6px;border-radius:9999px;
       background:${colors.shadow};filter:blur(2px);animation:owl-shadow 2.2s ease-in-out infinite;}
-    .owl-halo{position:absolute;top:0;left:0;width:56px;height:56px;border-radius:9999px;
-      background:${colors.purple};opacity:.5;}
     .owl-wrap.moving .owl-fly{animation:owl-flap .72s steps(8,end) infinite;}
     .owl-wrap.moving .owl-bubble{animation:owl-bubble-fly 1s ease-in-out infinite;}
     .owl-dir{position:absolute;left:50%;top:28px;width:0;height:0;transform-origin:0 0;transition:transform .5s ease-out;}
@@ -185,7 +183,7 @@ export function makeKakaoMapHtml(jsKey: string): string {
         return '<div class="owl-wrap" style="transform:translate(-50%,-72%)">'
           + '<div class="owl-dir"><div class="owl-dir-arrow"></div></div>'
           + '<div class="owl-body">'
-          + '<div class="owl-bubble"></div><div class="owl-halo"></div><div class="owl-shadow"></div>'
+          + '<div class="owl-bubble"></div><div class="owl-shadow"></div>'
           + '<div class="owl-fly" role="img" aria-label="현재 위치"></div>'
           + '</div></div>';
       }
