@@ -59,8 +59,7 @@ export function makeKakaoMapHtml(jsKey: string): string {
       background:${colors.primary};color:${colors.onPrimaryText};font-size:16px;font-weight:700;font-family:inherit;}
     #poi-note{margin:0;font-size:12px;color:${colors.textWeak};}
 
-    @keyframes owl-float{0%,100%{transform:translateY(0) rotate(-3deg);}50%{transform:translateY(-6px) rotate(3deg);}}
-    @keyframes owl-fly{0%,100%{transform:translateY(0) rotate(-2deg);}50%{transform:translateY(-10px) rotate(2deg);}}
+    @keyframes owl-float{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
     @keyframes owl-bubble-float{0%,100%{transform:translateX(-50%) translateY(0);}
       50%{transform:translateX(-50%) translateY(-6px);}}
     @keyframes owl-bubble-fly{0%,100%{transform:translateX(-50%) translateY(0);}
