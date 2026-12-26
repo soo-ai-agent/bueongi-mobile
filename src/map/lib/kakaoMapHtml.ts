@@ -2,7 +2,7 @@ import { DEFAULT_MAP_CENTER, MapWebViewMessageType, MarkerCardLabel } from "../e
 import { MapMarkerType } from "../../common/enums/map";
 import { colors } from "../../common/lib/theme";
 import { MAP_TILE_DARK_FILTER, MARKER_BORDER, MARKER_ICON_SVG, MARKER_HINT, MARKER_LABEL, MARKER_SEARCHABLE } from "./kakaoMapMarkers";
-import { OWL_STATIC_DATA_URI } from "../../common/lib/owlStaticImage";
+import { OWL_FLIGHT_IMAGE_DATA_URI } from "../../common/lib/owlFlightImage";
 
 const MAP_SHADOW: string = colors.mapShadow;
 const CLOSE_GLYPH: string = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"'
@@ -66,23 +66,17 @@ export function makeKakaoMapHtml(jsKey: string): string {
     @keyframes owl-bubble-fly{0%,100%{transform:translateX(-50%) translateY(0);}
       50%{transform:translateX(-50%) translateY(-10px);}}
     @keyframes owl-shadow{0%,100%{transform:scaleX(1);opacity:.34;}50%{transform:scaleX(.72);opacity:.2;}}
-    @keyframes owl-wing-l{from{transform:rotate(14deg);}to{transform:rotate(-40deg);}}
-    @keyframes owl-wing-r{from{transform:rotate(-14deg);}to{transform:rotate(40deg);}}
+    @keyframes owl-flap{from{background-position-x:0;}to{background-position-x:-448px;}}
 
     .owl-wrap{position:relative;width:56px;height:62px;}
-    .owl-fly{position:absolute;top:0;left:0;width:56px;height:56px;animation:owl-float 2.2s ease-in-out infinite;}
+    .owl-fly{position:absolute;top:0;left:0;width:56px;height:56px;
+      background:url("${OWL_FLIGHT_IMAGE_DATA_URI}") 0 0/448px 56px no-repeat;
+      animation:owl-float 2.2s ease-in-out infinite,owl-flap .72s steps(8,end) infinite;}
     .owl-shadow{position:absolute;bottom:2px;left:14px;width:28px;height:6px;border-radius:9999px;
       background:${colors.shadow};filter:blur(2px);animation:owl-shadow 2.2s ease-in-out infinite;}
     .owl-halo{position:absolute;top:0;left:0;width:56px;height:56px;border-radius:9999px;
       background:${colors.purple};opacity:.5;}
-    .owl-wing{display:none;position:absolute;top:22px;width:24px;height:16px;box-sizing:border-box;
-      background:#6e4f44;border:2px solid #5a3d34;}
-    .owl-wing-l{left:-12px;border-radius:100% 30% 85% 25%/95% 35% 80% 30%;transform-origin:100% 50%;
-      animation:owl-wing-l .32s ease-in-out infinite alternate;}
-    .owl-wing-r{right:-12px;border-radius:30% 100% 25% 85%/35% 95% 30% 80%;transform-origin:0% 50%;
-      animation:owl-wing-r .32s ease-in-out infinite alternate;}
-    .owl-wrap.moving .owl-fly{animation:none;}
-    .owl-wrap.moving .owl-wing{display:block;}
+    .owl-wrap.moving .owl-fly{animation:owl-flap .72s steps(8,end) infinite;}
     .owl-wrap.moving .owl-bubble{animation:owl-bubble-fly 1s ease-in-out infinite;}
     .owl-dir{position:absolute;left:50%;top:28px;width:0;height:0;transform-origin:0 0;transition:transform .5s ease-out;}
     .owl-dir-arrow{position:absolute;left:-8px;top:-38px;width:0;height:0;
@@ -192,8 +186,7 @@ export function makeKakaoMapHtml(jsKey: string): string {
           + '<div class="owl-dir"><div class="owl-dir-arrow"></div></div>'
           + '<div class="owl-body">'
           + '<div class="owl-bubble"></div><div class="owl-halo"></div><div class="owl-shadow"></div>'
-          + '<div class="owl-wing owl-wing-l"></div><div class="owl-wing owl-wing-r"></div>'
-          + '<img class="owl-fly" src="${OWL_STATIC_DATA_URI}" alt="현재 위치"/>'
+          + '<div class="owl-fly" role="img" aria-label="현재 위치"></div>'
           + '</div></div>';
       }
       if (type === '${MapMarkerType.START}') {

@@ -234,7 +234,7 @@ describe("부엉이 마커", () => {
     expect(document.querySelector<HTMLElement>(".owl-dir")?.style.transform).toBe("rotate(90deg)");
   });
 
-  it("이동 중일 때만 날개를 편다", () => {
+  it("이동 중일 때만 이동 표시를 붙인다", () => {
     window.__update(payloadWithMe({ isCurrentLocationMoving: false }));
     expect(document.querySelector(".owl-wrap")?.className).not.toContain("moving");
 
