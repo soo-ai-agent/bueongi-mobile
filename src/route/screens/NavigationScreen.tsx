@@ -36,7 +36,7 @@ import { WatchingToast } from "../components/WatchingToast";
 import { useBackPress } from "../hooks/useBackPress";
 import { useCall112 } from "../hooks/useCall112";
 import { useKeepScreenAwake } from "../hooks/useKeepScreenAwake";
-import { useConfirmOpen, type ConfirmOpen } from "../hooks/useConfirmOpen";
+import { useConfirmOpen, type ConfirmOpen } from "../../common/hooks/useConfirmOpen";
 import { usePassedMsWhile } from "../hooks/usePassedMsWhile";
 import { useEndOnce, type EndOnce } from "../hooks/useEndOnce";
 import { useEarlyAdLoad } from "../hooks/useEarlyAdLoad";
