@@ -1,7 +1,7 @@
 import { DEFAULT_MAP_CENTER, MapWebViewMessageType, MarkerCardLabel } from "../enums/map";
 import { MapMarkerType } from "../../common/enums/map";
 import { colors } from "../../common/lib/theme";
-import { MAP_TILE_DARK_FILTER, MARKER_BORDER, MARKER_ICON_SVG, MARKER_HINT, MARKER_LABEL, MARKER_SEARCHABLE } from "./kakaoMapMarkers";
+import { MAP_TILE_DARK_FILTER, MARKER_BORDER, MARKER_ICON_SVG, MARKER_LABEL, MARKER_SEARCHABLE } from "./kakaoMapMarkers";
 import { OWL_FLIGHT_IMAGE_DATA_URI } from "../../common/lib/owlFlightImage";
 
 const MAP_SHADOW: string = colors.mapShadow;
@@ -49,7 +49,6 @@ export function makeKakaoMapHtml(jsKey: string): string {
     #poi-meta{font-size:13px;color:${colors.textDim};}
     #poi-close{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;
       padding:0;border:0;border-radius:12px;background:transparent;color:${colors.textDim};}
-    #poi-hint{margin:0;font-size:15px;line-height:1.5;color:${colors.textLight};}
     #poi-facts{display:none;flex-direction:column;margin:0;border-top:1px solid ${colors.border};}
     .poi-fact{display:flex;justify-content:space-between;gap:12px;padding:10px 0;font-size:14px;
       border-bottom:1px solid ${colors.border};}
@@ -112,7 +111,6 @@ export function makeKakaoMapHtml(jsKey: string): string {
       </div>
       <button id="poi-close" type="button" aria-label="${MarkerCardLabel.CLOSE}">${CLOSE_GLYPH}</button>
     </div>
-    <p id="poi-hint"></p>
     <dl id="poi-facts">
       <div class="poi-fact"><dt>${MarkerCardLabel.NAME}</dt><dd id="poi-name"></dd></div>
       <div class="poi-fact" id="poi-address-row"><dt>${MarkerCardLabel.ADDRESS}</dt><dd id="poi-address"></dd></div>
@@ -139,13 +137,11 @@ export function makeKakaoMapHtml(jsKey: string): string {
     var geocoder = null;
     var lastCenterPickKey = '';
     var lastAddressPoint = null;
-    var lastFocusRequestId = 0;
     var showsDirection = false;
     var pendingPayload = null;
     var BORDER = ${JSON.stringify(MARKER_BORDER)};
     var GLYPH = ${JSON.stringify(MARKER_ICON_SVG)};
     var LABEL = ${JSON.stringify(MARKER_LABEL)};
-    var HINT = ${JSON.stringify(MARKER_HINT)};
     var SEARCHABLE = ${JSON.stringify(MARKER_SEARCHABLE)};
 
     function sizeMapLayer() {
@@ -306,28 +302,6 @@ export function makeKakaoMapHtml(jsKey: string): string {
       });
     }
 
-    function applyMarkerFocus(payload) {
-      var focus = payload.focusedMarkerType;
-      if (!focus || !focus.requestId || focus.requestId === lastFocusRequestId) { return; }
-      lastFocusRequestId = focus.requestId;
-      var markers = payload.markers || [];
-      var from = findMarker(markers, '${MapMarkerType.CURRENT_LOCATION}') || mapCenterPoint();
-      var nearest = null;
-      var nearestMeters = Infinity;
-      markers.forEach(function (m) {
-        if (m.type !== focus.type) { return; }
-        var meters = metersBetween(from, m);
-        if (meters < nearestMeters) {
-          nearestMeters = meters;
-          nearest = m;
-        }
-      });
-      if (!nearest) { return; }
-      selectedMarkerKey = markerKey(nearest);
-      followsUser = false;
-      map.panTo(new kakao.maps.LatLng(nearest.lat, nearest.lng));
-    }
-
     function notifyPoiCardHeight() {
       var card = document.getElementById('poi-card');
       var height = card.classList.contains('visible') ? card.offsetHeight : 0;
@@ -394,7 +368,6 @@ export function makeKakaoMapHtml(jsKey: string): string {
         + ' stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (GLYPH[marker.type] || '') + '</svg>';
       document.getElementById('poi-label').textContent = LABEL[marker.type] || marker.type;
       document.getElementById('poi-meta').textContent = cardMeta(marker, payload);
-      document.getElementById('poi-hint').textContent = HINT[marker.type] || '';
       var name = marker.name.trim();
       var isPlace = SEARCHABLE.indexOf(marker.type) >= 0 && name !== '';
       document.getElementById('poi-facts').style.display = isPlace ? 'flex' : 'none';
@@ -639,7 +612,6 @@ export function makeKakaoMapHtml(jsKey: string): string {
       pendingPayload = payload;
       if (!map) { return; }
       clear();
-      applyMarkerFocus(payload);
       if (!fitToPath(payload) && followsUser) {
         var c = payload.center;
         map.setCenter(new kakao.maps.LatLng(c.lat, c.lng));

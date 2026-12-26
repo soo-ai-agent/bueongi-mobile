@@ -24,6 +24,7 @@ interface Props {
   onNotYet: () => void;
   onBackToRoute: () => void;
   onEmergency: () => void;
+  onExit: () => void;
 }
 
 const NOTICE_ICON_SIZE: number = 18;
@@ -49,7 +50,7 @@ function ToneButton({ label, container, text, onPress }: ToneButtonProps): React
       activeOpacity={PRESSED_OPACITY}
       style={container}
     >
-      <Text style={text}>{label}</Text>
+      <Text style={text} numberOfLines={1} adjustsFontSizeToFit>{label}</Text>
     </TouchableOpacity>
   );
 }
@@ -79,17 +80,32 @@ function getShareButton(shareNotice: ShareNotice, isShared: boolean, onShare: ()
       />
     );
   }
-  return <Button {...BASIC_BUTTON} label={shareNotice.shareLabel} onPress={onShare} />;
+  return (
+    <ToneButton
+      label={shareNotice.shareLabel} container={styles.accentButton} text={styles.accentText} onPress={onShare}
+    />
+  );
 }
 
 export function NavigationSheet({
   mode, shareNotice, lastSentText, nearText, bottomInset, onShare, onArrive, onConfirmArrival, onNotYet,
-  onBackToRoute, onEmergency
+  onBackToRoute, onEmergency, onExit
 }: Props): ReactElement {
-  const arrivedButton: ReactElement = (
+  const emergencyButton: ReactElement = (
     <ToneButton
-      label={NavigationLabel.ARRIVED} container={styles.outlineButton} text={styles.outlineText} onPress={onArrive}
+      label={NavigationLabel.EMERGENCY_BUTTON} container={styles.dangerButton} text={styles.dangerText}
+      onPress={onEmergency}
     />
+  );
+  const endButtons: ReactElement = (
+    <View style={styles.buttonRow}>
+      <ToneButton
+        label={NavigationLabel.ARRIVED} container={styles.outlineButton} text={styles.outlineText} onPress={onArrive}
+      />
+      <ToneButton
+        label={NavigationLabel.EXIT} container={styles.outlineButton} text={styles.outlineText} onPress={onExit}
+      />
+    </View>
   );
   const isShared: boolean = shareNotice.tone !== ShareNoticeTone.NOT_SHARED;
   const noticeTextStyle: TextStyle = getNoticeTextStyle(isShared);
@@ -119,11 +135,14 @@ export function NavigationSheet({
       return (
         <View style={getSheetStyle(bottomInset)}>
           {getReroutingNotice(shareNotice, isShared)}
-          <ToneButton
-            label={NavigationLabel.BACK_TO_ROUTE} container={styles.softButton} text={styles.softText}
-            onPress={onBackToRoute}
-          />
-          {arrivedButton}
+          <View style={styles.buttonRow}>
+            <ToneButton
+              label={NavigationLabel.BACK_TO_ROUTE} container={styles.softButton} text={styles.softText}
+              onPress={onBackToRoute}
+            />
+            {emergencyButton}
+          </View>
+          {endButtons}
         </View>
       );
     case NavigationMode.WEAK_GPS:
@@ -133,11 +152,8 @@ export function NavigationSheet({
             <View style={styles.warningDot} />
             <Text style={styles.noticeText}>{lastSentText}</Text>
           </View>
-          <ToneButton
-            label={NavigationLabel.EMERGENCY_BUTTON} container={styles.dangerButton} text={styles.dangerText}
-            onPress={onEmergency}
-          />
-          {arrivedButton}
+          <View style={styles.buttonRow}>{emergencyButton}</View>
+          {endButtons}
         </View>
       );
     case NavigationMode.GUIDING:
@@ -147,8 +163,11 @@ export function NavigationSheet({
             {NOTICE_ICONS[shareNotice.tone]}
             <Text style={noticeTextStyle}>{shareNotice.text}</Text>
           </View>
-          {getShareButton(shareNotice, isShared, onShare)}
-          {arrivedButton}
+          <View style={styles.buttonRow}>
+            {getShareButton(shareNotice, isShared, onShare)}
+            {emergencyButton}
+          </View>
+          {endButtons}
         </View>
       );
     default: {

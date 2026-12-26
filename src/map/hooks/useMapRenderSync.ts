@@ -25,7 +25,7 @@ export function useMapRenderSync(webViewRef: RefObject<WebView | null>, params: 
     center, level, markers, path, isCurrentLocationMoving, shouldShowDirection,
     currentLocationBubbleTitle, currentLocationBubbleText, markerCardTopInset, markerCardBottomInset,
     isMarkerCardAtBottom, fitPathBottomInset, otherRoutes, pickedRouteLabel, isCenterPickEnabled,
-    isPositionAddressEnabled, focusedMarkerType
+    isPositionAddressEnabled
   }: MapRenderData = params;
 
   const [html] = useState<string>(() => makeKakaoMapHtml(KAKAO_JS_KEY));
@@ -48,14 +48,13 @@ export function useMapRenderSync(webViewRef: RefObject<WebView | null>, params: 
       selectedRouteLabel: pickedRouteLabel,
       isCenterPickEnabled,
       isPositionAddressEnabled,
-      focusedMarkerType,
     };
     return JSON.stringify(renderData);
   }, [
     center, level, markers, path, isCurrentLocationMoving, shouldShowDirection,
     currentLocationBubbleTitle, currentLocationBubbleText, markerCardTopInset, markerCardBottomInset,
     isMarkerCardAtBottom, fitPathBottomInset, otherRoutes, pickedRouteLabel, isCenterPickEnabled,
-    isPositionAddressEnabled, focusedMarkerType
+    isPositionAddressEnabled
   ]);
 
   const sendRenderData: () => void = useCallback(() => {

@@ -1,6 +1,6 @@
 import { StyleSheet } from "react-native";
 import type { StyleProp, TextStyle, ViewStyle } from "react-native";
-import { colors, font, fontSize, radius, getSpacing } from "../../common/lib/theme";
+import { colors, font, fontSize, radius, getSpacing, TOUCH_TARGET } from "../../common/lib/theme";
 
 const sheet = {
   backgroundColor: colors.sheet,
@@ -16,8 +16,15 @@ const sheet = {
   shadowOffset: { width: 0, height: -12 },
   elevation: 16,
 };
-const button: ViewStyle = { height: 56, borderRadius: radius.medium, alignItems: "center", justifyContent: "center" };
-const buttonText: TextStyle = { color: colors.text, fontSize: fontSize.button, ...font.semibold };
+const button: ViewStyle = {
+  flex: 1,
+  height: TOUCH_TARGET,
+  paddingHorizontal: getSpacing(2),
+  borderRadius: radius.small,
+  alignItems: "center",
+  justifyContent: "center",
+};
+const buttonText: TextStyle = { color: colors.text, fontSize: fontSize.body, ...font.semibold };
 const noticeText: TextStyle = {
   flex: 1,
   ...font.regular,
@@ -35,7 +42,10 @@ export const styles = StyleSheet.create({
   noticeTextDim: { ...noticeText, color: colors.textDim },
   sharedDot: { ...dot, backgroundColor: colors.successSoft },
   warningDot: { ...dot, backgroundColor: colors.orangeLight },
-  softButton: { ...button, backgroundColor: colors.panel },
+  buttonRow: { flexDirection: "row", gap: 10 },
+  accentButton: { ...button, flex: 2, backgroundColor: colors.primary },
+  accentText: { ...buttonText, color: colors.onPrimaryText, ...font.bold },
+  softButton: { ...button, flex: 2, backgroundColor: colors.panel },
   softText: buttonText,
   outlineButton: { ...button, borderWidth: 1.5, borderColor: colors.outline },
   outlineText: buttonText,

@@ -46,16 +46,6 @@ export const MARKER_LABEL: SafetySpotPopupTable = {
   [MapMarkerType.SECURITY_LAMP]: "보안등",
 };
 
-export const MARKER_HINT: SafetySpotPopupTable = {
-  [MapMarkerType.CCTV]: "방범용 CCTV로 사각지대를 줄여 줘요.",
-  [MapMarkerType.BELL]: "누르면 인근 관제센터·경찰로 바로 연결돼요.",
-  [MapMarkerType.STORE]: "야간에도 도움을 청할 수 있는 거점이에요.",
-  [MapMarkerType.POLICE]: "긴급할 때 가장 가까운 도움처예요.",
-  [MapMarkerType.SAFEHOUSE]: "지정된 거점이며 방문 전 운영 여부를 확인해 주세요.",
-  [MapMarkerType.LAMP]: "어두운 길을 밝혀 줘 야간 시야를 넓혀 줘요.",
-  [MapMarkerType.SECURITY_LAMP]: "골목·이면도로를 비추는 방범 조명이에요.",
-};
-
 export const MARKER_SEARCHABLE: MapMarkerType[] = [
   MapMarkerType.SAFEHOUSE,
   MapMarkerType.STORE,

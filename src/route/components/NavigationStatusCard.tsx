@@ -1,9 +1,9 @@
 import type { ReactElement } from "react";
-import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Text, View } from "react-native";
 import { Icon } from "../../common/components/Icon";
 import { FlyingOwl } from "../../common/components/FlyingOwl";
 import { IconName } from "../../common/enums/icon";
-import { colors, PRESSED_OPACITY } from "../../common/lib/theme";
+import { colors } from "../../common/lib/theme";
 import { NavigationLabel, NavigationMode } from "../enums/navigation";
 import type { RemainingDisplay } from "../types/navigation";
 import { styles } from "./NavigationStatusCard.styles";
@@ -11,12 +11,11 @@ import { styles } from "./NavigationStatusCard.styles";
 interface Props {
   mode: NavigationMode;
   remainingDisplay: RemainingDisplay;
-  onEmergency: () => void;
 }
 
 const WEAK_ICON_SIZE: number = 22;
 
-export function NavigationStatusCard({ mode, remainingDisplay, onEmergency }: Props): ReactElement {
+export function NavigationStatusCard({ mode, remainingDisplay }: Props): ReactElement {
   switch (mode) {
     case NavigationMode.REROUTING:
       return (
@@ -69,19 +68,7 @@ export function NavigationStatusCard({ mode, remainingDisplay, onEmergency }: Pr
                 {remainingDisplay.headline}
               </Text>
             </View>
-            <TouchableOpacity
-              onPress={onEmergency}
-              accessibilityRole="button"
-              accessibilityLabel={NavigationLabel.EMERGENCY}
-              activeOpacity={PRESSED_OPACITY}
-              style={styles.emergencyButton}
-            >
-              <Text style={styles.emergencyNumber}>{NavigationLabel.EMERGENCY_NUMBER}</Text>
-              <Text style={styles.emergencyReport}>{NavigationLabel.EMERGENCY_REPORT}</Text>
-            </TouchableOpacity>
           </View>
-          <View style={styles.divider} />
-          <Text style={styles.info}>{remainingDisplay.infoText}</Text>
         </View>
       );
     default: {

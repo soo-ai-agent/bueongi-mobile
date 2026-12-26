@@ -1,5 +1,4 @@
 import type { MapWebViewMessageType } from "../enums/map";
-import type { MapMarkerType } from "../../common/enums/map";
 import type { MapMarker } from "../../common/types/map";
 import type { LatLng } from "../../common/types/types";
 
@@ -11,11 +10,6 @@ export interface MapOtherRoute {
   id: string;
   path: LatLng[];
   label: string;
-}
-
-export interface MapFocusTarget {
-  type: MapMarkerType;
-  requestId: number;
 }
 
 export interface MapRenderData {
@@ -35,7 +29,6 @@ export interface MapRenderData {
   pickedRouteLabel: string;
   isCenterPickEnabled: boolean;
   isPositionAddressEnabled: boolean;
-  focusedMarkerType: MapFocusTarget;
 }
 
 type MapScriptOwnKey = "shouldShowDirection" | "isMarkerCardAtBottom" | "otherRoutes" | "pickedRouteLabel";
@@ -81,5 +74,4 @@ export interface MapOptions {
   onCenterPick: (center: MapCenterPick) => void;
   isPositionAddressEnabled: boolean;
   onPositionAddress: (address: string) => void;
-  focusedMarkerType: MapFocusTarget;
 }

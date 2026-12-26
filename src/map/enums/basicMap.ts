@@ -1,5 +1,4 @@
 import type { LatLng } from "../../common/types/types";
-import { NO_MARKER_FOCUS } from "./map";
 import type { MapOtherRoute, MapOptions } from "../types/map";
 
 const NO_PATH: LatLng[] = [];
@@ -34,5 +33,4 @@ export const BASIC_MAP: MapOptions = {
   onCenterPick: skipCenterPick,
   isPositionAddressEnabled: false,
   onPositionAddress: skipPositionAddress,
-  focusedMarkerType: NO_MARKER_FOCUS,
 };

@@ -40,14 +40,11 @@ export enum ShareNoticeTone {
 }
 
 export enum NavigationLabel {
-  EXIT = "길 안내 종료",
+  EXIT = "안내 종료",
   OWL_WITH = "부엉이 동행 중",
   GUARDIAN_WATCHING = "보호자가 함께 지켜보고 있어요",
   GUARDIAN_WATCHING_DESCRIPTION = "방금 공유 링크를 열었어요. 부엉이도 계속 옆에 있을게요.",
   WATCHING_CLOSE = "알림 닫기",
-  EMERGENCY = "112 긴급 신고",
-  EMERGENCY_NUMBER = "112",
-  EMERGENCY_REPORT = "신고",
   EMERGENCY_BUTTON = "112 신고",
   ALMOST_THERE = "거의 다 왔어요",
   NOT_SHARED = "아직 아무에게도 위치를 보내지 않았어요",
@@ -63,27 +60,10 @@ export enum NavigationLabel {
   WEAK_GPS_CAPTION = "위치 신호가 약해요",
   WEAK_GPS_HEADLINE = "보호자에게는 마지막 위치가 보여요",
   WEAK_GPS_HINT = "큰길이나 밝은 곳으로 나가면 잡혀요.",
-  CHIPS = "이 길 주변 안전시설",
-  CHIP_UNKNOWN = "—",
-  CHIP_UNKNOWN_LABEL = "정보 없음",
-}
-
-export enum SafetyChipLabel {
-  CCTV = "CCTV",
-  BELL = "안전 비상벨",
-  STORE = "편의점",
-  POLICE = "지구대·파출소",
-  SAFEHOUSE = "여성안심지킴이집",
-  LAMP = "가로등",
-  SECURITY_LAMP = "보안등",
 }
 
 export function getArrivalText(minutesLeft: number): string {
   return `도착까지 약 ${minutesLeft}분`;
-}
-
-export function getRemainingInfo(destinationName: string, distanceText: string): string {
-  return `${destinationName}까지 ${distanceText} 남았어요`;
 }
 
 export function getNearDistance(destinationName: string, distanceText: string): string {
@@ -100,8 +80,4 @@ export function getAwayFromDestination(destinationName: string, distanceText: st
 
 export function getLastSentAgo(minutes: number): string {
   return `마지막 위치를 보낸 지 ${minutes}분 지났어요`;
-}
-
-export function getUnknownSpotNotice(labels: string): string {
-  return `이 구간은 ${labels} 정보가 없어요`;
 }

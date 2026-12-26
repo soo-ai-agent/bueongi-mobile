@@ -5,7 +5,7 @@ import { makeKakaoMapHtml } from "../../../src/map/lib/kakaoMapHtml";
 import { MapMarkerType } from "../../../src/common/enums/map";
 import { makePositionMarker } from "../../../src/common/lib/mapMarker";
 import { readMapMessage } from "../../../src/map/lib/mapWebViewMessage";
-import { MapWebViewMessageType, MarkerCardLabel, NO_MARKER_FOCUS } from "../../../src/map/enums/map";
+import { MapWebViewMessageType, MarkerCardLabel } from "../../../src/map/enums/map";
 import type { MapScriptData, MapWebViewMessage } from "../../../src/map/types/map";
 import type { MapMarker } from "../../../src/common/types/map";
 import type { LatLng } from "../../../src/common/types/types";
@@ -40,7 +40,6 @@ interface FakeMapHandle {
   getLevel: () => number;
   setBounds: () => void;
   getCenter: () => FakeCenter;
-  panTo: (center: LatLng) => void;
 }
 
 interface FakeCenter {
@@ -66,7 +65,6 @@ const overlays: FakeOverlay[] = [];
 const polylines: FakePolyline[] = [];
 const posted: string[] = [];
 const centeredOn: LatLng[] = [];
-const pannedTo: LatLng[] = [];
 const geocoded: LatLng[] = [];
 let mapCenter: LatLng = { lat: 0, lng: 0 };
 let addressResults: FakeAddressResult[] = [];
@@ -94,7 +92,6 @@ function installFakeKakao(): void {
   mapListeners.clear();
   fitCount = 0;
   lastSetLevel = 0;
-  pannedTo.length = 0;
   geocoded.length = 0;
   addressResults = [{ road_address: { address_name: "서울 강남구 테헤란로 1" }, address: { address_name: "역삼동 1" } }];
   function FakeMap(_container: HTMLElement, options: { level: number; center: LatLng }): FakeMapHandle {
@@ -106,10 +103,6 @@ function installFakeKakao(): void {
         mapCenter = { lat: center.lat, lng: center.lng };
       },
       getCenter: () => ({ getLat: () => mapCenter.lat, getLng: () => mapCenter.lng }),
-      panTo: (center: LatLng) => {
-        pannedTo.push(center);
-        mapCenter = { lat: center.lat, lng: center.lng };
-      },
       setLevel: (level: number) => {
         lastSetLevel = level;
         changeLevelLikeKakao(level);
@@ -193,7 +186,7 @@ function payloadWithMe(overrides: Partial<MapScriptData> = {}): MapScriptData {
     center: HERE, level: 3, isCurrentLocationMoving: true, shouldShowHeadingIndicator: true, path: [],
     markerCardTopInset: 0, markerCardBottomInset: 0, isMarkerCardDocked: false, fitPathBottomInset: 0,
     currentLocationBubbleTitle: "", currentLocationBubbleText: "", alternativeRoutes: [], selectedRouteLabel: "",
-    isCenterPickEnabled: false, isPositionAddressEnabled: false, focusedMarkerType: NO_MARKER_FOCUS,
+    isCenterPickEnabled: false, isPositionAddressEnabled: false,
     markers: [makePositionMarker(MapMarkerType.CURRENT_LOCATION, HERE)],
     ...overrides,
   };
@@ -721,46 +714,5 @@ describe("다른 경로와 시간 배지", () => {
     window.__update(payloadWithMe({ markers: [], path: SELECTED }));
 
     expect(badges()).toHaveLength(0);
-  });
-});
-
-describe("칩으로 시설 고르기", () => {
-  const ME: MapMarker = makePositionMarker(MapMarkerType.CURRENT_LOCATION, HERE);
-  const NEAR: MapMarker = { ...makePositionMarker(MapMarkerType.CCTV, { lat: 37.4985, lng: 127.0276 }), name: "가까운" };
-  const FAR: MapMarker = { ...makePositionMarker(MapMarkerType.CCTV, { lat: 37.5020, lng: 127.0276 }), name: "먼" };
-
-  function isCardVisible(): boolean {
-    return document.querySelector("#poi-card")?.className.includes("visible") ?? false;
-  }
-
-  it("그 종류에서 현재 위치와 가장 가까운 시설을 고르고 지도를 그쪽으로 옮긴다", () => {
-    window.__update(payloadWithMe({
-      markers: [ME, FAR, NEAR], focusedMarkerType: { type: MapMarkerType.CCTV, requestId: 1 },
-    }));
-
-    expect(isCardVisible()).toBe(true);
-    expect(pannedTo).toHaveLength(1);
-    expect(pannedTo[0].lat).toBe(NEAR.lat);
-  });
-
-  it("같은 요청으로는 다시 고르지 않고, 요청 번호가 바뀌면 다시 고른다", () => {
-    const focused: MapScriptData = payloadWithMe({
-      markers: [ME, FAR, NEAR], focusedMarkerType: { type: MapMarkerType.CCTV, requestId: 1 },
-    });
-    window.__update(focused);
-    window.__update(focused);
-    expect(pannedTo).toHaveLength(1);
-
-    window.__update({ ...focused, focusedMarkerType: { type: MapMarkerType.CCTV, requestId: 2 } });
-    expect(pannedTo).toHaveLength(2);
-  });
-
-  it("그 종류 시설이 없으면 아무것도 고르지 않는다", () => {
-    window.__update(payloadWithMe({
-      markers: [ME, NEAR], focusedMarkerType: { type: MapMarkerType.STORE, requestId: 1 },
-    }));
-
-    expect(isCardVisible()).toBe(false);
-    expect(pannedTo).toHaveLength(0);
   });
 });

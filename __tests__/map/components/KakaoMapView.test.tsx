@@ -3,6 +3,7 @@ import type { ForwardedRef, ForwardRefExoticComponent, RefAttributes } from "rea
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
 import { KakaoMapView } from "../../../src/map/components/KakaoMapView";
 import { BASIC_MAP } from "../../../src/map/enums/basicMap";
+import { MapControlLabel, MapWebViewMessageType } from "../../../src/map/enums/map";
 import { MapMarkerType } from "../../../src/common/enums/map";
 import { makePositionMarker } from "../../../src/common/lib/mapMarker";
 import type { MapMarker } from "../../../src/common/types/map";
@@ -14,12 +15,15 @@ interface FakeWebViewHandle {
 
 interface FakeWebViewProps {
   onLoadEnd: () => void;
+  onMessage: (event: { nativeEvent: { data: string } }) => void;
   injectedJavaScriptBeforeContentLoaded: string;
 }
 type FakeWebViewComponent = ForwardRefExoticComponent<FakeWebViewProps & RefAttributes<FakeWebViewHandle>>;
 
 const injected: string[] = [];
-const NOT_RENDERED_PROPS: FakeWebViewProps = { onLoadEnd: () => {}, injectedJavaScriptBeforeContentLoaded: "" };
+const NOT_RENDERED_PROPS: FakeWebViewProps = {
+  onLoadEnd: () => {}, onMessage: () => {}, injectedJavaScriptBeforeContentLoaded: "",
+};
 let webViewProps: FakeWebViewProps = NOT_RENDERED_PROPS;
 
 jest.mock("react-native-webview", () => {
@@ -156,5 +160,25 @@ describe("KakaoMapView (현재 위치로 이동 버튼)", () => {
     const tree: ReactTestRenderer = renderMap({ shouldShowLocationControls: true });
 
     expect(tree.root.findAllByProps({ accessibilityLabel: "현재 위치로 이동" })).toHaveLength(0);
+  });
+});
+
+describe("KakaoMapView (시설 카드와 지도 버튼)", () => {
+  function sendCardHeight(height: number): void {
+    const data: string = JSON.stringify({ type: MapWebViewMessageType.MARKER_CARD_HEIGHT, height });
+    act(() => webViewProps.onMessage({ nativeEvent: { data } }));
+  }
+
+  it("시설 카드가 열려 있는 동안에는 카드를 가리는 지도 버튼을 숨긴다", () => {
+    const tree: ReactTestRenderer = renderMap({ shouldShowLocationControls: true });
+    const countZoomButtons = (): number =>
+      tree.root.findAllByProps({ accessibilityLabel: MapControlLabel.ZOOM_IN }).length;
+    expect(countZoomButtons()).toBeGreaterThan(0);
+
+    sendCardHeight(180);
+    expect(countZoomButtons()).toBe(0);
+
+    sendCardHeight(0);
+    expect(countZoomButtons()).toBeGreaterThan(0);
   });
 });

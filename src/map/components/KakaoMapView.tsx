@@ -9,6 +9,7 @@ import { MapControlLabel } from "../enums/map";
 import { useMapCommands, type MapCommands } from "../hooks/useMapCommands";
 import { useMapMessages } from "../hooks/useMapMessages";
 import { useMapRenderSync, type MapRenderSync } from "../hooks/useMapRenderSync";
+import { useMarkerCard, type MarkerCard } from "../hooks/useMarkerCard";
 import { useMapRotation, type MapRotation } from "../hooks/useMapRotation";
 import { CONTROL_ICON_SIZE, getContainerStyle, getControlButtonStyle, getControlsStyle, getNeedleWrapStyle, getNoKeyStyle, styles } from "./KakaoMapView.styles";
 import type { MapOptions } from "../types/map";
@@ -49,7 +50,6 @@ export function KakaoMapView({
   onCenterPick,
   isPositionAddressEnabled,
   onPositionAddress,
-  focusedMarkerType,
   style,
 }: Props): ReactElement {
   const webViewRef: RefObject<WebView | null> = useRef<WebView>(null);
@@ -70,13 +70,19 @@ export function KakaoMapView({
     pickedRouteLabel,
     isCenterPickEnabled,
     isPositionAddressEnabled,
-    focusedMarkerType,
   });
   const { isRotationOn, switchRotation }: MapRotation = useMapRotation(webViewRef, deviceDirection);
   const { zoomIn, zoomOut, moveToCurrentLocation, canMoveToCurrentLocation }: MapCommands =
     useMapCommands(webViewRef, markers);
-  const handleWebViewMessage: (event: WebViewMessageEvent) => void =
-    useMapMessages({ onMarkerCardHeightChange, onRouteToMarker, onCenterPick, onPositionAddress });
+  const markerCard: MarkerCard = useMarkerCard();
+  const saveMarkerCardHeight = (height: number): void => {
+    markerCard.saveHeight(height);
+    onMarkerCardHeightChange(height);
+  };
+  const handleWebViewMessage: (event: WebViewMessageEvent) => void = useMapMessages({
+    onMarkerCardHeightChange: saveMarkerCardHeight, onRouteToMarker, onCenterPick, onPositionAddress
+  });
+  const areControlsVisible: boolean = shouldShowLocationControls && !markerCard.isOpen;
 
   if (isKeyMissing) {
     return (
@@ -101,7 +107,7 @@ export function KakaoMapView({
         scrollEnabled={false}
         androidLayerType="hardware"
       />
-      {shouldShowLocationControls ? (
+      {areControlsVisible ? (
         <View style={getControlsStyle(locationControlsBottomInset)}>
           <View style={styles.zoomGroup}>
             <TouchableOpacity

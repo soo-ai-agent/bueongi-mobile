@@ -1,19 +1,18 @@
 import type { ReactElement } from "react";
-import { TouchableOpacity, View } from "react-native";
+import { View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets, type EdgeInsets } from "react-native-safe-area-context";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 import { KakaoMapView } from "../../map/components/KakaoMapView";
 import { BASIC_MAP } from "../../map/enums/basicMap";
+import { useMarkerCard, type MarkerCard } from "../../map/hooks/useMarkerCard";
 import type { MapRoutePlace } from "../../map/types/map";
 import { useSheetInset, type SheetInset } from "../../common/hooks/useSheetInset";
 import { useDeviceDirection } from "../../common/hooks/useDeviceDirection";
 import { ConfirmSheet } from "../../common/components/ConfirmSheet";
-import { Icon } from "../../common/components/Icon";
 import { ButtonKind } from "../../common/enums/button";
-import { IconName } from "../../common/enums/icon";
 import { OriginSource } from "../../common/enums/route";
-import { colors, getSpacing, PRESSED_OPACITY } from "../../common/lib/theme";
+import { getSpacing } from "../../common/lib/theme";
 import type { LocationInfo } from "../../common/types/location";
 import type { WalkResult, RootStackParamList, PickedRouteParams } from "../../common/types/navigationTypes";
 import type { LatLng } from "../../common/types/types";
@@ -31,7 +30,6 @@ import { Confirm112Modal } from "../components/Confirm112Modal";
 import { NavigationBanners } from "../components/NavigationBanners";
 import { NavigationSheet } from "../components/NavigationSheet";
 import { NavigationStatusCard } from "../components/NavigationStatusCard";
-import { SafetySpotChips } from "../components/SafetySpotChips";
 import { WatchingToast } from "../components/WatchingToast";
 import { useBackPress } from "../hooks/useBackPress";
 import { useCall112 } from "../hooks/useCall112";
@@ -46,23 +44,19 @@ import { useNavigationRoute, type NavigationRoute } from "../hooks/useNavigation
 import { useNavigationGps, type NavigationGps } from "../hooks/useNavigationGps";
 import { useOffRouteReroute, type OffRouteReroute } from "../hooks/useOffRouteReroute";
 import { useShareRoute } from "../hooks/useShareRoute";
-import { useMarkerFocus, type MarkerFocus } from "../hooks/useMarkerFocus";
 import { usePositionAddress, type PositionAddress } from "../hooks/usePositionAddress";
-import { useMarkerCard, type MarkerCard } from "../hooks/useMarkerCard";
 import { useArrive } from "../hooks/useArrive";
 import { useNearDestination, type NearDestination } from "../hooks/useNearDestination";
 import { useNavigationBanners } from "../hooks/useNavigationBanners";
 import { getWalkResult } from "../services/walkResult";
 import { isGpsWeak, getPassedMinutes, getNavigationMode } from "../services/navigationMode";
-import { getSafetySpotChips } from "../services/safetySpotChips";
 import { sendShareLink, getShareNotice, getShareRemaining } from "../services/shareLink";
-import type { NavigationBanner, SafetySpotChips as SafetySpotChipsData, ShareNotice } from "../types/navigation";
-import { ArrivalConfirmMessages, NAVIGATION_MAP_LEVEL, NavigationExitMessages, NavigationLabel, NavigationMode, getLastSentAgo } from "../enums/navigation";
+import type { NavigationBanner, ShareNotice } from "../types/navigation";
+import { ArrivalConfirmMessages, NAVIGATION_MAP_LEVEL, NavigationExitMessages, NavigationMode, getLastSentAgo } from "../enums/navigation";
 import { styles } from "./NavigationScreen.styles";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Navigation">;
 
-const EXIT_ICON_SIZE: number = 22;
 const MARKER_CARD_GAP: number = 10;
 
 function getOnArrive(isNear: boolean, arrive: () => void, openFarArrivalConfirm: () => void): () => void {
@@ -79,7 +73,6 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
   const { sheetHeight: statusHeight, saveSheetHeight: measureStatus }: SheetInset = useSheetInset();
   const markerCard: MarkerCard = useMarkerCard();
   const deviceDirection: number = useDeviceDirection();
-  const { focusedMarkerType, focusOn }: MarkerFocus = useMarkerFocus();
   const { address, saveAddress }: PositionAddress = usePositionAddress();
 
   const {
@@ -117,7 +110,6 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
     walkedBeforeMeters,
     countdownMinutes,
   });
-  const chips: SafetySpotChipsData = getSafetySpotChips(safetySpotMarkers, routeOption.scoreDetail.noScoreItems);
 
   const {
     link, isShareActive, shareUrl, startAgainWhenTimeOver, stopAfterBlocked, endShare
@@ -220,29 +212,13 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
         markerCardBottomInset={sheetHeight + MARKER_CARD_GAP}
         onMarkerCardHeightChange={markerCard.saveHeight}
         onRouteToMarker={findRouteToMarker}
-        focusedMarkerType={focusedMarkerType}
         isPositionAddressEnabled
         onPositionAddress={saveAddress}
         style={styles.map}
       />
       <SafeAreaView pointerEvents="box-none" style={styles.topSafe} edges={["top"]}>
         <View pointerEvents="box-none" onLayout={measureStatus} style={styles.statusWrap}>
-          <View style={styles.statusInset}>
-            <NavigationStatusCard mode={mode} remainingDisplay={remainingDisplay} onEmergency={emergencyConfirm.open} />
-          </View>
-          {isGuiding ? <SafetySpotChips data={chips} onPressChip={focusOn} /> : <></>}
-        </View>
-
-        <View pointerEvents="box-none" style={styles.notices}>
-          <TouchableOpacity
-            onPress={exitConfirm.open}
-            accessibilityRole="button"
-            accessibilityLabel={NavigationLabel.EXIT}
-            activeOpacity={PRESSED_OPACITY}
-            style={styles.exitButton}
-          >
-            <Icon name={IconName.CLOSE} size={EXIT_ICON_SIZE} color={colors.text} />
-          </TouchableOpacity>
+          <NavigationStatusCard mode={mode} remainingDisplay={remainingDisplay} />
           <NavigationBanners banners={banners} />
         </View>
       </SafeAreaView>
@@ -253,6 +229,7 @@ export function NavigationScreen({ navigation, route }: Props): ReactElement {
           nearText={remainingDisplay.nearText} bottomInset={insets.bottom} onShare={shareSheet.open}
           onArrive={onArrive} onConfirmArrival={arrive}
           onNotYet={nearQuestionClosed.open} onBackToRoute={goBackToRoute} onEmergency={emergencyConfirm.open}
+          onExit={exitConfirm.open}
         />
       </View>
 

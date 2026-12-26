@@ -36,17 +36,6 @@ export const styles = StyleSheet.create({
   },
   warningCaption: { color: colors.orangeLight, fontSize: fontSize.note, ...font.bold },
   warningHeadline: { color: colors.text, fontSize: fontSize.button, lineHeight: 24, ...font.semibold },
-  emergencyButton: {
-    width: 52,
-    height: 52,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    borderColor: colors.dangerBorder,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  emergencyNumber: { color: colors.dangerText, fontSize: fontSize.label, lineHeight: 18, ...font.extrabold },
-  emergencyReport: { color: colors.dangerText, fontSize: fontSize.tiny, lineHeight: 13, ...font.semibold },
   divider: { height: 1, backgroundColor: colors.border },
   info: { color: colors.textDim, ...font.regular, fontSize: fontSize.note, fontVariant: ["tabular-nums"] },
 });

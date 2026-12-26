@@ -1,18 +1,9 @@
-import { MapMarkerType } from "../../../src/common/enums/map";
-import { SafetyItemName } from "../../../src/common/enums/route";
-import type { RouteMarker } from "../../../src/common/types/types";
 import { NavigationMode } from "../../../src/route/enums/navigation";
 import { getWalkResultTexts, getWalkResult } from "../../../src/route/services/walkResult";
 import { getNavigationMode } from "../../../src/route/services/navigationMode";
-import { getSafetySpotChips } from "../../../src/route/services/safetySpotChips";
-import type { SafetySpotChip, SafetySpotChips } from "../../../src/route/types/navigation";
 
 const GOOD_ACCURACY: number = 20;
 const BAD_ACCURACY: number = 150;
-
-function markerOf(type: MapMarkerType): RouteMarker {
-  return { type, x: 0, y: 0, lat: 0, lng: 0, name: "", usedFor: "", cameraCount: 0, address: "", phone: "" };
-}
 
 describe("안내 화면 상태", () => {
   it("도착 물음이 열려 있으면 다른 상태보다 먼저다", () => {
@@ -30,26 +21,6 @@ describe("안내 화면 상태", () => {
       .toBe(NavigationMode.WEAK_GPS);
     expect(getNavigationMode({ isNearQuestionOpen: false, isRerouting: false, gpsRangeMeters: GOOD_ACCURACY }))
       .toBe(NavigationMode.GUIDING);
-  });
-});
-
-describe("안전시설 칩", () => {
-  it("종류마다 경로 마커 수를 센다", () => {
-    const data: SafetySpotChips = getSafetySpotChips(
-      [markerOf(MapMarkerType.CCTV), markerOf(MapMarkerType.CCTV), markerOf(MapMarkerType.STORE)], [],
-    );
-
-    expect(data.chips.map((chip: SafetySpotChip): string => `${chip.label} ${chip.countText}`)).toEqual([
-      "CCTV 2", "안전 비상벨 0", "편의점 1", "지구대·파출소 0", "여성안심지킴이집 0", "가로등 0", "보안등 0",
-    ]);
-    expect(data.unknownNotice).toBe("");
-  });
-
-  it("정보가 없는 종류는 수 대신 줄표를 보이고 어느 정보가 없는지 알린다", () => {
-    const data: SafetySpotChips = getSafetySpotChips([markerOf(MapMarkerType.CCTV)], [SafetyItemName.BELL]);
-
-    expect(data.chips[1]).toEqual({ type: MapMarkerType.BELL, label: "안전 비상벨", countText: "—", isUnknown: true });
-    expect(data.unknownNotice).toBe("이 구간은 안전 비상벨 정보가 없어요");
   });
 });
 
