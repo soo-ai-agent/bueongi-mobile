@@ -39,7 +39,7 @@ export const styles = StyleSheet.create({
   textUnknown: { ...text, color: colors.textWeak },
   notice: {
     alignSelf: "flex-start",
-    marginLeft: getSpacing(4),
+    marginHorizontal: getSpacing(4),
     flexDirection: "row",
     alignItems: "center",
     gap: getSpacing(2),
@@ -55,7 +55,7 @@ export const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 6 },
     elevation: 6,
   },
-  noticeText: { color: colors.textLight, ...font.regular, fontSize: fontSize.small },
+  noticeText: { flexShrink: 1, color: colors.textLight, ...font.regular, fontSize: fontSize.small },
 });
 
 export function getIconStyle(type: MapMarkerType): StyleProp<ViewStyle> {
