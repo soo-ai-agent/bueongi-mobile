@@ -3,12 +3,19 @@ import { notify } from "../../common/lib/notify";
 import type { LatLng, NativeDestination, UserLocation, DestinationPick } from "../../common/types/types";
 import { DEFAULT_MAP_CENTER } from "../../map/enums/map";
 import type { MapCenterPick } from "../../map/types/map";
-import { writeHomeAddress } from "../api/placeStorage";
+import { clearPickedDestination, removeHomeAddress, writeHomeAddress } from "../api/placeStorage";
 import { HomeSetupLabel } from "../enums/homeSetup";
-import { PlaceResultMessages } from "../enums/place";
-import type { HomeSetupPick, HomeSetupView } from "../types/place";
+import { HomeAddressStatus, PlaceResultMessages } from "../enums/place";
+import type { DetailInput, HomeAddress, HomeSetupPick, HomeSetupView } from "../types/place";
 
 const CURRENT_LOCATION_MAP_KEY: string = "current";
+
+export function getHomeSetupStart(searchedPlace: DestinationPick, homeAddress: HomeAddress): DestinationPick {
+  if (!searchedPlace.isPicked && homeAddress.status === HomeAddressStatus.SAVED) {
+    return { isPicked: true, destination: homeAddress.place };
+  }
+  return searchedPlace;
+}
 
 export function getHomeSetupCenter(destinationPick: DestinationPick, userLocation: UserLocation): LatLng {
   if (destinationPick.isPicked) {
@@ -56,6 +63,25 @@ function getAddressWithDetail(address: string, detail: string): string {
   return address;
 }
 
+function getSavedDetail(pick: HomeSetupPick, homeAddress: HomeAddress): string {
+  if (!canSavePick(pick) || homeAddress.status !== HomeAddressStatus.SAVED) {
+    return "";
+  }
+
+  const addressPart: string = `${pick.center.address} `;
+  if (!homeAddress.place.address.startsWith(addressPart)) {
+    return "";
+  }
+  return homeAddress.place.address.slice(addressPart.length);
+}
+
+export function getHomeDetail(input: DetailInput, pick: HomeSetupPick, homeAddress: HomeAddress): string {
+  if (input.isTyped) {
+    return input.text;
+  }
+  return getSavedDetail(pick, homeAddress);
+}
+
 export function getHomeAddress(center: MapCenterPick, detail: string): NativeDestination {
   return {
     name: HomeSetupLabel.HOME_NAME,
@@ -78,4 +104,15 @@ export async function saveHomeAddress(pick: HomeSetupPick, detail: string, onSav
     return;
   }
   notify.info(PlaceResultMessages.SAVE_FAILED);
+}
+
+export async function deleteHomeAddress(onDeleted: () => void): Promise<void> {
+  const isRemoved: boolean = await removeHomeAddress();
+  if (!isRemoved) {
+    notify.info(PlaceResultMessages.DELETE_FAILED);
+    return;
+  }
+
+  await clearPickedDestination();
+  onDeleted();
 }

@@ -15,6 +15,8 @@ export interface PlaceSearchModeView {
 
 export type HomeSetupPick = { isPicked: false } | { isPicked: true; center: MapCenterPick };
 
+export type DetailInput = { isTyped: false } | { isTyped: true; text: string };
+
 export interface HomeSetupView {
   address: string;
   addressHint: string;

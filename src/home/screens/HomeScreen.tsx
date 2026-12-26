@@ -95,6 +95,7 @@ export function HomeScreen(): ReactElement {
         <HomeSheet
           shortcut={shortcut}
           onOpenShortcut={openShortcut}
+          onEditHome={destinations.openHomeSetup}
           onOpenLegal={destinations.openLegal}
         />
         <AdBanner />

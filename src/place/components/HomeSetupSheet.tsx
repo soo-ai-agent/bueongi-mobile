@@ -3,6 +3,7 @@ import { Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "../../common/components/Button";
 import { Icon } from "../../common/components/Icon";
+import { ButtonKind } from "../../common/enums/button";
 import { IconName } from "../../common/enums/icon";
 import { BASIC_BUTTON } from "../../common/lib/basicButton";
 import { colors } from "../../common/lib/theme";
@@ -14,11 +15,15 @@ interface Props {
   addressHint: string;
   detail: string;
   canSave: boolean;
+  canDelete: boolean;
   onChangeDetail: (detail: string) => void;
   onSave: () => void;
+  onDelete: () => void;
 }
 
-export function HomeSetupSheet({ address, addressHint, detail, canSave, onChangeDetail, onSave }: Props): ReactElement {
+export function HomeSetupSheet({
+  address, addressHint, detail, canSave, canDelete, onChangeDetail, onSave, onDelete
+}: Props): ReactElement {
   return (
     <SafeAreaView style={styles.sheet} edges={["bottom"]}>
       <Text style={styles.title} accessibilityRole="header">{HomeSetupLabel.TITLE}</Text>
@@ -43,6 +48,9 @@ export function HomeSetupSheet({ address, addressHint, detail, canSave, onChange
         />
       </View>
       <Button {...BASIC_BUTTON} label={HomeSetupLabel.SAVE} onPress={onSave} disabled={!canSave} />
+      {canDelete ? (
+        <Button {...BASIC_BUTTON} label={HomeSetupLabel.DELETE} kind={ButtonKind.TEXT} onPress={onDelete} />
+      ) : <></>}
     </SafeAreaView>
   );
 }

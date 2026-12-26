@@ -11,5 +11,13 @@ export enum HomeSetupLabel {
   DETAIL = "상세 주소 (선택)",
   DETAIL_PLACEHOLDER = "동, 호수 등",
   SAVE = "집으로 저장",
+  DELETE = "집 위치 삭제",
   HOME_NAME = "집",
+}
+
+export enum HomeDeleteLabel {
+  TITLE = "집 위치를 삭제할까요?",
+  BODY = "저장한 주소가 기기에서 지워져요. 홈에서 언제든 다시 등록할 수 있어요.",
+  DELETE = "삭제",
+  CANCEL = "취소",
 }

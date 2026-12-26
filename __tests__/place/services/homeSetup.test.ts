@@ -4,11 +4,11 @@ import { notify } from "../../../src/common/lib/notify";
 import type { NativeDestination, UserLocation } from "../../../src/common/types/types";
 import { DEFAULT_MAP_CENTER } from "../../../src/map/enums/map";
 import type { MapCenterPick } from "../../../src/map/types/map";
-import { readHomeAddress } from "../../../src/place/api/placeStorage";
+import { loadPickedDestination, readHomeAddress, setPickedDestination } from "../../../src/place/api/placeStorage";
 import { HomeSetupLabel } from "../../../src/place/enums/homeSetup";
 import { HomeAddressStatus, PlaceResultMessages } from "../../../src/place/enums/place";
-import { getHomeAddress, getHomeSetupCenter, getHomeSetupMapKey, getHomeSetupSearchText, getHomeSetupView, saveHomeAddress } from "../../../src/place/services/homeSetup";
-import type { HomeSetupPick } from "../../../src/place/types/place";
+import { deleteHomeAddress, getHomeAddress, getHomeDetail, getHomeSetupCenter, getHomeSetupMapKey, getHomeSetupStart, getHomeSetupSearchText, getHomeSetupView, saveHomeAddress } from "../../../src/place/services/homeSetup";
+import type { HomeAddress, HomeSetupPick } from "../../../src/place/types/place";
 
 const PLACE: NativeDestination = { name: "망원동 주민센터", address: "서울 마포구 망원동", lat: 37.556, lng: 126.905 };
 const CENTER: MapCenterPick = { lat: 37.556, lng: 126.905, address: "서울 마포구 망원동 1" };
@@ -101,5 +101,50 @@ describe("집 주소 저장", () => {
 
     expect(await readHomeAddress()).toEqual({ status: HomeAddressStatus.NONE });
     expect(onSaved).not.toHaveBeenCalled();
+  });
+});
+
+describe("집 위치 수정", () => {
+  const SAVED: HomeAddress = {
+    status: HomeAddressStatus.SAVED, place: { ...HOME, address: "서울 마포구 망원동 1 101동 202호" },
+  };
+
+  it("저장된 집에서 시작하고, 검색으로 고른 곳이 있으면 그곳을 먼저 쓴다", () => {
+    expect(getHomeSetupStart({ isPicked: false }, SAVED)).toEqual({ isPicked: true, destination: SAVED.place });
+    expect(getHomeSetupStart({ isPicked: true, destination: PLACE }, SAVED)).toEqual({ isPicked: true, destination: PLACE });
+    expect(getHomeSetupStart({ isPicked: false }, { status: HomeAddressStatus.NONE })).toEqual({ isPicked: false });
+  });
+
+  it("주소가 그대로면 저장된 상세 주소를 채우고, 다른 주소로 옮기면 비운다", () => {
+    const moved: HomeSetupPick = { isPicked: true, center: { ...CENTER, address: "서울 마포구 망원동 12" } };
+
+    expect(getHomeDetail({ isTyped: false }, PICKED, SAVED)).toBe("101동 202호");
+    expect(getHomeDetail({ isTyped: false }, moved, SAVED)).toBe("");
+    expect(getHomeDetail({ isTyped: true, text: "" }, PICKED, SAVED)).toBe("");
+  });
+});
+
+describe("집 위치 삭제", () => {
+  it("집 주소와 마지막으로 고른 목적지를 지우고 끝났다고 알린다", async () => {
+    const onDeleted: jest.Mock<void, []> = jest.fn();
+    await saveHomeAddress(PICKED, "", (): void => {});
+    await setPickedDestination(HOME);
+
+    await deleteHomeAddress(onDeleted);
+
+    expect(await readHomeAddress()).toEqual({ status: HomeAddressStatus.NONE });
+    expect(await loadPickedDestination()).toEqual({ isPicked: false });
+    expect(onDeleted).toHaveBeenCalledTimes(1);
+  });
+
+  it("지우지 못하면 알리고 화면에 남는다", async () => {
+    const onDeleted: jest.Mock<void, []> = jest.fn();
+    const infoSpy: jest.SpyInstance = jest.spyOn(notify, "info").mockImplementationOnce(() => {});
+    jest.spyOn(AsyncStorage, "removeItem").mockRejectedValueOnce(new Error("삭제 실패"));
+
+    await deleteHomeAddress(onDeleted);
+
+    expect(infoSpy).toHaveBeenCalledWith(PlaceResultMessages.DELETE_FAILED);
+    expect(onDeleted).not.toHaveBeenCalled();
   });
 });

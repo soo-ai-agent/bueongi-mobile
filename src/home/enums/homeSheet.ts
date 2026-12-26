@@ -3,6 +3,7 @@ export enum HomeSheetLabel {
   SUBTITLE = "안전한 길로 집까지 안내해요.",
   GO_TITLE = "집으로",
   GO_SUBTITLE = "안심 경로로 바로 출발해요",
+  EDIT_HOME = "집 위치 수정",
   ADD_TITLE = "집 주소를 등록해 주세요",
   ADD_SUBTITLE = "한 번 등록하면 바로 출발해요",
   LEGAL_LINK = "권한·오픈소스 라이선스 안내",

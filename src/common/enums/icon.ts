@@ -7,6 +7,7 @@ export enum IconName {
   ADD = "add",
   REMOVE = "remove",
   CHECK = "checkmark",
+  EDIT = "pencil",
   HOME = "home-outline",
   PIN = "location-outline",
   CURRENT_LOCATION = "locate",

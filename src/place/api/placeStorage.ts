@@ -33,6 +33,15 @@ async function setItem(key: string, value: object): Promise<boolean> {
   }
 }
 
+async function removeItem(key: string): Promise<boolean> {
+  try {
+    await removeStored(key);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function readHomeAddress(): Promise<StoredHomeAddress> {
   try {
     const raw: string = await readStored(HOME_ADDRESS_KEY);
@@ -53,6 +62,10 @@ export async function readHomeAddress(): Promise<StoredHomeAddress> {
 
 export function writeHomeAddress(place: NativeDestination): Promise<boolean> {
   return setItem(HOME_ADDRESS_KEY, place);
+}
+
+export function removeHomeAddress(): Promise<boolean> {
+  return removeItem(HOME_ADDRESS_KEY);
 }
 
 export async function loadPickedDestination(): Promise<DestinationPick> {
@@ -77,11 +90,6 @@ export async function setPickedDestination(destination: NativeDestination): Prom
   return setItem(PICKED_DESTINATION_KEY, destination);
 }
 
-export async function clearPickedDestination(): Promise<boolean> {
-  try {
-    await removeStored(PICKED_DESTINATION_KEY);
-    return true;
-  } catch {
-    return false;
-  }
+export function clearPickedDestination(): Promise<boolean> {
+  return removeItem(PICKED_DESTINATION_KEY);
 }
