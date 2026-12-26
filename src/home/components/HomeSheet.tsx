@@ -6,7 +6,7 @@ import { IconName } from "../../common/enums/icon";
 import { colors, PRESSED_OPACITY } from "../../common/lib/theme";
 import { HomeSheetLabel, HomeShortcutKind } from "../enums/homeSheet";
 import type { HomeShortcut } from "../services/homeShortcut";
-import { SHORTCUT_CHEVRON_SIZE, SHORTCUT_ICON_SIZE, styles } from "./HomeSheet.styles";
+import { LEGAL_LINK_TOUCH_SPACE, SHORTCUT_CHEVRON_SIZE, SHORTCUT_ICON_SIZE, styles } from "./HomeSheet.styles";
 
 interface Props {
   shortcut: HomeShortcut;
@@ -63,6 +63,7 @@ export function HomeSheet({ shortcut, onOpenShortcut, onOpenLegal }: Props): Rea
       <HomeShortcutCard shortcut={shortcut} onPress={onOpenShortcut} />
       <TouchableOpacity
         onPress={onOpenLegal}
+        hitSlop={LEGAL_LINK_TOUCH_SPACE}
         accessibilityRole="link"
         activeOpacity={PRESSED_OPACITY}
         style={styles.legalLink}

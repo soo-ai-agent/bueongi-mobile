@@ -1,8 +1,9 @@
 import { StyleSheet } from "react-native";
-import { colors, font, fontSize, radius, getSpacing, TOUCH_TARGET } from "../../common/lib/theme";
+import { colors, font, fontSize, radius, getSpacing } from "../../common/lib/theme";
 
 export const SHORTCUT_CHEVRON_SIZE: number = 22;
 export const SHORTCUT_ICON_SIZE: number = 26;
+export const LEGAL_LINK_TOUCH_SPACE: number = 14;
 
 export const styles = StyleSheet.create({
   title: { color: colors.text, fontSize: fontSize.subtitle, lineHeight: 27, ...font.bold },
@@ -28,6 +29,6 @@ export const styles = StyleSheet.create({
   shortcutBody: { flex: 1, minWidth: 0 },
   shortcutTitle: { color: colors.onPrimaryText, fontSize: fontSize.subtitle, lineHeight: 27, ...font.bold },
   shortcutSubtitle: { color: colors.onPrimaryTextSoft, ...font.regular, fontSize: 14, lineHeight: 21 },
-  legalLink: { minHeight: TOUCH_TARGET, alignSelf: "center", justifyContent: "center" },
-  legalLinkText: { color: colors.textDim, ...font.regular, fontSize: fontSize.caption },
+  legalLink: { alignSelf: "center" },
+  legalLinkText: { color: colors.textDim, ...font.regular, fontSize: fontSize.caption, lineHeight: 16 },
 });
